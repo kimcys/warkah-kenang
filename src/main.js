@@ -1,6 +1,7 @@
 import "./style.css";
 import { getEvent, applyTheme } from "./lib/events.js";
 import { h } from "./lib/dom.js";
+import { getStore } from "./lib/store.js";
 import { landing } from "./screens/landing.js";
 import { create } from "./screens/create.js";
 import { wall } from "./screens/wall.js";
@@ -21,6 +22,7 @@ export function go(path) {
 window.addEventListener("popstate", render);
 
 function render() {
+  const path = location.pathname;
   current.cleanup?.();
   current = { cleanup: null };
   const [slug = "demo", screen = ""] = location.pathname.split("/").filter(Boolean);
@@ -34,8 +36,10 @@ function render() {
   applyTheme(event);
   const ctx = { event, slug, go, mount: (cleanup) => (current.cleanup = cleanup) };
   const screens = { "": landing, create, wall, admin, slideshow, standee, keepsake };
-  app.append((screens[screen] || landing)(ctx));
-  window.scrollTo(0, 0);
+  const draw = () => { app.replaceChildren((screens[screen] || landing)(ctx)); window.scrollTo(0, 0); };
+  // settings (thank-you note, auto-approve) come from Firestore when the real store is on; do not wait long for them
+  const ready = Promise.race([Promise.resolve(getStore().preload?.(slug)), new Promise((r) => setTimeout(r, 1500))]);
+  ready.then(() => { if (location.pathname === path) draw(); });
 }
 
 render();

@@ -16,7 +16,6 @@
 //         trying the flow offline.
 // "firebase": Firestore documents events/<slug>/memories/<id> + media in object storage (see docs/STORAGE.md).
 //         Not switched on until the Firebase web config is filled in .env (VITE_FIREBASE_*).
-import { createFirebaseStore, firebaseConfigured } from "./firebase-store.js";
 
 const DB = "warkah-kenang";
 const STORE = "memories";
@@ -118,8 +117,28 @@ function createDemoStore() {
   };
 }
 
+const env = import.meta.env;
+const firebaseConfigured = () => Boolean(env.VITE_FIREBASE_API_KEY && env.VITE_FIREBASE_PROJECT_ID && env.VITE_MEDIA_UPLOAD_URL);
+
+// The Firebase SDK is large, so it is loaded on first use; this thin wrapper keeps the same interface.
+function createLazyFirebaseStore() {
+  let real;
+  let loaded;
+  const load = () => (loaded ||= import("./firebase-store.js").then((m) => (real = m.createFirebaseStore())));
+  const call = (name) => async (...args) => (await load())[name](...args);
+  return {
+    mode: "firebase",
+    listMemories: call("listMemories"), addMemory: call("addMemory"), setStatus: call("setStatus"), setStatusMany: call("setStatusMany"),
+    removeMemory: call("removeMemory"), react: call("react"), preload: call("preload"), whenAuth: call("whenAuth"),
+    signIn: call("signIn"), signOut: call("signOut"), setSettings: call("setSettings"),
+    get user() { return real?.user ?? null; },
+    getSettings: (slug) => (real ? real.getSettings(slug) : { ...SETTING_DEFAULTS }),
+    isLiked: (slug, id) => lsGet(`kenang-liked-${slug}`, []).includes(id)
+  };
+}
+
 let cached;
 export function getStore() {
-  if (!cached) cached = firebaseConfigured() ? createFirebaseStore() : createDemoStore();
+  if (!cached) cached = firebaseConfigured() ? createLazyFirebaseStore() : createDemoStore();
   return cached;
 }

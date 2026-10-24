@@ -4,8 +4,30 @@ import { shrink, polaroid } from "../lib/frames.js";
 import { memoryCard } from "./wall.js";
 
 // Couple's page: stats, approve / reject, settings, own "memory lane" photos, voice playlist, links to the print pages.
-// DEMO: open to anyone on this phone. In production this sits behind Firebase sign-in (owners of events/<slug>).
-export function admin({ event, slug, go, mount }) {
+// Demo store: open to anyone on this phone. Firebase store: Google sign-in; Firestore rules only let the emails in
+// events/<slug>.owners read pending items, so anyone else who signs in sees an empty / refused list.
+export function admin(ctx) {
+  const store = getStore();
+  if (store.mode !== "firebase") return adminPage(ctx);
+  const root = h("main", { class: "page center" }, h("p", { class: "muted" }, "Menyemak log masuk…"));
+  store.whenAuth().then((user) => {
+    root.replaceWith(user ? adminPage(ctx) : signInPage(ctx));
+  });
+  return root;
+}
+
+function signInPage({ go, slug }) {
+  const err = h("p", { class: "muted center", role: "alert" }, "");
+  return h("main", { class: "page center" },
+    h("h1", { class: "serif" }, "Dashboard Pasangan"),
+    h("p", { class: "muted" }, "Log masuk dengan e-mel yang didaftarkan untuk majlis ini."),
+    h("button", { class: "btn primary", onclick: async () => {
+      try { await getStore().signIn(); go(`/${slug}/admin`); } catch (e) { err.textContent = "Log masuk gagal. Cuba lagi."; console.error(e); }
+    } }, "Log masuk dengan Google"),
+    err);
+}
+
+function adminPage({ event, slug, go, mount }) {
   const store = getStore();
   const list = h("div", { class: "wall" });
   const stats = h("div", { class: "stats" });
@@ -93,7 +115,9 @@ export function admin({ event, slug, go, mount }) {
       h("button", { class: "iconbtn", "aria-label": "Kembali", onclick: () => go(`/${slug}`) }, icon("back")),
       h("h1", { class: "serif" }, "Dashboard Pasangan")
     ),
-    h("p", { class: "muted center" }, "Mod demo: tanpa log masuk. Versi sebenar memerlukan log masuk pasangan."),
+    store.mode === "firebase"
+      ? h("p", { class: "muted center" }, `Log masuk sebagai ${store.user?.email || ""} · `, h("a", { class: "link", href: "#", onclick: async (e) => { e.preventDefault(); await store.signOut(); go(`/${slug}`); } }, "Log keluar"))
+      : h("p", { class: "muted center" }, "Mod demo: tanpa log masuk. Versi sebenar memerlukan log masuk pasangan."),
     stats,
     h("nav", { class: "quick" },
       h("button", { class: "btn light slim", onclick: () => go(`/${slug}/slideshow`) }, icon("play"), "Persembahan"),

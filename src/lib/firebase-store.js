@@ -1,11 +1,20 @@
-// Firebase-backed store (Firestore + object storage). Switched on by filling the VITE_FIREBASE_* values in .env
-// (copy .env.example). Until then the app runs on the demo store.
+// Firebase-backed store: Firestore documents + media in Cloudflare R2 through the upload Worker (workers/media).
+// Switched on when the VITE_FIREBASE_* values and VITE_MEDIA_UPLOAD_URL are set in .env (copy .env.example).
 //
-// Layout (all under the shared warkah-kad project):
-//   events/<slug>/memories/<id>   { type, name, message, frame, status, createdAt, mediaPath }
-// Guests may only CREATE a memory with status "pending"; only the couple (signed in, listed in events/<slug>.owners)
-// can read pending items, change status, or delete. Everyone can read status == "approved" (the wall).
-// See firestore.rules and docs/STORAGE.md.
+//   events/<slug>                      { owners: ["couple@email"] }       (created by hand / by Warkah, see README)
+//   events/<slug>/memories/<id>        { type, name, message, frame, prompt, mediaPath, status, createdAt }
+//   events/<slug>/memories/<id>/hearts/<deviceId>   { at }                (one heart per device)
+//   events/<slug>/settings/main        { autoApprove, thanks }
+//
+// Guests may only CREATE a memory with status "pending"; only the couple (signed in, listed in owners) reads pending
+// items, changes status or deletes. Everyone reads status == "approved". See firestore.rules and docs/STORAGE.md.
+import { initializeApp } from "firebase/app";
+import {
+  getFirestore, collection, doc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, deleteField, query, where,
+  writeBatch, serverTimestamp, getCountFromServer
+} from "firebase/firestore";
+import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from "firebase/auth";
+
 const env = import.meta.env;
 const config = {
   apiKey: env.VITE_FIREBASE_API_KEY,
@@ -15,12 +24,106 @@ const config = {
   messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: env.VITE_FIREBASE_APP_ID
 };
+const MEDIA = (env.VITE_MEDIA_UPLOAD_URL || "").replace(/\/$/, "");
 
-export const firebaseConfigured = () => Boolean(config.apiKey && config.projectId && env.VITE_MEDIA_UPLOAD_URL);
+const SETTING_DEFAULTS = { autoApprove: "off", thanks: "" };
+const lsGet = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+const lsSet = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } };
+
+function extensionFor(blob) {
+  const t = blob.type || "";
+  if (t.startsWith("image/")) return "jpg";
+  if (t.includes("webm")) return "webm";
+  if (t.includes("ogg")) return "ogg";
+  return "m4a";
+}
 
 export function createFirebaseStore() {
-  // Implemented once the media storage is chosen (Cloudflare R2 Worker vs Firebase Storage; docs/STORAGE.md).
-  // Keeping the stub explicit so nothing silently falls back to local-only in production.
-  const notReady = () => { throw new Error("Firebase store is not wired yet: see docs/STORAGE.md"); };
-  return { mode: "firebase", config, listMemories: notReady, addMemory: notReady, setStatus: notReady, removeMemory: notReady };
+  const app = initializeApp(config);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+  const settingsCache = new Map();
+  const memories = (slug) => collection(db, "events", slug, "memories");
+  const mediaUrl = (path) => (path ? `${MEDIA}/m/${path.replace(/^events\//, "")}` : "");
+  const deviceId = () => {
+    let id = lsGet("kenang-device", null);
+    if (!id) { id = crypto.randomUUID(); lsSet("kenang-device", id); }
+    return id;
+  };
+  const heartCount = async (slug, id) => (await getCountFromServer(collection(db, "events", slug, "memories", id, "hearts"))).data().count;
+
+  let user = auth.currentUser;
+  const authReady = new Promise((resolve) => onAuthStateChanged(auth, (u) => { user = u; resolve(u); }));
+
+  return {
+    mode: "firebase",
+    config,
+    /* ----- couple sign-in ----- */
+    whenAuth: () => authReady,
+    get user() { return user; },
+    signIn: () => signInWithPopup(auth, new GoogleAuthProvider()),
+    signOut: () => signOut(auth),
+
+    async listMemories(slug, { status } = {}) {
+      const snap = await getDocs(status ? query(memories(slug), where("status", "==", status)) : memories(slug));
+      const list = snap.docs.map((d) => {
+        const m = d.data();
+        return { ...m, id: d.id, slug, createdAt: m.createdAt?.toMillis?.() ?? Date.now(), mediaUrl: mediaUrl(m.mediaPath) };
+      }).sort((a, b) => b.createdAt - a.createdAt);
+      await Promise.all(list.filter((m) => m.status === "approved").map(async (m) => { m.hearts = await heartCount(slug, m.id).catch(() => 0); }));
+      return list;
+    },
+
+    async addMemory(slug, memory, blob, { status } = {}) {
+      const id = crypto.randomUUID();
+      let mediaPath;
+      if (blob) {
+        const res = await fetch(`${MEDIA}/upload/${slug}/${id}.${extensionFor(blob)}`, { method: "PUT", headers: { "Content-Type": blob.type || "application/octet-stream" }, body: blob });
+        if (!res.ok) throw new Error(`upload failed (${res.status})`);
+        mediaPath = (await res.json()).path;
+      }
+      const data = { type: memory.type, name: memory.name || "", message: memory.message || "", frame: memory.frame || "", prompt: memory.prompt || "", status: status || "pending", createdAt: serverTimestamp() };
+      if (mediaPath) data.mediaPath = mediaPath;
+      if (memory.source) data.source = memory.source;
+      await setDoc(doc(memories(slug), id), data);
+      return id;
+    },
+
+    async setStatus(slug, id, status) { await this.setStatusMany(slug, [id], status); },
+    async setStatusMany(slug, ids, status) {
+      for (let i = 0; i < ids.length; i += 400) {
+        const batch = writeBatch(db);
+        ids.slice(i, i + 400).forEach((id) => batch.update(doc(memories(slug), id), { status }));
+        await batch.commit();
+      }
+    },
+    async removeMemory(slug, id) { await deleteDoc(doc(memories(slug), id)); },
+
+    /* ----- hearts: one per device ----- */
+    async react(slug, id) {
+      const key = `kenang-liked-${slug}`;
+      const liked = new Set(lsGet(key, []));
+      const on = !liked.has(id);
+      const ref = doc(db, "events", slug, "memories", id, "hearts", deviceId());
+      if (on) await setDoc(ref, { at: serverTimestamp() }); else await deleteDoc(ref);
+      on ? liked.add(id) : liked.delete(id);
+      lsSet(key, [...liked]);
+      return { hearts: await heartCount(slug, id), liked: on };
+    },
+    isLiked: (slug, id) => lsGet(`kenang-liked-${slug}`, []).includes(id),
+
+    /* ----- settings: read once on load (preload), written by the couple ----- */
+    async preload(slug) {
+      try {
+        const snap = await getDoc(doc(db, "events", slug, "settings", "main"));
+        settingsCache.set(slug, { ...SETTING_DEFAULTS, ...(snap.exists() ? snap.data() : {}) });
+      } catch { /* settings are optional */ }
+    },
+    getSettings: (slug) => ({ ...SETTING_DEFAULTS, ...(settingsCache.get(slug) || {}) }),
+    setSettings(slug, patch) {
+      const next = { ...this.getSettings(slug), ...patch };
+      settingsCache.set(slug, next);
+      return setDoc(doc(db, "events", slug, "settings", "main"), next);
+    }
+  };
 }
