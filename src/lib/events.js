@@ -19,7 +19,8 @@ export function applyTheme(event) {
 }
 
 const FEATURE_DEFAULTS = { filters: true, stickers: true, nameOnPhoto: true, reactions: true, prompts: true, share: true, slideshow: true };
-export const feature = (event, name) => ({ ...FEATURE_DEFAULTS, ...(event.features || {}) })[name];
+// Package limits (Company Profile s.08): ZIP download belongs to Kenang Penuh; an event can still override it in `features`.
+export const feature = (event, name) => ({ ...FEATURE_DEFAULTS, zip: event.package === "penuh", ...(event.features || {}) })[name];
 
 /** Guests who cannot scan the QR type the event code (or the hashtag) instead. */
 export function findByCode(code) {

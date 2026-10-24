@@ -3,6 +3,8 @@ import { getStore } from "../lib/store.js";
 import { shrink, polaroid } from "../lib/frames.js";
 import { memoryCard } from "./wall.js";
 import { expiresAt, daysLeft } from "../lib/expiry.js";
+import { feature } from "../lib/events.js";
+import { buildKeepsakeZip, saveBlob } from "../lib/export.js";
 
 // Couple's page: stats, approve / reject, settings, own "memory lane" photos, voice playlist, links to the print pages.
 // Demo store: open to anyone on this phone. Firebase store: Google sign-in; Firestore rules only let the emails in
@@ -34,6 +36,8 @@ function adminPage({ event, slug, go, mount }) {
   const stats = h("div", { class: "stats" });
   const bulk = h("div", { class: "bulk" });
   const playlist = h("section", { class: "panel" });
+  const zipPanel = h("section", { class: "panel" });
+  let all = [];
   const settings = store.getSettings(slug);
   let player;
   mount(() => player?.pause());
@@ -41,7 +45,6 @@ function adminPage({ event, slug, go, mount }) {
   const stat = (n, label) => h("div", {}, h("strong", {}, String(n)), h("span", {}, label));
 
   const load = async () => {
-    let all;
     try { all = await store.listMemories(slug); } catch (err) {
       console.error(err);
       list.replaceChildren(h("p", { class: "muted" }, `E-mel ${store.user?.email || ""} tiada kebenaran untuk majlis ini. Minta Warkah tambahkannya sebagai pemilik.`));
@@ -60,6 +63,7 @@ function adminPage({ event, slug, go, mount }) {
       await store.setStatusMany(slug, pending.map((m) => m.id), "approved"); toast(`${pending.length} diluluskan`); load();
     } }, `Luluskan semua (${pending.length})`)] : []));
 
+    drawZip(approved.length);
     const voices = approved.filter((m) => m.type === "voice");
     playlist.replaceChildren(
       h("h2", { class: "serif" }, "Nota suara"),
@@ -79,6 +83,24 @@ function adminPage({ event, slug, go, mount }) {
         act(m, "rejected", "Sembunyi")].filter(Boolean) }))] : [])
     );
   };
+
+  function drawZip(count) {
+    if (!feature(event, "zip")) {
+      zipPanel.replaceChildren(h("h2", { class: "serif" }, "Muat turun semua"), h("p", { class: "muted" }, "Satu ZIP berisi semua gambar, nota suara dan ucapan tersedia dalam pakej Kenang Penuh. Dalam pakej Foto, muat turun gambar satu demi satu di bawah."));
+      return;
+    }
+    const status = h("p", { class: "muted" }, count ? `${count} kenangan diluluskan akan dimasukkan.` : "Belum ada kenangan yang diluluskan.");
+    const btn = h("button", { class: "btn primary slim", disabled: !count, onclick: async () => {
+      btn.disabled = true;
+      try {
+        const { blob, counts } = await buildKeepsakeZip({ event, memories: all, onProgress: (i, n) => (status.textContent = `Menyediakan ZIP… ${i}/${n}`) });
+        saveBlob(blob, `kenangan-${slug}.zip`);
+        status.textContent = `Siap: ${counts.gambar} gambar, ${counts.suara} nota suara, ${counts.ucapan} ucapan (${(blob.size / 1048576).toFixed(1)} MB).`;
+      } catch (err) { console.error(err); status.textContent = "ZIP tidak dapat disediakan. Cuba lagi."; }
+      btn.disabled = false;
+    } }, icon("download"), "Muat turun semua (ZIP)");
+    zipPanel.replaceChildren(h("h2", { class: "serif" }, "Muat turun semua"), status, btn);
+  }
 
   function playAll(voices) {
     player?.pause();
@@ -139,6 +161,7 @@ function adminPage({ event, slug, go, mount }) {
       h("p", { class: "muted" }, "Tambah gambar lama anda berdua sebelum majlis. Terus muncul di dinding."),
       h("label", { class: "field" }, "Kapsyen", laneCaption),
       h("button", { class: "btn light slim", onclick: () => laneFile.click() }, icon("images"), "Pilih gambar"), laneFile),
+    zipPanel,
     playlist,
     bulk,
     list

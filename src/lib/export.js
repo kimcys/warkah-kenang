@@ -1,0 +1,43 @@
+import { makeZip } from "./zip.js";
+
+const safe = (s) => String(s || "tetamu").normalize("NFKD").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 30) || "tetamu";
+const pad = (n) => String(n).padStart(3, "0");
+const extOf = (blob, url) => {
+  const fromUrl = /\.(jpg|webm|mp4|m4a|ogg)(?:$|\?)/i.exec(url || "")?.[1];
+  if (fromUrl) return fromUrl.toLowerCase();
+  const t = blob.type || "";
+  if (t.startsWith("image/")) return "jpg";
+  if (t.includes("webm")) return "webm";
+  if (t.includes("ogg")) return "ogg";
+  return "m4a";
+};
+
+/** Everything the couple approved, as one ZIP: gambar/, suara/ and ucapan.txt (all written wishes + captions). */
+export async function buildKeepsakeZip({ event, memories, onProgress }) {
+  const approved = [...memories].filter((m) => m.status === "approved").sort((a, b) => a.createdAt - b.createdAt);
+  const files = [];
+  const lines = [`Kenangan ${event.couple.firstFull} & ${event.couple.secondFull} · ${event.dateLabel}`, ""];
+  const counters = { gambar: 0, suara: 0 };
+  for (const m of approved) {
+    const date = new Date(m.createdAt);
+    const who = m.name || "Tetamu";
+    if (m.type === "message") {
+      lines.push(`${who}: ${m.message}`, "");
+      continue;
+    }
+    if (!m.mediaUrl) continue;
+    const blob = await (await fetch(m.mediaUrl)).blob();
+    const folder = m.type === "voice" ? "suara" : "gambar";
+    const name = `${folder}/${pad(++counters[folder])}-${safe(who)}.${extOf(blob, m.mediaUrl)}`;
+    files.push({ name, data: blob, date });
+    if (m.message) lines.push(`${who} (${name}): ${m.message}`, "");
+  }
+  files.push({ name: "ucapan.txt", data: new TextEncoder().encode(lines.join("\n")), date: new Date() });
+  return { blob: await makeZip(files, onProgress), counts: { ...counters, ucapan: approved.filter((m) => m.type === "message").length } };
+}
+
+export function saveBlob(blob, filename) {
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: filename });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}

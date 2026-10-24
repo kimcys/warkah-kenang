@@ -40,7 +40,8 @@
     "reactions": true,
     "prompts": true,
     "share": true,
-    "slideshow": true
+    "slideshow": true,
+    "zip": true
   },
   "permanent": true
 }
