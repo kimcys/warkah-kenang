@@ -13,7 +13,7 @@ import {
   getFirestore, collection, doc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, deleteField, query, where,
   writeBatch, serverTimestamp, getCountFromServer
 } from "firebase/firestore";
-import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from "firebase/auth";
+import { getAuth, signInWithPopup, GoogleAuthProvider, signOut } from "firebase/auth";
 
 const env = import.meta.env;
 const config = {
@@ -52,15 +52,13 @@ export function createFirebaseStore() {
   };
   const heartCount = async (slug, id) => (await getCountFromServer(collection(db, "events", slug, "memories", id, "hearts"))).data().count;
 
-  let user = auth.currentUser;
-  const authReady = new Promise((resolve) => onAuthStateChanged(auth, (u) => { user = u; resolve(u); }));
 
   return {
     mode: "firebase",
     config,
     /* ----- couple sign-in ----- */
-    whenAuth: () => authReady,
-    get user() { return user; },
+    whenAuth: async () => { await auth.authStateReady(); return auth.currentUser; },
+    get user() { return auth.currentUser; },
     signIn: () => signInWithPopup(auth, new GoogleAuthProvider()),
     signOut: () => signOut(auth),
 

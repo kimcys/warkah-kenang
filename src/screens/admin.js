@@ -40,7 +40,12 @@ function adminPage({ event, slug, go, mount }) {
   const stat = (n, label) => h("div", {}, h("strong", {}, String(n)), h("span", {}, label));
 
   const load = async () => {
-    const all = await store.listMemories(slug);
+    let all;
+    try { all = await store.listMemories(slug); } catch (err) {
+      console.error(err);
+      list.replaceChildren(h("p", { class: "muted" }, `E-mel ${store.user?.email || ""} tiada kebenaran untuk majlis ini. Minta Warkah tambahkannya sebagai pemilik.`));
+      return;
+    }
     const pending = all.filter((m) => m.status === "pending");
     const approved = all.filter((m) => m.status === "approved");
     const guests = new Set(all.filter((m) => m.source !== "couple").map((m) => (m.name || "").trim().toLowerCase()).filter(Boolean));
