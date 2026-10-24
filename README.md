@@ -40,5 +40,5 @@ See `docs/DECISIONS.md` for what is built vs held. Not built yet, in order:
 1. Firebase store + security rules deployed (`firestore.rules` is written, project `warkah-kad` not created yet)
 2. Media storage + upload Worker (Cloudflare R2, `docs/STORAGE.md`)
 3. Couple sign-in (Firebase Auth, owners listed in `events/<slug>`), real approval
-4. Per-theme frame art; auto-expiry (14 days) + deletion after ZIP
+4. Auto-expiry (14 days) + deletion after ZIP
 5. Hook the card: `features.kenang` + button in warkah-engine

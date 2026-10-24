@@ -105,42 +105,116 @@ export async function strip({ photos, event, tone = "cream", from }) {
   return toBlob(canvas);
 }
 
-/** Themed frame: a border in the couple's theme colours, ornament corners, names + date + hashtag. */
+/* ---------- themed frame: one ornament set per card theme (event.theme.name) ---------- */
+const sprig = (ctx, x, y, dir, ink) => {
+  ctx.save(); ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.globalAlpha = 0.55;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 50 * dir, y - 50, x + 90 * dir, y - 130); ctx.lineWidth = 3; ctx.stroke();
+  for (let i = 1; i <= 5; i++) {
+    ctx.save(); ctx.translate(x + i * 16 * dir, y - i * 26); ctx.rotate(dir * (0.9 + i * 0.05));
+    ctx.beginPath(); ctx.ellipse(0, -10, 7, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  ctx.restore();
+};
+
+const heart = (ctx, x, y, size, color) => {
+  ctx.save(); ctx.translate(x, y); ctx.scale(size / 20, size / 20); ctx.fillStyle = color;
+  ctx.beginPath(); ctx.moveTo(0, 6); ctx.bezierCurveTo(-14, -4, -8, -14, 0, -6); ctx.bezierCurveTo(8, -14, 14, -4, 0, 6); ctx.fill(); ctx.restore();
+};
+
+// corner flourish: two nested quarter arcs and a dot, drawn for the top-left corner then mirrored
+const cornerFlourish = (ctx, W, H, inset, color) => {
+  ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
+  for (const [sx, sy, ox, oy] of [[1, 1, inset, inset], [-1, 1, W - inset, inset], [1, -1, inset, H - inset], [-1, -1, W - inset, H - inset]]) {
+    ctx.save(); ctx.translate(ox, oy); ctx.scale(sx, sy);
+    ctx.beginPath(); ctx.arc(0, 0, 58, 0, Math.PI / 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI / 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(14, 14, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+};
+
+const archPath = (ctx, x, y, w, h) => {
+  const r = w / 2;
+  ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x, y + r); ctx.arc(x + r, y + r, r, Math.PI, 0); ctx.lineTo(x + w, y + h); ctx.closePath();
+};
+
+/** Themed frame: names, date, hashtag and a border in the couple's card theme (royal-gold, lover, glasshouse, enchanted-garden). */
 export async function themed({ photo, event, from }) {
   const img = await loadImage(photo);
+  const theme = event.theme?.name || "enchanted-garden";
   const style = getComputedStyle(document.documentElement);
   const ink = style.getPropertyValue("--ink").trim() || "#2f4a2a";
   const soft = style.getPropertyValue("--soft").trim() || "#9dc0a4";
   const paper = style.getPropertyValue("--paper").trim() || "#f4f1ec";
-  const pad = 70;
-  const photoH = Math.round((W - pad * 2) * 1.2);
-  const H = pad + photoH + 270;
+  const accent = style.getPropertyValue("--accent").trim() || "#e11d48";
+  const GOLD = "#b98a3e";
+  const pad = 74;
+  const photoW = W - pad * 2;
+  const photoH = Math.round(photoW * (theme === "glasshouse" ? 1.32 : 1.2));
+  const top0 = theme === "lover" ? pad + 44 : pad;
+  const H = top0 + photoH + 270;
   const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = paper;
+
+  // background
+  if (theme === "glasshouse") {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#eaf2ec"); g.addColorStop(1, "#f7faf6");
+    ctx.fillStyle = g;
+  } else if (theme === "royal-gold") ctx.fillStyle = "#fbf3df";
+  else ctx.fillStyle = paper;
   ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = ink; ctx.lineWidth = 4;
-  ctx.strokeRect(22, 22, W - 44, H - 44);
-  ctx.strokeStyle = soft; ctx.lineWidth = 2;
-  ctx.strokeRect(34, 34, W - 68, H - 68);
-  cover(ctx, img, pad, pad, W - pad * 2, photoH);
-  ctx.strokeStyle = ink; ctx.lineWidth = 3;
-  ctx.strokeRect(pad, pad, W - pad * 2, photoH);
-  // small diamonds on the border corners
-  ctx.fillStyle = ink;
-  for (const [x, y] of [[22, 22], [W - 22, 22], [22, H - 22], [W - 22, H - 22]]) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-9, -9, 18, 18); ctx.restore();
+
+  // border (before the photo)
+  if (theme === "royal-gold") {
+    ctx.strokeStyle = ink; ctx.lineWidth = 6; ctx.strokeRect(20, 20, W - 40, H - 40);
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.strokeRect(36, 36, W - 72, H - 72);
+    cornerFlourish(ctx, W, H, 36, GOLD);
+  } else if (theme === "glasshouse") {
+    ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 14; ctx.strokeRect(24, 24, W - 48, H - 48);
+    ctx.strokeStyle = soft; ctx.lineWidth = 2; ctx.strokeRect(34, 34, W - 68, H - 68);
+  } else if (theme === "lover") {
+    ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.setLineDash([2, 14]); ctx.lineCap = "round";
+    ctx.strokeRect(26, 26, W - 52, H - 52); ctx.setLineDash([]);
+  } else {
+    ctx.strokeStyle = ink; ctx.lineWidth = 4; ctx.strokeRect(22, 22, W - 44, H - 44);
+    ctx.strokeStyle = soft; ctx.lineWidth = 2; ctx.strokeRect(34, 34, W - 68, H - 68);
+    ctx.fillStyle = ink;
+    for (const [x, y] of [[22, 22], [W - 22, 22], [22, H - 22], [W - 22, H - 22]]) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-9, -9, 18, 18); ctx.restore();
+    }
   }
+
+  // photo
+  ctx.save();
+  if (theme === "glasshouse") { archPath(ctx, pad, top0, photoW, photoH); ctx.clip(); }
+  cover(ctx, img, pad, top0, photoW, photoH);
+  ctx.restore();
+  ctx.strokeStyle = theme === "royal-gold" ? GOLD : ink;
+  ctx.lineWidth = theme === "royal-gold" ? 5 : 3;
+  if (theme === "glasshouse") { archPath(ctx, pad, top0, photoW, photoH); ctx.stroke(); } else ctx.strokeRect(pad, top0, photoW, photoH);
+
+  // ornaments on / around the photo
+  if (theme === "lover") {
+    for (let i = 0; i < 9; i++) heart(ctx, pad + 30 + i * ((photoW - 60) / 8), 56 + (i % 2) * 8, 22, i % 2 ? accent : soft);
+  } else if (theme !== "royal-gold" && theme !== "glasshouse") {
+    sprig(ctx, pad + 6, H - 40, 1, ink); sprig(ctx, W - pad - 6, H - 40, -1, ink);
+  }
+
+  // names, date, hashtag, guest
+  const textTop = top0 + photoH;
   ctx.textAlign = "center";
-  const top = pad + photoH;
+  ctx.fillStyle = theme === "royal-gold" ? ink : theme === "glasshouse" ? "#3c5a45" : ink;
   ctx.font = "84px 'Great Vibes', cursive";
-  ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, top + 110, W - pad * 2);
+  ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, textTop + 112, W - pad * 2);
+  ctx.fillStyle = theme === "royal-gold" ? GOLD : ctx.fillStyle;
   ctx.font = "500 26px Poppins, sans-serif";
-  ctx.fillText(event.dateLabel, W / 2, top + 160);
+  ctx.fillText(event.dateLabel, W / 2, textTop + 162);
   ctx.fillStyle = "#6d6d6d";
   ctx.font = "400 24px Poppins, sans-serif";
   const foot = [event.hashtag, from && `dari ${from}`].filter(Boolean).join("  ·  ");
-  if (foot) ctx.fillText(foot, W / 2, top + 205, W - pad * 2);
+  if (foot) ctx.fillText(foot, W / 2, textTop + 208, W - pad * 2);
   return toBlob(canvas);
 }
 

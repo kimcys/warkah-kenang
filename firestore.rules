@@ -20,6 +20,17 @@ service cloud.firestore {
         && validText(request.resource.data.message, 400)
         && request.resource.data.createdAt is timestamp;
 
+      // Auto-approve: written messages (no media) are approved on arrival when the couple switched it on in
+      // events/<slug>/settings/main. Photos and voice notes always wait for the couple.
+      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "status", "createdAt"])
+        && request.resource.data.status == "approved"
+        && request.resource.data.type == "message"
+        && exists(/databases/$(database)/documents/events/$(slug)/settings/main)
+        && get(/databases/$(database)/documents/events/$(slug)/settings/main).data.autoApprove == "text"
+        && validText(request.resource.data.name, 60)
+        && validText(request.resource.data.message, 400)
+        && request.resource.data.createdAt is timestamp;
+
       // the couple's own "memory lane" photos go straight to approved
       allow create: if isOwner(slug) && request.resource.data.source == "couple" && request.resource.data.status == "approved";
 
@@ -39,8 +50,8 @@ service cloud.firestore {
     }
 
     // Couple-controlled settings: thank-you note, auto-approve mode. Public read (the guest sees the note).
-    // NOTE: auto-approve of written messages needs a Cloud Function / Worker; the rules above never let a guest
-    // create "approved" documents. The couple's own "memory lane" photos are written by the signed-in owner.
+    // (Guests can create "approved" documents only through the auto-approve rule above; the couple's own
+    // "memory lane" photos are written by the signed-in owner.)
     match /events/{slug}/settings/main {
       allow read: if true;
       allow write: if isOwner(slug);

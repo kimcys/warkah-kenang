@@ -80,7 +80,9 @@ export function createFirebaseStore() {
         if (!res.ok) throw new Error(`upload failed (${res.status})`);
         mediaPath = (await res.json()).path;
       }
-      const data = { type: memory.type, name: memory.name || "", message: memory.message || "", frame: memory.frame || "", prompt: memory.prompt || "", status: status || "pending", createdAt: serverTimestamp() };
+      // written messages are approved on arrival when the couple turned auto-approve on (the rules re-check this)
+      const auto = !status && memory.type === "message" && this.getSettings(slug).autoApprove === "text";
+      const data = { type: memory.type, name: memory.name || "", message: memory.message || "", frame: memory.frame || "", prompt: memory.prompt || "", status: status || (auto ? "approved" : "pending"), createdAt: serverTimestamp() };
       if (mediaPath) data.mediaPath = mediaPath;
       if (memory.source) data.source = memory.source;
       await setDoc(doc(memories(slug), id), data);

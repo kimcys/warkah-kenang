@@ -18,7 +18,7 @@ Status: **built (demo store)** = works end to end in the app on the IndexedDB de
 
 **Guest experience**
 - Filters and stickers: warm, B&W, film grain; per-event stickers (initials, date, hashtag), as canvas overlays. **Built (demo store)**
-- Themed frame ("Tema majlis") using the couple's theme colours, names, date, hashtag. **Built.** Per-theme ornament art for royal-gold / glasshouse still to design.
+- Themed frame ("Tema majlis") using the couple's theme colours, names, date, hashtag. **Built**, with art per card theme: royal-gold (double gold border, corner flourishes), lover (heart garland, dotted border), glasshouse (arched photo window), enchanted-garden (diamond border, leaf sprigs).
 - Optional guest name on the photo caption ("dari Aiman"). **Built**
 - Reactions on the wall: tap-to-like per memory, no accounts. **Built (demo store)**; Firestore needs the `hearts` subcollection (rules written).
 - Prompts or challenges, set per event in `events/<slug>.json` (`prompts`). **Built**
@@ -26,7 +26,7 @@ Status: **built (demo store)** = works end to end in the app on the IndexedDB de
 
 **Couple side**
 - Wall slideshow mode `/<slug>/slideshow`: full-screen rotation, polls every 5 s, new memories jump the queue, QR in the corner. **Built**
-- Bulk approve **built**. Auto-approve for written messages **built (demo store)**; **needs backend** (a guest must never write "approved" under the current rules, so a Worker or Cloud Function does it).
+- Bulk approve **built**. Auto-approve for written messages **built (demo store)**; **built on the real store too**: the Firestore rules let a guest create an "approved" message only when `settings/main.autoApprove == "text"`; photos and voice always wait (tested live).
 - Keepsake album `/<slug>/keepsake`, print to PDF. **Built.** Paid-extra gating is a pricing decision, not made.
 - Voice notes: play-all playlist + per-note download in the dashboard. **Built.** One merged audio file is **held** (needs an audio encoder; not worth it before storage exists).
 - Stats **built**. Thank-you note the couple writes, shown to guests on the "sent" screen **built**. Pushing a message to guests afterwards is **held**: guests give no phone number or email.
