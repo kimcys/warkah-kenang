@@ -219,7 +219,7 @@ export function create({ event, slug, go, mount }) {
         state.lastBlob = state.type === "photo" || state.type === "strip" ? state.blob : null;
         sent();
       } catch (err) {
-        console.error(err); toast("Maaf, tidak dapat menghantar. Cuba lagi."); send.disabled = false; send.textContent = "Hantar";
+        console.error(err); toast(err.status === 429 ? "Terlalu ramai menghantar serentak. Sila cuba lagi selepas seminit." : "Maaf, tidak dapat menghantar. Cuba lagi."); send.disabled = false; send.textContent = "Hantar";
       }
     });
     const back = state.type === "message" ? choose : state.type === "voice" ? voice : frameStep;

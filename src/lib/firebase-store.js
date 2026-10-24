@@ -82,7 +82,7 @@ export function createFirebaseStore() {
       let mediaPath;
       if (blob) {
         const res = await fetch(`${MEDIA}/upload/${slug}/${id}.${extensionFor(blob)}`, { method: "PUT", headers: { "Content-Type": blob.type || "application/octet-stream" }, body: blob });
-        if (!res.ok) throw new Error(`upload failed (${res.status})`);
+        if (!res.ok) throw Object.assign(new Error(`upload failed (${res.status})`), { status: res.status });
         mediaPath = (await res.json()).path;
       }
       // written messages are approved on arrival when the couple turned auto-approve on (the rules re-check this)

@@ -45,6 +45,10 @@ export default {
       if (isAudio ? !type.startsWith("audio/") : type !== wanted) return json({ error: "bad type" }, 415, headers);
       const max = Number(env.MAX_BYTES);
       if (Number(request.headers.get("Content-Length") || 0) > max) return json({ error: "too large" }, 413, headers);
+      // Cheap checks first; the limiters only count requests that passed them, so junk cannot burn a guest's allowance.
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const [byIp, byEvent] = await Promise.all([env.LIMIT_IP.limit({ key: ip }), env.LIMIT_EVENT.limit({ key: slug })]);
+      if (!byIp.success || !byEvent.success) return json({ error: "slow down" }, 429, { ...headers, "Retry-After": "60" });
       const body = await request.arrayBuffer();
       if (body.byteLength === 0 || body.byteLength > max) return json({ error: "size" }, 413, headers);
       const put = await env.BUCKET.put(`events/${key}`, body, { httpMetadata: { contentType: type }, onlyIf: { etagDoesNotMatch: "*" } });

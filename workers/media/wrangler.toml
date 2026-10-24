@@ -14,3 +14,19 @@ MAX_BYTES = "3145728"
 # Daily cleanup at 20:00 UTC = 04:00 Malaysia time
 [triggers]
 crons = ["0 20 * * *"]
+
+# Upload rate limits (Workers Rate Limiting; counted per 60 s window, per Cloudflare location).
+# Per IP is generous because a venue's wifi puts many guests behind one address; per event stops floods from many IPs.
+[[ratelimits]]
+name = "LIMIT_IP"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 40
+  period = 60
+
+[[ratelimits]]
+name = "LIMIT_EVENT"
+namespace_id = "1002"
+  [ratelimits.simple]
+  limit = 400
+  period = 60
