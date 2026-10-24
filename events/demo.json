@@ -1,0 +1,12 @@
+{
+  "slug": "demo",
+  "couple": { "first": "Alya", "second": "Akmal", "firstFull": "Alya Kaisara", "secondFull": "Akmal Ismail" },
+  "date": "2026-10-16",
+  "dateLabel": "16.10.2026",
+  "package": "foto",
+  "accessDays": 14,
+  "theme": { "name": "enchanted-garden", "ink": "#2f4a2a", "accent": "#e11d48", "soft": "#9dc0a4", "paper": "#f4f1ec", "layout": "framed" },
+  "frames": ["polaroid", "strip-cream"],
+  "voiceMaxSeconds": 60,
+  "cardUrl": "https://warkah.web.app/demo/royal-gold/"
+}

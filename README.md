@@ -1,0 +1,41 @@
+# Warkah Kenang
+
+Digital photobooth and memory wall for wedding guests. Guests scan a QR code at the majlis, take a selfie or
+upload a photo, put it in a polaroid or photo-strip frame, add a message or a voice note, and send. The couple
+approves what goes on the wall and downloads it afterwards.
+
+This is a separate app from [`warkah-engine`](../warkah-engine) (the invitation cards). They share the event
+slug (`events/<slug>`) and the Firebase project (`warkah-kad`), nothing else. Why separate: guest uploads, a
+camera/recorder UI, approvals and expiring storage do not belong in the static card build. See `docs/DECISIONS.md`.
+
+## Scope (Kenang Foto, RM79)
+
+Photo uploads · selfie camera with 3 s / 5 s timer and flip · polaroid frame · photo strips of 1 or 2 photos ·
+written messages · voice notes (max 60 s) · memory wall (approved items only) · couple approves / rejects and
+downloads · 14-day access. Not in Foto (Kenang Penuh, later): video, boomerang, 3-photo strips, 30-day access, ZIP.
+
+## Run
+
+```bash
+npm install
+npm run dev          # http://localhost:5180/demo      (demo store: saved on this phone only)
+```
+
+Camera and microphone need HTTPS or localhost. Open the demo on a phone through the dev server's network URL
+with a tunnel, or deploy to a Firebase preview channel.
+
+Routes: `/<slug>` landing · `/<slug>/create` · `/<slug>/wall` · `/<slug>/admin` (couple).
+
+## Add a client
+
+Copy `events/demo.json` to `events/<slug>.json` (same slug as the card in warkah-engine), set the names, date and
+theme colours. Later this moves to Firestore (`events/<slug>/kenang`) so a new client needs no redeploy.
+
+## Status
+
+Built: guest flow end to end on a local demo store (IndexedDB). Not built yet, in order:
+1. Firebase store + security rules deployed (`firestore.rules` is written, project `warkah-kad` not created yet)
+2. Media storage + upload Worker (Cloudflare R2, `docs/STORAGE.md`)
+3. Couple sign-in (Firebase Auth, owners listed in `events/<slug>`), real approval
+4. QR standee design generator; frame art; auto-expiry (14 days) + deletion after ZIP
+5. Hook the card: `features.kenang` + button in warkah-engine

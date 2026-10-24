@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Warkah Kenang. Guests can only ADD a memory (always "pending"); the wall shows "approved" only; the couple
+// (signed in, listed in events/<slug>.owners) sees everything and decides.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(slug) {
+      return request.auth != null
+        && request.auth.token.email in get(/databases/$(database)/documents/events/$(slug)).data.owners;
+    }
+    function validText(v, max) { return v is string && v.size() <= max; }
+
+    match /events/{slug}/memories/{id} {
+      allow read: if resource.data.status == "approved" || isOwner(slug);
+
+      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "mediaPath", "status", "createdAt"])
+        && request.resource.data.status == "pending"
+        && request.resource.data.type in ["photo", "strip", "message", "voice"]
+        && validText(request.resource.data.name, 60)
+        && validText(request.resource.data.message, 400)
+        && request.resource.data.createdAt is timestamp;
+
+      allow update: if isOwner(slug)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
+        && request.resource.data.status in ["pending", "approved", "rejected"];
+      allow delete: if isOwner(slug);
+    }
+  }
+}

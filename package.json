@@ -1,0 +1,20 @@
+{
+  "name": "warkah-kenang",
+  "private": true,
+  "type": "module",
+  "description": "Warkah Kenang: digital photobooth and memory wall for wedding guests (scan QR, take a photo, leave a message).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "npm run build && firebase deploy --only hosting --project warkah-kad",
+    "deploy:rules": "firebase deploy --only firestore:rules --project warkah-kad"
+  },
+  "dependencies": {
+    "firebase": "^12.0.0"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  },
+  "engines": { "node": ">=20" }
+}
