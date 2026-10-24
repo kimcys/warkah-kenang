@@ -85,9 +85,10 @@ export function create({ event, slug, go, mount }) {
     };
     const timers = h("div", { class: "chips" }, [["Off", 0], ["3s", 3], ["5s", 5]].map(([label, v]) =>
       h("button", { class: state.timer === v ? "on" : "", onclick: (e) => { state.timer = v; [...e.currentTarget.parentNode.children].forEach((b) => b.classList.remove("on")); e.currentTarget.classList.add("on"); } }, label)));
-    const modes = h("div", { class: "chips" }, [["1 gambar", "photo", 1], ["Strip 2", "strip", 2]].map(([label, type, n]) =>
-      h("button", { class: (type === "strip" ? state.type === "strip" : state.type !== "strip") ? "on" : "", onclick: (e) => { state.type = type; state.stripCount = n; state.photos = []; shots.textContent = ""; [...e.currentTarget.parentNode.children].forEach((b) => b.classList.remove("on")); e.currentTarget.classList.add("on"); } }, label)));
-    state.stripCount = state.type === "strip" ? 2 : 1;
+    state.stripCount = state.type === "strip" ? (state.stripCount === 3 && feature(event, "strip3") ? 3 : 2) : 1;
+    const modeList = [["1 gambar", "photo", 1], ["Strip 2", "strip", 2], ...(feature(event, "strip3") ? [["Strip 3", "strip", 3]] : [])];
+    const modes = h("div", { class: "chips" }, modeList.map(([label, type, n]) =>
+      h("button", { class: (type === "strip" ? state.type === "strip" && state.stripCount === n : state.type !== "strip") ? "on" : "", onclick: (e) => { state.type = type; state.stripCount = n; state.photos = []; shots.textContent = ""; [...e.currentTarget.parentNode.children].forEach((b) => b.classList.remove("on")); e.currentTarget.classList.add("on"); } }, label)));
     set(
       header("Swafoto", choose),
       h("div", { class: "camwrap" }, video, count),
@@ -107,7 +108,7 @@ export function create({ event, slug, go, mount }) {
   function pick() {
     const input = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true });
     input.addEventListener("change", async () => {
-      const files = [...input.files].slice(0, 2);
+      const files = [...input.files].slice(0, feature(event, "strip3") ? 3 : 2);
       if (!files.length) return;
       state.photos = await Promise.all(files.map((f) => shrink(URL.createObjectURL(f)).then((r) => r.url)));
       state.type = state.photos.length > 1 ? "strip" : "photo";

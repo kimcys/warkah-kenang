@@ -41,7 +41,8 @@
     "prompts": true,
     "share": true,
     "slideshow": true,
-    "zip": true
+    "zip": true,
+    "strip3": true
   },
   "permanent": true
 }

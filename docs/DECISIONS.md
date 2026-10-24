@@ -37,6 +37,7 @@ Status: **built (demo store)** = works end to end in the app on the IndexedDB de
 - Event code or hashtag at `/join`. **Built**
 
 **Later or premium**
+- 3-photo strip (Kenang Penuh): **built.** Camera chip "Strip 3" and up to 3 uploads when `feature(event, "strip3")` (Penuh by default); Foto keeps 1-2. Cells are shorter at 3 photos so the strip stays about 1000x2000.
 - Video and boomerang (Kenang Penuh): **not built**, needs media storage first.
 - Pre-event "memory lane": couple uploads throwback photos from the dashboard, shown on the wall with an "Imbas kembali" tab. **Built**
 - AI captions or photo clean-up: **held** (cost, unpredictable results).

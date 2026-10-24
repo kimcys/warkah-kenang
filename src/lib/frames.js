@@ -65,7 +65,7 @@ export async function strip({ photos, event, tone = "cream", from }) {
   const imgs = await Promise.all(photos.map(loadImage));
   const pad = 56;
   const cellW = W - pad * 2;
-  const cellH = Math.round(cellW * 0.74);
+  const cellH = Math.round(cellW * (imgs.length >= 3 ? 0.6 : 0.74));   // 3 photos: shorter cells keep the strip a sensible height
   const gap = 36;
   const nameBlock = 260;
   const H = pad + imgs.length * cellH + (imgs.length - 1) * gap + gap + nameBlock;
