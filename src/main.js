@@ -2,6 +2,7 @@ import "./style.css";
 import { getEvent, applyTheme } from "./lib/events.js";
 import { h } from "./lib/dom.js";
 import { getStore } from "./lib/store.js";
+import { isExpired } from "./lib/expiry.js";
 import { landing } from "./screens/landing.js";
 import { create } from "./screens/create.js";
 import { wall } from "./screens/wall.js";
@@ -34,6 +35,12 @@ function render() {
     return;
   }
   applyTheme(event);
+  if (isExpired(event)) {
+    app.append(h("main", { class: "page center" },
+      h("h1", { class: "serif" }, "Kenangan telah tamat"),
+      h("p", { class: "muted" }, `Dinding kenangan ${event.couple.first} & ${event.couple.second} sudah ditutup dan datanya telah dipadam. Terima kasih kerana meraikan bersama kami.`)));
+    return;
+  }
   const ctx = { event, slug, go, mount: (cleanup) => (current.cleanup = cleanup) };
   const screens = { "": landing, create, wall, admin, slideshow, standee, keepsake };
   const draw = () => { app.replaceChildren((screens[screen] || landing)(ctx)); window.scrollTo(0, 0); };

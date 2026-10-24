@@ -193,3 +193,4 @@ ul.plain { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.85rem; d
 }
 .slide-top .iconbtn { color: #222; }
 .inline-name[hidden], .btn[hidden], .page.flow > [hidden] { display: none; }
+.note.warn { background: #fff0ee; color: #8a2a1c; }

@@ -5,7 +5,9 @@
 //
 // Keys are random ids that only appear in Firestore documents: pending items are readable only by the couple,
 // approved ones by everyone, so an unapproved file is never linked from anywhere guests can see.
-// Deleting (14 / 30 day expiry) is done by a scheduled job, not by this endpoint.
+// Uploads are accepted only for events listed in expiry.json (npm run sync:expiry) and before their access window ends.
+// Deleting (14 / 30 day expiry) is the daily scheduled job below, not an endpoint.
+import EXPIRY from "../expiry.json";
 const TYPES = { jpg: "image/jpeg", webm: "audio/webm", mp4: "audio/mp4", m4a: "audio/mp4", ogg: "audio/ogg" };
 const KEY = /^([a-z0-9][a-z0-9-]{1,40})\/([A-Za-z0-9-]{8,64})\.(jpg|webm|mp4|m4a|ogg)$/;
 
@@ -34,6 +36,9 @@ export default {
       const m = KEY.exec(key);
       if (!m) return json({ error: "bad key" }, 400, headers);
       const ext = m[3];
+      const slug = m[1];
+      if (!(slug in EXPIRY)) return json({ error: "unknown event" }, 403, headers);
+      if (EXPIRY[slug] !== null && Date.now() > EXPIRY[slug]) return json({ error: "expired" }, 410, headers);
       const type = (request.headers.get("Content-Type") || "").split(";")[0];
       const wanted = TYPES[ext];
       const isAudio = wanted.startsWith("audio/");
@@ -59,4 +64,34 @@ export default {
 
     return new Response("Warkah Kenang media", { status: 200, headers });
   }
+
+  ,
+
+  // Daily cron (wrangler.toml): delete the media of events whose access window has passed, and files left under slugs
+  // that are not (or no longer) in expiry.json once they are a week old. Firestore documents go by their own TTL.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(cleanup(env, Date.now()));
+  }
 };
+
+export async function cleanup(env, now) {
+  const WEEK = 7 * 24 * 60 * 60 * 1000;
+  const removed = {};
+  let cursor;
+  do {
+    const page = await env.BUCKET.list({ prefix: "events/", cursor, limit: 1000 });
+    const doomed = page.objects.filter((o) => {
+      const slug = o.key.split("/")[1];
+      const expiry = slug in EXPIRY ? EXPIRY[slug] : undefined;
+      if (expiry === undefined) return now - o.uploaded.getTime() > WEEK;   // unknown event
+      return expiry !== null && now > expiry;
+    });
+    if (doomed.length) {
+      await env.BUCKET.delete(doomed.map((o) => o.key));
+      for (const o of doomed) removed[o.key.split("/")[1]] = (removed[o.key.split("/")[1]] || 0) + 1;
+    }
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
+  console.log("cleanup removed", JSON.stringify(removed));
+  return removed;
+}

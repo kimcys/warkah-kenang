@@ -2,6 +2,7 @@ import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { shrink, polaroid } from "../lib/frames.js";
 import { memoryCard } from "./wall.js";
+import { expiresAt, daysLeft } from "../lib/expiry.js";
 
 // Couple's page: stats, approve / reject, settings, own "memory lane" photos, voice playlist, links to the print pages.
 // Demo store: open to anyone on this phone. Firebase store: Google sign-in; Firestore rules only let the emails in
@@ -123,6 +124,7 @@ function adminPage({ event, slug, go, mount }) {
     store.mode === "firebase"
       ? h("p", { class: "muted center" }, `Log masuk sebagai ${store.user?.email || ""} · `, h("a", { class: "link", href: "#", onclick: async (e) => { e.preventDefault(); await store.signOut(); go(`/${slug}`); } }, "Log keluar"))
       : h("p", { class: "muted center" }, "Mod demo: tanpa log masuk. Versi sebenar memerlukan log masuk pasangan."),
+    expiryNote(event),
     stats,
     h("nav", { class: "quick" },
       h("button", { class: "btn light slim", onclick: () => go(`/${slug}/slideshow`) }, icon("play"), "Persembahan"),
@@ -141,4 +143,13 @@ function adminPage({ event, slug, go, mount }) {
     bulk,
     list
   );
+}
+
+// Reminder of the access window: after it the wall, pictures and messages are deleted for good.
+function expiryNote(event) {
+  const at = expiresAt(event);
+  if (at === null) return h("p", { class: "muted center" }, "Majlis demo: tidak tamat tempoh.");
+  const left = daysLeft(event);
+  const date = new Date(at).toLocaleDateString("ms-MY", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
+  return h("p", { class: `note${left <= 3 ? " warn" : ""}` }, `Akses tamat pada ${date} (${left} hari lagi). Muat turun gambar kegemaran anda sebelum itu: selepas tarikh ini semuanya dipadam.`);
 }

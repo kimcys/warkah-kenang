@@ -2,16 +2,18 @@
 // Switched on when the VITE_FIREBASE_* values and VITE_MEDIA_UPLOAD_URL are set in .env (copy .env.example).
 //
 //   events/<slug>                      { owners: ["couple@email"] }       (created by hand / by Warkah, see README)
-//   events/<slug>/memories/<id>        { type, name, message, frame, prompt, mediaPath, status, createdAt }
+//   events/<slug>/memories/<id>        { type, name, message, frame, prompt, mediaPath, status, createdAt, expireAt }
 //   events/<slug>/memories/<id>/hearts/<deviceId>   { at }                (one heart per device)
 //   events/<slug>/settings/main        { autoApprove, thanks }
 //
 // Guests may only CREATE a memory with status "pending"; only the couple (signed in, listed in owners) reads pending
 // items, changes status or deletes. Everyone reads status == "approved". See firestore.rules and docs/STORAGE.md.
 import { initializeApp } from "firebase/app";
+import { getEvent } from "./events.js";
+import { expiresAt } from "./expiry.js";
 import {
   getFirestore, collection, doc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, deleteField, query, where,
-  writeBatch, serverTimestamp, getCountFromServer
+  writeBatch, serverTimestamp, getCountFromServer, Timestamp
 } from "firebase/firestore";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut } from "firebase/auth";
 
@@ -24,6 +26,9 @@ const config = {
   messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: env.VITE_FIREBASE_APP_ID
 };
+// Every document carries `expireAt`: Firestore deletes it by itself (TTL policy) and the rules refuse writes after it.
+// The demo never expires for real, so its documents just get 90 days from each write.
+const expireAtFor = (slug) => Timestamp.fromMillis(expiresAt(getEvent(slug) || {}) ?? Date.now() + 90 * 24 * 60 * 60 * 1000);
 const MEDIA = (env.VITE_MEDIA_UPLOAD_URL || "").replace(/\/$/, "");
 
 const SETTING_DEFAULTS = { autoApprove: "off", thanks: "" };
@@ -82,7 +87,7 @@ export function createFirebaseStore() {
       }
       // written messages are approved on arrival when the couple turned auto-approve on (the rules re-check this)
       const auto = !status && memory.type === "message" && this.getSettings(slug).autoApprove === "text";
-      const data = { type: memory.type, name: memory.name || "", message: memory.message || "", frame: memory.frame || "", prompt: memory.prompt || "", status: status || (auto ? "approved" : "pending"), createdAt: serverTimestamp() };
+      const data = { type: memory.type, name: memory.name || "", message: memory.message || "", frame: memory.frame || "", prompt: memory.prompt || "", status: status || (auto ? "approved" : "pending"), createdAt: serverTimestamp(), expireAt: expireAtFor(slug) };
       if (mediaPath) data.mediaPath = mediaPath;
       if (memory.source) data.source = memory.source;
       await setDoc(doc(memories(slug), id), data);
@@ -105,7 +110,7 @@ export function createFirebaseStore() {
       const liked = new Set(lsGet(key, []));
       const on = !liked.has(id);
       const ref = doc(db, "events", slug, "memories", id, "hearts", deviceId());
-      if (on) await setDoc(ref, { at: serverTimestamp() }); else await deleteDoc(ref);
+      if (on) await setDoc(ref, { at: serverTimestamp(), expireAt: expireAtFor(slug) }); else await deleteDoc(ref);
       on ? liked.add(id) : liked.delete(id);
       lsSet(key, [...liked]);
       return { hearts: await heartCount(slug, id), liked: on };

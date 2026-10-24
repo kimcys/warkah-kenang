@@ -10,3 +10,7 @@ bucket_name = "warkah-kenang-media"
 # Origins allowed to upload (the app). Comma separated. Add the local dev origin while testing.
 ALLOWED_ORIGINS = "https://warkah-kenang.web.app,https://warkah-kenang.firebaseapp.com,http://localhost:5180"
 MAX_BYTES = "3145728"
+
+# Daily cleanup at 20:00 UTC = 04:00 Malaysia time
+[triggers]
+crons = ["0 20 * * *"]

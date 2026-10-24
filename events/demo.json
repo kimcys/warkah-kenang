@@ -41,5 +41,6 @@
     "prompts": true,
     "share": true,
     "slideshow": true
-  }
+  },
+  "permanent": true
 }
