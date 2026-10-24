@@ -1,9 +1,12 @@
 import { h, icon } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
+import { feature } from "../lib/events.js";
+import { shareOrSave, fetchBlob } from "../lib/share.js";
 
-const FILTERS = [["all", "Semua"], ["photo", "Gambar"], ["message", "Ucapan"], ["voice", "Suara"]];
+const FILTERS = [["all", "Semua"], ["photo", "Gambar"], ["message", "Ucapan"], ["voice", "Suara"], ["lane", "Imbas kembali"]];
 
-export function memoryCard(m, { small = false, actions = [] } = {}) {
+// opts.react: { slug, event } shows a heart (and a save/share button on pictures) under the memory.
+export function memoryCard(m, { small = false, actions = [], react = null } = {}) {
   const cls = `memory ${m.type}${small ? " small" : ""}`;
   let body;
   if (m.type === "photo" || m.type === "strip") {
@@ -13,7 +16,21 @@ export function memoryCard(m, { small = false, actions = [] } = {}) {
   } else {
     body = [h("p", { class: "msg serif" }, `“${m.message}”`), h("p", { class: "from" }, `— ${m.name || "Tetamu"}`)];
   }
-  return h("article", { class: cls }, body, actions.length ? h("div", { class: "actions" }, actions) : null);
+  const tags = [m.source === "couple" ? h("span", { class: "tag-pill" }, "Imbas kembali") : null, m.prompt && !small ? h("span", { class: "tag-pill" }, m.prompt) : null].filter(Boolean);
+  const bits = [];
+  if (react && feature(react.event, "reactions")) {
+    const store = getStore();
+    const count = h("span", {}, String(m.hearts || 0));
+    const heart = h("button", { class: `heart${store.isLiked?.(react.slug, m.id) ? " on" : ""}`, "aria-label": "Suka", onclick: async () => {
+      const r = await store.react(react.slug, m.id);
+      count.textContent = String(r.hearts); heart.classList.toggle("on", r.liked);
+    } }, "♥ ", count);
+    bits.push(heart);
+  }
+  if (react && feature(react.event, "share") && (m.type === "photo" || m.type === "strip")) {
+    bits.push(h("button", { class: "heart", "aria-label": "Simpan atau kongsi", onclick: async () => shareOrSave(await fetchBlob(m.mediaUrl), `kenangan-${m.id.slice(0, 6)}.jpg`, react.event.hashtag || "") }, icon("download")));
+  }
+  return h("article", { class: cls }, body, tags.length ? h("div", { class: "tags" }, tags) : null, bits.length ? h("div", { class: "react" }, bits) : null, actions.length ? h("div", { class: "actions" }, actions) : null);
 }
 
 export function wall({ event, slug, go }) {
@@ -25,8 +42,8 @@ export function wall({ event, slug, go }) {
   const draw = () => {
     tabs.replaceChildren(...FILTERS.map(([key, label]) =>
       h("button", { class: key === filter ? "on" : "", onclick: () => { filter = key; draw(); } }, label)));
-    const shown = items.filter((m) => filter === "all" || (filter === "photo" ? m.type === "photo" || m.type === "strip" : m.type === filter));
-    grid.replaceChildren(...(shown.length ? shown.map((m) => memoryCard(m)) : [h("p", { class: "muted" }, "Belum ada kenangan di sini.")]));
+    const shown = items.filter((m) => filter === "all" || (filter === "lane" ? m.source === "couple" : filter === "photo" ? m.type === "photo" || m.type === "strip" : m.type === filter));
+    grid.replaceChildren(...(shown.length ? shown.map((m) => memoryCard(m, { react: { slug, event } })) : [h("p", { class: "muted" }, "Belum ada kenangan di sini.")]));
   };
 
   getStore().listMemories(slug, { status: "approved" }).then((list) => { items = list; draw(); });
@@ -36,6 +53,7 @@ export function wall({ event, slug, go }) {
     h("header", { class: "bar" },
       h("button", { class: "iconbtn", "aria-label": "Kembali", onclick: () => go(`/${slug}`) }, icon("back")),
       h("h1", { class: "serif" }, "Dinding Kenangan"),
+      feature(event, "slideshow") ? h("button", { class: "iconbtn", "aria-label": "Mod persembahan", onclick: () => go(`/${slug}/slideshow`) }, icon("play")) : null,
       h("button", { class: "btn primary slim", onclick: () => go(`/${slug}/create`) }, icon("camera"), "Tambah")
     ),
     h("p", { class: "muted center" }, `${event.couple.first} & ${event.couple.second} · ${event.dateLabel}`),

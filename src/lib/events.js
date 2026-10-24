@@ -17,3 +17,15 @@ export function applyTheme(event) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.ink);
   document.title = `${event.couple.first} & ${event.couple.second} · Kenangan`;
 }
+
+const FEATURE_DEFAULTS = { filters: true, stickers: true, nameOnPhoto: true, reactions: true, prompts: true, share: true, slideshow: true };
+export const feature = (event, name) => ({ ...FEATURE_DEFAULTS, ...(event.features || {}) })[name];
+
+/** Guests who cannot scan the QR type the event code (or the hashtag) instead. */
+export function findByCode(code) {
+  const c = String(code || "").trim().replace(/^#/, "").toLowerCase();
+  if (!c) return null;
+  return Object.values(events).find((e) => e.eventCode?.toLowerCase() === c || e.hashtag?.replace(/^#/, "").toLowerCase() === c) || null;
+}
+
+export const kenangUrl = (slug) => `${location.origin}/${slug}`;

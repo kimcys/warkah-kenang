@@ -1,11 +1,15 @@
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
-import { polaroid, strip, shrink } from "../lib/frames.js";
+import { polaroid, strip, themed, shrink, decorate, LOOKS, stickerOptions } from "../lib/frames.js";
+import { feature } from "../lib/events.js";
+import { shareOrSave } from "../lib/share.js";
 
 // Create flow:  1 choose (camera / upload / message / voice)  2 shoot or pick  3 frame  4 message + consent  5 sent
 export function create({ event, slug, go, mount }) {
   const root = h("main", { class: "page flow" });
-  const state = { photos: [], frame: "polaroid", name: "", message: "", consent: false, voice: null, facing: "user", timer: 0 };
+  const state = { photos: [], frame: "polaroid", name: "", message: "", consent: false, voice: null, facing: "user", timer: 0, look: "none", stickers: [], onPhoto: false, prompt: "" };
+  const LOOK_CSS = { none: "none", warm: "sepia(0.25) saturate(1.2) brightness(1.04)", bw: "grayscale(1) contrast(1.1)", film: "contrast(0.92) sepia(0.18) saturate(0.9)" };
+  const toggleOn = (e) => { [...e.currentTarget.parentNode.children].forEach((b) => b.classList.remove("on")); e.currentTarget.classList.add("on"); };
   let stream = null;
   let recorder = null;
   const stop = () => { stream?.getTracks().forEach((t) => t.stop()); stream = null; };
@@ -14,14 +18,21 @@ export function create({ event, slug, go, mount }) {
   const header = (title, back) => h("header", { class: "bar" },
     h("button", { class: "iconbtn", "aria-label": "Kembali", onclick: back }, icon("back")),
     h("h1", { class: "serif" }, title));
-  const set = (...nodes) => root.replaceChildren(...nodes);
+  const set = (...nodes) => root.replaceChildren(...nodes.filter(Boolean));
 
   /* ---------- 1. choose ---------- */
   function choose() {
     stop(); state.photos = []; state.voice = null;
     const tile = (ico, title, sub, fn) => h("button", { class: "tile", onclick: fn }, icon(ico), h("strong", {}, title), h("span", {}, sub));
+    const prompts = feature(event, "prompts") && event.prompts?.length
+      ? h("section", { class: "prompts" },
+          h("p", { class: "muted" }, "Cabaran (pilihan)"),
+          h("div", { class: "chips left" }, event.prompts.map((text) =>
+            h("button", { class: state.prompt === text ? "on" : "", onclick: (e) => { const on = state.prompt !== text; state.prompt = on ? text : ""; [...e.currentTarget.parentNode.children].forEach((b) => b.classList.remove("on")); on && e.currentTarget.classList.add("on"); } }, text))))
+      : null;
     set(
       header("Cipta Kenangan", () => go(`/${slug}`)),
+      prompts,
       h("div", { class: "tiles" },
         tile("camera", "Swafoto", "Ambil gambar dengan kamera", () => camera()),
         tile("images", "Muat naik", "Pilih dari galeri telefon", () => pick()),
@@ -56,6 +67,11 @@ export function create({ event, slug, go, mount }) {
       ctx.drawImage(video, 0, 0, c.width, c.height);
       return c.toDataURL("image/jpeg", 0.9);
     };
+    video.style.filter = LOOK_CSS[state.look];
+    const looks = feature(event, "filters")
+      ? h("div", { class: "chips" }, LOOKS.map(([k, label]) =>
+          h("button", { class: state.look === k ? "on" : "", onclick: (e) => { state.look = k; video.style.filter = LOOK_CSS[k]; toggleOn(e); } }, label)))
+      : null;
     const shoot = async () => {
       if (!stream) return;
       if (state.timer) {
@@ -81,7 +97,8 @@ export function create({ event, slug, go, mount }) {
         h("button", { class: "shutter", "aria-label": "Ambil gambar", onclick: shoot }),
         timers
       ),
-      modes
+      modes,
+      looks
     );
     start();
   }
@@ -105,22 +122,46 @@ export function create({ event, slug, go, mount }) {
   async function frameStep() {
     stop();
     const preview = h("div", { class: "preview" });
-    const draw = async () => {
-      const blob = state.photos.length > 1 || state.type === "strip"
-        ? await strip({ photos: state.photos, event, tone: state.frame === "strip-sage" ? "sage" : "cream" })
-        : state.frame.startsWith("strip")
-          ? await strip({ photos: state.photos, event, tone: state.frame === "strip-sage" ? "sage" : "cream" })
-          : await polaroid({ photo: state.photos[0], event, caption: state.message });
+    let drawing = Promise.resolve();
+    const draw = () => (drawing = drawing.then(async () => {
+      const from = state.onPhoto ? state.name.trim() : "";
+      const looked = await Promise.all(state.photos.map((p) => decorate(p, { look: state.look, stickers: state.stickers, event })));
+      const tone = state.frame === "strip-sage" ? "sage" : "cream";
+      const blob = state.photos.length > 1 || state.frame.startsWith("strip")
+        ? await strip({ photos: looked, event, tone, from })
+        : state.frame === "themed"
+          ? await themed({ photo: looked[0], event, from })
+          : await polaroid({ photo: looked[0], event, caption: state.message, from });
       state.blob = blob;
       preview.replaceChildren(h("img", { src: URL.createObjectURL(blob), alt: "Pratonton bingkai" }));
-    };
-    const frames = state.photos.length > 1 ? [["strip-cream", "Strip krim"], ["strip-sage", "Strip hijau"]] : [["polaroid", "Polaroid"], ["strip-cream", "Strip krim"]];
+    }));
+    const frames = state.photos.length > 1
+      ? [["strip-cream", "Strip krim"], ["strip-sage", "Strip hijau"]]
+      : [["polaroid", "Polaroid"], ["themed", "Tema majlis"], ["strip-cream", "Strip krim"]];
     if (!frames.some(([k]) => k === state.frame)) state.frame = frames[0][0];
     const chips = h("div", { class: "chips" }, frames.map(([k, label]) =>
-      h("button", { class: k === state.frame ? "on" : "", onclick: async (e) => { state.frame = k; [...e.currentTarget.parentNode.children].forEach((b) => b.classList.remove("on")); e.currentTarget.classList.add("on"); await draw(); } }, label)));
+      h("button", { class: k === state.frame ? "on" : "", onclick: (e) => { state.frame = k; toggleOn(e); draw(); } }, label)));
+    const looks = feature(event, "filters")
+      ? h("div", { class: "chips" }, LOOKS.map(([k, label]) =>
+          h("button", { class: state.look === k ? "on" : "", onclick: (e) => { state.look = k; toggleOn(e); draw(); } }, label)))
+      : null;
+    const stickers = feature(event, "stickers")
+      ? h("div", { class: "chips" }, stickerOptions(event).map(([k, text]) =>
+          h("button", { class: state.stickers.includes(k) ? "on" : "", onclick: (e) => {
+            state.stickers = state.stickers.includes(k) ? state.stickers.filter((x) => x !== k) : [...state.stickers, k];
+            e.currentTarget.classList.toggle("on"); draw();
+          } }, text)))
+      : null;
+    const nameField = feature(event, "nameOnPhoto")
+      ? h("label", { class: "consent" },
+          h("input", { type: "checkbox", checked: state.onPhoto, onchange: (e) => { state.onPhoto = e.target.checked; nameInput.hidden = !state.onPhoto; draw(); } }),
+          h("span", {}, "Letak nama saya pada gambar"))
+      : null;
+    const nameInput = h("input", { type: "text", class: "inline-name", maxlength: 40, placeholder: "Nama anda", value: state.name, hidden: !state.onPhoto });
+    nameInput.addEventListener("change", () => { state.name = nameInput.value; draw(); });
     set(
-      header("Pilih bingkai", choose), preview, chips,
-      h("button", { class: "btn primary", onclick: () => { state.type = state.photos.length > 1 || state.frame.startsWith("strip") ? "strip" : "photo"; compose(); } }, "Seterusnya")
+      header("Pilih bingkai", choose), preview, chips, looks, stickers, nameField, nameInput,
+      h("button", { class: "btn primary", onclick: () => { state.name = nameInput.value || state.name; state.type = state.photos.length > 1 || state.frame.startsWith("strip") ? "strip" : "photo"; compose(); } }, "Seterusnya")
     );
     await draw();
   }
@@ -165,7 +206,7 @@ export function create({ event, slug, go, mount }) {
   /* ---------- 4. message + consent ---------- */
   function compose() {
     const name = h("input", { type: "text", maxlength: 60, placeholder: "Nama anda", autocomplete: "name", value: state.name });
-    const msg = h("textarea", { maxlength: 400, rows: 4, placeholder: state.type === "message" ? "Tulis ucapan anda…" : "Ucapan (pilihan)" }, state.message);
+    const msg = h("textarea", { maxlength: 400, rows: 4, placeholder: state.type === "message" ? (state.prompt || "Tulis ucapan anda…") : "Ucapan (pilihan)" }, state.message);
     const consent = h("input", { type: "checkbox", checked: state.consent });
     const send = h("button", { class: "btn primary", disabled: true }, "Hantar");
     const check = () => { send.disabled = !(consent.checked && name.value.trim() && (state.type !== "message" || msg.value.trim())); };
@@ -174,7 +215,8 @@ export function create({ event, slug, go, mount }) {
     send.addEventListener("click", async () => {
       send.disabled = true; send.textContent = "Menghantar…";
       try {
-        await getStore().addMemory(slug, { type: state.type, name: name.value.trim(), message: msg.value.trim(), frame: state.type === "photo" || state.type === "strip" ? state.frame : "" }, state.blob || null);
+        await getStore().addMemory(slug, { type: state.type, name: name.value.trim(), message: msg.value.trim(), frame: state.type === "photo" || state.type === "strip" ? state.frame : "", prompt: state.prompt }, state.blob || null);
+        state.lastBlob = state.type === "photo" || state.type === "strip" ? state.blob : null;
         sent();
       } catch (err) {
         console.error(err); toast("Maaf, tidak dapat menghantar. Cuba lagi."); send.disabled = false; send.textContent = "Hantar";
@@ -184,6 +226,7 @@ export function create({ event, slug, go, mount }) {
     set(
       header("Hantar kenangan", back),
       state.blob && state.type !== "message" && state.type !== "voice" ? h("img", { class: "thumb", src: URL.createObjectURL(state.blob), alt: "" }) : null,
+      state.prompt ? h("p", { class: "prompt-note" }, `Cabaran: ${state.prompt}`) : null,
       h("label", { class: "field" }, "Nama", name),
       h("label", { class: "field" }, state.type === "message" ? "Ucapan" : "Ucapan (pilihan)", msg),
       h("label", { class: "consent" }, consent, h("span", {}, "Saya bersetuju kenangan ini dipaparkan di dinding kenangan selepas diluluskan oleh pasangan. Saya tidak akan memuat naik gambar yang tidak sesuai.")),
@@ -194,11 +237,16 @@ export function create({ event, slug, go, mount }) {
 
   /* ---------- 5. sent ---------- */
   function sent() {
-    stop(); state.blob = null; state.message = ""; state.consent = false;
+    stop();
+    const mine = state.lastBlob;
+    const thanks = getStore().getSettings?.(slug).thanks;
+    state.blob = null; state.message = ""; state.consent = false; state.prompt = ""; state.stickers = [];
     set(
       h("div", { class: "sent" }, h("span", { class: "tick" }, icon("check")),
         h("h1", { class: "serif" }, "Terima kasih!"),
         h("p", {}, "Kenangan anda telah dihantar. Ia akan muncul di dinding selepas diluluskan oleh pasangan."),
+        thanks ? h("p", { class: "thanks serif" }, `“${thanks}”`) : null,
+        mine && feature(event, "share") ? h("button", { class: "btn light", onclick: () => shareOrSave(mine, "kenangan.jpg", `${event.couple.first} & ${event.couple.second} ${event.hashtag || ""}`.trim()) }, icon("download"), "Simpan / kongsi gambar") : null,
         h("button", { class: "btn primary", onclick: choose }, "Tambah lagi"),
         h("button", { class: "btn light", onclick: () => go(`/${slug}/wall`) }, "Lihat dinding"))
     );

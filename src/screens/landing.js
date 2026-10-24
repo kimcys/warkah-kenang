@@ -24,6 +24,7 @@ export function landing({ event, slug, go }) {
         h("p", { class: "eyebrow" }, `MAJLIS PERKAHWINAN · ${event.dateLabel}`),
         h("h1", { class: "names serif" }, `${couple.first} & ${couple.second}`),
         h("p", { class: "tag" }, "Tinggalkan sedikit kenangan bersama kami"),
+        event.hashtag ? h("p", { class: "hashtag" }, event.hashtag) : null,
         h("button", { class: "btn primary", onclick: () => go(`/${slug}/create`) }, icon("camera"), "Cipta Kenangan"),
         h("button", { class: "btn light", onclick: () => go(`/${slug}/wall`) }, icon("images"), "Lihat Kenangan (", count, ")")
       )

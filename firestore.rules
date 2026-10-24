@@ -13,17 +13,37 @@ service cloud.firestore {
     match /events/{slug}/memories/{id} {
       allow read: if resource.data.status == "approved" || isOwner(slug);
 
-      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "mediaPath", "status", "createdAt"])
+      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "mediaPath", "status", "createdAt"])
         && request.resource.data.status == "pending"
         && request.resource.data.type in ["photo", "strip", "message", "voice"]
         && validText(request.resource.data.name, 60)
         && validText(request.resource.data.message, 400)
         && request.resource.data.createdAt is timestamp;
 
+      // the couple's own "memory lane" photos go straight to approved
+      allow create: if isOwner(slug) && request.resource.data.source == "couple" && request.resource.data.status == "approved";
+
       allow update: if isOwner(slug)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
         && request.resource.data.status in ["pending", "approved", "rejected"];
       allow delete: if isOwner(slug);
+
+      // Hearts: one document per device (id = random device id), counted with an aggregate query.
+      // Only on approved memories; a device can add or remove its own heart.
+      match /hearts/{device} {
+        allow read: if true;
+        allow create: if get(/databases/$(database)/documents/events/$(slug)/memories/$(id)).data.status == "approved"
+          && request.resource.data.keys().hasOnly(["at"]);
+        allow delete: if true;
+      }
+    }
+
+    // Couple-controlled settings: thank-you note, auto-approve mode. Public read (the guest sees the note).
+    // NOTE: auto-approve of written messages needs a Cloud Function / Worker; the rules above never let a guest
+    // create "approved" documents. The couple's own "memory lane" photos are written by the signed-in owner.
+    match /events/{slug}/settings/main {
+      allow read: if true;
+      allow write: if isOwner(slug);
     }
   }
 }

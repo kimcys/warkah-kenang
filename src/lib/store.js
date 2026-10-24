@@ -1,9 +1,16 @@
 // Storage behind one small interface, so the app does not care where memories live.
 //
 //   listMemories(slug, { status })   -> [{ id, type, name, message, frame, status, createdAt, mediaUrl }]
-//   addMemory(slug, memory, blob)    -> id           (status starts as "pending": the couple approves first)
+//   addMemory(slug, memory, blob, { status })
+//                                    -> id           (status starts as "pending": the couple approves first.
+//                                                     { status: "approved" } is for the couple's own uploads only;
+//                                                     settings.autoApprove === "text" approves written messages.)
 //   setStatus(slug, id, status)      -> void         ("approved" | "rejected" | "pending")
+//   setStatusMany(slug, ids, status) -> void         (bulk approve / reject)
 //   removeMemory(slug, id)           -> void
+//   react(slug, id)                  -> { hearts, liked }   (toggle a heart; one per device, no account)
+//   getSettings(slug) / setSettings(slug, patch)
+//                                    -> { autoApprove: "off" | "text", thanks: "" }
 //
 // "demo": IndexedDB on this phone only (no account, nothing leaves the device). Used by the demo page and for
 //         trying the flow offline.
@@ -35,6 +42,10 @@ const tx = (db, mode, fn) =>
     t.onerror = () => reject(t.error);
   });
 
+const SETTING_DEFAULTS = { autoApprove: "off", thanks: "" };
+const lsGet = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+const lsSet = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } };
+
 function createDemoStore() {
   const urls = new Map();
   const toUrl = (m) => {
@@ -56,23 +67,49 @@ function createDemoStore() {
         .sort((a, b) => b.createdAt - a.createdAt)
         .map(({ blob, ...m }) => ({ ...m, mediaUrl: toUrl({ id: m.id, blob }) }));
     },
-    async addMemory(slug, memory, blob) {
+    async addMemory(slug, memory, blob, { status } = {}) {
       const db = await openDb();
       const id = (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()) + Math.random().toString(16).slice(2);
-      const record = { ...memory, id, slug, status: "pending", createdAt: Date.now(), blob: blob || null };
+      const auto = !status && memory.type === "message" && this.getSettings(slug).autoApprove === "text";
+      const record = { ...memory, id, slug, status: status || (auto ? "approved" : "pending"), hearts: 0, createdAt: Date.now(), blob: blob || null };
       await tx(db, "readwrite", (os) => os.put(record));
       return id;
     },
     async setStatus(slug, id, status) {
+      await this.setStatusMany(slug, [id], status);
+    },
+    async setStatusMany(slug, ids, status) {
+      const db = await openDb();
+      for (const id of ids) {
+        const m = await new Promise((resolve, reject) => {
+          const req = db.transaction(STORE).objectStore(STORE).get(id);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        if (!m || m.slug !== slug) continue;
+        await tx(db, "readwrite", (os) => os.put({ ...m, status }));
+      }
+    },
+    async react(slug, id) {
+      const key = `kenang-liked-${slug}`;
+      const liked = new Set(lsGet(key, []));
+      const on = !liked.has(id);
+      on ? liked.add(id) : liked.delete(id);
+      lsSet(key, [...liked]);
       const db = await openDb();
       const m = await new Promise((resolve, reject) => {
         const req = db.transaction(STORE).objectStore(STORE).get(id);
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
-      if (!m || m.slug !== slug) return;
-      await tx(db, "readwrite", (os) => os.put({ ...m, status }));
+      if (!m) return { hearts: 0, liked: on };
+      const hearts = Math.max(0, (m.hearts || 0) + (on ? 1 : -1));
+      await tx(db, "readwrite", (os) => os.put({ ...m, hearts }));
+      return { hearts, liked: on };
     },
+    isLiked(slug, id) { return lsGet(`kenang-liked-${slug}`, []).includes(id); },
+    getSettings(slug) { return { ...SETTING_DEFAULTS, ...lsGet(`kenang-settings-${slug}`, {}) }; },
+    setSettings(slug, patch) { lsSet(`kenang-settings-${slug}`, { ...this.getSettings(slug), ...patch }); },
     async removeMemory(slug, id) {
       const db = await openDb();
       await tx(db, "readwrite", (os) => os.delete(id));

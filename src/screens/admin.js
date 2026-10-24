@@ -1,36 +1,115 @@
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
+import { shrink, polaroid } from "../lib/frames.js";
 import { memoryCard } from "./wall.js";
 
-// Couple's page: approve / reject what guests added, download the approved ones.
+// Couple's page: stats, approve / reject, settings, own "memory lane" photos, voice playlist, links to the print pages.
 // DEMO: open to anyone on this phone. In production this sits behind Firebase sign-in (owners of events/<slug>).
-export function admin({ event, slug, go }) {
-  const list = h("div", { class: "wall" });
+export function admin({ event, slug, go, mount }) {
   const store = getStore();
-  const bar = h("div", { class: "note" });
+  const list = h("div", { class: "wall" });
+  const stats = h("div", { class: "stats" });
+  const bulk = h("div", { class: "bulk" });
+  const playlist = h("section", { class: "panel" });
+  const settings = store.getSettings(slug);
+  let player;
+  mount(() => player?.pause());
+
+  const stat = (n, label) => h("div", {}, h("strong", {}, String(n)), h("span", {}, label));
 
   const load = async () => {
     const all = await store.listMemories(slug);
     const pending = all.filter((m) => m.status === "pending");
     const approved = all.filter((m) => m.status === "approved");
-    bar.textContent = `${pending.length} menunggu kelulusan · ${approved.length} diluluskan`;
+    const guests = new Set(all.filter((m) => m.source !== "couple").map((m) => (m.name || "").trim().toLowerCase()).filter(Boolean));
+    const count = (type) => approved.filter((m) => m.type === type).length;
+    stats.replaceChildren(
+      stat(guests.size, "tetamu"), stat(pending.length, "menunggu"), stat(approved.length, "diluluskan"),
+      stat(count("photo") + count("strip"), "gambar"), stat(count("message"), "ucapan"), stat(count("voice"), "suara"),
+      stat(approved.reduce((n, m) => n + (m.hearts || 0), 0), "♥")
+    );
+    bulk.replaceChildren(...(pending.length ? [h("button", { class: "btn primary slim", onclick: async () => {
+      await store.setStatusMany(slug, pending.map((m) => m.id), "approved"); toast(`${pending.length} diluluskan`); load();
+    } }, `Luluskan semua (${pending.length})`)] : []));
+
+    const voices = approved.filter((m) => m.type === "voice");
+    playlist.replaceChildren(
+      h("h2", { class: "serif" }, "Nota suara"),
+      voices.length ? h("div", {},
+        h("button", { class: "btn light slim", onclick: () => playAll(voices) }, icon("play"), `Mainkan semua (${voices.length})`),
+        h("ul", { class: "plain" }, voices.map((m) => h("li", {}, m.name || "Tetamu", " ", h("a", { class: "link", href: m.mediaUrl, download: `suara-${(m.name || "tetamu").replace(/\W+/g, "-")}.webm` }, "Muat turun")))))
+        : h("p", { class: "muted" }, "Belum ada nota suara yang diluluskan.")
+    );
+
     const act = (m, status, label) => h("button", { class: `btn slim ${status === "approved" ? "primary" : "light"}`, onclick: async () => { await store.setStatus(slug, m.id, status); toast(status === "approved" ? "Diluluskan" : "Ditolak"); load(); } }, label);
     list.replaceChildren(
       ...(pending.length
         ? pending.map((m) => memoryCard(m, { actions: [act(m, "approved", "Luluskan"), act(m, "rejected", "Tolak")] }))
         : [h("p", { class: "muted" }, "Tiada kenangan menunggu kelulusan.")]),
-      ...(approved.length ? [h("h2", { class: "serif full" }, "Diluluskan"), ...approved.map((m) => memoryCard(m, { actions: [h("a", { class: "btn light slim", href: m.mediaUrl, download: `kenangan-${m.id.slice(0, 6)}.jpg` }, icon("download"), "Muat turun")] }))] : [])
+      ...(approved.length ? [h("h2", { class: "serif full" }, "Diluluskan"), ...approved.map((m) => memoryCard(m, { actions: [
+        m.mediaUrl && m.type !== "voice" ? h("a", { class: "btn light slim", href: m.mediaUrl, download: `kenangan-${m.id.slice(0, 6)}.jpg` }, icon("download"), "Muat turun") : null,
+        act(m, "rejected", "Sembunyi")].filter(Boolean) }))] : [])
     );
   };
+
+  function playAll(voices) {
+    player?.pause();
+    let i = 0;
+    const playNext = () => {
+      if (i >= voices.length) return;
+      player = new Audio(voices[i].mediaUrl);
+      toast(`Memainkan: ${voices[i].name || "Tetamu"}`);
+      i += 1;
+      player.onended = playNext;
+      player.play().catch(() => toast("Tekan sekali lagi untuk main"));
+    };
+    playNext();
+  }
+
+  /* ---------- settings ---------- */
+  const auto = h("input", { type: "checkbox", checked: settings.autoApprove === "text" });
+  auto.addEventListener("change", () => { store.setSettings(slug, { autoApprove: auto.checked ? "text" : "off" }); toast("Disimpan"); });
+  const thanks = h("textarea", { rows: 3, maxlength: 240, placeholder: "Contoh: Terima kasih kerana hadir dan meraikan hari bahagia kami." }, settings.thanks);
+  const saveThanks = h("button", { class: "btn light slim", onclick: () => { store.setSettings(slug, { thanks: thanks.value.trim() }); toast("Mesej terima kasih disimpan"); } }, "Simpan mesej");
+
+  /* ---------- memory lane: the couple's own throwback photos, approved straight away ---------- */
+  const laneCaption = h("input", { type: "text", maxlength: 80, placeholder: "Kapsyen (pilihan), cth. Kali pertama kami berjumpa" });
+  const laneFile = h("input", { type: "file", accept: "image/*", hidden: true });
+  laneFile.addEventListener("change", async () => {
+    const file = laneFile.files[0];
+    if (!file) return;
+    try {
+      const small = await shrink(URL.createObjectURL(file));
+      const blob = await polaroid({ photo: small.url, event, caption: laneCaption.value.trim() });
+      await store.addMemory(slug, { type: "photo", name: `${event.couple.first} & ${event.couple.second}`, message: laneCaption.value.trim(), frame: "polaroid", source: "couple" }, blob, { status: "approved" });
+      laneCaption.value = ""; laneFile.value = ""; toast("Ditambah ke dinding"); load();
+    } catch (err) { console.error(err); toast("Gambar tidak dapat ditambah"); }
+  });
+
   load();
 
-  return h("main", { class: "page wallpage" },
+  return h("main", { class: "page wallpage adminpage" },
     h("header", { class: "bar" },
       h("button", { class: "iconbtn", "aria-label": "Kembali", onclick: () => go(`/${slug}`) }, icon("back")),
       h("h1", { class: "serif" }, "Dashboard Pasangan")
     ),
-    bar,
     h("p", { class: "muted center" }, "Mod demo: tanpa log masuk. Versi sebenar memerlukan log masuk pasangan."),
+    stats,
+    h("nav", { class: "quick" },
+      h("button", { class: "btn light slim", onclick: () => go(`/${slug}/slideshow`) }, icon("play"), "Persembahan"),
+      h("button", { class: "btn light slim", onclick: () => go(`/${slug}/standee`) }, icon("images"), "Standee QR"),
+      h("button", { class: "btn light slim", onclick: () => go(`/${slug}/keepsake`) }, icon("download"), "Album")),
+    h("section", { class: "panel" },
+      h("h2", { class: "serif" }, "Tetapan"),
+      h("label", { class: "consent" }, auto, h("span", {}, "Luluskan ucapan bertulis secara automatik (gambar dan suara tetap disemak)")),
+      h("label", { class: "field" }, "Mesej terima kasih untuk tetamu", thanks), saveThanks),
+    h("section", { class: "panel" },
+      h("h2", { class: "serif" }, "Imbas kembali"),
+      h("p", { class: "muted" }, "Tambah gambar lama anda berdua sebelum majlis. Terus muncul di dinding."),
+      h("label", { class: "field" }, "Kapsyen", laneCaption),
+      h("button", { class: "btn light slim", onclick: () => laneFile.click() }, icon("images"), "Pilih gambar"), laneFile),
+    playlist,
+    bulk,
     list
   );
 }

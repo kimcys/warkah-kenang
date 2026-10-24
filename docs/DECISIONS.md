@@ -12,6 +12,36 @@
 | Demo store | IndexedDB on the guest's own phone | Lets the whole flow run with no account; swapped for Firebase through `src/lib/store.js`. |
 | Foto scope | Per Company Profile: uploads, selfie + timer, polaroid, 1-2 strips, messages, voice, wall, 14 days | Video, boomerang, 3-strips, ZIP, 30 days are Kenang Penuh. |
 
+## Candidate features
+
+Status: **built (demo store)** = works end to end in the app on the IndexedDB demo store; **needs backend** = UI done, the Firebase store still has to implement it; **held** = deliberately not built.
+
+**Guest experience**
+- Filters and stickers: warm, B&W, film grain; per-event stickers (initials, date, hashtag), as canvas overlays. **Built (demo store)**
+- Themed frame ("Tema majlis") using the couple's theme colours, names, date, hashtag. **Built.** Per-theme ornament art for royal-gold / glasshouse still to design.
+- Optional guest name on the photo caption ("dari Aiman"). **Built**
+- Reactions on the wall: tap-to-like per memory, no accounts. **Built (demo store)**; Firestore needs the `hearts` subcollection (rules written).
+- Prompts or challenges, set per event in `events/<slug>.json` (`prompts`). **Built**
+- Guest download and share through the phone share sheet, on the thank-you screen and on every wall photo. **Built**
+
+**Couple side**
+- Wall slideshow mode `/<slug>/slideshow`: full-screen rotation, polls every 5 s, new memories jump the queue, QR in the corner. **Built**
+- Bulk approve **built**. Auto-approve for written messages **built (demo store)**; **needs backend** (a guest must never write "approved" under the current rules, so a Worker or Cloud Function does it).
+- Keepsake album `/<slug>/keepsake`, print to PDF. **Built.** Paid-extra gating is a pricing decision, not made.
+- Voice notes: play-all playlist + per-note download in the dashboard. **Built.** One merged audio file is **held** (needs an audio encoder; not worth it before storage exists).
+- Stats **built**. Thank-you note the couple writes, shown to guests on the "sent" screen **built**. Pushing a message to guests afterwards is **held**: guests give no phone number or email.
+
+**Distribution**
+- QR standee / table card `/<slug>/standee` (A4, A5, A6), print to PDF. **Built**
+- `features.kenang` button on the invitation: **not built** (change belongs in warkah-engine). Post-event reminder: **held** (no guest contact data).
+- Event code or hashtag at `/join`. **Built**
+
+**Later or premium**
+- Video and boomerang (Kenang Penuh): **not built**, needs media storage first.
+- Pre-event "memory lane": couple uploads throwback photos from the dashboard, shown on the wall with an "Imbas kembali" tab. **Built**
+- AI captions or photo clean-up: **held** (cost, unpredictable results).
+- Photo booth printer integration: **held** (niche, complex).
+
 ## Open
 
 - Storage: Cloudflare R2 + Worker (profile's choice) vs Firebase Storage (needs Blaze). `docs/STORAGE.md`.
