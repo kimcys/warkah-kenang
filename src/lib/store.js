@@ -12,7 +12,7 @@
 //   myReaction(slug, id)             -> emoji | null
 //   listComments(slug, id) / addComment(slug, id, { name, text }) / removeComment(slug, id, commentId)
 //   getSettings(slug) / setSettings(slug, patch)
-//                                    -> { autoApprove: "off" | "text" | "all", thanks: "" }
+//                                    -> { autoApprove: "off" | "text" | "all", thanks: "", quiz: [{ q, options, answer }] }
 //                                       "text" approves written messages on arrival, "all" approves everything.
 //
 // "demo": IndexedDB on this phone only (no account, nothing leaves the device). Used by the demo page and for
@@ -46,7 +46,7 @@ const tx = (db, mode, fn) =>
     t.onerror = () => reject(t.error);
   });
 
-const SETTING_DEFAULTS = { autoApprove: "off", thanks: "" };
+const SETTING_DEFAULTS = { autoApprove: "off", thanks: "", quiz: [] };
 const lsGet = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 const lsSet = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } };
 

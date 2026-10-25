@@ -13,9 +13,10 @@ import { keepsake } from "./screens/keepsake.js";
 import { join } from "./screens/join.js";
 import { studio } from "./screens/studio.js";
 import { report } from "./screens/report.js";
+import { quiz } from "./screens/quiz.js";
 import { t } from "./lib/i18n.js";
 
-// Routes: /<slug>  /<slug>/create  /wall  /admin  /slideshow  /standee  /keepsake  /report     /join (event code)     /studio (Warkah admin)     ("/" opens the demo)
+// Routes: /<slug>  /<slug>/create  /wall  /admin  /slideshow  /standee  /keepsake  /report  /quiz     /join (event code)     /studio (Warkah admin)     ("/" opens the demo)
 const app = document.getElementById("app");
 let current = { cleanup: null };
 let renderToken = 0;
@@ -51,7 +52,7 @@ async function render() {
     return;
   }
   const ctx = { event, slug, go, rerender: render, mount: (cleanup) => (current.cleanup = cleanup) };
-  const screens = { "": landing, create, wall, admin, slideshow, standee, keepsake, report };
+  const screens = { "": landing, create, wall, admin, slideshow, standee, keepsake, report, quiz };
   // settings (thank-you note, auto-approve mode) come from Firestore when the real store is on; do not wait long for them
   await Promise.race([Promise.resolve(getStore().preload?.(slug)), new Promise((r) => setTimeout(r, 1500))]);
   if (token !== renderToken) return;

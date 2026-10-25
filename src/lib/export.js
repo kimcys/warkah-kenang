@@ -36,6 +36,7 @@ export async function buildKeepsakeZip({ event, memories, onProgress }) {
     const name = `${folder}/${pad(++counters[folder])}-${safe(who)}.${extOf(blob, m.mediaUrl)}`;
     files.push({ name, data: blob, date });
     if (m.message) lines.push(`${who} (${name}): ${m.message}`, "");
+    if (m.captions) lines.push(`Sari kata (${name}): ${m.captions}`, "");
   }
   files.push({ name: "ucapan.txt", data: new TextEncoder().encode(lines.join("\n")), date: new Date() });
   return { blob: await makeZip(files, onProgress), counts: { ...counters, ucapan: approved.filter((m) => m.type === "message").length } };

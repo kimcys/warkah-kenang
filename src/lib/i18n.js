@@ -22,9 +22,22 @@ export function t(ms, vars) {
   return text;
 }
 
-/** Small BM | EN switch. `onChange` re-renders the current screen. */
+// Larger text for older guests: the whole page scales (rem units) and small print gets a floor. Remembered on this phone.
+const SIZE_KEY = "kenang-text";
+let large = false;
+try { large = localStorage.getItem(SIZE_KEY) === "large"; } catch { /* private mode */ }
+const applySize = () => document.documentElement.toggleAttribute("data-large", large);
+applySize();
+
+/** Small BM | EN switch plus an "A+" large-text toggle. `onChange` re-renders the current screen. */
 export function langSwitch(onChange) {
+  const size = h("button", { class: `size${large ? " on" : ""}`, "aria-pressed": String(large), "aria-label": t("Teks besar"), onclick: () => {
+    large = !large; applySize();
+    try { localStorage.setItem(SIZE_KEY, large ? "large" : "normal"); } catch { /* private mode */ }
+    size.classList.toggle("on", large); size.setAttribute("aria-pressed", String(large));
+  } }, "A+");
   return h("div", { class: "lang", role: "group", "aria-label": "Language" },
     [["ms", "BM"], ["en", "EN"]].map(([code, label]) =>
-      h("button", { class: lang === code ? "on" : "", "aria-pressed": lang === code ? "true" : "false", onclick: () => { if (lang !== code) { setLang(code); onChange(); } } }, label)));
+      h("button", { class: lang === code ? "on" : "", "aria-pressed": lang === code ? "true" : "false", onclick: () => { if (lang !== code) { setLang(code); onChange(); } } }, label)),
+    size);
 }

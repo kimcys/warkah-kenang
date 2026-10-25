@@ -22,11 +22,12 @@ service cloud.firestore {
     match /events/{slug}/memories/{id} {
       allow read: if resource.data.status == "approved" || isOwner(slug);
 
-      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "mediaPath", "status", "createdAt", "expireAt"])
+      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "mediaPath", "captions", "status", "createdAt", "expireAt"])
         && request.resource.data.status == "pending"
         && request.resource.data.type in ["photo", "strip", "message", "voice", "video", "boomerang"]
         && validText(request.resource.data.name, 60)
         && validText(request.resource.data.message, 400)
+        && (!("captions" in request.resource.data) || validText(request.resource.data.captions, 600))
         && request.resource.data.createdAt is timestamp
         && validExpiry(request.resource.data.expireAt);
 
@@ -44,13 +45,14 @@ service cloud.firestore {
 
       // Auto-approve "all": every kind of memory (photo, strip, voice, video, boomerang, message) is approved on arrival.
       // The couple can still hide anything afterwards from the dashboard.
-      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "mediaPath", "status", "createdAt", "expireAt"])
+      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "mediaPath", "captions", "status", "createdAt", "expireAt"])
         && request.resource.data.status == "approved"
         && request.resource.data.type in ["photo", "strip", "message", "voice", "video", "boomerang"]
         && exists(/databases/$(database)/documents/events/$(slug)/settings/main)
         && get(/databases/$(database)/documents/events/$(slug)/settings/main).data.autoApprove == "all"
         && validText(request.resource.data.name, 60)
         && validText(request.resource.data.message, 400)
+        && (!("captions" in request.resource.data) || validText(request.resource.data.captions, 600))
         && request.resource.data.createdAt is timestamp
         && validExpiry(request.resource.data.expireAt);
 

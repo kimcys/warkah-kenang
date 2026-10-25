@@ -1,11 +1,13 @@
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
-import { polaroid, strip, themed, shrink, decorate, looks, stickerOptions, messageCard, cardToneOptions } from "../lib/frames.js";
+import { polaroid, strip, themed, shrink, decorate, looks, stickerOptions, messageCard, storyCard, cardToneOptions } from "../lib/frames.js";
 import { feature } from "../lib/events.js";
 import { shareOrSave } from "../lib/share.js";
 import { startRecording, captureBoomerang, supportsRecording, clipExt } from "../lib/media.js";
 import { runCountdown } from "../lib/countdown.js";
 import { t, langSwitch } from "../lib/i18n.js";
+import { doneHere, markDone } from "../lib/challenges.js";
+import { listen } from "../lib/captions.js";
 
 // Create flow:  1 choose (camera / upload / message / voice)  2 shoot or pick  3 frame  4 message + consent  5 sent
 export function create({ event, slug, go, mount, rerender }) {
@@ -28,13 +30,14 @@ export function create({ event, slug, go, mount, rerender }) {
 
   /* ---------- 1. choose ---------- */
   function choose() {
-    stop(); state.photos = []; state.voice = null;
+    stop(); state.photos = []; state.voice = null; state.captions = "";
     const tile = (ico, title, sub, fn) => h("button", { class: "tile", onclick: fn }, icon(ico), h("strong", {}, title), h("span", {}, sub));
+    const done = doneHere(slug);
     const prompts = feature(event, "prompts") && event.prompts?.length
       ? h("section", { class: "prompts" },
-          h("p", { class: "muted" }, t("Cabaran (pilihan)")),
+          h("p", { class: "muted" }, `${t("Cabaran (pilihan)")}${done.length ? ` · ${t("{done}/{n} cabaran", { done: done.length, n: event.prompts.length })}` : ""}`),
           h("div", { class: "chips left" }, event.prompts.map((text) =>
-            h("button", { class: state.prompt === text ? "on" : "", onclick: (e) => { const on = state.prompt !== text; state.prompt = on ? text : ""; [...e.currentTarget.parentNode.children].forEach((b) => b.classList.remove("on")); on && e.currentTarget.classList.add("on"); } }, text))))
+            h("button", { class: state.prompt === text ? "on" : "", onclick: (e) => { const on = state.prompt !== text; state.prompt = on ? text : ""; [...e.currentTarget.parentNode.children].forEach((b) => b.classList.remove("on")); on && e.currentTarget.classList.add("on"); } }, `${done.includes(text) ? "✓ " : ""}${text}`))))
       : null;
     set(
       header(t("Cipta Kenangan"), () => go(`/${slug}`)),
@@ -248,10 +251,12 @@ export function create({ event, slug, go, mount, rerender }) {
       if (kind === "video") {
         if (rec) { rec.stop(); return; }
         await countdown();
+        const speech = listen();
         rec = startRecording(stream, { maxSeconds: max, onTick: (s) => (clock.textContent = `0:${String(Math.floor(s)).padStart(2, "0")} / 0:${String(max).padStart(2, "0")}`) });
         shutter.classList.add("recording");
         const { blob } = await rec.done;
         rec = null; stop();
+        state.captions = speech.stop();
         state.blob = blob;
         clipPreview();
       } else {
@@ -336,6 +341,8 @@ export function create({ event, slug, go, mount, rerender }) {
     const isCard = state.type === "message";
     const name = h("input", { type: "text", maxlength: 60, placeholder: t("Nama anda"), autocomplete: "name", value: state.name });
     const msg = h("textarea", { maxlength: 400, rows: 4, placeholder: isCard ? (state.prompt || t("Tulis ucapan anda…")) : t("Ucapan (pilihan)") }, state.message);
+    const isVideo = state.type === "video";
+    const captions = h("textarea", { maxlength: 600, rows: 3, placeholder: t("Taip sari kata supaya saudara yang kurang mendengar dapat mengikuti.") }, state.captions || "");
     const consent = h("input", { type: "checkbox", checked: state.consent });
     const send = h("button", { class: "btn primary", disabled: true }, t("Hantar"));
     const check = () => { send.disabled = !(consent.checked && name.value.trim() && (!isCard || msg.value.trim())); };
@@ -358,10 +365,11 @@ export function create({ event, slug, go, mount, rerender }) {
     send.addEventListener("click", async () => {
       send.disabled = true; send.textContent = t("Menghantar…");
       try {
-        state.name = name.value.trim(); state.message = msg.value.trim();
+        state.name = name.value.trim(); state.message = msg.value.trim(); state.captions = isVideo ? captions.value.trim() : "";
         try { localStorage.setItem("kenang-name", state.name); } catch { /* private mode */ }
         const frame = state.type === "photo" || state.type === "strip" ? state.frame : isCard ? state.tone : "";
-        await getStore().addMemory(slug, { type: state.type, name: state.name, message: state.message, frame, prompt: state.prompt }, state.blob || null);
+        await getStore().addMemory(slug, { type: state.type, name: state.name, message: state.message, frame, prompt: state.prompt, captions: state.captions }, state.blob || null);
+        state.doneNow = state.prompt ? markDone(slug, state.prompt) : null;
         state.lastBlob = state.type === "photo" || state.type === "strip" || state.type === "video" || state.type === "boomerang" ? state.blob : null;
         state.approved = autoApproved(state.type);
         sent();
@@ -381,6 +389,7 @@ export function create({ event, slug, go, mount, rerender }) {
       state.prompt ? h("p", { class: "prompt-note" }, t("Cabaran: {prompt}", { prompt: state.prompt })) : null,
       h("label", { class: "field" }, t("Nama"), name),
       h("label", { class: "field" }, isCard ? t("Ucapan") : t("Ucapan (pilihan)"), msg),
+      isVideo ? h("label", { class: "field" }, t("Sari kata (boleh diedit)"), captions) : null,
       h("label", { class: "consent" }, consent, h("span", {}, autoApproved(state.type)
         ? t("Saya bersetuju kenangan ini dipaparkan di dinding kenangan. Saya tidak akan memuat naik gambar yang tidak sesuai.")
         : t("Saya bersetuju kenangan ini dipaparkan di dinding kenangan selepas diluluskan oleh pasangan. Saya tidak akan memuat naik gambar yang tidak sesuai."))),
@@ -398,12 +407,17 @@ export function create({ event, slug, go, mount, rerender }) {
     const card = wasCard ? { event, name: state.name, message: state.message, tone: state.tone } : null;
     const thanks = getStore().getSettings?.(slug).thanks;
     const live = state.approved;
-    state.blob = null; state.message = ""; state.consent = false; state.prompt = ""; state.stickers = [];
+    const progress = state.doneNow && event.prompts?.length ? { done: state.doneNow.filter((p) => event.prompts.includes(p)).length, n: event.prompts.length } : null;
+    const from = state.name;
+    state.blob = null; state.message = ""; state.consent = false; state.prompt = ""; state.stickers = []; state.captions = ""; state.doneNow = null;
     set(
       h("div", { class: "sent" }, h("span", { class: "tick" }, icon("check")),
         h("h1", { class: "serif" }, t("Terima kasih!")),
         h("p", {}, live ? t("Kenangan anda telah dihantar dan kini ada di dinding.") : t("Kenangan anda telah dihantar. Ia akan muncul di dinding selepas diluluskan oleh pasangan.")),
         thanks ? h("p", { class: "thanks serif" }, `“${thanks}”`) : null,
+        progress ? h("p", { class: `badge${progress.done === progress.n ? " gold" : ""}` }, progress.done === progress.n ? `🏅 ${t("Tahniah! Anda dapat lencana Juara Cabaran.")}` : t("Cabaran selesai: {done}/{n}", progress)) : null,
+        mine && !mine.type.startsWith("video/") && feature(event, "share") ? h("button", { class: "btn light", onclick: async () => shareOrSave(await storyCard({ event, image: mine, from }), "story.jpg", event.hashtag || "") }, icon("download"), t("Kongsi ke Story")) : null,
+        card && feature(event, "share") ? h("button", { class: "btn light", onclick: async () => shareOrSave(await storyCard({ event, image: await messageCard(card), from }), "story.jpg", event.hashtag || "") }, icon("download"), t("Kongsi ke Story")) : null,
         mine && feature(event, "share") ? h("button", { class: "btn light", onclick: () => shareOrSave(mine, mine.type.startsWith("video/") ? `kenangan.${clipExt(mine)}` : "kenangan.jpg", `${event.couple.first} & ${event.couple.second} ${event.hashtag || ""}`.trim()) }, icon("download"), mine.type.startsWith("video/") ? t("Simpan / kongsi klip") : t("Simpan / kongsi gambar")) : null,
         card && feature(event, "share") ? h("button", { class: "btn light", onclick: async () => shareOrSave(await messageCard(card), "ucapan.jpg", `${event.couple.first} & ${event.couple.second} ${event.hashtag || ""}`.trim()) }, icon("download"), t("Simpan kad ucapan")) : null,
         h("button", { class: "btn primary", onclick: choose }, t("Tambah lagi")),

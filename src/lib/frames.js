@@ -359,3 +359,46 @@ export async function messageCard({ event, name, message, tone = "cream" }) {
   ctx.fillText([event.dateLabel, event.hashtag].filter(Boolean).join("  ·  "), W / 2, 1130, W - 200);
   return toBlob(canvas);
 }
+
+/* ---------- Story format (1080 x 1920) for Instagram / WhatsApp status ---------- */
+/** `image`: a finished picture blob (framed photo or wish card). Returns a JPEG blob with names, date and hashtag around it. */
+export async function storyCard({ event, image, from }) {
+  const SW = 1080;
+  const SH = 1920;
+  const css = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  const ink = css("--ink", "#2f4a2a");
+  const paper = css("--paper", "#f4f1ec");
+  const accent = css("--accent", "#e11d48");
+  const canvas = Object.assign(document.createElement("canvas"), { width: SW, height: SH });
+  const ctx = canvas.getContext("2d");
+  const bg = ctx.createLinearGradient(0, 0, 0, SH);
+  bg.addColorStop(0, ink); bg.addColorStop(1, "#14110f");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, SW, SH);
+  ctx.textAlign = "center";
+  ctx.fillStyle = paper;
+  ctx.font = "600 30px Poppins, sans-serif";
+  ctx.fillText(t("MAJLIS PERKAHWINAN"), SW / 2, 150);
+  ctx.font = "400 120px 'Great Vibes', cursive";
+  ctx.fillText(`${event.couple.first} & ${event.couple.second}`, SW / 2, 290, SW - 120);
+  ctx.fillStyle = accent;
+  ctx.font = "500 34px Poppins, sans-serif";
+  ctx.fillText(event.dateLabel, SW / 2, 350);
+  const img = await loadImage(URL.createObjectURL(image));
+  const maxW = SW - 160;
+  const maxH = 1180;
+  const s = Math.min(maxW / img.width, maxH / img.height);
+  const w = img.width * s;
+  const h = img.height * s;
+  const x = (SW - w) / 2;
+  const y = 420 + (maxH - h) / 2;
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20;
+  ctx.fillStyle = "#fff"; ctx.fillRect(x, y, w, h);
+  ctx.restore();
+  ctx.drawImage(img, x, y, w, h);
+  ctx.fillStyle = paper;
+  ctx.font = "600 44px Poppins, sans-serif";
+  if (event.hashtag) ctx.fillText(event.hashtag, SW / 2, 1740, SW - 120);
+  if (from) { ctx.fillStyle = "#b9b2a5"; ctx.font = "400 30px Poppins, sans-serif"; ctx.fillText(t("dari {name}", { name: from }), SW / 2, 1800, SW - 120); }
+  return toBlob(canvas);
+}

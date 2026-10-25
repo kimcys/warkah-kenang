@@ -54,6 +54,14 @@ Status: **built (demo store)** = works end to end in the app on the IndexedDB de
 - **Highlight reel** (Kenang Penuh, `feature(event, "reel")`): `src/lib/reel.js` plays every approved video and boomerang (optionally photos) into a 720x1280 canvas and records it, with a title card, guest names and an end card. It runs in real time in the couple's browser and the tab must stay open. Chosen over ffmpeg.wasm (25 MB download, needs cross-origin isolation headers). Not tested with a real iPhone-recorded clip; sound depends on the browser allowing audio capture.
 - **Report** `/<slug>/report`: guests, memories by type, memories per hour (per day when they span more than two days), top contributors, most-reacted memories. Anyone with the link sees it; it only uses approved memories and guest names the wall already shows.
 
+## Added after that (built, not deployed until noted)
+
+- **Photo challenges**: a memory sent with a prompt completes it. The wall's Cabaran tab ranks guests by distinct prompts done (`src/lib/challenges.js`, from approved memories by name); finishing all of them earns a gold badge on their cards and a message on the sent screen. Prompt chips show a tick for what this phone already did (localStorage).
+- **Slideshow**: a "who just added what" badge and ticker, and each new clock hour (Malaysia time) the most-reacted memory of the hour that ended gets its own 11 s slide (skipped when nothing was reacted to).
+- **Teka pengantin**: the couple writes questions on the dashboard (`Soalan | A | B* | C`, stored in `settings/main.quiz`, public read like the thank-you note). Guests get a 🎯 button on the landing page, instant feedback and a score; best score stays on the phone.
+- **Story cards**: 1080x1920 image with names, date, the picture or wish card and the hashtag, from the sent screen and a 📲 button on wall photos and wishes. Videos still share the raw clip.
+- **Large text** (A+ next to BM/EN, remembered on the phone) and **video captions**: a `captions` field (max 600 characters), filled by the browser's speech recognition while recording when it is available and always editable, shown a few words at a time over the clip on the wall and slideshow, and listed in the ZIP's `ucapan.txt`. Needs the rules in `firestore.rules` deployed before the new app, otherwise video uploads with captions are refused.
+
 ## Open
 
 - Storage: Cloudflare R2 + Worker (profile's choice) vs Firebase Storage (needs Blaze). `docs/STORAGE.md`.

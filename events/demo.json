@@ -46,5 +46,33 @@
     "video": true
   },
   "permanent": true,
-  "videoMaxSeconds": 15
+  "videoMaxSeconds": 15,
+  "quiz": [
+    {
+      "q": "Di mana Alya dan Akmal pertama kali berjumpa?",
+      "options": [
+        "Kolej",
+        "Pejabat",
+        "Kenduri kahwin kawan"
+      ],
+      "answer": 2
+    },
+    {
+      "q": "Makanan kegemaran mereka berdua?",
+      "options": [
+        "Nasi lemak",
+        "Pizza",
+        "Sushi"
+      ],
+      "answer": 0
+    },
+    {
+      "q": "Siapa yang melamar dahulu?",
+      "options": [
+        "Akmal",
+        "Alya"
+      ],
+      "answer": 0
+    }
+  ]
 }

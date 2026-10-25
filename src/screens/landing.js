@@ -2,6 +2,7 @@ import { h, icon } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { memoryCard } from "./wall.js";
 import { t, langSwitch } from "../lib/i18n.js";
+import { quizFor } from "../lib/quiz.js";
 
 // Landing (what a guest sees after scanning the QR): couple, date, two buttons, "Kenangan setakat ini".
 export function landing({ event, slug, go, rerender }) {
@@ -28,7 +29,8 @@ export function landing({ event, slug, go, rerender }) {
         h("p", { class: "tag" }, t("Tinggalkan sedikit kenangan bersama kami")),
         event.hashtag ? h("p", { class: "hashtag" }, event.hashtag) : null,
         h("button", { class: "btn primary", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Cipta Kenangan")),
-        h("button", { class: "btn light", onclick: () => go(`/${slug}/wall`) }, icon("images"), t("Lihat Kenangan"), " (", count, ")")
+        h("button", { class: "btn light", onclick: () => go(`/${slug}/wall`) }, icon("images"), t("Lihat Kenangan"), " (", count, ")"),
+        quizFor(event, getStore().getSettings?.(slug)).length ? h("button", { class: "btn light", onclick: () => go(`/${slug}/quiz`) }, "🎯 ", t("Teka Pengantin")) : null
       )
     ),
     h("section", { class: "recent" },

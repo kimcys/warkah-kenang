@@ -2,7 +2,7 @@
 // Switched on when the VITE_FIREBASE_* values and VITE_MEDIA_UPLOAD_URL are set in .env (copy .env.example).
 //
 //   events/<slug>                      { owners: ["couple@email"] }       (created by hand / by Warkah, see README)
-//   events/<slug>/memories/<id>        { type, name, message, frame, prompt, mediaPath, status, createdAt, expireAt }
+//   events/<slug>/memories/<id>        { type, name, message, frame, prompt, mediaPath, captions, status, createdAt, expireAt }
 //   events/<slug>/memories/<id>/hearts/<deviceId>   { emoji, at, expireAt }   (one reaction per device; no emoji = an old heart)
 //   events/<slug>/memories/<id>/comments/<id>        { name, text, at, expireAt }
 //   events/<slug>/settings/main        { autoApprove, thanks }
@@ -35,7 +35,7 @@ const config = {
 const expireAtFor = (slug) => Timestamp.fromMillis(expiresAt(getEvent(slug) || {}) ?? Date.now() + 90 * 24 * 60 * 60 * 1000);
 const MEDIA = (env.VITE_MEDIA_UPLOAD_URL || "").replace(/\/$/, "");
 
-const SETTING_DEFAULTS = { autoApprove: "off", thanks: "" };
+const SETTING_DEFAULTS = { autoApprove: "off", thanks: "", quiz: [] };
 const lsGet = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 const lsSet = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } };
 
@@ -105,6 +105,7 @@ export function createFirebaseStore() {
       const auto = !status && (mode === "all" || (mode === "text" && memory.type === "message"));
       const data = { type: memory.type, name: memory.name || "", message: memory.message || "", frame: memory.frame || "", prompt: memory.prompt || "", status: status || (auto ? "approved" : "pending"), createdAt: serverTimestamp(), expireAt: expireAtFor(slug) };
       if (mediaPath) data.mediaPath = mediaPath;
+      if (memory.captions) data.captions = String(memory.captions).slice(0, 600);   // video captions (typed or from speech recognition)
       if (memory.source) data.source = memory.source;
       try {
         await setDoc(doc(memories(slug), id), data);

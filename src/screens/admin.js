@@ -7,6 +7,7 @@ import { feature } from "../lib/events.js";
 import { buildKeepsakeZip, saveBlob } from "../lib/export.js";
 import { mergeVoiceNotes, clock } from "../lib/voice-merge.js";
 import { buildReel } from "../lib/reel.js";
+import { parseQuiz, quizToText } from "../lib/quiz.js";
 
 // Couple's page: stats, approve / reject, settings, own "memory lane" photos, voice playlist, links to the print pages.
 // Demo store: open to anyone on this phone. Firebase store: Google sign-in; Firestore rules only let the emails in
@@ -196,6 +197,16 @@ function adminPage({ event, slug, go, mount }) {
   const thanks = h("textarea", { rows: 3, maxlength: 240, placeholder: "Contoh: Terima kasih kerana hadir dan meraikan hari bahagia kami." }, settings.thanks);
   const saveThanks = h("button", { class: "btn light slim", onclick: () => { store.setSettings(slug, { thanks: thanks.value.trim() }); toast("Mesej terima kasih disimpan"); } }, "Simpan mesej");
 
+  /* ---------- quiz "Teka pengantin" ---------- */
+  const quizBox = h("textarea", { rows: 6, placeholder: "Di mana kami berjumpa? | Kolej | Pejabat* | Kenduri\nMakanan kegemaran kami? | Nasi lemak* | Pizza" }, quizToText(settings.quiz));
+  const quizNote = h("p", { class: "muted" }, settings.quiz?.length ? `${settings.quiz.length} soalan disimpan.` : "Belum ada soalan.");
+  const saveQuiz = h("button", { class: "btn light slim", onclick: () => {
+    const parsed = parseQuiz(quizBox.value);
+    store.setSettings(slug, { quiz: parsed });
+    quizNote.textContent = parsed.length ? `${parsed.length} soalan disimpan. Butang "Teka Pengantin" muncul di halaman tetamu.` : "Tiada soalan sah. Tetamu tidak akan nampak kuiz.";
+    toast("Kuiz disimpan");
+  } }, "Simpan kuiz");
+
   /* ---------- memory lane: the couple's own throwback photos, approved straight away ---------- */
   const laneCaption = h("input", { type: "text", maxlength: 80, placeholder: "Kapsyen (pilihan), cth. Kali pertama kami berjumpa" });
   const laneFile = h("input", { type: "file", accept: "image/*", hidden: true });
@@ -232,6 +243,10 @@ function adminPage({ event, slug, go, mount }) {
       h("label", { class: "field" }, "Kelulusan automatik", auto),
       h("p", { class: "muted" }, "Pilihan \"Semua\" memaparkan kenangan di dinding sebaik sahaja dihantar, jadi anda tidak perlu menjaga telefon pada hari majlis. Anda masih boleh menyembunyikan apa-apa kemudian di bawah (\"Diluluskan\" › Sembunyi)."),
       h("label", { class: "field" }, "Mesej terima kasih untuk tetamu", thanks), saveThanks),
+    h("section", { class: "panel" },
+      h("h2", { class: "serif" }, "Teka pengantin (kuiz)"),
+      h("p", { class: "muted" }, "Satu soalan setiap baris: Soalan | Pilihan A | Pilihan B* | Pilihan C. Tanda * menandakan jawapan betul (2 hingga 4 pilihan, maksimum 10 soalan)."),
+      quizBox, quizNote, saveQuiz),
     h("section", { class: "panel" },
       h("h2", { class: "serif" }, "Imbas kembali"),
       h("p", { class: "muted" }, "Tambah gambar lama anda berdua sebelum majlis. Terus muncul di dinding."),
