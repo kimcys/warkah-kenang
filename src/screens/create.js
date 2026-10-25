@@ -8,6 +8,7 @@ import { runCountdown } from "../lib/countdown.js";
 import { t, langSwitch } from "../lib/i18n.js";
 import { doneHere, markDone } from "../lib/challenges.js";
 import { listen } from "../lib/captions.js";
+import { storyVideo, canStoryVideo } from "../lib/story-video.js";
 
 // Create flow:  1 choose (camera / upload / message / voice)  2 shoot or pick  3 frame  4 message + consent  5 sent
 export function create({ event, slug, go, mount, rerender }) {
@@ -407,6 +408,7 @@ export function create({ event, slug, go, mount, rerender }) {
     const card = wasCard ? { event, name: state.name, message: state.message, tone: state.tone } : null;
     const thanks = getStore().getSettings?.(slug).thanks;
     const live = state.approved;
+    const clipStory = mine && (state.type === "video" || state.type === "boomerang") ? { clip: mine, type: state.type, captions: state.captions } : null;
     const progress = state.doneNow && event.prompts?.length ? { done: state.doneNow.filter((p) => event.prompts.includes(p)).length, n: event.prompts.length } : null;
     const from = state.name;
     state.blob = null; state.message = ""; state.consent = false; state.prompt = ""; state.stickers = []; state.captions = ""; state.doneNow = null;
@@ -416,6 +418,7 @@ export function create({ event, slug, go, mount, rerender }) {
         h("p", {}, live ? t("Kenangan anda telah dihantar dan kini ada di dinding.") : t("Kenangan anda telah dihantar. Ia akan muncul di dinding selepas diluluskan oleh pasangan.")),
         thanks ? h("p", { class: "thanks serif" }, `“${thanks}”`) : null,
         progress ? h("p", { class: `badge${progress.done === progress.n ? " gold" : ""}` }, progress.done === progress.n ? `🏅 ${t("Tahniah! Anda dapat lencana Juara Cabaran.")}` : t("Cabaran selesai: {done}/{n}", progress)) : null,
+        clipStory && feature(event, "share") ? storyVideoButton({ event, from, ...clipStory }) : null,
         mine && !mine.type.startsWith("video/") && feature(event, "share") ? h("button", { class: "btn light", onclick: async () => shareOrSave(await storyCard({ event, image: mine, from }), "story.jpg", event.hashtag || "") }, icon("download"), t("Kongsi ke Story")) : null,
         card && feature(event, "share") ? h("button", { class: "btn light", onclick: async () => shareOrSave(await storyCard({ event, image: await messageCard(card), from }), "story.jpg", event.hashtag || "") }, icon("download"), t("Kongsi ke Story")) : null,
         mine && feature(event, "share") ? h("button", { class: "btn light", onclick: () => shareOrSave(mine, mine.type.startsWith("video/") ? `kenangan.${clipExt(mine)}` : "kenangan.jpg", `${event.couple.first} & ${event.couple.second} ${event.hashtag || ""}`.trim()) }, icon("download"), mine.type.startsWith("video/") ? t("Simpan / kongsi klip") : t("Simpan / kongsi gambar")) : null,
@@ -427,4 +430,22 @@ export function create({ event, slug, go, mount, rerender }) {
 
   choose();
   return root;
+
+  // "Kongsi ke Story" for a clip: renders the 9:16 version (about as long as the clip) and opens the share sheet; if the
+  // browser cannot record, the plain clip is shared instead.
+  function storyVideoButton({ event, from, clip, type, captions }) {
+    const label = t("Kongsi ke Story");
+    const btn = h("button", { class: "btn light", onclick: async () => {
+      btn.disabled = true;
+      try {
+        if (!canStoryVideo()) { await shareOrSave(clip, `kenangan.${clipExt(clip)}`, event.hashtag || ""); }
+        else {
+          const out = await storyVideo({ event, clip, type, from, captions, onProgress: ({ at, total }) => (btn.lastChild.textContent = t("Menyediakan video Story… {at}/{total} saat", { at: Math.floor(at), total: Math.ceil(total) })) });
+          await shareOrSave(out.blob, `story.${out.ext}`, event.hashtag || "");
+        }
+      } catch (err) { console.error(err); toast(t("Kad Story tidak dapat disediakan.")); }
+      btn.disabled = false; btn.lastChild.textContent = label;
+    } }, icon("download"), label);
+    return btn;
+  }
 }

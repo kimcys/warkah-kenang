@@ -8,6 +8,7 @@ import { toneOf, messageCard, storyCard } from "../lib/frames.js";
 import { t, langSwitch } from "../lib/i18n.js";
 import { challengeBoard } from "../lib/challenges.js";
 import { captionOverlay } from "../lib/captions.js";
+import { storyVideo, canStoryVideo } from "../lib/story-video.js";
 
 const FILTERS = (event) => [["all", t("Semua")], ["photo", t("Foto")], ["message", t("Ucapan")], ["video", t("Video")], ["voice", t("Suara")], ["lane", t("Imbas kembali")],
   ...(feature(event, "prompts") && event.prompts?.length ? [["challenge", t("Cabaran")]] : [])];
@@ -43,10 +44,17 @@ export function memoryCard(m, { small = false, actions = [], react = null, moder
     thread = commentThread(m, react?.slug || m.slug, true);
     bits.push(thread.toggle);
   }
-  if (react && feature(react.event, "share") && (m.type === "photo" || m.type === "strip" || m.type === "message")) {
+  if (react && feature(react.event, "share") && (m.type === "photo" || m.type === "strip" || m.type === "message" || ((m.type === "video" || m.type === "boomerang") && canStoryVideo()))) {
     bits.push(h("button", { class: "heart", "aria-label": t("Kongsi ke Story"), onclick: async (e) => {
       const btn = e.currentTarget; btn.disabled = true;
       try {
+        if (m.type === "video" || m.type === "boomerang") {
+          toast(t("Menyediakan video Story… ia sepanjang klip."));
+          const out = await storyVideo({ event: react.event, clip: await fetchBlob(m.mediaUrl), type: m.type, from: m.name, captions: m.captions });
+          await shareOrSave(out.blob, `story.${out.ext}`, react.event.hashtag || "");
+          btn.disabled = false;
+          return;
+        }
         const image = m.type === "message" ? await messageCard({ event: react.event, name: m.name, message: m.message, tone: toneOf(m) }) : await fetchBlob(m.mediaUrl);
         shareOrSave(await storyCard({ event: react.event, image, from: m.name }), "story.jpg", react.event.hashtag || "");
       } catch (err) { console.error(err); toast(t("Kad Story tidak dapat disediakan.")); }

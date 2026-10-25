@@ -38,7 +38,7 @@ Poll every 5 s. New items go first. Ticker shows the 6 most recent non-throwback
 (Malaysia time) the most-reacted memory of the previous hour gets a labelled slide, only if it has a reaction.
 
 ## Sharing
-Phone share sheet with a file (WhatsApp, Instagram), else download. Story card for photos and wishes. Videos share the raw clip.
+Phone share sheet with a file (WhatsApp, Instagram), else download. Story format (9:16) for photos, wishes and now video: a clip is re-recorded onto a 720 x 1280 canvas with names, captions and hashtag, which takes about as long as the clip (progress shown on the button).
 
 ## Access window
 Foto 14 days, Penuh 30 days after the wedding date. After that every page shows the "telah tamat" message and data is deleted.

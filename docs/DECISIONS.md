@@ -64,6 +64,8 @@ Status: **built (demo store)** = works end to end in the app on the IndexedDB de
 
 - **Reel recording fix:** the title card was missing from the recorded reel because the recorder waits for the first audio samples and the audio destination was empty until the first clip played. A muted always-on tone and a slow zoom on still frames fix it; without a running AudioContext the reel is recorded silent.
 
+- **Story format for video** (`src/lib/story-video.js`): a video message or boomerang is drawn into a 720x1280 canvas between the couple's names and the hashtag, with the guest's captions, and recorded again in the browser. It takes about as long as the clip (a boomerang plays twice), keeps the clip's sound when the browser lets audio run, and shares through the phone's share sheet (mp4 on iPhone and recent Chrome, webm elsewhere, which Instagram may refuse). If the browser cannot record, the plain clip is shared. On the sent screen and as 📲 on wall clips. Tested in desktop Chrome only.
+
 ## Open
 
 - Storage: Cloudflare R2 + Worker (profile's choice) vs Firebase Storage (needs Blaze). `docs/STORAGE.md`.

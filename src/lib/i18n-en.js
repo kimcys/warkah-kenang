@@ -132,6 +132,8 @@ export default {
   "Cabaran selesai: {done}/{n}": "Challenges done: {done}/{n}",
   "Tahniah! Anda dapat lencana Juara Cabaran.": "Congratulations! You earned the Challenge Champion badge.",
   "Kongsi ke Story": "Share to Story",
+  "Menyediakan video Story… {at}/{total} saat": "Preparing the Story video… {at}/{total} sec",
+  "Menyediakan video Story… ia sepanjang klip.": "Preparing the Story video… it takes as long as the clip.",
   "Kad Story tidak dapat disediakan.": "Could not prepare the Story card.",
   "Sari kata (boleh diedit)": "Captions (you can edit)",
   "Taip sari kata supaya saudara yang kurang mendengar dapat mengikuti.": "Type captions so relatives who cannot hear well can follow.",
