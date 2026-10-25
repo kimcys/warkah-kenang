@@ -3,20 +3,22 @@
 //
 //   events/<slug>                      { owners: ["couple@email"] }       (created by hand / by Warkah, see README)
 //   events/<slug>/memories/<id>        { type, name, message, frame, prompt, mediaPath, status, createdAt, expireAt }
-//   events/<slug>/memories/<id>/hearts/<deviceId>   { at }                (one heart per device)
+//   events/<slug>/memories/<id>/hearts/<deviceId>   { emoji, at, expireAt }   (one reaction per device; no emoji = an old heart)
+//   events/<slug>/memories/<id>/comments/<id>        { name, text, at, expireAt }
 //   events/<slug>/settings/main        { autoApprove, thanks }
 //   events/<slug>/settings/event       public event config (names, date, theme, package, expiresAt), written by a Warkah admin
 //   codes/<code>                       { slug }   event code / hashtag lookup for /join
 //
-// Guests may only CREATE a memory with status "pending"; only the couple (signed in, listed in owners) reads pending
+// Guests CREATE a memory as "pending" (or "approved" when settings.autoApprove allows it, checked again by the rules); only the couple (signed in, listed in owners) reads pending
 // items, changes status or deletes. Everyone reads status == "approved". See firestore.rules and docs/STORAGE.md.
 import { initializeApp } from "firebase/app";
 import { getEvent } from "./events.js";
 import { expiresAt } from "./expiry.js";
 import {
   getFirestore, collection, doc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, deleteField, query, where,
-  writeBatch, serverTimestamp, getCountFromServer, Timestamp
+  writeBatch, serverTimestamp, Timestamp
 } from "firebase/firestore";
+import { REACTIONS, DEFAULT_REACTION, totalReactions, readMine, writeMine } from "./reactions.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut } from "firebase/auth";
 
 const env = import.meta.env;
@@ -58,8 +60,15 @@ export function createFirebaseStore() {
     if (!id) { id = crypto.randomUUID(); lsSet("kenang-device", id); }
     return id;
   };
-  const heartCount = async (slug, id) => (await getCountFromServer(collection(db, "events", slug, "memories", id, "hearts"))).data().count;
-
+  // { emoji: count } for one memory (documents without an emoji are old hearts)
+  const tally = async (slug, id) => {
+    const counts = {};
+    (await getDocs(collection(db, "events", slug, "memories", id, "hearts"))).forEach((d) => {
+      const e = REACTIONS.includes(d.data().emoji) ? d.data().emoji : DEFAULT_REACTION;
+      counts[e] = (counts[e] || 0) + 1;
+    });
+    return counts;
+  };
 
   return {
     mode: "firebase",
@@ -76,7 +85,10 @@ export function createFirebaseStore() {
         const m = d.data();
         return { ...m, id: d.id, slug, createdAt: m.createdAt?.toMillis?.() ?? Date.now(), mediaUrl: mediaUrl(m.mediaPath) };
       }).sort((a, b) => b.createdAt - a.createdAt);
-      await Promise.all(list.filter((m) => m.status === "approved").map(async (m) => { m.hearts = await heartCount(slug, m.id).catch(() => 0); }));
+      await Promise.all(list.map(async (m) => {
+        m.reactions = m.status === "approved" ? await tally(slug, m.id).catch(() => ({})) : {};
+        m.hearts = totalReactions(m.reactions);
+      }));
       return list;
     },
 
@@ -88,12 +100,20 @@ export function createFirebaseStore() {
         if (!res.ok) throw Object.assign(new Error(`upload failed (${res.status})`), { status: res.status });
         mediaPath = (await res.json()).path;
       }
-      // written messages are approved on arrival when the couple turned auto-approve on (the rules re-check this)
-      const auto = !status && memory.type === "message" && this.getSettings(slug).autoApprove === "text";
+      // approved on arrival when the couple turned auto-approve on: "text" = written messages, "all" = everything (the rules re-check this)
+      const mode = this.getSettings(slug).autoApprove;
+      const auto = !status && (mode === "all" || (mode === "text" && memory.type === "message"));
       const data = { type: memory.type, name: memory.name || "", message: memory.message || "", frame: memory.frame || "", prompt: memory.prompt || "", status: status || (auto ? "approved" : "pending"), createdAt: serverTimestamp(), expireAt: expireAtFor(slug) };
       if (mediaPath) data.mediaPath = mediaPath;
       if (memory.source) data.source = memory.source;
-      await setDoc(doc(memories(slug), id), data);
+      try {
+        await setDoc(doc(memories(slug), id), data);
+      } catch (err) {
+        // the couple switched auto-approve off after this page loaded: the rules refuse "approved", so queue it for them instead
+        if (!(auto && err?.code === "permission-denied")) throw err;
+        settingsCache.set(slug, { ...this.getSettings(slug), autoApprove: "off" });
+        await setDoc(doc(memories(slug), id), { ...data, status: "pending" });
+      }
       return id;
     },
 
@@ -107,18 +127,31 @@ export function createFirebaseStore() {
     },
     async removeMemory(slug, id) { await deleteDoc(doc(memories(slug), id)); },
 
-    /* ----- hearts: one per device ----- */
-    async react(slug, id) {
-      const key = `kenang-liked-${slug}`;
-      const liked = new Set(lsGet(key, []));
-      const on = !liked.has(id);
+    /* ----- reactions: one per device (the same emoji again takes it back) ----- */
+    async react(slug, id, emoji = DEFAULT_REACTION) {
+      if (!REACTIONS.includes(emoji)) emoji = DEFAULT_REACTION;
+      const mine = readMine(slug);
+      const after = mine[id] === emoji ? null : emoji;
       const ref = doc(db, "events", slug, "memories", id, "hearts", deviceId());
-      if (on) await setDoc(ref, { at: serverTimestamp(), expireAt: expireAtFor(slug) }); else await deleteDoc(ref);
-      on ? liked.add(id) : liked.delete(id);
-      lsSet(key, [...liked]);
-      return { hearts: await heartCount(slug, id), liked: on };
+      if (after) await setDoc(ref, { emoji: after, at: serverTimestamp(), expireAt: expireAtFor(slug) }); else await deleteDoc(ref);
+      after ? (mine[id] = after) : delete mine[id];
+      writeMine(slug, mine);
+      const reactions = await tally(slug, id);
+      return { reactions, hearts: totalReactions(reactions), mine: after };
     },
-    isLiked: (slug, id) => lsGet(`kenang-liked-${slug}`, []).includes(id),
+    myReaction: (slug, id) => readMine(slug)[id] || null,
+
+    /* ----- comments on an approved memory ----- */
+    async listComments(slug, id) {
+      const snap = await getDocs(collection(db, "events", slug, "memories", id, "comments"));
+      return snap.docs.map((d) => ({ id: d.id, ...d.data(), createdAt: d.data().at?.toMillis?.() ?? Date.now() })).sort((a, b) => a.createdAt - b.createdAt);
+    },
+    async addComment(slug, id, { name, text }) {
+      const ref = doc(collection(db, "events", slug, "memories", id, "comments"));
+      await setDoc(ref, { name, text, at: serverTimestamp(), expireAt: expireAtFor(slug) });
+      return { id: ref.id, name, text, createdAt: Date.now() };
+    },
+    async removeComment(slug, id, commentId) { await deleteDoc(doc(db, "events", slug, "memories", id, "comments", commentId)); },
 
     /* ----- event setup: public config by slug, code lookup, Warkah-admin list / save ----- */
     async loadEventConfig(slug) {
@@ -139,8 +172,13 @@ export function createFirebaseStore() {
       }
       return out.sort((a, b) => String(b.config?.date).localeCompare(String(a.config?.date)));
     },
-    async adminSaveEvent({ slug, config, owners, codes }) {
+    async adminLoadSettings(slug) {
+      const snap = await getDoc(doc(db, "events", slug, "settings", "main"));
+      return { ...SETTING_DEFAULTS, ...(snap.exists() ? snap.data() : {}) };
+    },
+    async adminSaveEvent({ slug, config, owners, codes, autoApprove }) {
       const batch = writeBatch(db);
+      if (autoApprove) batch.set(doc(db, "events", slug, "settings", "main"), { autoApprove }, { merge: true });
       batch.set(doc(db, "events", slug), { owners, updatedAt: serverTimestamp() }, { merge: true });
       batch.set(doc(db, "events", slug, "settings", "event"), JSON.parse(JSON.stringify({ ...config, slug })));
       for (const code of codes) batch.set(doc(db, "codes", code), { slug });

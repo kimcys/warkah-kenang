@@ -1,4 +1,5 @@
 import { makeZip } from "./zip.js";
+import { messageCard, toneOf } from "./frames.js";
 
 const safe = (s) => String(s || "tetamu").normalize("NFKD").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 30) || "tetamu";
 const pad = (n) => String(n).padStart(3, "0");
@@ -12,17 +13,21 @@ const extOf = (blob, url) => {
   return t.startsWith("video/") ? "mp4" : "m4a";
 };
 
-/** Everything the couple approved, as one ZIP: gambar/, video/, suara/ and ucapan.txt (all written wishes + captions). */
+/** Everything the couple approved, as one ZIP: gambar/, video/, suara/, kad/ (each written wish as a card image) and ucapan.txt (all wishes + captions). */
 export async function buildKeepsakeZip({ event, memories, onProgress }) {
   const approved = [...memories].filter((m) => m.status === "approved").sort((a, b) => a.createdAt - b.createdAt);
   const files = [];
   const lines = [`Kenangan ${event.couple.firstFull} & ${event.couple.secondFull} · ${event.dateLabel}`, ""];
-  const counters = { gambar: 0, video: 0, suara: 0 };
+  const counters = { gambar: 0, video: 0, suara: 0, kad: 0 };
   for (const m of approved) {
     const date = new Date(m.createdAt);
     const who = m.name || "Tetamu";
     if (m.type === "message") {
       lines.push(`${who}: ${m.message}`, "");
+      try {
+        const card = await messageCard({ event, name: m.name, message: m.message, tone: toneOf(m) });
+        files.push({ name: `kad/${pad(++counters.kad)}-${safe(who)}.jpg`, data: card, date });
+      } catch { /* the text is still in ucapan.txt */ }
       continue;
     }
     if (!m.mediaUrl) continue;

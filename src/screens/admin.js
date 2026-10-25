@@ -6,6 +6,7 @@ import { expiresAt, daysLeft } from "../lib/expiry.js";
 import { feature } from "../lib/events.js";
 import { buildKeepsakeZip, saveBlob } from "../lib/export.js";
 import { mergeVoiceNotes, clock } from "../lib/voice-merge.js";
+import { buildReel } from "../lib/reel.js";
 
 // Couple's page: stats, approve / reject, settings, own "memory lane" photos, voice playlist, links to the print pages.
 // Demo store: open to anyone on this phone. Firebase store: Google sign-in; Firestore rules only let the emails in
@@ -38,6 +39,7 @@ function adminPage({ event, slug, go, mount }) {
   const bulk = h("div", { class: "bulk" });
   const playlist = h("section", { class: "panel" });
   const zipPanel = h("section", { class: "panel" });
+  const reelPanel = h("section", { class: "panel" });
   const mergeStatus = h("div", { class: "merge-status" });
   let all = [];
   const settings = store.getSettings(slug);
@@ -66,6 +68,7 @@ function adminPage({ event, slug, go, mount }) {
     } }, `Luluskan semua (${pending.length})`)] : []));
 
     drawZip(approved.length);
+    drawReel(approved);
     const voices = approved.filter((m) => m.type === "voice");
     playlist.replaceChildren(
       h("h2", { class: "serif" }, "Nota suara"),
@@ -82,8 +85,8 @@ function adminPage({ event, slug, go, mount }) {
     list.replaceChildren(
       ...(pending.length
         ? pending.map((m) => memoryCard(m, { actions: [act(m, "approved", "Luluskan"), act(m, "rejected", "Tolak")] }))
-        : [h("p", { class: "muted" }, "Tiada kenangan menunggu kelulusan.")]),
-      ...(approved.length ? [h("h2", { class: "serif full" }, "Diluluskan"), ...approved.map((m) => memoryCard(m, { actions: [
+        : [h("p", { class: "muted" }, store.getSettings(slug).autoApprove === "all" ? "Tiada kenangan menunggu. Semuanya terus ke dinding." : "Tiada kenangan menunggu kelulusan.")]),
+      ...(approved.length ? [h("h2", { class: "serif full" }, "Diluluskan"), ...approved.map((m) => memoryCard(m, { moderate: true, actions: [
         m.mediaUrl && m.type !== "voice" ? h("a", { class: "btn light slim", href: m.mediaUrl, download: `kenangan-${m.id.slice(0, 6)}.${/\.(webm|mp4)$/.exec(m.mediaUrl)?.[1] || (m.type === "video" || m.type === "boomerang" ? "mp4" : "jpg")}` }, icon("download"), "Muat turun") : null,
         act(m, "rejected", "Sembunyi")].filter(Boolean) }))] : [])
     );
@@ -91,7 +94,7 @@ function adminPage({ event, slug, go, mount }) {
 
   function drawZip(count) {
     if (!feature(event, "zip")) {
-      zipPanel.replaceChildren(h("h2", { class: "serif" }, "Muat turun semua"), h("p", { class: "muted" }, "Satu ZIP berisi semua gambar, video, nota suara dan ucapan tersedia dalam pakej Kenang Penuh. Dalam pakej Foto, muat turun gambar satu demi satu di bawah."));
+      zipPanel.replaceChildren(h("h2", { class: "serif" }, "Muat turun semua"), h("p", { class: "muted" }, "Satu ZIP berisi semua gambar, video, nota suara dan ucapan (setiap ucapan juga sebagai kad gambar) tersedia dalam pakej Kenang Penuh. Dalam pakej Foto, muat turun gambar satu demi satu di bawah."));
       return;
     }
     const status = h("p", { class: "muted" }, count ? `${count} kenangan diluluskan akan dimasukkan.` : "Belum ada kenangan yang diluluskan.");
@@ -100,11 +103,55 @@ function adminPage({ event, slug, go, mount }) {
       try {
         const { blob, counts } = await buildKeepsakeZip({ event, memories: all, onProgress: (i, n) => (status.textContent = `Menyediakan ZIP… ${i}/${n}`) });
         saveBlob(blob, `kenangan-${slug}.zip`);
-        status.textContent = `Siap: ${counts.gambar} gambar, ${counts.video} video, ${counts.suara} nota suara, ${counts.ucapan} ucapan (${(blob.size / 1048576).toFixed(1)} MB).`;
+        status.textContent = `Siap: ${counts.gambar} gambar, ${counts.video} video, ${counts.suara} nota suara, ${counts.ucapan} ucapan (${counts.kad} kad) (${(blob.size / 1048576).toFixed(1)} MB).`;
       } catch (err) { console.error(err); status.textContent = "ZIP tidak dapat disediakan. Cuba lagi."; }
       btn.disabled = false;
     } }, icon("download"), "Muat turun semua (ZIP)");
     zipPanel.replaceChildren(h("h2", { class: "serif" }, "Muat turun semua"), status, btn);
+  }
+
+  // one highlight video from the approved clips (recorded in this browser, in real time; keep the tab open)
+  function drawReel(approved) {
+    if (!feature(event, "reel")) {
+      reelPanel.replaceChildren(h("h2", { class: "serif" }, "Video sorotan"), h("p", { class: "muted" }, "Satu video yang menggabungkan semua video dan boomerang tetamu tersedia dalam pakej Kenang Penuh."));
+      return;
+    }
+    const clips = approved.filter((m) => (m.type === "video" || m.type === "boomerang") && m.mediaUrl).sort((a, b) => a.createdAt - b.createdAt);
+    const photos = approved.filter((m) => (m.type === "photo" || m.type === "strip") && m.source !== "couple" && m.mediaUrl).sort((a, b) => a.createdAt - b.createdAt);
+    if (reelPanel.dataset.busy) return;   // do not redraw over a render in progress
+    const status = h("p", { class: "muted" }, clips.length ? `${clips.length} video dan boomerang akan digabungkan, mengikut masa.` : "Belum ada video atau boomerang yang diluluskan.");
+    const result = h("div", { class: "reel-result" });
+    const withPhotos = h("input", { type: "checkbox" });
+    const length = h("select", {}, [["60", "Maksimum 1 minit"], ["120", "Maksimum 2 minit"], ["180", "Maksimum 3 minit"], ["300", "Maksimum 5 minit"]].map(([v, label]) => h("option", { value: v }, label)));
+    length.value = "120";
+    let abort = null;
+    const btn = h("button", { class: "btn primary slim", disabled: !clips.length, onclick: async () => {
+      if (abort) { abort.abort(); return; }
+      abort = new AbortController();
+      reelPanel.dataset.busy = "1";
+      btn.replaceChildren("Batal");
+      result.replaceChildren();
+      try {
+        const { blob, seconds, used, ext } = await buildReel({
+          event, clips, photos: withPhotos.checked ? photos : [], maxSeconds: Number(length.value), signal: abort.signal,
+          onProgress: ({ i, n, at, total }) => (status.textContent = `Merakam klip ${i}/${n} · ${clock(at)} / ${clock(total)}. Jangan tutup tab ini.`)
+        });
+        saveBlob(blob, `sorotan-${slug}.${ext}`);
+        status.textContent = `Siap: ${clock(seconds)} · ${used} klip · ${(blob.size / 1048576).toFixed(1)} MB${ext === "webm" ? " · format WebM (tidak dimainkan oleh iPhone lama)" : ""}`;
+        result.replaceChildren(h("video", { class: "clip", src: URL.createObjectURL(blob), controls: true, playsinline: true }));
+      } catch (err) {
+        status.textContent = err?.name === "AbortError" ? "Dibatalkan." : "Video sorotan tidak dapat disediakan pada pelayar ini. Cuba Chrome di komputer.";
+        if (err?.name !== "AbortError") console.error(err);
+      }
+      abort = null; delete reelPanel.dataset.busy;
+      btn.replaceChildren(icon("play"), "Sediakan video sorotan");
+    } }, icon("play"), "Sediakan video sorotan");
+    reelPanel.replaceChildren(
+      h("h2", { class: "serif" }, "Video sorotan"),
+      h("p", { class: "muted" }, "Gabungan video dan boomerang tetamu dalam satu video menegak, dengan kad tajuk dan nama tetamu. Ia dirakam di pelayar ini mengikut masa sebenar (video 2 minit mengambil 2 minit), jadi biarkan tab ini terbuka."),
+      h("label", { class: "field" }, "Panjang", length),
+      h("label", { class: "consent" }, withPhotos, h("span", {}, `Sertakan gambar tetamu (${photos.length}, 3 saat setiap satu)`)),
+      status, btn, result);
   }
 
   // one mp3 of all voice notes, oldest first, with a chapter list (who starts when)
@@ -140,8 +187,12 @@ function adminPage({ event, slug, go, mount }) {
   }
 
   /* ---------- settings ---------- */
-  const auto = h("input", { type: "checkbox", checked: settings.autoApprove === "text" });
-  auto.addEventListener("change", () => { store.setSettings(slug, { autoApprove: auto.checked ? "text" : "off" }); toast("Disimpan"); });
+  const auto = h("select", {},
+    h("option", { value: "all" }, "Semua kenangan (gambar, video, suara, ucapan)"),
+    h("option", { value: "text" }, "Ucapan bertulis sahaja"),
+    h("option", { value: "off" }, "Tiada: saya luluskan sendiri"));
+  auto.value = settings.autoApprove;
+  auto.addEventListener("change", () => { store.setSettings(slug, { autoApprove: auto.value }); toast("Disimpan"); });
   const thanks = h("textarea", { rows: 3, maxlength: 240, placeholder: "Contoh: Terima kasih kerana hadir dan meraikan hari bahagia kami." }, settings.thanks);
   const saveThanks = h("button", { class: "btn light slim", onclick: () => { store.setSettings(slug, { thanks: thanks.value.trim() }); toast("Mesej terima kasih disimpan"); } }, "Simpan mesej");
 
@@ -174,10 +225,12 @@ function adminPage({ event, slug, go, mount }) {
     h("nav", { class: "quick" },
       h("button", { class: "btn light slim", onclick: () => go(`/${slug}/slideshow`) }, icon("play"), "Persembahan"),
       h("button", { class: "btn light slim", onclick: () => go(`/${slug}/standee`) }, icon("images"), "Standee QR"),
-      h("button", { class: "btn light slim", onclick: () => go(`/${slug}/keepsake`) }, icon("download"), "Album")),
+      h("button", { class: "btn light slim", onclick: () => go(`/${slug}/keepsake`) }, icon("download"), "Album"),
+      h("button", { class: "btn light slim", onclick: () => go(`/${slug}/report`) }, icon("images"), "Laporan")),
     h("section", { class: "panel" },
       h("h2", { class: "serif" }, "Tetapan"),
-      h("label", { class: "consent" }, auto, h("span", {}, "Luluskan ucapan bertulis secara automatik (gambar dan suara tetap disemak)")),
+      h("label", { class: "field" }, "Kelulusan automatik", auto),
+      h("p", { class: "muted" }, "Pilihan \"Semua\" memaparkan kenangan di dinding sebaik sahaja dihantar, jadi anda tidak perlu menjaga telefon pada hari majlis. Anda masih boleh menyembunyikan apa-apa kemudian di bawah (\"Diluluskan\" › Sembunyi)."),
       h("label", { class: "field" }, "Mesej terima kasih untuk tetamu", thanks), saveThanks),
     h("section", { class: "panel" },
       h("h2", { class: "serif" }, "Imbas kembali"),
@@ -185,6 +238,7 @@ function adminPage({ event, slug, go, mount }) {
       h("label", { class: "field" }, "Kapsyen", laneCaption),
       h("button", { class: "btn light slim", onclick: () => laneFile.click() }, icon("images"), "Pilih gambar"), laneFile),
     zipPanel,
+    reelPanel,
     playlist,
     bulk,
     list

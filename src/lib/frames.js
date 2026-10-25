@@ -1,5 +1,6 @@
 // Frames drawn on a canvas (no image files): a polaroid (one photo + caption) and a photo strip (1 or 2 photos
 // with the couple's names). Returns a JPEG blob, longest side <= 1600px, ready to upload.
+import { t } from "./i18n.js";
 const W = 1000;
 
 function loadImage(src) {
@@ -50,7 +51,7 @@ export async function polaroid({ photo, event, caption, from }) {
   ctx.fillText(`${event.couple.firstFull} & ${event.couple.secondFull}`, W / 2, pad + photoH + 84, W - pad * 2);
   ctx.fillStyle = "#9a9a9a";
   ctx.font = "400 28px Poppins, sans-serif";
-  ctx.fillText(from ? `${event.dateLabel}  ·  dari ${from}` : event.dateLabel, W / 2, pad + photoH + 130, W - pad * 2);
+  ctx.fillText(from ? `${event.dateLabel}  ·  ${t("dari {name}", { name: from })}` : event.dateLabel, W / 2, pad + photoH + 130, W - pad * 2);
   if (caption) {
     ctx.fillStyle = "#555";
     ctx.font = "italic 26px Lora, serif";
@@ -100,7 +101,7 @@ export async function strip({ photos, event, tone = "cream", from }) {
   if (from) {
     ctx.fillStyle = "#6d6d6d";
     ctx.font = "26px Poppins, sans-serif";
-    ctx.fillText(`dari ${from}`, W / 2, top + 236, W - pad * 2);
+    ctx.fillText(t("dari {name}", { name: from }), W / 2, top + 236, W - pad * 2);
   }
   return toBlob(canvas);
 }
@@ -213,13 +214,13 @@ export async function themed({ photo, event, from }) {
   ctx.fillText(event.dateLabel, W / 2, textTop + 162);
   ctx.fillStyle = "#6d6d6d";
   ctx.font = "400 24px Poppins, sans-serif";
-  const foot = [event.hashtag, from && `dari ${from}`].filter(Boolean).join("  ·  ");
+  const foot = [event.hashtag, from && t("dari {name}", { name: from })].filter(Boolean).join("  ·  ");
   if (foot) ctx.fillText(foot, W / 2, textTop + 208, W - pad * 2);
   return toBlob(canvas);
 }
 
 /* ---------- photo looks + stickers (applied to the photo before it goes into a frame) ---------- */
-export const LOOKS = [["none", "Asal"], ["warm", "Hangat"], ["bw", "Hitam putih"], ["film", "Filem"]];
+export const looks = () => [["none", t("Asal")], ["warm", t("Hangat")], ["bw", t("Hitam putih")], ["film", t("Filem")]];
 
 // Pixel maths instead of ctx.filter: older iPhones ignore ctx.filter.
 function applyLook(ctx, w, h, look) {
@@ -303,4 +304,58 @@ export async function shrink(srcUrl, max = 1600) {
   const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * s), height: Math.round(img.height * s) });
   canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
   return { url: canvas.toDataURL("image/jpeg", 0.9), width: canvas.width, height: canvas.height };
+}
+
+/* ---------- guestbook cards: a written wish with no photo, drawn as a card ---------- */
+// Tones are shared with the CSS classes `tone-<key>` that style the same card on the wall and in the album.
+export const CARD_TONES = {
+  cream: { bg: "#fbf6ea", ink: "#4a3b22", line: "#cdb88a" },
+  sage: { bg: "#e6efe4", ink: "#2f4a2a", line: "#9dc0a4" },
+  rose: { bg: "#fbe9ee", ink: "#7a2e48", line: "#e5a3b8" },
+  night: { bg: "#26302a", ink: "#f2ead8", line: "#b98a3e" }
+};
+export const cardToneOptions = () => [["cream", t("Krim")], ["sage", t("Hijau")], ["rose", t("Merah jambu")], ["night", t("Malam")]];
+export const toneOf = (m) => (CARD_TONES[m.frame] ? m.frame : "cream");
+
+/** The wish as a shareable card image (1000 x 1250 JPEG). */
+export async function messageCard({ event, name, message, tone = "cream" }) {
+  const c = CARD_TONES[tone] || CARD_TONES.cream;
+  const H = 1250;
+  const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = c.bg;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = c.line;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(50, 50, W - 100, H - 100);
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(68, 68, W - 136, H - 136);
+  ctx.textAlign = "center";
+  ctx.fillStyle = c.line;
+  ctx.font = "600 26px Poppins, sans-serif";
+  ctx.fillText(t("UCAPAN UNTUK PENGANTIN"), W / 2, 160);
+  ctx.fillStyle = c.ink;
+  ctx.font = "400 76px 'Great Vibes', cursive";
+  ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, 260, W - 200);
+  ctx.fillStyle = c.line;
+  ctx.font = "500 56px Playfair Display, serif";
+  ctx.fillText("❝", W / 2, 380);
+  // shrink the type until the wish fits the card
+  let size = 50;
+  let lines;
+  do {
+    ctx.font = `italic ${size}px Lora, serif`;
+    lines = wrapText(ctx, message, W - 240);
+    size -= 3;
+  } while (lines.length * (size + 24) > 520 && size > 24);
+  ctx.fillStyle = c.ink;
+  const lh = size + 3 + 18;
+  const top = 470 + (520 - lines.length * lh) / 2;
+  lines.forEach((line, i) => ctx.fillText(line, W / 2, top + i * lh + size));
+  ctx.fillStyle = c.line;
+  ctx.font = "500 30px Poppins, sans-serif";
+  ctx.fillText(`— ${name || t("Tetamu")}`, W / 2, 1060, W - 200);
+  ctx.font = "400 24px Poppins, sans-serif";
+  ctx.fillText([event.dateLabel, event.hashtag].filter(Boolean).join("  ·  "), W / 2, 1130, W - 200);
+  return toBlob(canvas);
 }

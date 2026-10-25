@@ -2,20 +2,25 @@
 //
 //   listMemories(slug, { status })   -> [{ id, type, name, message, frame, status, createdAt, mediaUrl }]
 //   addMemory(slug, memory, blob, { status })
-//                                    -> id           (status starts as "pending": the couple approves first.
-//                                                     { status: "approved" } is for the couple's own uploads only;
-//                                                     settings.autoApprove === "text" approves written messages.)
+//                                    -> id           (status starts as "pending": the couple approves first, unless
+//                                                     settings.autoApprove says otherwise. { status: "approved" } is for
+//                                                     the couple's own uploads only.)
 //   setStatus(slug, id, status)      -> void         ("approved" | "rejected" | "pending")
 //   setStatusMany(slug, ids, status) -> void         (bulk approve / reject)
 //   removeMemory(slug, id)           -> void
-//   react(slug, id)                  -> { hearts, liked }   (toggle a heart; one per device, no account)
+//   react(slug, id, emoji)           -> { reactions, hearts, mine }   (one reaction per device, no account; the same emoji again removes it)
+//   myReaction(slug, id)             -> emoji | null
+//   listComments(slug, id) / addComment(slug, id, { name, text }) / removeComment(slug, id, commentId)
 //   getSettings(slug) / setSettings(slug, patch)
-//                                    -> { autoApprove: "off" | "text", thanks: "" }
+//                                    -> { autoApprove: "off" | "text" | "all", thanks: "" }
+//                                       "text" approves written messages on arrival, "all" approves everything.
 //
 // "demo": IndexedDB on this phone only (no account, nothing leaves the device). Used by the demo page and for
 //         trying the flow offline.
 // "firebase": Firestore documents events/<slug>/memories/<id> + media in object storage (see docs/STORAGE.md).
 //         Not switched on until the Firebase web config is filled in .env (VITE_FIREBASE_*).
+
+import { REACTIONS, DEFAULT_REACTION, totalReactions, readMine, writeMine } from "./reactions.js";
 
 const DB = "warkah-kenang";
 const STORE = "memories";
@@ -45,6 +50,12 @@ const SETTING_DEFAULTS = { autoApprove: "off", thanks: "" };
 const lsGet = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
 const lsSet = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } };
 
+const getRecord = (db, id) => new Promise((resolve, reject) => {
+  const req = db.transaction(STORE).objectStore(STORE).get(id);
+  req.onsuccess = () => resolve(req.result);
+  req.onerror = () => reject(req.error);
+});
+
 function createDemoStore() {
   const urls = new Map();
   const toUrl = (m) => {
@@ -64,13 +75,14 @@ function createDemoStore() {
       return all
         .filter((m) => !status || m.status === status)
         .sort((a, b) => b.createdAt - a.createdAt)
-        .map(({ blob, ...m }) => ({ ...m, mediaUrl: toUrl({ id: m.id, blob }) }));
+        .map(({ blob, comments, ...m }) => ({ ...m, reactions: m.reactions || (m.hearts ? { [DEFAULT_REACTION]: m.hearts } : {}), mediaUrl: toUrl({ id: m.id, blob }) }));
     },
     async addMemory(slug, memory, blob, { status } = {}) {
       const db = await openDb();
       const id = (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()) + Math.random().toString(16).slice(2);
-      const auto = !status && memory.type === "message" && this.getSettings(slug).autoApprove === "text";
-      const record = { ...memory, id, slug, status: status || (auto ? "approved" : "pending"), hearts: 0, createdAt: Date.now(), blob: blob || null };
+      const mode = this.getSettings(slug).autoApprove;
+      const auto = !status && (mode === "all" || (mode === "text" && memory.type === "message"));
+      const record = { ...memory, id, slug, status: status || (auto ? "approved" : "pending"), hearts: 0, reactions: {}, comments: [], createdAt: Date.now(), blob: blob || null };
       await tx(db, "readwrite", (os) => os.put(record));
       return id;
     },
@@ -89,24 +101,41 @@ function createDemoStore() {
         await tx(db, "readwrite", (os) => os.put({ ...m, status }));
       }
     },
-    async react(slug, id) {
-      const key = `kenang-liked-${slug}`;
-      const liked = new Set(lsGet(key, []));
-      const on = !liked.has(id);
-      on ? liked.add(id) : liked.delete(id);
-      lsSet(key, [...liked]);
+    async react(slug, id, emoji = DEFAULT_REACTION) {
+      if (!REACTIONS.includes(emoji)) emoji = DEFAULT_REACTION;
+      const mine = readMine(slug);
+      const before = mine[id] || null;
+      const after = before === emoji ? null : emoji;
+      after ? (mine[id] = after) : delete mine[id];
+      writeMine(slug, mine);
       const db = await openDb();
-      const m = await new Promise((resolve, reject) => {
-        const req = db.transaction(STORE).objectStore(STORE).get(id);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-      if (!m) return { hearts: 0, liked: on };
-      const hearts = Math.max(0, (m.hearts || 0) + (on ? 1 : -1));
-      await tx(db, "readwrite", (os) => os.put({ ...m, hearts }));
-      return { hearts, liked: on };
+      const m = await getRecord(db, id);
+      if (!m) return { reactions: {}, hearts: 0, mine: after };
+      const reactions = { ...(m.reactions || (m.hearts ? { [DEFAULT_REACTION]: m.hearts } : {})) };
+      if (before) reactions[before] = Math.max(0, (reactions[before] || 0) - 1);
+      if (after) reactions[after] = (reactions[after] || 0) + 1;
+      for (const k of Object.keys(reactions)) if (!reactions[k]) delete reactions[k];
+      await tx(db, "readwrite", (os) => os.put({ ...m, reactions, hearts: totalReactions(reactions) }));
+      return { reactions, hearts: totalReactions(reactions), mine: after };
     },
-    isLiked(slug, id) { return lsGet(`kenang-liked-${slug}`, []).includes(id); },
+    myReaction(slug, id) { return readMine(slug)[id] || null; },
+    async listComments(slug, id) {
+      const m = await getRecord(await openDb(), id);
+      return [...(m?.comments || [])].sort((a, b) => a.createdAt - b.createdAt);
+    },
+    async addComment(slug, id, { name, text }) {
+      const db = await openDb();
+      const m = await getRecord(db, id);
+      if (!m) return;
+      const comment = { id: crypto.randomUUID?.() || String(Date.now()), name, text, createdAt: Date.now() };
+      await tx(db, "readwrite", (os) => os.put({ ...m, comments: [...(m.comments || []), comment] }));
+      return comment;
+    },
+    async removeComment(slug, id, commentId) {
+      const db = await openDb();
+      const m = await getRecord(db, id);
+      if (m) await tx(db, "readwrite", (os) => os.put({ ...m, comments: (m.comments || []).filter((c) => c.id !== commentId) }));
+    },
     async loadEventConfig() { return null; },   // the demo store only knows the events bundled in the app
     async findCode() { return null; },
     getSettings(slug) { return { ...SETTING_DEFAULTS, ...lsGet(`kenang-settings-${slug}`, {}) }; },
@@ -131,12 +160,12 @@ function createLazyFirebaseStore() {
   return {
     mode: "firebase",
     listMemories: call("listMemories"), addMemory: call("addMemory"), setStatus: call("setStatus"), setStatusMany: call("setStatusMany"),
-    removeMemory: call("removeMemory"), react: call("react"), preload: call("preload"), whenAuth: call("whenAuth"),
-    loadEventConfig: call("loadEventConfig"), findCode: call("findCode"), adminListEvents: call("adminListEvents"), adminSaveEvent: call("adminSaveEvent"), adminDeleteEvent: call("adminDeleteEvent"),
+    removeMemory: call("removeMemory"), react: call("react"), listComments: call("listComments"), addComment: call("addComment"), removeComment: call("removeComment"), preload: call("preload"), whenAuth: call("whenAuth"),
+    loadEventConfig: call("loadEventConfig"), findCode: call("findCode"), adminListEvents: call("adminListEvents"), adminLoadSettings: call("adminLoadSettings"), adminSaveEvent: call("adminSaveEvent"), adminDeleteEvent: call("adminDeleteEvent"),
     signIn: call("signIn"), signOut: call("signOut"), setSettings: call("setSettings"),
     get user() { return real?.user ?? null; },
     getSettings: (slug) => (real ? real.getSettings(slug) : { ...SETTING_DEFAULTS }),
-    isLiked: (slug, id) => lsGet(`kenang-liked-${slug}`, []).includes(id)
+    myReaction: (slug, id) => readMine(slug)[id] || null
   };
 }
 

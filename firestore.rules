@@ -30,13 +30,25 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp
         && validExpiry(request.resource.data.expireAt);
 
-      // Auto-approve: written messages (no media) are approved on arrival when the couple switched it on in
-      // events/<slug>/settings/main. Photos and voice notes always wait for the couple.
+      // Auto-approve "text": written messages (no media) are approved on arrival when the couple switched it on in
+      // events/<slug>/settings/main. Photos, voice and video then still wait for the couple.
       allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "status", "createdAt", "expireAt"])
         && request.resource.data.status == "approved"
         && request.resource.data.type == "message"
         && exists(/databases/$(database)/documents/events/$(slug)/settings/main)
         && get(/databases/$(database)/documents/events/$(slug)/settings/main).data.autoApprove == "text"
+        && validText(request.resource.data.name, 60)
+        && validText(request.resource.data.message, 400)
+        && request.resource.data.createdAt is timestamp
+        && validExpiry(request.resource.data.expireAt);
+
+      // Auto-approve "all": every kind of memory (photo, strip, voice, video, boomerang, message) is approved on arrival.
+      // The couple can still hide anything afterwards from the dashboard.
+      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "mediaPath", "status", "createdAt", "expireAt"])
+        && request.resource.data.status == "approved"
+        && request.resource.data.type in ["photo", "strip", "message", "voice", "video", "boomerang"]
+        && exists(/databases/$(database)/documents/events/$(slug)/settings/main)
+        && get(/databases/$(database)/documents/events/$(slug)/settings/main).data.autoApprove == "all"
         && validText(request.resource.data.name, 60)
         && validText(request.resource.data.message, 400)
         && request.resource.data.createdAt is timestamp
@@ -51,14 +63,28 @@ service cloud.firestore {
         && request.resource.data.status in ["pending", "approved", "rejected"];
       allow delete: if isOwner(slug);
 
-      // Hearts: one document per device (id = random device id), counted with an aggregate query.
-      // Only on approved memories; a device can add or remove its own heart.
+      // Reactions (the collection keeps its old name, "hearts"): one document per device (id = random device id) holding
+      // the emoji. Only on approved memories; a device can add, change or remove its own reaction.
       match /hearts/{device} {
         allow read: if true;
-        allow create: if get(/databases/$(database)/documents/events/$(slug)/memories/$(id)).data.status == "approved"
-          && request.resource.data.keys().hasOnly(["at", "expireAt"])
+        allow create, update: if get(/databases/$(database)/documents/events/$(slug)/memories/$(id)).data.status == "approved"
+          && request.resource.data.keys().hasOnly(["emoji", "at", "expireAt"])
+          && (!("emoji" in request.resource.data) || request.resource.data.emoji in ["❤️", "😂", "🥹", "👏", "🔥"])
           && validExpiry(request.resource.data.expireAt);
         allow delete: if true;
+      }
+
+      // Comments on an approved memory: short text, a name, no accounts. The couple can delete any of them.
+      match /comments/{cid} {
+        allow read: if get(/databases/$(database)/documents/events/$(slug)/memories/$(id)).data.status == "approved" || isOwner(slug);
+        allow create: if get(/databases/$(database)/documents/events/$(slug)/memories/$(id)).data.status == "approved"
+          && request.resource.data.keys().hasOnly(["name", "text", "at", "expireAt"])
+          && validText(request.resource.data.name, 40)
+          && validText(request.resource.data.text, 200)
+          && request.resource.data.text.size() > 0
+          && request.resource.data.at is timestamp
+          && validExpiry(request.resource.data.expireAt);
+        allow delete: if isOwner(slug);
       }
     }
 
@@ -76,8 +102,8 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Couple-controlled settings: thank-you note, auto-approve mode. Public read (the guest sees the note).
-    // (Guests can create "approved" documents only through the auto-approve rule above; the couple's own
+    // Couple-controlled settings: thank-you note, auto-approve mode ("off" | "text" | "all"). Public read (the guest sees the note).
+    // (Guests can create "approved" documents only through the auto-approve rules above; the couple's own
     // "memory lane" photos are written by the signed-in owner.)
     match /events/{slug}/settings/main {
       allow read: if true;

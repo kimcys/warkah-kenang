@@ -43,6 +43,17 @@ Status: **built (demo store)** = works end to end in the app on the IndexedDB de
 - AI captions or photo clean-up: **held** (cost, unpredictable results).
 - Photo booth printer integration: **held** (niche, complex).
 
+## Added later (all built)
+
+- **Auto-approve for everything.** `settings/main.autoApprove` is `"off" | "text" | "all"`. `"all"` puts photos, strips, voice, video, boomerangs and messages on the wall on arrival, so the couple does not have to watch their phones on the day. Firestore rules have a third `create` rule for it. The couple can still hide anything afterwards (Diluluskan > Sembunyi). If the setting was switched off after a guest's page loaded, the refused write is retried as "pending". New events made in Studio default to "all"; events with no setting stay "off". Not built: a guest "report this photo" button (it would need a rule letting guests change status).
+- **Emoji reactions** (❤️ 😂 🥹 👏 🔥, one per device, tap again to remove) and **comments** (name + up to 200 characters, no accounts, the couple deletes any). Reactions live in the old `hearts` subcollection with an `emoji` field (no emoji = a heart). A memory's reactions are read with one query per memory; comments are loaded when a guest opens them.
+- **Group mode** in the camera: 10 s timer, a beep each second, a spoken count (Malay or English, from the phone's speech voices), and a "make room" hint.
+- **Frame choice before the shot**: Polaroid, event theme, cream or green strip, drawn as an overlay on the live camera (matte, border, caption).
+- **Guestbook cards**: a written wish is a card in one of four colours (`frame` field: cream, sage, rose, night), shown as a card on the wall, slideshow and printed album, shareable as an image (`messageCard` in `frames.js`), and put in the ZIP as `kad/`.
+- **BM / EN** for the guest pages (`src/lib/i18n.js`, English in `i18n-en.js`; the Malay text is the key, a missing translation falls back to Malay). The couple's dashboard, Studio, standee and report stay in Malay.
+- **Highlight reel** (Kenang Penuh, `feature(event, "reel")`): `src/lib/reel.js` plays every approved video and boomerang (optionally photos) into a 720x1280 canvas and records it, with a title card, guest names and an end card. It runs in real time in the couple's browser and the tab must stay open. Chosen over ffmpeg.wasm (25 MB download, needs cross-origin isolation headers). Not tested with a real iPhone-recorded clip; sound depends on the browser allowing audio capture.
+- **Report** `/<slug>/report`: guests, memories by type, memories per hour (per day when they span more than two days), top contributors, most-reacted memories. Anyone with the link sees it; it only uses approved memories and guest names the wall already shows.
+
 ## Open
 
 - Storage: Cloudflare R2 + Worker (profile's choice) vs Firebase Storage (needs Blaze). `docs/STORAGE.md`.

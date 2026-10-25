@@ -1,4 +1,5 @@
 import { toast } from "./dom.js";
+import { t } from "./i18n.js";
 
 /** Share a blob through the phone's share sheet (WhatsApp, Instagram Stories...), else download it. */
 export async function shareOrSave(blob, filename, text = "") {
@@ -13,7 +14,7 @@ export async function shareOrSave(blob, filename, text = "") {
   }
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: filename });
   document.body.append(a); a.click(); a.remove();
-  toast("Gambar disimpan");
+  toast(t("Gambar disimpan"));
 }
 
 export async function fetchBlob(url) {

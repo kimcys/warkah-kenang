@@ -81,8 +81,9 @@ export function studio({ go }) {
     return btn;
   }
 
-  function form(existing) {
+  async function form(existing) {
     const c = existing?.config;
+    const current = existing ? await store.adminLoadSettings(existing.slug).catch(() => null) : null;
     const f = (label, el) => h("label", { class: "field" }, label, el);
     const input = (value = "", props = {}) => h("input", { type: "text", value, ...props });
     const slug = input(existing?.slug || "", { placeholder: "cth. alya-akmal", disabled: Boolean(existing), maxlength: 40 });
@@ -105,6 +106,11 @@ export function studio({ go }) {
     theme.addEventListener("change", () => { for (const k of Object.keys(colors)) colors[k].value = THEMES[theme.value][k]; });
     const hashtag = input(c?.hashtag, { placeholder: "#AlyaAkmal2026" });
     const code = input(c?.eventCode, { placeholder: "ALYAAKMAL", autocapitalize: "characters" });
+    const approve = h("select", {},
+      h("option", { value: "all" }, "Semua kenangan terus ke dinding (disyorkan)"),
+      h("option", { value: "text" }, "Ucapan bertulis sahaja"),
+      h("option", { value: "off" }, "Pasangan luluskan satu persatu"));
+    approve.value = current?.autoApprove || (existing ? "off" : "all");
     const prompts = h("textarea", { rows: 3, placeholder: "Satu cabaran setiap baris (pilihan)" }, (c?.prompts || []).join("\n"));
     const owners = h("textarea", { rows: 2, placeholder: "E-mel Google pasangan, satu setiap baris" }, (existing?.owners || []).join("\n"));
     const err = h("p", { class: "muted center", role: "alert" }, "");
@@ -133,7 +139,7 @@ export function studio({ go }) {
       const codes = [...new Set([codeKey(config.eventCode), codeKey(config.hashtag)].filter(Boolean))];
       save.disabled = true; save.textContent = "Menyimpan…";
       try {
-        await store.adminSaveEvent({ slug: s, config, owners: ownerList, codes });
+        await store.adminSaveEvent({ slug: s, config, owners: ownerList, codes, autoApprove: approve.value });
         toast("Majlis disimpan");
         list();
       } catch (e) { console.error(e); err.textContent = "Tidak dapat menyimpan. Semak sambungan dan cuba lagi."; save.disabled = false; save.textContent = "Simpan"; }
@@ -149,6 +155,7 @@ export function studio({ go }) {
         h("div", { class: "two" }, f("Pakej", pkg), f("Hari akses", days)),
         f("Tema", theme), colorRow,
         h("div", { class: "two" }, f("Hashtag", hashtag), f("Kod majlis", code)),
+        f("Kelulusan kenangan tetamu", approve),
         f("Cabaran tetamu", prompts),
         f("Pemilik (log masuk dashboard)", owners)),
       err, h("div", { class: "page-pad" }, save)

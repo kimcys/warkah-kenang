@@ -1,17 +1,21 @@
-import { h, icon } from "../lib/dom.js";
+import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { feature } from "../lib/events.js";
 import { shareOrSave, fetchBlob } from "../lib/share.js";
 import { clipExt } from "../lib/media.js";
+import { REACTIONS, totalReactions } from "../lib/reactions.js";
+import { toneOf } from "../lib/frames.js";
+import { t, langSwitch } from "../lib/i18n.js";
 
-const FILTERS = [["all", "Semua"], ["photo", "Foto"], ["message", "Ucapan"], ["video", "Video"], ["voice", "Suara"], ["lane", "Imbas kembali"]];
+const FILTERS = () => [["all", t("Semua")], ["photo", t("Foto")], ["message", t("Ucapan")], ["video", t("Video")], ["voice", t("Suara")], ["lane", t("Imbas kembali")]];
 
-// opts.react: { slug, event } shows a heart (and a save/share button on pictures) under the memory.
-export function memoryCard(m, { small = false, actions = [], react = null } = {}) {
-  const cls = `memory ${m.type}${small ? " small" : ""}`;
+// opts.react: { slug, event } shows emoji reactions, comments and a save/share button under the memory.
+// opts.moderate: the couple's dashboard shows a delete button on every comment.
+export function memoryCard(m, { small = false, actions = [], react = null, moderate = false } = {}) {
+  const cls = `memory ${m.type}${small ? " small" : ""}${m.type === "message" ? ` tone-${toneOf(m)}` : ""}`;
   let body;
   if (m.type === "photo" || m.type === "strip") {
-    body = [h("img", { src: m.mediaUrl, alt: m.message || "Kenangan", loading: "lazy" }), m.message && !small ? h("p", { class: "cap" }, m.message) : null];
+    body = [h("img", { src: m.mediaUrl, alt: m.message || t("Kenangan"), loading: "lazy" }), m.message && !small ? h("p", { class: "cap" }, m.message) : null];
   } else if (m.type === "video" || m.type === "boomerang") {
     // boomerang: a looping muted clip; video: poster frame + controls (preload metadata keeps the wall light)
     body = [m.type === "boomerang"
@@ -19,38 +23,98 @@ export function memoryCard(m, { small = false, actions = [], react = null } = {}
       : h("video", { src: m.mediaUrl, controls: !small, muted: small, playsinline: true, preload: "metadata" }),
       m.message && !small ? h("p", { class: "cap" }, m.message) : null];
   } else if (m.type === "voice") {
-    body = [h("p", { class: "from" }, icon("mic"), `Nota suara · ${m.name || "Tetamu"}`), h("audio", { controls: true, preload: "none", src: m.mediaUrl })];
+    body = [h("p", { class: "from" }, icon("mic"), `${t("Nota suara")} · ${m.name || t("Tetamu")}`), h("audio", { controls: true, preload: "none", src: m.mediaUrl })];
   } else {
-    body = [h("p", { class: "msg serif" }, `“${m.message}”`), h("p", { class: "from" }, `— ${m.name || "Tetamu"}`)];
+    body = [small ? null : h("span", { class: "orn", "aria-hidden": "true" }, "❝"), h("p", { class: "msg serif" }, `“${m.message}”`), h("p", { class: "from" }, `— ${m.name || t("Tetamu")}`)];
   }
-  const tags = [m.source === "couple" ? h("span", { class: "tag-pill" }, "Imbas kembali") : null, m.prompt && !small ? h("span", { class: "tag-pill" }, m.prompt) : null].filter(Boolean);
+  const tags = [m.source === "couple" ? h("span", { class: "tag-pill" }, t("Imbas kembali")) : null, m.prompt && !small ? h("span", { class: "tag-pill" }, m.prompt) : null].filter(Boolean);
   const bits = [];
-  if (react && feature(react.event, "reactions")) {
-    const store = getStore();
-    const count = h("span", {}, String(m.hearts || 0));
-    const heart = h("button", { class: `heart${store.isLiked?.(react.slug, m.id) ? " on" : ""}`, "aria-label": "Suka", onclick: async () => {
-      const r = await store.react(react.slug, m.id);
-      count.textContent = String(r.hearts); heart.classList.toggle("on", r.liked);
-    } }, "♥ ", count);
-    bits.push(heart);
+  let thread = null;
+  if (react && feature(react.event, "reactions")) bits.push(...reactionBar(m, react.slug));
+  if (react && feature(react.event, "comments") !== false && !small) {
+    thread = commentThread(m, react.slug, moderate);
+    bits.push(thread.toggle);
+  } else if (moderate && !small && getStore().listComments) {
+    thread = commentThread(m, react?.slug || m.slug, true);
+    bits.push(thread.toggle);
   }
   if (react && feature(react.event, "share") && (m.type === "photo" || m.type === "strip" || m.type === "video" || m.type === "boomerang")) {
-    bits.push(h("button", { class: "heart", "aria-label": "Simpan atau kongsi", onclick: async () => { const blob = await fetchBlob(m.mediaUrl); shareOrSave(blob, `kenangan-${m.id.slice(0, 6)}.${blob.type.startsWith("video/") ? clipExt(blob) : "jpg"}`, react.event.hashtag || ""); } }, icon("download")));
+    bits.push(h("button", { class: "heart", "aria-label": t("Simpan atau kongsi"), onclick: async () => { const blob = await fetchBlob(m.mediaUrl); shareOrSave(blob, `kenangan-${m.id.slice(0, 6)}.${blob.type.startsWith("video/") ? clipExt(blob) : "jpg"}`, react.event.hashtag || ""); } }, icon("download")));
   }
-  return h("article", { class: cls }, body, tags.length ? h("div", { class: "tags" }, tags) : null, bits.length ? h("div", { class: "react" }, bits) : null, actions.length ? h("div", { class: "actions" }, actions) : null);
+  return h("article", { class: cls }, body, tags.length ? h("div", { class: "tags" }, tags) : null, bits.length ? h("div", { class: "react" }, bits) : null, thread?.panel, actions.length ? h("div", { class: "actions" }, actions) : null);
 }
 
-export function wall({ event, slug, go }) {
+// Emoji reactions: a count pill per emoji used, plus one button that opens the picker (one reaction per device).
+function reactionBar(m, slug) {
+  const store = getStore();
+  let counts = { ...(m.reactions || {}) };
+  let mine = store.myReaction?.(slug, m.id) || null;
+  const pills = h("span", { class: "pills" });
+  const picker = h("div", { class: "picker", hidden: true });
+  const open = h("button", { class: `heart${mine ? " on" : ""}`, "aria-label": t("Beri reaksi"), "aria-expanded": "false" });
+  const draw = () => {
+    pills.replaceChildren(...REACTIONS.filter((e) => counts[e]).map((e) => h("span", { class: `pill${mine === e ? " me" : ""}` }, `${e} ${counts[e]}`)));
+    open.className = `heart${mine ? " on" : ""}`;
+    open.textContent = mine || "☺";
+    picker.replaceChildren(...REACTIONS.map((e) => h("button", { class: mine === e ? "on" : "", "aria-label": e, onclick: async () => {
+      picker.hidden = true; open.setAttribute("aria-expanded", "false");
+      const r = await store.react(slug, m.id, e);
+      counts = r.reactions; mine = r.mine; m.reactions = counts; m.hearts = totalReactions(counts);
+      draw();
+    } }, e)));
+  };
+  open.addEventListener("click", () => { picker.hidden = !picker.hidden; open.setAttribute("aria-expanded", String(!picker.hidden)); });
+  draw();
+  return [open, pills, picker];
+}
+
+// Comments: loaded when the guest opens them. Name is remembered on this phone. The couple can delete any comment.
+function commentThread(m, slug, moderate) {
+  const store = getStore();
+  const list = h("ul", { class: "comments" });
+  const toggle = h("button", { class: "heart", "aria-expanded": "false", "aria-label": t("Komen") }, "💬");
+  const panel = h("div", { class: "thread", hidden: true });
+  let loaded = false;
+  const render = (items) => {
+    toggle.textContent = items.length ? `💬 ${items.length}` : "💬";
+    list.replaceChildren(...(items.length ? items : [null]).map((c) => c ? h("li", {},
+      h("strong", {}, c.name || t("Tetamu")), " ", c.text,
+      moderate ? h("button", { class: "x", "aria-label": t("Padam komen"), onclick: async () => { await store.removeComment(slug, m.id, c.id); load(); } }, "×") : null)
+      : h("li", { class: "muted" }, t("Belum ada komen."))));
+  };
+  const load = async () => { try { render(await store.listComments(slug, m.id)); } catch (err) { console.error(err); list.replaceChildren(h("li", { class: "muted" }, t("Komen tidak dapat dimuatkan."))); } };
+  const remembered = (() => { try { return localStorage.getItem("kenang-name") || ""; } catch { return ""; } })();
+  const name = h("input", { type: "text", maxlength: 40, placeholder: t("Nama anda"), value: remembered, "aria-label": t("Nama anda") });
+  const text = h("input", { type: "text", maxlength: 200, placeholder: t("Tulis komen…"), "aria-label": t("Tulis komen…") });
+  const send = h("button", { class: "btn primary slim", onclick: async () => {
+    if (!text.value.trim() || !name.value.trim()) { toast(t("Isi nama dan komen.")); return; }
+    send.disabled = true;
+    try {
+      await store.addComment(slug, m.id, { name: name.value.trim(), text: text.value.trim() });
+      try { localStorage.setItem("kenang-name", name.value.trim()); } catch { /* private mode */ }
+      text.value = ""; await load();
+    } catch (err) { console.error(err); toast(t("Komen tidak dapat dihantar.")); }
+    send.disabled = false;
+  } }, t("Hantar"));
+  panel.append(list, moderate ? null : h("div", { class: "cform" }, name, text, send));
+  toggle.addEventListener("click", () => {
+    panel.hidden = !panel.hidden; toggle.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden && !loaded) { loaded = true; load(); }
+  });
+  return { toggle, panel };
+}
+
+export function wall({ event, slug, go, rerender }) {
   let filter = "all";
   const grid = h("div", { class: "wall" });
-  const tabs = h("nav", { class: "tabs", "aria-label": "Tapis" });
+  const tabs = h("nav", { class: "tabs", "aria-label": t("Tapis") });
   let items = [];
 
   const draw = () => {
-    tabs.replaceChildren(...FILTERS.map(([key, label]) =>
+    tabs.replaceChildren(...FILTERS().map(([key, label]) =>
       h("button", { class: key === filter ? "on" : "", onclick: () => { filter = key; draw(); } }, label)));
     const shown = items.filter((m) => filter === "all" || (filter === "lane" ? m.source === "couple" : filter === "photo" ? m.type === "photo" || m.type === "strip" : filter === "video" ? m.type === "video" || m.type === "boomerang" : m.type === filter));
-    grid.replaceChildren(...(shown.length ? shown.map((m) => memoryCard(m, { react: { slug, event } })) : [h("p", { class: "muted" }, "Belum ada kenangan di sini.")]));
+    grid.replaceChildren(...(shown.length ? shown.map((m) => memoryCard(m, { react: { slug, event } })) : [h("p", { class: "muted" }, t("Belum ada kenangan di sini."))]));
   };
 
   getStore().listMemories(slug, { status: "approved" }).then((list) => { items = list; draw(); });
@@ -58,11 +122,12 @@ export function wall({ event, slug, go }) {
 
   return h("main", { class: "page wallpage" },
     h("header", { class: "bar" },
-      h("button", { class: "iconbtn", "aria-label": "Kembali", onclick: () => go(`/${slug}`) }, icon("back")),
-      h("h1", { class: "serif" }, "Dinding Kenangan"),
-      feature(event, "slideshow") ? h("button", { class: "iconbtn", "aria-label": "Mod persembahan", onclick: () => go(`/${slug}/slideshow`) }, icon("play")) : null,
-      h("button", { class: "btn primary slim", onclick: () => go(`/${slug}/create`) }, icon("camera"), "Tambah")
+      h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(`/${slug}`) }, icon("back")),
+      h("h1", { class: "serif" }, t("Dinding Kenangan")),
+      feature(event, "slideshow") ? h("button", { class: "iconbtn", "aria-label": t("Mod persembahan"), onclick: () => go(`/${slug}/slideshow`) }, icon("play")) : null,
+      h("button", { class: "btn primary slim", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Tambah"))
     ),
+    h("div", { class: "lang-row" }, langSwitch(rerender)),
     h("p", { class: "muted center" }, `${event.couple.first} & ${event.couple.second} · ${event.dateLabel}`),
     tabs,
     grid

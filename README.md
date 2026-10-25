@@ -24,7 +24,9 @@ npm run dev          # http://localhost:5180/demo      (demo store: saved on thi
 Camera and microphone need HTTPS or localhost. Open the demo on a phone through the dev server's network URL
 with a tunnel, or deploy to a Firebase preview channel.
 
-Routes: `/<slug>` landing · `/<slug>/create` · `/<slug>/wall` · `/<slug>/admin` (couple).
+Routes: `/<slug>` landing · `/<slug>/create` · `/<slug>/wall` · `/<slug>/admin` (couple) · `/<slug>/report` (shareable summary).
+
+The local `.env` points at the real Firebase project. To try the flow without writing to it, blank the variables: `VITE_FIREBASE_API_KEY= VITE_FIREBASE_PROJECT_ID= VITE_MEDIA_UPLOAD_URL= npm run dev` (demo store, saved in the browser only).
 
 ## Add a client
 
