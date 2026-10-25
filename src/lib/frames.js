@@ -6,7 +6,7 @@ const W = 1000;
 // The canvas can only use a web font that is already loaded: ask for the faces the artwork draws with.
 let fontsLoaded;
 export const fontsReady = () => (fontsLoaded ||= Promise.all([
-  "italic 600 40px 'Cormorant Garamond'", "italic 500 40px 'Cormorant Garamond'", "600 40px 'Cormorant Garamond'", "500 24px Jost", "600 24px Jost", "400 24px Jost"
+  "italic 600 40px Montserrat", "italic 500 40px Montserrat", "600 40px Montserrat", "500 24px Montserrat", "400 24px Montserrat"
 ].map((f) => document.fonts?.load(f).catch(() => {}))).then(() => {}));
 
 const cssVar = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
@@ -61,15 +61,15 @@ export async function polaroid({ photo, event, caption, from }) {
   ctx.textAlign = "center";
   const y = pad + photoH + 20;
   ctx.fillStyle = ink;
-  ctx.font = "italic 600 64px 'Cormorant Garamond', serif";
+  ctx.font = "italic 600 50px Montserrat, sans-serif";
   ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, y + 86, W - pad * 2);
   ctx.fillStyle = "#7A6450";
-  ctx.font = "500 22px Jost, sans-serif";
+  ctx.font = "500 22px Montserrat, sans-serif";
   const sub = [event.dateLabel, event.hashtag?.toUpperCase(), from && t("dari {name}", { name: from })].filter(Boolean).join("   ·   ");
   ctx.fillText(sub, W / 2, y + 134, W - pad * 2);
   if (caption) {
     ctx.fillStyle = "#3E2C26";
-    ctx.font = "italic 500 34px 'Cormorant Garamond', serif";
+    ctx.font = "italic 500 28px Montserrat, sans-serif";
     wrapText(ctx, `“${caption}”`, W - pad * 3).slice(0, 2).forEach((line, i) => ctx.fillText(line, W / 2, y + 188 + i * 38));
   }
   return toBlob(canvas);
@@ -109,10 +109,10 @@ export async function strip({ photos, event, tone = "cream", from }) {
   ctx.textAlign = "center";
   const top = H - nameBlock + 12;
   ctx.fillStyle = maroon ? "#F5EDE0" : ink;
-  ctx.font = "italic 600 76px 'Cormorant Garamond', serif";
+  ctx.font = "italic 600 58px Montserrat, sans-serif";
   ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, top + 90, W - pad * 2);
   ctx.fillStyle = maroon ? "#E0C9A0" : "#7A6450";
-  ctx.font = "500 24px Jost, sans-serif";
+  ctx.font = "500 24px Montserrat, sans-serif";
   ctx.fillText([event.dateLabel, from && t("dari {name}", { name: from })].filter(Boolean).join("   ·   "), W / 2, top + 148, W - pad * 2);
   if (event.hashtag) { ctx.fillStyle = gold; ctx.fillText(event.hashtag, W / 2, top + 192, W - pad * 2); }
   return toBlob(canvas);
@@ -220,13 +220,13 @@ export async function themed({ photo, event, from }) {
   const textTop = top0 + photoH;
   ctx.textAlign = "center";
   ctx.fillStyle = theme === "royal-gold" ? ink : theme === "glasshouse" ? "#3c5a45" : ink;
-  ctx.font = "italic 600 88px 'Cormorant Garamond', serif";
+  ctx.font = "italic 600 64px Montserrat, sans-serif";
   ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, textTop + 112, W - pad * 2);
   ctx.fillStyle = theme === "royal-gold" ? GOLD : ctx.fillStyle;
-  ctx.font = "500 26px Jost, sans-serif";
+  ctx.font = "500 26px Montserrat, sans-serif";
   ctx.fillText(event.dateLabel, W / 2, textTop + 162);
   ctx.fillStyle = "#6d6d6d";
-  ctx.font = "400 24px Jost, sans-serif";
+  ctx.font = "400 24px Montserrat, sans-serif";
   const foot = [event.hashtag, from && t("dari {name}", { name: from })].filter(Boolean).join("  ·  ");
   if (foot) ctx.fillText(foot, W / 2, textTop + 208, W - pad * 2);
   return toBlob(canvas);
@@ -283,7 +283,7 @@ export async function decorate(photoUrl, { look = "none", stickers = [], event }
   if (labels.length) {
     let size = Math.round(canvas.width * 0.05);
     const measure = () => {
-      ctx.font = `600 ${size}px Jost, sans-serif`;
+      ctx.font = `600 ${size}px Montserrat, sans-serif`;
       const gap = size * 0.5;
       const padX = size * 0.7;
       const pills = labels.map(([k, text]) => ({ k, text, w: ctx.measureText(text).width + padX * 2 }));
@@ -348,13 +348,13 @@ export async function messageCard({ event, name, message, tone = "cream" }) {
   ctx.strokeRect(68, 68, W - 136, H - 136);
   ctx.textAlign = "center";
   ctx.fillStyle = c.line;
-  ctx.font = "600 26px Jost, sans-serif";
+  ctx.font = "600 26px Montserrat, sans-serif";
   ctx.fillText(t("UCAPAN UNTUK PENGANTIN"), W / 2, 160);
   ctx.fillStyle = c.ink;
-  ctx.font = "italic 600 80px 'Cormorant Garamond', serif";
+  ctx.font = "italic 600 58px Montserrat, sans-serif";
   ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, 260, W - 200);
   ctx.fillStyle = c.line;
-  ctx.font = "600 64px 'Cormorant Garamond', serif";
+  ctx.font = "600 64px Montserrat, sans-serif";
   ctx.fillText("❝", W / 2, 380);
   // shrink the type until the wish fits the card
   let size = 50;
@@ -369,9 +369,9 @@ export async function messageCard({ event, name, message, tone = "cream" }) {
   const top = 470 + (520 - lines.length * lh) / 2;
   lines.forEach((line, i) => ctx.fillText(line, W / 2, top + i * lh + size));
   ctx.fillStyle = c.line;
-  ctx.font = "500 30px Jost, sans-serif";
+  ctx.font = "500 30px Montserrat, sans-serif";
   ctx.fillText(`— ${name || t("Tetamu")}`, W / 2, 1060, W - 200);
-  ctx.font = "400 24px Jost, sans-serif";
+  ctx.font = "400 24px Montserrat, sans-serif";
   ctx.fillText([event.dateLabel, event.hashtag].filter(Boolean).join("  ·  "), W / 2, 1130, W - 200);
   return toBlob(canvas);
 }
@@ -393,12 +393,12 @@ export async function storyCard({ event, image, from }) {
   ctx.fillStyle = bg; ctx.fillRect(0, 0, SW, SH);
   ctx.textAlign = "center";
   ctx.fillStyle = paper;
-  ctx.font = "600 30px Jost, sans-serif";
+  ctx.font = "600 30px Montserrat, sans-serif";
   ctx.fillText(t("MAJLIS PERKAHWINAN"), SW / 2, 150);
-  ctx.font = "italic 600 126px 'Cormorant Garamond', serif";
+  ctx.font = "italic 600 84px Montserrat, sans-serif";
   ctx.fillText(`${event.couple.first} & ${event.couple.second}`, SW / 2, 290, SW - 120);
   ctx.fillStyle = cssVar("--soft", "#E0C9A0");
-  ctx.font = "500 34px Jost, sans-serif";
+  ctx.font = "500 34px Montserrat, sans-serif";
   ctx.fillText(event.dateLabel, SW / 2, 350);
   const img = await loadImage(URL.createObjectURL(image));
   const maxW = SW - 160;
@@ -414,8 +414,8 @@ export async function storyCard({ event, image, from }) {
   ctx.restore();
   ctx.drawImage(img, x, y, w, h);
   ctx.fillStyle = paper;
-  ctx.font = "600 44px Jost, sans-serif";
+  ctx.font = "600 44px Montserrat, sans-serif";
   if (event.hashtag) ctx.fillText(event.hashtag, SW / 2, 1740, SW - 120);
-  if (from) { ctx.fillStyle = "#b9b2a5"; ctx.font = "400 30px Jost, sans-serif"; ctx.fillText(t("dari {name}", { name: from }), SW / 2, 1800, SW - 120); }
+  if (from) { ctx.fillStyle = "#b9b2a5"; ctx.font = "400 30px Montserrat, sans-serif"; ctx.fillText(t("dari {name}", { name: from }), SW / 2, 1800, SW - 120); }
   return toBlob(canvas);
 }
