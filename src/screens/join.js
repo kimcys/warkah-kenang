@@ -5,8 +5,9 @@ import { findByCode } from "../lib/events.js";
 export function join({ go }) {
   const input = h("input", { type: "text", placeholder: "Kod majlis atau #hashtag", autocapitalize: "characters", autocomplete: "off" });
   const err = h("p", { class: "muted center", role: "alert" }, "");
-  const open = () => {
-    const e = findByCode(input.value);
+  const open = async () => {
+    err.textContent = "Mencari…";
+    const e = await findByCode(input.value);
     if (e) go(`/${e.slug}`); else err.textContent = "Kod tidak dijumpai. Semak semula kod pada kad meja.";
   };
   input.addEventListener("keydown", (ev) => ev.key === "Enter" && open());

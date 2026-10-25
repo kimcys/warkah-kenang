@@ -6,7 +6,8 @@
 //   Photos + voice up to MAX_BYTES; video messages and boomerangs (.webm / .mp4 sent as video/*) up to VIDEO_MAX_BYTES.
 // Keys are random ids that only appear in Firestore documents: pending items are readable only by the couple,
 // approved ones by everyone, so an unapproved file is never linked from anywhere guests can see.
-// Uploads are accepted only for events listed in expiry.json (npm run sync:expiry) and before their access window ends.
+// Uploads are accepted only for known events (bundled in expiry.json, or created in /studio and read from Firestore)
+// and before their access window ends.
 // Deleting (14 / 30 day expiry) is the daily scheduled job below, not an endpoint.
 import EXPIRY from "../expiry.json";
 const TYPES = { jpg: "image/jpeg", webm: "audio/webm", mp4: "audio/mp4", m4a: "audio/mp4", ogg: "audio/ogg" };
@@ -23,10 +24,34 @@ function cors(request, env) {
   };
 }
 
+// Expiry (epoch ms, or null = never) of an event, undefined if there is no such event. Bundled events first; everything
+// else comes from the public config doc events/<slug>/settings/event that /studio writes. Cached briefly at the edge.
+async function expiryOf(slug, env, ctx) {
+  if (slug in EXPIRY) return EXPIRY[slug];
+  const url = `https://firestore.googleapis.com/v1/projects/${env.FIRESTORE_PROJECT}/databases/(default)/documents/events/${slug}/settings/event`;
+  const cache = caches.default;
+  const cacheKey = new Request(url);
+  let res = await cache.match(cacheKey);
+  if (!res) {
+    res = await fetch(url);
+    if (res.status === 200 || res.status === 404) {
+      const copy = new Response(res.body, res);
+      copy.headers.set("Cache-Control", res.status === 200 ? "max-age=60" : "max-age=10");
+      ctx.waitUntil(cache.put(cacheKey, copy.clone()));
+      res = copy;
+    }
+  }
+  if (res.status === 404) return undefined;
+  if (!res.ok) throw new Error(`firestore ${res.status}`);
+  const v = (await res.json()).fields?.expiresAt;
+  if (!v || "nullValue" in v) return null;
+  return Number(v.integerValue ?? v.doubleValue);
+}
+
 const json = (body, status, headers) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...headers } });
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const headers = cors(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const url = new URL(request.url);
@@ -38,8 +63,10 @@ export default {
       if (!m) return json({ error: "bad key" }, 400, headers);
       const ext = m[3];
       const slug = m[1];
-      if (!(slug in EXPIRY)) return json({ error: "unknown event" }, 403, headers);
-      if (EXPIRY[slug] !== null && Date.now() > EXPIRY[slug]) return json({ error: "expired" }, 410, headers);
+      let expiry;
+      try { expiry = await expiryOf(slug, env, ctx); } catch { return json({ error: "try again" }, 503, { ...headers, "Retry-After": "5" }); }
+      if (expiry === undefined) return json({ error: "unknown event" }, 403, headers);
+      if (expiry !== null && Date.now() > expiry) return json({ error: "expired" }, 410, headers);
       const type = (request.headers.get("Content-Type") || "").split(";")[0];
       const wanted = TYPES[ext];
       // webm / mp4 carry either a voice note (audio/*) or a video message / boomerang (video/*, larger cap)
@@ -77,28 +104,29 @@ export default {
   // Daily cron (wrangler.toml): delete the media of events whose access window has passed, and files left under slugs
   // that are not (or no longer) in expiry.json once they are a week old. Firestore documents go by their own TTL.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(cleanup(env, Date.now()));
+    ctx.waitUntil(cleanup(env, Date.now(), ctx));
   }
 };
 
-export async function cleanup(env, now) {
+export async function cleanup(env, now, ctx = { waitUntil() {} }) {
   const WEEK = 7 * 24 * 60 * 60 * 1000;
   const removed = {};
-  let cursor;
-  do {
-    const page = await env.BUCKET.list({ prefix: "events/", cursor, limit: 1000 });
-    const doomed = page.objects.filter((o) => {
-      const slug = o.key.split("/")[1];
-      const expiry = slug in EXPIRY ? EXPIRY[slug] : undefined;
-      if (expiry === undefined) return now - o.uploaded.getTime() > WEEK;   // unknown event
-      return expiry !== null && now > expiry;
-    });
-    if (doomed.length) {
-      await env.BUCKET.delete(doomed.map((o) => o.key));
-      for (const o of doomed) removed[o.key.split("/")[1]] = (removed[o.key.split("/")[1]] || 0) + 1;
-    }
-    cursor = page.truncated ? page.cursor : undefined;
-  } while (cursor);
+  const top = await env.BUCKET.list({ prefix: "events/", delimiter: "/", limit: 1000 });
+  for (const prefix of top.delimitedPrefixes) {
+    const slug = prefix.split("/")[1];
+    let expiry;
+    try { expiry = await expiryOf(slug, env, ctx); } catch { continue; }   // cannot tell: delete nothing
+    let cursor;
+    do {
+      const page = await env.BUCKET.list({ prefix, cursor, limit: 1000 });
+      const doomed = page.objects.filter((o) => (expiry === undefined ? now - o.uploaded.getTime() > WEEK : expiry !== null && now > expiry));
+      if (doomed.length) {
+        await env.BUCKET.delete(doomed.map((o) => o.key));
+        removed[slug] = (removed[slug] || 0) + doomed.length;
+      }
+      cursor = page.truncated ? page.cursor : undefined;
+    } while (cursor);
+  }
   console.log("cleanup removed", JSON.stringify(removed));
   return removed;
 }

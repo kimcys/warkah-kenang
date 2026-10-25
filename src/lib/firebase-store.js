@@ -5,6 +5,8 @@
 //   events/<slug>/memories/<id>        { type, name, message, frame, prompt, mediaPath, status, createdAt, expireAt }
 //   events/<slug>/memories/<id>/hearts/<deviceId>   { at }                (one heart per device)
 //   events/<slug>/settings/main        { autoApprove, thanks }
+//   events/<slug>/settings/event       public event config (names, date, theme, package, expiresAt), written by a Warkah admin
+//   codes/<code>                       { slug }   event code / hashtag lookup for /join
 //
 // Guests may only CREATE a memory with status "pending"; only the couple (signed in, listed in owners) reads pending
 // items, changes status or deletes. Everyone reads status == "approved". See firestore.rules and docs/STORAGE.md.
@@ -117,6 +119,54 @@ export function createFirebaseStore() {
       return { hearts: await heartCount(slug, id), liked: on };
     },
     isLiked: (slug, id) => lsGet(`kenang-liked-${slug}`, []).includes(id),
+
+    /* ----- event setup: public config by slug, code lookup, Warkah-admin list / save ----- */
+    async loadEventConfig(slug) {
+      const snap = await getDoc(doc(db, "events", slug, "settings", "event"));
+      return snap.exists() ? snap.data() : null;
+    },
+    async findCode(code) {
+      const snap = await getDoc(doc(db, "codes", code));
+      return snap.exists() ? snap.data().slug : null;
+    },
+    // listing events is admin-only in the rules, so a refused read doubles as the "are you an admin?" check
+    async adminListEvents() {
+      const snap = await getDocs(collection(db, "events"));
+      const out = [];
+      for (const d of snap.docs) {
+        const cfg = await getDoc(doc(db, "events", d.id, "settings", "event"));
+        out.push({ slug: d.id, owners: d.data().owners || [], config: cfg.exists() ? cfg.data() : null });
+      }
+      return out.sort((a, b) => String(b.config?.date).localeCompare(String(a.config?.date)));
+    },
+    async adminSaveEvent({ slug, config, owners, codes }) {
+      const batch = writeBatch(db);
+      batch.set(doc(db, "events", slug), { owners, updatedAt: serverTimestamp() }, { merge: true });
+      batch.set(doc(db, "events", slug, "settings", "event"), JSON.parse(JSON.stringify({ ...config, slug })));
+      for (const code of codes) batch.set(doc(db, "codes", code), { slug });
+      await batch.commit();
+    },
+
+    // Removes an event's documents (memories, settings, code lookups, the event doc). Hearts go by their own TTL and the
+    // media files by the Worker's daily cleanup (an unknown event's files are deleted after a week).
+    async adminDeleteEvent(slug) {
+      const cfg = await this.loadEventConfig(slug);
+      const mem = await getDocs(memories(slug));
+      for (let i = 0; i < mem.docs.length; i += 400) {
+        const batch = writeBatch(db);
+        mem.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+        await batch.commit();
+      }
+      const batch = writeBatch(db);
+      batch.delete(doc(db, "events", slug, "settings", "event"));
+      batch.delete(doc(db, "events", slug, "settings", "main"));
+      for (const c of [cfg?.eventCode, cfg?.hashtag]) {
+        const key = String(c || "").trim().replace(/^#/, "").toLowerCase();
+        if (key) batch.delete(doc(db, "codes", key));
+      }
+      batch.delete(doc(db, "events", slug));
+      await batch.commit();
+    },
 
     /* ----- settings: read once on load (preload), written by the couple ----- */
     async preload(slug) {

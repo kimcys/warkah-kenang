@@ -4,9 +4,16 @@ rules_version = '2';
 // (signed in, listed in events/<slug>.owners) sees everything and decides.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // The couple, or a Warkah admin (who can moderate and remove any event's data, e.g. for support or a deleted event).
     function isOwner(slug) {
+      return isAdmin() || (request.auth != null
+        && request.auth.token.email in get(/databases/$(database)/documents/events/$(slug)).data.owners);
+    }
+    // Warkah staff who may create and edit events: admins/main.emails, set by hand in the console (nobody can write it from the app).
+    function isAdmin() {
       return request.auth != null
-        && request.auth.token.email in get(/databases/$(database)/documents/events/$(slug)).data.owners;
+        && exists(/databases/$(database)/documents/admins/main)
+        && request.auth.token.email in get(/databases/$(database)/documents/admins/main).data.emails;
     }
     function validText(v, max) { return v is string && v.size() <= max; }
     // TTL timestamp: must be in the future (so nothing can be written after the event's access window) and at most 400 days out (events booked well ahead).
@@ -53,6 +60,20 @@ service cloud.firestore {
           && validExpiry(request.resource.data.expireAt);
         allow delete: if true;
       }
+    }
+
+    // Event setup (Warkah admin only). events/<slug> holds the owners (never public); events/<slug>/settings/event is the
+    // public config guests load by slug (names, date, theme, package, expiresAt); codes/<code> maps an event code or
+    // hashtag to a slug for the /join page.
+    match /admins/{doc} { allow read, write: if false; }
+    match /events/{slug} { allow read, write: if isAdmin(); }
+    match /events/{slug}/settings/event {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /codes/{code} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // Couple-controlled settings: thank-you note, auto-approve mode. Public read (the guest sees the note).

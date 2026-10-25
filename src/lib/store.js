@@ -107,6 +107,8 @@ function createDemoStore() {
       return { hearts, liked: on };
     },
     isLiked(slug, id) { return lsGet(`kenang-liked-${slug}`, []).includes(id); },
+    async loadEventConfig() { return null; },   // the demo store only knows the events bundled in the app
+    async findCode() { return null; },
     getSettings(slug) { return { ...SETTING_DEFAULTS, ...lsGet(`kenang-settings-${slug}`, {}) }; },
     setSettings(slug, patch) { lsSet(`kenang-settings-${slug}`, { ...this.getSettings(slug), ...patch }); },
     async removeMemory(slug, id) {
@@ -130,6 +132,7 @@ function createLazyFirebaseStore() {
     mode: "firebase",
     listMemories: call("listMemories"), addMemory: call("addMemory"), setStatus: call("setStatus"), setStatusMany: call("setStatusMany"),
     removeMemory: call("removeMemory"), react: call("react"), preload: call("preload"), whenAuth: call("whenAuth"),
+    loadEventConfig: call("loadEventConfig"), findCode: call("findCode"), adminListEvents: call("adminListEvents"), adminSaveEvent: call("adminSaveEvent"), adminDeleteEvent: call("adminDeleteEvent"),
     signIn: call("signIn"), signOut: call("signOut"), setSettings: call("setSettings"),
     get user() { return real?.user ?? null; },
     getSettings: (slug) => (real ? real.getSettings(slug) : { ...SETTING_DEFAULTS }),

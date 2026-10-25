@@ -9,6 +9,7 @@ bucket_name = "warkah-kenang-media"
 [vars]
 # Origins allowed to upload (the app). Comma separated. Add the local dev origin while testing.
 ALLOWED_ORIGINS = "https://warkah-kenang.web.app,https://warkah-kenang.firebaseapp.com,http://localhost:5180"
+FIRESTORE_PROJECT = "warkah-kad"
 MAX_BYTES = "3145728"
 # video message (15 s at ~1.8 Mbps is about 3.5 MB) and boomerang
 VIDEO_MAX_BYTES = "10485760"
