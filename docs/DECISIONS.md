@@ -66,6 +66,22 @@ Status: **built (demo store)** = works end to end in the app on the IndexedDB de
 
 - **Story format for video** (`src/lib/story-video.js`): a video message or boomerang is drawn into a 720x1280 canvas between the couple's names and the hashtag, with the guest's captions, and recorded again in the browser. It takes about as long as the clip (a boomerang plays twice), keeps the clip's sound when the browser lets audio run, and shares through the phone's share sheet (mp4 on iPhone and recent Chrome, webm elsewhere, which Instagram may refuse). If the browser cannot record, the plain clip is shared. On the sent screen and as 📲 on wall clips. Tested in desktop Chrome only.
 
+## UI revamp (Warkah identity, from the Claude Design handoff)
+
+Every screen was redrawn from `Warkah Kenang Revamp.dc.html`: wax-seal maroon, cream paper, gold hairlines, Cormorant Garamond for display and Jost for UI (`src/style.css` was rewritten; the brand files are in `public/brand/`, the favicon set in `public/`). The couple's theme still sets four variables: `--ink` (maroon in the default theme) drives buttons and headings, `--accent` (gold) the hairlines, `--soft` and `--paper` the tints and the page. "Warkah Marun" is the old `royal-gold` theme under its new name, so the card artwork keys did not change (Taman = enchanted-garden, Kekasih = lover, Rumah Kaca = glasshouse).
+
+Choices that change behaviour or data:
+- **Reactions**: all seven emoji are offered, ❤️ 😂 🤲 😍 🔥 🥹 👏 (🥹 and 👏 come from the first picker), and the Firestore rule accepts all seven, so the rules must be deployed before the app.
+- **Reaction and comment sheet**: tapping the reaction pill or the comment pill on a card opens a bottom sheet (`src/lib/sheet.js`) with the five emoji, the comments and a comment form. The couple opens the same sheet from the dashboard to delete comments.
+- **Frames**: the camera shows a carousel of Polaroid, Tema, Strip krim, Strip marun and Tiada (no frame). Strip marun replaces the green strip; older strips stay as they are. Filters and stickers moved into the frame step ("Rupa", "Pelekat"). The framed photo itself is redrawn in the new style (cream card, gold line, italic names).
+- **Wish cards** come in Krim, Marun, Taupe and Malam. Cards sent as sage or rose before still render in their colours.
+- **Quiz**: a question can carry an optional `note` that is shown after the guest answers, and the couple edits the quiz in a visual editor (add questions and options, tap the circle for the right answer) instead of the pipe format. The old text format helpers remain in `src/lib/quiz.js`. The result page does not say "more than N% of guests" because that needs a server.
+- **Dashboard** has five tabs (Ringkasan, Semakan, Kuiz, Muat turun, Tetapan). Moderation is multi-select with a bottom bar (Tolak / Luluskan n); approved items are hidden from the "Diluluskan" list.
+- **Studio**: event cards with a status bar, filter chips (Aktif, Akan datang, Tamat), grouped collapsible form, theme swatches.
+- **Slideshow** is a 16:9 split layout: the picture on the left, badge, words, name and reactions on the right, a progress bar across the top and the QR with the activity line in the footer.
+- **Standee** says "Walimatul Urus" above the names; an event can set `occasion` to change it.
+- Fonts used by the canvas artwork (frames, cards, Story, reel) are loaded before drawing (`fontsReady` in `src/lib/frames.js`).
+
 ## Open
 
 - Storage: Cloudflare R2 + Worker (profile's choice) vs Firebase Storage (needs Blaze). `docs/STORAGE.md`.

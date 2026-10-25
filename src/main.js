@@ -15,6 +15,7 @@ import { studio } from "./screens/studio.js";
 import { report } from "./screens/report.js";
 import { quiz } from "./screens/quiz.js";
 import { t } from "./lib/i18n.js";
+import { statusPage } from "./screens/status.js";
 
 // Routes: /<slug>  /<slug>/create  /wall  /admin  /slideshow  /standee  /keepsake  /report  /quiz     /join (event code)     /studio (Warkah admin)     ("/" opens the demo)
 const app = document.getElementById("app");
@@ -36,19 +37,17 @@ async function render() {
   app.replaceChildren();
   if (slug === "join") { app.append(join({ go, rerender: render })); return; }
   if (slug === "studio") { app.append(studio({ go })); return; }
-  app.append(h("main", { class: "page center" }, h("p", { class: "muted" }, t("Memuatkan…"))));
+  app.append(h("main", { class: "page center loading", "aria-label": t("Memuatkan…") }, h("img", { class: "seal", src: "/brand/seal.png", alt: "" })));
   const event = await loadEvent(slug);
   if (token !== renderToken) return;   // the guest already moved on
   app.replaceChildren();
   if (!event) {
-    app.append(h("main", { class: "page center" }, h("h1", { class: "serif" }, t("Kenangan tidak dijumpai")), h("p", {}, t("Sila imbas semula kod QR di majlis."))));
+    app.append(statusPage({ go, title: t("Kenangan tidak dijumpai"), text: t("Tiada majlis dengan pautan ini. Semak semula pautan atau kod pada standee.") }));
     return;
   }
   applyTheme(event);
   if (isExpired(event)) {
-    app.append(h("main", { class: "page center" },
-      h("h1", { class: "serif" }, t("Kenangan telah tamat")),
-      h("p", { class: "muted" }, t("Dinding kenangan {names} sudah ditutup dan datanya telah dipadam. Terima kasih kerana meraikan bersama kami.", { names: `${event.couple.first} & ${event.couple.second}` }))));
+    app.append(statusPage({ go, title: t("Warkah ini telah dimeterai"), text: t("Dinding kenangan {names} sudah ditutup dan datanya telah dipadam. Terima kasih kerana meraikan bersama kami.", { names: `${event.couple.first} & ${event.couple.second}` }) }));
     return;
   }
   const ctx = { event, slug, go, rerender: render, mount: (cleanup) => (current.cleanup = cleanup) };

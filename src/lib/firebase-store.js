@@ -18,7 +18,7 @@ import {
   getFirestore, collection, doc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, deleteField, query, where,
   writeBatch, serverTimestamp, Timestamp
 } from "firebase/firestore";
-import { REACTIONS, DEFAULT_REACTION, totalReactions, readMine, writeMine } from "./reactions.js";
+import { ALL_REACTIONS, DEFAULT_REACTION, totalReactions, readMine, writeMine } from "./reactions.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut } from "firebase/auth";
 
 const env = import.meta.env;
@@ -64,7 +64,7 @@ export function createFirebaseStore() {
   const tally = async (slug, id) => {
     const counts = {};
     (await getDocs(collection(db, "events", slug, "memories", id, "hearts"))).forEach((d) => {
-      const e = REACTIONS.includes(d.data().emoji) ? d.data().emoji : DEFAULT_REACTION;
+      const e = ALL_REACTIONS.includes(d.data().emoji) ? d.data().emoji : DEFAULT_REACTION;
       counts[e] = (counts[e] || 0) + 1;
     });
     return counts;
@@ -130,7 +130,7 @@ export function createFirebaseStore() {
 
     /* ----- reactions: one per device (the same emoji again takes it back) ----- */
     async react(slug, id, emoji = DEFAULT_REACTION) {
-      if (!REACTIONS.includes(emoji)) emoji = DEFAULT_REACTION;
+      if (!ALL_REACTIONS.includes(emoji)) emoji = DEFAULT_REACTION;
       const mine = readMine(slug);
       const after = mine[id] === emoji ? null : emoji;
       const ref = doc(db, "events", slug, "memories", id, "hearts", deviceId());

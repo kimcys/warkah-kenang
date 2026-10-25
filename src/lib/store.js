@@ -20,7 +20,7 @@
 // "firebase": Firestore documents events/<slug>/memories/<id> + media in object storage (see docs/STORAGE.md).
 //         Not switched on until the Firebase web config is filled in .env (VITE_FIREBASE_*).
 
-import { REACTIONS, DEFAULT_REACTION, totalReactions, readMine, writeMine } from "./reactions.js";
+import { ALL_REACTIONS, DEFAULT_REACTION, totalReactions, readMine, writeMine } from "./reactions.js";
 
 const DB = "warkah-kenang";
 const STORE = "memories";
@@ -102,7 +102,7 @@ function createDemoStore() {
       }
     },
     async react(slug, id, emoji = DEFAULT_REACTION) {
-      if (!REACTIONS.includes(emoji)) emoji = DEFAULT_REACTION;
+      if (!ALL_REACTIONS.includes(emoji)) emoji = DEFAULT_REACTION;
       const mine = readMine(slug);
       const before = mine[id] || null;
       const after = before === emoji ? null : emoji;

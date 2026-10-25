@@ -71,7 +71,7 @@ service cloud.firestore {
         allow read: if true;
         allow create, update: if get(/databases/$(database)/documents/events/$(slug)/memories/$(id)).data.status == "approved"
           && request.resource.data.keys().hasOnly(["emoji", "at", "expireAt"])
-          && (!("emoji" in request.resource.data) || request.resource.data.emoji in ["❤️", "😂", "🥹", "👏", "🔥"])
+          && (!("emoji" in request.resource.data) || request.resource.data.emoji in ["❤️", "😂", "🤲", "😍", "🔥", "🥹", "👏"])
           && validExpiry(request.resource.data.expireAt);
         allow delete: if true;
       }

@@ -2,6 +2,7 @@
 // and the hashtag, with the guest's captions, and recorded again with MediaRecorder. Like the highlight reel it runs in
 // the browser in real time (a 15 s clip takes about 15 s), so the caller shows progress.
 import { pickVideoMime, supportsRecording } from "./media.js";
+import { fontsReady } from "./frames.js";
 import { chunks } from "./captions.js";
 import { t } from "./i18n.js";
 
@@ -41,6 +42,7 @@ export const canStoryVideo = () => supportsRecording() && Boolean(HTMLCanvasElem
  */
 export async function storyVideo({ event, clip, type = "video", from = "", captions = "", onProgress = () => {} }) {
   if (!canStoryVideo()) throw new Error("recording not supported");
+  await fontsReady();
   const css = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
   const ink = css("--ink", "#2f4a2a");
   const accent = css("--accent", "#e11d48");
@@ -94,12 +96,12 @@ export async function storyVideo({ event, clip, type = "video", from = "", capti
     g.addColorStop(0, ink); g.addColorStop(1, "#14110f");
     b.fillStyle = g; b.fillRect(0, 0, W, H);
     b.textAlign = "center"; b.fillStyle = paper;
-    b.font = "600 22px Poppins, sans-serif"; b.fillText(t("MAJLIS PERKAHWINAN"), W / 2, 90);
-    b.font = "400 84px 'Great Vibes', cursive"; b.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, 180, W - 80);
-    b.fillStyle = "#f4a3b3"; b.font = "500 26px Poppins, sans-serif"; b.fillText(event.dateLabel, W / 2, 225);
-    b.fillStyle = paper; b.font = "600 32px Poppins, sans-serif";
+    b.font = "600 22px Jost, sans-serif"; b.fillText(t("MAJLIS PERKAHWINAN"), W / 2, 90);
+    b.font = "italic 600 88px 'Cormorant Garamond', serif"; b.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, 180, W - 80);
+    b.fillStyle = "#f4a3b3"; b.font = "500 26px Jost, sans-serif"; b.fillText(event.dateLabel, W / 2, 225);
+    b.fillStyle = paper; b.font = "600 32px Jost, sans-serif";
     if (event.hashtag) b.fillText(event.hashtag, W / 2, 1190, W - 80);
-    if (from) { b.fillStyle = "#b9b2a5"; b.font = "400 24px Poppins, sans-serif"; b.fillText(t("dari {name}", { name: from }), W / 2, 1236, W - 80); }
+    if (from) { b.fillStyle = "#b9b2a5"; b.font = "400 24px Jost, sans-serif"; b.fillText(t("dari {name}", { name: from }), W / 2, 1236, W - 80); }
   }
 
   const vw = video.videoWidth || 720;
@@ -125,7 +127,7 @@ export async function storyVideo({ event, clip, type = "video", from = "", capti
       ctx.drawImage(video, dx, dy, dw, dh);
       if (parts.length) {
         const now = Math.min(video.currentTime / length, 0.999);
-        ctx.font = "italic 30px Lora, serif";
+        ctx.font = "italic 500 36px 'Cormorant Garamond', serif";
         ctx.textAlign = "center";
         const lines = wrap(ctx, parts[Math.floor(now * parts.length)], W - 140).slice(0, 2);
         const boxH = 22 + lines.length * 40;

@@ -1,5 +1,7 @@
-// Reaction picker shared by the stores and the wall. One reaction per device per memory (tap again to remove).
-export const REACTIONS = ["❤️", "😂", "🥹", "👏", "🔥"];
+// Reactions shared by the stores and the wall. One per device per memory (tap the same one again to remove it).
+export const REACTIONS = ["❤️", "😂", "🤲", "😍", "🔥", "🥹", "👏"];
+export const LEGACY_REACTIONS = [];   // none now: every emoji ever offered is in REACTIONS
+export const ALL_REACTIONS = [...REACTIONS, ...LEGACY_REACTIONS];
 export const DEFAULT_REACTION = "❤️";   // what an old "heart" document counts as
 
 /** Sum of all reactions in a { emoji: count } map. */

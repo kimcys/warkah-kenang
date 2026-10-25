@@ -30,13 +30,13 @@ const applySize = () => document.documentElement.toggleAttribute("data-large", l
 applySize();
 
 /** Small BM | EN switch plus an "A+" large-text toggle. `onChange` re-renders the current screen. */
-export function langSwitch(onChange) {
+export function langSwitch(onChange, { dark = false } = {}) {
   const size = h("button", { class: `size${large ? " on" : ""}`, "aria-pressed": String(large), "aria-label": t("Teks besar"), onclick: () => {
     large = !large; applySize();
     try { localStorage.setItem(SIZE_KEY, large ? "large" : "normal"); } catch { /* private mode */ }
     size.classList.toggle("on", large); size.setAttribute("aria-pressed", String(large));
   } }, "A+");
-  return h("div", { class: "lang", role: "group", "aria-label": "Language" },
+  return h("div", { class: `lang${dark ? " dark" : ""}`, role: "group", "aria-label": "Language" },
     [["ms", "BM"], ["en", "EN"]].map(([code, label]) =>
       h("button", { class: lang === code ? "on" : "", "aria-pressed": lang === code ? "true" : "false", onclick: () => { if (lang !== code) { setLang(code); onChange(); } } }, label)),
     size);

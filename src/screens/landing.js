@@ -1,42 +1,52 @@
 import { h, icon } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
-import { memoryCard } from "./wall.js";
 import { t, langSwitch } from "../lib/i18n.js";
 import { quizFor } from "../lib/quiz.js";
+import { toneOf } from "../lib/frames.js";
 
-// Landing (what a guest sees after scanning the QR): couple, date, two buttons, "Kenangan setakat ini".
+// Landing (what a guest sees after scanning the QR): a maroon seal-style header with the couple, the main action
+// lifted over its edge, and the latest memories as small tiles.
 export function landing({ event, slug, go, rerender }) {
   const { couple } = event;
   const strip = h("div", { class: "strip", "aria-live": "polite" });
   const count = h("span", {}, "0");
-  const viewAll = h("a", { class: "link", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, t("Lihat semua →"));
 
   getStore().listMemories(slug, { status: "approved" }).then((items) => {
     count.textContent = String(items.length);
     strip.replaceChildren(
-      ...(items.length
-        ? items.slice(0, 8).map((m) => memoryCard(m, { small: true }))
-        : [h("p", { class: "muted" }, t("Jadilah yang pertama meninggalkan kenangan."))])
+      ...(items.length ? items.slice(0, 8).map(miniTile) : [h("p", { class: "muted pad" }, t("Jadilah yang pertama meninggalkan kenangan."))])
     );
   });
 
-  return h("main", { class: `page landing layout-${event.theme.layout}` },
+  const hasQuiz = quizFor(event, getStore().getSettings?.(slug)).length > 0;
+  return h("main", { class: "page landing" },
     h("section", { class: "hero" },
-      h("div", { class: "hero-lang" }, langSwitch(rerender)),
-      h("div", { class: "hero-card" },
-        h("p", { class: "eyebrow" }, `${t("MAJLIS PERKAHWINAN")} · ${event.dateLabel}`),
-        h("h1", { class: "names serif" }, `${couple.first} & ${couple.second}`),
-        h("p", { class: "tag" }, t("Tinggalkan sedikit kenangan bersama kami")),
-        event.hashtag ? h("p", { class: "hashtag" }, event.hashtag) : null,
-        h("button", { class: "btn primary", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Cipta Kenangan")),
-        h("button", { class: "btn light", onclick: () => go(`/${slug}/wall`) }, icon("images"), t("Lihat Kenangan"), " (", count, ")"),
-        quizFor(event, getStore().getSettings?.(slug)).length ? h("button", { class: "btn light", onclick: () => go(`/${slug}/quiz`) }, "🎯 ", t("Teka Pengantin")) : null
-      )
+      h("div", { class: "hero-lang" }, langSwitch(rerender, { dark: true })),
+      h("div", { class: "monogram", "aria-hidden": "true" }, h("div", {}, `${couple.first[0]}&${couple.second[0]}`)),
+      h("p", { class: "hero-eyebrow" }, `${t("Majlis Perkahwinan")} · ${event.dateLabel}`),
+      h("h1", { class: "names" }, couple.first, " ", h("i", {}, "&"), " ", couple.second),
+      h("div", { class: "rule" }),
+      h("p", { class: "tagline" }, t("Tinggalkan sedikit kenangan bersama kami")),
+      event.hashtag ? h("p", { class: "hashtag" }, event.hashtag) : null
+    ),
+    h("div", { class: "cta" },
+      h("button", { class: "btn cream big", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Cipta Kenangan")),
+      h("div", { class: `cta-row${hasQuiz ? "" : " one"}` },
+        h("button", { class: "btn light", onclick: () => go(`/${slug}/wall`) }, icon("images"), t("Lihat"), " · ", count),
+        hasQuiz ? h("button", { class: "btn light", onclick: () => go(`/${slug}/quiz`) }, icon("quiz"), t("Teka Pengantin")) : null)
     ),
     h("section", { class: "recent" },
-      h("div", { class: "row" }, h("h2", { class: "serif" }, t("Kenangan setakat ini")), viewAll),
+      h("div", { class: "row" }, h("h2", {}, t("Kenangan setakat ini")), h("a", { class: "link", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, t("Lihat semua"))),
       strip
     ),
-    h("p", { class: "credit" }, t("Kad oleh warkah · warkah.web.app"))
+    h("img", { class: "credit", src: "/brand/credit-light.png", alt: t("Kad oleh warkah · warkah.web.app") })
   );
+}
+
+// small tile for the "so far" strip: framed photo, dark clip, or a wish on paper / maroon
+function miniTile(m) {
+  if (m.type === "photo" || m.type === "strip") return h("div", { class: "mini photo" }, h("img", { src: m.mediaUrl, alt: "", loading: "lazy" }));
+  if (m.type === "video" || m.type === "boomerang") return h("div", { class: "mini clip" }, h("span", { class: "playdot" }, icon("play")), h("small", {}, m.type === "video" ? t("Video") : t("Boomerang")));
+  if (m.type === "voice") return h("div", { class: "mini wish tone-maroon" }, icon("mic"), h("small", {}, m.name || t("Tetamu")));
+  return h("div", { class: `mini wish tone-${toneOf(m)}` }, h("p", {}, `“${m.message}”`), h("small", {}, m.name || t("Tetamu")));
 }

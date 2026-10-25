@@ -3,6 +3,7 @@
 // It runs in the couple's browser, in real time (a 2 minute reel takes 2 minutes) and needs the tab in the foreground;
 // no server, no ffmpeg download. Clips keep their own sound; boomerangs and photos are silent.
 import { pickVideoMime, supportsRecording } from "./media.js";
+import { fontsReady } from "./frames.js";
 
 const W = 720;
 const H = 1280;
@@ -37,6 +38,7 @@ function wrap(ctx, text, maxWidth) {
  */
 export async function buildReel({ event, clips, photos = [], maxSeconds = 120, onProgress = () => {}, signal }) {
   if (!supportsRecording() || !HTMLCanvasElement.prototype.captureStream) throw new Error("recording not supported");
+  await fontsReady();
   const mime = pickVideoMime();
   const css = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
   const ink = css("--ink", "#2f4a2a");
@@ -101,14 +103,14 @@ export async function buildReel({ event, clips, photos = [], maxSeconds = 120, o
     ctx.fillStyle = paper; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.strokeRect(40, 40, W - 80, H - 80);
     ctx.textAlign = "center"; ctx.fillStyle = ink;
-    ctx.font = "600 26px Poppins, sans-serif"; ctx.fillText(small, W / 2, 470, W - 120);
-    ctx.font = "400 96px 'Great Vibes', cursive"; ctx.fillText(title, W / 2, 620, W - 100);
-    ctx.fillStyle = accent; ctx.font = "500 32px Poppins, sans-serif"; ctx.fillText(sub, W / 2, 700, W - 120);
+    ctx.font = "600 26px Jost, sans-serif"; ctx.fillText(small, W / 2, 470, W - 120);
+    ctx.font = "italic 600 101px 'Cormorant Garamond', serif"; ctx.fillText(title, W / 2, 620, W - 100);
+    ctx.fillStyle = accent; ctx.font = "500 32px Jost, sans-serif"; ctx.fillText(sub, W / 2, 700, W - 120);
   };
 
   const caption = (m) => {
     const who = m.name || "";
-    ctx.font = "italic 28px Lora, serif";
+    ctx.font = "italic 500 34px 'Cormorant Garamond', serif";
     const lines = (m.message || "").trim() ? wrap(ctx, `“${m.message.trim()}”`, W - 120).slice(0, 2) : [];
     if (!who && !lines.length) return;
     const boxH = 30 + (who ? 44 : 0) + lines.length * 36;
@@ -116,8 +118,8 @@ export async function buildReel({ event, clips, photos = [], maxSeconds = 120, o
     ctx.fillRect(0, H - 80 - boxH, W, boxH + 40);
     ctx.textAlign = "center"; ctx.fillStyle = "#fff";
     let y = H - 80 - boxH + 44;
-    if (who) { ctx.font = "600 34px Poppins, sans-serif"; ctx.fillText(who, W / 2, y, W - 80); y += 44; }
-    ctx.font = "italic 28px Lora, serif";
+    if (who) { ctx.font = "600 34px Jost, sans-serif"; ctx.fillText(who, W / 2, y, W - 80); y += 44; }
+    ctx.font = "italic 500 34px 'Cormorant Garamond', serif";
     for (const l of lines) { ctx.fillText(l, W / 2, y, W - 80); y += 36; }
   };
 

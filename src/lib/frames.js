@@ -3,6 +3,14 @@
 import { t } from "./i18n.js";
 const W = 1000;
 
+// The canvas can only use a web font that is already loaded: ask for the faces the artwork draws with.
+let fontsLoaded;
+export const fontsReady = () => (fontsLoaded ||= Promise.all([
+  "italic 600 40px 'Cormorant Garamond'", "italic 500 40px 'Cormorant Garamond'", "600 40px 'Cormorant Garamond'", "500 24px Jost", "600 24px Jost", "400 24px Jost"
+].map((f) => document.fonts?.load(f).catch(() => {}))).then(() => {}));
+
+const cssVar = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -34,75 +42,79 @@ function wrapText(ctx, text, maxWidth) {
 
 const toBlob = (canvas) => new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.88));
 
-/** Polaroid: white card, photo, couple names + date (or the guest's caption) underneath. */
+/** Polaroid: cream card, the photo inside a gold hairline, the couple's names in italic serif and the date underneath. */
 export async function polaroid({ photo, event, caption, from }) {
+  await fontsReady();
   const img = await loadImage(photo);
-  const pad = 56;
-  const photoH = Math.round((W - pad * 2) * 1.18);
-  const H = pad + photoH + 220;
+  const ink = cssVar("--ink", "#6B2119");
+  const gold = cssVar("--accent", "#B98A3E");
+  const pad = 52;
+  const photoH = Math.round((W - pad * 2 - 20) * 1.12);
+  const H = pad + photoH + 20 + 250;
   const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = "#FBF3E4";
   ctx.fillRect(0, 0, W, H);
-  cover(ctx, img, pad, pad, W - pad * 2, photoH);
+  ctx.strokeStyle = "#CDB88A"; ctx.lineWidth = 2; ctx.strokeRect(1, 1, W - 2, H - 2);
+  ctx.strokeStyle = gold; ctx.lineWidth = 2; ctx.strokeRect(pad, pad, W - pad * 2, photoH + 20);
+  cover(ctx, img, pad + 10, pad + 10, W - pad * 2 - 20, photoH);
   ctx.textAlign = "center";
-  ctx.fillStyle = "#222";
-  ctx.font = "600 44px Poppins, sans-serif";
-  ctx.fillText(`${event.couple.firstFull} & ${event.couple.secondFull}`, W / 2, pad + photoH + 84, W - pad * 2);
-  ctx.fillStyle = "#9a9a9a";
-  ctx.font = "400 28px Poppins, sans-serif";
-  ctx.fillText(from ? `${event.dateLabel}  ·  ${t("dari {name}", { name: from })}` : event.dateLabel, W / 2, pad + photoH + 130, W - pad * 2);
+  const y = pad + photoH + 20;
+  ctx.fillStyle = ink;
+  ctx.font = "italic 600 64px 'Cormorant Garamond', serif";
+  ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, y + 86, W - pad * 2);
+  ctx.fillStyle = "#7A6450";
+  ctx.font = "500 22px Jost, sans-serif";
+  const sub = [event.dateLabel, event.hashtag?.toUpperCase(), from && t("dari {name}", { name: from })].filter(Boolean).join("   ·   ");
+  ctx.fillText(sub, W / 2, y + 134, W - pad * 2);
   if (caption) {
-    ctx.fillStyle = "#555";
-    ctx.font = "italic 26px Lora, serif";
-    const lines = wrapText(ctx, `“${caption}”`, W - pad * 3).slice(0, 2);
-    lines.forEach((line, i) => ctx.fillText(line, W / 2, pad + photoH + 176 + i * 34));
+    ctx.fillStyle = "#3E2C26";
+    ctx.font = "italic 500 34px 'Cormorant Garamond', serif";
+    wrapText(ctx, `“${caption}”`, W - pad * 3).slice(0, 2).forEach((line, i) => ctx.fillText(line, W / 2, y + 188 + i * 38));
   }
   return toBlob(canvas);
 }
 
-/** Strip: 1 or 2 photos stacked, the couple's names in script, a leafy border; cream or sage paper. */
+/** Photo only: the picture with the chosen look and stickers, no frame ("Tiada"). */
+export async function plain({ photo }) {
+  const img = await loadImage(photo);
+  const canvas = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
+  canvas.getContext("2d").drawImage(img, 0, 0);
+  return toBlob(canvas);
+}
+
+/** Strip: 1 to 3 photos stacked between gold lines, the couple's names underneath; cream or maroon paper. */
 export async function strip({ photos, event, tone = "cream", from }) {
+  await fontsReady();
   const imgs = await Promise.all(photos.map(loadImage));
+  const maroon = tone === "maroon" || tone === "sage";
+  const ink = cssVar("--ink", "#6B2119");
+  const gold = cssVar("--accent", "#B98A3E");
   const pad = 56;
   const cellW = W - pad * 2;
   const cellH = Math.round(cellW * (imgs.length >= 3 ? 0.6 : 0.74));   // 3 photos: shorter cells keep the strip a sensible height
-  const gap = 36;
-  const nameBlock = 260;
+  const gap = 28;
+  const nameBlock = 250;
   const H = pad + imgs.length * cellH + (imgs.length - 1) * gap + gap + nameBlock;
   const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = tone === "sage" ? "#dfe9dc" : "#faf6ee";
+  ctx.fillStyle = maroon ? ink : "#FBF3E4";
   ctx.fillRect(0, 0, W, H);
-  imgs.forEach((img, i) => cover(ctx, img, pad, pad + i * (cellH + gap), cellW, cellH));
-  const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#2f4a2a";
-  // leaf sprigs in the corners
-  ctx.strokeStyle = ink;
-  ctx.fillStyle = ink;
-  ctx.globalAlpha = 0.5;
-  const sprig = (x, y, dir) => {
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 40 * dir, y - 60, x + 18 * dir, y - 120); ctx.lineWidth = 3; ctx.stroke();
-    for (let i = 1; i <= 4; i++) {
-      ctx.save(); ctx.translate(x + (14 - i * 2) * dir, y - i * 26); ctx.rotate(dir * (0.7 + i * 0.05));
-      ctx.beginPath(); ctx.ellipse(0, -9, 6, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-    }
-  };
-  sprig(pad + 8, H - 40, 1); sprig(W - pad - 8, H - 40, -1);
-  ctx.globalAlpha = 1;
+  ctx.strokeStyle = gold; ctx.lineWidth = 2; ctx.strokeRect(22, 22, W - 44, H - 44);
+  imgs.forEach((img, i) => {
+    const y = pad + i * (cellH + gap);
+    cover(ctx, img, pad, y, cellW, cellH);
+    ctx.strokeStyle = gold; ctx.lineWidth = 3; ctx.strokeRect(pad, y, cellW, cellH);
+  });
   ctx.textAlign = "center";
-  ctx.fillStyle = ink;
-  const top = H - nameBlock + 24;
-  ctx.font = "92px 'Great Vibes', cursive";
-  ctx.fillText(event.couple.first, W / 2, top + 70);
-  ctx.font = "54px 'Great Vibes', cursive";
-  ctx.fillText("&", W / 2, top + 126);
-  ctx.font = "92px 'Great Vibes', cursive";
-  ctx.fillText(event.couple.second, W / 2, top + 200);
-  if (from) {
-    ctx.fillStyle = "#6d6d6d";
-    ctx.font = "26px Poppins, sans-serif";
-    ctx.fillText(t("dari {name}", { name: from }), W / 2, top + 236, W - pad * 2);
-  }
+  const top = H - nameBlock + 12;
+  ctx.fillStyle = maroon ? "#F5EDE0" : ink;
+  ctx.font = "italic 600 76px 'Cormorant Garamond', serif";
+  ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, top + 90, W - pad * 2);
+  ctx.fillStyle = maroon ? "#E0C9A0" : "#7A6450";
+  ctx.font = "500 24px Jost, sans-serif";
+  ctx.fillText([event.dateLabel, from && t("dari {name}", { name: from })].filter(Boolean).join("   ·   "), W / 2, top + 148, W - pad * 2);
+  if (event.hashtag) { ctx.fillStyle = gold; ctx.fillText(event.hashtag, W / 2, top + 192, W - pad * 2); }
   return toBlob(canvas);
 }
 
@@ -142,6 +154,7 @@ const archPath = (ctx, x, y, w, h) => {
 
 /** Themed frame: names, date, hashtag and a border in the couple's card theme (royal-gold, lover, glasshouse, enchanted-garden). */
 export async function themed({ photo, event, from }) {
+  await fontsReady();
   const img = await loadImage(photo);
   const theme = event.theme?.name || "enchanted-garden";
   const style = getComputedStyle(document.documentElement);
@@ -207,13 +220,13 @@ export async function themed({ photo, event, from }) {
   const textTop = top0 + photoH;
   ctx.textAlign = "center";
   ctx.fillStyle = theme === "royal-gold" ? ink : theme === "glasshouse" ? "#3c5a45" : ink;
-  ctx.font = "84px 'Great Vibes', cursive";
+  ctx.font = "italic 600 88px 'Cormorant Garamond', serif";
   ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, textTop + 112, W - pad * 2);
   ctx.fillStyle = theme === "royal-gold" ? GOLD : ctx.fillStyle;
-  ctx.font = "500 26px Poppins, sans-serif";
+  ctx.font = "500 26px Jost, sans-serif";
   ctx.fillText(event.dateLabel, W / 2, textTop + 162);
   ctx.fillStyle = "#6d6d6d";
-  ctx.font = "400 24px Poppins, sans-serif";
+  ctx.font = "400 24px Jost, sans-serif";
   const foot = [event.hashtag, from && t("dari {name}", { name: from })].filter(Boolean).join("  ·  ");
   if (foot) ctx.fillText(foot, W / 2, textTop + 208, W - pad * 2);
   return toBlob(canvas);
@@ -270,7 +283,7 @@ export async function decorate(photoUrl, { look = "none", stickers = [], event }
   if (labels.length) {
     let size = Math.round(canvas.width * 0.05);
     const measure = () => {
-      ctx.font = `600 ${size}px Poppins, sans-serif`;
+      ctx.font = `600 ${size}px Jost, sans-serif`;
       const gap = size * 0.5;
       const padX = size * 0.7;
       const pills = labels.map(([k, text]) => ({ k, text, w: ctx.measureText(text).width + padX * 2 }));
@@ -309,16 +322,19 @@ export async function shrink(srcUrl, max = 1600) {
 /* ---------- guestbook cards: a written wish with no photo, drawn as a card ---------- */
 // Tones are shared with the CSS classes `tone-<key>` that style the same card on the wall and in the album.
 export const CARD_TONES = {
-  cream: { bg: "#fbf6ea", ink: "#4a3b22", line: "#cdb88a" },
-  sage: { bg: "#e6efe4", ink: "#2f4a2a", line: "#9dc0a4" },
-  rose: { bg: "#fbe9ee", ink: "#7a2e48", line: "#e5a3b8" },
-  night: { bg: "#26302a", ink: "#f2ead8", line: "#b98a3e" }
+  cream: { bg: "#FBF3E4", ink: "#4A3524", line: "#CDB88A" },
+  maroon: { bg: "#6B2119", ink: "#F5EDE0", line: "#B98A3E" },
+  taupe: { bg: "#E9DCCD", ink: "#3E2C26", line: "#A88D72" },
+  night: { bg: "#2B1B18", ink: "#F5EDE0", line: "#B98A3E" },
+  sage: { bg: "#E6EFE4", ink: "#2F4A2A", line: "#7EA787" },   // older cards
+  rose: { bg: "#FBE9EE", ink: "#7A2E48", line: "#E08AA5" }    // older cards
 };
-export const cardToneOptions = () => [["cream", t("Krim")], ["sage", t("Hijau")], ["rose", t("Merah jambu")], ["night", t("Malam")]];
+export const cardToneOptions = () => [["cream", t("Krim")], ["maroon", t("Marun")], ["taupe", t("Taupe")], ["night", t("Malam")]];
 export const toneOf = (m) => (CARD_TONES[m.frame] ? m.frame : "cream");
 
 /** The wish as a shareable card image (1000 x 1250 JPEG). */
 export async function messageCard({ event, name, message, tone = "cream" }) {
+  await fontsReady();
   const c = CARD_TONES[tone] || CARD_TONES.cream;
   const H = 1250;
   const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
@@ -332,13 +348,13 @@ export async function messageCard({ event, name, message, tone = "cream" }) {
   ctx.strokeRect(68, 68, W - 136, H - 136);
   ctx.textAlign = "center";
   ctx.fillStyle = c.line;
-  ctx.font = "600 26px Poppins, sans-serif";
+  ctx.font = "600 26px Jost, sans-serif";
   ctx.fillText(t("UCAPAN UNTUK PENGANTIN"), W / 2, 160);
   ctx.fillStyle = c.ink;
-  ctx.font = "400 76px 'Great Vibes', cursive";
+  ctx.font = "italic 600 80px 'Cormorant Garamond', serif";
   ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, 260, W - 200);
   ctx.fillStyle = c.line;
-  ctx.font = "500 56px Playfair Display, serif";
+  ctx.font = "600 64px 'Cormorant Garamond', serif";
   ctx.fillText("❝", W / 2, 380);
   // shrink the type until the wish fits the card
   let size = 50;
@@ -353,9 +369,9 @@ export async function messageCard({ event, name, message, tone = "cream" }) {
   const top = 470 + (520 - lines.length * lh) / 2;
   lines.forEach((line, i) => ctx.fillText(line, W / 2, top + i * lh + size));
   ctx.fillStyle = c.line;
-  ctx.font = "500 30px Poppins, sans-serif";
+  ctx.font = "500 30px Jost, sans-serif";
   ctx.fillText(`— ${name || t("Tetamu")}`, W / 2, 1060, W - 200);
-  ctx.font = "400 24px Poppins, sans-serif";
+  ctx.font = "400 24px Jost, sans-serif";
   ctx.fillText([event.dateLabel, event.hashtag].filter(Boolean).join("  ·  "), W / 2, 1130, W - 200);
   return toBlob(canvas);
 }
@@ -363,6 +379,7 @@ export async function messageCard({ event, name, message, tone = "cream" }) {
 /* ---------- Story format (1080 x 1920) for Instagram / WhatsApp status ---------- */
 /** `image`: a finished picture blob (framed photo or wish card). Returns a JPEG blob with names, date and hashtag around it. */
 export async function storyCard({ event, image, from }) {
+  await fontsReady();
   const SW = 1080;
   const SH = 1920;
   const css = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
@@ -376,12 +393,12 @@ export async function storyCard({ event, image, from }) {
   ctx.fillStyle = bg; ctx.fillRect(0, 0, SW, SH);
   ctx.textAlign = "center";
   ctx.fillStyle = paper;
-  ctx.font = "600 30px Poppins, sans-serif";
+  ctx.font = "600 30px Jost, sans-serif";
   ctx.fillText(t("MAJLIS PERKAHWINAN"), SW / 2, 150);
-  ctx.font = "400 120px 'Great Vibes', cursive";
+  ctx.font = "italic 600 126px 'Cormorant Garamond', serif";
   ctx.fillText(`${event.couple.first} & ${event.couple.second}`, SW / 2, 290, SW - 120);
-  ctx.fillStyle = accent;
-  ctx.font = "500 34px Poppins, sans-serif";
+  ctx.fillStyle = cssVar("--soft", "#E0C9A0");
+  ctx.font = "500 34px Jost, sans-serif";
   ctx.fillText(event.dateLabel, SW / 2, 350);
   const img = await loadImage(URL.createObjectURL(image));
   const maxW = SW - 160;
@@ -397,8 +414,8 @@ export async function storyCard({ event, image, from }) {
   ctx.restore();
   ctx.drawImage(img, x, y, w, h);
   ctx.fillStyle = paper;
-  ctx.font = "600 44px Poppins, sans-serif";
+  ctx.font = "600 44px Jost, sans-serif";
   if (event.hashtag) ctx.fillText(event.hashtag, SW / 2, 1740, SW - 120);
-  if (from) { ctx.fillStyle = "#b9b2a5"; ctx.font = "400 30px Poppins, sans-serif"; ctx.fillText(t("dari {name}", { name: from }), SW / 2, 1800, SW - 120); }
+  if (from) { ctx.fillStyle = "#b9b2a5"; ctx.font = "400 30px Jost, sans-serif"; ctx.fillText(t("dari {name}", { name: from }), SW / 2, 1800, SW - 120); }
   return toBlob(canvas);
 }

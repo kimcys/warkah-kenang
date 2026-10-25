@@ -4,13 +4,16 @@ import { qrDataUrl } from "../lib/qr.js";
 import { kenangUrl } from "../lib/events.js";
 import { t } from "../lib/i18n.js";
 import { toneOf } from "../lib/frames.js";
-import { totalReactions } from "../lib/reactions.js";
+import { totalReactions, REACTIONS, LEGACY_REACTIONS } from "../lib/reactions.js";
 import { captionOverlay } from "../lib/captions.js";
+import { ago } from "../lib/time.js";
 
-// Full-screen live wall for a TV / projector at the reception: rotates approved memories, new ones jump the queue,
-// a ticker says who just added what, and every hour the most-reacted memory of the hour gets a slide of its own.
+// Full-screen live wall for a TV / projector at the reception (16:9): the picture on one side, the words on the other.
+// New memories jump the queue, a line says who just added what, and every hour the most-reacted memory of the hour
+// gets a slide of its own.
 const SECONDS = 7;
 const HIGHLIGHT_SECONDS = 11;
+const CLIP_SECONDS = 9;
 const POLL_MS = 5000;
 const HOUR = 3600000;
 const MY = 8 * HOUR;   // Malaysia time
@@ -24,13 +27,13 @@ const doing = (m) => {
   if (m.type === "voice") return t("{name} merakam nota suara", { name });
   return t("{name} menulis ucapan", { name });
 };
-const ago = (ms) => { const min = Math.floor((Date.now() - ms) / 60000); return min < 1 ? t("baru sahaja") : t("{n} min lalu", { n: min }); };
+const reactPills = (m) => [...REACTIONS, ...LEGACY_REACTIONS].filter((e) => m.reactions?.[e]).map((e) => h("span", {}, `${e} ${m.reactions[e]}`));
 
 export function slideshow({ event, slug, go, mount }) {
   const stage = h("div", { class: "stage" });
-  const badge = h("div", { class: "newbadge", hidden: true });
+  const progress = h("i", {});
   const ticker = h("p", { class: "ticker", "aria-live": "polite" });
-  const qr = h("img", { class: "qr", alt: t("Kod QR"), width: 120, height: 120 });
+  const qr = h("img", { class: "qr", alt: t("Kod QR"), width: 96, height: 96 });
   qrDataUrl(kenangUrl(slug), { size: 240 }).then((u) => (qr.src = u));
   let items = [];
   let seen = new Set();
@@ -39,55 +42,56 @@ export function slideshow({ event, slug, go, mount }) {
   let recent = [];          // newest first: { text, at }
   let tickAt = 0;
   let lastHour = hourKey();
-  let timer;   // setTimeout chain: video slides stay up long enough to play (at most 15 s)
+  let timer;
   let poll;
   let tick;
 
-  const slide = (m, label) => {
-    let body;
-    if (m.type === "photo" || m.type === "strip") body = [h("img", { src: m.mediaUrl, alt: "" }), m.message ? h("p", { class: "slide-msg" }, m.message) : null];
-    else if (m.type === "video" || m.type === "boomerang") {
+  // one slide: the picture or clip on the left, the badge, the words, the name and the reactions on the right
+  const slide = (m, badge) => {
+    const photo = m.type === "photo" || m.type === "strip";
+    const clip = m.type === "video" || m.type === "boomerang";
+    let media = null;
+    if (photo) media = h("div", { class: "sprint" }, h("img", { src: m.mediaUrl, alt: "" }));
+    else if (clip) {
       const video = h("video", { src: m.mediaUrl, autoplay: true, loop: true, muted: true, playsinline: true });
-      body = [m.captions ? h("div", { class: "vwrap" }, video, captionOverlay(video, m.captions)) : video, m.message ? h("p", { class: "slide-msg" }, m.message) : null];
-    }
-    else if (m.type === "voice") body = [h("div", { class: "slide-voice" }, icon("mic"), h("p", {}, t("Nota suara daripada {name}", { name: m.name || t("Tetamu") })))];
-    else body = [h("p", { class: "slide-quote serif" }, `“${m.message}”`), h("p", { class: "slide-from" }, `— ${m.name || t("Tetamu")}`)];
-    if (label) body.unshift(h("p", { class: "slide-label" }, label));
-    return h("div", { class: `slide ${m.type}${m.type === "message" ? ` tone-${toneOf(m)} wish` : ""}${label ? " star" : ""}` }, body);
+      media = h("div", { class: "sprint dark" }, h("div", { class: "vwrap" }, video, m.captions ? captionOverlay(video, m.captions) : null));
+    } else if (m.type === "voice") media = h("div", { class: "sprint dark voice" }, icon("mic"));
+    const words = m.type === "message" ? m.message : photo || clip ? m.message : "";
+    const name = m.name || t("Tetamu");
+    const text = h("div", { class: "stext" },
+      badge ? h("span", { class: "sbadge" }, badge) : null,
+      m.type === "voice" ? h("p", { class: "squote" }, t("Nota suara daripada {name}", { name })) : words ? h("p", { class: "squote" }, `“${words}”`) : null,
+      h("div", { class: "sname" }, h("i", {}), h("span", {}, name)),
+      h("div", { class: "sreacts" }, reactPills(m)));
+    return h("div", { class: `slide ${m.type}${m.type === "message" ? ` tone-${toneOf(m)} wish` : ""}${media ? " split" : ""}` }, media, text);
   };
 
-  const flash = (text) => { badge.textContent = text; badge.hidden = false; setTimeout(() => (badge.hidden = true), 3500); };
+  const run = (seconds) => { progress.style.animation = "none"; void progress.offsetWidth; progress.style.animation = `fill ${seconds}s linear forwards`; };
 
   const next = () => {
     if (!items.length) {
-      stage.replaceChildren(h("div", { class: "slide message in" }, h("p", { class: "slide-quote serif" }, t("Imbas kod QR untuk meninggalkan kenangan")), h("p", { class: "slide-from" }, event.hashtag || "")));
-      clearTimeout(timer);
-      timer = setTimeout(next, SECONDS * 1000);
+      stage.replaceChildren(h("div", { class: "slide empty in" }, h("p", { class: "squote" }, t("Imbas kod QR untuk meninggalkan kenangan")), h("p", { class: "sname" }, event.hashtag || "")));
+      clearTimeout(timer); timer = setTimeout(next, SECONDS * 1000); run(SECONDS);
       return;
     }
     let m;
-    let label = "";
+    let badge = "";
     const star = highlights.shift();
     const fresh = star ? null : queue.shift();
-    if (star) {
-      m = star.m;
-      label = `⭐ ${t("Pilihan jam {hour}", { hour: hourText(star.hour) })} · ${Object.entries(m.reactions || {}).map(([e, n]) => `${e}${n}`).join(" ")}`;
-      flash(`⭐ ${t("Pilihan jam ini")}`);
-    } else if (fresh) { m = fresh; flash(`${t("Baru!")} ${doing(m)}`); }
+    if (star) { m = star.m; badge = `⭐ ${t("Pilihan jam {hour}", { hour: hourText(star.hour) })}`; }
+    else if (fresh) { m = fresh; badge = `${t("Baru")} · ${ago(fresh.createdAt)}`; }
     else { m = items[Math.floor(Math.random() * items.length)]; }
-    const el = slide(m, label);
+    const el = slide(m, badge);
     stage.replaceChildren(el);
     requestAnimationFrame(() => el.classList.add("in"));
-    const clip = el.querySelector("video");
-    const wait = star ? HIGHLIGHT_SECONDS : clip ? 9 : SECONDS;
-    clearTimeout(timer);
-    timer = setTimeout(next, wait * 1000);
+    const wait = star ? HIGHLIGHT_SECONDS : el.querySelector("video") ? CLIP_SECONDS : SECONDS;
+    clearTimeout(timer); timer = setTimeout(next, wait * 1000); run(wait);
   };
 
   const drawTicker = () => {
     if (!recent.length) { ticker.textContent = ""; return; }
     const r = recent[tickAt++ % recent.length];
-    ticker.textContent = `✨ ${r.text} · ${ago(r.at)}`;
+    ticker.textContent = `${r.text} · ${ago(r.at)}`;
   };
 
   const refresh = async () => {
@@ -116,14 +120,15 @@ export function slideshow({ event, slug, go, mount }) {
   mount(() => { clearInterval(poll); clearInterval(tick); clearTimeout(timer); if (document.fullscreenElement) document.exitFullscreen?.(); });
 
   const root = h("main", { class: "page slideshow" },
+    h("div", { class: "sprogress" }, progress),
     h("header", { class: "slide-top" },
-      h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(`/${slug}/wall`) }, icon("back")),
-      h("button", { class: "iconbtn", "aria-label": t("Skrin penuh"), onclick: () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.()) }, icon("play"))),
-    stage, badge,
-    ticker,
+      h("button", { class: "iconbtn dark", "aria-label": t("Kembali"), onclick: () => go(`/${slug}/wall`) }, icon("back")),
+      h("button", { class: "iconbtn dark", "aria-label": t("Skrin penuh"), onclick: () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.()) }, icon("play"))),
+    stage,
     h("footer", { class: "slide-foot" },
-      h("div", {}, h("strong", { class: "serif" }, `${event.couple.first} & ${event.couple.second}`), h("span", {}, [event.dateLabel, event.hashtag].filter(Boolean).join(" · "))),
-      h("div", { class: "qrbox" }, qr, h("span", {}, t("Imbas untuk tambah kenangan"))))
+      h("div", { class: "fnames" }, h("strong", {}, `${event.couple.first} & ${event.couple.second}`), h("span", {}, [event.dateLabel, event.hashtag].filter(Boolean).join(" · "))),
+      ticker,
+      h("div", { class: "qrbox" }, h("span", {}, t("Imbas untuk"), h("br"), t("tambah kenangan")), h("div", { class: "qrframe" }, qr)))
   );
   return root;
 }
