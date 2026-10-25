@@ -46,12 +46,26 @@ export async function buildReel({ event, clips, photos = [], maxSeconds = 120, o
   const ctx = canvas.getContext("2d");
   const names = `${event.couple.first} & ${event.couple.second}`;
 
+  // Sound from the clips goes into the recording only if the browser lets audio run. The recorder holds back all video until
+  // the audio track delivers its first samples, and an empty destination delivers none: a muted tone keeps audio flowing from
+  // the first frame (otherwise the title card is lost). If audio cannot run at all the reel is recorded silent.
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   const audio = AudioCtx ? new AudioCtx() : null;
-  audio?.resume?.().catch(() => {});   // not awaited: it never settles when the browser blocks audio, and the reel can run silent
-  const sink = audio?.createMediaStreamDestination();
-  const stream = canvas.captureStream(FPS);
-  sink?.stream.getAudioTracks().forEach((track) => stream.addTrack(track));
+  if (audio) await Promise.race([audio.resume?.().catch(() => {}), sleep(400)]);
+  const sink = audio && audio.state === "running" ? audio.createMediaStreamDestination() : null;
+  if (sink) {
+    const hum = audio.createOscillator();
+    const mute = audio.createGain();
+    mute.gain.value = 0;
+    hum.connect(mute).connect(sink);
+    hum.start();
+  }
+  // Frames are pushed by hand (requestFrame) so a still title card is still recorded; browsers without it fall back to a timed capture.
+  let stream = canvas.captureStream(0);
+  const track = stream.getVideoTracks()[0];
+  const manual = typeof track?.requestFrame === "function";
+  if (!manual) stream = canvas.captureStream(FPS);
+  sink?.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
   const recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 3_500_000 });
   const chunks = [];
   const finished = new Promise((resolve) => {
@@ -62,7 +76,9 @@ export async function buildReel({ event, clips, photos = [], maxSeconds = 120, o
   const abortError = () => (signal?.aborted ? Object.assign(new Error("aborted"), { name: "AbortError" }) : null);
   let elapsed = 0;
   // Paint for `seconds` (fading in and out); `until()` ends it early, e.g. when a clip finished.
-  const play = async (seconds, paint, { until = () => false, fade = 0.25 } = {}) => {
+  // Cards and photos drift slowly (a 4 percent zoom over their time on screen): a perfectly still picture is dropped by
+  // the recorder, which would make the title card flash by, and the movement also reads better than a frozen slide.
+  const play = async (seconds, paint, { until = () => false, fade = 0.25, drift = true } = {}) => {
     const begin = performance.now();
     for (;;) {
       if (abortError()) throw abortError();
@@ -70,8 +86,12 @@ export async function buildReel({ event, clips, photos = [], maxSeconds = 120, o
       if (t >= seconds || (t > 0.3 && until())) break;
       ctx.fillStyle = ink; ctx.fillRect(0, 0, W, H);
       ctx.globalAlpha = Math.max(0, Math.min(1, t / fade, (seconds - t) / fade));
+      ctx.save();
+      if (drift) { const z = 1 + 0.04 * (t / seconds); ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2); }
       paint();
+      ctx.restore();
       ctx.globalAlpha = 1;
+      if (manual) track.requestFrame();
       await sleep(1000 / FPS);
     }
     elapsed += (performance.now() - begin) / 1000;
@@ -141,7 +161,7 @@ export async function buildReel({ event, clips, photos = [], maxSeconds = 120, o
           }
           await video.play().catch(() => { video.muted = true; return video.play(); });
           const length = Math.min(boomerang ? (video.duration || 2.8) * BOOMERANG_LOOPS : video.duration || 15, 20);
-          await play(length + 0.1, () => { if (video.videoWidth) contain(ctx, video, video.videoWidth, video.videoHeight); caption(m); }, { until: () => !boomerang && video.ended });
+          await play(length + 0.1, () => { if (video.videoWidth) contain(ctx, video, video.videoWidth, video.videoHeight); caption(m); }, { until: () => !boomerang && video.ended, drift: false });
           video.pause(); URL.revokeObjectURL(blobUrl);
         }
         used += 1;

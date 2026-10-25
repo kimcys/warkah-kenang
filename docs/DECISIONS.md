@@ -62,6 +62,8 @@ Status: **built (demo store)** = works end to end in the app on the IndexedDB de
 - **Story cards**: 1080x1920 image with names, date, the picture or wish card and the hashtag, from the sent screen and a 📲 button on wall photos and wishes. Videos still share the raw clip.
 - **Large text** (A+ next to BM/EN, remembered on the phone) and **video captions**: a `captions` field (max 600 characters), filled by the browser's speech recognition while recording when it is available and always editable, shown a few words at a time over the clip on the wall and slideshow, and listed in the ZIP's `ucapan.txt`. Needs the rules in `firestore.rules` deployed before the new app, otherwise video uploads with captions are refused.
 
+- **Reel recording fix:** the title card was missing from the recorded reel because the recorder waits for the first audio samples and the audio destination was empty until the first clip played. A muted always-on tone and a slow zoom on still frames fix it; without a running AudioContext the reel is recorded silent.
+
 ## Open
 
 - Storage: Cloudflare R2 + Worker (profile's choice) vs Firebase Storage (needs Blaze). `docs/STORAGE.md`.
