@@ -209,3 +209,5 @@ ul.plain { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.85rem; d
 .studio .colors input { width: 48px; height: 34px; padding: 0; border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 8px; background: #fff; }
 .page-pad { padding: 0 20px; }
 .btn.danger { color: #a3281a; }
+.quick.left { justify-content: flex-start; margin: 0; }
+.merge-status { margin-top: 8px; }

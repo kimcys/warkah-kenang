@@ -28,7 +28,7 @@ Status: **built (demo store)** = works end to end in the app on the IndexedDB de
 - Wall slideshow mode `/<slug>/slideshow`: full-screen rotation, polls every 5 s, new memories jump the queue, QR in the corner. **Built**
 - Bulk approve **built**. Auto-approve for written messages **built (demo store)**; **built on the real store too**: the Firestore rules let a guest create an "approved" message only when `settings/main.autoApprove == "text"`; photos and voice always wait (tested live).
 - Keepsake album `/<slug>/keepsake`, print to PDF. **Built.** Paid-extra gating is a pricing decision, not made.
-- Voice notes: play-all playlist + per-note download in the dashboard. **Built.** One merged audio file is **held** (needs an audio encoder; not worth it before storage exists).
+- Voice notes: play-all playlist + per-note download in the dashboard. **Built.** **Merged into one MP3: built** (Kenang Penuh, `src/lib/voice-merge.js`): each note is decoded by the browser, resampled to mono 24 kHz, joined with 0.8 s of silence and encoded at 64 kbps (about 0.5 MB per minute), with a chapter list of who starts when. A note the browser cannot decode is skipped and reported. The encoder is `@breezystack/lamejs` (**LGPL-3.0**): loaded only on click as its own chunk; swap `mergeVoiceNotes` for another encoder if the licence is a concern for the product.
 - Stats **built**. Thank-you note the couple writes, shown to guests on the "sent" screen **built**. Pushing a message to guests afterwards is **held**: guests give no phone number or email.
 
 **Distribution**

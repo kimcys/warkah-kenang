@@ -5,6 +5,7 @@ import { memoryCard } from "./wall.js";
 import { expiresAt, daysLeft } from "../lib/expiry.js";
 import { feature } from "../lib/events.js";
 import { buildKeepsakeZip, saveBlob } from "../lib/export.js";
+import { mergeVoiceNotes, clock } from "../lib/voice-merge.js";
 
 // Couple's page: stats, approve / reject, settings, own "memory lane" photos, voice playlist, links to the print pages.
 // Demo store: open to anyone on this phone. Firebase store: Google sign-in; Firestore rules only let the emails in
@@ -37,6 +38,7 @@ function adminPage({ event, slug, go, mount }) {
   const bulk = h("div", { class: "bulk" });
   const playlist = h("section", { class: "panel" });
   const zipPanel = h("section", { class: "panel" });
+  const mergeStatus = h("div", { class: "merge-status" });
   let all = [];
   const settings = store.getSettings(slug);
   let player;
@@ -68,7 +70,10 @@ function adminPage({ event, slug, go, mount }) {
     playlist.replaceChildren(
       h("h2", { class: "serif" }, "Nota suara"),
       voices.length ? h("div", {},
-        h("button", { class: "btn light slim", onclick: () => playAll(voices) }, icon("play"), `Mainkan semua (${voices.length})`),
+        h("div", { class: "quick left" },
+          h("button", { class: "btn light slim", onclick: () => playAll(voices) }, icon("play"), `Mainkan semua (${voices.length})`),
+          feature(event, "zip") ? mergeControls(voices) : null),
+        mergeStatus,
         h("ul", { class: "plain" }, voices.map((m) => h("li", {}, m.name || "Tetamu", " ", h("a", { class: "link", href: m.mediaUrl, download: `suara-${(m.name || "tetamu").replace(/\W+/g, "-")}.webm` }, "Muat turun")))))
         : h("p", { class: "muted" }, "Belum ada nota suara yang diluluskan.")
     );
@@ -100,6 +105,24 @@ function adminPage({ event, slug, go, mount }) {
       btn.disabled = false;
     } }, icon("download"), "Muat turun semua (ZIP)");
     zipPanel.replaceChildren(h("h2", { class: "serif" }, "Muat turun semua"), status, btn);
+  }
+
+  // one mp3 of all voice notes, oldest first, with a chapter list (who starts when)
+  function mergeControls(voices) {
+    const btn = h("button", { class: "btn primary slim", onclick: async () => {
+      btn.disabled = true;
+      mergeStatus.replaceChildren(h("p", { class: "muted" }, "Menggabungkan…"));
+      try {
+        const ordered = [...voices].sort((a, b) => a.createdAt - b.createdAt);
+        const { blob, chapters, seconds, skipped } = await mergeVoiceNotes(ordered, { onProgress: (i, n) => (mergeStatus.firstChild.textContent = `Menggabungkan nota suara… ${i}/${n}`) });
+        saveBlob(blob, `nota-suara-${slug}.mp3`);
+        mergeStatus.replaceChildren(
+          h("p", { class: "muted" }, `Siap: ${clock(seconds)} · ${(blob.size / 1048576).toFixed(1)} MB${skipped ? ` · ${skipped} nota tidak dapat dibaca` : ""}`),
+          h("ul", { class: "plain" }, chapters.map((c) => h("li", {}, `${clock(c.start)}  ${c.name}`))));
+      } catch (err) { console.error(err); mergeStatus.replaceChildren(h("p", { class: "muted" }, "Tidak dapat menggabungkan nota suara pada pelayar ini.")); }
+      btn.disabled = false;
+    } }, icon("download"), "Gabung jadi satu fail (MP3)");
+    return btn;
   }
 
   function playAll(voices) {
