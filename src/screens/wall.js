@@ -2,8 +2,9 @@ import { h, icon } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { feature } from "../lib/events.js";
 import { shareOrSave, fetchBlob } from "../lib/share.js";
+import { clipExt } from "../lib/media.js";
 
-const FILTERS = [["all", "Semua"], ["photo", "Gambar"], ["message", "Ucapan"], ["voice", "Suara"], ["lane", "Imbas kembali"]];
+const FILTERS = [["all", "Semua"], ["photo", "Foto"], ["message", "Ucapan"], ["video", "Video"], ["voice", "Suara"], ["lane", "Imbas kembali"]];
 
 // opts.react: { slug, event } shows a heart (and a save/share button on pictures) under the memory.
 export function memoryCard(m, { small = false, actions = [], react = null } = {}) {
@@ -11,6 +12,12 @@ export function memoryCard(m, { small = false, actions = [], react = null } = {}
   let body;
   if (m.type === "photo" || m.type === "strip") {
     body = [h("img", { src: m.mediaUrl, alt: m.message || "Kenangan", loading: "lazy" }), m.message && !small ? h("p", { class: "cap" }, m.message) : null];
+  } else if (m.type === "video" || m.type === "boomerang") {
+    // boomerang: a looping muted clip; video: poster frame + controls (preload metadata keeps the wall light)
+    body = [m.type === "boomerang"
+      ? h("video", { src: m.mediaUrl, autoplay: true, loop: true, muted: true, playsinline: true, preload: "metadata" })
+      : h("video", { src: m.mediaUrl, controls: !small, muted: small, playsinline: true, preload: "metadata" }),
+      m.message && !small ? h("p", { class: "cap" }, m.message) : null];
   } else if (m.type === "voice") {
     body = [h("p", { class: "from" }, icon("mic"), `Nota suara · ${m.name || "Tetamu"}`), h("audio", { controls: true, preload: "none", src: m.mediaUrl })];
   } else {
@@ -27,8 +34,8 @@ export function memoryCard(m, { small = false, actions = [], react = null } = {}
     } }, "♥ ", count);
     bits.push(heart);
   }
-  if (react && feature(react.event, "share") && (m.type === "photo" || m.type === "strip")) {
-    bits.push(h("button", { class: "heart", "aria-label": "Simpan atau kongsi", onclick: async () => shareOrSave(await fetchBlob(m.mediaUrl), `kenangan-${m.id.slice(0, 6)}.jpg`, react.event.hashtag || "") }, icon("download")));
+  if (react && feature(react.event, "share") && (m.type === "photo" || m.type === "strip" || m.type === "video" || m.type === "boomerang")) {
+    bits.push(h("button", { class: "heart", "aria-label": "Simpan atau kongsi", onclick: async () => { const blob = await fetchBlob(m.mediaUrl); shareOrSave(blob, `kenangan-${m.id.slice(0, 6)}.${blob.type.startsWith("video/") ? clipExt(blob) : "jpg"}`, react.event.hashtag || ""); } }, icon("download")));
   }
   return h("article", { class: cls }, body, tags.length ? h("div", { class: "tags" }, tags) : null, bits.length ? h("div", { class: "react" }, bits) : null, actions.length ? h("div", { class: "actions" }, actions) : null);
 }
@@ -42,7 +49,7 @@ export function wall({ event, slug, go }) {
   const draw = () => {
     tabs.replaceChildren(...FILTERS.map(([key, label]) =>
       h("button", { class: key === filter ? "on" : "", onclick: () => { filter = key; draw(); } }, label)));
-    const shown = items.filter((m) => filter === "all" || (filter === "lane" ? m.source === "couple" : filter === "photo" ? m.type === "photo" || m.type === "strip" : m.type === filter));
+    const shown = items.filter((m) => filter === "all" || (filter === "lane" ? m.source === "couple" : filter === "photo" ? m.type === "photo" || m.type === "strip" : filter === "video" ? m.type === "video" || m.type === "boomerang" : m.type === filter));
     grid.replaceChildren(...(shown.length ? shown.map((m) => memoryCard(m, { react: { slug, event } })) : [h("p", { class: "muted" }, "Belum ada kenangan di sini.")]));
   };
 

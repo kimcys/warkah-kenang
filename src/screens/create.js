@@ -3,6 +3,7 @@ import { getStore } from "../lib/store.js";
 import { polaroid, strip, themed, shrink, decorate, LOOKS, stickerOptions } from "../lib/frames.js";
 import { feature } from "../lib/events.js";
 import { shareOrSave } from "../lib/share.js";
+import { startRecording, captureBoomerang, supportsRecording, clipExt } from "../lib/media.js";
 
 // Create flow:  1 choose (camera / upload / message / voice)  2 shoot or pick  3 frame  4 message + consent  5 sent
 export function create({ event, slug, go, mount }) {
@@ -37,7 +38,11 @@ export function create({ event, slug, go, mount }) {
         tile("camera", "Swafoto", "Ambil gambar dengan kamera", () => camera()),
         tile("images", "Muat naik", "Pilih dari galeri telefon", () => pick()),
         tile("chat", "Ucapan", "Tulis ucapan untuk pengantin", () => { state.type = "message"; compose(); }),
-        tile("mic", "Nota suara", `Rakam suara (maks ${event.voiceMaxSeconds} saat)`, () => voice())
+        tile("mic", "Nota suara", `Rakam suara (maks ${event.voiceMaxSeconds} saat)`, () => voice()),
+        ...(feature(event, "video") ? [
+          tile("video", "Video", `Mesej video (maks ${event.videoMaxSeconds || 15} saat)`, () => clipCamera("video")),
+          tile("loop", "Boomerang", "Klip pendek ulang-alik", () => clipCamera("boomerang"))
+        ] : [])
       )
     );
   }
@@ -167,6 +172,81 @@ export function create({ event, slug, go, mount }) {
     await draw();
   }
 
+  /* ---------- video message + boomerang ---------- */
+  async function clipCamera(kind) {
+    state.type = kind;
+    const max = event.videoMaxSeconds || 15;
+    const video = h("video", { class: "cam", autoplay: true, playsinline: true, muted: true });
+    const count = h("div", { class: "countdown", hidden: true });
+    const info = h("p", { class: "muted center" }, supportsRecording() ? "" : "Pelayar ini tidak menyokong rakaman video. Cuba Chrome atau Safari terkini.");
+    const clock = h("p", { class: "timer small" }, kind === "video" ? `0:00 / 0:${String(max).padStart(2, "0")}` : "Tekan untuk rakam ±1.5 saat");
+    let rec = null;
+    const shutter = h("button", { class: "shutter", "aria-label": kind === "video" ? "Mula rakam" : "Ambil boomerang" });
+    const start = async () => {
+      stop();
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facing, width: { ideal: 1280 } }, audio: kind === "video" });
+        video.srcObject = stream;
+        video.style.transform = state.facing === "user" ? "scaleX(-1)" : "none";
+      } catch { info.textContent = "Kamera tidak dapat dibuka. Sila benarkan akses kamera dan mikrofon."; }
+    };
+    const countdown = async () => {
+      if (!state.timer) return;
+      count.hidden = false;
+      for (let s = state.timer; s > 0; s--) { count.textContent = s; await new Promise((r) => setTimeout(r, 1000)); }
+      count.hidden = true;
+    };
+    shutter.addEventListener("click", async () => {
+      if (!stream) return;
+      if (kind === "video") {
+        if (rec) { rec.stop(); return; }
+        await countdown();
+        rec = startRecording(stream, { maxSeconds: max, onTick: (s) => (clock.textContent = `0:${String(Math.floor(s)).padStart(2, "0")} / 0:${String(max).padStart(2, "0")}`) });
+        shutter.classList.add("recording");
+        const { blob } = await rec.done;
+        rec = null; stop();
+        state.blob = blob;
+        clipPreview();
+      } else {
+        shutter.disabled = true;
+        await countdown();
+        clock.textContent = "Merakam…";
+        try {
+          state.blob = await captureBoomerang(video, { mirror: state.facing === "user", onStage: (s) => (clock.textContent = s === "capture" ? "Merakam…" : "Menyediakan klip…") });
+          stop();
+          clipPreview();
+        } catch (err) { console.error(err); info.textContent = "Boomerang tidak dapat disediakan pada pelayar ini."; shutter.disabled = false; clock.textContent = ""; }
+      }
+    });
+    const timers = h("div", { class: "chips" }, [["Off", 0], ["3s", 3], ["5s", 5]].map(([label, v]) =>
+      h("button", { class: state.timer === v ? "on" : "", onclick: (e) => { state.timer = v; toggleOn(e); } }, label)));
+    set(
+      header(kind === "video" ? "Video" : "Boomerang", () => { rec?.stop(); choose(); }),
+      h("div", { class: "camwrap" }, video, count),
+      info, clock,
+      h("div", { class: "camtools" },
+        h("button", { class: "iconbtn", "aria-label": "Tukar kamera", onclick: () => { state.facing = state.facing === "user" ? "environment" : "user"; start(); } }, icon("flip")),
+        shutter, timers)
+    );
+    start();
+  }
+
+  function clipPreview() {
+    const url = URL.createObjectURL(state.blob);
+    const player = state.type === "boomerang"
+      ? h("video", { class: "clip", src: url, autoplay: true, loop: true, muted: true, playsinline: true })
+      : h("video", { class: "clip", src: url, controls: true, playsinline: true });
+    const size = (state.blob.size / 1048576).toFixed(1);
+    set(
+      header(state.type === "video" ? "Pratonton video" : "Pratonton boomerang", () => clipCamera(state.type)),
+      h("div", { class: "preview" }, player),
+      h("p", { class: "muted center" }, `${size} MB`),
+      h("button", { class: "btn light", onclick: () => clipCamera(state.type) }, "Rakam semula"),
+      h("button", { class: "btn primary", onclick: compose }, "Seterusnya")
+    );
+    player.play?.().catch(() => {});
+  }
+
   /* ---------- voice ---------- */
   function voice() {
     state.type = "voice";
@@ -217,16 +297,18 @@ export function create({ event, slug, go, mount }) {
       send.disabled = true; send.textContent = "Menghantar…";
       try {
         await getStore().addMemory(slug, { type: state.type, name: name.value.trim(), message: msg.value.trim(), frame: state.type === "photo" || state.type === "strip" ? state.frame : "", prompt: state.prompt }, state.blob || null);
-        state.lastBlob = state.type === "photo" || state.type === "strip" ? state.blob : null;
+        state.lastBlob = state.type === "photo" || state.type === "strip" || state.type === "video" || state.type === "boomerang" ? state.blob : null;
         sent();
       } catch (err) {
         console.error(err); toast(err.status === 429 ? "Terlalu ramai menghantar serentak. Sila cuba lagi selepas seminit." : "Maaf, tidak dapat menghantar. Cuba lagi."); send.disabled = false; send.textContent = "Hantar";
       }
     });
-    const back = state.type === "message" ? choose : state.type === "voice" ? voice : frameStep;
+    const back = state.type === "message" ? choose : state.type === "voice" ? voice : state.type === "video" || state.type === "boomerang" ? clipPreview : frameStep;
     set(
       header("Hantar kenangan", back),
-      state.blob && state.type !== "message" && state.type !== "voice" ? h("img", { class: "thumb", src: URL.createObjectURL(state.blob), alt: "" }) : null,
+      state.blob && (state.type === "video" || state.type === "boomerang")
+        ? h("video", { class: "thumb", src: URL.createObjectURL(state.blob), muted: true, loop: true, autoplay: true, playsinline: true })
+        : state.blob && state.type !== "message" && state.type !== "voice" ? h("img", { class: "thumb", src: URL.createObjectURL(state.blob), alt: "" }) : null,
       state.prompt ? h("p", { class: "prompt-note" }, `Cabaran: ${state.prompt}`) : null,
       h("label", { class: "field" }, "Nama", name),
       h("label", { class: "field" }, state.type === "message" ? "Ucapan" : "Ucapan (pilihan)", msg),
@@ -247,7 +329,7 @@ export function create({ event, slug, go, mount }) {
         h("h1", { class: "serif" }, "Terima kasih!"),
         h("p", {}, "Kenangan anda telah dihantar. Ia akan muncul di dinding selepas diluluskan oleh pasangan."),
         thanks ? h("p", { class: "thanks serif" }, `“${thanks}”`) : null,
-        mine && feature(event, "share") ? h("button", { class: "btn light", onclick: () => shareOrSave(mine, "kenangan.jpg", `${event.couple.first} & ${event.couple.second} ${event.hashtag || ""}`.trim()) }, icon("download"), "Simpan / kongsi gambar") : null,
+        mine && feature(event, "share") ? h("button", { class: "btn light", onclick: () => shareOrSave(mine, mine.type.startsWith("video/") ? `kenangan.${clipExt(mine)}` : "kenangan.jpg", `${event.couple.first} & ${event.couple.second} ${event.hashtag || ""}`.trim()) }, icon("download"), mine.type.startsWith("video/") ? "Simpan / kongsi klip" : "Simpan / kongsi gambar") : null,
         h("button", { class: "btn primary", onclick: choose }, "Tambah lagi"),
         h("button", { class: "btn light", onclick: () => go(`/${slug}/wall`) }, "Lihat dinding"))
     );

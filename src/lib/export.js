@@ -9,15 +9,15 @@ const extOf = (blob, url) => {
   if (t.startsWith("image/")) return "jpg";
   if (t.includes("webm")) return "webm";
   if (t.includes("ogg")) return "ogg";
-  return "m4a";
+  return t.startsWith("video/") ? "mp4" : "m4a";
 };
 
-/** Everything the couple approved, as one ZIP: gambar/, suara/ and ucapan.txt (all written wishes + captions). */
+/** Everything the couple approved, as one ZIP: gambar/, video/, suara/ and ucapan.txt (all written wishes + captions). */
 export async function buildKeepsakeZip({ event, memories, onProgress }) {
   const approved = [...memories].filter((m) => m.status === "approved").sort((a, b) => a.createdAt - b.createdAt);
   const files = [];
   const lines = [`Kenangan ${event.couple.firstFull} & ${event.couple.secondFull} · ${event.dateLabel}`, ""];
-  const counters = { gambar: 0, suara: 0 };
+  const counters = { gambar: 0, video: 0, suara: 0 };
   for (const m of approved) {
     const date = new Date(m.createdAt);
     const who = m.name || "Tetamu";
@@ -27,7 +27,7 @@ export async function buildKeepsakeZip({ event, memories, onProgress }) {
     }
     if (!m.mediaUrl) continue;
     const blob = await (await fetch(m.mediaUrl)).blob();
-    const folder = m.type === "voice" ? "suara" : "gambar";
+    const folder = m.type === "voice" ? "suara" : m.type === "video" || m.type === "boomerang" ? "video" : "gambar";
     const name = `${folder}/${pad(++counters[folder])}-${safe(who)}.${extOf(blob, m.mediaUrl)}`;
     files.push({ name, data: blob, date });
     if (m.message) lines.push(`${who} (${name}): ${m.message}`, "");

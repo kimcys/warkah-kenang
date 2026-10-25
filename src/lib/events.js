@@ -19,8 +19,8 @@ export function applyTheme(event) {
 }
 
 const FEATURE_DEFAULTS = { filters: true, stickers: true, nameOnPhoto: true, reactions: true, prompts: true, share: true, slideshow: true };
-// Package limits (Company Profile s.08): ZIP download and 3-photo strips belong to Kenang Penuh; an event can still override it in `features`.
-export const feature = (event, name) => ({ ...FEATURE_DEFAULTS, zip: event.package === "penuh", strip3: event.package === "penuh", ...(event.features || {}) })[name];
+// Package limits (Company Profile s.08): ZIP download, 3-photo strips, video and boomerang belong to Kenang Penuh; an event can still override it in `features`.
+export const feature = (event, name) => ({ ...FEATURE_DEFAULTS, zip: event.package === "penuh", strip3: event.package === "penuh", video: event.package === "penuh", ...(event.features || {}) })[name];
 
 /** Guests who cannot scan the QR type the event code (or the hashtag) instead. */
 export function findByCode(code) {

@@ -40,6 +40,7 @@ function extensionFor(blob) {
   if (t.startsWith("image/")) return "jpg";
   if (t.includes("webm")) return "webm";
   if (t.includes("ogg")) return "ogg";
+  if (t.startsWith("video/")) return "mp4";   // webm handled above
   return "m4a";
 }
 

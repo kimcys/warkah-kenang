@@ -15,12 +15,13 @@ export function slideshow({ event, slug, go, mount }) {
   let items = [];
   let seen = new Set();
   let queue = [];
-  let timer;
+  let timer;   // setTimeout chain: video slides stay up long enough to play (at most 15 s)
   let poll;
 
   const slide = (m) => {
     let body;
     if (m.type === "photo" || m.type === "strip") body = [h("img", { src: m.mediaUrl, alt: "" }), m.message ? h("p", { class: "slide-msg" }, m.message) : null];
+    else if (m.type === "video" || m.type === "boomerang") body = [h("video", { src: m.mediaUrl, autoplay: true, loop: true, muted: true, playsinline: true }), m.message ? h("p", { class: "slide-msg" }, m.message) : null];
     else if (m.type === "voice") body = [h("div", { class: "slide-voice" }, icon("mic"), h("p", {}, `Nota suara daripada ${m.name || "Tetamu"}`))];
     else body = [h("p", { class: "slide-quote serif" }, `“${m.message}”`), h("p", { class: "slide-from" }, `— ${m.name || "Tetamu"}`)];
     return h("div", { class: `slide ${m.type}` }, body);
@@ -28,7 +29,9 @@ export function slideshow({ event, slug, go, mount }) {
 
   const next = () => {
     if (!items.length) {
-      stage.replaceChildren(h("div", { class: "slide message" }, h("p", { class: "slide-quote serif" }, "Imbas kod QR untuk meninggalkan kenangan"), h("p", { class: "slide-from" }, event.hashtag || "")));
+      stage.replaceChildren(h("div", { class: "slide message in" }, h("p", { class: "slide-quote serif" }, "Imbas kod QR untuk meninggalkan kenangan"), h("p", { class: "slide-from" }, event.hashtag || "")));
+      clearTimeout(timer);
+      timer = setTimeout(next, SECONDS * 1000);
       return;
     }
     let m;
@@ -38,6 +41,10 @@ export function slideshow({ event, slug, go, mount }) {
     const el = slide(m);
     stage.replaceChildren(el);
     requestAnimationFrame(() => el.classList.add("in"));
+    const clip = el.querySelector("video");
+    const wait = clip ? 9 : SECONDS;
+    clearTimeout(timer);
+    timer = setTimeout(next, wait * 1000);
   };
 
   const refresh = async () => {
@@ -48,8 +55,7 @@ export function slideshow({ event, slug, go, mount }) {
   };
   refresh();
   poll = setInterval(refresh, POLL_MS);
-  timer = setInterval(next, SECONDS * 1000);
-  mount(() => { clearInterval(poll); clearInterval(timer); if (document.fullscreenElement) document.exitFullscreen?.(); });
+  mount(() => { clearInterval(poll); clearTimeout(timer); if (document.fullscreenElement) document.exitFullscreen?.(); });
 
   const root = h("main", { class: "page slideshow" },
     h("header", { class: "slide-top" },

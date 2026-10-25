@@ -5,6 +5,7 @@ export function h(tag, props = {}, ...kids) {
     if (v == null || v === false) continue;
     if (k === "class") el.className = v;
     else if (k === "html") el.innerHTML = v;
+    else if (k === "muted") el.muted = true;   // the attribute alone does not mute a script-created <video>, so autoplay would be blocked
     else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
     else el.setAttribute(k, v === true ? "" : v);
   }
@@ -36,7 +37,9 @@ export const icon = (name) => {
     play: '<path d="M8 5.5v13l11-6.5z"/>',
     stop: '<rect x="7" y="7" width="10" height="10" rx="2"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
-    download: '<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19h14"/>'
+    download: '<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19h14"/>',
+    video: '<rect x="3.5" y="7" width="12" height="10" rx="2"/><path d="m15.5 11 5-3v8l-5-3z"/>',
+    loop: '<path d="M17 4l3 3-3 3M20 7H8a4 4 0 0 0-4 4M7 20l-3-3 3-3M4 17h12a4 4 0 0 0 4-4"/>'
   };
   const span = document.createElement("span");
   span.className = "ico";

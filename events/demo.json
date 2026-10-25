@@ -42,7 +42,9 @@
     "share": true,
     "slideshow": true,
     "zip": true,
-    "strip3": true
+    "strip3": true,
+    "video": true
   },
-  "permanent": true
+  "permanent": true,
+  "videoMaxSeconds": 15
 }

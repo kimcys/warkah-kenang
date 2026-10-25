@@ -3,6 +3,7 @@
 //   PUT /upload/<slug>/<id>.<ext>   body = the file     -> 201 { path }   (refuses to overwrite)
 //   GET /m/<slug>/<id>.<ext>        -> the file (immutable, cached)
 //
+//   Photos + voice up to MAX_BYTES; video messages and boomerangs (.webm / .mp4 sent as video/*) up to VIDEO_MAX_BYTES.
 // Keys are random ids that only appear in Firestore documents: pending items are readable only by the couple,
 // approved ones by everyone, so an unapproved file is never linked from anywhere guests can see.
 // Uploads are accepted only for events listed in expiry.json (npm run sync:expiry) and before their access window ends.
@@ -41,9 +42,11 @@ export default {
       if (EXPIRY[slug] !== null && Date.now() > EXPIRY[slug]) return json({ error: "expired" }, 410, headers);
       const type = (request.headers.get("Content-Type") || "").split(";")[0];
       const wanted = TYPES[ext];
-      const isAudio = wanted.startsWith("audio/");
-      if (isAudio ? !type.startsWith("audio/") : type !== wanted) return json({ error: "bad type" }, 415, headers);
-      const max = Number(env.MAX_BYTES);
+      // webm / mp4 carry either a voice note (audio/*) or a video message / boomerang (video/*, larger cap)
+      const isMedia = wanted.startsWith("audio/");
+      const isVideo = isMedia && type.startsWith("video/");
+      if (isMedia ? !(type.startsWith("audio/") || (isVideo && (ext === "webm" || ext === "mp4"))) : type !== wanted) return json({ error: "bad type" }, 415, headers);
+      const max = Number(isVideo ? env.VIDEO_MAX_BYTES : env.MAX_BYTES);
       if (Number(request.headers.get("Content-Length") || 0) > max) return json({ error: "too large" }, 413, headers);
       // Cheap checks first; the limiters only count requests that passed them, so junk cannot burn a guest's allowance.
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";

@@ -56,7 +56,7 @@ function adminPage({ event, slug, go, mount }) {
     const count = (type) => approved.filter((m) => m.type === type).length;
     stats.replaceChildren(
       stat(guests.size, "tetamu"), stat(pending.length, "menunggu"), stat(approved.length, "diluluskan"),
-      stat(count("photo") + count("strip"), "gambar"), stat(count("message"), "ucapan"), stat(count("voice"), "suara"),
+      stat(count("photo") + count("strip"), "gambar"), stat(count("message"), "ucapan"), stat(count("voice"), "suara"), stat(count("video") + count("boomerang"), "video"),
       stat(approved.reduce((n, m) => n + (m.hearts || 0), 0), "♥")
     );
     bulk.replaceChildren(...(pending.length ? [h("button", { class: "btn primary slim", onclick: async () => {
@@ -79,14 +79,14 @@ function adminPage({ event, slug, go, mount }) {
         ? pending.map((m) => memoryCard(m, { actions: [act(m, "approved", "Luluskan"), act(m, "rejected", "Tolak")] }))
         : [h("p", { class: "muted" }, "Tiada kenangan menunggu kelulusan.")]),
       ...(approved.length ? [h("h2", { class: "serif full" }, "Diluluskan"), ...approved.map((m) => memoryCard(m, { actions: [
-        m.mediaUrl && m.type !== "voice" ? h("a", { class: "btn light slim", href: m.mediaUrl, download: `kenangan-${m.id.slice(0, 6)}.jpg` }, icon("download"), "Muat turun") : null,
+        m.mediaUrl && m.type !== "voice" ? h("a", { class: "btn light slim", href: m.mediaUrl, download: `kenangan-${m.id.slice(0, 6)}.${/\.(webm|mp4)$/.exec(m.mediaUrl)?.[1] || (m.type === "video" || m.type === "boomerang" ? "mp4" : "jpg")}` }, icon("download"), "Muat turun") : null,
         act(m, "rejected", "Sembunyi")].filter(Boolean) }))] : [])
     );
   };
 
   function drawZip(count) {
     if (!feature(event, "zip")) {
-      zipPanel.replaceChildren(h("h2", { class: "serif" }, "Muat turun semua"), h("p", { class: "muted" }, "Satu ZIP berisi semua gambar, nota suara dan ucapan tersedia dalam pakej Kenang Penuh. Dalam pakej Foto, muat turun gambar satu demi satu di bawah."));
+      zipPanel.replaceChildren(h("h2", { class: "serif" }, "Muat turun semua"), h("p", { class: "muted" }, "Satu ZIP berisi semua gambar, video, nota suara dan ucapan tersedia dalam pakej Kenang Penuh. Dalam pakej Foto, muat turun gambar satu demi satu di bawah."));
       return;
     }
     const status = h("p", { class: "muted" }, count ? `${count} kenangan diluluskan akan dimasukkan.` : "Belum ada kenangan yang diluluskan.");
@@ -95,7 +95,7 @@ function adminPage({ event, slug, go, mount }) {
       try {
         const { blob, counts } = await buildKeepsakeZip({ event, memories: all, onProgress: (i, n) => (status.textContent = `Menyediakan ZIP… ${i}/${n}`) });
         saveBlob(blob, `kenangan-${slug}.zip`);
-        status.textContent = `Siap: ${counts.gambar} gambar, ${counts.suara} nota suara, ${counts.ucapan} ucapan (${(blob.size / 1048576).toFixed(1)} MB).`;
+        status.textContent = `Siap: ${counts.gambar} gambar, ${counts.video} video, ${counts.suara} nota suara, ${counts.ucapan} ucapan (${(blob.size / 1048576).toFixed(1)} MB).`;
       } catch (err) { console.error(err); status.textContent = "ZIP tidak dapat disediakan. Cuba lagi."; }
       btn.disabled = false;
     } }, icon("download"), "Muat turun semua (ZIP)");

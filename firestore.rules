@@ -17,7 +17,7 @@ service cloud.firestore {
 
       allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "mediaPath", "status", "createdAt", "expireAt"])
         && request.resource.data.status == "pending"
-        && request.resource.data.type in ["photo", "strip", "message", "voice"]
+        && request.resource.data.type in ["photo", "strip", "message", "voice", "video", "boomerang"]
         && validText(request.resource.data.name, 60)
         && validText(request.resource.data.message, 400)
         && request.resource.data.createdAt is timestamp

@@ -38,7 +38,7 @@ Status: **built (demo store)** = works end to end in the app on the IndexedDB de
 
 **Later or premium**
 - 3-photo strip (Kenang Penuh): **built.** Camera chip "Strip 3" and up to 3 uploads when `feature(event, "strip3")` (Penuh by default); Foto keeps 1-2. Cells are shorter at 3 photos so the strip stays about 1000x2000.
-- Video and boomerang (Kenang Penuh): **not built**, needs media storage first.
+- Video message (max 15 s) and boomerang (Kenang Penuh): **built.** `src/lib/media.js` records with MediaRecorder (mp4 first, webm fallback, ~1.8 Mbps, so 15 s is about 3-4 MB). A boomerang grabs 18 frames over ~1.5 s and records them forward then back into one 2.8 s file, so every phone loops it the same way. The Worker takes video up to 10 MB (`VIDEO_MAX_BYTES`), other files 3 MB. Wall has a Video tab; the slideshow plays clips; the ZIP has a `video/` folder; the printed album only counts them. **Not tested on a real phone**, only with a synthetic camera in Chrome. Note: webm clips (Chrome without mp4 support) will not play on older iPhones.
 - Pre-event "memory lane": couple uploads throwback photos from the dashboard, shown on the wall with an "Imbas kembali" tab. **Built**
 - AI captions or photo clean-up: **held** (cost, unpredictable results).
 - Photo booth printer integration: **held** (niche, complex).
