@@ -120,7 +120,8 @@ weddingRoutes.get("/:id/events", async (c) => {
   const db = c.env.DB;
   const w = await ownedWedding(db, c.get("user"), c.req.param("id"));
   if (!w) return c.json({ error: "not_found" }, 404);
-  return c.json({ events: (await eventsOf(db, w.id)).results.map(eventView) });
+  const ent = await entitlementOf(db, w.id);
+  return c.json({ events: (await eventsOf(db, w.id)).results.map((e) => eventView(e, w, ent)) });
 });
 
 weddingRoutes.post("/:id/events", async (c) => {
@@ -140,5 +141,5 @@ weddingRoutes.post("/:id/events", async (c) => {
     now
   );
   if (!result.ok) return c.json({ error: result.error }, result.error === "slug_taken" ? 409 : result.error === "event_limit" ? 403 : 400);
-  return c.json({ event: eventView(result.event) }, 201);
+  return c.json({ event: eventView(result.event, w, await entitlementOf(db, w.id)) }, 201);
 });

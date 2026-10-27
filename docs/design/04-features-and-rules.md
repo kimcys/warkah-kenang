@@ -15,7 +15,7 @@
 | strip | camera (2 or 3 shots) or 2 to 3 gallery photos | Penuh allows 3 |
 | message | text only | Shown as a coloured card; image version for sharing |
 | voice | microphone | Max 60 s |
-| video | camera + mic (Penuh) | Max 15 s, about 3 to 4 MB, captions optional |
+| video | camera + mic (both paid packages) | Max 15 s, about 3 to 4 MB, captions optional |
 | boomerang | camera (Penuh) | 18 frames in about 1.5 s, forward and back, 2.8 s file |
 Throwback ("Imbas kembali"): photos the couple adds from the dashboard, always approved, tagged.
 
@@ -41,7 +41,7 @@ Poll every 5 s. New items go first. Ticker shows the 6 most recent non-throwback
 Phone share sheet with a file (WhatsApp, Instagram), else download. Story format (9:16) for photos, wishes and now video: a clip is re-recorded onto a 720 x 1280 canvas with names, captions and hashtag, which takes about as long as the clip (progress shown on the button).
 
 ## Access window
-Foto 14 days, Penuh 30 days after the wedding date. After that every page shows the "telah tamat" message and data is deleted.
+Both paid packages: 14 days after the event date. Each event has its own window, so a second event months later is open for its own 14 days. After that every page shows the "telah tamat" message and data is deleted.
 
 ## Languages
 BM default, EN complete for guest pages. The couple's dashboard, Studio, standee, album, report are BM only.

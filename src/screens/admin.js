@@ -4,6 +4,7 @@ import { shrink, polaroid, toneOf } from "../lib/frames.js";
 import { openMemorySheet } from "./wall.js";
 import { expiresAt, daysLeft } from "../lib/expiry.js";
 import { feature } from "../lib/events.js";
+import { packageName } from "../lib/packages.js";
 import { buildKeepsakeZip, saveBlob } from "../lib/export.js";
 import { mergeVoiceNotes, clock } from "../lib/voice-merge.js";
 import { buildReel } from "../lib/reel.js";
@@ -176,7 +177,7 @@ function adminPage({ event, slug, go, mount }) {
     return [zipPanel(ok), reelPanel(ok), voicePanel(ok)];
   }
   function zipPanel(ok) {
-    if (!feature(event, "zip")) return section("Muat turun semua", h("p", { class: "muted" }, "Satu ZIP berisi semua gambar, video, nota suara dan ucapan (setiap ucapan juga sebagai kad gambar) tersedia dalam pakej Kenang Penuh. Dalam pakej Foto, muat turun gambar satu demi satu dalam tab Semakan."));
+    if (!feature(event, "zip")) return section("Muat turun semua", h("p", { class: "muted" }, "Satu ZIP berisi semua gambar, video, nota suara dan ucapan (setiap ucapan juga sebagai kad gambar) tersedia dalam pakej Kenang Warkah Penuh. Dalam pakej Foto, muat turun gambar satu demi satu dalam tab Semakan."));
     const status = h("p", { class: "muted" }, ok.length ? `${ok.length} kenangan diluluskan akan dimasukkan.` : "Belum ada kenangan yang diluluskan.");
     const btn = h("button", { class: "btn primary slim", disabled: !ok.length, onclick: async () => {
       btn.disabled = true;
@@ -191,7 +192,7 @@ function adminPage({ event, slug, go, mount }) {
   }
   let reelBusy = false;
   function reelPanel(ok) {
-    if (!feature(event, "reel")) return section("Video sorotan", h("p", { class: "muted" }, "Satu video yang menggabungkan semua video dan boomerang tetamu tersedia dalam pakej Kenang Penuh."));
+    if (!feature(event, "reel")) return section("Video sorotan", h("p", { class: "muted" }, "Satu video yang menggabungkan semua video dan boomerang tetamu tersedia dalam pakej Kenang Warkah Penuh."));
     const clips = ok.filter((m) => (m.type === "video" || m.type === "boomerang") && m.mediaUrl).sort((a, b) => a.createdAt - b.createdAt);
     const photos = ok.filter((m) => (m.type === "photo" || m.type === "strip") && m.source !== "couple" && m.mediaUrl).sort((a, b) => a.createdAt - b.createdAt);
     const status = h("p", { class: "muted" }, clips.length ? `${clips.length} video dan boomerang akan digabungkan, mengikut masa.` : "Belum ada video atau boomerang yang diluluskan.");
@@ -296,7 +297,7 @@ function adminPage({ event, slug, go, mount }) {
       h("button", { class: "iconbtn", "aria-label": "Kembali", onclick: () => go(`/${slug}`) }, icon("back")),
       h("h1", {}, `${event.couple.first} & ${event.couple.second}`,
         h("span", { class: "sub" }, store.mode === "firebase" ? [store.user?.email || "", " · ", h("a", { class: "link", href: "#", onclick: async (e) => { e.preventDefault(); await store.signOut(); go(`/${slug}`); } }, "Log keluar")] : "Mod demo")),
-      h("span", { class: "pkg" }, event.package === "penuh" ? "Kenang Penuh" : "Kenang Foto")),
+      h("span", { class: "pkg" }, packageName(event.package))),
     tabsEl, body, modal);
   return root;
 }

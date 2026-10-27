@@ -10,7 +10,7 @@
 | Approval | Guests can only add "pending"; the wall shows "approved"; the couple decides | Profile §08: guests record other people, so the couple moderates; one consent line before upload. |
 | Frames | Drawn on a canvas in code (polaroid, strip cream / sage) | No licensed art; names/date come from the event. |
 | Demo store | IndexedDB on the guest's own phone | Lets the whole flow run with no account; swapped for Firebase through `src/lib/store.js`. |
-| Foto scope | Per Company Profile: uploads, selfie + timer, polaroid, 1-2 strips, messages, voice, wall, 14 days | Video, boomerang, 3-strips, ZIP, 30 days are Kenang Penuh. |
+| Package scope | Kenang Warkah (RM79, id `foto`): uploads, selfie + timer, polaroid, 1-2 strips, messages, voice, **15 s video**, wall, 14 days. Kenang Warkah Penuh (RM149, id `penuh`): adds boomerang, 3-strips, ZIP, highlight reel and 2 events, 14 days **per event**. | Product decision 2026-10-27: video moved down to the mid package, Penuh priced at RM149 and its access cut from 30 to 14 days per event so two events far apart each get their own window. Names changed to Kenang Percuma / Kenang Warkah / Kenang Warkah Penuh. |
 
 ## Candidate features
 

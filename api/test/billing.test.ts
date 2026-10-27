@@ -1,5 +1,5 @@
 import { env } from "cloudflare:test";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { PACKAGES } from "../../shared/packages";
 import { createApp } from "../src/index";
 import { grantPackage } from "../src/lib/entitlements";
@@ -12,7 +12,6 @@ class StrictFake extends FakeProvider {
 
 type H = ReturnType<typeof harness>;
 const originalPenuhPrice = PACKAGES.penuh.priceSen;
-beforeEach(() => void (PACKAGES.penuh.priceSen = 14900));
 afterEach(() => void (PACKAGES.penuh.priceSen = originalPenuhPrice));
 
 async function setup(h: H) {

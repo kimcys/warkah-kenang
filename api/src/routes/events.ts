@@ -4,6 +4,7 @@ import { dayStartMs } from "../lib/events";
 import { DEFAULT_SETTINGS, type EventRow } from "../lib/rows";
 import { requireUser, type AppEnv } from "../lib/session";
 import { PatchEventSchema, readJson } from "../lib/validate";
+import { getEntitlement } from "../lib/entitlements";
 import { eventView } from "../lib/views";
 
 export const eventRoutes = new Hono<AppEnv>();
@@ -12,7 +13,7 @@ eventRoutes.use("*", requireUser);
 eventRoutes.get("/:id", async (c) => {
   const found = await ownedEvent(c.env.DB, c.get("user"), c.req.param("id"));
   if (!found) return c.json({ error: "not_found" }, 404);
-  return c.json({ event: eventView(found.event) });
+  return c.json({ event: eventView(found.event, found.wedding, await getEntitlement(c.env.DB, found.wedding.id)) });
 });
 
 eventRoutes.patch("/:id", async (c) => {
@@ -38,7 +39,7 @@ eventRoutes.patch("/:id", async (c) => {
   }
   await db.prepare(`UPDATE events SET ${sets.join(", ")} WHERE id = ?`).bind(...values, found.event.id).run();
   const row = await db.prepare("SELECT * FROM events WHERE id = ?").bind(found.event.id).first<EventRow>();
-  return c.json({ event: eventView(row!) });
+  return c.json({ event: eventView(row!, found.wedding, await getEntitlement(db, found.wedding.id)) });
 });
 
 // Soft delete. The row keeps counting against the wedding's event slots, and the daily cleanup removes the data later.

@@ -1,5 +1,5 @@
-// Access window: the couple and guests can use the wall until `accessDays` after the majlis date (profile: Foto 14 days,
-// Penuh 30). After that the data is deleted (Firestore TTL on `expireAt`, daily R2 cleanup in workers/media).
+// Access window: the couple and guests can use the wall until `accessDays` after the majlis date (both paid packages: 14 days;
+// each event has its own window from its own date). After that the data is deleted (Firestore TTL on `expireAt`, daily R2 cleanup in workers/media).
 // Keep this in step with scripts/sync-expiry.mjs, which builds the same dates for the Worker.
 const DAY = 24 * 60 * 60 * 1000;
 

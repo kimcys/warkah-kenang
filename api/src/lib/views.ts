@@ -24,7 +24,17 @@ export const entitlementView = (e: EntitlementRow | null) =>
     flags: parse(e.flags_json, {})
   };
 
-export const eventView = (e: EventRow) => ({
+/**
+ * When one event's data expires: accessDays after THAT event's own date (Malaysia time). Every event has its own window, so
+ * a wedding with two events months apart gets two separate windows instead of one shared one. An event with no date of its
+ * own falls back to the wedding date, then to the day it was created.
+ */
+export function eventExpiresAt(e: EventRow, w: WeddingRow, accessDays: number): number {
+  const date = e.starts_at ? myDate(e.starts_at) : w.wedding_date;
+  return date ? accessExpiresAt(date, accessDays) : e.created_at + accessDays * 86_400_000;
+}
+
+export const eventView = (e: EventRow, w: WeddingRow, ent: EntitlementRow | null) => ({
   id: e.id,
   weddingId: e.wedding_id,
   slug: e.slug,
@@ -34,6 +44,8 @@ export const eventView = (e: EventRow) => ({
   eventCode: e.event_code,
   acceptingUploads: e.accepting_uploads === 1,
   settings: { ...DEFAULT_SETTINGS, ...parse<Record<string, unknown>>(e.settings_json, {}) },
+  accessDays: ent?.access_days ?? null,
+  expiresAt: ent ? eventExpiresAt(e, w, ent.access_days) : null,
   createdAt: e.created_at
 });
 
@@ -50,7 +62,7 @@ export const weddingView = (w: WeddingRow, entitlement: EntitlementRow | null, e
   theme: parse(w.theme_json, DEFAULT_THEME),
   createdAt: w.created_at,
   entitlement: entitlementView(entitlement),
-  ...(events ? { events: events.map(eventView) } : {})
+  ...(events ? { events: events.map((e) => eventView(e, w, entitlement)) } : {})
 });
 
 const FEATURE_DEFAULTS = { filters: true, stickers: true, nameOnPhoto: true, reactions: true, prompts: true, share: true, slideshow: true };
@@ -62,7 +74,7 @@ const FEATURE_DEFAULTS = { filters: true, stickers: true, nameOnPhoto: true, rea
  */
 export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, now: number) {
   const date = e.starts_at ? myDate(e.starts_at) : w.wedding_date;
-  const expiresAt = date ? accessExpiresAt(date, ent.access_days) : e.created_at + ent.access_days * 86_400_000;
+  const expiresAt = eventExpiresAt(e, w, ent.access_days);
   const settings = { ...DEFAULT_SETTINGS, ...parse<Record<string, unknown>>(e.settings_json, {}) };
   const flags = parse<Record<string, boolean>>(ent.flags_json, {});
   return {

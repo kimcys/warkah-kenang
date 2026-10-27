@@ -65,10 +65,8 @@ export function create({ event, slug, go, mount, rerender }) {
         tile("images", t("Muat naik"), t("Pilih dari galeri telefon"), () => pick()),
         tile("pen", t("Ucapan"), t("Tulis doa pada kad"), () => { state.type = "message"; compose(); }),
         tile("mic", t("Nota suara"), t("Rakam sehingga {n} saat", { n: event.voiceMaxSeconds }), () => voice()),
-        ...(feature(event, "video") ? [
-          tile("video", t("Video"), t("Mesej video {n} saat", { n: event.videoMaxSeconds || 15 }), () => clipCamera("video")),
-          tile("loop", t("Boomerang"), t("Klip pendek ulang-alik"), () => clipCamera("boomerang"))
-        ] : [])
+        ...(feature(event, "video") ? [tile("video", t("Video"), t("Mesej video {n} saat", { n: event.videoMaxSeconds || 15 }), () => clipCamera("video"))] : []),
+        ...(feature(event, "boomerang") ? [tile("loop", t("Boomerang"), t("Klip pendek ulang-alik"), () => clipCamera("boomerang"))] : [])
       )
     );
   }

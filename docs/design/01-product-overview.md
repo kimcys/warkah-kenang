@@ -13,17 +13,20 @@ the Firebase project).
 | **Reception crew** | A TV or projector showing `/<slug>/slideshow` | Nothing: it plays by itself |
 
 ## Packages
-| | Kenang Foto (RM79) | Kenang Penuh (RM99) |
+| | Kenang Warkah (RM79) | Kenang Warkah Penuh (RM149) |
 |---|---|---|
-| Access after the wedding | 14 days | 30 days |
+| Access after the event | 14 days | 14 days per event (each event from its own date) |
+| Events | 1 | 2 |
 | Photo, selfie camera with timer, filters, stickers, polaroid and theme frames | yes | yes |
 | Strips | 1 to 2 photos | 1 to 3 photos |
 | Written wishes (shown as cards), voice notes (max 60 s) | yes | yes |
 | Reactions, comments, challenges, quiz, slideshow, report, standee, album print | yes | yes |
-| Video message (15 s) and boomerang | no | yes |
+| Video message (15 s) | yes | yes |
+| Boomerang | no | yes |
 | ZIP of everything, merged voice-note MP3, highlight reel video | no | yes |
 
-Data is deleted automatically when access ends. The Penuh-only features are hidden for Foto events.
+Data is deleted automatically when access ends. The Penuh-only features are hidden for Kenang Warkah events. There is also a
+free tier, Kenang Percuma, in the new API only (see `docs/ARCHITECTURE-C.md`).
 
 ## The day, in order
 1. **Before:** Warkah staff create the event in Studio. The couple signs in, sets approval to "everything goes straight

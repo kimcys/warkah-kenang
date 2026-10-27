@@ -1,6 +1,7 @@
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { expiresAt } from "../lib/expiry.js";
+import { PACKAGE_INFO, packageName } from "../lib/packages.js";
 import { openSheet } from "../lib/sheet.js";
 import { signInView } from "./signin.js";
 
@@ -77,7 +78,7 @@ export function studio({ go }) {
   function card({ slug, owners, config, state }) {
     if (!config) return h("section", { class: "evcard" }, h("div", { class: "evmain" }, h("i", { class: "evbar", style: `background:${state.color}` }), h("div", {}, h("strong", { class: "serif" }, slug), h("span", {}, `Pemilik sahaja: ${owners.join(", ")}`))),
       h("div", { class: "evactions" }, h("button", { onclick: () => form({ slug, owners, config: null }) }, "Sediakan")));
-    const pkg = config.package === "penuh" ? "Kenang Penuh" : "Kenang Foto";
+    const pkg = packageName(config.package);
     return h("section", { class: "evcard" },
       h("div", { class: "evmain" }, h("i", { class: "evbar", style: `background:${state.color}` }),
         h("div", { class: "evinfo" }, h("div", { class: "evtop" }, h("strong", { class: "serif" }, `${config.couple.first} & ${config.couple.second}`), h("span", { style: `color:${state.warn ? "#8A2A1C" : state.key === "active" ? "#3F4A1E" : "#5E4A40"}` }, state.label)),
@@ -118,8 +119,8 @@ export function studio({ go }) {
     const days = h("input", { type: "number", min: 1, max: 90, value: c?.accessDays ?? 14 });
     let pkg = c?.package || "foto";
     const pkgCards = h("div", { class: "pkgs" });
-    const drawPkg = () => pkgCards.replaceChildren(...[["foto", "Kenang Foto", "Foto, ucapan, suara · RM79"], ["penuh", "Kenang Penuh", "+ video, boomerang · RM99"]].map(([k, name, sub]) =>
-      h("button", { type: "button", class: `pkgcard${pkg === k ? " on" : ""}`, "aria-pressed": String(pkg === k), onclick: () => { pkg = k; days.value = k === "penuh" ? 30 : 14; drawPkg(); } }, h("strong", {}, name), h("span", {}, sub))));
+    const drawPkg = () => pkgCards.replaceChildren(...Object.entries(PACKAGE_INFO).map(([k, { name, blurb, price }]) => [k, name, `${blurb} · ${price}`]).map(([k, name, sub]) =>
+      h("button", { type: "button", class: `pkgcard${pkg === k ? " on" : ""}`, "aria-pressed": String(pkg === k), onclick: () => { pkg = k; days.value = PACKAGE_INFO[k].days; drawPkg(); } }, h("strong", {}, name), h("span", {}, sub))));
     drawPkg();
     let theme = c?.theme.name && THEMES[c.theme.name] ? c.theme.name : "royal-gold";
     const colors = {};

@@ -1,5 +1,7 @@
 // Package definitions. Server code reads these; entitlements rows are copied from them when a package is granted.
-// DEFAULTS TO TUNE BEFORE LAUNCH: preview limits, event slots, and the Penuh price (null = not for sale yet).
+// Internal ids stay "preview" | "foto" | "penuh" because existing events and orders refer to them; only `label` is shown to people.
+// accessDays is PER EVENT: each event is open for that many days after its own date, so two events months apart do not share one window.
+// TO TUNE BEFORE LAUNCH: the preview limits (photoCap, voiceMaxS, accessDays).
 export type PackageId = "preview" | "foto" | "penuh";
 
 export interface PackageFlags {
@@ -26,12 +28,13 @@ export interface PackageDef {
 }
 
 const none: PackageFlags = { zip: false, strip3: false, video: false, reel: false, boomerang: false };
+const video: PackageFlags = { ...none, video: true };
 const all: PackageFlags = { zip: true, strip3: true, video: true, reel: true, boomerang: true };
 
 export const PACKAGES: Record<PackageId, PackageDef> = {
-  preview: { id: "preview", label: "Preview", priceSen: 0, eventSlots: 1, photoCap: 10, videoMaxS: 0, voiceMaxS: 15, framesCap: 1, accessDays: 3, flags: none },
-  foto: { id: "foto", label: "Kenang Foto", priceSen: 7900, eventSlots: 1, photoCap: null, videoMaxS: 0, voiceMaxS: 60, framesCap: null, accessDays: 14, flags: none },
-  penuh: { id: "penuh", label: "Kenang Penuh", priceSen: null, eventSlots: 2, photoCap: null, videoMaxS: 15, voiceMaxS: 60, framesCap: null, accessDays: 30, flags: all }
+  preview: { id: "preview", label: "Kenang Percuma", priceSen: 0, eventSlots: 1, photoCap: 10, videoMaxS: 0, voiceMaxS: 15, framesCap: 1, accessDays: 3, flags: none },
+  foto: { id: "foto", label: "Kenang Warkah", priceSen: 7900, eventSlots: 1, photoCap: null, videoMaxS: 15, voiceMaxS: 60, framesCap: null, accessDays: 14, flags: video },
+  penuh: { id: "penuh", label: "Kenang Warkah Penuh", priceSen: 14900, eventSlots: 2, photoCap: null, videoMaxS: 15, voiceMaxS: 60, framesCap: null, accessDays: 14, flags: all }
 };
 
 export const isPackageId = (v: string): v is PackageId => v in PACKAGES;
