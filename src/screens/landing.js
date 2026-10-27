@@ -30,7 +30,10 @@ export function landing({ event, slug, go, rerender }) {
       event.hashtag ? h("p", { class: "hashtag" }, event.hashtag) : null
     ),
     h("div", { class: "cta" },
-      h("button", { class: "btn cream big", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Cipta Kenangan")),
+      // The API says when the couple has closed uploads (legacy events do not send this, so only an explicit false counts).
+      event.uploadsOpen === false
+        ? h("p", { class: "closed-note" }, t("Muat naik ditutup. Anda masih boleh melihat dinding kenangan."))
+        : h("button", { class: "btn cream big", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Cipta Kenangan")),
       h("div", { class: `cta-row${hasQuiz ? "" : " one"}` },
         h("button", { class: "btn light", onclick: () => go(`/${slug}/wall`) }, icon("images"), t("Lihat"), " · ", count),
         hasQuiz ? h("button", { class: "btn light", onclick: () => go(`/${slug}/quiz`) }, icon("quiz"), t("Teka Pengantin")) : null)

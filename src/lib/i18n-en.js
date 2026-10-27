@@ -229,5 +229,21 @@ export default {
   "{n} j": "{n} h",
   "{n} kenangan": "{n} memories",
   "{n} min": "{n} min",
-  "{n} reaksi": "{n} reactions"
+  "{n} reaksi": "{n} reactions",
+  "Tiada sambungan internet. Semak sambungan anda dan cuba lagi.": "No internet connection. Check your connection and try again.",
+  "Dinding majlis ini sudah ditutup, jadi kenangan baharu tidak lagi diterima.": "This celebration's wall has closed, so new memories are no longer accepted.",
+  "Pasangan telah menutup muat naik buat masa ini.": "The couple has closed uploads for now.",
+  "Had gambar untuk majlis ini telah dicapai. Anda masih boleh menghantar ucapan atau nota suara.": "The photo limit for this celebration has been reached. You can still send a wish or a voice note.",
+  "Dinding majlis ini sudah penuh dan tidak boleh menerima kenangan lagi.": "This celebration's wall is full and cannot take more memories.",
+  "Jenis kenangan ini tidak tersedia untuk majlis ini.": "This kind of memory is not available for this celebration.",
+  "Fail terlalu besar. Cuba gambar atau klip yang lebih kecil atau lebih pendek.": "The file is too large. Try a smaller picture or a shorter clip.",
+  "Format fail ini tidak disokong. Cuba gambar atau klip lain.": "This file format is not supported. Try another picture or clip.",
+  "Majlis ini tidak dijumpai. Semak pautan atau kod pada standee.": "This celebration could not be found. Check the link or the code on the standee.",
+  "Kenangan ini tidak lengkap. Semak dan cuba lagi.": "This memory is incomplete. Check it and try again.",
+  "Pelayan sedang sibuk. Cuba lagi sebentar.": "The server is busy. Try again in a moment.",
+  "Terlalu banyak komen. Cuba lagi sebentar.": "Too many comments. Try again in a moment.",
+  "Terlalu banyak reaksi. Cuba lagi sebentar.": "Too many reactions. Try again in a moment.",
+  "Reaksi tidak dapat dihantar. Cuba lagi.": "Your reaction could not be sent. Try again.",
+  "Kenangan ini sudah tiada.": "This memory is no longer here.",
+  "Muat naik ditutup. Anda masih boleh melihat dinding kenangan.": "Uploads are closed. You can still view the memory wall."
 };

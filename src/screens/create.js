@@ -9,6 +9,7 @@ import { t, langSwitch } from "../lib/i18n.js";
 import { doneHere, markDone } from "../lib/challenges.js";
 import { listen } from "../lib/captions.js";
 import { storyVideo, canStoryVideo } from "../lib/story-video.js";
+import { uploadError } from "../lib/guest-errors.js";
 
 // Create flow:  1 choose  2 shoot or pick  3 frame  4 send  5 thank you
 export function create({ event, slug, go, mount, rerender }) {
@@ -394,9 +395,18 @@ export function create({ event, slug, go, mount, rerender }) {
     const msg = h("textarea", { maxlength: maxMsg, rows: isCard ? 4 : 3, placeholder: isCard ? (state.prompt || t("Tulis ucapan anda…")) : t("Tulis sesuatu untuk {names}", { names }) }, state.message);
     const captions = h("textarea", { maxlength: 600, rows: 3, placeholder: t("Taip sari kata supaya saudara yang kurang mendengar dapat mengikuti.") }, state.captions || "");
     const consent = h("input", { type: "checkbox", checked: state.consent });
-    const hint = h("span", { class: "hint" }, t("Tandakan persetujuan untuk menghantar"));
+    const HINT = t("Tandakan persetujuan untuk menghantar");
+    const hint = h("span", { class: "hint" }, HINT);
     const send = h("button", { class: "btn primary", disabled: true }, isCard ? t("Hantar ucapan") : t("Hantar"));
-    const check = () => { const ok = consent.checked && name.value.trim() && (!isCard || msg.value.trim()); send.disabled = !ok; hint.hidden = Boolean(ok); };
+    // `blocked` holds the reason when sending again cannot work (the wall is full, uploads are closed...): it stays on screen and the button stays off
+    let blocked = "";
+    const check = () => {
+      const ok = consent.checked && name.value.trim() && (!isCard || msg.value.trim()) && !blocked;
+      send.disabled = !ok;
+      hint.textContent = blocked ? t(blocked) : HINT;
+      hint.classList.toggle("bad", Boolean(blocked));
+      hint.hidden = Boolean(ok);
+    };
 
     // a written wish is shown on its card: the guest picks the paper and sees it as it will look on the wall
     const card = h("div", { class: "wishprev" }, h("div", { class: "wishin" }, h("span", { class: "orn", "aria-hidden": "true" }, "“"), h("p", {}), h("i", { class: "wr" }), h("b", {})));
@@ -424,7 +434,11 @@ export function create({ event, slug, go, mount, rerender }) {
         state.approved = auto;
         sent();
       } catch (err) {
-        console.error(err); toast(err.status === 429 ? t("Terlalu ramai menghantar serentak. Sila cuba lagi selepas seminit.") : t("Maaf, tidak dapat menghantar. Cuba lagi.")); send.textContent = isCard ? t("Hantar ucapan") : t("Hantar"); check();
+        console.error(err);
+        const failure = uploadError(err);
+        // A problem that sending again cannot fix stays on screen (under the button); a brief toast would only cover it.
+        if (failure.final) blocked = failure.text; else toast(t(failure.text));
+        send.textContent = isCard ? t("Hantar ucapan") : t("Hantar"); check();
       }
     });
     const back = isCard ? choose : state.type === "voice" ? voice : isClip ? clipPreview : frameStep;

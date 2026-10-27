@@ -1,0 +1,81 @@
+// What a guest is told when something they sent fails, and whether trying again could possibly help. Pure functions, tested without a
+// browser. The messages are Malay (the source language of the app): the screens pass them through t(), so every text here MUST
+// also exist in i18n-en.js (a test checks that).
+//
+// Errors arrive in three shapes: from the new API (a `.code` such as "photo_limit" and a `.status`), from the older Firebase store
+// (only a `.status`), and from the network itself (fetch throws a TypeError before any answer exists).
+
+const MSG = {
+  network: "Tiada sambungan internet. Semak sambungan anda dan cuba lagi.",
+  busy: "Terlalu ramai menghantar serentak. Sila cuba lagi selepas seminit.",
+  wallClosed: "Dinding majlis ini sudah ditutup, jadi kenangan baharu tidak lagi diterima.",
+  uploadsClosed: "Pasangan telah menutup muat naik buat masa ini.",
+  photoLimit: "Had gambar untuk majlis ini telah dicapai. Anda masih boleh menghantar ucapan atau nota suara.",
+  wallFull: "Dinding majlis ini sudah penuh dan tidak boleh menerima kenangan lagi.",
+  notInPackage: "Jenis kenangan ini tidak tersedia untuk majlis ini.",
+  tooLarge: "Fail terlalu besar. Cuba gambar atau klip yang lebih kecil atau lebih pendek.",
+  unsupported: "Format fail ini tidak disokong. Cuba gambar atau klip lain.",
+  notFound: "Majlis ini tidak dijumpai. Semak pautan atau kod pada standee.",
+  incomplete: "Kenangan ini tidak lengkap. Semak dan cuba lagi.",
+  server: "Pelayan sedang sibuk. Cuba lagi sebentar.",
+  sendFailed: "Maaf, tidak dapat menghantar. Cuba lagi.",
+  commentBusy: "Terlalu banyak komen. Cuba lagi sebentar.",
+  commentFailed: "Komen tidak dapat dihantar.",
+  reactBusy: "Terlalu banyak reaksi. Cuba lagi sebentar.",
+  reactFailed: "Reaksi tidak dapat dihantar. Cuba lagi.",
+  gone: "Kenangan ini sudah tiada."
+};
+
+/** Every Malay text this module can return, so a test can prove each has an English version. */
+export const GUEST_ERROR_TEXTS = Object.values(MSG);
+
+/** A failure to reach the server at all (offline, a dropped connection, a timeout): fetch throws a TypeError, or the request is aborted. */
+const isNetwork = (err) => err instanceof TypeError || err?.name === "TypeError" || err?.name === "AbortError" || err?.name === "TimeoutError";
+
+/**
+ * The reason, in one word, from whichever shape of error arrived. The API's code wins over the status, because several different
+ * reasons share 403.
+ */
+function reason(err) {
+  if (isNetwork(err)) return "network";
+  const code = err?.code;
+  const status = err?.status;
+  if (code === "slow_down" || code === "rate_limited" || status === 429) return "busy";
+  if (code === "expired" || status === 410) return "wallClosed";
+  if (code === "uploads_closed") return "uploadsClosed";
+  if (code === "photo_limit") return "photoLimit";
+  if (code === "event_full") return "wallFull";
+  if (code === "not_in_package") return "notInPackage";
+  if (code === "too_large" || status === 413) return "tooLarge";
+  if (code === "unsupported_media" || status === 415) return "unsupported";
+  if (code === "not_found" || status === 404) return "notFound";
+  if (["invalid_input", "file_required", "file_not_allowed"].includes(code) || status === 400) return "incomplete";
+  if (typeof status === "number" && status >= 500) return "server";
+  return "other";
+}
+
+/** Reasons where sending again cannot work, so the screen keeps the explanation and switches the button off. */
+const FINAL = new Set(["wallClosed", "uploadsClosed", "photoLimit", "wallFull", "notInPackage", "notFound"]);
+
+/** For a memory that failed to send: { text, final }. `final` means trying again is pointless. */
+export function uploadError(err) {
+  const r = reason(err);
+  const text = { network: MSG.network, busy: MSG.busy, wallClosed: MSG.wallClosed, uploadsClosed: MSG.uploadsClosed, photoLimit: MSG.photoLimit,
+    wallFull: MSG.wallFull, notInPackage: MSG.notInPackage, tooLarge: MSG.tooLarge, unsupported: MSG.unsupported, notFound: MSG.notFound,
+    incomplete: MSG.incomplete, server: MSG.server }[r] ?? MSG.sendFailed;
+  return { text, final: FINAL.has(r) };
+}
+
+/** For a comment that failed to send. */
+export function commentError(err) {
+  const r = reason(err);
+  const text = { network: MSG.network, busy: MSG.commentBusy, wallClosed: MSG.wallClosed, notFound: MSG.gone, server: MSG.server }[r] ?? MSG.commentFailed;
+  return { text, final: r === "wallClosed" || r === "notFound" };
+}
+
+/** For a reaction that failed to send. */
+export function reactionError(err) {
+  const r = reason(err);
+  const text = { network: MSG.network, busy: MSG.reactBusy, wallClosed: MSG.wallClosed, notFound: MSG.gone, server: MSG.server }[r] ?? MSG.reactFailed;
+  return { text, final: r === "wallClosed" || r === "notFound" };
+}

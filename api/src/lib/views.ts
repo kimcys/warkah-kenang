@@ -3,6 +3,9 @@ import { DEFAULT_THEME } from "../../../shared/themes";
 import { accessExpiresAt, dateLabel, myDate } from "../../../shared/access";
 import { DEFAULT_SETTINGS, type EntitlementRow, type EventRow, type WeddingRow } from "./rows";
 
+/** A stored theme may be incomplete (an old row, a hand-made one): fill the gaps from the default so the guest page is never colourless. */
+const themeOf = (json: string) => ({ ...DEFAULT_THEME, ...parse<Record<string, unknown>>(json, {}) });
+
 const parse = <T>(s: string, fallback: T): T => {
   try {
     return JSON.parse(s) as T;
@@ -59,7 +62,7 @@ export const weddingView = (w: WeddingRow, entitlement: EntitlementRow | null, e
   weddingDate: w.wedding_date,
   venue: w.venue,
   address: w.address,
-  theme: parse(w.theme_json, DEFAULT_THEME),
+  theme: themeOf(w.theme_json),
   createdAt: w.created_at,
   entitlement: entitlementView(entitlement),
   ...(events ? { events: events.map((e) => eventView(e, w, entitlement)) } : {})
@@ -88,7 +91,7 @@ export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, no
     accessDays: ent.access_days,
     expiresAt,
     uploadsOpen: e.accepting_uploads === 1 && now <= expiresAt,
-    theme: parse(w.theme_json, DEFAULT_THEME),
+    theme: themeOf(w.theme_json),
     frames: ["polaroid", "strip-cream", "strip-sage", "themed"],
     voiceMaxSeconds: ent.voice_max_s,
     videoMaxSeconds: ent.video_max_s,

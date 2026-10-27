@@ -238,6 +238,8 @@ html[data-large] .muted, html[data-large] .eyebrow { font-size: max(1rem, 0.85em
 .inline-name { margin: 0; }
 .bottom { margin-top: auto; position: sticky; bottom: 0; padding: 20px; display: flex; flex-direction: column; gap: 8px; background: linear-gradient(180deg, rgba(245, 237, 224, 0), var(--paper) 30%); }
 .hint { font-size: 0.8rem; color: #6E5A50; text-align: center; }
+.hint.bad { color: var(--bad); font-weight: 500; }
+.closed-note { margin: 0; padding: 16px; border-radius: 14px; background: #FBF6EE; color: var(--ink); border: 1px solid var(--accent); text-align: center; font-size: 0.9rem; line-height: 1.45; box-shadow: 0 14px 30px -12px rgba(43, 27, 24, 0.45); }
 .btn.primary:disabled { background: #C9A99F; opacity: 1; }
 .prompt-note { margin: 14px 20px 0; display: flex; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--tint); font-size: 0.8rem; color: var(--ink); }
 .prompt-note b { font-weight: 600; }

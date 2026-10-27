@@ -4,6 +4,7 @@ import { feature } from "../lib/events.js";
 import { shareOrSave, fetchBlob } from "../lib/share.js";
 import { clipExt } from "../lib/media.js";
 import { REACTIONS, LEGACY_REACTIONS, totalReactions } from "../lib/reactions.js";
+import { commentError, reactionError } from "../lib/guest-errors.js";
 import { toneOf, messageCard, storyCard } from "../lib/frames.js";
 import { t, langSwitch } from "../lib/i18n.js";
 import { challengeBoard } from "../lib/challenges.js";
@@ -112,8 +113,10 @@ export function openMemorySheet(m, { slug, event, moderate = false, onChange = (
     total.textContent = t("{n} reaksi", { n: totalReactions(counts) });
     const shown = [...REACTIONS, ...LEGACY_REACTIONS.filter((e) => counts[e])];
     grid.replaceChildren(...shown.map((e) => h("button", { class: `ebtn${mine === e ? " on" : ""}`, "aria-pressed": String(mine === e), "aria-label": e, disabled: moderate, onclick: async () => {
-      const r = await store.react(slug, m.id, e);
-      counts = r.reactions; mine = r.mine; drawReactions(); onChange({ counts, mine });
+      try {
+        const r = await store.react(slug, m.id, e);
+        counts = r.reactions; mine = r.mine; drawReactions(); onChange({ counts, mine });
+      } catch (err) { console.error(err); toast(t(reactionError(err).text)); }
     } }, h("span", {}, e), h("small", {}, String(counts[e] || 0)))));
   };
   const load = async () => {
@@ -136,7 +139,7 @@ export function openMemorySheet(m, { slug, event, moderate = false, onChange = (
       await store.addComment(slug, m.id, { name: name.value.trim(), text: text.value.trim() });
       try { localStorage.setItem("kenang-name", name.value.trim()); } catch { /* private mode */ }
       text.value = ""; await load();
-    } catch (err) { console.error(err); toast(t("Komen tidak dapat dihantar.")); }
+    } catch (err) { console.error(err); toast(t(commentError(err).text)); }
     send.disabled = false;
   } }, icon("send"));
   text.addEventListener("keydown", (e) => e.key === "Enter" && send.click());

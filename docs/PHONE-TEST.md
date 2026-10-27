@@ -72,8 +72,9 @@ Money path (Phone A, then the admin):
 - [ ] **Nota suara:** it stops at the limit shown ("sehingga 15 saat" on the free package), and you can listen before sending.
 - [ ] After sending: **Kongsi ke Story** opens the phone's share sheet with an image; **Simpan** saves it; **Tambah lagi** starts another.
 - [ ] `/join` with the **event code** (and with the hashtag) opens the right event.
-- [ ] **Weak signal:** start a send, then turn on airplane mode (or move out of range). You get an error, not a frozen button. Turn the signal back and retry: **does the memory arrive once, or twice?** (Possible duplicate if the first send actually got through.)
-- [ ] **The free limit:** send photos until the 11th. **Today the guest sees only the generic "Maaf, tidak dapat menghantar"** (see known rough edges). Note exactly what you see.
+- [ ] **Weak signal:** start a send, then turn on airplane mode (or move out of range). A brief message says **"Tiada sambungan internet. Semak sambungan anda dan cuba lagi."** and the Send button works again (it is not locked). Turn the signal back and retry: **does the memory arrive once, or twice?** (Possible duplicate if the first send actually got through.) Do the same for a **reaction** and a **comment**: each should now explain itself instead of doing nothing.
+- [ ] **The free limit:** send photos until the 11th. Expected: a **red explanation under the Send button** ("Had gambar untuk majlis ini telah dicapai. Anda masih boleh menghantar ucapan atau nota suara."), the Send button is switched off, and going back to send a **Ucapan** or **Nota suara** still works. Check the same message in **English** (the EN toggle).
+- [ ] **Uploads closed:** there is no button for the couple to close uploads yet, so this one cannot be tried by hand (it works against the server; the landing page then shows "Muat naik ditutup" instead of the Cipta Kenangan button).
 - [ ] No Video or Boomerang tile on the free package.
 
 ### D. The couple's dashboard (Phone A)
@@ -122,7 +123,7 @@ Do the smoke test steps 6 to 12 at least once on each of these, and write down a
 ## Known rough edges (not news)
 
 1. **Nothing links to `/app`.** Type or bookmark the address.
-2. **At the free photo limit, and if uploads are closed, the guest sees only the generic "Maaf, tidak dapat menghantar".** The server knows the reason, but the guest screens ignore it.
+2. **The couple has no button to close uploads or to see how many photos are left** (the guest only learns about the photo limit when the 11th send fails).
 3. **`http://` is not redirected to `https://`** until "Always Use HTTPS" is turned on in Cloudflare, and sign-in does not stick over plain http.
 4. **The admin cannot undo** an activation, and no receipt is sent. Payment is manual until the business bank account exists.
 5. **A couple cannot edit or delete a wedding or an event** from the app.

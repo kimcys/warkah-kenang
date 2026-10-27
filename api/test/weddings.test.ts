@@ -255,3 +255,20 @@ describe("response caching", () => {
     expect((await h.call("GET", "/api/auth/me", undefined, cookie)).headers.get("cache-control")).toBe("no-store");
   });
 });
+
+describe("an incomplete stored theme", () => {
+  it("is filled in from the default, so the guest page always has its colours", async () => {
+    const h = harness();
+    const cookie = await h.signIn(`theme-${uniq()}@example.com`);
+    const { wedding } = await h.json(await h.call("POST", "/api/weddings", couple({ weddingDate: "2027-01-15" }), cookie));
+    const { event } = await h.json(await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Majlis" }, cookie));
+    const full = (await h.json(await h.call("GET", `/api/e/${event.slug}`))).event.theme;
+    for (const stored of ['{}', '{"name":"lover"}', 'not json']) {
+      await env.DB.prepare("UPDATE weddings SET theme_json = ? WHERE id = ?").bind(stored, wedding.id).run();
+      const theme = (await h.json(await h.call("GET", `/api/e/${event.slug}`))).event.theme;
+      for (const key of ["name", "ink", "accent", "soft", "paper", "layout"]) expect(theme[key], `${stored} -> ${key}`).toBeTruthy();
+      if (stored === '{"name":"lover"}') expect(theme.name).toBe("lover"); // what is set is kept
+    }
+    expect(full).toMatchObject({ name: "royal-gold", layout: "framed" });
+  });
+});
