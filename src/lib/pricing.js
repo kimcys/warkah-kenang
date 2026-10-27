@@ -1,9 +1,9 @@
 // What the public pricing page shows. Keep in step with shared/packages.ts (the API's source of truth); a test checks they match.
 // Only the numbers live here. The words are written in src/screens/marketing.js so they can be translated.
 export const PRICING = [
-  { id: "preview", name: "Kenang Percuma", priceRM: 0, events: 1, photoCap: 10, voiceS: 15, videoS: 0, days: 3, boomerang: false, strip3: false, zip: false, reel: false },
-  { id: "foto", name: "Kenang Warkah", priceRM: 79, events: 1, photoCap: null, voiceS: 60, videoS: 15, days: 14, boomerang: false, strip3: false, zip: false, reel: false },
-  { id: "penuh", name: "Kenang Warkah Penuh", priceRM: 149, events: 2, photoCap: null, voiceS: 60, videoS: 15, days: 14, boomerang: true, strip3: true, zip: true, reel: true }
+  { id: "preview", name: "Kenang Percuma", priceRM: 0, events: 1, photoCap: 10, voiceS: 15, videoS: 0, days: 3, frames: 1, boomerang: false, strip3: false, zip: false, reel: false },
+  { id: "foto", name: "Kenang Warkah", priceRM: 79, events: 1, photoCap: null, voiceS: 60, videoS: 15, days: 14, frames: null, boomerang: false, strip3: false, zip: false, reel: false },
+  { id: "penuh", name: "Kenang Warkah Penuh", priceRM: 149, events: 2, photoCap: null, voiceS: 60, videoS: 15, days: 14, frames: null, boomerang: true, strip3: true, zip: true, reel: true }
 ];
 
 /** The wedding-wide cost of moving up: an upgrade pays the difference, so Kenang Warkah to Penuh is RM70. */

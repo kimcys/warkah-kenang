@@ -33,6 +33,11 @@ eventRoutes.patch("/:id", async (c) => {
   if (body.date !== undefined) (sets.push("starts_at = ?"), values.push(body.date === null ? null : dayStartMs(body.date)));
   if (body.hashtag !== undefined) (sets.push("hashtag = ?"), values.push(body.hashtag === null ? null : `#${body.hashtag.replace(/^#/, "")}`));
   if (body.acceptingUploads !== undefined) (sets.push("accepting_uploads = ?"), values.push(body.acceptingUploads ? 1 : 0));
+  if (body.settings?.frames) {
+    // a package may allow only some frames (the free one allows one)
+    const cap = (await getEntitlement(db, found.wedding.id))?.frames_cap ?? null;
+    if (cap !== null && body.settings.frames.length > cap) return c.json({ error: "frame_limit", limit: cap }, 400);
+  }
   if (body.settings !== undefined) {
     let current: Record<string, unknown> = {};
     try {

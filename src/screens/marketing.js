@@ -112,6 +112,7 @@ function compareTable() {
     [t("Gambar"), (p) => (p.photoCap == null ? t("Tanpa had") : t("Sehingga {n}", { n: p.photoCap }))],
     [t("Nota suara"), (p) => t("{n} saat", { n: p.voiceS })],
     [t("Video"), (p) => (p.videoS ? t("{n} saat", { n: p.videoS }) : no.cloneNode(true))],
+    [t("Bingkai kamera"), (p) => (p.frames == null ? t("Semua bingkai") : num(p.frames))],
     [t("Dinding aktif selepas majlis"), (p) => t("{n} hari", { n: p.days })],
     [t("Boomerang"), (p) => (p.boomerang ? yes.cloneNode(true) : no.cloneNode(true))],
     [t("Jalur 3 gambar"), (p) => (p.strip3 ? yes.cloneNode(true) : no.cloneNode(true))],

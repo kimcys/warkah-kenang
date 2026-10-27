@@ -25,9 +25,9 @@ export function createRouterStore({ api, fallback }) {
     /** The API store itself, for screens that are not about one event (the couple's account). */
     get account() { return api; },
 
-    async loadEventConfig(slug) {
+    async loadEventConfig(slug, opts) {
       try {
-        const config = await api.loadEventConfig(slug);
+        const config = await api.loadEventConfig(slug, opts);
         if (config) { backendOf.set(slug, "api"); return config; }
       } catch (err) {
         // The API being down must not take the old events down with it.

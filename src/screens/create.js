@@ -1,6 +1,6 @@
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
-import { polaroid, strip, themed, plain, shrink, decorate, looks, stickerOptions, messageCard, storyCard, cardToneOptions } from "../lib/frames.js";
+import { renderFrame, shrink, decorate, looks, stickerOptions, messageCard, storyCard, cardToneOptions } from "../lib/frames.js";
 import { feature } from "../lib/events.js";
 import { shareOrSave } from "../lib/share.js";
 import { startRecording, captureBoomerang, supportsRecording, clipExt } from "../lib/media.js";
@@ -10,15 +10,19 @@ import { doneHere, markDone } from "../lib/challenges.js";
 import { listen } from "../lib/captions.js";
 import { storyVideo, canStoryVideo } from "../lib/story-video.js";
 import { marketingOn } from "../lib/site.js";
+import { FRAME_NAMES, framesFor, isStripFrame } from "../lib/frame-list.js";
 import { capacityView, uploadError } from "../lib/guest-errors.js";
 
 // Create flow:  1 choose  2 shoot or pick  3 frame  4 send  5 thank you
 export function create({ event, slug, go, mount, rerender }) {
   const root = h("main", { class: "page flow" });
   const rememberedName = (() => { try { return localStorage.getItem("kenang-name") || ""; } catch { return ""; } })();
-  const state = { photos: [], frame: "polaroid", name: rememberedName, message: "", consent: false, facing: "user", timer: 0, group: false, tone: "cream", look: "none", stickers: [], onPhoto: false, prompt: "", stripCount: 2, captions: "" };
+  // The frames this event offers (the couple chooses them in the dashboard); the first single-photo one is where a guest starts.
+  const enabled = framesFor(event);
+  const stripEnabled = enabled.some(isStripFrame);
+  const state = { photos: [], frame: enabled.find((f) => !isStripFrame(f)) || "polaroid", name: rememberedName, message: "", consent: false, facing: "user", timer: 0, group: false, tone: "cream", look: "none", stickers: [], onPhoto: false, prompt: "", stripCount: 2, captions: "" };
   const LOOK_CSS = { none: "none", warm: "sepia(0.25) saturate(1.2) brightness(1.04)", bw: "grayscale(1) contrast(1.1)", film: "contrast(0.92) sepia(0.18) saturate(0.9)" };
-  const FRAMES = () => [["polaroid", "Polaroid"], ["themed", t("Tema")], ["strip-cream", t("Strip krim")], ["strip-maroon", t("Strip marun")], ["none", t("Tiada")]];
+  const FRAMES = () => enabled.map((id) => [id, t(FRAME_NAMES[id])]);
   const isStrip = (f = state.frame) => f.startsWith("strip");
   const names = `${event.couple.first} & ${event.couple.second}`;
   const hashtagLine = event.hashtag || "";
@@ -204,13 +208,13 @@ export function create({ event, slug, go, mount, rerender }) {
   function pick() {
     const input = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true });
     input.addEventListener("change", async () => {
-      const files = [...input.files].slice(0, maxStrip);
+      const files = [...input.files].slice(0, stripEnabled ? maxStrip : 1); // several pictures make a strip, so only where a strip frame is offered
       if (!files.length) return;
       stop();
       state.photos = await Promise.all(files.map((f) => shrink(URL.createObjectURL(f)).then((r) => r.url)));
       state.type = state.photos.length > 1 ? "strip" : "photo";
-      if (state.photos.length > 1 && !isStrip()) state.frame = "strip-cream";
-      if (state.photos.length === 1 && isStrip()) state.frame = "polaroid";
+      if (state.photos.length > 1 && !isStrip()) state.frame = enabled.find(isStripFrame) || "strip-cream";
+      if (state.photos.length === 1 && isStrip()) state.frame = enabled.find((f) => !isStripFrame(f)) || "polaroid";
       frameStep();
     });
     document.body.append(input);
@@ -227,17 +231,14 @@ export function create({ event, slug, go, mount, rerender }) {
     const draw = () => (drawing = drawing.then(async () => {
       const from = state.onPhoto ? state.name.trim() : "";
       const looked = await Promise.all(state.photos.map((p) => decorate(p, { look: state.look, stickers: state.stickers, event })));
-      const many = state.photos.length > 1 || isStrip();
-      state.blob = state.frame === "none" && !many ? await plain({ photo: looked[0] })
-        : many ? await strip({ photos: looked, event, tone: state.frame === "strip-maroon" ? "maroon" : "cream", from })
-        : state.frame === "themed" ? await themed({ photo: looked[0], event, from })
-        : await polaroid({ photo: looked[0], event, caption: "", from });
+      state.blob = await renderFrame(state.frame, { photos: looked, event, from });
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(state.blob);
       preview.replaceChildren(h("img", { src: url, alt: t("Pratonton bingkai") }));
     }));
     const many = state.photos.length > 1;
-    const options = many ? [["strip-cream", t("Strip krim")], ["strip-maroon", t("Strip marun")]] : FRAMES().filter(([k]) => !isStrip(k) || k === "strip-cream");
+    const stripOptions = FRAMES().filter(([k]) => isStrip(k));
+    const options = many ? (stripOptions.length ? stripOptions : [["strip-cream", t("Strip krim")]]) : FRAMES().filter(([k]) => !isStrip(k) || k === "strip-cream");
     if (!options.some(([k]) => k === state.frame)) state.frame = options[0][0];
     const frameRow = h("div", { class: "framebar light" });
     const drawFrames = () => frameRow.replaceChildren(...options.map(([k, label]) => frameThumb(k, label, state.frame === k, () => { state.frame = k; drawFrames(); draw(); })));

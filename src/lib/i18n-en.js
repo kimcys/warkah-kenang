@@ -382,5 +382,9 @@ export default {
   "Notis privasi": "Privacy notice",
   "Dikemas kini": "Updated",
   "Baca Terma Perkhidmatan": "Read the Terms of Service",
-  "Baca Notis Privasi": "Read the Privacy Notice"
+  "Baca Notis Privasi": "Read the Privacy Notice",
+  "Kertas": "Paper",
+  "Botani": "Botanical",
+  "Bingkai kamera": "Camera frames",
+  "Semua bingkai": "All frames"
 };

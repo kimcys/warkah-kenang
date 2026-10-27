@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import * as v from "valibot";
 import { DECORATIONS, THEME_NAMES } from "../../../shared/themes";
+import { FRAME_IDS, isStripFrame } from "../../../shared/frames";
 
 /** Parses the JSON body against a schema. Returns null on any problem; callers answer 400 invalid_input. */
 export async function readJson<S extends v.GenericSchema>(c: Context, schema: S): Promise<v.InferOutput<S> | null> {
@@ -69,6 +70,16 @@ export const SettingsSchema = v.strictObject({
   autoApprove: v.optional(v.picklist(["off", "text", "all"])),
   thanks: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(400))),
   welcome: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(280))),
+  // The frames guests may pick, in the couple's order (the first is the default). At least one must take a single photo.
+  frames: v.optional(
+    v.pipe(
+      v.array(v.picklist(FRAME_IDS)),
+      v.minLength(1),
+      v.maxLength(FRAME_IDS.length),
+      v.check((a) => new Set(a).size === a.length, "duplicate frame"),
+      v.check((a) => a.some((f) => !isStripFrame(f)), "needs a single-photo frame")
+    )
+  ),
   prompts: v.optional(v.pipe(v.array(Line), v.maxLength(20))),
   quiz: v.optional(
     v.pipe(

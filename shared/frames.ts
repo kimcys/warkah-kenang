@@ -1,0 +1,19 @@
+// The camera frames a guest can pick from, and which of them a given event offers. The app mirrors this in src/lib/frame-list.js
+// (a test keeps the two the same). A frame is drawn on the guest's phone; the server only decides which ids an event offers.
+export const FRAME_IDS = ["polaroid", "themed", "songket", "botani", "kertas", "marun", "minimal", "strip-cream", "strip-maroon", "none"] as const;
+export type FrameId = (typeof FRAME_IDS)[number];
+
+/** What an event offers until its couple chooses: the original five. */
+export const DEFAULT_FRAMES: readonly FrameId[] = ["polaroid", "themed", "strip-cream", "strip-maroon", "none"];
+
+export const isStripFrame = (id: string) => id.startsWith("strip");
+
+/**
+ * The frames a guest may use: the couple's choice, in their order (the first is the default), kept within what the package allows.
+ * A package's frame limit (null = no limit) applies to the list whether the couple chose it or it is the default.
+ */
+export function effectiveFrames(chosen: readonly string[] | undefined | null, cap: number | null): FrameId[] {
+  const valid = [...new Set(chosen ?? [])].filter((f): f is FrameId => (FRAME_IDS as readonly string[]).includes(f));
+  const list = valid.length ? valid : [...DEFAULT_FRAMES];
+  return cap == null ? list : list.slice(0, Math.max(1, cap));
+}

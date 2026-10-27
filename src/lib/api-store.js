@@ -10,7 +10,7 @@
 import { ALL_REACTIONS, DEFAULT_REACTION } from "./reactions.js";
 
 const SETTING_DEFAULTS = { autoApprove: "off", thanks: "", quiz: [] };
-const SETTING_KEYS = ["autoApprove", "thanks", "quiz", "prompts"];
+const SETTING_KEYS = ["autoApprove", "thanks", "quiz", "prompts", "frames"];
 const PAGE = 100;
 const MAX_PAGES = 20; // 2000 memories; the wall shows the newest first
 
@@ -48,8 +48,9 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
   const writeMine = (slug, map) => lsSet(`kenang-react-${slug}`, map);
 
   /** JSON in, JSON out. Failures throw an Error carrying `.status` and `.code` (the screens read `.status`). */
-  async function api(path, { method = "GET", json, form } = {}) {
+  async function api(path, { method = "GET", json, form, fresh = false } = {}) {
     const init = { method, credentials: "same-origin", headers: {} };
+    if (fresh) init.cache = "no-store"; // skip the browser's short cache of public pages (the couple's dashboard must see its own changes)
     if (json !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(json); }
     if (form) init.body = form; // the browser sets the multipart boundary itself
     const res = await send(`${base}${path}`, init);
@@ -148,9 +149,9 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
     adminGrant: (weddingId, body) => api(`/api/admin/weddings/${enc(weddingId)}/grant`, { method: "POST", json: body }),
 
     /* ----- event config, settings, codes ----- */
-    async loadEventConfig(slug) {
+    async loadEventConfig(slug, { fresh = false } = {}) {
       let event;
-      try { event = (await api(`/api/e/${enc(slug)}`)).event; } catch (err) {
+      try { event = (await api(`/api/e/${enc(slug)}`, { fresh })).event; } catch (err) {
         if (err.status === 404 || err.code === "not_json") return null;
         throw err;
       }

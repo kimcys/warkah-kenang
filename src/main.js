@@ -49,7 +49,7 @@ async function render() {
   if (slug === "studio") { app.append(studio({ go })); return; }
   if (slug === "app") { app.append(account({ go, path: path.split("/").filter(Boolean).slice(1) })); return; }
   app.append(h("main", { class: "page center loading", "aria-label": t("Memuatkan…") }, h("img", { class: "seal", src: "/brand/seal.png", alt: "" })));
-  const event = await loadEvent(slug);
+  const event = await loadEvent(slug, { fresh: screen === "admin" }); // the couple's dashboard must see its own latest changes, not a page cached a few seconds ago
   if (token !== renderToken) return;   // the guest already moved on
   app.replaceChildren();
   if (!event) {

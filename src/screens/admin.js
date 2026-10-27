@@ -1,6 +1,7 @@
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore, isSecured } from "../lib/store.js";
-import { shrink, polaroid, toneOf } from "../lib/frames.js";
+import { shrink, polaroid, toneOf, frameSample } from "../lib/frames.js";
+import { FRAME_BLURBS, FRAME_IDS, FRAME_NAMES, effectiveFrames, isStripFrame } from "../lib/frame-list.js";
 import { openMemorySheet } from "./wall.js";
 import { expiresAt, daysLeft } from "../lib/expiry.js";
 import { feature } from "../lib/events.js";
@@ -262,6 +263,71 @@ function adminPage({ event, slug, go, mount }) {
   }
 
   /* ---------- Tetapan ---------- */
+  /* ---------- camera frames: which ones guests can use, and in what order ---------- */
+  // Each frame is drawn on a stand-in photo so the couple sees it before any guest has sent one. The first enabled frame is where a guest starts.
+  const frameSamples = new Map();
+  let frameDraft = null;
+  function framesSection() {
+    const cap = event.framesCap ?? null;
+    frameDraft ||= effectiveFrames(event.frameIds, null);
+    const body = h("div", { class: "frame-grid" });
+    const err = h("p", { class: "err center", role: "alert" });
+    const save = h("button", { class: "btn light slim" }, "Simpan bingkai");
+    const singles = () => frameDraft.filter((f) => !isStripFrame(f));
+    const move = (id, by) => {
+      const i = frameDraft.indexOf(id), j = i + by;
+      if (j < 0 || j >= frameDraft.length) return;
+      [frameDraft[i], frameDraft[j]] = [frameDraft[j], frameDraft[i]];
+      draw();
+    };
+    const thumb = (id) => {
+      const img = h("img", { class: "frame-thumb", alt: "", width: 120 });
+      const url = frameSamples.get(id);
+      if (url) img.src = url;
+      else frameSample(id, event).then((blob) => { const u = URL.createObjectURL(blob); frameSamples.set(id, u); img.src = u; }).catch((e) => console.error("frame sample", e));
+      return img;
+    };
+    const card = (id) => {
+      const on = frameDraft.includes(id);
+      const atCap = cap !== null && frameDraft.length >= cap;
+      const lastSingle = on && !isStripFrame(id) && singles().length === 1;
+      const toggle = h("button", { class: `btn slim ${on ? "light" : "primary"}`, disabled: on ? lastSingle : atCap, onclick: () => {
+        frameDraft = on ? frameDraft.filter((f) => f !== id) : [...frameDraft, id];
+        draw();
+      } }, on ? "Berhenti guna" : "Guna");
+      const pos = frameDraft.indexOf(id);
+      return h("article", { class: `frame-card${on ? " on" : ""}` },
+        thumb(id),
+        h("div", { class: "frame-info" },
+          h("strong", {}, FRAME_NAMES[id], pos === 0 ? h("span", { class: "frame-first" }, "Utama") : null),
+          h("span", { class: "muted" }, FRAME_BLURBS[id])),
+        h("div", { class: "btnrow" }, toggle,
+          on ? h("button", { class: "iconbtn", "aria-label": `Naikkan ${FRAME_NAMES[id]}`, disabled: pos === 0, onclick: () => move(id, -1) }, "↑") : null,
+          on ? h("button", { class: "iconbtn", "aria-label": `Turunkan ${FRAME_NAMES[id]}`, disabled: pos === frameDraft.length - 1, onclick: () => move(id, 1) }, "↓") : null));
+    };
+    function draw() {
+      body.replaceChildren(...[...frameDraft, ...FRAME_IDS.filter((f) => !frameDraft.includes(f))].map(card));
+    }
+    draw();
+    save.addEventListener("click", async () => {
+      err.textContent = ""; save.disabled = true; save.textContent = "Menyimpan…";
+      try {
+        await store.setSettings(slug, { frames: frameDraft });
+        event.frameIds = [...frameDraft];
+        toast("Bingkai disimpan");
+      } catch (e) {
+        console.error(e);
+        err.textContent = e.code === "frame_limit" ? "Pakej anda membenarkan bilangan bingkai yang lebih sedikit." : "Tidak dapat menyimpan. Cuba lagi.";
+      }
+      save.disabled = false; save.textContent = "Simpan bingkai";
+    });
+    return section("Bingkai kamera",
+      h("p", { class: "muted" }, cap === null ? "Pilih bingkai yang boleh digunakan tetamu. Yang pertama ialah pilihan awal mereka." : `Pakej anda membenarkan ${cap} bingkai. Naik taraf untuk semua bingkai.`),
+      body, err,
+      h("div", { class: "btnrow" }, save, h("button", { class: "btn light slim", onclick: () => window.open(`/${slug}/create`, "_blank", "noopener") }, "Cuba sebagai tetamu")),
+      h("p", { class: "muted" }, "Perubahan sampai kepada tetamu dalam masa kira-kira 30 saat."));
+  }
+
   function uploadsSection() {
     const open = event.uploadsOpen !== false;
     const flip = async () => {
@@ -304,6 +370,7 @@ function adminPage({ event, slug, go, mount }) {
       section("Mesej terima kasih", h("p", { class: "muted" }, "Dipaparkan kepada tetamu selepas mereka menghantar kenangan."), thanks,
         h("button", { class: "btn light slim", onclick: () => { store.setSettings(slug, { thanks: thanks.value.trim() }); toast("Mesej terima kasih disimpan"); } }, "Simpan mesej")),
       typeof store.setUploadsOpen === "function" ? uploadsSection() : null,
+      typeof store.setSettings === "function" && "framesCap" in event ? framesSection() : null,
       section("Imbas kembali", h("p", { class: "muted" }, "Tambah gambar lama anda berdua sebelum majlis. Terus muncul di dinding."), h("label", { class: "field flat" }, "Kapsyen", laneCaption),
         h("button", { class: "btn light slim", onclick: () => laneFile.click() }, icon("images"), "Pilih gambar"), laneFile),
       section(null, isSecured(slug)

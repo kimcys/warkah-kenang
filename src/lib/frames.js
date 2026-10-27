@@ -232,6 +232,118 @@ export async function themed({ photo, event, from }) {
   return toBlob(canvas);
 }
 
+/* ---------- the other single-photo frames: songket, botani, kertas, marun, minimal ---------- */
+const STYLED = new Set(["songket", "botani", "kertas", "marun", "minimal"]);
+
+// a band of gold diamonds across the canvas at height y, `bandH` tall, on the couple's colour
+const songketBand = (ctx, y, bandH, ink) => {
+  ctx.fillStyle = ink; ctx.fillRect(0, y, W, bandH);
+  const step = bandH * 2, mid = y + bandH / 2;
+  for (let x = step / 2; x < W + step; x += step) {
+    ctx.fillStyle = "#E0C9A0"; ctx.beginPath(); ctx.moveTo(x, mid - bandH * 0.38); ctx.lineTo(x + bandH * 0.55, mid); ctx.lineTo(x, mid + bandH * 0.38); ctx.lineTo(x - bandH * 0.55, mid); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#B98A3E"; ctx.beginPath(); ctx.moveTo(x, mid - bandH * 0.16); ctx.lineTo(x + bandH * 0.26, mid); ctx.lineTo(x, mid + bandH * 0.16); ctx.lineTo(x - bandH * 0.26, mid); ctx.closePath(); ctx.fill();
+  }
+};
+
+// fine paper grain, the same dots every time so a frame never flickers between redraws
+const grain = (ctx, H) => {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  ctx.save();
+  for (let i = 0; i < 7000; i++) { ctx.fillStyle = `rgba(90, 60, 30, ${0.025 + rnd() * 0.04})`; ctx.fillRect(rnd() * W, rnd() * H, 2, 2); }
+  ctx.restore();
+};
+
+/** One photo in the frame called `style`: names, date and hashtag underneath, ornaments in the couple's colours. */
+export async function styled({ photo, event, from, style }) {
+  await fontsReady();
+  const img = await loadImage(photo);
+  const ink = cssVar("--ink", "#6B2119");
+  const soft = cssVar("--soft", "#E0C9A0");
+  const paper = cssVar("--paper", "#F5EDE0");
+  const accent = cssVar("--accent", "#B98A3E");
+  const pad = 74;
+  const photoW = W - pad * 2;
+  const photoH = Math.round(photoW * 1.2);
+  const band = 44;
+  const top0 = style === "songket" ? pad + band : pad;
+  const H = top0 + photoH + 260 + (style === "songket" ? band : 0);
+  const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = style === "marun" ? ink : style === "minimal" ? "#FFFFFF" : style === "kertas" ? paper : "#FBF3E4";
+  ctx.fillRect(0, 0, W, H);
+
+  if (style === "songket") { songketBand(ctx, 0, band, ink); songketBand(ctx, H - band, band, ink); }
+  if (style === "kertas") {
+    grain(ctx, H);
+    ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.strokeRect(26, 26, W - 52, H - 52);
+    ctx.lineWidth = 1.5; ctx.strokeRect(40, 40, W - 80, H - 80);
+  }
+  if (style === "botani") { ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.strokeRect(26, 26, W - 52, H - 52); }
+  if (style === "minimal") { ctx.strokeStyle = "#D9D2C8"; ctx.lineWidth = 2; ctx.strokeRect(24, 24, W - 48, H - 48); }
+  if (style === "marun") { ctx.strokeStyle = soft; ctx.lineWidth = 2; ctx.strokeRect(24, 24, W - 48, H - 48); }
+
+  cover(ctx, img, pad, top0, photoW, photoH);
+  ctx.strokeStyle = style === "marun" ? soft : style === "minimal" ? "#E7E1D8" : accent;
+  ctx.lineWidth = style === "minimal" ? 2 : 4;
+  ctx.strokeRect(pad, top0, photoW, photoH);
+
+  if (style === "botani") {
+    sprig(ctx, pad + 6, H - 40, 1, ink); sprig(ctx, W - pad - 6, H - 40, -1, ink);
+    ctx.save(); ctx.translate(W, 0); ctx.rotate(Math.PI); sprig(ctx, pad + 6, H - 40, 1, ink); sprig(ctx, W - pad - 6, H - 40, -1, ink); ctx.restore();
+  }
+
+  const textTop = top0 + photoH;
+  const light = style === "marun";
+  ctx.textAlign = "center";
+  ctx.fillStyle = light ? "#F5EDE0" : ink;
+  ctx.font = `${style === "minimal" ? "500" : "italic 600"} ${style === "minimal" ? 58 : 64}px Montserrat, sans-serif`;
+  ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, textTop + 108, W - pad * 2);
+  ctx.fillStyle = light ? soft : style === "minimal" ? "#8A7F72" : accent;
+  ctx.font = "500 26px Montserrat, sans-serif";
+  ctx.fillText(event.dateLabel, W / 2, textTop + 158);
+  ctx.fillStyle = light ? "#E8D8C2" : "#6d6d6d";
+  ctx.font = "400 24px Montserrat, sans-serif";
+  const foot = [event.hashtag, from && t("dari {name}", { name: from })].filter(Boolean).join("  ·  ");
+  if (foot) ctx.fillText(foot, W / 2, textTop + 204, W - pad * 2);
+  return toBlob(canvas);
+}
+
+/**
+ * One call for every frame: `id` is a frame id (see src/lib/frame-list.js). `photos` is a list of picture URLs (strips use all of them,
+ * the rest use the first). A strip id with one photo still makes a strip; a single-photo frame given several photos makes a strip too,
+ * because that is what a guest who picked several pictures gets.
+ */
+export function renderFrame(id, { photos, event, from, caption = "" }) {
+  if (id.startsWith("strip") || photos.length > 1) return strip({ photos, event, tone: id === "strip-maroon" ? "maroon" : "cream", from });
+  if (id === "none") return plain({ photo: photos[0] });
+  if (id === "themed") return themed({ photo: photos[0], event, from });
+  if (STYLED.has(id)) return styled({ photo: photos[0], event, from, style: id });
+  return polaroid({ photo: photos[0], event, caption, from });
+}
+
+/** A stand-in photograph (soft light, two figures) so the couple sees each frame on something before any guest has sent a photo. */
+export function samplePhoto() {
+  const c = Object.assign(document.createElement("canvas"), { width: 800, height: 960 });
+  const g = c.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 800, 960);
+  grad.addColorStop(0, "#F2D9B8"); grad.addColorStop(0.55, "#D9A98A"); grad.addColorStop(1, "#8A6A62");
+  g.fillStyle = grad; g.fillRect(0, 0, 800, 960);
+  g.fillStyle = "rgba(255, 255, 255, 0.28)"; g.beginPath(); g.arc(620, 200, 140, 0, Math.PI * 2); g.fill();
+  for (const [x, hue] of [[300, "#5B3A3A"], [500, "#3E4A5B"]]) {
+    g.fillStyle = hue; g.beginPath(); g.arc(x, 470, 70, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.roundRect(x - 110, 560, 220, 420, 90); g.fill();
+  }
+  return c.toDataURL("image/jpeg", 0.85);
+}
+
+/** A frame drawn on the stand-in photo, as an image Blob, for the couple's picker. */
+export async function frameSample(id, event) {
+  const photo = samplePhoto();
+  return renderFrame(id, { photos: id.startsWith("strip") ? [photo, photo] : [photo], event, from: "" });
+}
+
 /* ---------- photo looks + stickers (applied to the photo before it goes into a frame) ---------- */
 export const looks = () => [["none", t("Asal")], ["warm", t("Hangat")], ["bw", t("Hitam putih")], ["film", t("Filem")]];
 

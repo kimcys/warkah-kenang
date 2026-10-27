@@ -4,18 +4,19 @@ import { getStore } from "./store.js";
 
 const files = import.meta.glob("../../events/*.json", { eager: true, import: "default" });
 const events = Object.fromEntries(Object.values(files).map((e) => [e.slug, e]));
+const bundled = new Set(Object.keys(events));
 
 /** Synchronous lookup: bundled events, or one already fetched by loadEvent(). */
 export function getEvent(slug) {
   return events[slug] || null;
 }
 
-/** Bundled event, else the public config from Firestore (cached for this visit). null when there is no such event. */
-export async function loadEvent(slug) {
-  if (events[slug]) return events[slug];
+/** Bundled event, else the public config (cached for this visit; `fresh` asks the server again, for the couple's own dashboard). null when there is no such event. */
+export async function loadEvent(slug, { fresh = false } = {}) {
+  if (events[slug] && (bundled.has(slug) || !fresh)) return events[slug];
   if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(slug)) return null;
   try {
-    const config = await getStore().loadEventConfig(slug);
+    const config = await getStore().loadEventConfig(slug, { fresh });
     if (config) events[slug] = config;
     return config || null;
   } catch (err) {

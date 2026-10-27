@@ -10,7 +10,7 @@ describe("the public pricing page", () => {
       const def = PACKAGES[p.id as keyof typeof PACKAGES];
       expect(p.name, p.id).toBe(def.label);
       expect(p.priceRM * 100, p.id).toBe(def.priceSen);
-      expect(p).toMatchObject({ events: def.eventSlots, photoCap: def.photoCap, voiceS: def.voiceMaxS, videoS: def.videoMaxS, days: def.accessDays });
+      expect(p).toMatchObject({ events: def.eventSlots, frames: def.framesCap, photoCap: def.photoCap, voiceS: def.voiceMaxS, videoS: def.videoMaxS, days: def.accessDays });
       expect(p).toMatchObject({ boomerang: def.flags.boomerang, strip3: def.flags.strip3, zip: def.flags.zip, reel: def.flags.reel });
     }
     expect(PRICING.map((p) => p.id)).toEqual(Object.keys(PACKAGES));
