@@ -1,7 +1,8 @@
 import { h, icon, toast } from "../lib/dom.js";
 import { qrDataUrl } from "../lib/qr.js";
 import { kenangUrl } from "../lib/events.js";
-import { MAX, SIZES, TEMPLATES, draftKey, normalizeDesign, pageRule, sheetDate } from "../lib/standee.js";
+import { MAX, SIZES, TEMPLATES, draftKey, normalizeDesign, pageRule, printEnquiry, sheetDate } from "../lib/standee.js";
+import { phoneLabel, whatsappLink } from "../lib/site.js";
 
 // The QR designer, for the couple: 1 pick a look and a paper size, 2 the words, 3 check and print (or save as PDF for a print shop).
 // The draft is kept on this phone as it is edited. The sheet is built from the same function for the big preview, the small look
@@ -95,8 +96,20 @@ export function standee({ event, slug, go }) {
       h("button", { class: "btn primary", onclick: () => window.print() }, icon("download"), "Cetak / simpan PDF"),
       h("button", { class: "btn light", onclick: downloadQr }, icon("download"), "Muat turun kod QR sahaja (PNG)")),
     h("p", { class: "muted" }, "Pada dialog cetak, pilih saiz kertas yang sama, skala 100% dan tiada pengepala. Untuk kedai cetak, pilih \"Save as PDF\" dan hantar fail itu."),
-    h("p", { class: "muted" }, "Kod QR membawa tetamu terus ke halaman anda, jadi ia tidak perlu dicetak semula jika anda menukar rekaan.")
+    h("p", { class: "muted" }, "Kod QR membawa tetamu terus ke halaman anda, jadi ia tidak perlu dicetak semula jika anda menukar rekaan."),
+    printForMe()
   ];
+  // "Cetak untuk saya": a WhatsApp message with the design, size and quantity already written (Warkah quotes; nothing is ordered or paid here)
+  function printForMe() {
+    const qty = h("input", { type: "number", min: "1", max: "500", value: "10", inputmode: "numeric" });
+    const link = h("a", { class: "btn light", target: "_blank", rel: "noopener" }, "Tanya harga cetakan melalui WhatsApp");
+    const update = () => { link.href = whatsappLink(printEnquiry({ names: `${event.couple.first} & ${event.couple.second}`, design, qty: qty.value, url })); };
+    qty.addEventListener("input", update); update();
+    return h("section", { class: "panel" },
+      h("h2", { class: "serif" }, "Cetak untuk saya"),
+      h("p", { class: "muted" }, `Tidak mahu mencari kedai cetak? Beritahu kami rekaan, saiz dan kuantiti, dan kami beri harga. WhatsApp ${phoneLabel}.`),
+      h("label", { class: "field flat" }, "Kuantiti", qty), link);
+  }
   const drawPanel = () => panel.replaceChildren(...({ design: designPanel, words: wordsPanel, print: printPanel }[step])());
 
   async function downloadQr() {

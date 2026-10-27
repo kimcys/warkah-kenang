@@ -310,6 +310,35 @@ export async function styled({ photo, event, from, style }) {
   return toBlob(canvas);
 }
 
+/** The couple's own frame: the guest's photo fills the 4:5 canvas and the couple's transparent PNG is laid over it. */
+export async function customFrame({ photo, event }) {
+  const img = await loadImage(photo);
+  let overlay = null;
+  if (event.frameOverlayUrl) {
+    try { overlay = await new Promise((resolve, reject) => { const o = new Image(); o.crossOrigin = "anonymous"; o.onload = () => resolve(o); o.onerror = reject; o.src = event.frameOverlayUrl; }); } catch { /* the overlay did not load: the photo is still sent, just without it */ }
+  }
+  const canvas = Object.assign(document.createElement("canvas"), { width: 1000, height: 1250 });
+  const ctx = canvas.getContext("2d");
+  cover(ctx, img, 0, 0, 1000, 1250);
+  if (overlay) ctx.drawImage(overlay, 0, 0, 1000, 1250);
+  return toBlob(canvas);
+}
+
+/** A guide the couple can open in Canva or Photoshop: the exact size, with the edge zone marked. Not meant to be used as the frame itself. */
+export function frameGuide() {
+  const c = Object.assign(document.createElement("canvas"), { width: 1000, height: 1250 });
+  const g = c.getContext("2d");
+  g.fillStyle = "rgba(210, 40, 120, 0.18)"; g.fillRect(0, 0, 1000, 1250);
+  g.clearRect(80, 80, 840, 1000);
+  g.strokeStyle = "rgba(210, 40, 120, 0.9)"; g.lineWidth = 3; g.setLineDash([14, 10]); g.strokeRect(80, 80, 840, 1000);
+  g.fillStyle = "rgba(120, 20, 70, 0.95)"; g.font = "600 34px Montserrat, sans-serif"; g.textAlign = "center";
+  g.fillText("PANDUAN SAHAJA: padam lapisan ini", 500, 50);
+  g.fillText("Bahagian tengah mesti lutsinar", 500, 1130);
+  g.font = "500 28px Montserrat, sans-serif";
+  g.fillText("1000 × 1250 piksel · PNG · latar lutsinar", 500, 1180);
+  return new Promise((resolve) => c.toBlob(resolve, "image/png"));
+}
+
 /**
  * One call for every frame: `id` is a frame id (see src/lib/frame-list.js). `photos` is a list of picture URLs (strips use all of them,
  * the rest use the first). A strip id with one photo still makes a strip; a single-photo frame given several photos makes a strip too,
@@ -318,6 +347,7 @@ export async function styled({ photo, event, from, style }) {
 export function renderFrame(id, { photos, event, from, caption = "" }) {
   if (id.startsWith("strip") || photos.length > 1) return strip({ photos, event, tone: id === "strip-maroon" ? "maroon" : "cream", from });
   if (id === "none") return plain({ photo: photos[0] });
+  if (id === "custom") return customFrame({ photo: photos[0], event });
   if (id === "themed") return themed({ photo: photos[0], event, from });
   if (STYLED.has(id)) return styled({ photo: photos[0], event, from, style: id });
   return polaroid({ photo: photos[0], event, caption, from });

@@ -55,3 +55,30 @@ export async function serveObject(bucket: R2Bucket, key: string, req: Request, c
   headers.set("Content-Length", String(obj.size));
   return new Response(obj.body, { status: 200, headers });
 }
+
+export interface PngInfo {
+  width: number;
+  height: number;
+  /** PNG colour type: 0 grey, 2 RGB, 3 palette, 4 grey + alpha, 6 RGB + alpha. */
+  colorType: number;
+  /** True when the picture can have see-through parts: an alpha channel, or a palette with transparency. */
+  hasAlpha: boolean;
+}
+
+/** Reads a PNG's size and whether it can be transparent, from its first chunks. null if it is not a PNG. */
+export function parsePng(b: Uint8Array): PngInfo | null {
+  if (b.length < 33 || b[0] !== 0x89 || ascii(b, 1, 4) !== "PNG" || ascii(b, 12, 16) !== "IHDR") return null;
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const width = view.getUint32(16), height = view.getUint32(20), colorType = b[25];
+  let hasAlpha = colorType === 4 || colorType === 6;
+  if (colorType === 3) {
+    // palette image: transparent only if there is a tRNS chunk before the pixel data
+    for (let i = 33; i + 8 <= b.length; ) {
+      const len = view.getUint32(i), type = ascii(b, i + 4, i + 8);
+      if (type === "tRNS") { hasAlpha = true; break; }
+      if (type === "IDAT" || type === "IEND") break;
+      i += 12 + len;
+    }
+  }
+  return { width, height, colorType, hasAlpha };
+}

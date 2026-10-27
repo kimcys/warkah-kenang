@@ -48,3 +48,16 @@ export function pageRule(sizeId) {
 
 /** "27.10.2026" style date from an ISO date, for the sheet. */
 export const sheetDate = (iso) => (iso ? iso.split("-").reverse().join(" · ") : "");
+
+/** The WhatsApp message for "Cetak untuk saya": what to print, how many, and where the event is, so we can quote without a back-and-forth. */
+export function printEnquiry({ names, design, qty, url }) {
+  const look = TEMPLATES.find(([id]) => id === design.template)?.[1] || design.template;
+  const size = SIZES.find((s) => s.id === design.size) || SIZES[1];
+  const n = Math.min(500, Math.max(1, Math.round(Number(qty)) || 1));
+  return [
+    `Salam, saya mahu tempah cetakan kod QR untuk majlis ${names}.`,
+    `Rekaan: ${look}, saiz ${size.label} (${size.use.toLowerCase()}), kuantiti ${n}.`,
+    `Pautan majlis: ${url}`,
+    "Saya akan hantar fail PDF rekaan. Boleh beritahu harga dan tempoh siap?"
+  ].join("\n");
+}

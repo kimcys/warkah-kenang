@@ -62,7 +62,7 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
   }
 
   /** Cover photo addresses come from the API relative to the site; the app may be served from elsewhere in development. */
-  const withCover = (e) => (e && e.coverUrl ? { ...e, coverUrl: `${base}${e.coverUrl}` } : e);
+  const withCover = (e) => (e ? { ...e, ...(e.coverUrl ? { coverUrl: `${base}${e.coverUrl}` } : {}), ...(e.frameOverlayUrl ? { frameOverlayUrl: `${base}${e.frameOverlayUrl}` } : {}) } : e);
 
   const toMemory = (slug) => (m) => ({ ...m, slug, mediaUrl: m.mediaUrl ? `${base}${m.mediaUrl}` : "" });
 
@@ -137,6 +137,13 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
       form.set("file", blob, "cover.jpg");
       return withCover((await api(`/api/events/${enc(eventId)}/cover`, { method: "PUT", form })).event);
     },
+    /** The couple's own camera frame: a transparent PNG, 4:5. Returns the event with its new frameOverlayUrl. */
+    async setFrameOverlay(slug, file) {
+      const form = new FormData();
+      form.set("file", file, "frame.png");
+      return withCover((await api(`/api/events/${await ownerEventId(slug)}/frame-overlay`, { method: "PUT", form })).event);
+    },
+    async removeFrameOverlay(slug) { return withCover((await api(`/api/events/${await ownerEventId(slug)}/frame-overlay`, { method: "DELETE" })).event); },
     removeCover: async (eventId) => withCover((await api(`/api/events/${enc(eventId)}/cover`, { method: "DELETE" })).event),
     deleteEvent: (eventId) => api(`/api/events/${enc(eventId)}`, { method: "DELETE" }),
     loadHub: async (slug) => { try { return await api(`/api/w/${enc(slug)}`); } catch (e) { if (e.status === 404) return null; throw e; } },

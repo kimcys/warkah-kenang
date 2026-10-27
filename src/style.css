@@ -975,3 +975,7 @@ body.site #app { max-width: none; box-shadow: none; }
 .hub-card em { justify-self: start; margin-top: 6px; padding: 5px 14px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-size: 0.8rem; font-style: normal; }
 .hub-card:disabled { opacity: 0.55; }
 .hub-card.has-cover { padding-top: 90px; background: linear-gradient(180deg, transparent 30%, var(--card) 62%), var(--cover) top / 100% 120px no-repeat, var(--card); }
+
+.custom-ov { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.ft.custom { background: repeating-linear-gradient(45deg, rgba(210, 40, 120, 0.18) 0 6px, transparent 6px 12px), #FFFCF7; box-shadow: inset 0 0 0 3px #FFFCF7, inset 0 0 0 4px var(--accent); }
+.overlay-ctl { display: grid; gap: 6px; margin-top: 4px; }

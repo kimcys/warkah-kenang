@@ -140,6 +140,7 @@ export function create({ event, slug, go, mount, rerender }) {
       const f = state.frame;
       overlay.className = `frame-ov ${f}`;
       if (f === "none") { overlay.replaceChildren(); return; }
+      if (f === "custom" && event.frameOverlayUrl) { overlay.replaceChildren(h("img", { class: "custom-ov", src: event.frameOverlayUrl, alt: "" })); return; }
       const line = isStrip() ? t("Gambar {i} / {n}", { i: Math.min(state.photos.length + 1, state.stripCount), n: state.stripCount }) : "";
       overlay.replaceChildren(h("span", { class: "nm" }, names), h("span", { class: "dt" }, line || event.dateLabel));
     };

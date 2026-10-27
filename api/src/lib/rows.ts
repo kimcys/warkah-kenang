@@ -24,6 +24,7 @@ export interface EventRow {
   settings_json: string;
   accepting_uploads: number;
   cover_key: string | null;
+  frame_key: string | null;
   deleted_at: number | null;
   created_at: number;
 }

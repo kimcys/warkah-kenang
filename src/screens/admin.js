@@ -1,6 +1,6 @@
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore, isSecured } from "../lib/store.js";
-import { shrink, polaroid, toneOf, frameSample } from "../lib/frames.js";
+import { shrink, polaroid, toneOf, frameSample, frameGuide } from "../lib/frames.js";
 import { FRAME_BLURBS, FRAME_IDS, FRAME_NAMES, effectiveFrames, isStripFrame } from "../lib/frame-list.js";
 import { openMemorySheet } from "./wall.js";
 import { expiresAt, daysLeft } from "../lib/expiry.js";
@@ -340,14 +340,53 @@ function adminPage({ event, slug, go, mount }) {
       const img = h("img", { class: "frame-thumb", alt: "", width: 120 });
       const url = frameSamples.get(id);
       if (url) img.src = url;
-      else frameSample(id, event).then((blob) => { const u = URL.createObjectURL(blob); frameSamples.set(id, u); img.src = u; }).catch((e) => console.error("frame sample", e));
+      else (id === "custom" && !event.frameOverlayUrl ? frameGuide() : frameSample(id, event)).then((blob) => { const u = URL.createObjectURL(blob); frameSamples.set(id, u); img.src = u; }).catch((e) => console.error("frame sample", e));
       return img;
     };
+    // The couple's own frame: a transparent PNG (1000 x 1250) designed elsewhere, e.g. in Canva. Uploading saves it straight away.
+    const overlayMsg = h("span", { class: "err", role: "alert" });
+    const overlayFile = h("input", { type: "file", accept: "image/png", hidden: true });
+    const sizeOk = (file) => new Promise((resolve) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img.width >= 600 && img.width <= 2500 && Math.abs(img.width / img.height - 0.8) <= 0.02); };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(false); };
+      img.src = url;
+    });
+    overlayFile.addEventListener("change", async () => {
+      const file = overlayFile.files[0]; overlayFile.value = "";
+      if (!file) return;
+      overlayMsg.textContent = "";
+      if (!(await sizeOk(file))) { overlayMsg.textContent = "Saiz mesti nisbah 4:5, lebar 600 hingga 2500 piksel (cth. 1000 × 1250)."; return; }
+      try {
+        const updated = await store.setFrameOverlay(slug, file);
+        event.frameOverlayUrl = updated.frameOverlayUrl; frameSamples.delete("custom");
+        toast("Bingkai dimuat naik"); draw();
+      } catch (e) {
+        console.error(e);
+        overlayMsg.textContent = ({ needs_transparency: "PNG ini tiada bahagian lutsinar. Bahagian tengah mesti lutsinar supaya gambar tetamu kelihatan.", bad_dimensions: "Saiz mesti nisbah 4:5, lebar 600 hingga 2500 piksel (cth. 1000 × 1250).", too_large: "Fail terlalu besar (maksimum 1.5 MB).", unsupported_media: "Gunakan fail PNG." })[e.code] || "Tidak dapat memuat naik. Cuba lagi.";
+      }
+    });
+    const overlayControls = () => h("div", { class: "overlay-ctl" },
+      h("span", { class: "muted" }, event.frameOverlayUrl ? "Bingkai anda dimuat naik." : "Muat naik PNG lutsinar 1000 × 1250 piksel (nisbah 4:5), maksimum 1.5 MB. Bahagian tengah mesti lutsinar."),
+      h("div", { class: "btnrow" },
+        h("button", { class: "btn light slim", onclick: () => overlayFile.click() }, event.frameOverlayUrl ? "Tukar PNG" : "Muat naik PNG"),
+        event.frameOverlayUrl ? h("button", { class: "btn light slim danger", onclick: async () => {
+          try {
+            await store.removeFrameOverlay(slug);
+            const fresh = await store.loadEventConfig(slug, { fresh: true }); // the server also took it out of the chosen frames
+            event.frameOverlayUrl = fresh?.frameOverlayUrl || null; event.frameIds = fresh?.frameIds || event.frameIds;
+            frameDraft = effectiveFrames(event.frameIds, null); frameSamples.delete("custom");
+            toast("Bingkai dibuang"); draw();
+          } catch (e) { console.error(e); overlayMsg.textContent = "Tidak dapat membuang. Cuba lagi."; }
+        } }, "Buang") : null,
+        h("button", { class: "btn light slim", onclick: async () => { const blob = await frameGuide(); const a = h("a", { href: URL.createObjectURL(blob), download: "panduan-bingkai.png" }); document.body.append(a); a.click(); a.remove(); } }, "Muat turun panduan")),
+      overlayFile, overlayMsg);
     const card = (id) => {
       const on = frameDraft.includes(id);
       const atCap = cap !== null && frameDraft.length >= cap;
       const lastSingle = on && !isStripFrame(id) && singles().length === 1;
-      const toggle = h("button", { class: `btn slim ${on ? "light" : "primary"}`, disabled: on ? lastSingle : atCap, onclick: () => {
+      const noOverlay = id === "custom" && !event.frameOverlayUrl;
+      const toggle = h("button", { class: `btn slim ${on ? "light" : "primary"}`, disabled: on ? lastSingle : (atCap || noOverlay), onclick: () => {
         frameDraft = on ? frameDraft.filter((f) => f !== id) : [...frameDraft, id];
         draw();
       } }, on ? "Berhenti guna" : "Guna");
@@ -356,7 +395,8 @@ function adminPage({ event, slug, go, mount }) {
         thumb(id),
         h("div", { class: "frame-info" },
           h("strong", {}, FRAME_NAMES[id], pos === 0 ? h("span", { class: "frame-first" }, "Utama") : null),
-          h("span", { class: "muted" }, FRAME_BLURBS[id])),
+          h("span", { class: "muted" }, FRAME_BLURBS[id]),
+          id === "custom" ? overlayControls() : null),
         h("div", { class: "btnrow" }, toggle,
           on ? h("button", { class: "iconbtn", "aria-label": `Naikkan ${FRAME_NAMES[id]}`, disabled: pos === 0, onclick: () => move(id, -1) }, "↑") : null,
           on ? h("button", { class: "iconbtn", "aria-label": `Turunkan ${FRAME_NAMES[id]}`, disabled: pos === frameDraft.length - 1, onclick: () => move(id, 1) }, "↓") : null));

@@ -11,7 +11,7 @@ const DELETED_EVENT_GRACE = 30 * DAY; // soft-deleted events keep their data thi
 async function purgeCovers(env: Cloudflare.Env, now: number): Promise<number> {
   const rows = await env.DB.prepare(
     "SELECT e.*, ent.access_days AS access_days, w.wedding_date AS w_date, w.created_at AS w_created FROM events e " +
-      "JOIN weddings w ON w.id = e.wedding_id LEFT JOIN entitlements ent ON ent.wedding_id = e.wedding_id WHERE e.cover_key IS NOT NULL LIMIT 500"
+      "JOIN weddings w ON w.id = e.wedding_id LEFT JOIN entitlements ent ON ent.wedding_id = e.wedding_id WHERE e.cover_key IS NOT NULL OR e.frame_key IS NOT NULL LIMIT 500"
   ).all<EventRow & { access_days: number | null; w_date: string | null; w_created: number }>();
   let removed = 0;
   for (const r of rows.results) {
@@ -19,9 +19,8 @@ async function purgeCovers(env: Cloudflare.Env, now: number): Promise<number> {
     const ends = r.access_days == null ? Infinity : eventExpiresAt(r, wedding, r.access_days);
     const gone = (r.deleted_at !== null && r.deleted_at < now - DELETED_EVENT_GRACE) || ends < now - 30 * DAY;
     if (!gone) continue;
-    await env.MEDIA.delete(r.cover_key!).catch((e) => console.error("cover delete failed", e));
-    await env.DB.prepare("UPDATE events SET cover_key = NULL WHERE id = ?").bind(r.id).run();
-    removed++;
+    for (const key of [r.cover_key, r.frame_key]) if (key) { await env.MEDIA.delete(key).catch((e) => console.error("cover delete failed", e)); removed++; }
+    await env.DB.prepare("UPDATE events SET cover_key = NULL, frame_key = NULL WHERE id = ?").bind(r.id).run();
   }
   return removed;
 }

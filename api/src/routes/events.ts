@@ -6,8 +6,8 @@ import { requireUser, type AppEnv } from "../lib/session";
 import { PatchEventSchema, readJson } from "../lib/validate";
 import { getEntitlement } from "../lib/entitlements";
 import { eventView } from "../lib/views";
-import { coverKey } from "../lib/cover";
-import { EXTENSION, contentTypeFor, sniff } from "../lib/media";
+import { coverKey, frameKey } from "../lib/cover";
+import { EXTENSION, contentTypeFor, parsePng, sniff } from "../lib/media";
 import { allow } from "../lib/ratelimit";
 import { LIMITS } from "../../../shared/limits";
 
@@ -33,6 +33,7 @@ eventRoutes.patch("/:id", async (c) => {
   if (body.date !== undefined) (sets.push("starts_at = ?"), values.push(body.date === null ? null : dayStartMs(body.date)));
   if (body.hashtag !== undefined) (sets.push("hashtag = ?"), values.push(body.hashtag === null ? null : `#${body.hashtag.replace(/^#/, "")}`));
   if (body.acceptingUploads !== undefined) (sets.push("accepting_uploads = ?"), values.push(body.acceptingUploads ? 1 : 0));
+  if (body.settings?.frames?.includes("custom") && !found.event.frame_key) return c.json({ error: "no_overlay" }, 400);
   if (body.settings?.frames) {
     // a package may allow only some frames (the free one allows one)
     const cap = (await getEntitlement(db, found.wedding.id))?.frames_cap ?? null;
@@ -90,6 +91,52 @@ eventRoutes.delete("/:id/cover", async (c) => {
   if (found.event.cover_key) {
     await db.prepare("UPDATE events SET cover_key = NULL WHERE id = ?").bind(found.event.id).run();
     await c.env.MEDIA.delete(found.event.cover_key).catch((e) => console.error("cover delete failed", e));
+  }
+  const row = await db.prepare("SELECT * FROM events WHERE id = ?").bind(found.event.id).first<EventRow>();
+  return c.json({ event: eventView(row!, found.wedding, await getEntitlement(db, found.wedding.id)) });
+});
+
+// The couple's own camera frame: a transparent PNG in the 4:5 shape of the photo (1000 x 1250 is ideal). It is drawn over each
+// guest photo on their phone. One per event; replacing it deletes the old file.
+eventRoutes.put("/:id/frame-overlay", async (c) => {
+  const db = c.env.DB;
+  const found = await ownedEvent(db, c.get("user"), c.req.param("id"));
+  if (!found) return c.json({ error: "not_found" }, 404);
+  if (!(await allow(db, `overlay:${c.get("user").id}`, 20, 3_600_000, c.get("now")))) return c.json({ error: "rate_limited" }, 429);
+  const form = await c.req.formData().catch(() => null);
+  const file = form?.get("file");
+  if (!(file instanceof File)) return c.json({ error: "file_required" }, 400);
+  if (file.size > 1_500_000) return c.json({ error: "too_large" }, 413);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const png = parsePng(bytes);
+  if (!png) return c.json({ error: "unsupported_media" }, 415);
+  if (png.width < 600 || png.width > 2500 || Math.abs(png.width / png.height - 0.8) > 0.02) return c.json({ error: "bad_dimensions" }, 400);
+  if (!png.hasAlpha) return c.json({ error: "needs_transparency" }, 400);
+
+  const key = frameKey(found.event.id, c.get("now"));
+  await c.env.MEDIA.put(key, bytes, { httpMetadata: { contentType: "image/png" } });
+  await db.prepare("UPDATE events SET frame_key = ? WHERE id = ?").bind(key, found.event.id).run();
+  if (found.event.frame_key) await c.env.MEDIA.delete(found.event.frame_key).catch((e) => console.error("overlay delete failed", e));
+  const row = await db.prepare("SELECT * FROM events WHERE id = ?").bind(found.event.id).first<EventRow>();
+  return c.json({ event: eventView(row!, found.wedding, await getEntitlement(db, found.wedding.id)) });
+});
+
+eventRoutes.delete("/:id/frame-overlay", async (c) => {
+  const db = c.env.DB;
+  const found = await ownedEvent(db, c.get("user"), c.req.param("id"));
+  if (!found) return c.json({ error: "not_found" }, 404);
+  if (found.event.frame_key) {
+    await db.prepare("UPDATE events SET frame_key = NULL WHERE id = ?").bind(found.event.id).run();
+    await c.env.MEDIA.delete(found.event.frame_key).catch((e) => console.error("overlay delete failed", e));
+    // it can no longer be offered to guests: take it out of the couple's chosen frames
+    let settings: Record<string, unknown> = {};
+    try { settings = JSON.parse(found.event.settings_json); } catch { /* keep empty */ }
+    if (Array.isArray(settings.frames)) {
+      const rest = (settings.frames as string[]).filter((f) => f !== "custom");
+      if (rest.some((f) => !f.startsWith("strip"))) settings.frames = rest;
+      else delete settings.frames;
+      await db.prepare("UPDATE events SET settings_json = ? WHERE id = ?").bind(JSON.stringify(settings), found.event.id).run();
+    }
   }
   const row = await db.prepare("SELECT * FROM events WHERE id = ?").bind(found.event.id).first<EventRow>();
   return c.json({ event: eventView(row!, found.wedding, await getEntitlement(db, found.wedding.id)) });

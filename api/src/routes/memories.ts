@@ -3,7 +3,7 @@ import * as v from "valibot";
 import { LIMITS, MEMORY_STATUSES, REACTIONS } from "../../../shared/limits";
 import { contextById, contextBySlug, ownedWedding, windowState, type EventContext } from "../lib/access";
 import { serveObject } from "../lib/media";
-import { coverVersion } from "../lib/cover";
+import { coverVersion, frameVersion } from "../lib/cover";
 import { createMemory, listMemories, memoryView, reactionTally, statusCounts, type CreateError, type MemoryRow } from "../lib/memories";
 import { allow } from "../lib/ratelimit";
 import { findSessionUser, readSessionToken, requireUser, type AppEnv } from "../lib/session";
@@ -250,6 +250,12 @@ mediaRoutes.get("/:slug/:id", async (c) => {
     if (!ctx.event.cover_key || coverVersion(ctx.event) !== c.req.param("id").slice(6)) return c.json({ error: "not_found" }, 404);
     if (windowState(ctx, c.get("now")).expired) return c.json({ error: "expired" }, 410);
     const res = await serveObject(c.env.MEDIA, ctx.event.cover_key, c.req.raw, "public, max-age=31536000, immutable");
+    return res ?? c.json({ error: "not_found" }, 404);
+  }
+  if (c.req.param("id").startsWith("frame-")) {
+    if (!ctx.event.frame_key || frameVersion(ctx.event) !== c.req.param("id").slice(6)) return c.json({ error: "not_found" }, 404);
+    if (windowState(ctx, c.get("now")).expired) return c.json({ error: "expired" }, 410);
+    const res = await serveObject(c.env.MEDIA, ctx.event.frame_key, c.req.raw, "public, max-age=31536000, immutable");
     return res ?? c.json({ error: "not_found" }, 404);
   }
   const memory = await db.prepare("SELECT * FROM memories WHERE id = ? AND event_id = ? AND media_key IS NOT NULL").bind(c.req.param("id"), ctx.event.id).first<MemoryRow>();

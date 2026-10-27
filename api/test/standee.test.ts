@@ -30,3 +30,22 @@ describe("QR designer design", () => {
     expect(sheetDate("")).toBe("");
   });
 });
+
+import { printEnquiry } from "../../src/lib/standee.js";
+
+describe("printEnquiry", () => {
+  const design = { ...defaultDesign(), template: "songket", size: "a4" };
+  it("says what, how big, how many and where", () => {
+    const m = printEnquiry({ names: "Aiman & Alyana", design, qty: 25, url: "https://kenang.aimanhakimcy.com/aiman-alyana" });
+    expect(m).toContain("Aiman & Alyana");
+    expect(m).toContain("Songket");
+    expect(m).toContain("A4");
+    expect(m).toContain("kuantiti 25");
+    expect(m).toContain("https://kenang.aimanhakimcy.com/aiman-alyana");
+  });
+  it("keeps the quantity sensible", () => {
+    expect(printEnquiry({ names: "x", design, qty: 0, url: "u" })).toContain("kuantiti 1");
+    expect(printEnquiry({ names: "x", design, qty: "abc", url: "u" })).toContain("kuantiti 1");
+    expect(printEnquiry({ names: "x", design, qty: 99999, url: "u" })).toContain("kuantiti 500");
+  });
+});

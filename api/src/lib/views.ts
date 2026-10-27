@@ -1,5 +1,5 @@
 import { PACKAGES, isPackageId } from "../../../shared/packages";
-import { coverUrl } from "./cover";
+import { coverUrl, frameOverlayUrl } from "./cover";
 import { effectiveFrames } from "../../../shared/frames";
 import { DEFAULT_THEME } from "../../../shared/themes";
 import { accessExpiresAt, dateLabel, myDate } from "../../../shared/access";
@@ -48,6 +48,7 @@ export const eventView = (e: EventRow, w: WeddingRow, ent: EntitlementRow | null
   hashtag: e.hashtag,
   eventCode: e.event_code,
   coverUrl: coverUrl(e),
+  frameOverlayUrl: frameOverlayUrl(e),
   acceptingUploads: e.accepting_uploads === 1,
   settings: { ...DEFAULT_SETTINGS, ...parse<Record<string, unknown>>(e.settings_json, {}) },
   accessDays: ent?.access_days ?? null,
@@ -98,7 +99,8 @@ export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, no
     uploadsOpen: e.accepting_uploads === 1 && now <= expiresAt,
     theme: themeOf(w.theme_json),
     frames: ["polaroid", "strip-cream", "strip-sage", "themed"], // the older field, ignored by the app; see frameIds
-    frameIds: effectiveFrames((settings as Record<string, unknown>).frames as string[] | undefined, ent.frames_cap),
+    // "custom" is the couple's own overlay: only offered while they have one uploaded
+    frameIds: effectiveFrames(((settings as Record<string, unknown>).frames as string[] | undefined)?.filter((f) => f !== "custom" || e.frame_key), ent.frames_cap),
     framesCap: ent.frames_cap,
     voiceMaxSeconds: ent.voice_max_s,
     videoMaxSeconds: ent.video_max_s,
@@ -106,6 +108,7 @@ export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, no
     hashtag: e.hashtag,
     eventCode: e.event_code,
     coverUrl: coverUrl(e),
+    frameOverlayUrl: frameOverlayUrl(e),
     thanks: settings.thanks ?? "",
     welcome: settings.welcome ?? "",
     wall: (settings as Record<string, unknown>).wall ?? null, // the app fills in defaults (src/lib/wall.js)

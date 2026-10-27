@@ -14,3 +14,17 @@ export function coverUrl(e: Pick<EventRow, "slug" | "cover_key">): string | null
   const v = coverVersion(e);
   return v ? `/media/${e.slug}/cover-${v}` : null;
 }
+
+/** The key of a couple's own camera frame (a transparent PNG). Like a cover, each upload is a new address. */
+export const frameKey = (eventId: string, now: number) => `frames/${eventId}/${now}.png`;
+
+export function frameVersion(e: Pick<EventRow, "frame_key">): string | null {
+  const m = e.frame_key?.match(/\/(\d+)\.png$/);
+  return m ? m[1] : null;
+}
+
+/** Where guests load the frame overlay from; null when the event has none. */
+export function frameOverlayUrl(e: Pick<EventRow, "slug" | "frame_key">): string | null {
+  const v = frameVersion(e);
+  return v ? `/media/${e.slug}/frame-${v}` : null;
+}
