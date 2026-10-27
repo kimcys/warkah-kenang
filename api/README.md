@@ -92,6 +92,7 @@ Sign-in and checkout fail closed there until the Resend and CHIP secrets are set
 The CHIP adapter has **not been run against a live CHIP sandbox**.
 The app side is `../src/lib/api-store.js` (store interface over these routes) and `../src/lib/router-store.js` (picks the backend per event).
 Verified in a real browser (guest upload, emailed-code sign-in, moderation, reactions, comments, settings) against a local Worker.
-Not built: Resend wiring, promo codes, add-ons, a screen for flagged orders, the couple dashboard for creating weddings.
+The couple's create-wedding screen is `../src/screens/account.js` at `/app` (sign in with a code, create a wedding and first event, get the link, QR and event code; list weddings; add a second event).
+Not built: Resend wiring, a screen to upgrade (checkout), editing wedding details, deleting an event, promo codes, add-ons, a screen for flagged orders, and any link to `/app` from the landing page.
 The Worker also serves the built app (static assets, SPA fallback), so app and API share one origin: see `../docs/HOSTING.md`.
-Next: Resend wiring (so sign-in works on staging), then a screen for couples to create their wedding and event.
+Next: Resend wiring (so sign-in works on staging), then the upgrade/checkout screen.

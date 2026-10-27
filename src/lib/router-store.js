@@ -22,6 +22,8 @@ export function createRouterStore({ api, fallback }) {
     get mode() { return current.mode; },
     get user() { return current.user ?? null; },
     get hasStudio() { return fallback.mode === "firebase"; },
+    /** The API store itself, for screens that are not about one event (the couple's account). */
+    get account() { return api; },
 
     async loadEventConfig(slug) {
       try {

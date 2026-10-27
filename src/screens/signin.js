@@ -2,7 +2,7 @@ import { h } from "../lib/dom.js";
 
 // Sign-in page for the couple and for Warkah staff: maroon, the wordmark, and either one Google button (Firebase events) or an
 // emailed six-digit code (events in the new API).
-export function signInView({ eyebrow, title, lead = "Log masuk dengan e-mel Google yang didaftarkan untuk majlis ini.", onSignIn, emailCode, onDone, error = "" }) {
+export function signInView({ eyebrow, title, lead = "Log masuk dengan e-mel Google yang didaftarkan untuk majlis ini.", onSignIn, emailCode, leadCode = "Masukkan e-mel pemilik majlis ini. Kami akan menghantar kod 6 digit.", onDone, error = "" }) {
   const err = h("p", { class: "signerr", role: "alert", hidden: !error }, error);
   const fail = (message) => { err.textContent = message; err.hidden = false; };
   const actions = emailCode ? codeForm(emailCode, onDone, fail, () => (err.hidden = true)) : [
@@ -15,7 +15,7 @@ export function signInView({ eyebrow, title, lead = "Log masuk dengan e-mel Goog
       h("img", { class: "wordmark", src: "/brand/wordmark-cream.png", alt: "warkah" }),
       h("p", { class: "gold-eyebrow" }, eyebrow),
       h("h1", {}, title),
-      h("p", { class: "lead" }, emailCode ? "Masukkan e-mel pemilik majlis ini. Kami akan menghantar kod 6 digit." : lead)),
+      h("p", { class: "lead" }, emailCode ? leadCode : lead)),
     h("div", { class: "signactions" }, ...actions, err),
     h("img", { class: "credit", src: "/brand/credit-dark.png", alt: "Kad oleh warkah" }));
 }

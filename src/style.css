@@ -676,3 +676,12 @@ ul.plain { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.85rem; d
   .album-pics { columns: 3; }
   .bars, .bar-col i, .sheet, .album-pics figure { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* the couple's account page (/app) */
+.qrimg { justify-self: center; width: 200px; height: 200px; padding: 8px; background: #fff; border-radius: 12px; border: 1px solid var(--hair); }
+.linkrow { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--hair2); border-radius: 12px; background: var(--card); }
+.linkrow code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.8rem; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: baseline; font-size: 0.85rem; }
+.plan { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 0.85rem; color: var(--text2); }
+.evmain code { font-size: 0.78rem; }
+.field .err { min-height: 0; }

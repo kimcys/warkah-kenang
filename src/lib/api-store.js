@@ -115,6 +115,15 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
       eventIds.clear();
     },
 
+    /* ----- the couple's weddings and events (the create-wedding screen) ----- */
+    async listWeddings() { return (await api("/api/weddings")).weddings; },
+    async createWedding(body) { return (await api("/api/weddings", { method: "POST", json: body })).wedding; },
+    async createEvent(weddingId, body) {
+      const event = (await api(`/api/weddings/${enc(weddingId)}/events`, { method: "POST", json: body })).event;
+      eventIds.clear(); // the new event must be found the next time this user opens its dashboard
+      return event;
+    },
+
     /* ----- event config, settings, codes ----- */
     async loadEventConfig(slug) {
       let event;

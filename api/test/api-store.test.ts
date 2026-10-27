@@ -249,3 +249,67 @@ describe("the couple", () => {
     void email;
   });
 });
+
+describe("the couple's weddings and events", () => {
+  const body = { partner1: "Aiman", partner2: "Alyana", weddingDate: "2027-01-15" };
+
+  it("creates a wedding with the free package and a first event, and lists them", async () => {
+    const h = harness();
+    const { store } = phone(h);
+    await signInStore(h, store);
+    expect(await store.listWeddings()).toEqual([]);
+    const wedding = await store.createWedding(body);
+    expect(wedding).toMatchObject({ partner1: "Aiman", partner2: "Alyana", entitlement: { package: "preview", eventSlots: 1 } });
+    const event = await store.createEvent(wedding.id, { name: "Majlis Resepsi" });
+    expect(event).toMatchObject({ name: "Majlis Resepsi", date: "2027-01-15", accessDays: 3 });
+    expect(event.eventCode).toMatch(/^[2-9A-HJKMNP-Z]{6}$/);
+    expect(event.expiresAt).toBeGreaterThan(0);
+    const list = await store.listWeddings();
+    expect(list).toHaveLength(1);
+    expect(list[0].events.map((e: any) => e.slug)).toEqual([event.slug]);
+  });
+
+  it("can open the dashboard of an event it has just created (the id cache is refreshed)", async () => {
+    const h = harness();
+    const { store } = phone(h);
+    await signInStore(h, store);
+    await store.listMemories("not-mine", { status: "pending" }).catch(() => {}); // fills the cache with nothing useful
+    const wedding = await store.createWedding(body);
+    const event = await store.createEvent(wedding.id, { name: "Majlis" });
+    expect(await store.listMemories(event.slug)).toEqual([]);
+  });
+
+  it("accepts a custom link, and reports a taken or invalid one with a code the screen understands", async () => {
+    const h = harness();
+    const { store } = phone(h);
+    await signInStore(h, store);
+    const wedding = await store.createWedding(body);
+    const slug = `mine-${uniq()}`;
+    expect((await store.createEvent(wedding.id, { name: "Majlis", slug })).slug).toBe(slug);
+
+    const other = phone(h).store;
+    await signInStore(h, other);
+    const w2 = await other.createWedding(body);
+    await expect(other.createEvent(w2.id, { name: "Majlis", slug })).rejects.toMatchObject({ status: 409, code: "slug_taken" });
+    await expect(other.createEvent(w2.id, { name: "Majlis", slug: "studio" })).rejects.toMatchObject({ status: 400, code: "invalid_slug" });
+  });
+
+  it("reports the package's event limit and the wedding limit", async () => {
+    const h = harness();
+    const { store } = phone(h);
+    await signInStore(h, store);
+    const wedding = await store.createWedding(body);
+    await store.createEvent(wedding.id, { name: "Akad" });
+    await expect(store.createEvent(wedding.id, { name: "Resepsi" })).rejects.toMatchObject({ status: 403, code: "event_limit" });
+    await store.createWedding(body);
+    await store.createWedding(body);
+    await expect(store.createWedding(body)).rejects.toMatchObject({ status: 403, code: "wedding_limit" });
+  });
+
+  it("is refused when signed out", async () => {
+    const h = harness();
+    const { store } = phone(h);
+    await expect(store.listWeddings()).rejects.toMatchObject({ status: 401 });
+    await expect(store.createWedding(body)).rejects.toMatchObject({ status: 401 });
+  });
+});

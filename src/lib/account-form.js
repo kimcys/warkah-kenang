@@ -1,0 +1,119 @@
+// Validation and wording for the couple's create-wedding screen (src/screens/account.js). Pure functions, so they are tested
+// without a browser. The server is the authority (api/src/lib/validate.ts); these checks give quick feedback and clear messages.
+
+/** Today's date in Malaysia time as YYYY-MM-DD. */
+export const todayMyt = (now = Date.now()) => new Date(now + 8 * 3_600_000).toISOString().slice(0, 10);
+
+const text = (v) => String(v ?? "").trim();
+const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toISOString().startsWith(s);
+const SLUG = /^[a-z0-9][a-z0-9-]{1,40}$/;
+
+function required(errors, key, value, max, empty) {
+  if (!value) errors[key] = empty;
+  else if (value.length > max) errors[key] = `Terlalu panjang (maksimum ${max} aksara).`;
+}
+function optional(errors, key, value, max) {
+  if (value.length > max) errors[key] = `Terlalu panjang (maksimum ${max} aksara).`;
+}
+
+function checkDate(errors, key, value, today, { requiredDate }) {
+  if (!value) { if (requiredDate) errors[key] = "Pilih tarikh majlis."; return; }
+  if (!isDate(value)) errors[key] = "Pilih tarikh yang sah.";
+  else if (value < today) errors[key] = "Tarikh itu sudah lepas.";
+}
+
+function checkSlug(errors, key, value) {
+  if (!value) return;
+  if (!SLUG.test(value)) errors[key] = "Guna huruf kecil, nombor dan sengkang sahaja (2 hingga 41 aksara).";
+}
+
+/** An event's own fields. The date is optional for the first event (it defaults to the wedding date). */
+export function validateNewEvent(v, today, { requiredDate = false } = {}) {
+  /** @type {Record<string, string>} */
+  const errors = {};
+  const name = text(v.name);
+  const date = text(v.date);
+  const slug = text(v.slug).toLowerCase();
+  required(errors, "name", name, 80, "Isi nama majlis, cth. Majlis Resepsi.");
+  checkDate(errors, "date", date, today, { requiredDate });
+  checkSlug(errors, "slug", slug);
+  const payload = { name, ...(date ? { date } : {}), ...(slug ? { slug } : {}) };
+  return { ok: Object.keys(errors).length === 0, errors, payload };
+}
+
+/** The wedding and its first event, from one form. Error keys match the form's fields. */
+export function validateNewWedding(v, today) {
+  /** @type {Record<string, string>} */
+  const errors = {};
+  const partner1 = text(v.partner1);
+  const partner2 = text(v.partner2);
+  const partner1Full = text(v.partner1Full);
+  const partner2Full = text(v.partner2Full);
+  const weddingDate = text(v.weddingDate);
+  const venue = text(v.venue);
+  required(errors, "partner1", partner1, 60, "Isi panggilan pengantin.");
+  required(errors, "partner2", partner2, 60, "Isi panggilan pengantin.");
+  optional(errors, "partner1Full", partner1Full, 100);
+  optional(errors, "partner2Full", partner2Full, 100);
+  optional(errors, "venue", venue, 120);
+  checkDate(errors, "weddingDate", weddingDate, today, { requiredDate: true });
+
+  const event = validateNewEvent({ name: v.eventName, slug: v.slug }, today);
+  if (event.errors.name) errors.eventName = event.errors.name;
+  if (event.errors.slug) errors.slug = event.errors.slug;
+
+  return {
+    ok: Object.keys(errors).length === 0,
+    errors,
+    payload: {
+      wedding: {
+        partner1, partner2, weddingDate,
+        ...(partner1Full ? { partner1Full } : {}),
+        ...(partner2Full ? { partner2Full } : {}),
+        ...(venue ? { venue } : {})
+      },
+      event: { name: event.payload.name, ...(event.payload.slug ? { slug: event.payload.slug } : {}) }
+    }
+  };
+}
+
+const MESSAGES = {
+  wedding_limit: "Anda sudah mencapai had majlis perkahwinan untuk akaun ini.",
+  event_limit: "Pakej ini sudah mencapai had bilangan majlis.",
+  slug_taken: "Pautan itu sudah digunakan. Cuba pautan lain.",
+  invalid_slug: "Pautan itu tidak sah atau dikhaskan. Guna huruf kecil, nombor dan sengkang, dan cuba yang lain.",
+  invalid_input: "Sila semak semula maklumat yang diisi.",
+  rate_limited: "Terlalu banyak percubaan. Cuba lagi sebentar.",
+  unauthorized: "Sesi anda telah tamat. Sila log masuk semula."
+};
+
+export const errorMessage = (err) => MESSAGES[err?.code] || "Tidak dapat menyimpan. Semak sambungan dan cuba lagi.";
+/** The session ended or was never there: send the couple back to sign in. */
+export const isSignedOut = (err) => err?.status === 401;
+
+const dmy = (iso) => (iso ? iso.split("-").reverse().join(".") : "");
+const dmyFromMs = (ms) => dmy(new Date(ms + 8 * 3_600_000).toISOString().slice(0, 10));
+
+/** What the couple can do with this package, in words, from the entitlement the API returned. */
+export function planLines(ent) {
+  if (!ent) return [];
+  const lines = [ent.photoCap == null ? "Gambar tanpa had" : `Sehingga ${ent.photoCap} gambar`];
+  if (ent.voiceMaxSeconds > 0) lines.push(`Nota suara sehingga ${ent.voiceMaxSeconds} saat`);
+  if (ent.videoMaxSeconds > 0) lines.push(`Video sehingga ${ent.videoMaxSeconds} saat`);
+  lines.push(`Dinding aktif ${ent.accessDays} hari selepas majlis`);
+  return lines;
+}
+
+/** Everything the "your event is ready" view shows. */
+export function readySummary(wedding, event, origin) {
+  return {
+    names: `${wedding.partner1} & ${wedding.partner2}`,
+    path: `/${event.slug}`,
+    url: `${origin}/${event.slug}`,
+    code: event.eventCode || "",
+    hashtag: event.hashtag || "",
+    dateLabel: dmy(event.date || wedding.weddingDate || ""),
+    activeUntil: event.expiresAt ? dmyFromMs(event.expiresAt) : "",
+    plan: planLines(wedding.entitlement)
+  };
+}

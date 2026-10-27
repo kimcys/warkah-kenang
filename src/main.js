@@ -12,12 +12,13 @@ import { standee } from "./screens/standee.js";
 import { keepsake } from "./screens/keepsake.js";
 import { join } from "./screens/join.js";
 import { studio } from "./screens/studio.js";
+import { account } from "./screens/account.js";
 import { report } from "./screens/report.js";
 import { quiz } from "./screens/quiz.js";
 import { t } from "./lib/i18n.js";
 import { statusPage } from "./screens/status.js";
 
-// Routes: /<slug>  /<slug>/create  /wall  /admin  /slideshow  /standee  /keepsake  /report  /quiz     /join (event code)     /studio (Warkah admin)     ("/" opens the demo)
+// Routes: /<slug>  /<slug>/create  /wall  /admin  /slideshow  /standee  /keepsake  /report  /quiz     /join (event code)     /app (the couple's account, new API only)     /studio (Warkah admin)     ("/" opens the demo)
 const app = document.getElementById("app");
 let current = { cleanup: null };
 let renderToken = 0;
@@ -37,6 +38,7 @@ async function render() {
   app.replaceChildren();
   if (slug === "join") { app.append(join({ go, rerender: render })); return; }
   if (slug === "studio") { app.append(studio({ go })); return; }
+  if (slug === "app") { app.append(account({ go })); return; }
   app.append(h("main", { class: "page center loading", "aria-label": t("Memuatkan…") }, h("img", { class: "seal", src: "/brand/seal.png", alt: "" })));
   const event = await loadEvent(slug);
   if (token !== renderToken) return;   // the guest already moved on
