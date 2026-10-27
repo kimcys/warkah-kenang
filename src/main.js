@@ -17,8 +17,10 @@ import { report } from "./screens/report.js";
 import { quiz } from "./screens/quiz.js";
 import { t } from "./lib/i18n.js";
 import { statusPage } from "./screens/status.js";
+import { home, pricing } from "./screens/marketing.js";
+import { marketingOn } from "./lib/site.js";
 
-// Routes: /<slug>  /<slug>/create  /wall  /admin  /slideshow  /standee  /keepsake  /report  /quiz     /join (event code)     /app (the couple's account, new API only)     /studio (Warkah admin)     ("/" opens the demo)
+// Routes: /<slug>  /<slug>/create  /wall  /admin  /slideshow  /standee  /keepsake  /report  /quiz     /join (event code)     /app (the couple's account, new API only)     /studio (Warkah admin)     ("/" is the public home page and /harga the pricing page where the new API is on, /demo the demo; otherwise "/" opens the demo)
 const app = document.getElementById("app");
 let current = { cleanup: null };
 let renderToken = 0;
@@ -36,6 +38,10 @@ async function render() {
   current = { cleanup: null };
   const [slug = "demo", screen = ""] = path.split("/").filter(Boolean);
   app.replaceChildren();
+  document.title = "Warkah Kenang";
+  document.body.classList.toggle("site", marketingOn && (path === "/" || slug === "harga"));
+  if (marketingOn && path === "/") { app.append(home({ go, rerender: render })); return; }
+  if (marketingOn && slug === "harga") { app.append(pricing({ go, rerender: render })); return; }
   if (slug === "join") { app.append(join({ go, rerender: render })); return; }
   if (slug === "studio") { app.append(studio({ go })); return; }
   if (slug === "app") { app.append(account({ go, path: path.split("/").filter(Boolean).slice(1) })); return; }

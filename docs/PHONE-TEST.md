@@ -46,6 +46,13 @@ Money path (Phone A, then the admin):
 
 ## Full checklist
 
+### A0. The public pages (any phone, no sign-in)
+- [ ] `/` shows the maroon home page: **Dinding kenangan majlis anda…**, the three steps, features, pricing cards and the FAQ. No sideways scrolling, nothing cut off, and the buttons are easy to hit.
+- [ ] **Cipta majlis percuma** goes to `/app`. **Lihat contoh dinding** opens the demo wall at `/demo`. **Log masuk** goes to `/app`.
+- [ ] `/harga` shows three plans (**Percuma**, **RM79**, **RM149**) and the comparison table (it scrolls sideways inside its own box on a narrow phone). The numbers match what the upgrade page and the admin offer.
+- [ ] The **BM / EN** switch changes the whole page. The FAQ items open and close.
+- [ ] **WhatsApp 017-265 5375** opens WhatsApp with a message written.
+
 ### A. Sign-in and email
 - [ ] A code that is wrong gives "Kod tidak sah atau sudah tamat".
 - [ ] Asking for another code within a minute gives "Kod baru sahaja dihantar. Tunggu seminit…".

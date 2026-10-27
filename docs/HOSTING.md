@@ -60,3 +60,8 @@ dashboard: the zone `aimanhakimcy.com`, SSL/TLS, Edge Certificates, turn on **Al
    has expired. New events use the new host. If you also want old events reachable on the new host, add its origin to Firebase's
    authorised domains (Google sign-in) and to `ALLOWED_ORIGINS` in `workers/media/wrangler.toml`.
 6. Do not print customer QR codes on a parked domain unless it will stay up for the whole access window.
+
+
+## Public pages and search engines
+
+`/` (home) and `/harga` (pricing) are the only pages meant for search engines. Everything else (couples' wall pages, the account, the API) is sent with `X-Robots-Tag: noindex`; `public/_headers` sets it for all paths and detaches it for `/`, `/harga`, `/robots.txt` and `/sitemap.xml` (Firebase Hosting gets the blanket header in `firebase.json`). `public/robots.txt` and `public/sitemap.xml` name the live domain, so change them if the domain changes. The home and pricing pages only exist in the edge build (`VITE_API=1`); the Firebase build still opens the demo at `/`. The slugs `harga`, `pricing` and `demo` are reserved.

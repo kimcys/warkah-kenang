@@ -14,3 +14,7 @@ it("keeps the app's own folder names free", () => {
   expect(isValidSlug("assets")).toBe(false);
   expect(isValidSlug("brand")).toBe(false);
 });
+
+it("keeps the public pages free (the home page's pricing and the demo)", () => {
+  for (const s of ["harga", "pricing", "demo"]) expect(isValidSlug(s)).toBe(false);
+});

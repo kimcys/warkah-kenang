@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /app
+Disallow: /studio
+Disallow: /api/
+Disallow: /media/
+
+Sitemap: https://kenang.aimanhakimcy.com/sitemap.xml

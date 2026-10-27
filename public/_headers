@@ -5,6 +5,17 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self), microphone=(self), geolocation=()
+  X-Robots-Tag: noindex
+
+# The public pages are the only ones search engines should list. Everything else (couples' wall pages, the account) stays out.
+/
+  ! X-Robots-Tag
+/harga
+  ! X-Robots-Tag
+/robots.txt
+  ! X-Robots-Tag
+/sitemap.xml
+  ! X-Robots-Tag
 
 # Hashed bundles never change under the same name.
 /assets/*
