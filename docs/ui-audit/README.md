@@ -15,7 +15,8 @@ It replaces the older [`docs/design`](../design/README.md) set, which describes 
 | [03 User flows](03-flows.md) | Nine journeys, each a strip of screenshots in the order a person meets them |
 | [04 Behaviours](04-behaviours.md) | What happens over time, offline, on print, on a slow phone |
 | [Brand spec](BRAND-SPEC.md) | The company profile's colours, type, logo rules and voice, and where the app departs from them |
-| [Revamp prompt](REVAMP-PROMPT.md) | A ready-to-paste prompt for the full redesign |
+| [Revamp steps](REVAMP-STEPS.md) | The redesign as 13 short prompts to paste one at a time (recommended) |
+| [Revamp prompt](REVAMP-PROMPT.md) | The same brief as one single prompt |
 | [05 Findings](05-findings.md) | 10 defects (all fixed, with how each was checked) and 18 design opportunities |
 
 ## The catalogues (every screen)
