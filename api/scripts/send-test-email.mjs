@@ -21,7 +21,8 @@ const hint = (status, name, message) => {
   const m = String(message || "");
   if (status === 401 || /api key/i.test(m)) return "The API key is wrong, deleted or inactive. Create a key in the Resend dashboard (API Keys).";
   if (/testing emails|your own email/i.test(m)) return "Resend is in testing mode: until you verify a domain you can only send to the address of your Resend account. Verify your domain, then use an EMAIL_FROM on it.";
-  if (/domain/i.test(m)) return "The domain in EMAIL_FROM is not verified. In Resend add the domain, publish the DNS records it shows (SPF and DKIM), wait until it says Verified, then try again.";
+  if (/invalid .?to.? field|testing email address/i.test(m)) return "Resend does not accept that recipient. Use your own address, or Resend's testing address delivered@resend.dev (it accepts the message and delivers it nowhere).";
+  if (/domain.*(not|isn.?t).*verified|verify.*domain|not verified/i.test(m)) return "The domain in EMAIL_FROM is not verified. In Resend add the domain, publish the DNS records it shows (SPF and DKIM), wait until it says Verified, then try again.";
   if (name === "restricted_api_key" || status === 403) return "This key is not allowed to send. Use a key with 'Sending access' (or Full access).";
   if (status === 429) return "A rate or quota limit was hit. Wait and try again; check your plan's daily and monthly limits.";
   if (status === 422 || /validation/.test(name)) return "A field was rejected. Check that EMAIL_FROM looks like address@domain or Name <address@domain>.";

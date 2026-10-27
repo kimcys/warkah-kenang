@@ -1,7 +1,9 @@
 # Email (Resend)
 
-Status: **built and tested against Resend's documented behaviour, never run against the live service** (no key yet). The first thing to
-do with a real key is `npm run email:test` in `api/` (below).
+Status: **working against the live Resend service (checked 2026-10-27).** A real send through Resend's testing address was accepted, and staging then
+sent a sign-in code through it (200, Resend's message id recorded, the one-per-minute limit refused a repeat). It is using Resend's **shared test sender**
+(`EMAIL_FROM=Warkah Kenang <onboarding@resend.dev>`), so **until a domain is verified Resend will only deliver to the email address of the Resend account**, which means couples cannot
+receive sign-in codes yet. Not yet checked: a code arriving in a real inbox, and the daily reminder against live Resend.
 
 ## What we send
 
@@ -52,8 +54,10 @@ package (upgrading really does lengthen the wall: memories get a new expiry). CH
 
    Never set `EMAIL_MODE` on a deployed Worker.
 
-**Testing mode.** Until a domain is verified, Resend only delivers to your own Resend account address. So on staging, before the domain is
-verified, sign-in works only for that one email.
+**Testing mode.** Until a domain is verified, Resend only delivers to your own Resend account address (per Resend's docs; not tested here, because the account's address is not known to the code). So on staging, before the domain is
+verified, sign-in works only for that one email. Resend also rejects recipients on domains like `example.com`; `delivered@resend.dev` is its address for testing: it accepts the message and delivers it nowhere.
+
+**Keys.** Use a key with Sending access only (the one in use is: it cannot even list domains). A key pasted into a chat or a file must be replaced: delete it in Resend and set the new one with `npx wrangler secret put RESEND_API_KEY`.
 
 ## Not built yet
 
