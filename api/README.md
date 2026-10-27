@@ -32,8 +32,22 @@ curl -i -X POST localhost:8787/api/auth/otp/verify -H 'Content-Type: application
 
 Set with `npx wrangler secret put NAME`. Apply schema changes with `npx wrangler d1 migrations apply warkah-kenang --remote`.
 
+## Routes
+
+| Route | Who | Notes |
+|---|---|---|
+| `POST /api/auth/otp/request`, `/verify`, `/logout`, `GET /api/auth/me` | anyone / session | email code sign-in |
+| `POST/GET /api/weddings`, `GET/PATCH /api/weddings/:id` | owner | max 3 weddings per user; new wedding gets the free `preview` package |
+| `GET/POST /api/weddings/:id/events` | owner | slot limit enforced in the insert itself |
+| `GET/PATCH/DELETE /api/events/:id` | owner | delete is soft and does not return the slot |
+| `GET /api/e/:slug` | guest | public config in the shape of `events/*.json`; cached 10 s |
+| `GET /api/codes/:code` | guest | event code to slug, rate limited |
+
+Packages and limits live in `../shared/packages.ts`. Only `src/lib/entitlements.ts` writes the entitlements table, and
+no route accepts a package or limit field.
+
 ## Status
 
-Done: health, D1 schema (0001), rate limits (0002), email-code sign-in, sessions, logout, `/api/auth/me`, same-origin check.
-Remote D1 has 0001 only; 0002 and the new routes are **not deployed**.
-Next: Resend wiring, weddings and events, entitlements, CHIP adapter and webhook.
+Done: health, D1 schema (0001 to 0003), email-code sign-in, weddings, events, entitlements (preview), public config.
+Remote D1 has 0001 only; 0002, 0003 and the new routes are **not deployed**.
+Next: CHIP adapter and webhook (fake provider first), upgrade-by-difference, Resend wiring, then the memories API (phase 2).

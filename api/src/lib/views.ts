@@ -1,0 +1,91 @@
+import { PACKAGES, isPackageId } from "../../../shared/packages";
+import { DEFAULT_THEME } from "../../../shared/themes";
+import { accessExpiresAt, dateLabel, myDate } from "../../../shared/access";
+import { DEFAULT_SETTINGS, type EntitlementRow, type EventRow, type WeddingRow } from "./rows";
+
+const parse = <T>(s: string, fallback: T): T => {
+  try {
+    return JSON.parse(s) as T;
+  } catch {
+    return fallback;
+  }
+};
+
+export const entitlementView = (e: EntitlementRow | null) =>
+  e && {
+    package: e.package,
+    label: isPackageId(e.package) ? PACKAGES[e.package].label : e.package,
+    eventSlots: e.event_slots,
+    photoCap: e.photo_cap,
+    videoMaxSeconds: e.video_max_s,
+    voiceMaxSeconds: e.voice_max_s,
+    framesCap: e.frames_cap,
+    accessDays: e.access_days,
+    flags: parse(e.flags_json, {})
+  };
+
+export const eventView = (e: EventRow) => ({
+  id: e.id,
+  weddingId: e.wedding_id,
+  slug: e.slug,
+  name: e.name,
+  date: e.starts_at ? myDate(e.starts_at) : null,
+  hashtag: e.hashtag,
+  eventCode: e.event_code,
+  acceptingUploads: e.accepting_uploads === 1,
+  settings: { ...DEFAULT_SETTINGS, ...parse<Record<string, unknown>>(e.settings_json, {}) },
+  createdAt: e.created_at
+});
+
+export const weddingView = (w: WeddingRow, entitlement: EntitlementRow | null, events?: EventRow[]) => ({
+  id: w.id,
+  slug: w.slug,
+  partner1: w.partner1,
+  partner2: w.partner2,
+  partner1Full: w.partner1_full,
+  partner2Full: w.partner2_full,
+  weddingDate: w.wedding_date,
+  venue: w.venue,
+  address: w.address,
+  theme: parse(w.theme_json, DEFAULT_THEME),
+  createdAt: w.created_at,
+  entitlement: entitlementView(entitlement),
+  ...(events ? { events: events.map(eventView) } : {})
+});
+
+const FEATURE_DEFAULTS = { filters: true, stickers: true, nameOnPhoto: true, reactions: true, prompts: true, share: true, slideshow: true };
+
+/**
+ * What a guest's phone needs, in the shape src/lib/events.js already expects (events/*.json).
+ * Never includes owner ids, emails or order data. The quiz answers are public for the same reason they are today:
+ * the app grades the quiz on the phone.
+ */
+export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, now: number) {
+  const date = e.starts_at ? myDate(e.starts_at) : w.wedding_date;
+  const expiresAt = date ? accessExpiresAt(date, ent.access_days) : e.created_at + ent.access_days * 86_400_000;
+  const settings = { ...DEFAULT_SETTINGS, ...parse<Record<string, unknown>>(e.settings_json, {}) };
+  const flags = parse<Record<string, boolean>>(ent.flags_json, {});
+  return {
+    slug: e.slug,
+    name: e.name,
+    couple: { first: w.partner1, second: w.partner2, firstFull: w.partner1_full ?? w.partner1, secondFull: w.partner2_full ?? w.partner2 },
+    date,
+    dateLabel: date ? dateLabel(date) : null,
+    venue: w.venue,
+    package: ent.package,
+    accessDays: ent.access_days,
+    expiresAt,
+    uploadsOpen: e.accepting_uploads === 1 && now <= expiresAt,
+    theme: parse(w.theme_json, DEFAULT_THEME),
+    frames: ["polaroid", "strip-cream", "strip-sage", "themed"],
+    voiceMaxSeconds: ent.voice_max_s,
+    videoMaxSeconds: ent.video_max_s,
+    photoCap: ent.photo_cap,
+    hashtag: e.hashtag,
+    eventCode: e.event_code,
+    prompts: settings.prompts,
+    quiz: settings.quiz,
+    autoApprove: settings.autoApprove,
+    features: { ...FEATURE_DEFAULTS, zip: !!flags.zip, strip3: !!flags.strip3, video: !!flags.video, reel: !!flags.reel, boomerang: !!flags.boomerang }
+  };
+}
