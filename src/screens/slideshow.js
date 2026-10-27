@@ -7,13 +7,16 @@ import { toneOf } from "../lib/frames.js";
 import { totalReactions, REACTIONS, LEGACY_REACTIONS } from "../lib/reactions.js";
 import { captionOverlay } from "../lib/captions.js";
 import { ago } from "../lib/time.js";
+import { musicEmbed, normalizeWall, parseYouTube } from "../lib/wall.js";
 
-// Full-screen live wall for a TV / projector at the reception (16:9): the picture on one side, the words on the other.
-// New memories jump the queue, a line says who just added what, and every hour the most-reacted memory of the hour
-// gets a slide of its own.
-const SECONDS = 7;
+// Full-screen live wall for a TV / projector at the reception (16:9). Two layouts the couple picks in the dashboard: one memory at a
+// time (the picture on one side, the words on the other) or a gallery where tiles change one by one. New memories jump the queue, a
+// line says who just added what, and every hour the most-reacted memory of the hour gets a slide of its own. One tap on "Mula" goes
+// fullscreen, keeps the screen awake and starts the music (browsers only allow sound and fullscreen after a tap).
 const HIGHLIGHT_SECONDS = 11;
 const CLIP_SECONDS = 9;
+const TILES = 6;
+const IDLE_MS = 3000;
 const POLL_MS = 5000;
 const HOUR = 3600000;
 const MY = 8 * HOUR;   // Malaysia time
@@ -30,6 +33,8 @@ const doing = (m) => {
 const reactPills = (m) => [...REACTIONS, ...LEGACY_REACTIONS].filter((e) => m.reactions?.[e]).map((e) => h("span", {}, `${e} ${m.reactions[e]}`));
 
 export function slideshow({ event, slug, go, mount }) {
+  const wall = normalizeWall(event.wall);
+  const SECONDS = wall.seconds;
   const stage = h("div", { class: "stage" });
   const progress = h("i", {});
   const ticker = h("p", { class: "ticker", "aria-live": "polite" });
@@ -45,6 +50,14 @@ export function slideshow({ event, slug, go, mount }) {
   let timer;
   let poll;
   let tick;
+  let started = false;
+  let idleTimer;
+  let wakeLock = null;
+  const tiles = [];            // gallery: the cells, each remembering which memory it shows
+  let gallery = null;
+  let swapAt = 0;
+  const pool = () => (wall.showWishes ? items : items.filter((m) => m.type !== "message"));
+  const galleryOn = () => wall.layout === "galeri" && pool().length >= 3;
 
   // one slide: the picture or clip on the left, the badge, the words, the name and the reactions on the right
   const slide = (m, badge) => {
@@ -69,7 +82,8 @@ export function slideshow({ event, slug, go, mount }) {
   const run = (seconds) => { progress.style.animation = "none"; void progress.offsetWidth; progress.style.animation = `fill ${seconds}s linear forwards`; };
 
   const next = () => {
-    if (!items.length) {
+    if (!started) return;
+    if (!pool().length) {
       stage.replaceChildren(h("div", { class: "slide empty in" }, h("p", { class: "squote" }, t("Imbas kod QR untuk meninggalkan kenangan")), h("p", { class: "sname" }, event.hashtag || "")));
       clearTimeout(timer); timer = setTimeout(next, SECONDS * 1000); run(SECONDS);
       return;
@@ -77,10 +91,11 @@ export function slideshow({ event, slug, go, mount }) {
     let m;
     let badge = "";
     const star = highlights.shift();
-    const fresh = star ? null : queue.shift();
+    if (!star && galleryOn()) return nextGallery();
+    const fresh = star ? null : takeFresh();
     if (star) { m = star.m; badge = `⭐ ${t("Pilihan jam {hour}", { hour: hourText(star.hour) })}`; }
     else if (fresh) { m = fresh; badge = `${t("Baru")} · ${ago(fresh.createdAt)}`; }
-    else { m = items[Math.floor(Math.random() * items.length)]; }
+    else { const all = pool(); m = all[Math.floor(Math.random() * all.length)]; }
     const el = slide(m, badge);
     stage.replaceChildren(el);
     requestAnimationFrame(() => el.classList.add("in"));
@@ -88,7 +103,49 @@ export function slideshow({ event, slug, go, mount }) {
     clearTimeout(timer); timer = setTimeout(next, wait * 1000); run(wait);
   };
 
+  // the next memory that arrived since the last slide, skipping wishes when the couple hid them
+  const takeFresh = () => {
+    while (queue.length) { const m = queue.shift(); if (wall.showWishes || m.type !== "message") return m; }
+    return null;
+  };
+
+  const tileContent = (m) => {
+    const name = m.name || t("Tetamu");
+    const cap = h("span", { class: "gcap" }, name);
+    if (m.type === "photo" || m.type === "strip") return [h("img", { src: m.mediaUrl, alt: "" }), cap];
+    if (m.type === "video" || m.type === "boomerang") return [h("video", { src: m.mediaUrl, autoplay: true, loop: true, muted: true, playsinline: true }), cap];
+    if (m.type === "voice") return [h("div", { class: "gicon" }, icon("mic")), cap];
+    return [h("p", { class: "gquote" }, `“${m.message}”`), cap];
+  };
+  const fillTile = (cell, m) => {
+    cell.el.className = `gtile${m.type === "message" ? ` tone-${toneOf(m)} wish` : ""}`;
+    cell.el.replaceChildren(...tileContent(m));
+    cell.id = m.id;
+    cell.el.classList.remove("in"); void cell.el.offsetWidth; cell.el.classList.add("in");
+  };
+  // gallery: change one tile per beat (new memories first), so the wall is always moving but never all at once
+  const nextGallery = () => {
+    if (!gallery) { gallery = h("div", { class: "gallery" }); for (let i = 0; i < TILES; i++) { const cell = { el: h("div", { class: "gtile" }), id: null }; tiles.push(cell); gallery.append(cell.el); } }
+    if (stage.firstChild !== gallery) stage.replaceChildren(gallery);
+    const all = pool();
+    const shown = new Set(tiles.map((c) => c.id));
+    const empty = tiles.filter((c) => !c.id || !all.some((m) => m.id === c.id));
+    if (empty.length) {
+      // first fill (or tiles whose memory is gone): photos first, so the wall looks full at once
+      const spare = all.filter((m) => !shown.has(m.id)).sort((a, b) => (b.type === "photo") - (a.type === "photo"));
+      for (const cell of empty) { const m = spare.shift(); if (m) { fillTile(cell, m); shown.add(m.id); } }
+    } else {
+      const cell = tiles[swapAt++ % tiles.length];
+      const fresh = takeFresh();
+      const options = all.filter((m) => !shown.has(m.id));
+      const m = fresh || (options.length ? options[Math.floor(Math.random() * options.length)] : all[Math.floor(Math.random() * all.length)]);
+      fillTile(cell, m);
+    }
+    clearTimeout(timer); timer = setTimeout(next, Math.max(3, SECONDS - 2) * 1000); run(Math.max(3, SECONDS - 2));
+  };
+
   const drawTicker = () => {
+    if (!wall.showTicker) return;
     if (!recent.length) { ticker.textContent = ""; return; }
     const r = recent[tickAt++ % recent.length];
     ticker.textContent = `${r.text} · ${ago(r.at)}`;
@@ -111,24 +168,61 @@ export function slideshow({ event, slug, go, mount }) {
       if (best) highlights.push({ m: best, hour: hk - 1 });
       lastHour = hk;
     }
-    if (!stage.firstChild) next();
+    if (started && !stage.firstChild) next();
   };
+  // ---- start, fullscreen, wake lock, music ----
+  const music = parseYouTube(wall.musicUrl);
+  const player = h("div", { class: "wall-music", hidden: true }, h("iframe", { title: t("Muzik"), allow: "autoplay; encrypted-media", referrerpolicy: "strict-origin-when-cross-origin" }));
+  const keepAwake = async () => {
+    try { wakeLock = await navigator.wakeLock?.request("screen"); } catch { /* not allowed (low battery, no support): the screen may sleep */ }
+  };
+  const onVisible = () => { if (document.visibilityState === "visible" && started) keepAwake(); };
+  const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.());
+  const wake = () => {
+    root.classList.remove("idle");
+    clearTimeout(idleTimer); idleTimer = setTimeout(() => root.classList.add("idle"), IDLE_MS);
+  };
+  const begin = () => {
+    if (started) return;
+    started = true;
+    overlay.remove();
+    root.focus({ preventScroll: true }); // so the F key works
+    root.requestFullscreen?.().catch(() => {});
+    keepAwake();
+    if (music) { player.firstChild.src = musicEmbed(music); player.hidden = false; musicBtn.hidden = false; }
+    wake();
+    next();
+  };
+  const musicBtn = h("button", { class: "iconbtn dark", "aria-label": t("Muzik"), hidden: true, onclick: () => player.classList.toggle("away") }, "♪");
+  const overlay = h("button", { class: "wall-start", onclick: begin },
+    h("span", { class: "ws-names" }, `${event.couple.first} & ${event.couple.second}`),
+    h("span", { class: "ws-date" }, [event.dateLabel, event.hashtag].filter(Boolean).join(" · ")),
+    h("span", { class: "ws-go" }, icon("play"), t("Mula paparan")),
+    h("span", { class: "ws-hint" }, music ? t("Skrin penuh, kekal hidup dan muzik bermula") : t("Skrin penuh dan kekal hidup")));
+  if (event.coverUrl) overlay.style.setProperty("--cover", `url(${JSON.stringify(event.coverUrl)})`);
+  if (new URLSearchParams(location.search).has("auto")) setTimeout(begin, 300); // for a screen with no keyboard or mouse: tap-free start
+
   refresh();
   poll = setInterval(refresh, POLL_MS);
   tick = setInterval(drawTicker, 4000);
   setTimeout(drawTicker, 1500);
-  mount(() => { clearInterval(poll); clearInterval(tick); clearTimeout(timer); if (document.fullscreenElement) document.exitFullscreen?.(); });
+  document.addEventListener("visibilitychange", onVisible);
+  mount(() => { clearInterval(poll); clearInterval(tick); clearTimeout(timer); clearTimeout(idleTimer); document.removeEventListener("visibilitychange", onVisible); wakeLock?.release?.().catch(() => {}); player.firstChild.src = "about:blank"; if (document.fullscreenElement) document.exitFullscreen?.(); });
 
-  const root = h("main", { class: "page slideshow" },
+  const root = h("main", { class: `page slideshow${wall.showQr ? "" : " no-qr"}`, tabindex: "-1" },
     h("div", { class: "sprogress" }, progress),
     h("header", { class: "slide-top" },
       h("button", { class: "iconbtn dark", "aria-label": t("Kembali"), onclick: () => go(`/${slug}/wall`) }, icon("back")),
-      h("button", { class: "iconbtn dark", "aria-label": t("Skrin penuh"), onclick: () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.()) }, icon("play"))),
+      h("span", { class: "slide-top-r" }, musicBtn, h("button", { class: "iconbtn dark", "aria-label": t("Skrin penuh"), onclick: fullscreen }, "⛶"))),
     stage,
+    player,
     h("footer", { class: "slide-foot" },
       h("div", { class: "fnames" }, h("strong", {}, `${event.couple.first} & ${event.couple.second}`), h("span", {}, [event.dateLabel, event.hashtag].filter(Boolean).join(" · "))),
-      ticker,
-      h("div", { class: "qrbox" }, h("span", {}, t("Imbas untuk"), h("br"), t("tambah kenangan")), h("div", { class: "qrframe" }, qr)))
+      wall.showTicker ? ticker : h("span", { class: "ticker" }),
+      wall.showQr ? h("div", { class: "qrbox" }, h("span", {}, t("Imbas untuk"), h("br"), t("tambah kenangan")), h("div", { class: "qrframe" }, qr)) : null),
+    overlay
   );
+  root.addEventListener("mousemove", wake);
+  root.addEventListener("keydown", (e) => { wake(); if (e.key === "f" || e.key === "F") fullscreen(); if ((e.key === "Enter" || e.key === " ") && !started) begin(); });
   return root;
 }

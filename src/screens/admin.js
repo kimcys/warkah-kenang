@@ -10,6 +10,7 @@ import { buildKeepsakeZip, saveBlob } from "../lib/export.js";
 import { mergeVoiceNotes, clock } from "../lib/voice-merge.js";
 import { buildReel } from "../lib/reel.js";
 import { quizFor } from "../lib/quiz.js";
+import { WALL_LAYOUTS, WALL_SECONDS, normalizeWall, parseYouTube } from "../lib/wall.js";
 import { signInView } from "./signin.js";
 
 // The couple's page. Demo store: open to anyone on this phone. Firebase store: Google sign-in; the Firestore rules
@@ -96,7 +97,7 @@ function adminPage({ event, slug, go, mount }) {
         stat(count("photo", "strip"), "Gambar"), stat(count("message"), "Ucapan"), stat(count("voice"), "Nota suara"), stat(count("video", "boomerang"), "Video")),
       eyebrow("Alat majlis"),
       h("div", { class: "tools" },
-        tool("play", "Persembahan", () => go(`/${slug}/slideshow`)), tool("grid", "Reka kod QR", () => go(`/${slug}/standee`)),
+        tool("play", "Live Wall", () => go(`/${slug}/slideshow`)), tool("grid", "Reka kod QR", () => go(`/${slug}/standee`)),
         tool("book", "Album", () => go(`/${slug}/keepsake`)), tool("chart", "Laporan", () => go(`/${slug}/report`)))
     ];
   }
@@ -263,6 +264,61 @@ function adminPage({ event, slug, go, mount }) {
   }
 
   /* ---------- Tetapan ---------- */
+  /* ---------- live wall: how the screen at the event looks and plays ---------- */
+  let wallDraft = null;
+  function wallSection() {
+    wallDraft ||= normalizeWall(event.wall);
+    const body = h("div", { class: "wall-set" });
+    const err = h("p", { class: "err center", role: "alert" });
+    const save = h("button", { class: "btn light slim" }, "Simpan paparan");
+    const set = (patch) => { wallDraft = { ...wallDraft, ...patch }; draw(); };
+    const musicInput = h("input", { type: "url", inputmode: "url", maxlength: 200, placeholder: "https://www.youtube.com/playlist?list=…", value: wallDraft.musicUrl, autocomplete: "off", spellcheck: "false" });
+    const musicNote = h("span", { class: "muted" });
+    const checkMusic = () => {
+      const v = musicInput.value.trim();
+      if (!v) { musicNote.textContent = "Tiada muzik."; musicNote.className = "muted"; return true; }
+      const p = parseYouTube(v);
+      musicNote.textContent = p ? (p.kind === "playlist" ? "Senarai main YouTube dikesan." : "Video YouTube dikesan (diulang).") : "Alamat ini bukan pautan YouTube yang sah.";
+      musicNote.className = p ? "muted" : "err";
+      return Boolean(p);
+    };
+    musicInput.addEventListener("input", () => { checkMusic(); wallDraft = { ...wallDraft, musicUrl: musicInput.value.trim() }; });
+    const toggle = (key, label) => h("label", { class: "consent slim" },
+      h("input", { type: "checkbox", checked: wallDraft[key], onchange: (e) => { wallDraft = { ...wallDraft, [key]: e.target.checked }; } }), h("span", {}, label));
+    function draw() {
+      body.replaceChildren(
+        h("p", { class: "eyebrow section-label" }, "Susun atur"),
+        h("div", { class: "choices", role: "radiogroup" }, WALL_LAYOUTS.map(([id, title, sub]) =>
+          h("button", { class: `choice${wallDraft.layout === id ? " on" : ""}`, role: "radio", "aria-checked": String(wallDraft.layout === id), onclick: () => set({ layout: id }) },
+            h("span", { class: "radio" + (wallDraft.layout === id ? " on" : "") }, wallDraft.layout === id ? icon("check") : null), h("div", {}, h("strong", {}, title), h("span", {}, sub))))),
+        h("p", { class: "eyebrow section-label" }, "Kelajuan"),
+        h("div", { class: "chips" }, WALL_SECONDS.map((n) => h("button", { class: wallDraft.seconds === n ? "on" : "", "aria-pressed": String(wallDraft.seconds === n), onclick: () => set({ seconds: n }) }, `${n} saat`))),
+        h("div", { class: "qrs-toggles" }, toggle("showWishes", "Papar ucapan bertulis"), toggle("showQr", "Papar kod QR di bucu"), toggle("showTicker", "Papar baris \"siapa baru menambah\"")),
+        h("label", { class: "field flat" }, "Muzik latar (pilihan)", musicInput, musicNote));
+      checkMusic();
+    }
+    draw();
+    save.addEventListener("click", async () => {
+      err.textContent = "";
+      if (!checkMusic()) { err.textContent = "Betulkan alamat muzik, atau kosongkannya."; return; }
+      save.disabled = true; save.textContent = "Menyimpan…";
+      try {
+        await store.setSettings(slug, { wall: normalizeWall(wallDraft) });
+        event.wall = normalizeWall(wallDraft);
+        toast("Paparan disimpan");
+      } catch (e) { console.error(e); err.textContent = "Tidak dapat menyimpan. Cuba lagi."; }
+      save.disabled = false; save.textContent = "Simpan paparan";
+    });
+    const url = `${location.origin}/${slug}/slideshow`;
+    return section("Live Wall (skrin di majlis)",
+      h("p", { class: "muted" }, "Buka halaman ini pada TV, projektor atau komputer riba yang disambung ke skrin. Tekan Mula sekali: ia terus skrin penuh, kekal hidup dan memainkan muzik."),
+      body, err,
+      h("div", { class: "btnrow" }, save,
+        h("button", { class: "btn light slim", onclick: () => window.open(`/${slug}/slideshow`, "_blank", "noopener") }, "Buka paparan"),
+        h("button", { class: "btn light slim", onclick: async () => { try { await navigator.clipboard.writeText(url); toast("Pautan disalin"); } catch { toast("Tidak dapat menyalin pautan."); } } }, "Salin pautan")),
+      h("p", { class: "muted" }, "Perubahan sampai ke skrin selepas halaman dimuat semula. Tekan F untuk skrin penuh."));
+  }
+
   /* ---------- camera frames: which ones guests can use, and in what order ---------- */
   // Each frame is drawn on a stand-in photo so the couple sees it before any guest has sent one. The first enabled frame is where a guest starts.
   const frameSamples = new Map();
@@ -370,6 +426,7 @@ function adminPage({ event, slug, go, mount }) {
       section("Mesej terima kasih", h("p", { class: "muted" }, "Dipaparkan kepada tetamu selepas mereka menghantar kenangan."), thanks,
         h("button", { class: "btn light slim", onclick: () => { store.setSettings(slug, { thanks: thanks.value.trim() }); toast("Mesej terima kasih disimpan"); } }, "Simpan mesej")),
       typeof store.setUploadsOpen === "function" ? uploadsSection() : null,
+      typeof store.setSettings === "function" && "framesCap" in event ? wallSection() : null,
       typeof store.setSettings === "function" && "framesCap" in event ? framesSection() : null,
       section("Imbas kembali", h("p", { class: "muted" }, "Tambah gambar lama anda berdua sebelum majlis. Terus muncul di dinding."), h("label", { class: "field flat" }, "Kapsyen", laneCaption),
         h("button", { class: "btn light slim", onclick: () => laneFile.click() }, icon("images"), "Pilih gambar"), laneFile),

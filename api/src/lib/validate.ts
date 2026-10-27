@@ -70,6 +70,17 @@ export const SettingsSchema = v.strictObject({
   autoApprove: v.optional(v.picklist(["off", "text", "all"])),
   thanks: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(400))),
   welcome: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(280))),
+  // The live wall: how it looks and plays on the screen at the event. Music is a YouTube address (the page builds the player from it).
+  wall: v.optional(
+    v.strictObject({
+      layout: v.picklist(["satu", "galeri"]),
+      seconds: v.picklist([5, 7, 10, 15]),
+      showWishes: v.boolean(),
+      showQr: v.boolean(),
+      showTicker: v.boolean(),
+      musicUrl: v.pipe(v.string(), v.trim(), v.maxLength(200), v.check((u) => u === "" || /^https:\/\/((www|m|music)\.)?(youtube\.com|youtu\.be)\//i.test(u), "not a YouTube address"))
+    })
+  ),
   // The frames guests may pick, in the couple's order (the first is the default). At least one must take a single photo.
   frames: v.optional(
     v.pipe(

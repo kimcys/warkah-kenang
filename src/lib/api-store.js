@@ -10,7 +10,7 @@
 import { ALL_REACTIONS, DEFAULT_REACTION } from "./reactions.js";
 
 const SETTING_DEFAULTS = { autoApprove: "off", thanks: "", quiz: [] };
-const SETTING_KEYS = ["autoApprove", "thanks", "quiz", "prompts", "frames"];
+const SETTING_KEYS = ["autoApprove", "thanks", "quiz", "prompts", "frames", "wall"];
 const PAGE = 100;
 const MAX_PAGES = 20; // 2000 memories; the wall shows the newest first
 

@@ -106,6 +106,7 @@ export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, no
     coverUrl: coverUrl(e),
     thanks: settings.thanks ?? "",
     welcome: settings.welcome ?? "",
+    wall: (settings as Record<string, unknown>).wall ?? null, // the app fills in defaults (src/lib/wall.js)
     prompts: settings.prompts,
     quiz: settings.quiz,
     autoApprove: settings.autoApprove,

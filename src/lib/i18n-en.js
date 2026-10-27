@@ -386,5 +386,9 @@ export default {
   "Kertas": "Paper",
   "Botani": "Botanical",
   "Bingkai kamera": "Camera frames",
-  "Semua bingkai": "All frames"
+  "Semua bingkai": "All frames",
+  "Muzik": "Music",
+  "Mula paparan": "Start display",
+  "Skrin penuh, kekal hidup dan muzik bermula": "Fullscreen, stays awake and music starts",
+  "Skrin penuh dan kekal hidup": "Fullscreen and stays awake"
 };
