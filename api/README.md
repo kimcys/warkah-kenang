@@ -44,7 +44,8 @@ Set with `npx wrangler secret put NAME`. Apply schema changes with `npx wrangler
 | `GET/POST /api/weddings/:id/events` | owner | slot limit enforced in the insert itself |
 | `GET/PATCH/DELETE /api/events/:id` | owner | delete is soft and does not return the slot |
 | `POST /api/billing/checkout` | owner | `{weddingId, package}`; upgrade price is the difference; one unpaid order per package |
-| `GET /api/billing/weddings/:id` | owner | entitlement, orders, `pendingPayment` (for the "payment unfinished" banner) |
+| `GET /api/billing/weddings/:id` | owner | entitlement, `offers` (what can be bought, with the exact amount), orders, `pendingPayment` (for the "payment unfinished" banner) |
+| `GET /api/billing/orders/:id` | owner | one order and the wedding's package now; where the payment provider sends the couple back to |
 | `POST /api/billing/webhook/:provider` | payment provider | signature checked, purchase re-fetched from the provider, idempotent |
 | `POST /api/e/:slug/memories` | guest | multipart: `type`, `name`, `message`, `frame`, `prompt`, `captions`, `private`, `file`. Sniffed, size-capped, package-gated; photo cap and event ceiling enforced inside the insert |
 | `GET /api/e/:slug/memories` | guest | approved, non-private only; newest first; `?limit=&cursor=`; reaction counts; edge-cached 3 s |
@@ -93,6 +94,7 @@ The CHIP adapter has **not been run against a live CHIP sandbox**.
 The app side is `../src/lib/api-store.js` (store interface over these routes) and `../src/lib/router-store.js` (picks the backend per event).
 Verified in a real browser (guest upload, emailed-code sign-in, moderation, reactions, comments, settings) against a local Worker.
 The couple's create-wedding screen is `../src/screens/account.js` at `/app` (sign in with a code, create a wedding and first event, get the link, QR and event code; list weddings; add a second event).
-Not built: Resend wiring, a screen to upgrade (checkout), editing wedding details, deleting an event, promo codes, add-ons, a screen for flagged orders, and any link to `/app` from the landing page.
+The upgrade and payment screens are `../src/screens/billing.js`: `/app/upgrade/<weddingId>` (offers from the API, the unfinished-payment banner, checkout) and `/app/billing/success|failed?order=<id>` (waits for the provider's confirmation before saying anything final; checked in a browser with the fake provider, not against CHIP).
+Not built: Resend wiring, editing wedding details, deleting an event, promo codes, add-ons, a screen for flagged orders, and any link to `/app` from the landing page.
 The Worker also serves the built app (static assets, SPA fallback), so app and API share one origin: see `../docs/HOSTING.md`.
-Next: Resend wiring (so sign-in works on staging), then the upgrade/checkout screen.
+Next: Resend wiring (so sign-in works on staging), then a CHIP sandbox test of the whole payment path.

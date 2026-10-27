@@ -313,3 +313,46 @@ describe("the couple's weddings and events", () => {
     await expect(store.createWedding(body)).rejects.toMatchObject({ status: 401 });
   });
 });
+
+describe("upgrading", () => {
+  const body = { partner1: "Aiman", partner2: "Alyana", weddingDate: "2027-01-15" };
+
+  it("reads the offers, starts a checkout, and finds the order again", async () => {
+    const h = harness();
+    const { store } = phone(h);
+    await signInStore(h, store);
+    const wedding = await store.createWedding(body);
+    const billing = await store.getBilling(wedding.id);
+    expect(billing.offers.map((o: any) => o.package)).toEqual(["foto", "penuh"]);
+    expect(billing.pendingPayment).toBeNull();
+
+    const started = await store.startCheckout(wedding.id, "foto");
+    expect(started.checkoutUrl).toContain("fake-pay.invalid");
+    expect(started.order).toMatchObject({ package: "foto", amountSen: 7900, status: "pending" });
+    expect((await store.getBilling(wedding.id)).pendingPayment).toMatchObject({ id: started.order.id, checkoutUrl: started.checkoutUrl });
+    expect((await store.getOrder(started.order.id)).order).toMatchObject({ id: started.order.id, weddingId: wedding.id, status: "pending" });
+  });
+
+  it("reuses the unpaid checkout instead of making a second one", async () => {
+    const h = harness();
+    const { store } = phone(h);
+    await signInStore(h, store);
+    const wedding = await store.createWedding(body);
+    const a = await store.startCheckout(wedding.id, "foto");
+    const b = await store.startCheckout(wedding.id, "foto");
+    expect(b.order.id).toBe(a.order.id);
+    expect(b.reused).toBe(true);
+  });
+
+  it("carries the API's refusal codes the screen explains", async () => {
+    const h = harness();
+    const { store } = phone(h);
+    await signInStore(h, store);
+    const wedding = await store.createWedding(body);
+    await expect(store.startCheckout(wedding.id, "preview")).rejects.toMatchObject({ status: 400 });
+    await expect(store.startCheckout(wedding.id, "gold")).rejects.toMatchObject({ status: 400, code: "invalid_package" });
+    await expect(store.getOrder("nope")).rejects.toMatchObject({ status: 404 });
+    const out = phone(h).store;
+    await expect(out.getBilling(wedding.id)).rejects.toMatchObject({ status: 401 });
+  });
+});

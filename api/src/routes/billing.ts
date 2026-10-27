@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import * as v from "valibot";
-import { orderView, applyPayment, pendingPayment, quote, startCheckout, type OrderRow } from "../lib/billing";
+import { orderView, applyPayment, offersFor, pendingPayment, quote, startCheckout, type OrderRow } from "../lib/billing";
 import { ownedWedding } from "../lib/access";
 import { getEntitlement } from "../lib/entitlements";
 import type { PaymentProvider } from "../lib/payments";
@@ -41,11 +41,22 @@ export function billingRoutes(getProvider: (env: Cloudflare.Env) => PaymentProvi
     const wedding = await ownedWedding(db, c.get("user"), c.req.param("id"));
     if (!wedding) return c.json({ error: "not_found" }, 404);
     const orders = await db.prepare("SELECT * FROM orders WHERE wedding_id = ? ORDER BY created_at DESC LIMIT 50").bind(wedding.id).all<OrderRow>();
+    const ent = await getEntitlement(db, wedding.id);
     return c.json({
-      entitlement: entitlementView(await getEntitlement(db, wedding.id)),
+      entitlement: entitlementView(ent),
+      offers: offersFor(ent?.package ?? "preview"),
       pendingPayment: await pendingPayment(db, wedding.id, c.get("now")),
       orders: orders.results.map(orderView)
     });
+  });
+
+  // Where the payment provider sends the couple back to. The order id comes from the URL, so ownership is checked like anything else.
+  billing.get("/orders/:id", requireUser, async (c) => {
+    const db = c.env.DB;
+    const order = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(c.req.param("id")).first<OrderRow>();
+    const wedding = order ? await ownedWedding(db, c.get("user"), order.wedding_id) : null;
+    if (!order || !wedding) return c.json({ error: "not_found" }, 404);
+    return c.json({ order: orderView(order), entitlement: entitlementView(await getEntitlement(db, wedding.id)) });
   });
 
   // Called by the payment provider, not by a browser: no session, no Origin header.

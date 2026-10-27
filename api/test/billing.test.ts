@@ -257,3 +257,70 @@ describe("payment webhook", () => {
     expect(mine.pendingPayment.checkoutUrl).toContain("fake-pay.invalid");
   });
 });
+
+describe("offers", () => {
+  const offerOf = (b: any, pkg: string) => b.offers.find((o: any) => o.package === pkg);
+
+  it("lists what a free wedding can buy, with exact amounts and what each includes", async () => {
+    const h = harness();
+    const { cookie, wedding } = await setup(h);
+    const b = await h.json(await h.call("GET", `/api/billing/weddings/${wedding.id}`, undefined, cookie));
+    expect(b.offers.map((o: any) => o.package)).toEqual(["foto", "penuh"]);
+    expect(offerOf(b, "foto")).toMatchObject({ label: "Kenang Warkah", listPriceSen: 7900, amountSen: 7900, eventSlots: 1, photoCap: null, videoMaxSeconds: 15, accessDays: 14, flags: { video: true, boomerang: false, zip: false } });
+    expect(offerOf(b, "penuh")).toMatchObject({ label: "Kenang Warkah Penuh", listPriceSen: 14900, amountSen: 14900, eventSlots: 2, flags: { video: true, boomerang: true, zip: true, strip3: true, reel: true } });
+  });
+
+  it("charges only the difference for the higher package once the mid one is owned, and offers nothing at the top", async () => {
+    const h = harness();
+    const { cookie, wedding } = await setup(h);
+    await grantPackage(env.DB, wedding.id, "foto", h.clock.now);
+    const mid = await h.json(await h.call("GET", `/api/billing/weddings/${wedding.id}`, undefined, cookie));
+    expect(mid.offers.map((o: any) => o.package)).toEqual(["penuh"]);
+    expect(offerOf(mid, "penuh")).toMatchObject({ listPriceSen: 14900, amountSen: 7000 });
+    await grantPackage(env.DB, wedding.id, "penuh", h.clock.now);
+    expect((await h.json(await h.call("GET", `/api/billing/weddings/${wedding.id}`, undefined, cookie))).offers).toEqual([]);
+  });
+
+  it("does not offer a package that is not for sale, and the offered amount is the one checkout charges", async () => {
+    const h = harness();
+    const { cookie, wedding } = await setup(h);
+    PACKAGES.penuh.priceSen = null;
+    expect((await h.json(await h.call("GET", `/api/billing/weddings/${wedding.id}`, undefined, cookie))).offers.map((o: any) => o.package)).toEqual(["foto"]);
+    PACKAGES.penuh.priceSen = originalPenuhPrice;
+    const b = await h.json(await h.call("GET", `/api/billing/weddings/${wedding.id}`, undefined, cookie));
+    for (const o of b.offers) {
+      const fresh = harness();
+      const w = await setup(fresh);
+      const { order } = await fresh.json(await checkout(fresh, w.cookie, w.wedding.id, o.package));
+      expect(order.amountSen, o.package).toBe(o.amountSen);
+    }
+  });
+});
+
+describe("order lookup (where the payment provider sends the couple back to)", () => {
+  it("shows the owner their order, with its wedding and the package they have now", async () => {
+    const h = harness();
+    const { cookie, wedding } = await setup(h);
+    const { order } = await h.json(await checkout(h, cookie, wedding.id, "foto"));
+    const pending = await h.json(await h.call("GET", `/api/billing/orders/${order.id}`, undefined, cookie));
+    expect(pending.order).toMatchObject({ id: order.id, weddingId: wedding.id, package: "foto", status: "pending", amountSen: 7900 });
+    expect(pending.order.checkoutUrl).toContain("fake-pay.invalid");
+    expect(pending.entitlement.package).toBe("preview");
+
+    await webhook(h, paid(order));
+    const done = await h.json(await h.call("GET", `/api/billing/orders/${order.id}`, undefined, cookie));
+    expect(done.order.status).toBe("paid");
+    expect(done.order.checkoutUrl).toBeUndefined(); // only an unpaid order carries a payment link
+    expect(done.entitlement).toMatchObject({ package: "foto", accessDays: 14 });
+  });
+
+  it("answers 404 to anyone else, to an unknown id, and 401 when signed out", async () => {
+    const h = harness();
+    const { cookie, wedding } = await setup(h);
+    const { order } = await h.json(await checkout(h, cookie, wedding.id, "foto"));
+    const stranger = await h.signIn(`o-${uniq()}@example.com`);
+    expect((await h.call("GET", `/api/billing/orders/${order.id}`, undefined, stranger)).status).toBe(404);
+    expect((await h.call("GET", "/api/billing/orders/nope", undefined, cookie)).status).toBe(404);
+    expect((await h.call("GET", `/api/billing/orders/${order.id}`)).status).toBe(401);
+  });
+});

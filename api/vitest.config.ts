@@ -7,7 +7,14 @@ export default defineConfig(async () => {
     plugins: [
       cloudflareTest({
         wrangler: { configPath: "./wrangler.toml" },
-        miniflare: { bindings: { TEST_MIGRATIONS: migrations, OTP_PEPPER: "test-pepper" } }
+        // Tests must not depend on a developer's local .dev.vars (which the README tells everyone to create, with the fake email and
+        // payment modes on). Blank every optional secret and mode, so "fails closed without credentials" is tested for real.
+        miniflare: {
+          bindings: {
+            TEST_MIGRATIONS: migrations, OTP_PEPPER: "test-pepper",
+            EMAIL_MODE: "", PAYMENT_MODE: "", RESEND_API_KEY: "", EMAIL_FROM: "", CHIP_API_KEY: "", CHIP_BRAND_ID: "", CHIP_ALLOW_TEST: ""
+          }
+        }
       })
     ],
     test: { setupFiles: ["./test/apply-migrations.ts"] }

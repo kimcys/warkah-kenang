@@ -4,10 +4,12 @@ import { qrDataUrl } from "../lib/qr.js";
 import { packageName } from "../lib/packages.js";
 import { errorMessage, isSignedOut, readySummary, todayMyt, validateNewEvent, validateNewWedding } from "../lib/account-form.js";
 import { signInView } from "./signin.js";
+import { pendingBanner } from "../lib/billing-view.js";
+import { resultView, upgradeView } from "./billing.js";
 
 // The couple's own page at /app: sign in with an emailed code, create a wedding and its first event, then get the guest link,
 // QR code and event code. Needs the new API (VITE_API=1); the older backends create events in Studio.
-export function account({ go }) {
+export function account({ go, path = [] }) {
   const store = getStore();
   const api = store.account;
   const view = h("div", { class: "acct" });
@@ -52,7 +54,16 @@ export function account({ go }) {
       show(page(header("Majlis saya"), h("p", { class: "err center pad2" }, "Tidak dapat menyemak log masuk. Cuba lagi."), h("div", { class: "page-pad" }, h("button", { class: "btn light", onclick: start }, "Cuba lagi"))));
       return;
     }
-    user ? home() : signIn();
+    user ? route() : signIn();
+  }
+
+  /** /app, /app/upgrade/<weddingId>, or /app/billing/success|failed?order=<id> (where the payment provider sends the couple back). */
+  function route() {
+    const ctx = { api, go, show, page, header, waiting, signIn, view };
+    const [section, a] = path;
+    if (section === "upgrade" && a) return upgradeView(ctx, a);
+    if (section === "billing" && (a === "success" || a === "failed")) return resultView(ctx, a, new URLSearchParams(location.search).get("order"));
+    return home();
   }
 
   /* ---------- the couple's weddings ---------- */
@@ -66,6 +77,8 @@ export function account({ go }) {
       return;
     }
     if (!weddings.length) return weddingForm();
+    // What each wedding could buy and any unfinished payment. A failure here only hides the upgrade button.
+    const billing = new Map((await Promise.allSettled(weddings.map((w) => api.getBilling(w.id)))).map((r, i) => [weddings[i].id, r.status === "fulfilled" ? r.value : null]));
 
     const eventRow = (w, e) => h("div", { class: "evmain" },
       h("div", {},
@@ -80,10 +93,17 @@ export function account({ go }) {
       h("div", { class: "evmain" }, h("div", {},
         h("strong", { class: "serif" }, `${w.partner1} & ${w.partner2}`),
         h("span", {}, [w.weddingDate ? w.weddingDate.split("-").reverse().join(".") : "", packageName(w.entitlement?.package)].filter(Boolean).join(" · ")))),
+      pendingRow(billing.get(w.id)),
       ...(w.events || []).map((e) => eventRow(w, e)),
-      w.entitlement && (w.events || []).length < w.entitlement.eventSlots
-        ? h("div", { class: "evactions" }, h("button", { onclick: () => eventForm(w) }, "Tambah majlis"))
-        : null);
+      h("div", { class: "evactions" },
+        w.entitlement && (w.events || []).length < w.entitlement.eventSlots ? h("button", { onclick: () => eventForm(w) }, "Tambah majlis") : null,
+        billing.get(w.id)?.offers?.length ? h("button", { onclick: () => go(`/app/upgrade/${w.id}`) }, "Naik taraf pakej") : null));
+
+    /** The unfinished-payment banner, shown on the wedding it belongs to. */
+    const pendingRow = (b) => {
+      const banner = pendingBanner(b?.pendingPayment);
+      return banner ? h("div", { class: "evmain banner" }, h("p", {}, banner.text), h("a", { class: "btn light slim", href: banner.url }, "Teruskan")) : null;
+    };
 
     show(page(
       header("Majlis saya", null, signOut),
@@ -191,7 +211,8 @@ export function account({ go }) {
       h("div", { class: "fstack" },
         h("button", { class: "btn primary", onclick: () => go(`${s.path}/admin`) }, "Buka dashboard pasangan"),
         h("button", { class: "btn light", onclick: () => go(`${s.path}/standee`) }, "Cetak standee"),
-        h("button", { class: "btn light", onclick: () => go(s.path) }, "Lihat halaman tetamu"))));
+        h("button", { class: "btn light", onclick: () => go(s.path) }, "Lihat halaman tetamu"),
+        wedding.entitlement && wedding.entitlement.package !== "penuh" ? h("button", { class: "btn light", onclick: () => go(`/app/upgrade/${wedding.id}`) }, "Naik taraf pakej") : null)));
   }
 
   start();

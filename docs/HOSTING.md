@@ -51,7 +51,8 @@ never run against a CHIP sandbox), and the daily cleanup job (tested locally onl
 ## Cutover checklist (before real couples use it)
 
 1. Put `aimanhakimcy.com` (or the Warkah domain) on this Cloudflare account, then enable the `routes` line in `api/wrangler.toml`
-   and set `PUBLIC_ORIGIN`.
+   and set `PUBLIC_ORIGIN`. **`PUBLIC_ORIGIN` must be a live, reachable origin before CHIP is switched on:** it is the address CHIP sends the
+   couple back to (`/app/billing/success|failed`) and calls for payment confirmation (`/api/billing/webhook/chip`, no explicit port).
 2. ~~Apply the remote migrations.~~ Done on staging.
 3. Set the remaining secrets with `wrangler secret put`: `RESEND_API_KEY`, `EMAIL_FROM`, `CHIP_API_KEY`, `CHIP_BRAND_ID`
    (`OTP_PEPPER` is set). Never set `EMAIL_MODE` or `PAYMENT_MODE` on the deployed Worker. Set `CHIP_ALLOW_TEST=true` on staging only.

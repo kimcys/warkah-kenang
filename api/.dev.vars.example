@@ -2,3 +2,5 @@
 OTP_PEPPER=dev-only-change-me
 EMAIL_MODE=fake
 PAYMENT_MODE=fake
+# Where the payment provider sends the couple back to, and calls back. The fake provider ignores it; set it to your local address to follow the redirects.
+# PUBLIC_ORIGIN=http://localhost:8787

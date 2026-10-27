@@ -176,6 +176,7 @@ export async function applyPayment(db: D1Database, p: VerifiedPayment, rawPayloa
 
 export const orderView = (o: OrderRow) => ({
   id: o.id,
+  weddingId: o.wedding_id,
   sku: o.sku,
   package: packageOfSku(o.sku),
   amountSen: o.amount_sen,
@@ -194,4 +195,28 @@ export async function pendingPayment(db: D1Database, weddingId: string, now: num
     .bind(weddingId, now - FRESH_MS)
     .first<OrderRow>();
   return o ? orderView(o) : null;
+}
+
+/**
+ * What a wedding could buy next, with the exact amount to pay (the upgrade price is the difference to what it already has).
+ * The screen shows these as they are; it never works out a price itself.
+ */
+export function offersFor(currentPackage: string) {
+  return (Object.keys(PACKAGES) as PackageId[]).flatMap((id) => {
+    const q = quote(currentPackage, id);
+    if (!q.ok) return [];
+    const p = PACKAGES[id];
+    return [{
+      package: id,
+      label: p.label,
+      listPriceSen: p.priceSen,
+      amountSen: q.amountSen,
+      eventSlots: p.eventSlots,
+      photoCap: p.photoCap,
+      videoMaxSeconds: p.videoMaxS,
+      voiceMaxSeconds: p.voiceMaxS,
+      accessDays: p.accessDays,
+      flags: p.flags
+    }];
+  });
 }
