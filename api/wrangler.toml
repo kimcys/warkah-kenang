@@ -1,0 +1,23 @@
+name = "warkah-kenang-api"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "warkah-kenang"
+database_id = "803b7fee-d779-447b-aef7-eba6b4402633"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "warkah-kenang-api-media"
+
+[vars]
+# Single place for the public hostname. Change this and the route below to move to the Warkah domain.
+PUBLIC_ORIGIN = "https://kenang.aimanhakimcy.com"
+
+# Enable once the aimanhakimcy.com zone is on this Cloudflare account:
+# routes = [{ pattern = "kenang.aimanhakimcy.com", custom_domain = true }]
+
+[observability]
+enabled = true
