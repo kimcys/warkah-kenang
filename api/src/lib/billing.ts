@@ -184,7 +184,6 @@ export const orderView = (o: OrderRow) => ({
   status: o.status,
   createdAt: o.created_at,
   paidAt: o.paid_at,
-  note: o.note,
   ...(o.status === "pending" ? { checkoutUrl: o.checkout_url } : {})
 });
 

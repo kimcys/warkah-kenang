@@ -49,6 +49,12 @@ export const requireUser: MiddlewareHandler<AppEnv> = async (c, next) => {
   await next();
 };
 
+/** Staff only. Admin is a role on the user row, set from the command line (npm run make-admin), never through the app. */
+export const requireAdmin: MiddlewareHandler<AppEnv> = async (c, next) => {
+  if (c.get("user").role !== "admin") return c.json({ error: "forbidden" }, 403);
+  await next();
+};
+
 /** State-changing requests must come from our own origin. SameSite=Lax already blocks cross-site cookies; this is the second lock. */
 export const sameOriginOnly: MiddlewareHandler<AppEnv> = async (c, next) => {
   if (["GET", "HEAD", "OPTIONS"].includes(c.req.method)) return next();

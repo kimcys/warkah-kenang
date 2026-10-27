@@ -120,3 +120,73 @@ describe("upgradeNote", () => {
     expect(upgradeNote([{ ...penuh, amountSen: 7000 }])).toMatch(/hanya membayar beza harga/);
   });
 });
+
+import { formatPhone, grantError, parseRinggit, upgradeRequestMessage, whatsappUrl } from "../../src/lib/billing-view.js";
+
+describe("whatsappUrl", () => {
+  it("builds a chat link with the message encoded, including newlines, symbols and Malay text", () => {
+    const url = whatsappUrl("60172655375", "Salam, naik taraf ke Kenang Warkah (RM79)\nID: abc&def=1");
+    expect(url.startsWith("https://wa.me/60172655375?text=")).toBe(true);
+    expect(url).not.toMatch(/[\n ]/);
+    expect(new URL(url).searchParams.get("text")).toBe("Salam, naik taraf ke Kenang Warkah (RM79)\nID: abc&def=1");
+  });
+});
+
+describe("formatPhone", () => {
+  it("writes Malaysian mobile numbers the local way", () => {
+    expect(formatPhone("60172655375")).toBe("017-265 5375");
+    expect(formatPhone("601123456789")).toBe("011-2345 6789");
+  });
+
+  it("falls back to a plus sign for other countries, and to nothing for rubbish", () => {
+    expect(formatPhone("6591234567")).toBe("+6591234567");
+    expect(formatPhone("65 9123")).toBe("");
+    expect(formatPhone("")).toBe("");
+    expect(formatPhone(undefined as any)).toBe("");
+  });
+});
+
+describe("upgradeRequestMessage", () => {
+  const offer = { label: "Kenang Warkah", amountSen: 7900, listPriceSen: 7900 };
+
+  it("names the package, the price, the couple and how to find the wedding", () => {
+    const m = upgradeRequestMessage({ names: "Aiman & Alyana", offer, weddingId: "w-123", eventSlug: "aiman-alyana", origin: "https://kenang.example" });
+    expect(m).toBe("Salam, saya mahu naik taraf pakej ke Kenang Warkah (RM79) untuk majlis Aiman & Alyana.\nPautan majlis: https://kenang.example/aiman-alyana\nID: w-123");
+  });
+
+  it("says when the price is only the difference, and copes with no event yet", () => {
+    const m = upgradeRequestMessage({ names: "A & B", offer: { label: "Kenang Warkah Penuh", amountSen: 7000, listPriceSen: 14900 }, weddingId: "w-9", eventSlug: undefined, origin: "https://x.test" });
+    expect(m).toContain("(RM70, beza harga)");
+    expect(m).not.toContain("Pautan majlis");
+    expect(m.endsWith("ID: w-9")).toBe(true);
+  });
+});
+
+describe("parseRinggit", () => {
+  it("reads whole ringgit, sen and an RM prefix as sen", () => {
+    expect(parseRinggit("79")).toBe(7900);
+    expect(parseRinggit(" RM 79 ")).toBe(7900);
+    expect(parseRinggit("rm149")).toBe(14900);
+    expect(parseRinggit("70.5")).toBe(7050);
+    expect(parseRinggit("70.50")).toBe(7050);
+    expect(parseRinggit("0")).toBe(0);
+    expect(parseRinggit("0.05")).toBe(5);
+  });
+
+  it("returns null for an empty box (use the default) and NaN for anything that is not an amount", () => {
+    expect(parseRinggit("")).toBeNull();
+    expect(parseRinggit("   ")).toBeNull();
+    expect(parseRinggit(undefined)).toBeNull();
+    for (const bad of ["-5", "7.999", "abc", "79,00", "1e3", "RM", "79 ringgit", "7900000"]) expect(parseRinggit(bad), bad).toBeNaN();
+  });
+});
+
+describe("grantError", () => {
+  it("explains the refusals an admin can meet, and never shows a raw code", () => {
+    for (const code of ["not_an_upgrade", "not_for_sale", "invalid_package", "invalid_input", "forbidden", "unauthorized", "not_found"]) {
+      expect(grantError({ code }), code).not.toBe(grantError({ code: "x" }));
+    }
+    expect(grantError({ code: "internal" })).toMatch(/Tidak dapat mengaktifkan/);
+    expect(grantError(undefined)).toMatch(/Tidak dapat mengaktifkan/);
+  });
+});

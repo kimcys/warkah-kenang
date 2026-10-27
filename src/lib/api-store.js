@@ -130,6 +130,10 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
     startCheckout: (weddingId, pkg) => api("/api/billing/checkout", { method: "POST", json: { weddingId, package: pkg } }),
     getOrder: (orderId) => api(`/api/billing/orders/${enc(orderId)}`),
 
+    /* ----- staff tools (admin accounts only) ----- */
+    adminSearch: async (q) => (await api(`/api/admin/weddings?q=${enc(q)}`)).weddings,
+    adminGrant: (weddingId, body) => api(`/api/admin/weddings/${enc(weddingId)}/grant`, { method: "POST", json: body }),
+
     /* ----- event config, settings, codes ----- */
     async loadEventConfig(slug) {
       let event;

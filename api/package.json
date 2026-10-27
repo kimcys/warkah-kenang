@@ -10,7 +10,8 @@
     "deploy": "wrangler deploy",
     "email:test": "node scripts/send-test-email.mjs",
     "chip:check": "node --env-file-if-exists=.dev.vars --experimental-transform-types --no-warnings scripts/chip-sandbox.mjs",
-    "test-couple": "node scripts/test-couple.mjs"
+    "test-couple": "node scripts/test-couple.mjs",
+    "make-admin": "node scripts/make-admin.mjs"
   },
   "dependencies": {
     "hono": "^4.13.14",

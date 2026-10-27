@@ -3,6 +3,8 @@ declare namespace Cloudflare {
     DB: D1Database;
     MEDIA: R2Bucket;
     PUBLIC_ORIGIN: string;
+    /** WhatsApp number (digits, with country code) couples contact to upgrade while online payment is off. */
+    CONTACT_WHATSAPP?: string;
     /** Secret mixed into one-time code hashes. Required. */
     OTP_PEPPER: string;
     /** Resend credentials. Both are secrets; without them email fails closed unless EMAIL_MODE is "fake". */

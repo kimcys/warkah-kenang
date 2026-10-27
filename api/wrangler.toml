@@ -16,6 +16,9 @@ bucket_name = "warkah-kenang-api-media"
 # Single place for the public hostname. Change this and the route below to move to the Warkah domain.
 PUBLIC_ORIGIN = "https://kenang.aimanhakimcy.com"
 
+# While online payment is off, couples are sent to this WhatsApp number to upgrade (digits only, with country code). Shown publicly in the app.
+CONTACT_WHATSAPP = "60172655375"
+
 # Enable once the aimanhakimcy.com zone is on this Cloudflare account:
 # routes = [{ pattern = "kenang.aimanhakimcy.com", custom_domain = true }]
 

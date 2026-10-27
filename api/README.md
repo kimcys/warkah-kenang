@@ -47,6 +47,8 @@ Set with `npx wrangler secret put NAME`. Apply schema changes with `npx wrangler
 | `POST /api/billing/checkout` | owner | `{weddingId, package}`; upgrade price is the difference; one unpaid order per package |
 | `GET /api/billing/weddings/:id` | owner | entitlement, `offers` (what can be bought, with the exact amount), orders, `pendingPayment` (for the "payment unfinished" banner) |
 | `GET /api/billing/orders/:id` | owner | one order and the wedding's package now; where the payment provider sends the couple back to |
+| `GET /api/admin/weddings?q=` | admin | find a wedding by owner email, wedding id or event link (no query: the newest 20) |
+| `POST /api/admin/weddings/:id/grant` | admin | activate a package after a manual payment: records a paid order, upgrades, extends memories; one payment however many clicks |
 | `POST /api/billing/webhook/:provider` | payment provider | signature checked, purchase re-fetched from the provider, idempotent |
 | `POST /api/e/:slug/memories` | guest | multipart: `type`, `name`, `message`, `frame`, `prompt`, `captions`, `private`, `file`. Sniffed, size-capped, package-gated; photo cap and event ceiling enforced inside the insert |
 | `GET /api/e/:slug/memories` | guest | approved, non-private only; newest first; `?limit=&cursor=`; reaction counts; edge-cached 3 s |
@@ -96,6 +98,7 @@ The app side is `../src/lib/api-store.js` (store interface over these routes) an
 Verified in a real browser (guest upload, emailed-code sign-in, moderation, reactions, comments, settings) against a local Worker.
 The couple's create-wedding screen is `../src/screens/account.js` at `/app` (sign in with a code, create a wedding and first event, get the link, QR and event code; list weddings; add a second event).
 The upgrade and payment screens are `../src/screens/billing.js`: `/app/upgrade/<weddingId>` (offers from the API, the unfinished-payment banner, checkout) and `/app/billing/success|failed?order=<id>` (waits for the provider's confirmation before saying anything final; checked in a browser with the fake provider, not against CHIP).
+Payment is manual for now (`../docs/MANUAL-PAYMENTS.md`): the billing response says `payment.online` false and gives the WhatsApp number (`CONTACT_WHATSAPP`), the app sends couples to WhatsApp, and an admin (`npm run make-admin`) activates the package at `/app/admin`.
 Not built: bounce and complaint handling, a CAPTCHA on sign-in, editing wedding details, deleting an event, promo codes, add-ons, a screen for flagged orders, and any link to `/app` from the landing page.
 The Worker also serves the built app (static assets, SPA fallback), so app and API share one origin: see `../docs/HOSTING.md`.
 Email is built (hardened Resend sender with retries and idempotency, sign-in code, daily expiry reminders, `npm run email:test` to check a key): see `../docs/EMAIL.md`. Never run against live Resend.

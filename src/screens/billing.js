@@ -1,7 +1,7 @@
 import { h } from "../lib/dom.js";
 import { packageName } from "../lib/packages.js";
 import { planLines, isSignedOut } from "../lib/account-form.js";
-import { POLL, checkoutError, isHttpUrl, offerLines, offerPrice, orderOutcome, pendingBanner, upgradeNote } from "../lib/billing-view.js";
+import { POLL, checkoutError, formatPhone, isHttpUrl, offerLines, offerPrice, orderOutcome, pendingBanner, upgradeNote, upgradeRequestMessage, whatsappUrl } from "../lib/billing-view.js";
 
 // The upgrade screen (/app/upgrade/<weddingId>) and the page the payment provider sends the couple back to
 // (/app/billing/success|failed?order=<id>). Both run inside the account page (account.js), which passes its helpers in `ctx`.
@@ -25,10 +25,25 @@ export async function upgradeView(ctx, weddingId) {
     return;
   }
 
+  // No payment provider yet: the couple contacts us on WhatsApp, pays us directly, and an admin activates the package.
+  const manual = billing.payment?.online === false;
+  const whatsapp = billing.payment?.whatsapp || "";
+  const w = billing.wedding;
+  const names = w ? `${w.partner1} & ${w.partner2}` : "";
+
   const buttons = [];
   const card = (offer) => {
     const price = offerPrice(offer);
     const err = h("p", { class: "err center", role: "alert" });
+    if (manual) {
+      const href = whatsapp ? whatsappUrl(whatsapp, upgradeRequestMessage({ names, offer, weddingId, eventSlug: w?.events?.[0]?.slug, origin: location.origin })) : "";
+      return h("section", { class: "panel offer" },
+        h("h2", { class: "serif" }, offer.label),
+        h("p", { class: "price" }, h("strong", {}, price.pay), price.isDifference ? h("span", { class: "muted" }, ` beza harga (harga penuh ${price.full})`) : null),
+        items(offerLines(offer)),
+        href ? h("a", { class: "btn primary", href, target: "_blank", rel: "noopener" }, "Naik taraf melalui WhatsApp")
+             : h("p", { class: "muted center" }, "Hubungi Warkah untuk naik taraf."));
+    }
     const btn = h("button", { class: "btn primary" }, `Pilih ${offer.label}`);
     buttons.push(btn);
     btn.addEventListener("click", async () => {
@@ -62,9 +77,11 @@ export async function upgradeView(ctx, weddingId) {
     banner ? h("section", { class: "panel banner" },
       h("p", {}, banner.text),
       h("button", { class: "btn light", onclick: () => { try { pay(banner.url); } catch (e) { console.error(e); } } }, "Teruskan pembayaran")) : null,
+    manual && billing.offers.length ? h("section", { class: "panel banner" },
+      h("p", {}, `Pembayaran dalam talian belum dibuka. Untuk naik taraf, hubungi kami di WhatsApp${formatPhone(whatsapp) ? ` (${formatPhone(whatsapp)})` : ""}. Kami akan mengaktifkan pakej anda selepas pembayaran diterima.`)) : null,
     ...(billing.offers.length
       ? [...billing.offers.map(card),
-         h("p", { class: "muted pad20" }, upgradeNote(billing.offers))]
+         manual ? null : h("p", { class: "muted pad20" }, upgradeNote(billing.offers))]
       : [h("p", { class: "muted center pad2" }, "Anda sudah menggunakan pakej tertinggi.")])));
 }
 

@@ -1,6 +1,6 @@
 # CHIP sandbox test
 
-Status: **the CHIP adapter has never run against CHIP.** It is built from CHIP's documentation and tested against a fake CHIP (and, for the
+Status: **on hold: payment is manual for now (`docs/MANUAL-PAYMENTS.md`) until a business bank account and CHIP merchant account exist.** The CHIP adapter has never run against CHIP. It is built from CHIP's documentation and tested against a fake CHIP (and, for the
 signature, against a real RSA key pair in the tests). This page is how to prove it against the real service. Nothing in it needs a live key.
 
 ## What you need

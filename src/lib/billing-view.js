@@ -79,3 +79,47 @@ export function upgradeNote(offers) {
   const base = "Anda akan dibawa ke halaman pembayaran yang selamat. Pakej dinaik taraf secara automatik selepas pembayaran disahkan.";
   return offers.some((o) => offerPrice(o).isDifference) ? `${base} Anda hanya membayar beza harga daripada pakej semasa.` : base;
 }
+
+/* ---------- manual payment: couples contact us on WhatsApp, an admin activates the package ---------- */
+
+/** A WhatsApp chat link with the message already typed. `number` is digits with country code, e.g. 60172655375. */
+export const whatsappUrl = (number, message) => `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+
+/** 60172655375 as 017-265 5375, the way it is written in Malaysia. Anything unfamiliar is shown with a plus sign. */
+export function formatPhone(number) {
+  if (!/^\d{8,15}$/.test(number || "")) return "";
+  if (!number.startsWith("60")) return `+${number}`;
+  const local = `0${number.slice(2)}`;
+  if (local.length === 10) return `${local.slice(0, 3)}-${local.slice(3, 6)} ${local.slice(6)}`;
+  if (local.length === 11) return `${local.slice(0, 3)}-${local.slice(3, 7)} ${local.slice(7)}`;
+  return `+${number}`;
+}
+
+/** What the couple's WhatsApp message says: enough for us to find the wedding and know what they want. */
+export function upgradeRequestMessage({ names, offer, weddingId, eventSlug, origin }) {
+  const price = offerPrice(offer);
+  return [
+    `Salam, saya mahu naik taraf pakej ke ${offer.label} (${price.pay}${price.isDifference ? ", beza harga" : ""}) untuk majlis ${names}.`,
+    eventSlug ? `Pautan majlis: ${origin}/${eventSlug}` : "",
+    `ID: ${weddingId}`
+  ].filter(Boolean).join("\n");
+}
+
+/** "79", "79.50" or "RM 79" as sen. null for empty (use the default), NaN for something that is not an amount. */
+export function parseRinggit(input) {
+  const t = String(input ?? "").trim();
+  if (!t) return null;
+  const m = /^(?:RM\s*)?(\d{1,6})(?:\.(\d{1,2}))?$/i.exec(t);
+  return m ? Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0") || 0) : NaN;
+}
+
+const GRANT_MESSAGES = {
+  not_an_upgrade: "Majlis ini sudah mempunyai pakej itu atau yang lebih tinggi.",
+  not_for_sale: "Pakej itu belum boleh dijual.",
+  invalid_package: "Pakej itu tidak sah.",
+  invalid_input: "Semak jumlah dan catatan.",
+  forbidden: "Hanya admin boleh melakukan ini.",
+  unauthorized: "Sesi telah tamat. Sila log masuk semula.",
+  not_found: "Majlis perkahwinan itu tidak dijumpai."
+};
+export const grantError = (err) => GRANT_MESSAGES[err?.code] || "Tidak dapat mengaktifkan pakej. Semak sambungan dan cuba lagi.";

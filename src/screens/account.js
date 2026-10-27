@@ -6,6 +6,7 @@ import { errorMessage, isSignedOut, readySummary, todayMyt, validateNewEvent, va
 import { signInView } from "./signin.js";
 import { pendingBanner } from "../lib/billing-view.js";
 import { resultView, upgradeView } from "./billing.js";
+import { staffView } from "./staff.js";
 
 // The couple's own page at /app: sign in with an emailed code, create a wedding and its first event, then get the guest link,
 // QR code and event code. Needs the new API (VITE_API=1); the older backends create events in Studio.
@@ -25,10 +26,15 @@ export function account({ go, path = [] }) {
     return view;
   }
 
+  let currentUser = null; // set by start(); its role decides whether the Admin link shows
   const copy = async (value) => {
     try { await navigator.clipboard.writeText(value); toast("Pautan disalin"); } catch { toast("Tidak dapat menyalin. Salin pautan itu secara manual."); }
   };
   const signOut = h("button", { class: "linkbtn", onclick: async () => { await api.signOut(); signIn(); } }, "Log keluar");
+  /** Sign out, and for an admin the way to the staff tools. An admin may have no wedding of their own, so every first screen needs it. */
+  const accountLinks = () => currentUser?.role === "admin"
+    ? h("span", { class: "headlinks" }, h("button", { class: "linkbtn", onclick: () => go("/app/admin") }, "Admin"), signOut)
+    : signOut;
 
   /** A labelled input with room for its own error message. */
   function field(label, input, hint, { flat = false } = {}) {
@@ -54,6 +60,7 @@ export function account({ go, path = [] }) {
       show(page(header("Majlis saya"), h("p", { class: "err center pad2" }, "Tidak dapat menyemak log masuk. Cuba lagi."), h("div", { class: "page-pad" }, h("button", { class: "btn light", onclick: start }, "Cuba lagi"))));
       return;
     }
+    currentUser = user;
     user ? route() : signIn();
   }
 
@@ -61,6 +68,7 @@ export function account({ go, path = [] }) {
   function route() {
     const ctx = { api, go, show, page, header, waiting, signIn, view };
     const [section, a] = path;
+    if (section === "admin") return staffView(ctx);
     if (section === "upgrade" && a) return upgradeView(ctx, a);
     if (section === "billing" && (a === "success" || a === "failed")) return resultView(ctx, a, new URLSearchParams(location.search).get("order"));
     return home();
@@ -106,7 +114,7 @@ export function account({ go, path = [] }) {
     };
 
     show(page(
-      header("Majlis saya", null, signOut),
+      header("Majlis saya", null, accountLinks()),
       notice ? h("p", { class: "muted pad20" }, notice) : null,
       h("div", { class: "fstack" }, ...weddings.map(card)),
       h("div", { class: "page-pad" }, h("button", { class: "btn primary", onclick: () => weddingForm(weddings.length) }, "Cipta majlis perkahwinan baharu"))));
@@ -152,7 +160,7 @@ export function account({ go, path = [] }) {
     });
 
     show(page(
-      header("Majlis baharu", existing ? () => home() : null, existing ? null : signOut),
+      header("Majlis baharu", existing ? () => home() : null, existing ? null : accountLinks()),
       h("p", { class: "muted pad20" }, "Isi butiran pasangan dan majlis pertama anda. Anda bermula dengan pakej percuma."),
       h("div", { class: "two pad20" }, f.partner1.node, f.partner2.node),
       h("div", { class: "two pad20" }, f.partner1Full.node, f.partner2Full.node),

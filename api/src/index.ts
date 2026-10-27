@@ -3,6 +3,7 @@ import { senderFromEnv, type EmailSender } from "./lib/email";
 import { providerFromEnv, type PaymentProvider } from "./lib/payments";
 import { sameOriginOnly, type AppEnv } from "./lib/session";
 import { runDaily } from "./lib/daily";
+import { adminRoutes } from "./routes/admin";
 import { authRoutes } from "./routes/auth";
 import { billingRoutes } from "./routes/billing";
 import { eventRoutes } from "./routes/events";
@@ -41,6 +42,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
   });
 
   app.route("/api/auth", authRoutes(deps.email));
+  app.route("/api/admin", adminRoutes);
   app.route("/api/billing", billingRoutes(deps.payments));
   app.route("/api/weddings", weddingRoutes);
   app.route("/api/events", eventRoutes);
