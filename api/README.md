@@ -87,10 +87,11 @@ the wedding date, or the package changes. R2 files that lost their row (a crash 
 
 Done: health, schema (0001 to 0005), email-code sign-in, weddings, events, entitlements, public config, payments (CHIP), memories API
 (upload, list, moderation, reactions, comments, media, cleanup).
-Remote D1 has 0001 only; 0002 to 0005, the routes and the cron are **not deployed**.
+Deployed to staging (`https://warkah-kenang-api.warkah-kenang-media.workers.dev`): migrations 0001 to 0005 applied, `OTP_PEPPER` set, cron registered; see `../docs/HOSTING.md`.
+Sign-in and checkout fail closed there until the Resend and CHIP secrets are set.
 The CHIP adapter has **not been run against a live CHIP sandbox**.
 The app side is `../src/lib/api-store.js` (store interface over these routes) and `../src/lib/router-store.js` (picks the backend per event).
 Verified in a real browser (guest upload, emailed-code sign-in, moderation, reactions, comments, settings) against a local Worker.
 Not built: Resend wiring, promo codes, add-ons, a screen for flagged orders, the couple dashboard for creating weddings.
 The Worker also serves the built app (static assets, SPA fallback), so app and API share one origin: see `../docs/HOSTING.md`.
-Next: deploy to staging (needs remote migrations 0002 to 0005 and secrets), then a screen for couples to create their wedding and event.
+Next: Resend wiring (so sign-in works on staging), then a screen for couples to create their wedding and event.

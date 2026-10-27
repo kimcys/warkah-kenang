@@ -32,22 +32,29 @@ Tests do not need `dist/` to exist.
 Guest URLs are `/<slug>`, so slugs must not collide with app routes or folders: `api`, `media`, `assets`, `brand`, `studio`, `join`
 and others are reserved (`shared/slugs.ts`). If you add a top-level folder under `public/`, add its name there.
 
-## What was verified, and what was not
+## Staging
 
-Verified locally with `wrangler dev --local` and a real browser: the app and SPA fallback, hashed assets with immutable caching,
-`/api` and `/media` returning JSON (never `index.html`), ETag revalidation, a guest upload and emailed-code sign-in with no proxy,
-approval, media on the wall, and the session surviving a reload.
+Deployed 2026-10-27 to `https://warkah-kenang-api.warkah-kenang-media.workers.dev` (Worker `warkah-kenang-api`, D1 `warkah-kenang` in APAC,
+R2 `warkah-kenang-api-media`), with migrations 0001 to 0005 applied, the `OTP_PEPPER` secret set, and the daily cleanup cron registered
+(`0 20 * * *`). The custom domain is not enabled yet.
 
-**Not verified: a real Cloudflare deployment.** Confirm after the first deploy that the SPA fallback and `run_worker_first` behave as
-they did locally (`/some-slug/create` returns the app, `/api/nope` returns JSON).
+**Verified on the real deployment:** the app and SPA fallback, hashed assets (immutable) and HTML (revalidated), `/api` and `/media`
+returning JSON and never the app, `nosniff` and the other headers, then a planted test event (since removed) exercised through the guest
+endpoints against real D1 and R2: public config and code lookup, photo upload (the file is in R2), a script disguised as a photo
+refused (415), video refused on the free tier (403), pending media hidden, approved media served with correct headers, Range requests
+(206), a reaction and a comment. Sign-in, checkout and the payment webhook fail closed (500 `email_not_configured`,
+401, 500 `payment_not_configured`) and a cross-origin write is refused (403).
+
+**Not verified on staging:** sign-in and the couple's side (no email provider yet), payments (no CHIP credentials; the adapter has also
+never run against a CHIP sandbox), and the daily cleanup job (tested locally only; it first runs at 04:00 Malaysia time).
 
 ## Cutover checklist (before real couples use it)
 
 1. Put `aimanhakimcy.com` (or the Warkah domain) on this Cloudflare account, then enable the `routes` line in `api/wrangler.toml`
    and set `PUBLIC_ORIGIN`.
-2. Apply the remote migrations (`wrangler d1 migrations apply warkah-kenang --remote`): the remote database is still at 0001.
-3. Set secrets with `wrangler secret put`: `OTP_PEPPER`, `RESEND_API_KEY`, `EMAIL_FROM`, `CHIP_API_KEY`, `CHIP_BRAND_ID`.
-   Never set `EMAIL_MODE` or `PAYMENT_MODE` on the deployed Worker. Set `CHIP_ALLOW_TEST=true` on staging only.
+2. ~~Apply the remote migrations.~~ Done on staging.
+3. Set the remaining secrets with `wrangler secret put`: `RESEND_API_KEY`, `EMAIL_FROM`, `CHIP_API_KEY`, `CHIP_BRAND_ID`
+   (`OTP_PEPPER` is set). Never set `EMAIL_MODE` or `PAYMENT_MODE` on the deployed Worker. Set `CHIP_ALLOW_TEST=true` on staging only.
 4. Resend needs SPF and DKIM records on the sender domain.
 5. Old events keep their printed QR codes (`warkah-kenang.web.app/<slug>`), so **leave Firebase Hosting running** until the last of them
    has expired. New events use the new host. If you also want old events reachable on the new host, add its origin to Firebase's

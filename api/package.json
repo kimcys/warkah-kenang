@@ -6,7 +6,8 @@
     "dev": "wrangler dev",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "migrate:local": "wrangler d1 migrations apply warkah-kenang --local"
+    "migrate:local": "wrangler d1 migrations apply warkah-kenang --local",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "hono": "^4.13.14",

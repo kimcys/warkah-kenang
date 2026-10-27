@@ -12,8 +12,8 @@
     "sync:expiry": "node scripts/sync-expiry.mjs",
     "deploy:worker": "npm run sync:expiry && cd workers/media && npx wrangler deploy",
     "build:edge": "VITE_API=1 vite build",
-    "dev:edge": "npm run build:edge && cd api && wrangler dev",
-    "deploy:edge": "npm run build:edge && cd api && wrangler deploy"
+    "dev:edge": "npm run build:edge && npm --prefix api run dev",
+    "deploy:edge": "npm run build:edge && npm --prefix api run deploy"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",
