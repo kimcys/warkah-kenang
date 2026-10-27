@@ -42,7 +42,7 @@ was deployed. **The old `*.workers.dev` address is switched off** (404): a custo
 **Verified on the real deployment:** TLS (a valid certificate, no warnings), the app and SPA fallback, `/api` and `/media` returning JSON, caching and security headers, and the earlier guest, sign-in
 (emailed code, through Resend from `hello@aimanhakimcy.com`), upload and moderation checks.
 
-**Not verified:** the couple's side on a real phone, payments (manual for now, see `docs/MANUAL-PAYMENTS.md`; CHIP untested), and the daily cleanup job (it first runs at 04:00 Malaysia time).
+**Not verified:** the couple's side on a real phone (checklist: `docs/PHONE-TEST.md`), payments (manual for now, see `docs/MANUAL-PAYMENTS.md`; CHIP untested), and the daily cleanup job (it first runs at 04:00 Malaysia time).
 
 **Known gap: plain `http://` is not redirected to `https://`.** Typing the address without `https` serves the app, but signing in then fails to stick (the login cookie is `Secure`). Fix it in the Cloudflare
 dashboard: the zone `aimanhakimcy.com`, SSL/TLS, Edge Certificates, turn on **Always Use HTTPS**.

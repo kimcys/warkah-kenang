@@ -1,0 +1,143 @@
+# Phone test checklist
+
+Address: **https://kenang.aimanhakimcy.com** (type the `https://`). Everything so far was tested in a desktop browser. Real phones are where camera, microphone, video, share sheets and weak
+signal behave differently, so this list is mostly about those.
+
+Tick as you go: `[ ]` not done, `[x]` works, `[!]` problem (write it down, see "How to report"). **Do the 20-minute smoke test first.** If any step in it fails, stop and tell me before doing the rest.
+
+## Setup
+
+- **Two phones if you can**, ideally one iPhone and one Android: **Phone A** is the couple (and later the admin), **Phone B** is a guest. With one phone, use it as the couple and a second browser profile on a laptop as the guest, but the camera, microphone and QR checks then only cover one phone.
+- **A spare email address for the couple** (any provider; your domain is verified, so it does not have to be yours). The admin is `aimanhakimcy@gmail.com`.
+- **Use today's date** as the wedding date, so the free wall is open (the free package stays open until 3 days after the date).
+- If the address does not open at all, your phone is probably holding a stale "this name does not exist" answer. Switch from Wi-Fi to mobile data (or the other way) and try again.
+- Test on **mobile data for at least the upload steps**, not only Wi-Fi.
+
+## The 20-minute smoke test
+
+Phone A, the couple:
+
+- [ ] 1. Open `/app`. A dark red sign-in screen with the title **Cipta kenangan majlis anda** and an email box.
+- [ ] 2. Enter the spare email, press **Hantar kod ke e-mel**. The code email arrives **in the inbox, not spam**, within about 2 minutes, from **Warkah Kenang** `hello@aimanhakimcy.com`, with the code in the subject.
+- [ ] 3. Type the code, press **Log masuk**. The create form (**Majlis baharu**) opens.
+- [ ] 4. Fill in two names, pick a date with the phone's date picker, press **Cipta majlis**. The screen **Majlis anda sudah sedia** shows a QR code, a link, an event code and a hashtag.
+- [ ] 5. Press **Salin**. A "Pautan disalin" message appears, and pasting elsewhere gives the link.
+
+Phone B, the guest:
+
+- [ ] 6. Scan the QR code on Phone A's screen with the camera app. It opens the couple's page with their names and the date.
+- [ ] 7. **Cipta Kenangan**, **Swafoto**. The phone asks for camera permission; allow it. Take a photo, choose a frame, **Seterusnya**, type a name, tick the consent box, **Hantar**. You see **Terima kasih, <name>**.
+- [ ] 8. Send a **Ucapan** (written wish).
+- [ ] 9. Send a **Nota suara** (voice note): allow the microphone, record about 5 seconds, send.
+
+Phone A again:
+
+- [ ] 10. **Buka dashboard pasangan**. **Semakan** shows 3 items waiting (check that the photo and the voice note actually show and play). Press **Luluskan 3**.
+
+Phone B again:
+
+- [ ] 11. **Lihat dinding kenangan**. The photo is visible (not a broken picture), the wish shows, the voice note plays.
+- [ ] 12. React with an emoji, and add a comment on a photo. Both appear.
+
+Money path (Phone A, then the admin):
+
+- [ ] 13. Phone A: **Majlis saya**, **Naik taraf pakej**. A note says online payment is not open and shows **017-265 5375**. Press **Naik taraf melalui WhatsApp**: WhatsApp opens with a message already written (package, price, the couple's names, their link, an ID). **Do not send it.**
+- [ ] 14. Sign in as `aimanhakimcy@gmail.com` on another browser or phone, open **Admin**, search the couple's email, press **Aktifkan Kenang Warkah**, confirm. On Phone A the package is now **Kenang Warkah**; on Phone B, reload the create screen and a **Video** tile appears.
+
+## Full checklist
+
+### A. Sign-in and email
+- [ ] A code that is wrong gives "Kod tidak sah atau sudah tamat".
+- [ ] Asking for another code within a minute gives "Kod baru sahaja dihantar. Tunggu seminit…".
+- [ ] After signing in, closing the browser and reopening `/app` is still signed in. **Log keluar** signs out.
+- [ ] Sign-in also works in a private/incognito tab.
+- [ ] Try **three different providers** (Gmail, Outlook or Hotmail, Yahoo or another): where does the code email land? Record each (inbox, spam, nowhere).
+- [ ] The email is readable on the phone (code large, not cut off), in the Gmail app and in the phone's own mail app.
+
+### B. Creating a wedding
+- [ ] The keyboard is sensible for each box, and no label or placeholder is cut off.
+- [ ] Names with Malay words, an apostrophe (O'Brien), an ampersand and an emoji are kept exactly.
+- [ ] A custom link with a space or capitals gives a clear message; a link someone already used says it is taken; `admin` is refused.
+- [ ] A date in the past cannot be picked.
+- [ ] If the first event fails but the wedding saves, you can fix just the event (try a taken link to see it).
+- [ ] The QR code on Phone A's screen scans from Phone B at arm's length, and at a slight angle.
+- [ ] Refresh on the **sudah sedia** screen: you land on **Majlis saya** with the event listed, and **Pautan & QR** brings the QR back.
+- [ ] The phone's back gesture or button behaves sensibly on every screen (no trap, no blank page).
+
+### C. The guest experience (Phone B)
+- [ ] BM / EN toggle works; **A+** makes text bigger without breaking the layout.
+- [ ] **Swafoto:** front and back camera switch, the timer (3 s and 5 s) counts down, the frame is drawn over the live view, filters and stickers work, the photo is not rotated or stretched.
+- [ ] **Muat naik:** pick 1 photo, then several. An **iPhone photo (HEIC)** works, and so does a large one.
+- [ ] **Ucapan:** the card colours change, a long wish fits, an emoji is kept.
+- [ ] **Nota suara:** it stops at the limit shown ("sehingga 15 saat" on the free package), and you can listen before sending.
+- [ ] After sending: **Kongsi ke Story** opens the phone's share sheet with an image; **Simpan** saves it; **Tambah lagi** starts another.
+- [ ] `/join` with the **event code** (and with the hashtag) opens the right event.
+- [ ] **Weak signal:** start a send, then turn on airplane mode (or move out of range). You get an error, not a frozen button. Turn the signal back and retry: **does the memory arrive once, or twice?** (Possible duplicate if the first send actually got through.)
+- [ ] **The free limit:** send photos until the 11th. **Today the guest sees only the generic "Maaf, tidak dapat menghantar"** (see known rough edges). Note exactly what you see.
+- [ ] No Video or Boomerang tile on the free package.
+
+### D. The couple's dashboard (Phone A)
+- [ ] **Ringkasan** counts are right. **Semakan** lists new items newest first; **Luluskan**, **Tolak** and **Sembunyi** each do what they say.
+- [ ] Photos load quickly on mobile data; voice notes play.
+- [ ] **Tetapan:** choose **Ucapan bertulis sahaja**, then send a wish from Phone B: it appears on the wall **at once** while a photo still waits.
+- [ ] **Tetapan:** write a **thank-you note**; Phone B sees it after sending.
+- [ ] **Kuiz:** add a question; Phone B can play it.
+- [ ] **Muat turun:** download one photo to the phone. The **Standee** page opens and its QR scans.
+- [ ] **Slideshow** (`/<link>/slideshow`) on a laptop or TV: an approved photo appears within about 5 seconds.
+
+### E. The wall
+- [ ] Tabs (**Semua**, **Foto**, **Ucapan**, **Video**, **Suara**) show the right counts.
+- [ ] The seven-emoji picker opens; one reaction per phone; tapping the same one removes it; the count updates.
+- [ ] Tapping a photo opens it large, with comments.
+
+### F. Upgrading by WhatsApp
+- [ ] The number is shown as **017-265 5375** and the link goes to the same number.
+- [ ] With the WhatsApp app installed it opens the app; without it, WhatsApp Web (try both if you can).
+- [ ] The message is readable, with line breaks, and the link inside it opens the couple's page.
+- [ ] Both packages have a button; the second one's price and message are for **Penuh**.
+
+### G. The admin and the paid packages
+- [ ] `aimanhakimcy@gmail.com` signs in and sees **Admin** on the first screen. A normal couple does **not**.
+- [ ] Search finds the couple by part of their email, by their link, and by their wedding ID.
+- [ ] **Aktifkan Kenang Warkah** is pre-filled with **79**. The confirmation dialog works on a phone; after confirming, the card shows the new package.
+- [ ] The couple's phone shows **Kenang Warkah**; **Naik taraf pakej** now offers only **Penuh**, at **RM70** "beza harga (harga penuh RM149)".
+- [ ] **Video (mid package):** on Phone B record a 15-second video, add a caption, send, approve it on Phone A.
+  - [ ] It plays on the phone that recorded it, **and on the other phone** (record on Android and play on iPhone, then the reverse). **Report any that will not play.**
+  - [ ] There is **no Boomerang** tile yet.
+- [ ] **Aktifkan Kenang Warkah Penuh** (amount 70): a **Boomerang** tile and a 3-photo strip appear for the guest; the dashboard's **Muat turun** has the ZIP and the highlight video. Try the highlight video on the phone: it records in real time and needs the screen kept on.
+- [ ] After that, the admin card says **Sudah pada pakej tertinggi**, and the couple's upgrade page says they are on the highest package.
+
+### H. Devices and networks (a quick matrix)
+Do the smoke test steps 6 to 12 at least once on each of these, and write down anything odd:
+- [ ] iPhone, Safari
+- [ ] Android, Chrome
+- [ ] An older or low-end phone, if you can borrow one
+- [ ] Mobile data, and Wi-Fi
+- [ ] Phone in silent mode (does a video still play with sound when tapped?)
+- [ ] Low Power Mode on an iPhone (does recording or upload stall?)
+
+### I. Overnight (optional)
+- [ ] The **expiry reminder email**: it is sent by the daily job at about 04:00 Malaysia time, once the wall is within 2 days of closing. For a free wedding dated today, that is about **two days later, at 04:00**. Check that it arrives (inbox or spam), reads well, and its links open. (Needs at least one photo on the wall.)
+
+## Known rough edges (not news)
+
+1. **Nothing links to `/app`.** Type or bookmark the address.
+2. **At the free photo limit, and if uploads are closed, the guest sees only the generic "Maaf, tidak dapat menghantar".** The server knows the reason, but the guest screens ignore it.
+3. **`http://` is not redirected to `https://`** until "Always Use HTTPS" is turned on in Cloudflare, and sign-in does not stick over plain http.
+4. **The admin cannot undo** an activation, and no receipt is sent. Payment is manual until the business bank account exists.
+5. **A couple cannot edit or delete a wedding or an event** from the app.
+6. **Video across iPhone and Android is unproven.** The app records MP4 where the phone allows and WebM otherwise, and an older iPhone cannot play WebM.
+
+## How to report a problem
+
+For each `[!]`, send me:
+- **What you did**, step by step, and **what you expected**.
+- **What happened**: a screenshot or screen recording, and the exact words of any message.
+- **The phone**: model, iOS or Android version, and the browser.
+- **Network** (Wi-Fi or mobile data) and the **time**.
+- **The link** of the event, and the email you used.
+
+## Clean up afterwards
+
+Test weddings, memories and users stay in the staging database (memories are removed by the daily job once a wall closes, but wedding and user rows are not). Tell me the emails you used and I will delete their data. Do not
+delete anything yourself from the database.
