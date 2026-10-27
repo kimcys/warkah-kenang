@@ -46,7 +46,7 @@ export function harness(opts: { payments?: PaymentProvider } = {}) {
   }
 
   const json = async (res: Response) => (await res.json()) as any;
-  return { app, call, upload, signIn, json, clock, sent, payments };
+  return { app, ip, call, upload, signIn, json, clock, sent, payments };
 }
 
 export const uniq = () => Math.random().toString(36).slice(2, 8);

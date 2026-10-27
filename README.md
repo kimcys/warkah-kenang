@@ -31,6 +31,22 @@ npm run dev          # http://localhost:5180/demo      (demo store: saved on thi
 Camera and microphone need HTTPS or localhost. Open the demo on a phone through the dev server's network URL
 with a tunnel, or deploy to a Firebase preview channel.
 
+### Running against the new API (optional)
+
+The app can run next to the new backend in `api/`. Each event is served by whichever backend knows it: the API is asked first, and
+an event it does not know falls back to Firebase (or the demo store), so old and new events work side by side.
+
+```bash
+# terminal 1: the API (see api/README.md for .dev.vars and local migrations)
+cd api && npm run dev                                  # http://localhost:8787
+# terminal 2: the app, with the API on and Firebase off
+VITE_API=1 VITE_FIREBASE_API_KEY= VITE_FIREBASE_PROJECT_ID= VITE_MEDIA_UPLOAD_URL= npm run dev
+```
+
+`VITE_API=1` makes Vite proxy `/api` and `/media` to `VITE_API_PROXY` (default `http://localhost:8787`), so the app and the API share
+one origin, as they must in production (the API refuses cross-origin writes). Events in the API are signed in to with an emailed
+six-digit code; with `EMAIL_MODE=fake` the code is printed in the API terminal. Add `VITE_API=1` to `.env` to keep it on.
+
 Routes: `/<slug>` landing · `/<slug>/create` · `/<slug>/wall` · `/<slug>/admin` (couple) · `/<slug>/report` (shareable summary).
 
 The local `.env` points at the real Firebase project. To try the flow without writing to it, blank the variables: `VITE_FIREBASE_API_KEY= VITE_FIREBASE_PROJECT_ID= VITE_MEDIA_UPLOAD_URL= npm run dev` (demo store, saved in the browser only).

@@ -21,6 +21,8 @@
 //         Not switched on until the Firebase web config is filled in .env (VITE_FIREBASE_*).
 
 import { ALL_REACTIONS, DEFAULT_REACTION, totalReactions, readMine, writeMine } from "./reactions.js";
+import { createApiStore } from "./api-store.js";
+import { createRouterStore } from "./router-store.js";
 
 const DB = "warkah-kenang";
 const STORE = "memories";
@@ -169,8 +171,21 @@ function createLazyFirebaseStore() {
   };
 }
 
+// VITE_API=1 turns on the new API backend next to the existing one. Each event is served by whichever backend knows it
+// (see router-store.js), so old Firebase events keep working while new ones live in the API.
+const apiEnabled = () => Boolean(env.VITE_API);
+
 let cached;
 export function getStore() {
-  if (!cached) cached = firebaseConfigured() ? createLazyFirebaseStore() : createDemoStore();
+  if (!cached) {
+    const base = firebaseConfigured() ? createLazyFirebaseStore() : createDemoStore();
+    cached = apiEnabled() ? createRouterStore({ api: createApiStore(), fallback: base }) : base;
+  }
   return cached;
+}
+
+/** Whether the couple's page for this event needs a sign-in. The demo store is open on its own phone. */
+export function isSecured(slug) {
+  const store = getStore();
+  return typeof store.isSecured === "function" ? store.isSecured(slug) : store.mode !== "demo";
 }

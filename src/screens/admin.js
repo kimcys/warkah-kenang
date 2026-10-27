@@ -1,5 +1,5 @@
 import { h, icon, toast } from "../lib/dom.js";
-import { getStore } from "../lib/store.js";
+import { getStore, isSecured } from "../lib/store.js";
 import { shrink, polaroid, toneOf } from "../lib/frames.js";
 import { openMemorySheet } from "./wall.js";
 import { expiresAt, daysLeft } from "../lib/expiry.js";
@@ -16,15 +16,16 @@ import { signInView } from "./signin.js";
 // Five tabs instead of one long page: Ringkasan, Semakan, Kuiz, Muat turun, Tetapan.
 export function admin(ctx) {
   const store = getStore();
-  if (store.mode !== "firebase") return adminPage(ctx);
+  if (!isSecured(ctx.slug)) return adminPage(ctx);
   const root = h("main", { class: "page loading", "aria-label": "Menyemak log masuk…" }, h("img", { class: "seal", src: "/brand/seal.png", alt: "" }));
-  store.whenAuth().then((user) => { root.replaceWith(user ? adminPage(ctx) : signInPage(ctx)); });
+  store.whenAuth(ctx.slug).then((user) => { root.replaceWith(user ? adminPage(ctx) : signInPage(ctx)); });
   return root;
 }
 
 function signInPage({ go, slug, event }, notOwner = "") {
   return signInView({
     eyebrow: "Dashboard Pasangan", title: event ? `${event.couple.first} & ${event.couple.second}` : "Dashboard Pasangan", error: notOwner,
+    emailCode: getStore().emailCode?.(slug), onDone: () => go(`/${slug}/admin`),
     onSignIn: async () => { if (getStore().user) await getStore().signOut(); await getStore().signIn(); go(`/${slug}/admin`); }
   });
 }
@@ -285,7 +286,7 @@ function adminPage({ event, slug, go, mount }) {
         h("button", { class: "btn light slim", onclick: () => { store.setSettings(slug, { thanks: thanks.value.trim() }); toast("Mesej terima kasih disimpan"); } }, "Simpan mesej")),
       section("Imbas kembali", h("p", { class: "muted" }, "Tambah gambar lama anda berdua sebelum majlis. Terus muncul di dinding."), h("label", { class: "field flat" }, "Kapsyen", laneCaption),
         h("button", { class: "btn light slim", onclick: () => laneFile.click() }, icon("images"), "Pilih gambar"), laneFile),
-      section(null, store.mode === "firebase"
+      section(null, isSecured(slug)
         ? h("p", { class: "muted" }, `Log masuk sebagai ${store.user?.email || ""} · `, h("a", { class: "link", href: "#", onclick: async (e) => { e.preventDefault(); await store.signOut(); go(`/${slug}`); } }, "Log keluar"))
         : h("p", { class: "muted" }, "Mod demo: tanpa log masuk. Versi sebenar memerlukan log masuk pasangan."))
     ];
@@ -296,7 +297,7 @@ function adminPage({ event, slug, go, mount }) {
     h("header", { class: "bar adminhead" },
       h("button", { class: "iconbtn", "aria-label": "Kembali", onclick: () => go(`/${slug}`) }, icon("back")),
       h("h1", {}, `${event.couple.first} & ${event.couple.second}`,
-        h("span", { class: "sub" }, store.mode === "firebase" ? [store.user?.email || "", " · ", h("a", { class: "link", href: "#", onclick: async (e) => { e.preventDefault(); await store.signOut(); go(`/${slug}`); } }, "Log keluar")] : "Mod demo")),
+        h("span", { class: "sub" }, isSecured(slug) ? [store.user?.email || "", " · ", h("a", { class: "link", href: "#", onclick: async (e) => { e.preventDefault(); await store.signOut(); go(`/${slug}`); } }, "Log keluar")] : "Mod demo")),
       h("span", { class: "pkg" }, packageName(event.package))),
     tabsEl, body, modal);
   return root;

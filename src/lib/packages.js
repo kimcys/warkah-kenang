@@ -5,4 +5,6 @@ export const PACKAGE_INFO = {
   penuh: { name: "Kenang Warkah Penuh", price: "RM149", blurb: "+ boomerang, jalur 3 gambar, ZIP, video sorotan", days: 14 }
 };
 
-export const packageName = (id) => (PACKAGE_INFO[id] || PACKAGE_INFO.foto).name;
+// Names for every package id, including the free tier, which exists only in the new API.
+const NAMES = { preview: "Kenang Percuma", foto: PACKAGE_INFO.foto.name, penuh: PACKAGE_INFO.penuh.name };
+export const packageName = (id) => NAMES[id] || NAMES.foto;

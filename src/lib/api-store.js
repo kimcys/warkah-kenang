@@ -1,0 +1,199 @@
+// Store backed by the Warkah Kenang API (api/: a Worker with D1 and R2). Same interface as store.js and firebase-store.js.
+//
+// It talks to the API on its own origin: the API refuses cross-origin writes and its session cookie is same-origin. In
+// production the app is served by the same Worker; in development Vite proxies /api and /media (see vite.config.js).
+//
+//   guests    GET /api/e/<slug>, GET/POST /api/e/<slug>/memories, PUT .../reaction, GET/POST .../comments, GET /media/...
+//   couple    email-code sign-in (/api/auth/otp/*), then /api/events/<id>/memories, /status, DELETE, PATCH settings
+//
+// `base`, `fetch` and `storage` are injectable so the store can be tested against the real API without a browser.
+import { ALL_REACTIONS, DEFAULT_REACTION } from "./reactions.js";
+
+const SETTING_DEFAULTS = { autoApprove: "off", thanks: "", quiz: [] };
+const SETTING_KEYS = ["autoApprove", "thanks", "quiz", "prompts"];
+const PAGE = 100;
+const MAX_PAGES = 20; // 2000 memories; the wall shows the newest first
+
+const enc = encodeURIComponent;
+
+function browserStorage() {
+  return {
+    getItem: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+    setItem: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+    removeItem: (k) => { try { localStorage.removeItem(k); } catch { /* private mode */ } }
+  };
+}
+
+/**
+ * @param {object} [options]
+ * @param {string} [options.base] origin prefix for every request; "" (the default) means the page's own origin
+ * @param {typeof fetch} [options.fetch]
+ * @param {{ getItem(k: string): string | null, setItem(k: string, v: string): void, removeItem(k: string): void }} [options.storage] localStorage by default
+ */
+export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
+  const send = fetchImpl || ((...args) => fetch(...args));
+  const ls = storage || browserStorage();
+  const settings = new Map(); // slug -> { autoApprove, thanks, quiz }, taken from the event config
+  const eventIds = new Map(); // slug -> event id, for events the signed-in user owns
+  let user = null;
+
+  const lsGet = (key, fallback) => { try { return JSON.parse(ls.getItem(key)) ?? fallback; } catch { return fallback; } };
+  const lsSet = (key, value) => ls.setItem(key, JSON.stringify(value));
+  const deviceId = () => {
+    let id = lsGet("kenang-device", null); // same key as the Firebase store, so a phone keeps its identity across backends
+    if (!id) { id = crypto.randomUUID(); lsSet("kenang-device", id); }
+    return id;
+  };
+  const readMine = (slug) => lsGet(`kenang-react-${slug}`, {});
+  const writeMine = (slug, map) => lsSet(`kenang-react-${slug}`, map);
+
+  /** JSON in, JSON out. Failures throw an Error carrying `.status` and `.code` (the screens read `.status`). */
+  async function api(path, { method = "GET", json, form } = {}) {
+    const init = { method, credentials: "same-origin", headers: {} };
+    if (json !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(json); }
+    if (form) init.body = form; // the browser sets the multipart boundary itself
+    const res = await send(`${base}${path}`, init);
+    const body = (res.headers.get("content-type") || "").includes("application/json") ? await res.json().catch(() => null) : null;
+    if (!res.ok) throw Object.assign(new Error(body?.error || `http_${res.status}`), { status: res.status, code: body?.error || `http_${res.status}` });
+    // A static host answering an unknown path with index.html is "no API here", not data.
+    if (body === null) throw Object.assign(new Error("not_json"), { status: res.status, code: "not_json" });
+    return body;
+  }
+
+  const toMemory = (slug) => (m) => ({ ...m, slug, mediaUrl: m.mediaUrl ? `${base}${m.mediaUrl}` : "" });
+
+  async function pageAll(path) {
+    const out = [];
+    let cursor = "";
+    for (let i = 0; i < MAX_PAGES; i++) {
+      const sep = path.includes("?") ? "&" : "?";
+      const page = await api(`${path}${sep}limit=${PAGE}${cursor ? `&cursor=${enc(cursor)}` : ""}`);
+      out.push(...page.memories);
+      if (!page.nextCursor) break;
+      cursor = page.nextCursor;
+    }
+    return out;
+  }
+
+  /** The id of an event the signed-in user owns. Anyone else gets a 404, like the API gives. */
+  async function ownerEventId(slug) {
+    if (!eventIds.has(slug)) {
+      const { weddings } = await api("/api/weddings");
+      for (const w of weddings) for (const e of w.events || []) eventIds.set(e.slug, e.id);
+    }
+    const id = eventIds.get(slug);
+    if (!id) throw Object.assign(new Error("not_owner"), { status: 404, code: "not_owner" });
+    return id;
+  }
+
+  return {
+    mode: "api",
+    secured: true, // the couple's page needs a sign-in
+    hasStudio: false, // events are created by the couple, not in Studio
+
+    /* ----- couple sign-in: a code sent by email ----- */
+    emailCode: {
+      request: (email) => api("/api/auth/otp/request", { method: "POST", json: { email } }),
+      async verify(email, code) {
+        user = (await api("/api/auth/otp/verify", { method: "POST", json: { email, code } })).user;
+        eventIds.clear();
+        return user;
+      }
+    },
+    async whenAuth() {
+      try { user = (await api("/api/auth/me")).user; } catch (err) {
+        if (err.status !== 401 && err.code !== "not_json") throw err;
+        user = null;
+      }
+      return user;
+    },
+    get user() { return user; },
+    async signIn() { throw new Error("Sign in with an emailed code: use emailCode.request and emailCode.verify."); },
+    async signOut() {
+      await api("/api/auth/logout", { method: "POST", json: {} }).catch(() => {});
+      user = null;
+      eventIds.clear();
+    },
+
+    /* ----- event config, settings, codes ----- */
+    async loadEventConfig(slug) {
+      let event;
+      try { event = (await api(`/api/e/${enc(slug)}`)).event; } catch (err) {
+        if (err.status === 404 || err.code === "not_json") return null;
+        throw err;
+      }
+      settings.set(slug, { autoApprove: event.autoApprove, thanks: event.thanks, quiz: event.quiz });
+      return event;
+    },
+    async findCode(code) {
+      try { return (await api(`/api/codes/${enc(code)}`)).slug; } catch (err) {
+        if (err.status === 404 || err.code === "not_json") return null;
+        throw err;
+      }
+    },
+    preload() { /* settings arrive with the event config */ },
+    getSettings: (slug) => ({ ...SETTING_DEFAULTS, ...(settings.get(slug) || {}) }),
+    async setSettings(slug, patch) {
+      const before = this.getSettings(slug);
+      settings.set(slug, { ...before, ...patch }); // the page reads it straight away
+      try {
+        const body = Object.fromEntries(Object.entries(patch).filter(([k]) => SETTING_KEYS.includes(k)));
+        await api(`/api/events/${await ownerEventId(slug)}`, { method: "PATCH", json: { settings: body } });
+      } catch (err) {
+        settings.set(slug, before);
+        throw err;
+      }
+    },
+
+    /* ----- memories ----- */
+    // "approved" is what guests see (public, cached at the edge). Anything else is the couple's view and needs a sign-in.
+    async listMemories(slug, { status } = {}) {
+      const list = status === "approved"
+        ? await pageAll(`/api/e/${enc(slug)}/memories`)
+        : await pageAll(`/api/events/${await ownerEventId(slug)}/memories${status ? `?status=${enc(status)}` : ""}`);
+      return list.map(toMemory(slug));
+    },
+
+    async addMemory(slug, memory, blob, { status } = {}) {
+      const form = new FormData();
+      form.set("type", memory.type);
+      for (const k of ["name", "message", "frame", "prompt"]) if (memory[k]) form.set(k, String(memory[k]));
+      if (memory.captions) form.set("captions", String(memory.captions).slice(0, 600));
+      if (memory.private) form.set("private", "1");
+      if (blob) form.set("file", blob, blob.name || memory.type);
+      // The couple's own photos (status given) go through the owner route and arrive approved.
+      const path = status ? `/api/events/${await ownerEventId(slug)}/memories` : `/api/e/${enc(slug)}/memories`;
+      return (await api(path, { method: "POST", form })).memory.id;
+    },
+
+    async setStatus(slug, id, status) { await this.setStatusMany(slug, [id], status); },
+    async setStatusMany(slug, ids, status) {
+      const eventId = await ownerEventId(slug);
+      for (let i = 0; i < ids.length; i += 200) {
+        await api(`/api/events/${eventId}/memories/status`, { method: "POST", json: { ids: ids.slice(i, i + 200), status } });
+      }
+    },
+    async removeMemory(slug, id) { await api(`/api/events/${await ownerEventId(slug)}/memories/${enc(id)}`, { method: "DELETE" }); },
+
+    /* ----- reactions: one per device (tapping the same one again takes it back) ----- */
+    async react(slug, id, emoji = DEFAULT_REACTION) {
+      if (!ALL_REACTIONS.includes(emoji)) emoji = DEFAULT_REACTION;
+      const mine = readMine(slug);
+      const after = mine[id] === emoji ? null : emoji;
+      const res = await api(`/api/e/${enc(slug)}/memories/${enc(id)}/reaction`, { method: "PUT", json: { deviceId: deviceId(), emoji: after } });
+      after ? (mine[id] = after) : delete mine[id];
+      writeMine(slug, mine);
+      return { reactions: res.reactions, hearts: res.hearts, mine: after };
+    },
+    myReaction: (slug, id) => readMine(slug)[id] || null,
+
+    /* ----- comments on an approved memory ----- */
+    async listComments(slug, id) { return (await api(`/api/e/${enc(slug)}/memories/${enc(id)}/comments`)).comments; },
+    async addComment(slug, id, { name, text }) {
+      return (await api(`/api/e/${enc(slug)}/memories/${enc(id)}/comments`, { method: "POST", json: { name, text } })).comment;
+    },
+    async removeComment(slug, id, commentId) {
+      await api(`/api/events/${await ownerEventId(slug)}/comments/${enc(commentId)}`, { method: "DELETE" });
+    }
+  };
+}

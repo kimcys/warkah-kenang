@@ -1,7 +1,16 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 
 // Single-page app: every /<slug>/... path serves index.html (see firebase.json rewrites).
-export default defineConfig({
-  server: { host: true, port: 5180 },
-  build: { target: "es2020", sourcemap: false }
+// With VITE_API=1 the new API runs next to the app: in development /api and /media are proxied to the API Worker
+// (`npm run dev` in api/, port 8787 by default) so the app and the API share one origin, as they will in production.
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  const target = env.VITE_API_PROXY || "http://localhost:8787";
+  // The API refuses writes whose Origin is not its own, and in development it is reached on another port. The proxy therefore
+  // presents the target's origin, which is what the browser's own origin will be once the app and API share one host.
+  const viaProxy = { target, changeOrigin: true, configure: (proxy) => proxy.on("proxyReq", (req) => { if (req.getHeader("origin")) req.setHeader("origin", target); }) };
+  return {
+    server: { host: true, port: 5180, proxy: env.VITE_API ? { "/api": viaProxy, "/media": viaProxy } : undefined },
+    build: { target: "es2020", sourcemap: false }
+  };
 });

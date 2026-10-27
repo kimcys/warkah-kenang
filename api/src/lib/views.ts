@@ -82,7 +82,7 @@ export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, no
     name: e.name,
     couple: { first: w.partner1, second: w.partner2, firstFull: w.partner1_full ?? w.partner1, secondFull: w.partner2_full ?? w.partner2 },
     date,
-    dateLabel: date ? dateLabel(date) : null,
+    dateLabel: date ? dateLabel(date) : "", // the app prints this directly
     venue: w.venue,
     package: ent.package,
     accessDays: ent.access_days,
@@ -95,6 +95,7 @@ export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, no
     photoCap: ent.photo_cap,
     hashtag: e.hashtag,
     eventCode: e.event_code,
+    thanks: settings.thanks ?? "",
     prompts: settings.prompts,
     quiz: settings.quiz,
     autoApprove: settings.autoApprove,

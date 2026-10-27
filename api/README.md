@@ -89,5 +89,7 @@ Done: health, schema (0001 to 0005), email-code sign-in, weddings, events, entit
 (upload, list, moderation, reactions, comments, media, cleanup).
 Remote D1 has 0001 only; 0002 to 0005, the routes and the cron are **not deployed**.
 The CHIP adapter has **not been run against a live CHIP sandbox**.
-Not built: the app's `api-store.js` (so the app still talks to Firebase), Resend wiring, promo codes, add-ons, a screen for flagged orders.
-Next: `src/lib/api-store.js` implementing the store interface against these routes, behind a per-event flag.
+The app side is `../src/lib/api-store.js` (store interface over these routes) and `../src/lib/router-store.js` (picks the backend per event).
+Verified in a real browser (guest upload, emailed-code sign-in, moderation, reactions, comments, settings) against a local Worker.
+Not built: serving the app from this Worker (needed for production, same origin), Resend wiring, promo codes, add-ons, a screen for flagged orders, the couple dashboard for creating weddings.
+Next: host the built app from the Worker (static assets) so the app and API share one origin, then deploy to staging.

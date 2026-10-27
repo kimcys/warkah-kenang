@@ -196,6 +196,8 @@ describe("public event config", () => {
       videoMaxSeconds: 0,
       photoCap: 10,
       eventCode: event.eventCode,
+      thanks: "",
+      autoApprove: "off",
       features: { reactions: true, video: false, zip: false }
     });
     const text = JSON.stringify(cfg);

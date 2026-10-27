@@ -38,7 +38,7 @@ export function studio({ go }) {
   const header = (title, back) => h("header", { class: "bar" }, back ? h("button", { class: "iconbtn", "aria-label": "Kembali", onclick: back }, icon("back")) : null, h("h1", {}, title));
   let filter = "active";
 
-  if (store.mode !== "firebase") {
+  if (!(store.hasStudio ?? store.mode === "firebase")) {
     show(header("Studio Warkah"), h("p", { class: "muted center pad2" }, "Studio hanya tersedia apabila Firebase dihidupkan (.env)."));
     return root;
   }
