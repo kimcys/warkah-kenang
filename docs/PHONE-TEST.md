@@ -100,7 +100,8 @@ Money path (Phone A, then the admin):
 - [ ] **Tetapan:** choose **Ucapan bertulis sahaja**, then send a wish from Phone B: it appears on the wall **at once** while a photo still waits.
 - [ ] **Tetapan:** write a **thank-you note**; Phone B sees it after sending.
 - [ ] **Kuiz:** add a question; Phone B can play it.
-- [ ] **Muat turun:** download one photo to the phone. The **Standee** page opens and its QR scans.
+- [ ] **Muat turun:** download one photo to the phone.
+- [ ] **Reka kod QR** (dashboard, Ringkasan): six looks (Klasik, Marun, Minimal, Botani, Songket, Kertas) each show a real small preview. **Ayat:** change the occasion line and add a note, and the sheet updates; turn the hashtag, code and steps on and off. **Semak & cetak:** pick A6, A5, A4 or A3. **Cetak / simpan PDF** opens the print dialog on the chosen paper (a laptop is easier for this; on a phone use Save as PDF) and the printed page is one sheet. Scan the QR from a screen and from a printout with a second phone: it opens the guest page. Leave the page and come back: your design is still there (it is kept on that device). **Muat turun kod QR sahaja** saves a PNG.
 - [ ] **Slideshow** (`/<link>/slideshow`) on a laptop or TV: an approved photo appears within about 5 seconds.
 
 ### E. The wall

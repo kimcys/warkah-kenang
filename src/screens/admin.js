@@ -95,7 +95,7 @@ function adminPage({ event, slug, go, mount }) {
         stat(count("photo", "strip"), "Gambar"), stat(count("message"), "Ucapan"), stat(count("voice"), "Nota suara"), stat(count("video", "boomerang"), "Video")),
       eyebrow("Alat majlis"),
       h("div", { class: "tools" },
-        tool("play", "Persembahan", () => go(`/${slug}/slideshow`)), tool("grid", "Standee QR", () => go(`/${slug}/standee`)),
+        tool("play", "Persembahan", () => go(`/${slug}/slideshow`)), tool("grid", "Reka kod QR", () => go(`/${slug}/standee`)),
         tool("book", "Album", () => go(`/${slug}/keepsake`)), tool("chart", "Laporan", () => go(`/${slug}/report`)))
     ];
   }

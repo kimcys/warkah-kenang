@@ -1,44 +1,120 @@
-import { h, icon } from "../lib/dom.js";
+import { h, icon, toast } from "../lib/dom.js";
 import { qrDataUrl } from "../lib/qr.js";
 import { kenangUrl } from "../lib/events.js";
+import { MAX, SIZES, TEMPLATES, draftKey, normalizeDesign, pageRule, sheetDate } from "../lib/standee.js";
 
-// Print-ready QR standee / table card on cream paper with a double gold border. "Cetak" opens the print dialog
-// (Save as PDF works). The occasion line defaults to "Walimatul Urus"; an event can set `occasion` to change it.
-const SIZES = [["a4", "Standee A4"], ["a5", "Kad A5"], ["a6", "Kad meja A6"]];
+// The QR designer, for the couple: 1 pick a look and a paper size, 2 the words, 3 check and print (or save as PDF for a print shop).
+// The draft is kept on this phone as it is edited. The sheet is built from the same function for the big preview, the small look
+// pickers and the printed page, and everything on it is sized in cqw (a share of the sheet's width), so all three always match.
+const STEPS = [["design", "Reka bentuk"], ["words", "Ayat"], ["print", "Semak & cetak"]];
+
+function loadDraft(slug) {
+  try { return normalizeDesign(JSON.parse(localStorage.getItem(draftKey(slug)))); } catch { return normalizeDesign(null); }
+}
+
+/** The printable sheet. `design` is a normalized design; `qr` is a data URL. */
+export function sheetNode({ event, design, qr, url }) {
+  const dark = design.template === "marun";
+  return h("section", { class: `qrs tpl-${design.template} size-${design.size}` },
+    h("div", { class: "qrs-frame" },
+      h("div", { class: "qrs-in" },
+        h("div", { class: "qrs-top" },
+          design.occasion ? h("span", { class: "qrs-eyebrow" }, design.occasion) : null,
+          h("h2", { class: "qrs-names" }, `${event.couple.first} & ${event.couple.second}`),
+          event.date ? h("span", { class: "qrs-date" }, sheetDate(event.date)) : null),
+        design.tagline ? h("p", { class: "qrs-tag" }, design.tagline) : null,
+        h("div", { class: "qrs-qrbox" }, h("img", { class: "qrs-qr", src: qr, alt: "Kod QR kenangan" })),
+        design.showSteps ? h("div", { class: "qrs-steps" }, h("span", {}, "1 · Imbas"), h("i", {}, "·"), h("span", {}, "2 · Swafoto / ucapan"), h("i", {}, "·"), h("span", {}, "3 · Hantar")) : null,
+        h("div", { class: "qrs-code" },
+          design.showHashtag && event.hashtag ? h("strong", {}, event.hashtag) : null,
+          design.showCode && event.eventCode ? h("span", {}, `atau taip kod ${event.eventCode} di ${new URL(url).host}/join`) : null,
+          design.note ? h("em", {}, design.note) : null),
+        h("img", { class: "qrs-credit", src: dark ? "/brand/credit-dark.png" : "/brand/credit-light.png", alt: "Kad oleh warkah" }))));
+}
 
 export function standee({ event, slug, go }) {
-  let size = "a5";
-  const sheet = h("section", { class: "sheet a5" });
-  const chips = h("div", { class: "chips no-print center-chips" });
   const url = kenangUrl(slug);
+  let design = loadDraft(slug);
+  let step = "design";
+  let qr = "";
 
-  const draw = async () => {
-    const qr = await qrDataUrl(url, { size: 800, dark: event.theme.ink });
-    sheet.className = `sheet ${size}`;
-    sheet.replaceChildren(
-      h("div", { class: "sheet-frame" }, h("div", { class: "sheet-in" },
-        h("div", { class: "s-top" },
-          h("span", { class: "s-eyebrow" }, event.occasion || "Walimatul Urus"),
-          h("h2", { class: "sheet-names" }, `${event.couple.first} & ${event.couple.second}`),
-          h("span", { class: "s-date" }, event.date.split("-").reverse().join(" · "))),
-        h("p", { class: "s-tag" }, "Tinggalkan sedikit kenangan bersama kami"),
-        h("div", { class: "qrwrap" }, h("img", { class: "sheet-qr", src: qr, alt: "Kod QR kenangan" })),
-        h("div", { class: "s-steps" }, h("span", {}, "1 · Imbas"), h("i", {}, "·"), h("span", {}, "2 · Swafoto / ucapan"), h("i", {}, "·"), h("span", {}, "3 · Hantar")),
-        h("div", { class: "s-code" }, event.hashtag ? h("strong", {}, event.hashtag) : null,
-          event.eventCode ? h("span", {}, `atau taip kod ${event.eventCode} di ${location.host}/join`) : null),
-        h("img", { class: "s-credit", src: "/brand/credit-light.png", alt: "Kad oleh warkah" })))
-    );
-    chips.replaceChildren(...SIZES.map(([k, label]) => h("button", { class: k === size ? "on" : "", onclick: () => { size = k; draw(); } }, label)));
+  const pageStyle = h("style", {});
+  const preview = h("div", { class: "qrs-stage" });
+  const panel = h("div", { class: "qrs-panel no-print" });
+  const tabs = h("div", { class: "qrs-tabs no-print", role: "tablist" });
+  const savedNote = h("p", { class: "muted center no-print qrs-saved", role: "status" });
+
+  const persist = () => {
+    try { localStorage.setItem(draftKey(slug), JSON.stringify(design)); savedNote.textContent = "Draf disimpan di telefon ini."; } catch { savedNote.textContent = ""; }
   };
-  draw();
+  const change = (patch, { redrawPanel = false } = {}) => {
+    design = normalizeDesign({ ...design, ...patch });
+    pageStyle.textContent = pageRule(design.size);
+    drawPreview();
+    if (redrawPanel) drawPanel();
+    persist();
+  };
+
+  const drawPreview = () => { if (qr) preview.replaceChildren(sheetNode({ event, design, qr, url })); };
+
+  const drawTabs = () => tabs.replaceChildren(...STEPS.map(([id, label], i) =>
+    h("button", { role: "tab", "aria-selected": String(step === id), class: step === id ? "on" : "", onclick: () => { step = id; drawTabs(); drawPanel(); } }, `${i + 1} · ${label}`)));
+
+  const toggle = (key, label) => h("label", { class: "consent slim" },
+    h("input", { type: "checkbox", checked: design[key], onchange: (e) => change({ [key]: e.target.checked }) }), h("span", {}, label));
+  const field = (key, label, hint) => {
+    const el = h("input", { type: "text", maxlength: MAX[key], value: design[key], autocomplete: "off" });
+    el.addEventListener("input", () => change({ [key]: el.value }));
+    return h("label", { class: "field flat" }, label, el, hint ? h("span", { class: "muted" }, hint) : null);
+  };
+
+  const designPanel = () => [
+    h("p", { class: "eyebrow section-label" }, "Pilih rekaan"),
+    h("div", { class: "qrs-looks" }, TEMPLATES.map(([id, label]) =>
+      h("button", { class: `qrs-look${design.template === id ? " on" : ""}`, "aria-pressed": String(design.template === id), onclick: () => change({ template: id }, { redrawPanel: true }) },
+        h("span", { class: "qrs-mini" }, qr ? sheetNode({ event, design: { ...design, template: id, size: "a6" }, qr, url }) : null),
+        h("strong", {}, label)))),
+    h("div", { class: "btnrow" }, h("button", { class: "btn primary", onclick: () => { step = "words"; drawTabs(); drawPanel(); } }, "Seterusnya: ayat"))
+  ];
+  const wordsPanel = () => [
+    field("occasion", "Jenis majlis", "Cth. Walimatul Urus, Majlis Pertunangan, Aqiqah."),
+    field("tagline", "Ayat jemputan"),
+    field("note", "Pesanan tambahan (pilihan)", "Cth. Sila senyum dan kongsi!"),
+    h("div", { class: "qrs-toggles" },
+      toggle("showSteps", "Tunjuk 3 langkah (Imbas, Swafoto, Hantar)"),
+      toggle("showHashtag", "Tunjuk hashtag"),
+      toggle("showCode", "Tunjuk kod majlis untuk yang tidak boleh mengimbas")),
+    h("div", { class: "btnrow" }, h("button", { class: "btn primary", onclick: () => { step = "print"; drawTabs(); drawPanel(); } }, "Seterusnya: semak & cetak"))
+  ];
+  const printPanel = () => [
+    h("p", { class: "eyebrow section-label" }, "Saiz kertas"),
+    h("div", { class: "qrs-sizes", role: "radiogroup", "aria-label": "Saiz kertas" }, SIZES.map((s) =>
+      h("button", { class: `qrs-size${design.size === s.id ? " on" : ""}`, role: "radio", "aria-checked": String(design.size === s.id), onclick: () => change({ size: s.id }, { redrawPanel: true }) },
+        h("strong", {}, s.label), h("span", {}, s.use), h("small", {}, `${s.w} × ${s.h} mm`)))),
+    h("div", { class: "fstack" },
+      h("button", { class: "btn primary", onclick: () => window.print() }, icon("download"), "Cetak / simpan PDF"),
+      h("button", { class: "btn light", onclick: downloadQr }, icon("download"), "Muat turun kod QR sahaja (PNG)")),
+    h("p", { class: "muted" }, "Pada dialog cetak, pilih saiz kertas yang sama, skala 100% dan tiada pengepala. Untuk kedai cetak, pilih \"Save as PDF\" dan hantar fail itu."),
+    h("p", { class: "muted" }, "Kod QR membawa tetamu terus ke halaman anda, jadi ia tidak perlu dicetak semula jika anda menukar rekaan.")
+  ];
+  const drawPanel = () => panel.replaceChildren(...({ design: designPanel, words: wordsPanel, print: printPanel }[step])());
+
+  async function downloadQr() {
+    try {
+      const big = await qrDataUrl(url, { size: 2000, dark: event.theme.ink });
+      const a = h("a", { href: big, download: `kod-qr-${slug}.png` });
+      document.body.append(a); a.click(); a.remove();
+    } catch (e) { console.error(e); toast("Tidak dapat menyediakan kod QR."); }
+  }
+
+  pageStyle.textContent = pageRule(design.size);
+  drawTabs(); drawPanel();
+  qrDataUrl(url, { size: 1600, dark: event.theme.ink }).then((data) => { qr = data; drawPreview(); drawPanel(); });
 
   return h("main", { class: "page standee" },
+    pageStyle,
     h("header", { class: "bar no-print" },
       h("button", { class: "iconbtn", "aria-label": "Kembali", onclick: () => go(`/${slug}/admin`) }, icon("back")),
-      h("h1", {}, "Standee QR")),
-    chips,
-    sheet,
-    h("div", { class: "page-pad no-print" }, h("button", { class: "btn primary", onclick: () => window.print() }, icon("download"), "Cetak / simpan PDF")),
-    h("p", { class: "muted center no-print pad20" }, "Pilih \"Save as PDF\" pada dialog cetak untuk menghantar ke kedai cetak.")
-  );
+      h("h1", {}, "Reka kod QR")),
+    preview, tabs, panel, savedNote);
 }
