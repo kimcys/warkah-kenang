@@ -1,3 +1,5 @@
+> **Superseded.** This set describes the first, Firebase-only version of the app (guest pages in demo mode). For the current system, with the couple's account, dashboard, QR designer, camera frames, Live Wall, public site and laptop layouts, and a screenshot of every screen, see [`docs/ui-audit`](../ui-audit/README.md).
+
 # Warkah Kenang: design handoff
 
 Everything a designer (or Claude Design) needs to revamp the app: what it is, every screen with a screenshot, the
