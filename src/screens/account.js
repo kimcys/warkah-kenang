@@ -17,6 +17,8 @@ export function account({ go, path = [] }) {
   const view = h("div", { class: "acct" });
   const show = (...nodes) => { view.replaceChildren(...nodes); window.scrollTo(0, 0); };
   const page = (...nodes) => h("main", { class: "page" }, ...nodes);
+  // On a laptop the account pages use the whole window: "wide" pages fill it, "cols" pages flow into two columns, the rest (forms) stay a readable width.
+  const wide = (el, cols = false) => (el.classList.add("wide"), cols && el.classList.add("cols"), el);
   const header = (title, back, right) => h("header", { class: "bar" },
     back ? h("button", { class: "iconbtn", "aria-label": "Kembali", onclick: back }, icon("back")) : null,
     h("h1", {}, title), right || null);
@@ -67,7 +69,7 @@ export function account({ go, path = [] }) {
 
   /** /app, /app/upgrade/<weddingId>, or /app/billing/success|failed?order=<id> (where the payment provider sends the couple back). */
   function route() {
-    const ctx = { api, go, show, page, header, waiting, signIn, view, field, input };
+    const ctx = { api, go, show, page, header, waiting, signIn, view, field, input, wide };
     const [section, a] = path;
     if (section === "admin") return staffView(ctx);
     if (section === "edit" && a) return editView(ctx, a);
@@ -116,11 +118,11 @@ export function account({ go, path = [] }) {
       return banner ? h("div", { class: "evmain banner" }, h("p", {}, banner.text), h("a", { class: "btn light slim", href: banner.url }, "Teruskan")) : null;
     };
 
-    show(page(
+    show(wide(page(
       header("Majlis saya", null, accountLinks()),
       notice ? h("p", { class: "muted pad20" }, notice) : null,
-      h("div", { class: "fstack" }, ...weddings.map(card)),
-      h("div", { class: "page-pad" }, h("button", { class: "btn primary", onclick: () => weddingForm(weddings.length) }, "Cipta majlis perkahwinan baharu"))));
+      h("div", { class: "fstack cards" }, ...weddings.map(card)),
+      h("div", { class: "page-pad" }, h("button", { class: "btn primary", onclick: () => weddingForm(weddings.length) }, "Cipta majlis perkahwinan baharu")))));
   }
 
   /* ---------- create a wedding and its first event ---------- */

@@ -46,6 +46,12 @@ Money path (Phone A, then the admin):
 
 ## Full checklist
 
+### Laptop layout (open these on a laptop or desktop browser, 1000 px wide or more)
+- [ ] Couple pages use the whole window, not a phone column: **/app** (weddings side by side), **Ubah butiran** (two columns with a sticky live preview), the **dashboard** (header across the top, the five sections down the left, content beside them; **Tetapan** in two columns; **Semakan** in two columns with the approve bar under the content), **Reka kod QR** (the sheet on the left, controls on the right), **Laporan**, **Album**, and the sign-in screen (a centred card).
+- [ ] Staff **/app/admin** lists the weddings in two columns with a narrow search box.
+- [ ] **Guest pages stay a phone-width column** even on a laptop: the landing page, **Cipta Kenangan**, the wall, the quiz, `/join` and the `/w/...` page.
+- [ ] On a phone every page above is the same single column as before, with no sideways scrolling.
+
 ### A0. The public pages (any phone, no sign-in)
 - [ ] `/` shows the maroon home page: **Dinding kenangan majlis anda…**, the three steps, features, pricing cards and the FAQ. No sideways scrolling, nothing cut off, and the buttons are easy to hit.
 - [ ] **Cipta majlis percuma** goes to `/app`. **Lihat contoh dinding** opens the demo wall at `/demo`. **Log masuk** goes to `/app`.

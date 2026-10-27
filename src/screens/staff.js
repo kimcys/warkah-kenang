@@ -6,14 +6,14 @@ import { grantError, money, parseRinggit } from "../lib/billing-view.js";
 // Staff tool at /app/admin: find the couple who wrote to us on WhatsApp and activate the package they paid for.
 // Only accounts with the admin role get past the server (api/src/routes/admin.ts); this screen also refuses everyone else.
 export async function staffView(ctx) {
-  const { api, go, show, page, header, signIn } = ctx;
+  const { api, go, show, page, header, signIn, wide } = ctx;
   const back = () => go("/app");
   if (api.user?.role !== "admin") {
     show(page(header("Aktifkan pakej", back), h("p", { class: "muted center pad2" }, "Halaman ini hanya untuk admin.")));
     return;
   }
 
-  const results = h("div");
+  const results = h("div", { class: "staff-results" });
   const status = h("p", { class: "muted pad20" });
   const query = h("input", { type: "search", placeholder: "E-mel pasangan, pautan majlis atau ID", autocomplete: "off", "aria-label": "Cari" });
 
@@ -79,6 +79,6 @@ export async function staffView(ctx) {
   const form = h("form", { class: "panel", onsubmit: (e) => { e.preventDefault(); search(); } },
     h("p", { class: "muted" }, "Cari pasangan yang menghubungi anda di WhatsApp, kemudian aktifkan pakej selepas anda menerima bayaran."),
     query, h("button", { class: "btn light", type: "submit" }, "Cari"));
-  show(page(header("Aktifkan pakej", back), form, status, results));
+  show(wide(page(header("Aktifkan pakej", back), form, status, results)));
   search();
 }

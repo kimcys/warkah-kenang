@@ -8,7 +8,7 @@ import { cropCover } from "./cover-crop.js";
 // hashtag and welcome greeting, the colours, and removing an event. The guest link (slug) is never editable: it is on printed QR codes.
 // Runs inside the account page (account.js), which passes its helpers in `ctx`.
 export async function editView(ctx, weddingId) {
-  const { api, go, show, page, header, waiting, signIn, input } = ctx;
+  const { api, go, show, page, header, waiting, signIn, input, wide } = ctx;
   // Same labelled input as the account page, in the flat style (no side padding) because it sits inside a panel.
   const field = (label, el, hint) => ctx.field(label, el, hint, { flat: true });
   const back = () => go("/app");
@@ -190,7 +190,7 @@ export async function editView(ctx, weddingId) {
       h("div", { class: "btnrow" }, save, h("button", { class: "btn light slim", onclick: () => window.open(`/${e.slug}`, "_blank", "noopener") }, "Lihat halaman tetamu"), del));
   };
 
-  show(page(
+  show(wide(page(
     header("Ubah butiran", back),
     hubPanel,
     h("section", { class: "panel" }, h("h2", { class: "serif" }, "Pasangan"),
@@ -200,6 +200,6 @@ export async function editView(ctx, weddingId) {
     h("section", { class: "panel" }, h("h2", { class: "serif" }, "Warna halaman tetamu"), swatches, customBox,
       h("h2", { class: "serif sub-h" }, "Hiasan halaman"), decoBox, tErr, tSave),
     previewPanel,
-    ...(wedding.events || []).map(eventCard)));
+    ...(wedding.events || []).map(eventCard)), true));
   reloadPreview();
 }

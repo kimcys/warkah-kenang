@@ -70,6 +70,7 @@ function adminPage({ event, slug, go, mount }) {
   const TABS = () => [["ringkasan", "Ringkasan"], ["semakan", pending().length ? `Semakan · ${pending().length}` : "Semakan"], ["kuiz", "Kuiz"], ["muat", "Muat turun"], ["tetapan", "Tetapan"]];
   const render = () => {
     tabsEl.replaceChildren(...TABS().map(([k, label]) => h("button", { class: k === tab ? "on" : "", "aria-current": k === tab ? "page" : null, onclick: () => { tab = k; render(); window.scrollTo(0, 0); } }, label)));
+    body.dataset.tab = tab; // lets the desktop layout lay each tab out in its own way
     body.replaceChildren(...({ ringkasan: summary, semakan: review, kuiz: quizEditor, muat: downloads, tetapan: settingsTab }[tab])().filter(Boolean));
     modal.replaceChildren(...(tab === "semakan" && pendView === "pending" && pending().length ? [reviewBar()] : []));
   };

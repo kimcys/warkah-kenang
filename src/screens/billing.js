@@ -12,7 +12,7 @@ const items = (lines) => h("ul", { class: "plan" }, ...lines.map((line) => h("li
 const pay = (url) => { if (!isHttpUrl(url)) throw Object.assign(new Error("bad_url"), { code: "payment_failed" }); location.assign(url); };
 
 export async function upgradeView(ctx, weddingId) {
-  const { api, go, show, page, header, waiting, signIn } = ctx;
+  const { api, go, show, page, header, waiting, signIn, wide } = ctx;
   const back = () => go("/app");
   show(waiting("Naik taraf pakej"));
   let billing;
@@ -68,7 +68,7 @@ export async function upgradeView(ctx, weddingId) {
   };
 
   const banner = pendingBanner(billing.pendingPayment);
-  show(page(
+  show(wide(page(
     header("Naik taraf pakej", back),
     h("section", { class: "panel" },
       h("p", { class: "muted" }, "Pakej anda sekarang"),
@@ -82,7 +82,7 @@ export async function upgradeView(ctx, weddingId) {
     ...(billing.offers.length
       ? [...billing.offers.map(card),
          manual ? null : h("p", { class: "muted pad20" }, upgradeNote(billing.offers))]
-      : [h("p", { class: "muted center pad2" }, "Anda sudah menggunakan pakej tertinggi.")])));
+      : [h("p", { class: "muted center pad2" }, "Anda sudah menggunakan pakej tertinggi.")])), true));
 }
 
 export async function resultView(ctx, kind, orderId) {
