@@ -89,7 +89,9 @@ export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, no
     couple: { first: w.partner1, second: w.partner2, firstFull: w.partner1_full ?? w.partner1, secondFull: w.partner2_full ?? w.partner2 },
     date,
     dateLabel: date ? dateLabel(date) : "", // the app prints this directly
-    venue: w.venue,
+    venue: (settings.location as string) || w.venue, // the event's own place if the couple set one
+    time: (settings.time as string) || null,
+    welcomeScreen: settings.welcomeScreen === true,
     package: ent.package,
     accessDays: ent.access_days,
     expiresAt,

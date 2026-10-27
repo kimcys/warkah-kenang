@@ -41,14 +41,17 @@ export function validateEventEdit(v, saved, today) {
   /** @type {Record<string, string>} */
   const errors = {};
   const name = text(v.name), date = text(v.date), hashtag = text(v.hashtag), welcome = text(v.welcome);
+  const time = text(v.time), location = text(v.location);
   if (!name) errors.name = "Isi nama majlis, cth. Majlis Resepsi."; else limit(errors, "name", name, 80);
   checkDate(errors, "date", date, saved?.date, today, { required: false });
   if (hashtag && !HASHTAG.test(hashtag)) errors.hashtag = "Guna huruf, nombor dan garis bawah sahaja (2 hingga 30 aksara).";
   limit(errors, "welcome", welcome, 280);
+  if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) errors.time = "Pilih masa yang sah.";
+  limit(errors, "location", location, 120);
   return {
     ok: Object.keys(errors).length === 0, errors,
     payload: { name, date: date || null, hashtag: hashtag ? `#${hashtag.replace(/^#/, "")}` : null },
-    settings: { welcome }
+    settings: { welcome, time, location, welcomeScreen: Boolean(v.welcomeScreen) }
   };
 }
 

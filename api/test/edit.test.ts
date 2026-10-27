@@ -35,7 +35,7 @@ describe("validateEventEdit", () => {
     const r = validateEventEdit({ ...ev, hashtag: "AimanAlyana", welcome: "  Terima kasih  " }, saved, TODAY);
     expect(r.ok).toBe(true);
     expect(r.payload).toEqual({ name: "Resepsi", date: null, hashtag: "#AimanAlyana" });
-    expect(r.settings).toEqual({ welcome: "Terima kasih" });
+    expect(r.settings).toEqual({ welcome: "Terima kasih", time: "", location: "", welcomeScreen: false });
   });
   it("refuses a bad hashtag, an empty name and a too-long welcome", () => {
     const r = validateEventEdit({ name: "", date: "", hashtag: "a b", welcome: "x".repeat(281) }, saved, TODAY);
@@ -120,5 +120,78 @@ describe("cropRect", () => {
     const far = dragCentre(base, -100000, 0, 300);
     const back = dragCentre({ ...base, ...far }, 30, 0, 300);
     expect(back.cx).toBeLessThan(far.cx);
+  });
+});
+
+import { MIN_CONTRAST, THEME_PRESETS as APP_PRESETS, contrast, deriveTheme, inkProblem, mix } from "../../src/lib/themes.js";
+import { timeLabel } from "../../src/lib/when.js";
+
+describe("the couple's own colours", () => {
+  it("measures contrast the way WCAG does", () => {
+    expect(contrast("#000000", "#FFFFFF")).toBeCloseTo(21, 0);
+    expect(contrast("#777777", "#777777")).toBeCloseTo(1, 5);
+  });
+  it("accepts every built-in theme (cream text is readable on its main colour) and refuses a pale main colour", () => {
+    for (const t of Object.values(APP_PRESETS) as Array<{ name: string; ink: string }>) expect(contrast(t.ink, "#F5EDE0"), t.name).toBeGreaterThanOrEqual(MIN_CONTRAST);
+    expect(inkProblem("#6B2119")).toBe("");
+    expect(inkProblem("#F0E68C")).toMatch(/terlalu cerah/);
+    expect(inkProblem("red")).toMatch(/sah/);
+  });
+  it("works out a full theme from two colours, which the API accepts", async () => {
+    const t = deriveTheme({ ink: "#1f3a5f", accent: "#c9a227", decoration: "songket" });
+    expect(t).toMatchObject({ name: "custom", ink: "#1F3A5F", accent: "#C9A227", layout: "framed", decoration: "songket" });
+    expect(t.soft).toMatch(/^#[0-9A-F]{6}$/); expect(t.paper).toMatch(/^#[0-9A-F]{6}$/);
+    expect(contrast(t.ink, t.paper)).toBeGreaterThan(7); // text on the page background stays readable
+    expect(mix("#000000", "#FFFFFF", 0.5)).toBe("#808080");
+    const h = harness();
+    const cookie = await h.signIn(`cu-${uniq()}@example.com`);
+    const { wedding } = await h.json(await h.call("POST", "/api/weddings", { partner1: "A", partner2: "B", weddingDate: "2027-01-15" }, cookie));
+    expect((await h.call("PATCH", `/api/weddings/${wedding.id}`, { theme: t }, cookie)).status).toBe(200);
+  });
+  it("has two more built-in themes, the same in the app and the API", () => {
+    expect(Object.keys(APP_PRESETS)).toEqual(["royal-gold", "lover", "glasshouse", "enchanted-garden", "midnight", "terracotta"]);
+  });
+});
+
+describe("timeLabel", () => {
+  it.each([["19:00", "ms", "7.00 malam"], ["09:30", "ms", "9.30 pagi"], ["13:15", "ms", "1.15 tengah hari"], ["16:45", "ms", "4.45 petang"], ["00:00", "ms", "12.00 pagi"], ["19:00", "en", "7:00 PM"], ["09:30", "en", "9:30 AM"], ["12:00", "en", "12:00 PM"], ["", "ms", ""], ["25:00", "ms", ""], ["7pm", "ms", ""]])("%s in %s", (hhmm, lang, out) => expect(timeLabel(hhmm, lang)).toBe(out));
+});
+
+describe("event time, place and welcome screen through the API", () => {
+  it("are saved, shown to guests, and the place falls back to the wedding's venue", async () => {
+    const h = harness();
+    const cookie = await h.signIn(`tp-${uniq()}@example.com`);
+    const { wedding } = await h.json(await h.call("POST", "/api/weddings", { partner1: "A", partner2: "B", weddingDate: "2027-01-15", venue: "Dewan Seri" }, cookie));
+    await grantPackage(env.DB, wedding.id, "foto", h.clock.now);
+    const { event } = await h.json(await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Resepsi" }, cookie));
+    let cfg = (await h.json(await h.call("GET", `/api/e/${event.slug}`))).event;
+    expect(cfg).toMatchObject({ venue: "Dewan Seri", time: null, welcomeScreen: false });
+    expect((await h.call("PATCH", `/api/events/${event.id}`, { settings: { time: "19:30", location: "Hotel Grand", welcomeScreen: true } }, cookie)).status).toBe(200);
+    cfg = (await h.json(await h.call("GET", `/api/e/${event.slug}`))).event;
+    expect(cfg).toMatchObject({ venue: "Hotel Grand", time: "19:30", welcomeScreen: true });
+    expect((await h.call("PATCH", `/api/events/${event.id}`, { settings: { location: "" } }, cookie)).status).toBe(200);
+    expect((await h.json(await h.call("GET", `/api/e/${event.slug}`))).event.venue).toBe("Dewan Seri");
+    for (const bad of [{ time: "7pm" }, { time: "24:00" }, { location: "x".repeat(121) }, { welcomeScreen: "yes" }]) {
+      expect((await h.call("PATCH", `/api/events/${event.id}`, { settings: bad }, cookie)).status, JSON.stringify(bad)).toBe(400);
+    }
+  });
+});
+
+describe("one link for the whole wedding", () => {
+  it("lists the wedding's open events, newest plan first by date, and hides deleted ones", async () => {
+    const h = harness();
+    const cookie = await h.signIn(`hub-${uniq()}@example.com`);
+    const { wedding } = await h.json(await h.call("POST", "/api/weddings", { partner1: "Aiman", partner2: "Alyana", weddingDate: "2027-01-15" }, cookie));
+    await grantPackage(env.DB, wedding.id, "penuh", h.clock.now);
+    const a = (await h.json(await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Resepsi", date: "2027-01-16" }, cookie))).event;
+    const b = (await h.json(await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Akad", date: "2027-01-14" }, cookie))).event;
+    await h.call("PATCH", `/api/events/${b.id}`, { settings: { time: "10:00", location: "Masjid" } }, cookie);
+    const res = await h.json(await h.call("GET", `/api/w/${wedding.slug}`));
+    expect(res.wedding).toMatchObject({ slug: wedding.slug, partner1: "Aiman", partner2: "Alyana" });
+    expect(res.events.map((e: { name: string }) => e.name)).toEqual(["Akad", "Resepsi"]);
+    expect(res.events[0]).toMatchObject({ slug: b.slug, time: "10:00", venue: "Masjid", closed: false });
+    await h.call("DELETE", `/api/events/${a.id}`, undefined, cookie);
+    expect((await h.json(await h.call("GET", `/api/w/${wedding.slug}`))).events).toHaveLength(1);
+    expect((await h.call("GET", "/api/w/no-such-wedding")).status).toBe(404);
   });
 });

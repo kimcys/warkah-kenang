@@ -91,6 +91,11 @@ Money path (Phone A, then the admin):
 - [ ] Per event: change the name, add a **hashtag** (a bad one like `a b!` is refused with a message) and an **Ucapan sambutan**. Phone B's landing page shows the hashtag and the greeting under the names.
 - [ ] **Gambar muka depan:** under an event, **Pilih gambar**, pick a photo from the phone (try a portrait photo and an iPhone HEIC one: HEIC may be refused with "Gunakan gambar JPG, PNG atau WebP", which is expected for now). A crop box opens: drag the picture with a finger, slide to zoom, **Guna gambar ini**. The cover appears in the editor, and on Phone B's guest page (within about 30 seconds) behind the names. **Tukar gambar** and **Buang gambar** work.
 - [ ] **Hiasan halaman:** pick **Botani**, **Kertas** and **Songket** in turn (**Simpan warna dan hiasan**). Phone B's landing page shows leaves in two corners, a paper grain with a double frame, and a gold woven band along the top and bottom. Names and buttons stay easy to read, also with a cover photo behind them.
+- [ ] **Masa mula** and **Tempat majlis ini**: set a time (try 19:30) and a place. Phone B's landing page shows them under the names ("7.30 malam · Hotel ...", in English "7:30 PM"). Leave the place empty and the wedding's venue is used.
+- [ ] **Skrin sambutan:** tick the box and save. Phone B opens the page with a full-screen welcome (names, greeting, **Masuk**); **Masuk** goes to the page, and it does not show again in the same visit.
+- [ ] **Warna:** six built-in colour sets plus **Warna sendiri**: pick a dark main colour and a gold colour and save. A very pale main colour is refused with a message. The guest page, frames and QR sheets use the new colours.
+- [ ] **Pratonton:** the phone frame in the editor shows the real guest page (**Sambutan**, **Halaman**, **Dinding**) and refreshes after each save.
+- [ ] **Satu pautan untuk semua majlis** (`/w/<link>`): with two events, the page lists both with date, time and place; each opens its own page. A closed event is greyed out.
 - [ ] The guest link under each event says it cannot be changed. Choosing a date in the past is refused.
 - [ ] **Padam majlis ini** asks to confirm. After it, the event's link on Phone B says "Kenangan tidak dijumpai", and **Tambah majlis** does not give the slot back (the package's event count stays used).
 

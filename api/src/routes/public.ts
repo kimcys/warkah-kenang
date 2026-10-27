@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { allow } from "../lib/ratelimit";
 import type { EntitlementRow, EventRow, WeddingRow } from "../lib/rows";
 import type { AppEnv } from "../lib/session";
+import { DEFAULT_THEME } from "../../../shared/themes";
 import { publicConfig } from "../lib/views";
 
 const HOUR = 3_600_000;
@@ -19,6 +20,25 @@ publicRoutes.get("/e/:slug", async (c) => {
   if (!wedding || !ent) return c.json({ error: "not_found" }, 404);
   c.header("Cache-Control", "public, max-age=10, s-maxage=30");
   return c.json({ event: publicConfig(event, wedding, ent, c.get("now")) });
+});
+
+// One link for a whole wedding (akad, reception...): its names, theme and the events that are still open to guests.
+publicRoutes.get("/w/:slug", async (c) => {
+  const db = c.env.DB;
+  const wedding = await db.prepare("SELECT * FROM weddings WHERE slug = ?").bind(c.req.param("slug").toLowerCase()).first<WeddingRow>();
+  if (!wedding) return c.json({ error: "not_found" }, 404);
+  const ent = await db.prepare("SELECT * FROM entitlements WHERE wedding_id = ?").bind(wedding.id).first<EntitlementRow>();
+  const rows = await db.prepare("SELECT * FROM events WHERE wedding_id = ? AND deleted_at IS NULL ORDER BY COALESCE(starts_at, created_at), created_at").bind(wedding.id).all<EventRow>();
+  if (!ent || !rows.results.length) return c.json({ error: "not_found" }, 404);
+  const now = c.get("now");
+  c.header("Cache-Control", "public, max-age=10, s-maxage=30");
+  return c.json({
+    wedding: { slug: wedding.slug, partner1: wedding.partner1, partner2: wedding.partner2, theme: { ...DEFAULT_THEME, ...JSON.parse(wedding.theme_json || "{}") } },
+    events: rows.results.map((e) => {
+      const cfg = publicConfig(e, wedding, ent, now);
+      return { slug: e.slug, name: e.name, date: cfg.date, dateLabel: cfg.dateLabel, time: cfg.time, venue: cfg.venue, coverUrl: cfg.coverUrl, closed: now > cfg.expiresAt };
+    })
+  });
 });
 
 // Guests who cannot scan the QR type the event code printed on the card.

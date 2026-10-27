@@ -19,6 +19,7 @@ import { t } from "./lib/i18n.js";
 import { statusPage } from "./screens/status.js";
 import { home, pricing } from "./screens/marketing.js";
 import { privacyPage, termsPage } from "./screens/legal.js";
+import { hub } from "./screens/hub.js";
 import { marketingOn } from "./lib/site.js";
 
 // Routes: /<slug>  /<slug>/create  /wall  /admin  /slideshow  /standee  /keepsake  /report  /quiz     /join (event code)     /app (the couple's account, new API only)     /studio (Warkah admin)     ("/" is the public home page and /harga the pricing page where the new API is on, /demo the demo; otherwise "/" opens the demo)
@@ -45,11 +46,12 @@ async function render() {
   if (marketingOn && slug === "privasi") { app.append(privacyPage({ go, rerender: render })); return; }
   if (marketingOn && slug === "terma") { app.append(termsPage({ go, rerender: render })); return; }
   if (marketingOn && slug === "harga") { app.append(pricing({ go, rerender: render })); return; }
+  if (marketingOn && slug === "w" && screen) { app.append(hub({ go, slug: screen, rerender: render })); return; }
   if (slug === "join") { app.append(join({ go, rerender: render })); return; }
   if (slug === "studio") { app.append(studio({ go })); return; }
   if (slug === "app") { app.append(account({ go, path: path.split("/").filter(Boolean).slice(1) })); return; }
   app.append(h("main", { class: "page center loading", "aria-label": t("Memuatkan…") }, h("img", { class: "seal", src: "/brand/seal.png", alt: "" })));
-  const event = await loadEvent(slug, { fresh: screen === "admin" }); // the couple's dashboard must see its own latest changes, not a page cached a few seconds ago
+  const event = await loadEvent(slug, { fresh: screen === "admin" || new URLSearchParams(location.search).has("preview") }); // the couple's dashboard and its preview must see its own latest changes, not a page cached a few seconds ago
   if (token !== renderToken) return;   // the guest already moved on
   app.replaceChildren();
   if (!event) {

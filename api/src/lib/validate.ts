@@ -70,6 +70,10 @@ export const SettingsSchema = v.strictObject({
   autoApprove: v.optional(v.picklist(["off", "text", "all"])),
   thanks: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(400))),
   welcome: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(280))),
+  // When the event starts (24-hour "19:00", or empty) and where, if it differs from the wedding's venue; whether guests first see a welcome screen.
+  time: v.optional(v.union([v.literal(""), v.pipe(v.string(), v.regex(/^([01]\d|2[0-3]):[0-5]\d$/))])),
+  location: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(120))),
+  welcomeScreen: v.optional(v.boolean()),
   // The live wall: how it looks and plays on the screen at the event. Music is a YouTube address (the page builds the player from it).
   wall: v.optional(
     v.strictObject({
