@@ -8,7 +8,9 @@
     "typecheck": "tsc --noEmit",
     "migrate:local": "wrangler d1 migrations apply warkah-kenang --local",
     "deploy": "wrangler deploy",
-    "email:test": "node scripts/send-test-email.mjs"
+    "email:test": "node scripts/send-test-email.mjs",
+    "chip:check": "node --env-file-if-exists=.dev.vars --experimental-transform-types --no-warnings scripts/chip-sandbox.mjs",
+    "test-couple": "node scripts/test-couple.mjs"
   },
   "dependencies": {
     "hono": "^4.13.14",

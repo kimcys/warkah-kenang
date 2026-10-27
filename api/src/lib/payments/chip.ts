@@ -16,6 +16,11 @@ const PAID = new Set(["paid", "cleared", "settled"]);
 const FAILED = new Set(["error", "blocked", "cancelled", "overdue", "expired"]);
 const REFUNDED = new Set(["refunded", "pending_refund", "chargeback"]);
 
+/** CHIP's purchase status, as what we act on. Anything not listed means "not paid yet". */
+export function chipStatus(raw: string): VerifiedPayment["status"] {
+  return PAID.has(raw) ? "paid" : FAILED.has(raw) ? "failed" : REFUNDED.has(raw) ? "refunded" : "pending";
+}
+
 const b64ToBytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
 /**
@@ -106,7 +111,7 @@ export class ChipProvider implements PaymentProvider {
     if (p?.id !== id || typeof p.reference !== "string") return null;
 
     const raw_status = String(p.status);
-    const status = PAID.has(raw_status) ? "paid" : FAILED.has(raw_status) ? "failed" : REFUNDED.has(raw_status) ? "refunded" : "pending";
+    const status = chipStatus(raw_status);
     return {
       eventId: `chip:${id}:${raw_status}`,
       providerRef: id,

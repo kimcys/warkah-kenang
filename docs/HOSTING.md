@@ -54,7 +54,7 @@ never run against a CHIP sandbox), and the daily cleanup job (tested locally onl
    and set `PUBLIC_ORIGIN`. **`PUBLIC_ORIGIN` must be a live, reachable origin before CHIP is switched on:** it is the address CHIP sends the
    couple back to (`/app/billing/success|failed`) and calls for payment confirmation (`/api/billing/webhook/chip`, no explicit port).
 2. ~~Apply the remote migrations.~~ Done on staging.
-3. Set the remaining secrets with `wrangler secret put`: `RESEND_API_KEY`, `EMAIL_FROM`, `CHIP_API_KEY`, `CHIP_BRAND_ID`
+3. CHIP: run the sandbox test in `docs/CHIP.md` first. Set the remaining secrets with `wrangler secret put`: `RESEND_API_KEY`, `EMAIL_FROM`, `CHIP_API_KEY`, `CHIP_BRAND_ID`
    (`OTP_PEPPER` is set). Never set `EMAIL_MODE` or `PAYMENT_MODE` on the deployed Worker. Set `CHIP_ALLOW_TEST=true` on staging only.
 4. Email: verify a sending domain in Resend (SPF and DKIM), check the key with `npm run email:test` in `api/`, then set the secrets. The whole
    procedure is in `docs/EMAIL.md`. Until then sign-in fails closed on staging.
