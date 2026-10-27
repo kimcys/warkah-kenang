@@ -10,6 +10,13 @@ declare namespace Cloudflare {
     EMAIL_FROM?: string;
     /** "fake" prints emails to the console. Local development only; never set on a deployed Worker. */
     EMAIL_MODE?: string;
+    /** CHIP Collect. Without both, checkout fails closed unless PAYMENT_MODE is "fake". */
+    CHIP_API_KEY?: string;
+    CHIP_BRAND_ID?: string;
+    /** "true" lets CHIP test-mode purchases grant packages (staging). Never set in production. */
+    CHIP_ALLOW_TEST?: string;
+    /** "fake" uses the in-process fake provider. Local development only; never set on a deployed Worker. */
+    PAYMENT_MODE?: string;
     TEST_MIGRATIONS: import("cloudflare:test").D1Migration[];
   }
 }

@@ -1,3 +1,4 @@
 # Copy to .dev.vars for `wrangler dev`. Never commit .dev.vars.
 OTP_PEPPER=dev-only-change-me
 EMAIL_MODE=fake
+PAYMENT_MODE=fake

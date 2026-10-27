@@ -1,7 +1,9 @@
 import { Hono } from "hono";
 import { senderFromEnv, type EmailSender } from "./lib/email";
+import { providerFromEnv, type PaymentProvider } from "./lib/payments";
 import { sameOriginOnly, type AppEnv } from "./lib/session";
 import { authRoutes } from "./routes/auth";
+import { billingRoutes } from "./routes/billing";
 import { eventRoutes } from "./routes/events";
 import { publicRoutes } from "./routes/public";
 import { weddingRoutes } from "./routes/weddings";
@@ -9,11 +11,13 @@ import { weddingRoutes } from "./routes/weddings";
 export interface Deps {
   /** Injected in tests; production resolves it from the environment (fails closed without credentials). */
   email: (env: Cloudflare.Env) => EmailSender;
+  /** Injected in tests; production resolves it from the environment (fails closed without credentials). */
+  payments: (env: Cloudflare.Env) => PaymentProvider;
   now: () => number;
 }
 
 export function createApp(overrides: Partial<Deps> = {}) {
-  const deps: Deps = { email: senderFromEnv, now: Date.now, ...overrides };
+  const deps: Deps = { email: senderFromEnv, payments: providerFromEnv, now: Date.now, ...overrides };
   const app = new Hono<AppEnv>();
 
   app.use("*", async (c, next) => {
@@ -28,6 +32,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
   });
 
   app.route("/api/auth", authRoutes(deps.email));
+  app.route("/api/billing", billingRoutes(deps.payments));
   app.route("/api/weddings", weddingRoutes);
   app.route("/api/events", eventRoutes);
   app.route("/api", publicRoutes);
@@ -35,7 +40,8 @@ export function createApp(overrides: Partial<Deps> = {}) {
   app.notFound((c) => c.json({ error: "not_found" }, 404));
   app.onError((err, c) => {
     console.error(err);
-    return c.json({ error: err.message === "email_not_configured" ? "email_not_configured" : "internal" }, 500);
+    const known = ["email_not_configured", "payment_not_configured"];
+    return c.json({ error: known.includes(err.message) ? err.message : "internal" }, 500);
   });
 
   return app;

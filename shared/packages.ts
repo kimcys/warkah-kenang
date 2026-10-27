@@ -35,3 +35,6 @@ export const PACKAGES: Record<PackageId, PackageDef> = {
 };
 
 export const isPackageId = (v: string): v is PackageId => v in PACKAGES;
+
+/** Higher is better. A payment can only move a wedding up this ladder, never down. */
+export const PACKAGE_RANK: Record<PackageId, number> = { preview: 0, foto: 1, penuh: 2 };
