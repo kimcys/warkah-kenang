@@ -12,7 +12,7 @@ What happens over time, offline, on tap, on print or on a slow phone. A revamp m
 ## Camera, microphone, video
 - The browser asks for camera or microphone permission the first time; a denial shows a message pointing to the upload option instead.
 - **Frames are drawn over the live camera view** so the guest sees the result; the final image is composed on the phone and only then uploaded.
-- Group mode lengthens the timer, beeps and speaks the countdown, and shows a "make room" hint. Strip frames take 2 or 3 photos in a row.
+- Group mode lengthens the timer, beeps and speaks the countdown, and shows a "make room" hint. Strip frames take 1 to 6 photos in a row, in a layout the guest picks for that count (vertical, side by side, one large with small ones, grids).
 - Video records to MP4 where the phone allows it and WebM otherwise; live captions run in the browser where supported.
 - Everything above only works on a real phone; the screenshots use a test pattern as the camera feed.
 

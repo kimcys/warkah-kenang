@@ -24,11 +24,17 @@ describe("package definitions", () => {
     expect(PACKAGES.preview.flags.video).toBe(false);
   });
 
-  it("keeps boomerang, 3-photo strips, ZIP and the highlight reel for the highest package only", () => {
-    for (const flag of ["boomerang", "strip3", "zip", "reel"] as const) {
+  it("keeps boomerang, ZIP and the highlight reel for the highest package only", () => {
+    for (const flag of ["boomerang", "zip", "reel"] as const) {
       expect(PACKAGES.foto.flags[flag], flag).toBe(false);
       expect(PACKAGES.penuh.flags[flag], flag).toBe(true);
     }
+  });
+
+  it("gives both paid packages the 3-photo strip, and the free one neither", () => {
+    expect(PACKAGES.preview.flags.strip3).toBe(false);
+    expect(PACKAGES.foto.flags.strip3).toBe(true);
+    expect(PACKAGES.penuh.flags.strip3).toBe(true);
   });
 
   it("gives every paid package 14 days per event, and the highest package two events", () => {
@@ -54,13 +60,13 @@ describe("what a couple sees", () => {
     return { cookie, wedding };
   }
 
-  it("shows the mid package with video on and boomerang off to guests", async () => {
+  it("shows the mid package with video and the 3-photo strip on, boomerang off, to guests", async () => {
     const h = harness();
     const { cookie, wedding } = await weddingWithPackage(h, "foto");
     const { event } = await h.json(await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Majlis" }, cookie));
     const cfg = (await h.json(await h.call("GET", `/api/e/${event.slug}`))).event;
     expect(cfg).toMatchObject({ package: "foto", videoMaxSeconds: 15, voiceMaxSeconds: 60, accessDays: 14 });
-    expect(cfg.features).toMatchObject({ video: true, boomerang: false, strip3: false, zip: false, reel: false });
+    expect(cfg.features).toMatchObject({ video: true, boomerang: false, strip3: true, zip: false, reel: false });
   });
 
   it("gives each of two events its own 14 day window, even months apart", async () => {

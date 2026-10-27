@@ -13,7 +13,7 @@ export const FRAME_NAMES = {
 export const FRAME_BLURBS = {
   polaroid: "Kad krim dengan nama anda berdua di bawah", themed: "Mengikut warna dan tema kad anda", songket: "Jalur tenunan emas di atas dan bawah",
   botani: "Ranting daun di tepi gambar", kertas: "Kertas bertekstur dengan bingkai berganda", marun: "Bingkai tebal dalam warna utama anda",
-  minimal: "Putih bersih, nama kecil di bawah", custom: "Rekaan anda sendiri (PNG lutsinar)", "strip-cream": "2 atau 3 gambar, kertas krim", "strip-maroon": "2 atau 3 gambar, kertas warna utama", none: "Gambar sahaja, tanpa bingkai"
+  minimal: "Putih bersih, nama kecil di bawah", custom: "Rekaan anda sendiri (PNG lutsinar)", "strip-cream": "1 hingga 6 gambar, kertas krim", "strip-maroon": "1 hingga 6 gambar, kertas warna utama", none: "Gambar sahaja, tanpa bingkai"
 };
 
 /** Same rule as effectiveFrames in shared/frames.ts. */

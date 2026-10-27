@@ -43,7 +43,7 @@ Design the guest entry on a phone: optional welcome screen (an invitation that o
 
 ## Step 4. Guest: the core loop (camera to wall)
 ```
-Design the core loop: camera (live frame overlay, swipe between frames, timer, group mode, strip), upload, frame step (looks, stickers), send screen, and the thank-you. Target: scan to a framed photo posted in 4 taps or fewer and under 30 seconds. Design the "seal and send" moment and the photo developing on the thank-you. Include voice note, video, boomerang, wish card, offline error, duplicate-safe retry. Make it an animated, clickable prototype and tell me where a first-time guest could hesitate.
+Design the core loop: camera (live frame overlay, swipe between frames, timer, group mode, strips of 1 to 6 photos with a choice of layout), upload, frame step (looks, stickers), send screen, and the thank-you. Target: scan to a framed photo posted in 4 taps or fewer and under 30 seconds. Design the "seal and send" moment and the photo developing on the thank-you. Include voice note, video, boomerang, wish card, offline error, duplicate-safe retry. Make it an animated, clickable prototype and tell me where a first-time guest could hesitate.
 ```
 **Move on when:** the prototype feels instant and obvious; fix hesitation points first.
 

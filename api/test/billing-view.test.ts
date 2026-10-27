@@ -30,7 +30,7 @@ describe("offerLines", () => {
   it("describes the top package: two events with their own windows, and every extra", () => {
     expect(offerLines(penuh)).toEqual([
       "2 majlis, setiap satu aktif 14 hari", "Gambar tanpa had", "Video sehingga 15 saat", "Nota suara sehingga 60 saat",
-      "Boomerang", "Jalur 3 gambar", "Muat turun semua dalam satu ZIP", "Video sorotan majlis"
+      "Boomerang", "Jalur 1 hingga 6 gambar", "Muat turun semua dalam satu ZIP", "Video sorotan majlis"
     ]);
   });
 

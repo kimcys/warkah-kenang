@@ -37,12 +37,12 @@ export function applyTheme(event) {
 }
 
 const FEATURE_DEFAULTS = { filters: true, stickers: true, nameOnPhoto: true, reactions: true, prompts: true, share: true, slideshow: true };
-// Package limits: video (15 s) is in both paid packages; boomerang, 3-photo strips, ZIP and the highlight reel are Kenang Warkah Penuh only.
+// Package limits: video (15 s) and 3-photo strips are in both paid packages; boomerang, ZIP and the highlight reel are Kenang Warkah Penuh only.
 // An event can still override any of them in `features`. Switching video on or off by hand still carries boomerang with it, as before.
 export const feature = (event, name) => {
   const top = event.package === "penuh";
   const f = event.features || {};
-  return { ...FEATURE_DEFAULTS, zip: top, strip3: top, video: top || event.package === "foto", reel: top, boomerang: top ? f.video !== false : f.video === true, ...f }[name];
+  return { ...FEATURE_DEFAULTS, zip: top, strip3: top || event.package === "foto", video: top || event.package === "foto", reel: top, boomerang: top ? f.video !== false : f.video === true, ...f }[name];
 };
 
 /** Guests who cannot scan the QR type the event code (or the hashtag) instead. */

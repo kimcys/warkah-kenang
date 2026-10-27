@@ -11,6 +11,7 @@ import { listen } from "../lib/captions.js";
 import { storyVideo, canStoryVideo } from "../lib/story-video.js";
 import { marketingOn } from "../lib/site.js";
 import { FRAME_NAMES, framesFor, isStripFrame } from "../lib/frame-list.js";
+import { STRIP_MAX, defaultLayoutFor, layoutFor, layoutsFor, normalizedCells } from "../lib/strip-layouts.js";
 import { capacityView, uploadError } from "../lib/guest-errors.js";
 
 // Create flow:  1 choose  2 shoot or pick  3 frame  4 send  5 thank you
@@ -20,13 +21,14 @@ export function create({ event, slug, go, mount, rerender }) {
   // The frames this event offers (the couple chooses them in the dashboard); the first single-photo one is where a guest starts.
   const enabled = framesFor(event);
   const stripEnabled = enabled.some(isStripFrame);
-  const state = { photos: [], frame: enabled.find((f) => !isStripFrame(f)) || "polaroid", name: rememberedName, message: "", consent: false, facing: "user", timer: 0, group: false, tone: "cream", look: "none", stickers: [], onPhoto: false, prompt: "", stripCount: 2, captions: "" };
+  const state = { photos: [], frame: enabled.find((f) => !isStripFrame(f)) || "polaroid", name: rememberedName, message: "", consent: false, facing: "user", timer: 0, group: false, tone: "cream", look: "none", stickers: [], onPhoto: false, prompt: "", stripCount: 2, stripLayout: "", captions: "" };
   const LOOK_CSS = { none: "none", warm: "sepia(0.25) saturate(1.2) brightness(1.04)", bw: "grayscale(1) contrast(1.1)", film: "contrast(0.92) sepia(0.18) saturate(0.9)" };
   const FRAMES = () => enabled.map((id) => [id, t(FRAME_NAMES[id])]);
   const isStrip = (f = state.frame) => f.startsWith("strip");
   const names = `${event.couple.first} & ${event.couple.second}`;
   const hashtagLine = event.hashtag || "";
-  const maxStrip = feature(event, "strip3") ? 3 : 2;
+  // photo strips of 1 to 6 photos in several layouts on the paid packages; 2 photos on the others ("strip3" is the package flag's name)
+  const maxStrip = feature(event, "strip3") ? STRIP_MAX : 2;
   // does a memory go straight to the wall? (the couple's setting; the rules enforce it again)
   const autoApproved = (type) => { const mode = getStore().getSettings?.(slug).autoApprove; return mode === "all" || (mode === "text" && type === "message"); };
 
@@ -102,6 +104,15 @@ export function create({ event, slug, go, mount, rerender }) {
   const camChip = (ico, label, on, fn) => h("button", { class: `camchip${on ? " on" : ""}`, onclick: fn }, ico ? icon(ico) : null, label);
   // keep the chosen frame in view: the row scrolls sideways, and the chosen one must not sit half outside it
   const reveal = (bar) => requestAnimationFrame(() => { const on = bar.querySelector(".on"); if (on) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2; });
+  // small previews of the layouts for `count` photos: tap one to arrange the strip that way
+  const layoutPicker = (count, current, onPick) => {
+    const list = layoutsFor(count);
+    return h("div", { class: "layoutbar", role: "group", "aria-label": t("Susun atur") }, list.length < 2 ? [] : list.map((l) => {
+      const on = layoutFor(count, current).id === l.id;
+      return h("button", { type: "button", class: `layoutbtn${on ? " on" : ""}`, "aria-pressed": String(on), "aria-label": t(l.name), title: t(l.name), onclick: () => onPick(l.id) },
+        h("span", { class: "lt", "aria-hidden": "true" }, normalizedCells(l).map((c) => h("i", { style: `left:${(c.x * 100).toFixed(1)}%;top:${(c.y * 100).toFixed(1)}%;width:${(c.w * 100).toFixed(1)}%;height:${(c.h * 100).toFixed(1)}%` }))));
+    }));
+  };
   const frameThumb = (key, label, on, fn) => h("button", { class: `fthumb${on ? " on" : ""}`, "aria-pressed": String(on), onclick: fn }, h("i", { class: `ft ${key}` }), h("span", {}, label));
 
   /* ---------- 2a. camera ---------- */
@@ -109,7 +120,8 @@ export function create({ event, slug, go, mount, rerender }) {
   // what they will get. Group mode: longer timer, a beep and a spoken count, and a "make room" hint.
   async function camera() {
     state.type = isStrip() ? "strip" : "photo";
-    state.stripCount = isStrip() ? Math.min(Math.max(state.stripCount, 2), maxStrip) : 1;
+    state.stripCount = isStrip() ? Math.min(Math.max(state.stripCount, 1), maxStrip) : 1;
+    state.stripLayout = layoutFor(state.stripCount, state.stripLayout).id;
     state.photos = [];
     const video = h("video", { class: "cam", autoplay: true, playsinline: true, muted: true });
     const count = h("div", { class: "countdown", hidden: true });
@@ -166,13 +178,19 @@ export function create({ event, slug, go, mount, rerender }) {
     const stripCounts = h("div", { class: "stripcount" });
     const drawStripCounts = () => {
       stripCounts.hidden = !isStrip();
-      stripCounts.replaceChildren(...[2, ...(maxStrip === 3 ? [3] : [])].map((n) => h("button", { class: state.stripCount === n ? "on" : "", onclick: () => { state.stripCount = n; state.photos = []; drawStripCounts(); drawOverlay(); } }, t("{n} gambar", { n }))));
+      const pick = (n) => { state.stripCount = n; state.stripLayout = defaultLayoutFor(n); state.photos = []; drawStripCounts(); drawOverlay(); };
+      stripCounts.replaceChildren(
+        h("div", { class: "counts" }, [...Array(maxStrip)].map((_, i) => i + 1).map((n) => h("button", { type: "button", class: state.stripCount === n ? "on" : "", "aria-pressed": String(state.stripCount === n), "aria-label": t("{n} gambar", { n }), onclick: () => pick(n) }, String(n)))),
+        layoutPicker(state.stripCount, state.stripLayout, (id) => { state.stripLayout = id; drawStripCounts(); }));
     };
     const frameBar = h("div", { class: "framebar" });
     const drawFrames = () => { frameBar.replaceChildren(...FRAMES().map(([k, label]) => frameThumb(k, label, state.frame === k, () => {
+      const wasStrip = isStrip();
       state.frame = k; state.photos = [];
       state.type = isStrip(k) ? "strip" : "photo";
-      state.stripCount = isStrip(k) ? Math.min(Math.max(state.stripCount, 2), maxStrip) : 1;
+      // choosing a strip starts at 2 photos (a strip of one is still possible with the 1 button); changing between strips keeps the count
+      state.stripCount = isStrip(k) ? (wasStrip ? Math.min(Math.max(state.stripCount, 1), maxStrip) : Math.min(Math.max(2, 1), maxStrip)) : 1;
+      state.stripLayout = layoutFor(state.stripCount, state.stripLayout).id;
       drawFrames(); drawStripCounts(); drawOverlay();
     }))); reveal(frameBar); };
 
@@ -216,6 +234,7 @@ export function create({ event, slug, go, mount, rerender }) {
       stop();
       state.photos = await Promise.all(files.map((f) => shrink(URL.createObjectURL(f)).then((r) => r.url)));
       state.type = state.photos.length > 1 ? "strip" : "photo";
+      state.stripCount = state.photos.length; state.stripLayout = layoutFor(state.stripCount, state.stripLayout).id;
       if (state.photos.length > 1 && !isStrip()) state.frame = enabled.find(isStripFrame) || "strip-cream";
       if (state.photos.length === 1 && isStrip()) state.frame = enabled.find((f) => !isStripFrame(f)) || "polaroid";
       frameStep();
@@ -234,7 +253,7 @@ export function create({ event, slug, go, mount, rerender }) {
     const draw = () => (drawing = drawing.then(async () => {
       const from = state.onPhoto ? state.name.trim() : "";
       const looked = await Promise.all(state.photos.map((p) => decorate(p, { look: state.look, stickers: state.stickers, event })));
-      state.blob = await renderFrame(state.frame, { photos: looked, event, from });
+      state.blob = await renderFrame(state.frame, { photos: looked, event, from, layout: state.stripLayout });
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(state.blob);
       preview.replaceChildren(h("img", { src: url, alt: t("Pratonton bingkai") }));
@@ -246,6 +265,10 @@ export function create({ event, slug, go, mount, rerender }) {
     const frameRow = h("div", { class: "framebar light" });
     const drawFrames = () => { frameRow.replaceChildren(...options.map(([k, label]) => frameThumb(k, label, state.frame === k, () => { state.frame = k; drawFrames(); draw(); }))); reveal(frameRow); };
     drawFrames();
+    // several pictures: choose how they are arranged (the strip layouts for exactly this many photos)
+    const layoutRow = h("div", {});
+    const drawLayouts = () => { layoutRow.replaceChildren(layoutPicker(state.photos.length, state.stripLayout, (id) => { state.stripLayout = id; drawLayouts(); draw(); })); };
+    if (many) drawLayouts();
     const lookRow = feature(event, "filters") ? h("div", { class: "chips" }, looks().map(([k, label]) =>
       h("button", { class: state.look === k ? "on" : "", onclick: (e) => { state.look = k; [...e.currentTarget.parentNode.children].forEach((b) => b.classList.remove("on")); e.currentTarget.classList.add("on"); draw(); } }, label))) : null;
     const stickerRow = feature(event, "stickers") ? h("div", { class: "chips" }, stickerOptions(event).map(([k, text]) =>
@@ -263,6 +286,7 @@ export function create({ event, slug, go, mount, rerender }) {
       preview,
       h("div", { class: "optgroup" },
         h("p", { class: "eyebrow" }, t("Bingkai")), frameRow,
+        many && layoutsFor(state.photos.length).length > 1 ? h("p", { class: "eyebrow" }, t("Susun atur")) : null, many ? layoutRow : null,
         lookRow ? h("p", { class: "eyebrow" }, t("Rupa")) : null, lookRow,
         stickerRow ? h("p", { class: "eyebrow" }, t("Pelekat")) : null, stickerRow,
         nameField, nameInput),

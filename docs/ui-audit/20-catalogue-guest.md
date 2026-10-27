@@ -368,7 +368,7 @@ Always one phone-width column. From scanning the QR to sending a memory, browsin
 - **Route:** `/<event>/create`
 - **Shown to:** guest
 - **State:** strip
-- **What it shows:** Strip frames take 2 or 3 photos in a row; a small selector picks how many and the overlay says 'Gambar 1 / 2'.
+- **What it shows:** Strip frames take 1 to 6 photos; number buttons pick how many, small previews pick the layout for that count, and the overlay says 'Gambar 1 / 4'.
 
 ![Camera in strip mode, mobile](screens/guest/camera-strip--mobile.jpg)
 

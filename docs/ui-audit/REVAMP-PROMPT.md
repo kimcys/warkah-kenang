@@ -63,7 +63,7 @@ Both devices where a page is used on both. Guest pages stay **one phone-width co
 4. **Event dashboard:** summary, review queue and memory sheet, quiz editor, downloads, settings (approval modes, thank-you note, uploads switch, Live Wall settings, ten camera frames and own-frame upload, throwback photos), confirm dialog.
 5. **Tools:** QR designer (3 steps, 6 looks, 4 sizes, print enquiry), report, keepsake album, **Live Wall** (start, gallery, single, idle).
 6. **Warkah staff:** wedding list, search, activate package.
-7. **Guest:** welcome, landing, wedding hub, join by code, choose how to share, camera (frames, timer, group, strip), upload and frame step, send, thank-you, wish card, voice, video, boomerang, wall (tabs, memory sheet, reactions, comments, challenge board), quiz, and **every edge state** (photo limit, uploads closed, offline, wall closed, not found, wrong code, empty wall).
+7. **Guest:** welcome, landing, wedding hub, join by code, choose how to share, camera (frames, timer, group, strips of 1 to 6 photos with a choice of layouts), upload and frame step, send, thank-you, wish card, voice, video, boomerang, wall (tabs, memory sheet, reactions, comments, challenge board), quiz, and **every edge state** (photo limit, uploads closed, offline, wall closed, not found, wrong code, empty wall).
 8. **The couple's screens in English** (BM | EN switch).
 Also: **print products** (QR sheet in six looks and four sizes, album, report; use the flat or one-colour seal here) and the **ten photo frames** (drawn in code, in the couple's colours).
 

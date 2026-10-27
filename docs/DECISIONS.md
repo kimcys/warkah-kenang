@@ -10,7 +10,7 @@
 | Approval | Guests can only add "pending"; the wall shows "approved"; the couple decides | Profile §08: guests record other people, so the couple moderates; one consent line before upload. |
 | Frames | Drawn on a canvas in code (polaroid, strip cream / sage) | No licensed art; names/date come from the event. |
 | Demo store | IndexedDB on the guest's own phone | Lets the whole flow run with no account; swapped for Firebase through `src/lib/store.js`. |
-| Package scope | Kenang Warkah (RM79, id `foto`): uploads, selfie + timer, polaroid, 1-2 strips, messages, voice, **15 s video**, wall, 14 days. Kenang Warkah Penuh (RM149, id `penuh`): adds boomerang, 3-strips, ZIP, highlight reel and 2 events, 14 days **per event**. | Product decision 2026-10-27: video moved down to the mid package, Penuh priced at RM149 and its access cut from 30 to 14 days per event so two events far apart each get their own window. Names changed to Kenang Percuma / Kenang Warkah / Kenang Warkah Penuh. |
+| Package scope | Kenang Warkah (RM79, id `foto`): uploads, selfie + timer, polaroid, 1-3 strips, messages, voice, **15 s video**, wall, 14 days. Kenang Warkah Penuh (RM149, id `penuh`): adds boomerang, ZIP, highlight reel and 2 events, 14 days **per event**. | Product decision 2026-10-27: video moved down to the mid package, Penuh priced at RM149 and its access cut from 30 to 14 days per event so two events far apart each get their own window. Names changed to Kenang Percuma / Kenang Warkah / Kenang Warkah Penuh. |
 
 ## Candidate features
 
@@ -37,7 +37,7 @@ Status: **built (demo store)** = works end to end in the app on the IndexedDB de
 - Event code or hashtag at `/join`. **Built**
 
 **Later or premium**
-- 3-photo strip (Kenang Penuh): **built.** Camera chip "Strip 3" and up to 3 uploads when `feature(event, "strip3")` (Penuh by default); Foto keeps 1-2. Cells are shorter at 3 photos so the strip stays about 1000x2000.
+- Photo strips of 1 to 6 photos (Kenang Warkah and Penuh): **built.** The guest picks how many photos (camera: buttons 1 to 6, or up to 6 uploads) and then a layout for that count (12 layouts in `src/lib/strip-layouts.js`, in the style of the Instagram Layout app: vertical, side by side, one large with small ones, grids). Allowed when `feature(event, "strip3")` (the flag keeps its old name; both paid packages since 2026-10-28, with migration 0010 for couples who already hold Foto); other packages keep 2 photos. The layout is baked into the image, not stored. Cells are shorter at 3 photos so the strip stays about 1000x2000.
 - Video message (max 15 s) and boomerang (Kenang Penuh): **built.** `src/lib/media.js` records with MediaRecorder (mp4 first, webm fallback, ~1.8 Mbps, so 15 s is about 3-4 MB). A boomerang grabs 18 frames over ~1.5 s and records them forward then back into one 2.8 s file, so every phone loops it the same way. The Worker takes video up to 10 MB (`VIDEO_MAX_BYTES`), other files 3 MB. Wall has a Video tab; the slideshow plays clips; the ZIP has a `video/` folder; the printed album only counts them. **Not tested on a real phone**, only with a synthetic camera in Chrome. Note: webm clips (Chrome without mp4 support) will not play on older iPhones.
 - Pre-event "memory lane": couple uploads throwback photos from the dashboard, shown on the wall with an "Imbas kembali" tab. **Built**
 - AI captions or photo clean-up: **held** (cost, unpredictable results).

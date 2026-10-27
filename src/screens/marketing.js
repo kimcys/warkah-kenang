@@ -89,7 +89,8 @@ const planLines = (p) => [
   p.videoS ? t("Video sehingga {n} saat", { n: p.videoS }) : null,
   p.events > 1 ? t("{n} majlis", { n: p.events }) : t("1 majlis"),
   p.events > 1 ? t("Dinding aktif {n} hari selepas setiap majlis", { n: p.days }) : t("Dinding aktif {n} hari selepas majlis", { n: p.days }),
-  p.boomerang ? t("Boomerang dan jalur 3 gambar") : null,
+  p.boomerang ? t("Boomerang") : null,
+  p.strip3 ? t("Jalur 1 hingga 6 gambar") : null,
   p.zip ? t("ZIP semua kenangan dan video sorotan") : null
 ].filter(Boolean);
 
@@ -115,7 +116,7 @@ function compareTable() {
     [t("Bingkai kamera"), (p) => (p.frames == null ? t("Semua bingkai") : num(p.frames))],
     [t("Dinding aktif selepas majlis"), (p) => t("{n} hari", { n: p.days })],
     [t("Boomerang"), (p) => (p.boomerang ? yes.cloneNode(true) : no.cloneNode(true))],
-    [t("Jalur 3 gambar"), (p) => (p.strip3 ? yes.cloneNode(true) : no.cloneNode(true))],
+    [t("Jalur 1 hingga 6 gambar"), (p) => (p.strip3 ? yes.cloneNode(true) : no.cloneNode(true))],
     [t("Muat turun ZIP"), (p) => (p.zip ? yes.cloneNode(true) : no.cloneNode(true))],
     [t("Video sorotan majlis"), (p) => (p.reel ? yes.cloneNode(true) : no.cloneNode(true))]
   ];

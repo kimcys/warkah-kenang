@@ -397,7 +397,18 @@ const BASE = {
   "Masuk": "Enter",
   "Pilih majlis untuk meninggalkan kenangan": "Choose an event to leave a memory",
   "Sudah ditutup": "Closed",
-  "Buka": "Open"
+  "Buka": "Open",
+  "Susun atur": "Layout",
+  "Satu gambar penuh": "One full photo",
+  "Menegak": "Vertical",
+  "Sebelah-menyebelah": "Side by side",
+  "Satu besar di kiri": "One large on the left",
+  "Satu besar di atas": "One large on top",
+  "Grid 2 × 2": "2 × 2 grid",
+  "2 di atas, 3 di bawah": "2 on top, 3 below",
+  "Grid 2 × 3": "2 × 3 grid",
+  "Grid 3 × 2": "3 × 2 grid",
+  "Jalur 1 hingga 6 gambar": "Photo strips of 1 to 6 photos"
 };
 
 // the guest pages' own wording wins where a word is in both

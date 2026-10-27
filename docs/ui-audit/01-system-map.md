@@ -48,7 +48,8 @@ Warkah Kenang is a Malaysian wedding memory wall. Guests scan a QR code, send ph
 | Voice note | 15 s | 60 s | 60 s |
 | Video | none | 15 s | 15 s |
 | Camera frames the couple may enable | 1 | all | all |
-| Boomerang, 3-photo strip, ZIP of everything, highlight video | none | none | yes |
+| Photo strips of 1 to 6 photos in 12 layouts | 2 photos | yes | yes |
+| Boomerang, ZIP of everything, highlight video | none | none | yes |
 | Wall stays open | 3 days after the event | 14 days | 14 days **per event** |
 
 Paid once, no subscription. An upgrade pays the difference (Warkah to Penuh is RM70). Payment today is manual: the couple messages Warkah on WhatsApp, pays by transfer, and staff press an activation button. Online payment (CHIP) is built but waiting for a business bank account.

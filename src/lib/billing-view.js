@@ -16,7 +16,7 @@ export function offerPrice(offer) {
   return { pay: money(offer.amountSen), full: offer.listPriceSen != null ? money(offer.listPriceSen) : "", isDifference };
 }
 
-const EXTRAS = [["boomerang", "Boomerang"], ["strip3", t("Jalur 3 gambar")], ["zip", t("Muat turun semua dalam satu ZIP")], ["reel", t("Video sorotan majlis")]];
+const EXTRAS = [["boomerang", "Boomerang"], ["strip3", t("Jalur 1 hingga 6 gambar")], ["zip", t("Muat turun semua dalam satu ZIP")], ["reel", t("Video sorotan majlis")]];
 
 /** What the package includes, in words. */
 export function offerLines(offer) {

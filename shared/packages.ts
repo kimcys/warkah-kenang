@@ -29,11 +29,13 @@ export interface PackageDef {
 
 const none: PackageFlags = { zip: false, strip3: false, video: false, reel: false, boomerang: false };
 const video: PackageFlags = { ...none, video: true };
+// the mid package adds the 3-photo strip to video; boomerang, the ZIP and the highlight reel stay with the top package
+const mid: PackageFlags = { ...video, strip3: true };
 const all: PackageFlags = { zip: true, strip3: true, video: true, reel: true, boomerang: true };
 
 export const PACKAGES: Record<PackageId, PackageDef> = {
   preview: { id: "preview", label: "Kenang Percuma", priceSen: 0, eventSlots: 1, photoCap: 10, videoMaxS: 0, voiceMaxS: 15, framesCap: 1, accessDays: 3, flags: none },
-  foto: { id: "foto", label: "Kenang Warkah", priceSen: 7900, eventSlots: 1, photoCap: null, videoMaxS: 15, voiceMaxS: 60, framesCap: null, accessDays: 14, flags: video },
+  foto: { id: "foto", label: "Kenang Warkah", priceSen: 7900, eventSlots: 1, photoCap: null, videoMaxS: 15, voiceMaxS: 60, framesCap: null, accessDays: 14, flags: mid },
   penuh: { id: "penuh", label: "Kenang Warkah Penuh", priceSen: 14900, eventSlots: 2, photoCap: null, videoMaxS: 15, voiceMaxS: 60, framesCap: null, accessDays: 14, flags: all }
 };
 

@@ -81,6 +81,7 @@ Money path (Phone A, then the admin):
 ### C. The guest experience (Phone B)
 - [ ] BM / EN toggle works; **A+** makes text bigger without breaking the layout.
 - [ ] **Swafoto:** front and back camera switch, the timer (3 s and 5 s) counts down, the frame is drawn over the live view, filters and stickers work, the photo is not rotated or stretched.
+- [ ] **Photo strips:** with **Strip krim** or **Strip marun** on, in the camera press **1 to 6** and pick a **layout** (small previews under the numbers), then take that many photos; or in **Muat naik** pick several photos (up to 6) and choose **Susun atur** in the frame step. Check each count draws cleanly (nothing cut off, names readable) and that sending works. On the free package a strip is limited to 2 photos.
 - [ ] **Muat naik:** pick 1 photo, then several. An **iPhone photo (HEIC)** works, and so does a large one.
 - [ ] **Ucapan:** the card colours change, a long wish fits, an emoji is kept.
 - [ ] **Nota suara:** it stops at the limit shown ("sehingga 15 saat" on the free package), and you can listen before sending.
@@ -136,7 +137,7 @@ Money path (Phone A, then the admin):
 - [ ] **Video (mid package):** on Phone B record a 15-second video, add a caption, send, approve it on Phone A.
   - [ ] It plays on the phone that recorded it, **and on the other phone** (record on Android and play on iPhone, then the reverse). **Report any that will not play.**
   - [ ] There is **no Boomerang** tile yet.
-- [ ] **Aktifkan Kenang Warkah Penuh** (amount 70): a **Boomerang** tile and a 3-photo strip appear for the guest; the dashboard's **Muat turun** has the ZIP and the highlight video. Try the highlight video on the phone: it records in real time and needs the screen kept on.
+- [ ] **Aktifkan Kenang Warkah Penuh** (amount 70): a **Boomerang** tile appears for the guest (the 3-photo strip is already there on Kenang Warkah); the dashboard's **Muat turun** has the ZIP and the highlight video. Try the highlight video on the phone: it records in real time and needs the screen kept on.
 - [ ] After that, the admin card says **Sudah pada pakej tertinggi**, and the couple's upgrade page says they are on the highest package.
 
 ### H. Devices and networks (a quick matrix)

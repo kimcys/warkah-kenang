@@ -16,7 +16,8 @@ camera/recorder UI, approvals and expiring storage do not belong in the static c
 | Access | 3 days (placeholder) | 14 days | 14 days **per event**, from each event's own date |
 | Photos, selfie camera with timer, polaroid, 1-2 photo strips, messages, voice notes | limited | yes | yes |
 | Video message | no | 15 s | 15 s |
-| Boomerang, 3-photo strips, ZIP, highlight reel | no | no | yes |
+| Photo strips of 1 to 6 photos in 12 layouts | 2 photos | yes | yes |
+| Boomerang, ZIP, highlight reel | no | no | yes |
 
 Internal ids stay `preview`, `foto` and `penuh` (existing events and orders store them); only the names changed. The API's
 source of truth is `shared/packages.ts`; the app's copy is `src/lib/packages.js`.
