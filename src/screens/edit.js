@@ -1,7 +1,8 @@
 import { h, toast } from "../lib/dom.js";
 import { isSignedOut, todayMyt } from "../lib/account-form.js";
 import { editError, validateEventEdit, validateWeddingEdit } from "../lib/edit-form.js";
-import { THEME_LABELS, THEME_PRESETS } from "../lib/themes.js";
+import { DECORATIONS, DECORATION_LABELS, THEME_LABELS, THEME_PRESETS } from "../lib/themes.js";
+import { cropCover } from "./cover-crop.js";
 
 // The couple changes their details after creating the wedding (/app/edit/<weddingId>): who and when, each event's name, date,
 // hashtag and welcome greeting, the colours, and removing an event. The guest link (slug) is never editable: it is on printed QR codes.
@@ -63,9 +64,18 @@ export async function editView(ctx, weddingId) {
       h("span", { class: "chips", "aria-hidden": "true", style: `background:linear-gradient(90deg,${t.ink} 0 34%,${t.accent} 34% 67%,${t.paper} 67%)` }),
       h("strong", {}, THEME_LABELS[name]))));
   drawSwatches();
+  let deco = wedding.theme?.decoration || "minimal";
+  const decoBox = h("div", { class: "swatches", role: "radiogroup", "aria-label": "Hiasan" });
+  const drawDeco = () => decoBox.replaceChildren(...DECORATIONS.map((name) =>
+    h("button", { class: `swatch${deco === name ? " on" : ""}`, role: "radio", "aria-checked": String(deco === name), onclick: () => { deco = name; drawDeco(); } },
+      h("span", { class: `deco-sample deco-${name}`, "aria-hidden": "true" }),
+      h("strong", {}, DECORATION_LABELS[name]))));
+  drawDeco();
   const tErr = h("p", { class: "err center", role: "alert" });
-  const tSave = h("button", { class: "btn light" }, "Simpan warna");
-  tSave.addEventListener("click", saver(tSave, "Simpan warna", tErr, async () => { await api.updateWedding(wedding.id, { theme: THEME_PRESETS[chosen] }); }));
+  const tSave = h("button", { class: "btn light" }, "Simpan warna dan hiasan");
+  tSave.addEventListener("click", saver(tSave, "Simpan warna dan hiasan", tErr, async () => {
+    wedding = { ...wedding, ...(await api.updateWedding(wedding.id, { theme: { ...THEME_PRESETS[chosen], decoration: deco } })), events: wedding.events };
+  }));
 
   /* ---------- each event ---------- */
   const eventCard = (e) => {
@@ -76,6 +86,35 @@ export async function editView(ctx, weddingId) {
       welcome: field("Ucapan sambutan (pilihan)", h("textarea", { rows: 3, maxlength: 280, placeholder: "Contoh: Terima kasih kerana meraikan hari bahagia kami." }, e.settings?.welcome || ""), "Dipaparkan di halaman tetamu, di bawah nama anda.")
     };
     const err = h("p", { class: "err center", role: "alert" });
+    // the cover photo saves by itself as soon as it is cropped: it does not wait for "Simpan majlis"
+    const coverBox = h("div", { class: "cover-box" });
+    const coverFile = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", hidden: true });
+    const drawCover = () => {
+      const remove = h("button", { class: "btn light slim danger", onclick: async () => {
+        err.textContent = "";
+        try { e = await api.removeCover(e.id); toast("Gambar dibuang"); drawCover(); } catch (x) {
+          if (isSignedOut(x)) return signIn();
+          console.error(x); err.textContent = editError(x);
+        }
+      } }, "Buang gambar");
+      coverBox.replaceChildren(
+        e.coverUrl ? h("img", { class: "cover-prev", src: e.coverUrl, alt: "Gambar muka depan" }) : h("div", { class: "cover-prev empty" }, "Belum ada gambar muka depan"),
+        h("div", { class: "btnrow" }, h("button", { class: "btn light slim", onclick: () => coverFile.click() }, e.coverUrl ? "Tukar gambar" : "Pilih gambar"), e.coverUrl ? remove : null));
+    };
+    coverFile.addEventListener("change", async () => {
+      const file = coverFile.files[0];
+      coverFile.value = "";
+      if (!file) return;
+      err.textContent = "";
+      const cropped = await cropCover(file);
+      if (!cropped) return;
+      try { e = await api.setCover(e.id, cropped); toast("Gambar disimpan"); drawCover(); } catch (x) {
+        if (isSignedOut(x)) return signIn();
+        console.error(x);
+        err.textContent = x.code === "too_large" ? "Gambar terlalu besar." : x.code === "unsupported_media" ? "Gunakan gambar JPG, PNG atau WebP." : editError(x);
+      }
+    });
+    drawCover();
     const save = h("button", { class: "btn light" }, "Simpan majlis");
     save.addEventListener("click", () => {
       const r = validateEventEdit(values(ef), e, today);
@@ -97,6 +136,7 @@ export async function editView(ctx, weddingId) {
     return h("section", { class: "panel" },
       h("h2", { class: "serif" }, e.name),
       h("p", { class: "muted" }, "Pautan: ", h("code", {}, `/${e.slug}`), " (tidak boleh ditukar kerana ia ada pada kod QR)"),
+      h("p", { class: "muted" }, "Gambar muka depan (dipaparkan di halaman tetamu)"), coverBox, coverFile,
       ef.name.node, ef.date.node, ef.hashtag.node, ef.welcome.node, err,
       h("div", { class: "btnrow" }, save, del));
   };
@@ -107,6 +147,7 @@ export async function editView(ctx, weddingId) {
       h("div", { class: "two" }, wf.partner1.node, wf.partner2.node),
       h("div", { class: "two" }, wf.partner1Full.node, wf.partner2Full.node),
       wf.weddingDate.node, wf.venue.node, wf.address.node, wErr, wSave),
-    h("section", { class: "panel" }, h("h2", { class: "serif" }, "Warna halaman tetamu"), swatches, tErr, tSave),
+    h("section", { class: "panel" }, h("h2", { class: "serif" }, "Warna halaman tetamu"), swatches,
+      h("h2", { class: "serif sub-h" }, "Hiasan halaman"), decoBox, tErr, tSave),
     ...(wedding.events || []).map(eventCard)));
 }

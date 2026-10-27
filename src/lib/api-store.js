@@ -60,6 +60,9 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
     return body;
   }
 
+  /** Cover photo addresses come from the API relative to the site; the app may be served from elsewhere in development. */
+  const withCover = (e) => (e && e.coverUrl ? { ...e, coverUrl: `${base}${e.coverUrl}` } : e);
+
   const toMemory = (slug) => (m) => ({ ...m, slug, mediaUrl: m.mediaUrl ? `${base}${m.mediaUrl}` : "" });
 
   async function pageAll(path) {
@@ -116,7 +119,7 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
     },
 
     /* ----- the couple's weddings and events (the create-wedding screen) ----- */
-    async listWeddings() { return (await api("/api/weddings")).weddings; },
+    async listWeddings() { return (await api("/api/weddings")).weddings.map((w) => ({ ...w, events: (w.events || []).map(withCover) })); },
     async createWedding(body) { return (await api("/api/weddings", { method: "POST", json: body })).wedding; },
     async createEvent(weddingId, body) {
       const event = (await api(`/api/weddings/${enc(weddingId)}/events`, { method: "POST", json: body })).event;
@@ -126,7 +129,14 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
 
     /* ----- upgrading: what can be bought, paying, and coming back from the payment page ----- */
     updateWedding: async (weddingId, body) => (await api(`/api/weddings/${enc(weddingId)}`, { method: "PATCH", json: body })).wedding,
-    updateEvent: async (eventId, body) => (await api(`/api/events/${enc(eventId)}`, { method: "PATCH", json: body })).event,
+    updateEvent: async (eventId, body) => withCover((await api(`/api/events/${enc(eventId)}`, { method: "PATCH", json: body })).event),
+    /** `blob` is the cropped image. Returns the event with its new coverUrl. */
+    async setCover(eventId, blob) {
+      const form = new FormData();
+      form.set("file", blob, "cover.jpg");
+      return withCover((await api(`/api/events/${enc(eventId)}/cover`, { method: "PUT", form })).event);
+    },
+    removeCover: async (eventId) => withCover((await api(`/api/events/${enc(eventId)}/cover`, { method: "DELETE" })).event),
     deleteEvent: (eventId) => api(`/api/events/${enc(eventId)}`, { method: "DELETE" }),
     getBilling: (weddingId) => api(`/api/billing/weddings/${enc(weddingId)}`),
     /** Starts (or reuses) the unpaid checkout for a package. The result's `checkoutUrl` is where to send the couple. */
@@ -145,7 +155,7 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
         throw err;
       }
       settings.set(slug, { autoApprove: event.autoApprove, thanks: event.thanks, quiz: event.quiz });
-      return event;
+      return withCover(event);
     },
     async findCode(code) {
       try { return (await api(`/api/codes/${enc(code)}`)).slug; } catch (err) {

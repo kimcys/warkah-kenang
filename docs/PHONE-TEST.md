@@ -88,6 +88,8 @@ Money path (Phone A, then the admin):
 - [ ] **Majlis saya**, **Ubah butiran**. The couple's names, date, venue and address are filled in. Change a name and the venue, **Simpan butiran**: "Disimpan", and Phone B's guest page shows the new name.
 - [ ] **Warna halaman tetamu:** pick another colour set, **Simpan warna**. Reload Phone B's guest page: the colours changed.
 - [ ] Per event: change the name, add a **hashtag** (a bad one like `a b!` is refused with a message) and an **Ucapan sambutan**. Phone B's landing page shows the hashtag and the greeting under the names.
+- [ ] **Gambar muka depan:** under an event, **Pilih gambar**, pick a photo from the phone (try a portrait photo and an iPhone HEIC one: HEIC may be refused with "Gunakan gambar JPG, PNG atau WebP", which is expected for now). A crop box opens: drag the picture with a finger, slide to zoom, **Guna gambar ini**. The cover appears in the editor, and on Phone B's guest page (within about 30 seconds) behind the names. **Tukar gambar** and **Buang gambar** work.
+- [ ] **Hiasan halaman:** pick **Botani**, **Kertas** and **Songket** in turn (**Simpan warna dan hiasan**). Phone B's landing page shows leaves in two corners, a paper grain with a double frame, and a gold woven band along the top and bottom. Names and buttons stay easy to read, also with a cover photo behind them.
 - [ ] The guest link under each event says it cannot be changed. Choosing a date in the past is refused.
 - [ ] **Padam majlis ini** asks to confirm. After it, the event's link on Phone B says "Kenangan tidak dijumpai", and **Tambah majlis** does not give the slot back (the package's event count stays used).
 
@@ -139,7 +141,7 @@ Do the smoke test steps 6 to 12 at least once on each of these, and write down a
 1. **Nothing links to `/app`.** Type or bookmark the address.
 2. **`http://` is not redirected to `https://`** until "Always Use HTTPS" is turned on in Cloudflare, and sign-in does not stick over plain http.
 3. **The admin cannot undo** an activation, and no receipt is sent. Payment is manual until the business bank account exists.
-4. **No cover photo, decorations or welcome screen yet**, and no way to edit a wedding's guest link.
+4. **No separate welcome screen yet** (the landing page with its greeting is the welcome), no cover on the slideshow or standee, and no way to edit a wedding's guest link. HEIC photos cannot be used as a cover (the app has no converter).
 5. **Video across iPhone and Android is unproven.** The app records MP4 where the phone allows and WebM otherwise, and an older iPhone cannot play WebM.
 
 ## How to report a problem

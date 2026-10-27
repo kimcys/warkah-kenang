@@ -23,6 +23,7 @@ export interface EventRow {
   event_code: string | null;
   settings_json: string;
   accepting_uploads: number;
+  cover_key: string | null;
   deleted_at: number | null;
   created_at: number;
 }

@@ -1,4 +1,5 @@
 import { PACKAGES, isPackageId } from "../../../shared/packages";
+import { coverUrl } from "./cover";
 import { DEFAULT_THEME } from "../../../shared/themes";
 import { accessExpiresAt, dateLabel, myDate } from "../../../shared/access";
 import { DEFAULT_SETTINGS, type EntitlementRow, type EventRow, type WeddingRow } from "./rows";
@@ -45,6 +46,7 @@ export const eventView = (e: EventRow, w: WeddingRow, ent: EntitlementRow | null
   date: e.starts_at ? myDate(e.starts_at) : null,
   hashtag: e.hashtag,
   eventCode: e.event_code,
+  coverUrl: coverUrl(e),
   acceptingUploads: e.accepting_uploads === 1,
   settings: { ...DEFAULT_SETTINGS, ...parse<Record<string, unknown>>(e.settings_json, {}) },
   accessDays: ent?.access_days ?? null,
@@ -98,6 +100,7 @@ export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, no
     photoCap: ent.photo_cap,
     hashtag: e.hashtag,
     eventCode: e.event_code,
+    coverUrl: coverUrl(e),
     thanks: settings.thanks ?? "",
     welcome: settings.welcome ?? "",
     prompts: settings.prompts,

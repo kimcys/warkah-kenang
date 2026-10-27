@@ -19,8 +19,8 @@ export function landing({ event, slug, go, rerender }) {
   });
 
   const hasQuiz = quizFor(event, getStore().getSettings?.(slug)).length > 0;
-  return h("main", { class: "page landing" },
-    h("section", { class: "hero" },
+  const deco = event.theme?.decoration || "minimal";
+  const hero = h("section", { class: `hero${event.coverUrl ? " has-cover" : ""}` },
       h("div", { class: "hero-lang" }, langSwitch(rerender, { dark: true })),
       h("div", { class: "monogram", "aria-hidden": "true" }, h("div", {}, `${couple.first[0]}&${couple.second[0]}`)),
       h("p", { class: "hero-eyebrow" }, `${t("Majlis Perkahwinan")} · ${event.dateLabel}`),
@@ -29,7 +29,10 @@ export function landing({ event, slug, go, rerender }) {
       h("p", { class: "tagline" }, t("Tinggalkan sedikit kenangan bersama kami")),
       event.welcome ? h("p", { class: "welcome" }, event.welcome) : null,
       event.hashtag ? h("p", { class: "hashtag" }, event.hashtag) : null
-    ),
+  );
+  if (event.coverUrl) hero.style.setProperty("--cover", `url(${JSON.stringify(event.coverUrl)})`);
+  return h("main", { class: `page landing deco-${deco}` },
+    hero,
     h("div", { class: "cta" },
       // The API says when the couple has closed uploads (legacy events do not send this, so only an explicit false counts).
       event.uploadsOpen === false

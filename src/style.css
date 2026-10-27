@@ -722,7 +722,7 @@ body.site #app { max-width: none; box-shadow: none; }
 .site-hero { background: var(--ink); color: var(--on-ink); padding: 56px 0 64px; overflow: hidden; }
 .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: center; }
 .hero-copy h1 { margin: 10px 0 16px; font: 600 clamp(1.9rem, 5vw, 3rem)/1.12 var(--serif); }
-.hero-eyebrow { margin: 0; font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--soft); }
+.site-hero .hero-eyebrow { margin: 0; font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--soft); }
 .hero-lead { margin: 0 0 26px; font-size: 1.05rem; line-height: 1.6; color: var(--on-ink2); max-width: 34em; }
 .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
 .hero-cta .btn { width: auto; padding: 12px 26px; }
@@ -801,3 +801,37 @@ body.site #app { max-width: none; box-shadow: none; }
   .site-actions .lang .size { display: none; }
 }
 @media (max-width: 480px) { .site-logo { height: 24px; } .site-hero { padding: 36px 0 44px; } .site-sec { padding: 44px 0; } }
+
+/* ---------- cover photo and page decorations (guest landing hero, and the samples in the couple's editor) ---------- */
+.hero { position: relative; overflow: hidden; }
+.hero > * { position: relative; z-index: 1; }
+.hero.has-cover { padding-top: 22px; padding-bottom: 56px; background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 50%, transparent), color-mix(in srgb, var(--ink) 90%, transparent) 78%), var(--cover) center / cover, var(--ink); }
+.hero::before, .hero::after { content: ""; position: absolute; pointer-events: none; z-index: 0; }
+/* Botanical: a leafy sprig in two corners */
+.deco-botanical .hero::before { top: -6px; left: -10px; width: 150px; height: 150px; opacity: 0.5; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23E0C9A0' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M6 6C34 22 62 52 92 112'/%3E%3Cg fill='%23E0C9A0' fill-opacity='.35'%3E%3Cellipse cx='30' cy='20' rx='16' ry='6' transform='rotate(35 30 20)'/%3E%3Cellipse cx='52' cy='40' rx='17' ry='6' transform='rotate(60 52 40)'/%3E%3Cellipse cx='72' cy='64' rx='17' ry='6' transform='rotate(75 72 64)'/%3E%3Cellipse cx='86' cy='92' rx='15' ry='5.5' transform='rotate(85 86 92)'/%3E%3Cellipse cx='22' cy='38' rx='15' ry='5.5' transform='rotate(95 22 38)'/%3E%3Cellipse cx='44' cy='66' rx='15' ry='5.5' transform='rotate(110 44 66)'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain; }
+.deco-botanical .hero::after { right: -10px; bottom: -6px; width: 150px; height: 150px; opacity: 0.5; transform: rotate(180deg); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23E0C9A0' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M6 6C34 22 62 52 92 112'/%3E%3Cg fill='%23E0C9A0' fill-opacity='.35'%3E%3Cellipse cx='30' cy='20' rx='16' ry='6' transform='rotate(35 30 20)'/%3E%3Cellipse cx='52' cy='40' rx='17' ry='6' transform='rotate(60 52 40)'/%3E%3Cellipse cx='72' cy='64' rx='17' ry='6' transform='rotate(75 72 64)'/%3E%3Cellipse cx='86' cy='92' rx='15' ry='5.5' transform='rotate(85 86 92)'/%3E%3Cellipse cx='22' cy='38' rx='15' ry='5.5' transform='rotate(95 22 38)'/%3E%3Cellipse cx='44' cy='66' rx='15' ry='5.5' transform='rotate(110 44 66)'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain; }
+/* Paper: a fine grain over the hero and a double hairline frame, like a letter */
+.deco-paper .hero::before { inset: 0; opacity: 0.22; mix-blend-mode: soft-light; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.deco-paper .hero::after { inset: 10px; border: 1px solid color-mix(in srgb, var(--soft) 60%, transparent); outline: 1px solid color-mix(in srgb, var(--soft) 35%, transparent); outline-offset: 4px; border-radius: 4px; }
+/* Songket: a woven band of gold diamonds along the top and bottom edges */
+.deco-songket .hero::before, .deco-songket .hero::after { left: 0; right: 0; height: 14px; opacity: 0.85; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Crect width='28' height='14' fill='%23000' fill-opacity='.18'/%3E%3Cpath d='M14 1.5 22 7 14 12.5 6 7z' fill='%23E0C9A0'/%3E%3Cpath d='M14 4.5 18 7 14 9.5 10 7z' fill='%23B98A3E'/%3E%3Cpath d='M0 7 3 4.5 6 7 3 9.5zM28 7 25 4.5 22 7 25 9.5z' fill='%23B98A3E' fill-opacity='.7'/%3E%3C/svg%3E") repeat-x; }
+.deco-songket .hero::before { top: 0; }
+.deco-songket .hero::after { bottom: 0; }
+.deco-songket .hero { padding-top: 32px; padding-bottom: 58px; }
+/* the little previews in the editor */
+.deco-sample { position: relative; display: block; height: 46px; border-radius: 8px; background: var(--ink); overflow: hidden; border: 1px solid var(--hair2); }
+.deco-sample::before, .deco-sample::after { content: ""; position: absolute; pointer-events: none; }
+.deco-sample.deco-minimal::after { content: "Aa"; inset: 0; display: grid; place-items: center; color: var(--on-ink); font: italic 600 1rem var(--serif); }
+.deco-sample.deco-botanical::before { top: -4px; left: -4px; width: 54px; height: 54px; opacity: 0.8; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23E0C9A0' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6C34 22 62 52 92 112'/%3E%3Cg fill='%23E0C9A0' fill-opacity='.5'%3E%3Cellipse cx='30' cy='20' rx='16' ry='6' transform='rotate(35 30 20)'/%3E%3Cellipse cx='52' cy='40' rx='17' ry='6' transform='rotate(60 52 40)'/%3E%3Cellipse cx='72' cy='64' rx='17' ry='6' transform='rotate(75 72 64)'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain; }
+.deco-sample.deco-paper::after { inset: 5px; border: 1px solid color-mix(in srgb, var(--soft) 70%, transparent); outline: 1px solid color-mix(in srgb, var(--soft) 40%, transparent); outline-offset: 2px; border-radius: 3px; }
+.deco-sample.deco-songket::before, .deco-sample.deco-songket::after { left: 0; right: 0; height: 9px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M14 1.5 22 7 14 12.5 6 7z' fill='%23E0C9A0'/%3E%3Cpath d='M14 4.5 18 7 14 9.5 10 7z' fill='%23B98A3E'/%3E%3C/svg%3E") repeat-x center / auto 100%; }
+.deco-sample.deco-songket::before { top: 6px; } .deco-sample.deco-songket::after { bottom: 6px; }
+.sub-h { margin: 8px 0 0; font-size: 1rem; }
+.cover-box { display: grid; gap: 10px; margin-bottom: 8px; }
+.cover-prev { width: 100%; aspect-ratio: 6 / 5; object-fit: cover; border-radius: 12px; border: 1px solid var(--hair2); background: var(--tint); }
+.cover-prev.empty { display: grid; place-items: center; color: var(--text3); font-size: 0.85rem; }
+.crop-overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(30, 14, 10, 0.72); }
+.crop-box { width: min(100%, 440px); max-height: 100%; overflow: auto; display: grid; gap: 12px; padding: 18px; border-radius: 18px; background: var(--paper); }
+.crop-box h2 { margin: 0; font-size: 1.1rem; }
+.crop-canvas { width: 100%; aspect-ratio: 6 / 5; border-radius: 12px; background: #000; touch-action: none; cursor: grab; }
+.crop-box input[type=range] { width: 100%; }

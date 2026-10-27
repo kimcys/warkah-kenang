@@ -1,6 +1,6 @@
 import type { Context } from "hono";
 import * as v from "valibot";
-import { THEME_NAMES } from "../../../shared/themes";
+import { DECORATIONS, THEME_NAMES } from "../../../shared/themes";
 
 /** Parses the JSON body against a schema. Returns null on any problem; callers answer 400 invalid_input. */
 export async function readJson<S extends v.GenericSchema>(c: Context, schema: S): Promise<v.InferOutput<S> | null> {
@@ -26,7 +26,8 @@ export const ThemeSchema = v.strictObject({
   accent: Hex,
   soft: Hex,
   paper: Hex,
-  layout: v.picklist(["framed", "full"])
+  layout: v.picklist(["framed", "full"]),
+  decoration: v.optional(v.picklist(DECORATIONS))
 });
 
 export const CreateWeddingSchema = v.strictObject({

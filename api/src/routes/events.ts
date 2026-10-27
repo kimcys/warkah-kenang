@@ -6,6 +6,10 @@ import { requireUser, type AppEnv } from "../lib/session";
 import { PatchEventSchema, readJson } from "../lib/validate";
 import { getEntitlement } from "../lib/entitlements";
 import { eventView } from "../lib/views";
+import { coverKey } from "../lib/cover";
+import { EXTENSION, contentTypeFor, sniff } from "../lib/media";
+import { allow } from "../lib/ratelimit";
+import { LIMITS } from "../../../shared/limits";
 
 export const eventRoutes = new Hono<AppEnv>();
 eventRoutes.use("*", requireUser);
@@ -50,4 +54,38 @@ eventRoutes.delete("/:id", async (c) => {
   if (!found) return c.json({ error: "not_found" }, 404);
   await db.prepare("UPDATE events SET deleted_at = ?, accepting_uploads = 0 WHERE id = ?").bind(c.get("now"), found.event.id).run();
   return c.json({ ok: true });
+});
+
+// The cover photo: one per event, cropped by the app to a fixed shape before it is sent. Replacing it deletes the old file.
+eventRoutes.put("/:id/cover", async (c) => {
+  const db = c.env.DB;
+  const found = await ownedEvent(db, c.get("user"), c.req.param("id"));
+  if (!found) return c.json({ error: "not_found" }, 404);
+  if (!(await allow(db, `cover:${c.get("user").id}`, 20, 3_600_000, c.get("now")))) return c.json({ error: "rate_limited" }, 429);
+  const form = await c.req.formData().catch(() => null);
+  const file = form?.get("file");
+  if (!(file instanceof File)) return c.json({ error: "file_required" }, 400);
+  if (file.size > LIMITS.imageBytes) return c.json({ error: "too_large" }, 413);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const kind = sniff(bytes);
+  if (kind !== "jpeg" && kind !== "png" && kind !== "webp") return c.json({ error: "unsupported_media" }, 415);
+
+  const key = coverKey(found.event.id, c.get("now"), EXTENSION[kind]);
+  await c.env.MEDIA.put(key, bytes, { httpMetadata: { contentType: contentTypeFor(kind, "image") } });
+  await db.prepare("UPDATE events SET cover_key = ? WHERE id = ?").bind(key, found.event.id).run();
+  if (found.event.cover_key) await c.env.MEDIA.delete(found.event.cover_key).catch((e) => console.error("cover delete failed", e));
+  const row = await db.prepare("SELECT * FROM events WHERE id = ?").bind(found.event.id).first<EventRow>();
+  return c.json({ event: eventView(row!, found.wedding, await getEntitlement(db, found.wedding.id)) });
+});
+
+eventRoutes.delete("/:id/cover", async (c) => {
+  const db = c.env.DB;
+  const found = await ownedEvent(db, c.get("user"), c.req.param("id"));
+  if (!found) return c.json({ error: "not_found" }, 404);
+  if (found.event.cover_key) {
+    await db.prepare("UPDATE events SET cover_key = NULL WHERE id = ?").bind(found.event.id).run();
+    await c.env.MEDIA.delete(found.event.cover_key).catch((e) => console.error("cover delete failed", e));
+  }
+  const row = await db.prepare("SELECT * FROM events WHERE id = ?").bind(found.event.id).first<EventRow>();
+  return c.json({ event: eventView(row!, found.wedding, await getEntitlement(db, found.wedding.id)) });
 });

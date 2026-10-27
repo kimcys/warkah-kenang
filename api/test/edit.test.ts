@@ -95,3 +95,30 @@ describe("editing through the real API", () => {
     expect((await h.call("DELETE", `/api/events/${event.id}`, undefined, other)).status).toBe(404);
   });
 });
+
+import { COVER_ASPECT, cropRect, dragCentre } from "../../src/lib/crop.js";
+
+describe("cropRect", () => {
+  const near = (a: number, b: number) => expect(a).toBeCloseTo(b, 6);
+  it("fills the cover shape from the middle of a wide or a tall picture", () => {
+    const wide = cropRect({ imgW: 4000, imgH: 1000 });
+    near(wide.sw / wide.sh, COVER_ASPECT); near(wide.sh, 1000); near(wide.sx, (4000 - wide.sw) / 2);
+    const tall = cropRect({ imgW: 1000, imgH: 4000 });
+    near(tall.sw / tall.sh, COVER_ASPECT); near(tall.sw, 1000); near(tall.sy, (4000 - tall.sh) / 2);
+  });
+  it("zooms in and never leaves the picture", () => {
+    const z = cropRect({ imgW: 2000, imgH: 2000, zoom: 2, cx: 0, cy: 1 });
+    near(z.sw, cropRect({ imgW: 2000, imgH: 2000 }).sw / 2);
+    expect(z.sx).toBe(0);
+    near(z.sy + z.sh, 2000);
+    near(cropRect({ imgW: 2000, imgH: 2000, zoom: 99 }).sw, cropRect({ imgW: 2000, imgH: 2000, zoom: 3 }).sw); // capped
+  });
+  it("dragging moves the crop the opposite way, and slack past an edge is not stored", () => {
+    const base = { imgW: 3000, imgH: 1000, zoom: 1, cx: 0.5, cy: 0.5 };
+    const right = dragCentre(base, 100, 0, 300); // finger right, picture follows: the crop moves left
+    expect(right.cx).toBeLessThan(0.5);
+    const far = dragCentre(base, -100000, 0, 300);
+    const back = dragCentre({ ...base, ...far }, 30, 0, 300);
+    expect(back.cx).toBeLessThan(far.cx);
+  });
+});
