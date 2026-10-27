@@ -23,7 +23,10 @@ const MSG = {
   commentFailed: "Komen tidak dapat dihantar.",
   reactBusy: "Terlalu banyak reaksi. Cuba lagi sebentar.",
   reactFailed: "Reaksi tidak dapat dihantar. Cuba lagi.",
-  gone: "Kenangan ini sudah tiada."
+  gone: "Kenangan ini sudah tiada.",
+  photosLeftOne: "Baki 1 gambar",
+  photosLeft: "Baki {n} gambar",
+  photoLimitShort: "Had gambar telah dicapai"
 };
 
 /** Every Malay text this module can return, so a test can prove each has an English version. */
@@ -78,4 +81,24 @@ export function reactionError(err) {
   const r = reason(err);
   const text = { network: MSG.network, busy: MSG.reactBusy, wallClosed: MSG.wallClosed, notFound: MSG.gone, server: MSG.server }[r] ?? MSG.reactFailed;
   return { text, final: r === "wallClosed" || r === "notFound" };
+}
+
+/**
+ * What the "choose a way to share" screen shows about room, from the server's { open, photoCap, photosLeft }. Told up front, so a guest
+ * is never walked through taking and framing a photo only to be refused at the end. Photos only: wishes and voice notes are never capped.
+ *   closed         the couple has closed uploads: everything is off
+ *   photosBlocked  no photo places left (or closed): the photo ways are off, the others stay
+ *   label          a short line for the photo ways ("Baki 7 gambar"), with `labelVars` for the {n}
+ *   note           a longer explanation to show above the choices
+ * With no information (an older event, or the request failed) nothing is shown or switched off: the server still decides.
+ */
+export function capacityView(cap) {
+  const none = { closed: false, photosBlocked: false, label: "", labelVars: {}, note: "" };
+  if (!cap) return none;
+  if (cap.open === false) return { ...none, closed: true, photosBlocked: true, note: MSG.uploadsClosed };
+  if (typeof cap.photosLeft === "number") {
+    if (cap.photosLeft <= 0) return { ...none, photosBlocked: true, label: MSG.photoLimitShort, note: MSG.photoLimit };
+    return { ...none, label: cap.photosLeft === 1 ? MSG.photosLeftOne : MSG.photosLeft, labelVars: { n: cap.photosLeft } };
+  }
+  return none;
 }

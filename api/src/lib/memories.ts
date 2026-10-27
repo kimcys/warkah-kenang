@@ -18,6 +18,7 @@ export interface MemoryRow {
   status: MemoryStatus;
   private: number;
   source: "guest" | "couple";
+  client_id: string | null;
   created_at: number;
   expire_at: number;
 }
@@ -53,7 +54,9 @@ const FieldsSchema = v.object({
   frame: optionalText(LIMITS.frame),
   prompt: optionalText(LIMITS.prompt),
   captions: optionalText(LIMITS.captions),
-  private: v.optional(v.picklist(["1", "0", "true", "false"]))
+  private: v.optional(v.picklist(["1", "0", "true", "false"])),
+  /** Made up by the phone once per send. A retry carrying the same id gets the memory already stored instead of a second one. */
+  clientId: v.optional(v.pipe(v.string(), v.regex(/^[A-Za-z0-9-]{8,64}$/)))
 });
 
 type MediaRule = { family: Family; containers: Container[]; maxBytes: number };
@@ -68,7 +71,8 @@ const RULES: Record<Exclude<MemoryType, "message">, MediaRule> = {
 export type CreateError =
   | "invalid_input" | "file_required" | "file_not_allowed" | "unsupported_media" | "too_large"
   | "not_in_package" | "photo_limit" | "event_full";
-export type CreateResult = { ok: true; memory: MemoryRow } | { ok: false; error: CreateError };
+/** `duplicate`: this send was already received, and `memory` is the one stored the first time. */
+export type CreateResult = { ok: true; memory: MemoryRow; duplicate?: boolean } | { ok: false; error: CreateError };
 
 const parseJson = <T>(s: string, fallback: T): T => {
   try {
@@ -90,13 +94,19 @@ export async function createMemory(
   opts: { owner: boolean; now: number }
 ): Promise<CreateResult> {
   const raw: Record<string, string> = {};
-  for (const k of ["type", "name", "message", "frame", "prompt", "captions", "private"]) {
+  for (const k of ["type", "name", "message", "frame", "prompt", "captions", "private", "clientId"]) {
     const val = form.get(k);
     if (typeof val === "string") raw[k] = val;
   }
   const parsed = v.safeParse(FieldsSchema, raw);
   if (!parsed.success) return { ok: false, error: "invalid_input" };
   const f = parsed.output;
+  if (f.clientId) {
+    // A retry of a send that already got through. Answered before any limit is checked: the memory exists, so it must not be refused now
+    // just because the wall has filled up since.
+    const stored = await env.DB.prepare("SELECT * FROM memories WHERE event_id = ? AND client_id = ?").bind(ctx.event.id, f.clientId).first<MemoryRow>();
+    if (stored) return { ok: true, memory: stored, duplicate: true };
+  }
   const type = f.type;
   const isPrivate = f.private === "1" || f.private === "true";
   if (isPrivate && type !== "voice" && type !== "video") return { ok: false, error: "invalid_input" };
@@ -144,15 +154,15 @@ export async function createMemory(
   try {
     const res = await env.DB
       .prepare(
-        "INSERT INTO memories (id, event_id, type, name, message, frame, prompt, media_key, captions, status, private, source, created_at, expire_at) " +
-          "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14 " +
+        "INSERT INTO memories (id, event_id, type, name, message, frame, prompt, media_key, captions, status, private, source, created_at, expire_at, client_id) " +
+          "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?17 " +
           "WHERE (SELECT COUNT(*) FROM memories WHERE event_id = ?2) < ?15 " +
           "AND (?3 NOT IN ('photo', 'strip') OR ?16 IS NULL OR (SELECT COUNT(*) FROM memories WHERE event_id = ?2 AND type IN ('photo', 'strip') AND status != 'rejected') < ?16)"
       )
       .bind(
         id, ctx.event.id, type, f.name ?? "", f.message ?? "", f.frame ?? "", f.prompt ?? "", mediaKey, f.captions ?? null,
         status, isPrivate ? 1 : 0, opts.owner ? "couple" : "guest", opts.now, eventExpiresAt(ctx.event, ctx.wedding, ctx.ent.access_days),
-        LIMITS.maxMemoriesPerEvent, isPhoto ? ctx.ent.photo_cap : null
+        LIMITS.maxMemoriesPerEvent, isPhoto ? ctx.ent.photo_cap : null, f.clientId ?? null
       )
       .run();
     if (res.meta.changes === 0) {
@@ -169,6 +179,11 @@ export async function createMemory(
     }
   } catch (err) {
     if (mediaKey) await env.MEDIA.delete(mediaKey);
+    // Two copies of the same send arrived at once and the other won the race: hand back the one that was stored.
+    if (f.clientId && String((err as Error).message).includes("memories.client_id")) {
+      const stored = await env.DB.prepare("SELECT * FROM memories WHERE event_id = ? AND client_id = ?").bind(ctx.event.id, f.clientId).first<MemoryRow>();
+      if (stored) return { ok: true, memory: stored, duplicate: true };
+    }
     throw err;
   }
   const memory = await env.DB.prepare("SELECT * FROM memories WHERE id = ?").bind(id).first<MemoryRow>();

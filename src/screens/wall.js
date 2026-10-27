@@ -132,11 +132,13 @@ export function openMemorySheet(m, { slug, event, moderate = false, onChange = (
   const remembered = (() => { try { return localStorage.getItem("kenang-name") || ""; } catch { return ""; } })();
   const name = h("input", { type: "text", maxlength: 40, placeholder: t("Nama anda"), value: remembered, "aria-label": t("Nama anda") });
   const text = h("input", { type: "text", maxlength: 200, placeholder: t("Tulis komen…"), "aria-label": t("Tulis komen…") });
+  let commentId = crypto.randomUUID(); // one per comment: pressing send again after a lost answer reuses it, so it is posted once
   const send = h("button", { class: "sendbtn", "aria-label": t("Hantar"), onclick: async () => {
     if (!text.value.trim() || !name.value.trim()) { toast(t("Isi nama dan komen.")); return; }
     send.disabled = true;
     try {
-      await store.addComment(slug, m.id, { name: name.value.trim(), text: text.value.trim() });
+      await store.addComment(slug, m.id, { name: name.value.trim(), text: text.value.trim(), clientId: commentId });
+      commentId = crypto.randomUUID();
       try { localStorage.setItem("kenang-name", name.value.trim()); } catch { /* private mode */ }
       text.value = ""; await load();
     } catch (err) { console.error(err); toast(t(commentError(err).text)); }

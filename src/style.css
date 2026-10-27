@@ -696,3 +696,6 @@ ul.plain { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.85rem; d
 .offerrow .field.flat { margin: 0; }
 .headlinks { display: flex; gap: 14px; align-items: center; }
 .panel input[type=search] { width: 100%; padding: 12px 14px; border: 1px solid var(--hair2); border-radius: 12px; background: var(--card); font: inherit; }
+.tile.off { opacity: 0.5; pointer-events: none; }
+.capnote { margin: 0 20px 12px; padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--hair2); font-size: 0.85rem; line-height: 1.45; color: var(--bad); }
+.capnote[hidden] { display: none; }

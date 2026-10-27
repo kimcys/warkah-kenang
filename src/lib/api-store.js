@@ -164,6 +164,13 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
       }
     },
 
+    /* ----- room left, and the couple's switch for new uploads ----- */
+    /** { open, photoCap, photosLeft }: photosLeft is null when the package has no cap. */
+    capacity: (slug) => api(`/api/e/${enc(slug)}/capacity`),
+    async setUploadsOpen(slug, open) {
+      await api(`/api/events/${await ownerEventId(slug)}`, { method: "PATCH", json: { acceptingUploads: Boolean(open) } });
+    },
+
     /* ----- memories ----- */
     // "approved" is what guests see (public, cached at the edge). Anything else is the couple's view and needs a sign-in.
     async listMemories(slug, { status } = {}) {
@@ -179,6 +186,8 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
       for (const k of ["name", "message", "frame", "prompt"]) if (memory[k]) form.set(k, String(memory[k]));
       if (memory.captions) form.set("captions", String(memory.captions).slice(0, 600));
       if (memory.private) form.set("private", "1");
+      // Made up once per send by the screen. If the answer is lost and the guest sends again, the server hands back the first copy.
+      if (memory.clientId) form.set("clientId", memory.clientId);
       if (blob) form.set("file", blob, blob.name || memory.type);
       // The couple's own photos (status given) go through the owner route and arrive approved.
       const path = status ? `/api/events/${await ownerEventId(slug)}/memories` : `/api/e/${enc(slug)}/memories`;
@@ -208,8 +217,8 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
 
     /* ----- comments on an approved memory ----- */
     async listComments(slug, id) { return (await api(`/api/e/${enc(slug)}/memories/${enc(id)}/comments`)).comments; },
-    async addComment(slug, id, { name, text }) {
-      return (await api(`/api/e/${enc(slug)}/memories/${enc(id)}/comments`, { method: "POST", json: { name, text } })).comment;
+    async addComment(slug, id, { name, text, clientId = undefined }) { // clientId is optional
+      return (await api(`/api/e/${enc(slug)}/memories/${enc(id)}/comments`, { method: "POST", json: { name, text, ...(clientId ? { clientId } : {}) } })).comment;
     },
     async removeComment(slug, id, commentId) {
       await api(`/api/events/${await ownerEventId(slug)}/comments/${enc(commentId)}`, { method: "DELETE" });

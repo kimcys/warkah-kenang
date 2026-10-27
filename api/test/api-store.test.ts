@@ -156,6 +156,24 @@ describe("a guest", () => {
 });
 
 describe("the couple", () => {
+  it("closes and reopens uploads from the dashboard; a stranger cannot", async () => {
+    const h = harness();
+    const { event: ev, email } = await setup(h);
+    const guest = phone(h).store;
+    const couple = phone(h).store;
+    await signInStore(h, couple, email);
+    await couple.setUploadsOpen(ev.slug, false);
+    expect((await guest.loadEventConfig(ev.slug)).uploadsOpen).toBe(false);
+    expect(await guest.capacity(ev.slug)).toMatchObject({ open: false });
+    await expect(guest.addMemory(ev.slug, { type: "message", message: "x" })).rejects.toMatchObject({ code: "uploads_closed" });
+    await couple.setUploadsOpen(ev.slug, true);
+    expect(await guest.capacity(ev.slug)).toMatchObject({ open: true });
+    await guest.addMemory(ev.slug, { type: "message", message: "x" });
+    const stranger = phone(h).store;
+    await signInStore(h, stranger);
+    await expect(stranger.setUploadsOpen(ev.slug, false)).rejects.toBeTruthy();
+  });
+
   it("signs in with an emailed code, and out again", async () => {
     const h = harness();
     const { store } = phone(h);

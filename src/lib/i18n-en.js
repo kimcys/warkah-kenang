@@ -245,5 +245,17 @@ export default {
   "Terlalu banyak reaksi. Cuba lagi sebentar.": "Too many reactions. Try again in a moment.",
   "Reaksi tidak dapat dihantar. Cuba lagi.": "Your reaction could not be sent. Try again.",
   "Kenangan ini sudah tiada.": "This memory is no longer here.",
-  "Muat naik ditutup. Anda masih boleh melihat dinding kenangan.": "Uploads are closed. You can still view the memory wall."
+  "Muat naik ditutup. Anda masih boleh melihat dinding kenangan.": "Uploads are closed. You can still view the memory wall.",
+  "Baki 1 gambar": "1 photo left",
+  "Baki {n} gambar": "{n} photos left",
+  "Had gambar telah dicapai": "Photo limit reached",
+  "Muat naik ditutup. Tetamu tidak boleh menghantar kenangan baharu.": "Uploads are closed. Guests cannot send new memories.",
+  "Buka semula": "Reopen",
+  "Muat naik tetamu": "Guest uploads",
+  "Tetamu boleh menghantar kenangan. Tutup apabila anda mahu berhenti menerima kenangan baharu.": "Guests can send memories. Close this when you want to stop receiving new ones.",
+  "Muat naik ditutup. Tetamu hanya boleh melihat dinding.": "Uploads are closed. Guests can only view the wall.",
+  "Tutup muat naik": "Close uploads",
+  "Buka semula muat naik": "Reopen uploads",
+  "Muat naik dibuka semula": "Uploads reopened",
+  "Tidak dapat menukar. Cuba lagi.": "Could not change it. Try again."
 };

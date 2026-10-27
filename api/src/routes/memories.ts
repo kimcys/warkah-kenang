@@ -49,7 +49,7 @@ guestMemoryRoutes.post("/e/:slug/memories", async (c) => {
   if (!form) return c.json({ error: "invalid_input" }, 400);
   const result = await createMemory(c.env, ctx, form, { owner: false, now });
   if (!result.ok) return c.json({ error: result.error }, CREATE_STATUS[result.error]);
-  return c.json({ memory: memoryView(result.memory, ctx.event.slug) }, 201);
+  return c.json({ memory: memoryView(result.memory, ctx.event.slug), ...(result.duplicate ? { duplicate: true } : {}) }, result.duplicate ? 200 : 201);
 });
 
 guestMemoryRoutes.get("/e/:slug/memories", async (c) => {
@@ -58,6 +58,24 @@ guestMemoryRoutes.get("/e/:slug/memories", async (c) => {
   if (windowState(ctx, c.get("now")).expired) return c.json({ error: "expired" }, 410);
   c.header("Cache-Control", "public, max-age=3, s-maxage=3"); // a wall refreshing every few seconds is served from the edge
   return c.json(await listMemories(c.env.DB, ctx.event, { publicOnly: true, ...pageParams(c) }));
+});
+
+// How much room is left, so a guest is told before they compose something that would be refused. Photos only: wishes, voice notes and the
+// rest are not capped by the package. Same counting rule as the insert that enforces the cap (a rejected photo frees its place).
+guestMemoryRoutes.get("/e/:slug/capacity", async (c) => {
+  const db = c.env.DB;
+  const ctx = await contextBySlug(db, c.req.param("slug"));
+  if (!ctx) return c.json({ error: "not_found" }, 404);
+  const win = windowState(ctx, c.get("now"));
+  if (win.expired) return c.json({ error: "expired" }, 410);
+  const cap = ctx.ent.photo_cap;
+  let photosLeft: number | null = null;
+  if (cap !== null) {
+    const used = await db.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ? AND type IN ('photo', 'strip') AND status != 'rejected'").bind(ctx.event.id).first<{ n: number }>();
+    photosLeft = Math.max(0, cap - (used?.n ?? 0));
+  }
+  c.header("Cache-Control", "public, max-age=2, s-maxage=2"); // fresh enough to be useful, cheap enough for a crowd
+  return c.json({ open: win.open, photoCap: cap, photosLeft });
 });
 
 /** A memory guests may interact with: approved, not private, in an event still inside its window. */
@@ -101,7 +119,9 @@ guestMemoryRoutes.put("/e/:slug/memories/:id/reaction", async (c) => {
 
 const CommentSchema = v.strictObject({
   name: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(LIMITS.commentName)),
-  text: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(LIMITS.commentText))
+  text: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(LIMITS.commentText)),
+  /** As for memories: a retry of a comment that already got through returns the stored one. */
+  clientId: v.optional(v.pipe(v.string(), v.regex(/^[A-Za-z0-9-]{8,64}$/)))
 });
 
 guestMemoryRoutes.get("/e/:slug/memories/:id/comments", async (c) => {
@@ -120,8 +140,22 @@ guestMemoryRoutes.post("/e/:slug/memories/:id/comments", async (c) => {
   const found = await publicMemory(c, c.req.param("slug"), c.req.param("id"));
   if (found === "expired") return c.json({ error: "expired" }, 410);
   if (!found) return c.json({ error: "not_found" }, 404);
+  const stored = (row: { id: string; name: string; text: string; at: number }) => ({ id: row.id, name: row.name, text: row.text, createdAt: row.at });
+  const existing = () => db.prepare("SELECT id, name, text, at FROM comments WHERE memory_id = ? AND client_id = ?").bind(found.memory.id, body.clientId).first<{ id: string; name: string; text: string; at: number }>();
+  if (body.clientId) {
+    const already = await existing();
+    if (already) return c.json({ comment: stored(already), duplicate: true }, 200);
+  }
   const id = crypto.randomUUID();
-  await db.prepare("INSERT INTO comments (id, memory_id, name, text, at) VALUES (?, ?, ?, ?, ?)").bind(id, found.memory.id, body.name, body.text, c.get("now")).run();
+  try {
+    await db.prepare("INSERT INTO comments (id, memory_id, name, text, at, client_id) VALUES (?, ?, ?, ?, ?, ?)").bind(id, found.memory.id, body.name, body.text, c.get("now"), body.clientId ?? null).run();
+  } catch (err) {
+    if (body.clientId && String((err as Error).message).includes("comments.client_id")) {
+      const already = await existing(); // the same comment arrived twice at once and the other copy won
+      if (already) return c.json({ comment: stored(already), duplicate: true }, 200);
+    }
+    throw err;
+  }
   return c.json({ comment: { id, name: body.name, text: body.text, createdAt: c.get("now") } }, 201);
 });
 
@@ -155,7 +189,7 @@ ownerMemoryRoutes.post("/:id/memories", async (c) => {
   if (!form) return c.json({ error: "invalid_input" }, 400);
   const result = await createMemory(c.env, ctx, form, { owner: true, now: c.get("now") });
   if (!result.ok) return c.json({ error: result.error }, CREATE_STATUS[result.error]);
-  return c.json({ memory: memoryView(result.memory, ctx.event.slug) }, 201);
+  return c.json({ memory: memoryView(result.memory, ctx.event.slug), ...(result.duplicate ? { duplicate: true } : {}) }, result.duplicate ? 200 : 201);
 });
 
 const StatusSchema = v.strictObject({

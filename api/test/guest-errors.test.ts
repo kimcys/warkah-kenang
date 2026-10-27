@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { LIMITS } from "../../shared/limits";
 import EN from "../../src/lib/i18n-en.js";
 import { createApiStore } from "../../src/lib/api-store.js";
-import { GUEST_ERROR_TEXTS, commentError, reactionError, uploadError } from "../../src/lib/guest-errors.js";
+import { GUEST_ERROR_TEXTS, capacityView, commentError, reactionError, uploadError } from "../../src/lib/guest-errors.js";
 import { grantPackage } from "../src/lib/entitlements";
 import { harness, jpeg, mp4, uniq } from "./helpers";
 
@@ -203,5 +203,31 @@ describe("the real server's refusals, as the guest would meet them", () => {
     const gone = crypto.randomUUID();
     expect(commentError(await attempt(store.addComment(ev.slug, gone, { name: "A", text: "x" })))).toEqual({ text: "Kenangan ini sudah tiada.", final: true });
     expect(reactionError(await attempt(store.react(ev.slug, gone, "❤️")))).toEqual({ text: "Kenangan ini sudah tiada.", final: true });
+  });
+});
+
+describe("capacityView: what the choose screen says about room", () => {
+  it("shows nothing and blocks nothing when it knows nothing", () => {
+    for (const cap of [null, undefined, { open: true, photoCap: null, photosLeft: null }]) {
+      expect(capacityView(cap)).toMatchObject({ closed: false, photosBlocked: false, label: "", note: "" });
+    }
+  });
+  it("counts photos left, in the singular for one", () => {
+    expect(capacityView({ open: true, photoCap: 10, photosLeft: 7 })).toMatchObject({ photosBlocked: false, label: "Baki {n} gambar", labelVars: { n: 7 } });
+    expect(capacityView({ open: true, photoCap: 10, photosLeft: 1 })).toMatchObject({ label: "Baki 1 gambar" });
+  });
+  it("switches the photo ways off at the limit, with the reason", () => {
+    const v = capacityView({ open: true, photoCap: 10, photosLeft: 0 });
+    expect(v).toMatchObject({ closed: false, photosBlocked: true, label: "Had gambar telah dicapai" });
+    expect(v.note).toMatch(/ucapan atau nota suara/);
+  });
+  it("switches everything off when the couple has closed uploads", () => {
+    expect(capacityView({ open: false, photoCap: 10, photosLeft: 5 })).toMatchObject({ closed: true, photosBlocked: true });
+  });
+  it("has an English line for every text it can show", () => {
+    for (const cap of [{ open: true, photosLeft: 7 }, { open: true, photosLeft: 1 }, { open: true, photosLeft: 0 }, { open: false }]) {
+      const v = capacityView(cap);
+      for (const text of [v.label, v.note]) if (text) expect((EN as Record<string, string>)[text], text).toBeTruthy();
+    }
   });
 });

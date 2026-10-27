@@ -86,6 +86,9 @@ function adminPage({ event, slug, go, mount }) {
     const date = at ? new Date(at).toLocaleDateString("ms-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" }) : "";
     return [
       h("div", { class: `banner${left !== null && left <= 3 ? " warn" : ""}` }, h("span", {}, at === null ? "Majlis demo: tidak tamat tempoh" : `Dinding aktif sehingga ${date}`), at === null ? null : h("b", {}, `${left} hari lagi`)),
+      event.uploadsOpen === false && at !== null && Date.now() <= at
+        ? h("div", { class: "banner warn" }, h("span", {}, "Muat naik ditutup. Tetamu tidak boleh menghantar kenangan baharu."), h("a", { class: "link", href: "#", onclick: (e) => { e.preventDefault(); tab = "tetapan"; render(); window.scrollTo(0, 0); } }, "Buka semula"))
+        : null,
       at !== null ? h("p", { class: "muted pad20" }, "Muat turun kenangan kegemaran anda sebelum tarikh itu: selepas itu semuanya dipadam.") : null,
       h("div", { class: "stats" },
         h("div", { class: "hero-stat" }, h("div", {}, h("p", { class: "gold-eyebrow" }, "Kenangan"), h("strong", {}, String(ok.length))), h("div", { class: "side" }, `dari ${guests.size} tetamu`, h("br"), h("b", {}, `${pending().length} menunggu semakan`))),
@@ -259,6 +262,22 @@ function adminPage({ event, slug, go, mount }) {
   }
 
   /* ---------- Tetapan ---------- */
+  function uploadsSection() {
+    const open = event.uploadsOpen !== false;
+    const flip = async () => {
+      if (open && !confirm("Tutup muat naik? Tetamu tidak akan dapat menghantar kenangan baharu sehingga anda membukanya semula. Dinding kenangan masih boleh dilihat.")) return;
+      try {
+        await store.setUploadsOpen(slug, !open);
+        event.uploadsOpen = !open;
+        toast(open ? "Muat naik ditutup" : "Muat naik dibuka semula");
+        render();
+      } catch (err) { console.error(err); toast("Tidak dapat menukar. Cuba lagi."); }
+    };
+    return section("Muat naik tetamu",
+      h("p", { class: "muted" }, open ? "Tetamu boleh menghantar kenangan. Tutup apabila anda mahu berhenti menerima kenangan baharu." : "Muat naik ditutup. Tetamu hanya boleh melihat dinding."),
+      h("button", { class: open ? "btn light slim danger" : "btn light slim", onclick: flip }, open ? "Tutup muat naik" : "Buka semula muat naik"));
+  }
+
   function settingsTab() {
     const s = settings();
     const choice = (value, title, sub) => h("button", { class: `choice${s.autoApprove === value ? " on" : ""}`, role: "radio", "aria-checked": String(s.autoApprove === value), onclick: () => { store.setSettings(slug, { autoApprove: value }); toast("Disimpan"); render(); } },
@@ -284,6 +303,7 @@ function adminPage({ event, slug, go, mount }) {
           choice("off", "Saya luluskan satu persatu", "Semua kenangan menunggu dalam tab Semakan."))),
       section("Mesej terima kasih", h("p", { class: "muted" }, "Dipaparkan kepada tetamu selepas mereka menghantar kenangan."), thanks,
         h("button", { class: "btn light slim", onclick: () => { store.setSettings(slug, { thanks: thanks.value.trim() }); toast("Mesej terima kasih disimpan"); } }, "Simpan mesej")),
+      typeof store.setUploadsOpen === "function" ? uploadsSection() : null,
       section("Imbas kembali", h("p", { class: "muted" }, "Tambah gambar lama anda berdua sebelum majlis. Terus muncul di dinding."), h("label", { class: "field flat" }, "Kapsyen", laneCaption),
         h("button", { class: "btn light slim", onclick: () => laneFile.click() }, icon("images"), "Pilih gambar"), laneFile),
       section(null, isSecured(slug)

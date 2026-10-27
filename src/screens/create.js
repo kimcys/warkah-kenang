@@ -9,7 +9,7 @@ import { t, langSwitch } from "../lib/i18n.js";
 import { doneHere, markDone } from "../lib/challenges.js";
 import { listen } from "../lib/captions.js";
 import { storyVideo, canStoryVideo } from "../lib/story-video.js";
-import { uploadError } from "../lib/guest-errors.js";
+import { capacityView, uploadError } from "../lib/guest-errors.js";
 
 // Create flow:  1 choose  2 shoot or pick  3 frame  4 send  5 thank you
 export function create({ event, slug, go, mount, rerender }) {
@@ -46,6 +46,16 @@ export function create({ event, slug, go, mount, rerender }) {
     const prompts = feature(event, "prompts") && event.prompts?.length ? event.prompts : [];
     const doneCount = prompts.filter((p) => done.includes(p)).length;
     const tile = (ico, title, sub, fn) => h("button", { class: "tile", onclick: fn }, h("span", { class: "tile-ico" }, icon(ico)), h("strong", {}, title), h("span", { class: "sub" }, sub));
+    // The ways to share. The two photo ways are kept by name: when the package caps photos they show how many are left, or switch off.
+    const camTile = tile("camera", t("Swafoto"), t("Ambil gambar dengan bingkai majlis"), () => camera());
+    const pickTile = tile("images", t("Muat naik"), t("Pilih dari galeri telefon"), () => pick());
+    const tilesEl = h("div", { class: "tiles" },
+      camTile, pickTile,
+      tile("pen", t("Ucapan"), t("Tulis doa pada kad"), () => { state.type = "message"; compose(); }),
+      tile("mic", t("Nota suara"), t("Rakam sehingga {n} saat", { n: event.voiceMaxSeconds }), () => voice()),
+      ...(feature(event, "video") ? [tile("video", t("Video"), t("Mesej video {n} saat", { n: event.videoMaxSeconds || 15 }), () => clipCamera("video"))] : []),
+      ...(feature(event, "boomerang") ? [tile("loop", t("Boomerang"), t("Klip pendek ulang-alik"), () => clipCamera("boomerang"))] : []));
+    const capNote = h("p", { class: "capnote", hidden: true, role: "status" });
     const list = h("div", { class: "chlist" });
     const drawList = () => list.replaceChildren(...prompts.map((p) => {
       const isDone = done.includes(p);
@@ -61,15 +71,19 @@ export function create({ event, slug, go, mount, rerender }) {
           h("div", { class: "dots" }, prompts.map((p) => h("span", { class: done.includes(p) ? "dot on" : "dot" }, done.includes(p) ? icon("check") : null)))),
         list) : null,
       h("p", { class: "eyebrow section-label" }, t("Pilih cara")),
-      h("div", { class: "tiles" },
-        tile("camera", t("Swafoto"), t("Ambil gambar dengan bingkai majlis"), () => camera()),
-        tile("images", t("Muat naik"), t("Pilih dari galeri telefon"), () => pick()),
-        tile("pen", t("Ucapan"), t("Tulis doa pada kad"), () => { state.type = "message"; compose(); }),
-        tile("mic", t("Nota suara"), t("Rakam sehingga {n} saat", { n: event.voiceMaxSeconds }), () => voice()),
-        ...(feature(event, "video") ? [tile("video", t("Video"), t("Mesej video {n} saat", { n: event.videoMaxSeconds || 15 }), () => clipCamera("video"))] : []),
-        ...(feature(event, "boomerang") ? [tile("loop", t("Boomerang"), t("Klip pendek ulang-alik"), () => clipCamera("boomerang"))] : [])
-      )
+      capNote,
+      tilesEl
     );
+    // Ask how much room is left and say so. A failure changes nothing: the server still decides, and the send screen explains a refusal.
+    getStore().capacity?.(slug)?.then((cap) => {
+      if (!tilesEl.isConnected) return; // the guest has already moved on
+      const v = capacityView(cap);
+      const off = (el, reason) => { el.disabled = true; el.classList.add("off"); if (reason) el.querySelector(".sub").textContent = reason; };
+      if (v.closed) [...tilesEl.children].forEach((el) => off(el, ""));
+      else if (v.photosBlocked) [camTile, pickTile].forEach((el) => off(el, t(v.label)));
+      else if (v.label) [camTile, pickTile].forEach((el) => { el.querySelector(".sub").textContent += ` · ${t(v.label, v.labelVars)}`; });
+      if (v.note) { capNote.textContent = t(v.note); capNote.hidden = false; }
+    }).catch(() => {});
   }
 
   /* ---------- shared dark camera layout ---------- */
@@ -384,6 +398,9 @@ export function create({ event, slug, go, mount, rerender }) {
 
   /* ---------- 4. send ---------- */
   function compose() {
+    // Made up once for this send screen. If the answer to a send is lost and the guest presses Hantar again, the same id goes with it
+    // and the server hands back the memory it already stored instead of making a second one. A new screen (Tambah lagi) gets a new id.
+    const clientId = crypto.randomUUID();
     const isCard = state.type === "message";
     const isVideo = state.type === "video";
     const isClip = isVideo || state.type === "boomerang";
@@ -428,7 +445,7 @@ export function create({ event, slug, go, mount, rerender }) {
         state.name = name.value.trim(); state.message = msg.value.trim(); state.captions = isVideo ? captions.value.trim() : "";
         try { localStorage.setItem("kenang-name", state.name); } catch { /* private mode */ }
         const frame = isPhoto ? state.frame : isCard ? state.tone : "";
-        await getStore().addMemory(slug, { type: state.type, name: state.name, message: state.message, frame, prompt: state.prompt, captions: state.captions }, state.blob || null);
+        await getStore().addMemory(slug, { type: state.type, name: state.name, message: state.message, frame, prompt: state.prompt, captions: state.captions, clientId }, state.blob || null);
         state.doneNow = state.prompt ? markDone(slug, state.prompt) : null;
         state.lastBlob = isPhoto || isClip ? state.blob : null;
         state.approved = auto;
