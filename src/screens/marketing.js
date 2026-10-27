@@ -16,7 +16,7 @@ const link = (go, href, ...kids) => h("a", { href, onclick: (e) => {
 } }, ...kids);
 const cta = (go, label, href = "/app", cls = "btn cream big") => h("a", { class: cls, href, onclick: (e) => { e.preventDefault(); go(href); } }, label);
 
-function siteHeader({ go, rerender }, current) {
+export function siteHeader({ go, rerender }, current) {
   return h("header", { class: "site-head" },
     h("div", { class: "site-wrap site-bar" },
       link(go, "/", h("img", { class: "site-logo", src: "/brand/wordmark-maroon.png", alt: "Warkah Kenang" })),
@@ -27,14 +27,14 @@ function siteHeader({ go, rerender }, current) {
       h("div", { class: "site-actions" }, langSwitch(rerender), h("a", { class: "btn slim primary", href: "/app", onclick: (e) => { e.preventDefault(); go("/app"); } }, t("Log masuk")))));
 }
 
-function siteFooter({ go }) {
+export function siteFooter({ go }) {
   return h("footer", { class: "site-foot" },
     h("div", { class: "site-wrap foot-grid" },
       h("div", {},
         h("img", { class: "site-logo", src: "/brand/wordmark-cream.png", alt: "Warkah" }),
         h("p", {}, t("Setiap jemputan, satu kenangan."))),
       h("div", {}, h("strong", {}, t("Laman")),
-        link(go, "/", t("Utama")), link(go, "/harga", t("Harga")), link(go, "/demo", t("Contoh dinding")), link(go, "/app", t("Log masuk pasangan")), link(go, "/join", t("Saya tetamu: masukkan kod"))),
+        link(go, "/", t("Utama")), link(go, "/harga", t("Harga")), link(go, "/privasi", t("Notis Privasi")), link(go, "/terma", t("Terma Perkhidmatan")), link(go, "/demo", t("Contoh dinding")), link(go, "/app", t("Log masuk pasangan")), link(go, "/join", t("Saya tetamu: masukkan kod"))),
       h("div", {}, h("strong", {}, t("Hubungi kami")),
         h("a", { href: whatsappLink("Salam, saya mahu tanya tentang Warkah Kenang."), target: "_blank", rel: "noopener" }, `WhatsApp ${phoneLabel}`),
         h("p", { class: "fine" }, t("Pembayaran melalui WhatsApp dan pindahan bank buat masa ini. Kami aktifkan pakej anda selepas pembayaran diterima.")))));

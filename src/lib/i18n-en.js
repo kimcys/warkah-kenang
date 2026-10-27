@@ -376,5 +376,11 @@ export default {
   "Termasuk dalam semua pakej": "Included in every package",
   "Cara membayar": "How to pay",
   "Mudah dan jelas": "Simple and clear",
-  "Pembayaran dalam talian akan dibuka kemudian. Sekarang, kami aktifkan pakej anda selepas pembayaran diterima melalui WhatsApp.": "Online payment will open later. For now, we activate your package once payment arrives through WhatsApp."
+  "Pembayaran dalam talian akan dibuka kemudian. Sekarang, kami aktifkan pakej anda selepas pembayaran diterima melalui WhatsApp.": "Online payment will open later. For now, we activate your package once payment arrives through WhatsApp.",
+  "Notis Privasi": "Privacy Notice",
+  "Terma Perkhidmatan": "Terms of Service",
+  "Notis privasi": "Privacy notice",
+  "Dikemas kini": "Updated",
+  "Baca Terma Perkhidmatan": "Read the Terms of Service",
+  "Baca Notis Privasi": "Read the Privacy Notice"
 };

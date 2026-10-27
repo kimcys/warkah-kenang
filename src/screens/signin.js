@@ -16,7 +16,8 @@ export function signInView({ eyebrow, title, lead = "Log masuk dengan e-mel Goog
       h("p", { class: "gold-eyebrow" }, eyebrow),
       h("h1", {}, title),
       h("p", { class: "lead" }, emailCode ? leadCode : lead)),
-    h("div", { class: "signactions" }, ...actions, err),
+    h("div", { class: "signactions" }, ...actions, err,
+      emailCode ? h("p", { class: "signlegal" }, "Dengan log masuk, anda bersetuju dengan ", h("a", { href: "/terma", target: "_blank", rel: "noopener" }, "Terma"), " dan ", h("a", { href: "/privasi", target: "_blank", rel: "noopener" }, "Notis Privasi"), ".") : null),
     h("img", { class: "credit", src: "/brand/credit-dark.png", alt: "Kad oleh warkah" }));
 }
 

@@ -52,6 +52,7 @@ Money path (Phone A, then the admin):
 - [ ] `/harga` shows three plans (**Percuma**, **RM79**, **RM149**) and the comparison table (it scrolls sideways inside its own box on a narrow phone). The numbers match what the upgrade page and the admin offer.
 - [ ] The **BM / EN** switch changes the whole page. The FAQ items open and close.
 - [ ] **WhatsApp 017-265 5375** opens WhatsApp with a message written.
+- [ ] Footer links **Notis Privasi** (`/privasi`) and **Terma Perkhidmatan** (`/terma`) open readable pages on the phone, in Malay and English. The sign-in screen links to both, and the guest send screen has a small **Notis privasi** link under the consent box.
 
 ### A. Sign-in and email
 - [ ] A code that is wrong gives "Kod tidak sah atau sudah tamat".

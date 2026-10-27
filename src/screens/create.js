@@ -9,6 +9,7 @@ import { t, langSwitch } from "../lib/i18n.js";
 import { doneHere, markDone } from "../lib/challenges.js";
 import { listen } from "../lib/captions.js";
 import { storyVideo, canStoryVideo } from "../lib/story-video.js";
+import { marketingOn } from "../lib/site.js";
 import { capacityView, uploadError } from "../lib/guest-errors.js";
 
 // Create flow:  1 choose  2 shoot or pick  3 frame  4 send  5 thank you
@@ -480,6 +481,7 @@ export function create({ event, slug, go, mount, rerender }) {
       h("label", { class: "field" }, h("span", { class: "row" }, isCard ? h("span", {}, t("Ucapan")) : h("span", {}, t("Pesanan ringkas"), " ", h("em", {}, t("(pilihan)"))), counter), msg),
       isVideo ? h("label", { class: "field" }, t("Sari kata (boleh diedit)"), captions) : null,
       h("label", { class: "consent" }, consent, h("span", {}, consentText)),
+      marketingOn ? h("p", { class: "legal-link" }, h("a", { href: "/privasi", target: "_blank", rel: "noopener" }, t("Notis privasi"))) : null,
       bottom(send, hint)
     );
     drawCard();

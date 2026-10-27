@@ -18,6 +18,7 @@ import { quiz } from "./screens/quiz.js";
 import { t } from "./lib/i18n.js";
 import { statusPage } from "./screens/status.js";
 import { home, pricing } from "./screens/marketing.js";
+import { privacyPage, termsPage } from "./screens/legal.js";
 import { marketingOn } from "./lib/site.js";
 
 // Routes: /<slug>  /<slug>/create  /wall  /admin  /slideshow  /standee  /keepsake  /report  /quiz     /join (event code)     /app (the couple's account, new API only)     /studio (Warkah admin)     ("/" is the public home page and /harga the pricing page where the new API is on, /demo the demo; otherwise "/" opens the demo)
@@ -39,8 +40,10 @@ async function render() {
   const [slug = "demo", screen = ""] = path.split("/").filter(Boolean);
   app.replaceChildren();
   document.title = "Warkah Kenang";
-  document.body.classList.toggle("site", marketingOn && (path === "/" || slug === "harga"));
+  document.body.classList.toggle("site", marketingOn && (path === "/" || ["harga", "privasi", "terma"].includes(slug)));
   if (marketingOn && path === "/") { app.append(home({ go, rerender: render })); return; }
+  if (marketingOn && slug === "privasi") { app.append(privacyPage({ go, rerender: render })); return; }
+  if (marketingOn && slug === "terma") { app.append(termsPage({ go, rerender: render })); return; }
   if (marketingOn && slug === "harga") { app.append(pricing({ go, rerender: render })); return; }
   if (slug === "join") { app.append(join({ go, rerender: render })); return; }
   if (slug === "studio") { app.append(studio({ go })); return; }

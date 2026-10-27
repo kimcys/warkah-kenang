@@ -14,6 +14,10 @@
   X-Robots-Tag: noindex
 /harga
   ! X-Robots-Tag
+/privasi
+  ! X-Robots-Tag
+/terma
+  ! X-Robots-Tag
 /robots.txt
   ! X-Robots-Tag
 /sitemap.xml
