@@ -7,12 +7,12 @@ import EN from "./i18n-en.js";
 const KEY = "kenang-lang";
 let lang = "ms";
 try { lang = localStorage.getItem(KEY) === "en" ? "en" : "ms"; } catch { /* private mode */ }
-document.documentElement.lang = lang;
+if (typeof document !== "undefined") document.documentElement.lang = lang; // no document in the Node tests that import the libraries using t()
 
 export const getLang = () => lang;
 export function setLang(next) {
   lang = next === "en" ? "en" : "ms";
-  document.documentElement.lang = lang;
+  if (typeof document !== "undefined") document.documentElement.lang = lang;
   try { localStorage.setItem(KEY, lang); } catch { /* private mode */ }
 }
 
@@ -26,7 +26,7 @@ export function t(ms, vars) {
 const SIZE_KEY = "kenang-text";
 let large = false;
 try { large = localStorage.getItem(SIZE_KEY) === "large"; } catch { /* private mode */ }
-const applySize = () => document.documentElement.toggleAttribute("data-large", large);
+const applySize = () => { if (typeof document !== "undefined") document.documentElement.toggleAttribute("data-large", large); };
 applySize();
 
 /** Small BM | EN switch plus an "A+" large-text toggle. `onChange` re-renders the current screen. */
@@ -40,4 +40,14 @@ export function langSwitch(onChange, { dark = false } = {}) {
     [["ms", "BM"], ["en", "EN"]].map(([code, label]) =>
       h("button", { class: lang === code ? "on" : "", "aria-pressed": lang === code ? "true" : "false", onclick: () => { if (lang !== code) { setLang(code); onChange(); } } }, label)),
     size);
+}
+
+/**
+ * A small BM | EN text switch for the couple's screens. The couple's pages are built once from strings read at that moment, so
+ * changing the language reloads the page (the server holds everything, nothing typed-in is lost except an unsaved form).
+ */
+export function langLinks({ dark = false } = {}) {
+  return h("span", { class: `langlinks${dark ? " dark" : ""}`, role: "group", "aria-label": "Language" },
+    [["ms", "BM"], ["en", "EN"]].map(([code, label]) =>
+      h("button", { type: "button", class: lang === code ? "on" : "", "aria-pressed": lang === code ? "true" : "false", onclick: () => { if (lang !== code) { setLang(code); location.reload(); } } }, label)));
 }

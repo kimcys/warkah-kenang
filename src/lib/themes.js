@@ -1,4 +1,5 @@
 // The colour sets a couple can pick from (Reka bentuk). Keep in step with THEME_PRESETS in shared/themes.ts; a test checks they match.
+import { t } from "./i18n.js";
 export const THEME_PRESETS = {
   "royal-gold": { name: "royal-gold", ink: "#6B2119", accent: "#B98A3E", soft: "#E0C9A0", paper: "#F5EDE0", layout: "framed", decoration: "minimal" },
   lover: { name: "lover", ink: "#7A1F3D", accent: "#C2576F", soft: "#F0C9D1", paper: "#FBF1F2", layout: "framed", decoration: "minimal" },
@@ -31,7 +32,7 @@ export const ON_INK = "#F5EDE0";
 export const MIN_CONTRAST = 4.5;
 
 /** A message when the main colour is too light for cream text to be read on it, otherwise "". */
-export const inkProblem = (ink) => (!isHex(ink) ? "Pilih warna yang sah." : contrast(ink, ON_INK) < MIN_CONTRAST ? "Warna utama terlalu cerah: tulisan krim sukar dibaca. Pilih warna yang lebih gelap." : "");
+export const inkProblem = (ink) => (!isHex(ink) ? t("Pilih warna yang sah.") : contrast(ink, ON_INK) < MIN_CONTRAST ? t("Warna utama terlalu cerah: tulisan krim sukar dibaca. Pilih warna yang lebih gelap.") : "");
 
 /** A full theme from the two colours a couple picks: the soft tint and the paper are worked out from them. */
 export function deriveTheme({ ink, accent, decoration = "minimal" }) {

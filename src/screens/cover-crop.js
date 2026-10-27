@@ -1,4 +1,5 @@
 import { h } from "../lib/dom.js";
+import { t } from "../lib/i18n.js";
 import { COVER, COVER_ASPECT, MAX_ZOOM, cropRect, dragCentre } from "../lib/crop.js";
 
 /**
@@ -11,16 +12,16 @@ export function cropCover(file) {
     const img = new Image();
     const done = (value) => { URL.revokeObjectURL(url); overlay.remove(); resolve(value); };
 
-    const preview = h("canvas", { class: "crop-canvas", width: 600, height: Math.round(600 / COVER_ASPECT), "aria-label": "Pratonton potongan" });
-    const zoom = h("input", { type: "range", min: "1", max: String(MAX_ZOOM), step: "0.01", value: "1", "aria-label": "Zum" });
-    const use = h("button", { class: "btn primary", disabled: true }, "Guna gambar ini");
-    const msg = h("p", { class: "muted center" }, "Memuatkan…");
-    const overlay = h("div", { class: "crop-overlay", role: "dialog", "aria-modal": "true", "aria-label": "Potong gambar muka depan" },
+    const preview = h("canvas", { class: "crop-canvas", width: 600, height: Math.round(600 / COVER_ASPECT), "aria-label": t("Pratonton potongan") });
+    const zoom = h("input", { type: "range", min: "1", max: String(MAX_ZOOM), step: "0.01", value: "1", "aria-label": t("Zum") });
+    const use = h("button", { class: "btn primary", disabled: true }, t("Guna gambar ini"));
+    const msg = h("p", { class: "muted center" }, t("Memuatkan…"));
+    const overlay = h("div", { class: "crop-overlay", role: "dialog", "aria-modal": "true", "aria-label": t("Potong gambar muka depan") },
       h("div", { class: "crop-box" },
-        h("h2", { class: "serif" }, "Potong gambar"),
-        h("p", { class: "muted" }, "Seret untuk menggerakkan, gelongsor untuk zum."),
+        h("h2", { class: "serif" }, t("Potong gambar")),
+        h("p", { class: "muted" }, t("Seret untuk menggerakkan, gelongsor untuk zum.")),
         preview, zoom, msg,
-        h("div", { class: "btnrow" }, use, h("button", { class: "btn light", onclick: () => done(null) }, "Batal"))));
+        h("div", { class: "btnrow" }, use, h("button", { class: "btn light", onclick: () => done(null) }, t("Batal")))));
     document.body.append(overlay);
 
     let state = { zoom: 1, cx: 0.5, cy: 0.5 };
@@ -32,7 +33,7 @@ export function cropCover(file) {
     const redraw = () => draw(preview, preview.width, preview.height);
 
     img.onload = () => { msg.textContent = ""; use.disabled = false; redraw(); };
-    img.onerror = () => { msg.textContent = "Gambar ini tidak dapat dibuka. Cuba gambar lain (JPG atau PNG)."; };
+    img.onerror = () => { msg.textContent = t("Gambar ini tidak dapat dibuka. Cuba gambar lain (JPG atau PNG)."); };
     img.src = url;
 
     zoom.addEventListener("input", () => { state = { ...state, zoom: Number(zoom.value) }; redraw(); });

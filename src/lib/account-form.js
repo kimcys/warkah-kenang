@@ -1,5 +1,6 @@
 // Validation and wording for the couple's create-wedding screen (src/screens/account.js). Pure functions, so they are tested
 // without a browser. The server is the authority (api/src/lib/validate.ts); these checks give quick feedback and clear messages.
+import { t } from "./i18n.js";
 
 /** Today's date in Malaysia time as YYYY-MM-DD. */
 export const todayMyt = (now = Date.now()) => new Date(now + 8 * 3_600_000).toISOString().slice(0, 10);
@@ -10,21 +11,21 @@ const SLUG = /^[a-z0-9][a-z0-9-]{1,40}$/;
 
 function required(errors, key, value, max, empty) {
   if (!value) errors[key] = empty;
-  else if (value.length > max) errors[key] = `Terlalu panjang (maksimum ${max} aksara).`;
+  else if (value.length > max) errors[key] = t("Terlalu panjang (maksimum {max} aksara).", { max });
 }
 function optional(errors, key, value, max) {
-  if (value.length > max) errors[key] = `Terlalu panjang (maksimum ${max} aksara).`;
+  if (value.length > max) errors[key] = t("Terlalu panjang (maksimum {max} aksara).", { max });
 }
 
 function checkDate(errors, key, value, today, { requiredDate }) {
-  if (!value) { if (requiredDate) errors[key] = "Pilih tarikh majlis."; return; }
-  if (!isDate(value)) errors[key] = "Pilih tarikh yang sah.";
-  else if (value < today) errors[key] = "Tarikh itu sudah lepas.";
+  if (!value) { if (requiredDate) errors[key] = t("Pilih tarikh majlis."); return; }
+  if (!isDate(value)) errors[key] = t("Pilih tarikh yang sah.");
+  else if (value < today) errors[key] = t("Tarikh itu sudah lepas.");
 }
 
 function checkSlug(errors, key, value) {
   if (!value) return;
-  if (!SLUG.test(value)) errors[key] = "Guna huruf kecil, nombor dan sengkang sahaja (2 hingga 41 aksara).";
+  if (!SLUG.test(value)) errors[key] = t("Guna huruf kecil, nombor dan sengkang sahaja (2 hingga 41 aksara).");
 }
 
 /** An event's own fields. The date is optional for the first event (it defaults to the wedding date). */
@@ -34,7 +35,7 @@ export function validateNewEvent(v, today, { requiredDate = false } = {}) {
   const name = text(v.name);
   const date = text(v.date);
   const slug = text(v.slug).toLowerCase();
-  required(errors, "name", name, 80, "Isi nama majlis, cth. Majlis Resepsi.");
+  required(errors, "name", name, 80, t("Isi nama majlis, cth. Majlis Resepsi."));
   checkDate(errors, "date", date, today, { requiredDate });
   checkSlug(errors, "slug", slug);
   const payload = { name, ...(date ? { date } : {}), ...(slug ? { slug } : {}) };
@@ -51,8 +52,8 @@ export function validateNewWedding(v, today) {
   const partner2Full = text(v.partner2Full);
   const weddingDate = text(v.weddingDate);
   const venue = text(v.venue);
-  required(errors, "partner1", partner1, 60, "Isi panggilan pengantin.");
-  required(errors, "partner2", partner2, 60, "Isi panggilan pengantin.");
+  required(errors, "partner1", partner1, 60, t("Isi panggilan pengantin."));
+  required(errors, "partner2", partner2, 60, t("Isi panggilan pengantin."));
   optional(errors, "partner1Full", partner1Full, 100);
   optional(errors, "partner2Full", partner2Full, 100);
   optional(errors, "venue", venue, 120);
@@ -78,16 +79,16 @@ export function validateNewWedding(v, today) {
 }
 
 const MESSAGES = {
-  wedding_limit: "Anda sudah mencapai had majlis perkahwinan untuk akaun ini.",
-  event_limit: "Pakej ini sudah mencapai had bilangan majlis.",
-  slug_taken: "Pautan itu sudah digunakan. Cuba pautan lain.",
-  invalid_slug: "Pautan itu tidak sah atau dikhaskan. Guna huruf kecil, nombor dan sengkang, dan cuba yang lain.",
-  invalid_input: "Sila semak semula maklumat yang diisi.",
-  rate_limited: "Terlalu banyak percubaan. Cuba lagi sebentar.",
-  unauthorized: "Sesi anda telah tamat. Sila log masuk semula."
+  wedding_limit: t("Anda sudah mencapai had majlis perkahwinan untuk akaun ini."),
+  event_limit: t("Pakej ini sudah mencapai had bilangan majlis."),
+  slug_taken: t("Pautan itu sudah digunakan. Cuba pautan lain."),
+  invalid_slug: t("Pautan itu tidak sah atau dikhaskan. Guna huruf kecil, nombor dan sengkang, dan cuba yang lain."),
+  invalid_input: t("Sila semak semula maklumat yang diisi."),
+  rate_limited: t("Terlalu banyak percubaan. Cuba lagi sebentar."),
+  unauthorized: t("Sesi anda telah tamat. Sila log masuk semula.")
 };
 
-export const errorMessage = (err) => MESSAGES[err?.code] || "Tidak dapat menyimpan. Semak sambungan dan cuba lagi.";
+export const errorMessage = (err) => MESSAGES[err?.code] || t("Tidak dapat menyimpan. Semak sambungan dan cuba lagi.");
 /** The session ended or was never there: send the couple back to sign in. */
 export const isSignedOut = (err) => err?.status === 401;
 
@@ -97,10 +98,10 @@ const dmyFromMs = (ms) => dmy(new Date(ms + 8 * 3_600_000).toISOString().slice(0
 /** What the couple can do with this package, in words, from the entitlement the API returned. */
 export function planLines(ent) {
   if (!ent) return [];
-  const lines = [ent.photoCap == null ? "Gambar tanpa had" : `Sehingga ${ent.photoCap} gambar`];
-  if (ent.voiceMaxSeconds > 0) lines.push(`Nota suara sehingga ${ent.voiceMaxSeconds} saat`);
-  if (ent.videoMaxSeconds > 0) lines.push(`Video sehingga ${ent.videoMaxSeconds} saat`);
-  lines.push(`Dinding aktif ${ent.accessDays} hari selepas majlis`);
+  const lines = [ent.photoCap == null ? t("Gambar tanpa had") : t("Sehingga {n} gambar", { n: ent.photoCap })];
+  if (ent.voiceMaxSeconds > 0) lines.push(t("Nota suara sehingga {n} saat", { n: ent.voiceMaxSeconds }));
+  if (ent.videoMaxSeconds > 0) lines.push(t("Video sehingga {n} saat", { n: ent.videoMaxSeconds }));
+  lines.push(t("Dinding aktif {n} hari selepas majlis", { n: ent.accessDays }));
   return lines;
 }
 

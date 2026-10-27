@@ -1,4 +1,5 @@
 import { packageName } from "./packages.js";
+import { t } from "./i18n.js";
 
 // Wording and decisions for the upgrade and payment screens (src/screens/billing.js). Pure functions, tested without a browser.
 // Prices and what a package includes come from the API (GET /api/billing/weddings/:id), never from this file.
@@ -15,36 +16,36 @@ export function offerPrice(offer) {
   return { pay: money(offer.amountSen), full: offer.listPriceSen != null ? money(offer.listPriceSen) : "", isDifference };
 }
 
-const EXTRAS = [["boomerang", "Boomerang"], ["strip3", "Jalur 3 gambar"], ["zip", "Muat turun semua dalam satu ZIP"], ["reel", "Video sorotan majlis"]];
+const EXTRAS = [["boomerang", "Boomerang"], ["strip3", t("Jalur 3 gambar")], ["zip", t("Muat turun semua dalam satu ZIP")], ["reel", t("Video sorotan majlis")]];
 
 /** What the package includes, in words. */
 export function offerLines(offer) {
   const lines = [];
-  lines.push(offer.eventSlots > 1 ? `${offer.eventSlots} majlis, setiap satu aktif ${offer.accessDays} hari` : `Dinding aktif ${offer.accessDays} hari selepas majlis`);
-  lines.push(offer.photoCap == null ? "Gambar tanpa had" : `Sehingga ${offer.photoCap} gambar`);
-  if (offer.videoMaxSeconds > 0) lines.push(`Video sehingga ${offer.videoMaxSeconds} saat`);
-  if (offer.voiceMaxSeconds > 0) lines.push(`Nota suara sehingga ${offer.voiceMaxSeconds} saat`);
+  lines.push(offer.eventSlots > 1 ? t("{n} majlis, setiap satu aktif {days} hari", { n: offer.eventSlots, days: offer.accessDays }) : t("Dinding aktif {days} hari selepas majlis", { days: offer.accessDays }));
+  lines.push(offer.photoCap == null ? t("Gambar tanpa had") : t("Sehingga {n} gambar", { n: offer.photoCap }));
+  if (offer.videoMaxSeconds > 0) lines.push(t("Video sehingga {n} saat", { n: offer.videoMaxSeconds }));
+  if (offer.voiceMaxSeconds > 0) lines.push(t("Nota suara sehingga {n} saat", { n: offer.voiceMaxSeconds }));
   for (const [flag, label] of EXTRAS) if (offer.flags?.[flag]) lines.push(label);
   return lines;
 }
 
 const CHECKOUT_MESSAGES = {
-  payment_not_configured: "Pembayaran belum dibuka lagi. Sila cuba lagi nanti atau hubungi Warkah.",
-  payment_failed: "Halaman pembayaran tidak dapat dibuka sekarang. Cuba lagi sebentar.",
-  retry_later: "Pembayaran anda sedang disediakan. Cuba lagi sebentar.",
-  rate_limited: "Terlalu banyak percubaan. Cuba lagi sebentar.",
-  not_an_upgrade: "Majlis ini sudah mempunyai pakej itu atau yang lebih tinggi.",
-  not_for_sale: "Pakej itu belum boleh dibeli.",
-  invalid_package: "Pakej itu tidak sah.",
-  unauthorized: "Sesi anda telah tamat. Sila log masuk semula."
+  payment_not_configured: t("Pembayaran belum dibuka lagi. Sila cuba lagi nanti atau hubungi Warkah."),
+  payment_failed: t("Halaman pembayaran tidak dapat dibuka sekarang. Cuba lagi sebentar."),
+  retry_later: t("Pembayaran anda sedang disediakan. Cuba lagi sebentar."),
+  rate_limited: t("Terlalu banyak percubaan. Cuba lagi sebentar."),
+  not_an_upgrade: t("Majlis ini sudah mempunyai pakej itu atau yang lebih tinggi."),
+  not_for_sale: t("Pakej itu belum boleh dibeli."),
+  invalid_package: t("Pakej itu tidak sah."),
+  unauthorized: t("Sesi anda telah tamat. Sila log masuk semula.")
 };
 
-export const checkoutError = (err) => CHECKOUT_MESSAGES[err?.code] || "Tidak dapat meneruskan ke pembayaran. Semak sambungan dan cuba lagi.";
+export const checkoutError = (err) => CHECKOUT_MESSAGES[err?.code] || t("Tidak dapat meneruskan ke pembayaran. Semak sambungan dan cuba lagi.");
 
 /** The unfinished-payment banner: what is waiting and where to continue. null when nothing is waiting or there is no link. */
 export function pendingBanner(pending) {
   if (!pending?.checkoutUrl) return null;
-  return { text: `Pembayaran belum selesai: ${packageName(pending.package)} (${money(pending.amountSen)}).`, url: pending.checkoutUrl };
+  return { text: t("Pembayaran belum selesai: {pkg} ({amount}).", { pkg: packageName(pending.package), amount: money(pending.amountSen) }), url: pending.checkoutUrl };
 }
 
 /**
@@ -76,8 +77,8 @@ export function isHttpUrl(url) {
 
 /** The note under the offers. It only talks about paying "the difference" when some offer really is one. */
 export function upgradeNote(offers) {
-  const base = "Anda akan dibawa ke halaman pembayaran yang selamat. Pakej dinaik taraf secara automatik selepas pembayaran disahkan.";
-  return offers.some((o) => offerPrice(o).isDifference) ? `${base} Anda hanya membayar beza harga daripada pakej semasa.` : base;
+  const base = t("Anda akan dibawa ke halaman pembayaran yang selamat. Pakej dinaik taraf secara automatik selepas pembayaran disahkan.");
+  return offers.some((o) => offerPrice(o).isDifference) ? `${base} ${t("Anda hanya membayar beza harga daripada pakej semasa.")}` : base;
 }
 
 /* ---------- manual payment: couples contact us on WhatsApp, an admin activates the package ---------- */
@@ -114,12 +115,12 @@ export function parseRinggit(input) {
 }
 
 const GRANT_MESSAGES = {
-  not_an_upgrade: "Majlis ini sudah mempunyai pakej itu atau yang lebih tinggi.",
-  not_for_sale: "Pakej itu belum boleh dijual.",
-  invalid_package: "Pakej itu tidak sah.",
-  invalid_input: "Semak jumlah dan catatan.",
-  forbidden: "Hanya admin boleh melakukan ini.",
-  unauthorized: "Sesi telah tamat. Sila log masuk semula.",
-  not_found: "Majlis perkahwinan itu tidak dijumpai."
+  not_an_upgrade: t("Majlis ini sudah mempunyai pakej itu atau yang lebih tinggi."),
+  not_for_sale: t("Pakej itu belum boleh dijual."),
+  invalid_package: t("Pakej itu tidak sah."),
+  invalid_input: t("Semak jumlah dan catatan."),
+  forbidden: t("Hanya admin boleh melakukan ini."),
+  unauthorized: t("Sesi telah tamat. Sila log masuk semula."),
+  not_found: t("Majlis perkahwinan itu tidak dijumpai.")
 };
-export const grantError = (err) => GRANT_MESSAGES[err?.code] || "Tidak dapat mengaktifkan pakej. Semak sambungan dan cuba lagi.";
+export const grantError = (err) => GRANT_MESSAGES[err?.code] || t("Tidak dapat mengaktifkan pakej. Semak sambungan dan cuba lagi.");

@@ -12,6 +12,8 @@ import { captionOverlay } from "../lib/captions.js";
 import { storyVideo, canStoryVideo } from "../lib/story-video.js";
 import { openSheet } from "../lib/sheet.js";
 import { ago } from "../lib/time.js";
+import { confirmDialog } from "../lib/confirm.js";
+import { commentsReadable, moderationActions } from "../lib/review.js";
 
 const isPhoto = (m) => m.type === "photo" || m.type === "strip";
 const isClip = (m) => m.type === "video" || m.type === "boomerang";
@@ -101,7 +103,18 @@ function reactRow(m, { slug, event }) {
 
 /* ---------- sheet: reactions, comments, save ---------- */
 // moderate: the couple sees a delete button on each comment and no comment form.
-export function openMemorySheet(m, { slug, event, moderate = false, onChange = () => {} }) {
+/** The memory itself, for the couple's detail sheet: the picture, the clip, the voice note or the wish on its paper. */
+function moderationPreview(m) {
+  const wrap = (...kids) => h("div", { class: "sheet-media" }, ...kids);
+  if (isPhoto(m)) return wrap(h("img", { src: m.mediaUrl, alt: "" }), m.message ? h("p", { class: "sheet-caption" }, m.message) : null);
+  if (isClip(m)) return wrap(h("video", { src: m.mediaUrl, controls: true, playsinline: true, preload: "metadata" }), m.message ? h("p", { class: "sheet-caption" }, m.message) : null);
+  if (m.type === "voice") return wrap(h("audio", { src: m.mediaUrl, controls: true, preload: "metadata" }));
+  return wrap(h("blockquote", { class: `sheet-wish tone-${toneOf(m)}` }, `“${m.message || ""}”`));
+}
+
+const MOD = { approve: [t("Luluskan"), t("Diluluskan"), "approved"], reject: [t("Tolak"), t("Ditolak"), "rejected"], hide: [t("Sembunyikan"), t("Disembunyikan"), "rejected"] };
+
+export function openMemorySheet(m, { slug, event, moderate = false, onChange = () => {}, onAction = () => {} }) {
   const store = getStore();
   let counts = { ...(m.reactions || {}) };
   let mine = store.myReaction?.(slug, m.id) || null;
@@ -119,7 +132,9 @@ export function openMemorySheet(m, { slug, event, moderate = false, onChange = (
       } catch (err) { console.error(err); toast(t(reactionError(err).text)); }
     } }, h("span", {}, e), h("small", {}, String(counts[e] || 0)))));
   };
+  const live = !moderate || commentsReadable(m.status); // a memory that is not live has no reactions or comments yet
   const load = async () => {
+    if (!live) { list.replaceChildren(h("p", { class: "muted none" }, t("Komen dan reaksi boleh dilihat selepas kenangan ini diluluskan."))); return; }
     try {
       const items = await store.listComments(slug, m.id);
       list.replaceChildren(...(items.length ? items.map((c) => h("div", { class: "citem" },
@@ -146,9 +161,22 @@ export function openMemorySheet(m, { slug, event, moderate = false, onChange = (
   } }, icon("send"));
   text.addEventListener("keydown", (e) => e.key === "Enter" && send.click());
   const raw = m.mediaUrl && (isPhoto(m) || isClip(m)) && feature(event, "share") ? h("button", { class: "btn light slim", onclick: async () => { const blob = await fetchBlob(m.mediaUrl); shareOrSave(blob, `kenangan-${m.id.slice(0, 6)}.${blob.type.startsWith("video/") ? clipExt(blob) : "jpg"}`, event.hashtag || ""); } }, icon("download"), t("Simpan")) : null;
+  // what the couple can do with it, by where it stands: approve, hide or delete without leaving the sheet
+  const act = (key) => h("button", { class: `btn slim ${key === "approve" ? "primary" : "light"}`, onclick: async (e) => {
+    const [, done, status] = MOD[key];
+    e.currentTarget.disabled = true;
+    try { await store.setStatus(slug, m.id, status); toast(done); sheet.close(); onAction(); } catch (err) { console.error(err); toast(t("Tidak dapat menukar. Cuba lagi.")); e.currentTarget.disabled = false; }
+  } }, MOD[key][0]);
+  const del = () => h("button", { class: "btn slim light danger", onclick: async () => {
+    if (!(await confirmDialog({ title: t("Padam kenangan ini?"), text: t("Ia akan dipadam untuk selama-lamanya, bersama komen dan reaksinya."), confirmLabel: t("Padam"), danger: true }))) return;
+    try { await store.removeMemory(slug, m.id); toast(t("Dipadam")); sheet.close(); onAction(); } catch (err) { console.error(err); toast(t("Tidak dapat memadam. Cuba lagi.")); }
+  } }, t("Padam"));
+  const actions = moderate ? h("div", { class: "btnrow sheet-actions" }, moderationActions(m.status).map((key) => (key === "delete" ? del() : act(key)))) : null;
   const sheet = openSheet(h("div", { class: "sheet-body" },
-    h("div", { class: "sheet-title" }, title, total),
-    grid, h("div", { class: "sep" }), list,
+    moderate ? moderationPreview(m) : null,
+    h("div", { class: "sheet-title" }, title, live ? total : null),
+    actions,
+    live ? grid : null, live ? h("div", { class: "sep" }) : null, list,
     moderate ? null : h("div", { class: "cform" }, h("div", { class: "cfields" }, name, text), send),
     raw));
   drawReactions();
@@ -161,6 +189,9 @@ export function wall({ event, slug, go, rerender }) {
   let filter = "all";
   const grid = h("div", { class: "wall" });
   const tabs = h("nav", { class: "tabs", "aria-label": t("Tapis") });
+  const tabWrap = h("div", { class: "tabwrap" }, tabs);
+  const edge = () => tabWrap.classList.toggle("end", tabs.scrollLeft + tabs.clientWidth >= tabs.scrollWidth - 4);
+  tabs.addEventListener("scroll", edge, { passive: true });
   const sub = h("span", { class: "sub" }, `${event.couple.first} & ${event.couple.second}`);
   let items = [];
   const hasChallenges = feature(event, "prompts") && event.prompts?.length;
@@ -172,6 +203,8 @@ export function wall({ event, slug, go, rerender }) {
     sub.textContent = `${event.couple.first} & ${event.couple.second} · ${t("{n} kenangan", { n: items.length })}`;
     tabs.replaceChildren(...list.map(([key, label]) => h("button", { class: `${key === filter ? "on" : ""}${key === "challenge" ? " gold" : ""}`, onclick: () => { filter = key; draw(); } },
       label, h("small", {}, String(items.filter((m) => matches(key, m)).length)))));
+    // the tab row scrolls sideways: bring the chosen tab into view, and show the fade only while there is more to the right
+    requestAnimationFrame(() => { const on = tabs.querySelector(".on"); if (on) tabs.scrollLeft = on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2; edge(); });
     const board = challengeBoard(items, event.prompts || []);
     const champions = new Set(board.filter((r) => r.champion).map((r) => r.name.toLowerCase()));
     const card = (m) => memoryCard(m, { react: { slug, event }, champions });
@@ -200,7 +233,7 @@ export function wall({ event, slug, go, rerender }) {
       h("h1", {}, t("Dinding Kenangan"), sub),
       feature(event, "slideshow") ? h("button", { class: "iconbtn", "aria-label": t("Mod persembahan"), onclick: () => go(`/${slug}/slideshow`) }, icon("play")) : null),
     h("div", { class: "lang-row" }, langSwitch(rerender)),
-    h("div", { class: "tabwrap" }, tabs),
+    tabWrap,
     grid,
     h("div", { class: "walledge" }, h("button", { class: "btn primary", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Tambah kenangan")))
   );

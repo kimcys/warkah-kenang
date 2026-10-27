@@ -2,16 +2,17 @@ import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { REACTIONS, LEGACY_REACTIONS, totalReactions } from "../lib/reactions.js";
 import { daysLeft } from "../lib/expiry.js";
+import { t, getLang, langLinks } from "../lib/i18n.js";
 
 // Engagement report: how the day went, from the approved memories. The link can be shared with family: it shows the
 // same things the memory wall shows (approved items and guest names), nothing private.
 const HOUR = 3600000;
 const MY = 8 * HOUR;   // Malaysia time (UTC+8), also for guests who open the link elsewhere
 const hourLabel = (hour) => `${hour % 12 || 12}${hour < 12 ? "am" : "pm"}`;
-const dayLabel = (day) => new Date(day * 24 * HOUR - MY + 12 * HOUR).toLocaleDateString("ms-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" });
+const dayLabel = (day) => new Date(day * 24 * HOUR - MY + 12 * HOUR).toLocaleDateString(getLang() === "en" ? "en-MY" : "ms-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" });
 
 export function report({ event, slug, go }) {
-  const body = h("div", { class: "report" }, h("p", { class: "muted center" }, "Menyediakan laporan…"));
+  const body = h("div", { class: "report" }, h("p", { class: "muted center" }, t("Menyediakan laporan…")));
 
   getStore().listMemories(slug, { status: "approved" }).then((all) => {
     const guestItems = all.filter((m) => m.source !== "couple");
@@ -53,48 +54,48 @@ export function report({ event, slug, go }) {
 
     body.replaceChildren(
       h("section", { class: "rstrip" },
-        stat(guests.size, "Tetamu"), stat(guestItems.length, "Kenangan"), stat(reactionCount, topEmoji ? `Reaksi ${topEmoji}` : "Reaksi"), stat(count("voice"), "Suara")),
+        stat(guests.size, getLang() === "en" ? "Guests" : "Tetamu"), stat(guestItems.length, t("Kenangan")), stat(reactionCount, topEmoji ? t("Reaksi {e}", { e: topEmoji }) : t("Reaksi")), stat(count("voice"), t("Suara"))),
       h("section", { class: "rsec" },
-        h("div", { class: "rsechead" }, h("h2", {}, perDay ? "Mengikut hari" : "Mengikut jam"), peakText ? h("span", {}, `Paling meriah ${peakText}`) : null),
+        h("div", { class: "rsechead" }, h("h2", {}, perDay ? t("Mengikut hari") : t("Mengikut jam")), peakText ? h("span", {}, t("Paling meriah {x}", { x: peakText })) : null),
         series.length
           ? h("div", {},
-              h("div", { class: "bars", role: "img", "aria-label": `Carta bar kenangan ${perDay ? "mengikut hari" : "mengikut jam"}. Kemuncak ${peakText}, ${peak[1]} kenangan.` },
+              h("div", { class: "bars", role: "img", "aria-label": t("Carta bar kenangan {by}. Kemuncak {x}, {n} kenangan.", { by: perDay ? t("mengikut hari") : t("mengikut jam"), x: peakText, n: peak[1] }) },
                 series.map(([k, n]) => h("div", { class: `bar-col${n === peak[1] ? " peak" : ""}`, title: `${labelOf(k)}: ${n}` },
                   h("span", { class: "bar-n" }, n ? String(n) : ""), h("i", { style: `height:${Math.max(n ? 6 : 1, (n / maxBar) * 100)}%` })))),
               h("div", { class: "bar-axis" }, series.map(([k], i) => h("span", {}, i % labelEvery === 0 ? labelOf(k) : ""))))
-          : h("p", { class: "muted" }, "Belum ada kenangan."),
-        span ? h("p", { class: "muted center" }, `Kenangan masuk antara ${span}`) : null),
+          : h("p", { class: "muted" }, t("Belum ada kenangan.")),
+        span ? h("p", { class: "muted center" }, t("Kenangan masuk antara {x}", { x: span })) : null),
       h("section", { class: "rsec" },
-        h("h2", {}, "Penyumbang teratas"),
-        top.length ? top.map((g, i) => h("div", { class: "toprow" }, h("span", { class: "rank" }, String(i + 1)), h("strong", {}, g.name), h("span", { class: "tsub" }, `${g.n} kenangan${g.likes ? ` · ${g.likes} reaksi` : ""}`))) : h("p", { class: "muted" }, "Belum ada penyumbang.")),
+        h("h2", {}, t("Penyumbang teratas")),
+        top.length ? top.map((g, i) => h("div", { class: "toprow" }, h("span", { class: "rank" }, String(i + 1)), h("strong", {}, g.name), h("span", { class: "tsub" }, t("{n} kenangan", { n: g.n }) + (g.likes ? t(" · {n} reaksi", { n: g.likes }) : "")))) : h("p", { class: "muted" }, t("Belum ada penyumbang."))),
       h("section", { class: "rsec" },
-        h("h2", {}, "Paling disukai"),
+        h("h2", {}, t("Paling disukai")),
         liked.length
           ? h("div", { class: "fav" }, liked.map((m) => h("figure", {},
               m.type === "photo" || m.type === "strip" ? h("img", { src: m.mediaUrl, alt: "", loading: "lazy" })
                 : m.type === "video" || m.type === "boomerang" ? h("video", { src: m.mediaUrl, muted: true, playsinline: true, preload: "metadata" })
                 : h("blockquote", {}, `“${(m.message || "").slice(0, 90)}${(m.message || "").length > 90 ? "…" : ""}”`),
-              h("figcaption", {}, `${m.name || "Tetamu"} · `, [...REACTIONS, ...LEGACY_REACTIONS].filter((e) => m.reactions?.[e]).map((e) => `${e}${m.reactions[e]}`).join(" ")))))
-          : h("p", { class: "muted" }, "Belum ada reaksi."))
+              h("figcaption", {}, `${m.name || t("Tetamu")} · `, [...REACTIONS, ...LEGACY_REACTIONS].filter((e) => m.reactions?.[e]).map((e) => `${e}${m.reactions[e]}`).join(" ")))))
+          : h("p", { class: "muted" }, t("Belum ada reaksi.")))
     );
-  }).catch((err) => { console.error(err); body.replaceChildren(h("p", { class: "muted center" }, "Laporan tidak dapat disediakan.")); });
+  }).catch((err) => { console.error(err); body.replaceChildren(h("p", { class: "muted center" }, t("Laporan tidak dapat disediakan."))); });
 
   const left = daysLeft(event);
   const link = `${location.origin}/${slug}/report`;
-  const dateLong = (() => { try { return new Date(`${event.date}T12:00:00+08:00`).toLocaleDateString("ms-MY", { day: "numeric", month: "long", year: "numeric" }); } catch { return event.dateLabel; } })();
+  const dateLong = (() => { try { return new Date(`${event.date}T12:00:00+08:00`).toLocaleDateString(getLang() === "en" ? "en-MY" : "ms-MY", { day: "numeric", month: "long", year: "numeric" }); } catch { return event.dateLabel; } })();
   return h("main", { class: "page reportpage" },
-    h("header", { class: "bar no-print" }, h("button", { class: "iconbtn", "aria-label": "Kembali", onclick: () => go(`/${slug}/admin`) }, icon("back")), h("h1", {}, "Laporan kenangan")),
+    h("header", { class: "bar no-print" }, h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(`/${slug}/admin`) }, icon("back")), h("h1", {}, t("Laporan kenangan")), langLinks()),
     h("section", { class: "rhead" },
-      h("p", { class: "eyebrow" }, "Laporan Kenangan"),
+      h("p", { class: "eyebrow" }, t("Laporan Kenangan")),
       h("h2", {}, `${event.couple.first} & ${event.couple.second}`),
       h("p", { class: "rdate" }, dateLong),
-      left !== null ? h("p", { class: "muted" }, `Pautan ini aktif ${left} hari lagi.`) : null,
+      left !== null ? h("p", { class: "muted" }, t("Pautan ini aktif {n} hari lagi.", { n: left })) : null,
       h("div", { class: "rbtns no-print" },
         h("button", { class: "btn light slim", onclick: async () => {
-          if (navigator.share) { try { await navigator.share({ title: `Laporan kenangan ${event.couple.first} & ${event.couple.second}`, url: link }); return; } catch (e) { if (e?.name === "AbortError") return; } }
-          await navigator.clipboard?.writeText(link); toast("Pautan disalin");
-        } }, icon("share"), "Kongsi"),
-        h("button", { class: "btn light slim", onclick: () => window.print() }, icon("download"), "Cetak"))),
+          if (navigator.share) { try { await navigator.share({ title: t("Laporan kenangan {names}", { names: `${event.couple.first} & ${event.couple.second}` }), url: link }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+          await navigator.clipboard?.writeText(link); toast(t("Pautan disalin"));
+        } }, icon("share"), t("Kongsi")),
+        h("button", { class: "btn light slim", onclick: () => window.print() }, icon("download"), t("Cetak")))),
     body
   );
 }

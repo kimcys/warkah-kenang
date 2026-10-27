@@ -1,5 +1,7 @@
 // English text for the guest pages. The key is the Malay text used in the code (see i18n.js).
-export default {
+import couple from "./i18n-en-couple/index.js";
+
+const BASE = {
   "Ambil boomerang": "Take boomerang",
   "Ambil gambar dengan kamera": "Take a picture with the camera",
   "Ambil gambar": "Take photo",
@@ -397,3 +399,6 @@ export default {
   "Sudah ditutup": "Closed",
   "Buka": "Open"
 };
+
+// the guest pages' own wording wins where a word is in both
+export default { ...couple, ...BASE };

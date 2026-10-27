@@ -100,6 +100,8 @@ export function create({ event, slug, go, mount, rerender }) {
     window.scrollTo(0, 0);
   }
   const camChip = (ico, label, on, fn) => h("button", { class: `camchip${on ? " on" : ""}`, onclick: fn }, ico ? icon(ico) : null, label);
+  // keep the chosen frame in view: the row scrolls sideways, and the chosen one must not sit half outside it
+  const reveal = (bar) => requestAnimationFrame(() => { const on = bar.querySelector(".on"); if (on) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2; });
   const frameThumb = (key, label, on, fn) => h("button", { class: `fthumb${on ? " on" : ""}`, "aria-pressed": String(on), onclick: fn }, h("i", { class: `ft ${key}` }), h("span", {}, label));
 
   /* ---------- 2a. camera ---------- */
@@ -167,12 +169,12 @@ export function create({ event, slug, go, mount, rerender }) {
       stripCounts.replaceChildren(...[2, ...(maxStrip === 3 ? [3] : [])].map((n) => h("button", { class: state.stripCount === n ? "on" : "", onclick: () => { state.stripCount = n; state.photos = []; drawStripCounts(); drawOverlay(); } }, t("{n} gambar", { n }))));
     };
     const frameBar = h("div", { class: "framebar" });
-    const drawFrames = () => frameBar.replaceChildren(...FRAMES().map(([k, label]) => frameThumb(k, label, state.frame === k, () => {
+    const drawFrames = () => { frameBar.replaceChildren(...FRAMES().map(([k, label]) => frameThumb(k, label, state.frame === k, () => {
       state.frame = k; state.photos = [];
       state.type = isStrip(k) ? "strip" : "photo";
       state.stripCount = isStrip(k) ? Math.min(Math.max(state.stripCount, 2), maxStrip) : 1;
       drawFrames(); drawStripCounts(); drawOverlay();
-    })));
+    }))); reveal(frameBar); };
 
     const shoot = async () => {
       if (!stream || busy) return;
@@ -242,7 +244,7 @@ export function create({ event, slug, go, mount, rerender }) {
     const options = many ? (stripOptions.length ? stripOptions : [["strip-cream", t("Strip krim")]]) : FRAMES().filter(([k]) => !isStrip(k) || k === "strip-cream");
     if (!options.some(([k]) => k === state.frame)) state.frame = options[0][0];
     const frameRow = h("div", { class: "framebar light" });
-    const drawFrames = () => frameRow.replaceChildren(...options.map(([k, label]) => frameThumb(k, label, state.frame === k, () => { state.frame = k; drawFrames(); draw(); })));
+    const drawFrames = () => { frameRow.replaceChildren(...options.map(([k, label]) => frameThumb(k, label, state.frame === k, () => { state.frame = k; drawFrames(); draw(); }))); reveal(frameRow); };
     drawFrames();
     const lookRow = feature(event, "filters") ? h("div", { class: "chips" }, looks().map(([k, label]) =>
       h("button", { class: state.look === k ? "on" : "", onclick: (e) => { state.look = k; [...e.currentTarget.parentNode.children].forEach((b) => b.classList.remove("on")); e.currentTarget.classList.add("on"); draw(); } }, label))) : null;

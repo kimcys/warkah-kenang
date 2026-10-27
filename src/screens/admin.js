@@ -10,8 +10,11 @@ import { buildKeepsakeZip, saveBlob } from "../lib/export.js";
 import { mergeVoiceNotes, clock } from "../lib/voice-merge.js";
 import { buildReel } from "../lib/reel.js";
 import { quizFor } from "../lib/quiz.js";
+import { confirmDialog } from "../lib/confirm.js";
+import { keepSelection, toggleAll } from "../lib/review.js";
 import { WALL_LAYOUTS, WALL_SECONDS, normalizeWall, parseYouTube } from "../lib/wall.js";
 import { signInView } from "./signin.js";
+import { t, getLang, langLinks } from "../lib/i18n.js";
 
 // The couple's page. Demo store: open to anyone on this phone. Firebase store: Google sign-in; the Firestore rules
 // only let the emails in events/<slug>.owners read pending items, so anyone else who signs in is told so.
@@ -19,26 +22,26 @@ import { signInView } from "./signin.js";
 export function admin(ctx) {
   const store = getStore();
   if (!isSecured(ctx.slug)) return adminPage(ctx);
-  const root = h("main", { class: "page loading", "aria-label": "Menyemak log masuk…" }, h("img", { class: "seal", src: "/brand/seal.png", alt: "" }));
+  const root = h("main", { class: "page loading", "aria-label": t("Menyemak log masuk…") }, h("img", { class: "seal", src: "/brand/seal.png", alt: "" }));
   store.whenAuth(ctx.slug).then((user) => { root.replaceWith(user ? adminPage(ctx) : signInPage(ctx)); });
   return root;
 }
 
 function signInPage({ go, slug, event }, notOwner = "") {
   return signInView({
-    eyebrow: "Dashboard Pasangan", title: event ? `${event.couple.first} & ${event.couple.second}` : "Dashboard Pasangan", error: notOwner,
+    eyebrow: t("Dashboard Pasangan"), title: event ? `${event.couple.first} & ${event.couple.second}` : t("Dashboard Pasangan"), error: notOwner,
     emailCode: getStore().emailCode?.(slug), onDone: () => go(`/${slug}/admin`),
     onSignIn: async () => { if (getStore().user) await getStore().signOut(); await getStore().signIn(); go(`/${slug}/admin`); }
   });
 }
 
-const TYPE_LABEL = { photo: "Foto", strip: "Foto", message: "Ucapan", voice: "Nota suara", video: "Video", boomerang: "Boomerang" };
+const TYPE_LABEL = { photo: t("Foto"), strip: t("Foto"), message: t("Ucapan"), voice: t("Nota suara"), video: "Video", boomerang: "Boomerang" };
 
 function adminPage({ event, slug, go, mount }) {
   const store = getStore();
   const root = h("main", { class: "page adminpage" });
   const body = h("div", { class: "tabbody" });
-  const tabsEl = h("nav", { class: "atabs", "aria-label": "Bahagian" });
+  const tabsEl = h("nav", { class: "atabs", "aria-label": t("Bahagian") });
   const modal = h("div", { class: "bar-host" });
   let all = [];
   let tab = "ringkasan";
@@ -57,17 +60,16 @@ function adminPage({ event, slug, go, mount }) {
   const load = async () => {
     try { all = await store.listMemories(slug); loaded = true; } catch (err) {
       console.error(err);
-      root.replaceWith(signInPage({ go, slug, event }, `${store.user?.email || "E-mel ini"} bukan pemilik majlis ini. Cuba e-mel lain atau hubungi Warkah di WhatsApp.`));
+      root.replaceWith(signInPage({ go, slug, event }, t("{email} bukan pemilik majlis ini. Cuba e-mel lain atau hubungi Warkah di WhatsApp.", { email: store.user?.email || t("E-mel ini") })));
       return;
     }
     if (pendView === "pending" && !pending().length && approved().length) pendView = "approved";
-    selected = new Set([...selected].filter((id) => pending().some((m) => m.id === id)));
-    if (!selected.size) selected = new Set(pending().map((m) => m.id));
+    selected = keepSelection(selected, pending().map((m) => m.id)); // never refilled: nothing is approved unless the couple ticks it
     render();
   };
 
   /* ---------- tabs ---------- */
-  const TABS = () => [["ringkasan", "Ringkasan"], ["semakan", pending().length ? `Semakan · ${pending().length}` : "Semakan"], ["kuiz", "Kuiz"], ["muat", "Muat turun"], ["tetapan", "Tetapan"]];
+  const TABS = () => [["ringkasan", t("Ringkasan")], ["semakan", pending().length ? t("Semakan · {n}", { n: pending().length }) : t("Semakan")], ["kuiz", t("Kuiz")], ["muat", t("Muat turun")], ["tetapan", t("Tetapan")]];
   const render = () => {
     tabsEl.replaceChildren(...TABS().map(([k, label]) => h("button", { class: k === tab ? "on" : "", "aria-current": k === tab ? "page" : null, onclick: () => { tab = k; render(); window.scrollTo(0, 0); } }, label)));
     body.dataset.tab = tab; // lets the desktop layout lay each tab out in its own way
@@ -86,20 +88,20 @@ function adminPage({ event, slug, go, mount }) {
     const count = (...types) => ok.filter((m) => types.includes(m.type)).length;
     const left = daysLeft(event);
     const at = expiresAt(event);
-    const date = at ? new Date(at).toLocaleDateString("ms-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" }) : "";
+    const date = at ? new Date(at).toLocaleDateString(getLang() === "en" ? "en-MY" : "ms-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" }) : "";
     return [
-      h("div", { class: `banner${left !== null && left <= 3 ? " warn" : ""}` }, h("span", {}, at === null ? "Majlis demo: tidak tamat tempoh" : `Dinding aktif sehingga ${date}`), at === null ? null : h("b", {}, `${left} hari lagi`)),
+      h("div", { class: `banner${left !== null && left <= 3 ? " warn" : ""}` }, h("span", {}, at === null ? t("Majlis demo: tidak tamat tempoh") : t("Dinding aktif sehingga {date}", { date })), at === null ? null : h("b", {}, t("{n} hari lagi", { n: left }))),
       event.uploadsOpen === false && at !== null && Date.now() <= at
-        ? h("div", { class: "banner warn" }, h("span", {}, "Muat naik ditutup. Tetamu tidak boleh menghantar kenangan baharu."), h("a", { class: "link", href: "#", onclick: (e) => { e.preventDefault(); tab = "tetapan"; render(); window.scrollTo(0, 0); } }, "Buka semula"))
+        ? h("div", { class: "banner warn" }, h("span", {}, t("Muat naik ditutup. Tetamu tidak boleh menghantar kenangan baharu.")), h("a", { class: "link", href: "#", onclick: (e) => { e.preventDefault(); tab = "tetapan"; render(); window.scrollTo(0, 0); } }, t("Buka semula")))
         : null,
-      at !== null ? h("p", { class: "muted pad20" }, "Muat turun kenangan kegemaran anda sebelum tarikh itu: selepas itu semuanya dipadam.") : null,
+      at !== null ? h("p", { class: "muted pad20" }, t("Muat turun kenangan kegemaran anda sebelum tarikh itu: selepas itu semuanya dipadam.")) : null,
       h("div", { class: "stats" },
-        h("div", { class: "hero-stat" }, h("div", {}, h("p", { class: "gold-eyebrow" }, "Kenangan"), h("strong", {}, String(ok.length))), h("div", { class: "side" }, `dari ${guests.size} tetamu`, h("br"), h("b", {}, `${pending().length} menunggu semakan`))),
-        stat(count("photo", "strip"), "Gambar"), stat(count("message"), "Ucapan"), stat(count("voice"), "Nota suara"), stat(count("video", "boomerang"), "Video")),
-      eyebrow("Alat majlis"),
+        h("div", { class: "hero-stat" }, h("div", {}, h("p", { class: "gold-eyebrow" }, t("Kenangan")), h("strong", {}, String(ok.length))), h("div", { class: "side" }, t("dari {n} tetamu", { n: guests.size }), h("br"), h("b", {}, t("{n} menunggu semakan", { n: pending().length })))),
+        stat(count("photo", "strip"), t("Gambar")), stat(count("message"), t("Ucapan")), stat(count("voice"), t("Nota suara")), stat(count("video", "boomerang"), "Video")),
+      eyebrow(t("Alat majlis")),
       h("div", { class: "tools" },
-        tool("play", "Live Wall", () => go(`/${slug}/slideshow`)), tool("grid", "Reka kod QR", () => go(`/${slug}/standee`)),
-        tool("book", "Album", () => go(`/${slug}/keepsake`)), tool("chart", "Laporan", () => go(`/${slug}/report`)))
+        tool("play", "Live Wall", () => go(`/${slug}/slideshow`)), tool("grid", t("Reka kod QR"), () => go(`/${slug}/standee`)),
+        tool("book", t("Album"), () => go(`/${slug}/keepsake`)), tool("chart", t("Laporan"), () => go(`/${slug}/report`)))
     ];
   }
   const tool = (ico, label, fn) => h("button", { class: "toolbtn", onclick: fn }, icon(ico), label);
@@ -113,30 +115,31 @@ function adminPage({ event, slug, go, mount }) {
   };
   function review() {
     const seg = h("div", { class: "seg" },
-      h("button", { class: pendView === "pending" ? "on" : "", onclick: () => { pendView = "pending"; render(); } }, `Menunggu · ${pending().length}`),
-      h("button", { class: pendView === "approved" ? "on" : "", onclick: () => { pendView = "approved"; render(); } }, `Diluluskan · ${approved().length}`));
+      h("button", { class: pendView === "pending" ? "on" : "", onclick: () => { pendView = "pending"; render(); } }, t("Menunggu · {n}", { n: pending().length })),
+      h("button", { class: pendView === "approved" ? "on" : "", onclick: () => { pendView = "approved"; render(); } }, t("Diluluskan · {n}", { n: approved().length })));
     if (pendView === "pending") {
       const list = pending();
       const allOn = list.length > 0 && list.every((m) => selected.has(m.id));
       return [seg,
-        list.length ? h("div", { class: "selrow" }, h("span", {}, `${list.length} menunggu · terbaru dahulu`), h("button", { class: "linkbtn", onclick: () => { selected = allOn ? new Set() : new Set(list.map((m) => m.id)); render(); } }, allOn ? "Nyahpilih semua" : "Pilih semua")) : null,
+        list.length ? h("div", { class: "selrow" }, h("span", {}, t("{n} menunggu · terbaru dahulu", { n: list.length })), h("button", { class: "linkbtn", onclick: () => { selected = toggleAll(selected, list.map((m) => m.id)); render(); } }, allOn ? t("Nyahpilih semua") : t("Pilih semua"))) : null,
         h("div", { class: "rowlist" }, list.length ? list.map((m) => {
           const on = selected.has(m.id);
           return h("div", { class: "rrow-item" },
-            h("button", { class: `check${on ? " on" : ""}`, role: "checkbox", "aria-checked": String(on), "aria-label": `Pilih ${m.name || "tetamu"}`, onclick: () => { on ? selected.delete(m.id) : selected.add(m.id); render(); } }, on ? icon("check") : null),
-            h("button", { class: "rowmain", onclick: () => openMemorySheet(m, { slug, event, moderate: true }) }, thumbOf(m), h("div", { class: "rtext" }, h("strong", {}, m.name || "Tetamu", h("span", {}, ` · ${TYPE_LABEL[m.type] || m.type}`)), h("em", {}, m.message || m.captions || (m.prompt ? m.prompt : "")))));
-        }) : [h("p", { class: "muted emptyp" }, settings().autoApprove === "all" ? "Tiada kenangan menunggu. Semuanya terus ke dinding." : "Tiada kenangan menunggu kelulusan.")])];
+            h("button", { class: `check${on ? " on" : ""}`, role: "checkbox", "aria-checked": String(on), "aria-label": t("Pilih {name}", { name: m.name || t("tetamu") }), onclick: () => { on ? selected.delete(m.id) : selected.add(m.id); render(); } }, on ? icon("check") : null),
+            h("button", { class: "rowmain", onclick: () => openMemorySheet(m, { slug, event, moderate: true, onAction: () => load() }) }, thumbOf(m), h("div", { class: "rtext" }, h("strong", {}, m.name || t("Tetamu"), h("span", {}, ` · ${TYPE_LABEL[m.type] || m.type}`)), h("em", {}, m.message || m.captions || (m.prompt ? m.prompt : "")))));
+        }) : [h("p", { class: "muted emptyp" }, settings().autoApprove === "all" ? t("Tiada kenangan menunggu. Semuanya terus ke dinding.") : t("Tiada kenangan menunggu kelulusan."))])];
     }
     return [seg, h("div", { class: "rowlist" }, approved().length ? approved().map((m) => h("div", { class: "rrow-item" },
-      h("button", { class: "rowmain", onclick: () => openMemorySheet(m, { slug, event, moderate: true }) }, thumbOf(m), h("div", { class: "rtext" }, h("strong", {}, m.name || "Tetamu", h("span", {}, ` · ${TYPE_LABEL[m.type] || m.type}`)), h("em", {}, m.message || m.captions || ""))),
-      h("button", { class: "btn light slim", onclick: async () => { await store.setStatus(slug, m.id, "rejected"); toast("Disembunyikan"); load(); } }, "Sembunyi"))) : [h("p", { class: "muted emptyp" }, "Belum ada kenangan yang diluluskan.")])];
+      h("button", { class: "rowmain", onclick: () => openMemorySheet(m, { slug, event, moderate: true, onAction: () => load() }) }, thumbOf(m), h("div", { class: "rtext" }, h("strong", {}, m.name || t("Tetamu"), h("span", {}, ` · ${TYPE_LABEL[m.type] || m.type}`)), h("em", {}, m.message || m.captions || ""))),
+      h("button", { class: "btn light slim", onclick: async () => { await store.setStatus(slug, m.id, "rejected"); toast(t("Disembunyikan")); load(); } }, t("Sembunyi")))) : [h("p", { class: "muted emptyp" }, t("Belum ada kenangan yang diluluskan."))])];
   }
   function reviewBar() {
     const n = selected.size;
     const act = (status, msg) => async () => { await store.setStatusMany(slug, [...selected], status); toast(msg); load(); };
     return h("div", { class: "actionbar" },
-      h("button", { class: "btn light", disabled: !n, onclick: act("rejected", "Ditolak") }, "Tolak"),
-      h("button", { class: "btn primary", disabled: !n, onclick: act("approved", "Diluluskan") }, n ? `Luluskan ${n}` : "Luluskan"));
+      h("button", { class: "btn light", disabled: !n, onclick: act("rejected", t("Ditolak")) }, t("Tolak")),
+      h("button", { class: "btn primary", disabled: !n, onclick: act("approved", t("Diluluskan")) }, n ? t("Luluskan {n}", { n }) : t("Luluskan")),
+      n ? null : h("p", { class: "muted center actionhint" }, t("Tandakan kenangan yang mahu diluluskan atau ditolak.")));
   }
 
   /* ---------- Kuiz: visual editor ---------- */
@@ -144,37 +147,37 @@ function adminPage({ event, slug, go, mount }) {
     if (!quizDraft) quizDraft = structuredClone(quizFor(event, settings()));
     const qs = quizDraft;
     const blank = () => ({ q: "", options: ["", ""], answer: 0, note: "" });
-    const note = h("p", { class: "muted pad20" }, qs.length ? `${qs.length} soalan.` : "Belum ada soalan. Butang \"Teka Pengantin\" tidak muncul untuk tetamu selagi tiada soalan.");
+    const note = h("p", { class: "muted pad20" }, qs.length ? t("{n} soalan.", { n: qs.length }) : t("Belum ada soalan. Butang \"Teka Pengantin\" tidak muncul untuk tetamu selagi tiada soalan."));
     const cards = qs.map((q, qi) => {
       if (qi !== quizOpen) {
         return h("button", { class: "qcard closed", onclick: () => { quizOpen = qi; render(); } },
-          h("div", {}, h("p", { class: "eyebrow" }, `Soalan ${qi + 1}`), h("strong", { class: "serif" }, q.q || "Soalan baharu")), h("span", {}, `${q.options.length} pilihan`));
+          h("div", {}, h("p", { class: "eyebrow" }, t("Soalan {n}", { n: qi + 1 })), h("strong", { class: "serif" }, q.q || t("Soalan baharu"))), h("span", {}, t("{n} pilihan", { n: q.options.length })));
       }
-      const qInput = h("input", { type: "text", maxlength: 140, value: q.q, placeholder: "Tulis soalan anda", "aria-label": `Soalan ${qi + 1}`, class: "qin", oninput: (e) => { q.q = e.target.value; } });
-      const noteInput = h("input", { type: "text", maxlength: 160, value: q.note || "", placeholder: "Catatan selepas jawab (pilihan)", "aria-label": "Catatan", class: "oin", oninput: (e) => { q.note = e.target.value; } });
+      const qInput = h("input", { type: "text", maxlength: 140, value: q.q, placeholder: t("Tulis soalan anda"), "aria-label": t("Soalan {n}", { n: qi + 1 }), class: "qin", oninput: (e) => { q.q = e.target.value; } });
+      const noteInput = h("input", { type: "text", maxlength: 160, value: q.note || "", placeholder: t("Catatan selepas jawab (pilihan)"), "aria-label": t("Catatan"), class: "oin", oninput: (e) => { q.note = e.target.value; } });
       return h("section", { class: "qcard open" },
-        h("div", { class: "qtop" }, h("p", { class: "eyebrow" }, `Soalan ${qi + 1}`), h("button", { class: "linkbtn bad", onclick: () => { qs.splice(qi, 1); quizOpen = Math.max(0, Math.min(quizOpen, qs.length - 1)); render(); } }, "Padam")),
+        h("div", { class: "qtop" }, h("p", { class: "eyebrow" }, t("Soalan {n}", { n: qi + 1 })), h("button", { class: "linkbtn bad", onclick: () => { qs.splice(qi, 1); quizOpen = Math.max(0, Math.min(quizOpen, qs.length - 1)); render(); } }, t("Padam"))),
         qInput,
         ...q.options.map((o, oi) => h("div", { class: "oprow" },
-          h("button", { class: `radio${q.answer === oi ? " on" : ""}`, role: "radio", "aria-checked": String(q.answer === oi), "aria-label": `Jawapan betul: pilihan ${oi + 1}`, onclick: () => { q.answer = oi; render(); } }, q.answer === oi ? icon("check") : null),
-          h("input", { type: "text", maxlength: 60, value: o, class: "oin", placeholder: `Pilihan ${oi + 1}`, "aria-label": `Pilihan ${oi + 1}`, oninput: (e) => { q.options[oi] = e.target.value; } }),
-          q.options.length > 2 ? h("button", { class: "linkbtn bad", "aria-label": "Buang pilihan", onclick: () => { q.options.splice(oi, 1); if (q.answer >= q.options.length) q.answer = 0; else if (q.answer > oi) q.answer -= 1; render(); } }, icon("close")) : null)),
-        q.options.length < 4 ? h("button", { class: "linkbtn pl", onclick: () => { q.options.push(""); render(); } }, "+ Tambah pilihan") : null,
+          h("button", { class: `radio${q.answer === oi ? " on" : ""}`, role: "radio", "aria-checked": String(q.answer === oi), "aria-label": t("Jawapan betul: pilihan {n}", { n: oi + 1 }), onclick: () => { q.answer = oi; render(); } }, q.answer === oi ? icon("check") : null),
+          h("input", { type: "text", maxlength: 60, value: o, class: "oin", placeholder: t("Pilihan {n}", { n: oi + 1 }), "aria-label": t("Pilihan {n}", { n: oi + 1 }), oninput: (e) => { q.options[oi] = e.target.value; } }),
+          q.options.length > 2 ? h("button", { class: "linkbtn bad", "aria-label": t("Buang pilihan"), onclick: () => { q.options.splice(oi, 1); if (q.answer >= q.options.length) q.answer = 0; else if (q.answer > oi) q.answer -= 1; render(); } }, icon("close")) : null)),
+        q.options.length < 4 ? h("button", { class: "linkbtn pl", onclick: () => { q.options.push(""); render(); } }, t("+ Tambah pilihan")) : null,
         noteInput);
     });
     return [
-      h("p", { class: "muted pad20" }, "Tetamu teka jawapan tentang anda berdua. Ketik bulatan untuk tandakan jawapan betul."),
+      h("p", { class: "muted pad20" }, t("Tetamu teka jawapan tentang anda berdua. Ketik bulatan untuk tandakan jawapan betul.")),
       h("div", { class: "qlist" }, ...cards,
-        qs.length < 10 ? h("button", { class: "btn light dashed", onclick: () => { qs.push(blank()); quizOpen = qs.length - 1; render(); } }, "+ Tambah soalan") : null,
+        qs.length < 10 ? h("button", { class: "btn light dashed", onclick: () => { qs.push(blank()); quizOpen = qs.length - 1; render(); } }, t("+ Tambah soalan")) : null,
         h("button", { class: "btn primary", onclick: () => {
           const clean = qs.map((q) => ({ q: q.q.trim(), options: q.options.map((o) => o.trim()), answer: q.answer, note: (q.note || "").trim() }))
             .filter((q) => q.q && q.options.filter(Boolean).length >= 2 && q.options[q.answer]);
           const fixed = clean.map((q) => { const keep = q.options.map((o, i) => [o, i]).filter(([o]) => o); return { q: q.q, options: keep.map(([o]) => o), answer: keep.findIndex(([, i]) => i === q.answer), ...(q.note ? { note: q.note } : {}) }; });
           store.setSettings(slug, { quiz: fixed });
           quizDraft = structuredClone(fixed); quizOpen = 0;
-          toast(fixed.length ? "Kuiz disimpan" : "Tiada soalan sah. Tetamu tidak akan nampak kuiz.");
+          toast(fixed.length ? t("Kuiz disimpan") : t("Tiada soalan sah. Tetamu tidak akan nampak kuiz."));
           render();
-        } }, "Simpan kuiz")),
+        } }, t("Simpan kuiz"))),
       note];
   }
 
@@ -184,51 +187,51 @@ function adminPage({ event, slug, go, mount }) {
     return [zipPanel(ok), reelPanel(ok), voicePanel(ok)];
   }
   function zipPanel(ok) {
-    if (!feature(event, "zip")) return section("Muat turun semua", h("p", { class: "muted" }, "Satu ZIP berisi semua gambar, video, nota suara dan ucapan (setiap ucapan juga sebagai kad gambar) tersedia dalam pakej Kenang Warkah Penuh. Dalam pakej Foto, muat turun gambar satu demi satu dalam tab Semakan."));
-    const status = h("p", { class: "muted" }, ok.length ? `${ok.length} kenangan diluluskan akan dimasukkan.` : "Belum ada kenangan yang diluluskan.");
+    if (!feature(event, "zip")) return section(t("Muat turun semua"), h("p", { class: "muted" }, t("Satu ZIP berisi semua gambar, video, nota suara dan ucapan (setiap ucapan juga sebagai kad gambar) tersedia dalam pakej Kenang Warkah Penuh. Dalam pakej Foto, muat turun gambar satu demi satu dalam tab Semakan.")));
+    const status = h("p", { class: "muted" }, ok.length ? t("{n} kenangan diluluskan akan dimasukkan.", { n: ok.length }) : t("Belum ada kenangan yang diluluskan."));
     const btn = h("button", { class: "btn primary slim", disabled: !ok.length, onclick: async () => {
       btn.disabled = true;
       try {
-        const { blob, counts } = await buildKeepsakeZip({ event, memories: all, onProgress: (i, n) => (status.textContent = `Menyediakan ZIP… ${i}/${n}`) });
+        const { blob, counts } = await buildKeepsakeZip({ event, memories: all, onProgress: (i, n) => (status.textContent = t("Menyediakan ZIP… {i}/{n}", { i, n })) });
         saveBlob(blob, `kenangan-${slug}.zip`);
-        status.textContent = `Siap: ${counts.gambar} gambar, ${counts.video} video, ${counts.suara} nota suara, ${counts.ucapan} ucapan (${counts.kad} kad) · ${(blob.size / 1048576).toFixed(1)} MB.`;
-      } catch (err) { console.error(err); status.textContent = "ZIP tidak dapat disediakan. Cuba lagi."; }
+        status.textContent = t("Siap: {gambar} gambar, {video} video, {suara} nota suara, {ucapan} ucapan ({kad} kad) · {mb} MB.", { ...counts, mb: (blob.size / 1048576).toFixed(1) });
+      } catch (err) { console.error(err); status.textContent = t("ZIP tidak dapat disediakan. Cuba lagi."); }
       btn.disabled = false;
-    } }, icon("download"), "Muat turun semua (ZIP)");
-    return section("Muat turun semua", status, btn);
+    } }, icon("download"), t("Muat turun semua (ZIP)"));
+    return section(t("Muat turun semua"), status, btn);
   }
   let reelBusy = false;
   function reelPanel(ok) {
-    if (!feature(event, "reel")) return section("Video sorotan", h("p", { class: "muted" }, "Satu video yang menggabungkan semua video dan boomerang tetamu tersedia dalam pakej Kenang Warkah Penuh."));
+    if (!feature(event, "reel")) return section(t("Video sorotan"), h("p", { class: "muted" }, t("Satu video yang menggabungkan semua video dan boomerang tetamu tersedia dalam pakej Kenang Warkah Penuh.")));
     const clips = ok.filter((m) => (m.type === "video" || m.type === "boomerang") && m.mediaUrl).sort((a, b) => a.createdAt - b.createdAt);
     const photos = ok.filter((m) => (m.type === "photo" || m.type === "strip") && m.source !== "couple" && m.mediaUrl).sort((a, b) => a.createdAt - b.createdAt);
-    const status = h("p", { class: "muted" }, clips.length ? `${clips.length} video dan boomerang akan digabungkan, mengikut masa.` : "Belum ada video atau boomerang yang diluluskan.");
+    const status = h("p", { class: "muted" }, clips.length ? t("{n} video dan boomerang akan digabungkan, mengikut masa.", { n: clips.length }) : t("Belum ada video atau boomerang yang diluluskan."));
     const result = h("div", { class: "reel-result" });
     const withPhotos = h("input", { type: "checkbox" });
-    const length = h("select", {}, [["60", "Maksimum 1 minit"], ["120", "Maksimum 2 minit"], ["180", "Maksimum 3 minit"], ["300", "Maksimum 5 minit"]].map(([v, label]) => h("option", { value: v }, label)));
+    const length = h("select", {}, [["60", t("Maksimum 1 minit")], ["120", t("Maksimum 2 minit")], ["180", t("Maksimum 3 minit")], ["300", t("Maksimum 5 minit")]].map(([v, label]) => h("option", { value: v }, label)));
     length.value = "120";
     let abort = null;
     const btn = h("button", { class: "btn primary slim", disabled: !clips.length, onclick: async () => {
       if (abort) { abort.abort(); return; }
       abort = new AbortController(); reelBusy = true;
-      btn.replaceChildren("Batal"); result.replaceChildren();
+      btn.replaceChildren(t("Batal")); result.replaceChildren();
       try {
         const { blob, seconds, used, ext } = await buildReel({ event, clips, photos: withPhotos.checked ? photos : [], maxSeconds: Number(length.value), signal: abort.signal,
-          onProgress: ({ i, n, at, total }) => (status.textContent = `Merakam klip ${i}/${n} · ${clock(at)} / ${clock(total)}. Jangan tutup tab ini.`) });
+          onProgress: ({ i, n, at, total }) => (status.textContent = t("Merakam klip {i}/{n} · {at} / {total}. Jangan tutup tab ini.", { i, n, at: clock(at), total: clock(total) })) });
         saveBlob(blob, `sorotan-${slug}.${ext}`);
-        status.textContent = `Siap: ${clock(seconds)} · ${used} klip · ${(blob.size / 1048576).toFixed(1)} MB${ext === "webm" ? " · format WebM (tidak dimainkan oleh iPhone lama)" : ""}`;
+        status.textContent = t("Siap: {time} · {used} klip · {mb} MB", { time: clock(seconds), used, mb: (blob.size / 1048576).toFixed(1) }) + (ext === "webm" ? t(" · format WebM (tidak dimainkan oleh iPhone lama)") : "");
         result.replaceChildren(h("video", { class: "clip", src: URL.createObjectURL(blob), controls: true, playsinline: true }));
       } catch (err) {
-        status.textContent = err?.name === "AbortError" ? "Dibatalkan." : "Video sorotan tidak dapat disediakan pada pelayar ini. Cuba Chrome di komputer.";
+        status.textContent = err?.name === "AbortError" ? t("Dibatalkan.") : t("Video sorotan tidak dapat disediakan pada pelayar ini. Cuba Chrome di komputer.");
         if (err?.name !== "AbortError") console.error(err);
       }
       abort = null; reelBusy = false;
-      btn.replaceChildren(icon("play"), "Sediakan video sorotan");
-    } }, icon("play"), "Sediakan video sorotan");
-    return section("Video sorotan",
-      h("p", { class: "muted" }, "Gabungan video dan boomerang tetamu dalam satu video menegak, dengan kad tajuk dan nama tetamu. Ia dirakam di pelayar ini mengikut masa sebenar (video 2 minit mengambil 2 minit), jadi biarkan tab ini terbuka."),
-      h("label", { class: "field flat" }, "Panjang", length),
-      h("label", { class: "consent slim" }, withPhotos, h("span", {}, `Sertakan gambar tetamu (${photos.length}, 3 saat setiap satu)`)),
+      btn.replaceChildren(icon("play"), t("Sediakan video sorotan"));
+    } }, icon("play"), t("Sediakan video sorotan"));
+    return section(t("Video sorotan"),
+      h("p", { class: "muted" }, t("Gabungan video dan boomerang tetamu dalam satu video menegak, dengan kad tajuk dan nama tetamu. Ia dirakam di pelayar ini mengikut masa sebenar (video 2 minit mengambil 2 minit), jadi biarkan tab ini terbuka.")),
+      h("label", { class: "field flat" }, t("Panjang"), length),
+      h("label", { class: "consent slim" }, withPhotos, h("span", {}, t("Sertakan gambar tetamu ({n}, 3 saat setiap satu)", { n: photos.length }))),
       status, btn, result);
   }
   function voicePanel(ok) {
@@ -240,28 +243,28 @@ function adminPage({ event, slug, go, mount }) {
       const next = () => {
         if (i >= voices.length) return;
         player = new Audio(voices[i].mediaUrl);
-        toast(`Memainkan: ${voices[i].name || "Tetamu"}`);
-        i += 1; player.onended = next; player.play().catch(() => toast("Tekan sekali lagi untuk main"));
+        toast(t("Memainkan: {name}", { name: voices[i].name || t("Tetamu") }));
+        i += 1; player.onended = next; player.play().catch(() => toast(t("Tekan sekali lagi untuk main")));
       };
       next();
     };
     const mergeBtn = feature(event, "zip") ? h("button", { class: "btn primary slim", onclick: async (e) => {
       const btn = e.currentTarget; btn.disabled = true;
-      mergeStatus.replaceChildren(h("p", { class: "muted" }, "Menggabungkan…"));
+      mergeStatus.replaceChildren(h("p", { class: "muted" }, t("Menggabungkan…")));
       try {
         const ordered = [...voices].sort((a, b) => a.createdAt - b.createdAt);
-        const { blob, chapters, seconds, skipped } = await mergeVoiceNotes(ordered, { onProgress: (i, n) => (mergeStatus.firstChild.textContent = `Menggabungkan nota suara… ${i}/${n}`) });
+        const { blob, chapters, seconds, skipped } = await mergeVoiceNotes(ordered, { onProgress: (i, n) => (mergeStatus.firstChild.textContent = t("Menggabungkan nota suara… {i}/{n}", { i, n })) });
         saveBlob(blob, `nota-suara-${slug}.mp3`);
-        mergeStatus.replaceChildren(h("p", { class: "muted" }, `Siap: ${clock(seconds)} · ${(blob.size / 1048576).toFixed(1)} MB${skipped ? ` · ${skipped} nota tidak dapat dibaca` : ""}`),
+        mergeStatus.replaceChildren(h("p", { class: "muted" }, t("Siap: {time} · {mb} MB", { time: clock(seconds), mb: (blob.size / 1048576).toFixed(1) }) + (skipped ? t(" · {n} nota tidak dapat dibaca", { n: skipped }) : "")),
           h("ul", { class: "plain" }, chapters.map((c) => h("li", {}, `${clock(c.start)}  ${c.name}`))));
-      } catch (err) { console.error(err); mergeStatus.replaceChildren(h("p", { class: "muted" }, "Tidak dapat menggabungkan nota suara pada pelayar ini.")); }
+      } catch (err) { console.error(err); mergeStatus.replaceChildren(h("p", { class: "muted" }, t("Tidak dapat menggabungkan nota suara pada pelayar ini."))); }
       btn.disabled = false;
-    } }, icon("download"), "Gabung jadi satu fail (MP3)") : null;
-    return section("Nota suara", voices.length ? h("div", {},
-      h("div", { class: "btnrow" }, h("button", { class: "btn light slim", onclick: playAll }, icon("play"), `Mainkan semua (${voices.length})`), mergeBtn),
+    } }, icon("download"), t("Gabung jadi satu fail (MP3)")) : null;
+    return section(t("Nota suara"), voices.length ? h("div", {},
+      h("div", { class: "btnrow" }, h("button", { class: "btn light slim", onclick: playAll }, icon("play"), t("Mainkan semua ({n})", { n: voices.length })), mergeBtn),
       mergeStatus,
-      h("ul", { class: "plain" }, voices.map((m) => h("li", {}, m.name || "Tetamu", " ", h("a", { class: "link", href: m.mediaUrl, download: `suara-${(m.name || "tetamu").replace(/\W+/g, "-")}.webm` }, "Muat turun")))))
-      : h("p", { class: "muted" }, "Belum ada nota suara yang diluluskan."));
+      h("ul", { class: "plain" }, voices.map((m) => h("li", {}, m.name || t("Tetamu"), " ", h("a", { class: "link", href: m.mediaUrl, download: `suara-${(m.name || "tetamu").replace(/\W+/g, "-")}.webm` }, t("Muat turun"))))))
+      : h("p", { class: "muted" }, t("Belum ada nota suara yang diluluskan.")));
   }
 
   /* ---------- Tetapan ---------- */
@@ -271,15 +274,15 @@ function adminPage({ event, slug, go, mount }) {
     wallDraft ||= normalizeWall(event.wall);
     const body = h("div", { class: "wall-set" });
     const err = h("p", { class: "err center", role: "alert" });
-    const save = h("button", { class: "btn light slim" }, "Simpan paparan");
+    const save = h("button", { class: "btn light slim" }, t("Simpan paparan"));
     const set = (patch) => { wallDraft = { ...wallDraft, ...patch }; draw(); };
     const musicInput = h("input", { type: "url", inputmode: "url", maxlength: 200, placeholder: "https://www.youtube.com/playlist?list=…", value: wallDraft.musicUrl, autocomplete: "off", spellcheck: "false" });
     const musicNote = h("span", { class: "muted" });
     const checkMusic = () => {
       const v = musicInput.value.trim();
-      if (!v) { musicNote.textContent = "Tiada muzik."; musicNote.className = "muted"; return true; }
+      if (!v) { musicNote.textContent = t("Tiada muzik."); musicNote.className = "muted"; return true; }
       const p = parseYouTube(v);
-      musicNote.textContent = p ? (p.kind === "playlist" ? "Senarai main YouTube dikesan." : "Video YouTube dikesan (diulang).") : "Alamat ini bukan pautan YouTube yang sah.";
+      musicNote.textContent = p ? (p.kind === "playlist" ? t("Senarai main YouTube dikesan.") : t("Video YouTube dikesan (diulang).")) : t("Alamat ini bukan pautan YouTube yang sah.");
       musicNote.className = p ? "muted" : "err";
       return Boolean(p);
     };
@@ -288,36 +291,36 @@ function adminPage({ event, slug, go, mount }) {
       h("input", { type: "checkbox", checked: wallDraft[key], onchange: (e) => { wallDraft = { ...wallDraft, [key]: e.target.checked }; } }), h("span", {}, label));
     function draw() {
       body.replaceChildren(
-        h("p", { class: "eyebrow section-label" }, "Susun atur"),
+        h("p", { class: "eyebrow section-label" }, t("Susun atur")),
         h("div", { class: "choices", role: "radiogroup" }, WALL_LAYOUTS.map(([id, title, sub]) =>
           h("button", { class: `choice${wallDraft.layout === id ? " on" : ""}`, role: "radio", "aria-checked": String(wallDraft.layout === id), onclick: () => set({ layout: id }) },
-            h("span", { class: "radio" + (wallDraft.layout === id ? " on" : "") }, wallDraft.layout === id ? icon("check") : null), h("div", {}, h("strong", {}, title), h("span", {}, sub))))),
-        h("p", { class: "eyebrow section-label" }, "Kelajuan"),
-        h("div", { class: "chips" }, WALL_SECONDS.map((n) => h("button", { class: wallDraft.seconds === n ? "on" : "", "aria-pressed": String(wallDraft.seconds === n), onclick: () => set({ seconds: n }) }, `${n} saat`))),
-        h("div", { class: "qrs-toggles" }, toggle("showWishes", "Papar ucapan bertulis"), toggle("showQr", "Papar kod QR di bucu"), toggle("showTicker", "Papar baris \"siapa baru menambah\"")),
-        h("label", { class: "field flat" }, "Muzik latar (pilihan)", musicInput, musicNote));
+            h("span", { class: "radio" + (wallDraft.layout === id ? " on" : "") }, wallDraft.layout === id ? icon("check") : null), h("div", {}, h("strong", {}, t(title)), h("span", {}, t(sub)))))),
+        h("p", { class: "eyebrow section-label" }, t("Kelajuan")),
+        h("div", { class: "chips" }, WALL_SECONDS.map((n) => h("button", { class: wallDraft.seconds === n ? "on" : "", "aria-pressed": String(wallDraft.seconds === n), onclick: () => set({ seconds: n }) }, t("{n} saat", { n })))),
+        h("div", { class: "qrs-toggles" }, toggle("showWishes", t("Papar ucapan bertulis")), toggle("showQr", t("Papar kod QR di bucu")), toggle("showTicker", t("Papar baris \"siapa baru menambah\""))),
+        h("label", { class: "field flat" }, t("Muzik latar (pilihan)"), musicInput, musicNote));
       checkMusic();
     }
     draw();
     save.addEventListener("click", async () => {
       err.textContent = "";
-      if (!checkMusic()) { err.textContent = "Betulkan alamat muzik, atau kosongkannya."; return; }
-      save.disabled = true; save.textContent = "Menyimpan…";
+      if (!checkMusic()) { err.textContent = t("Betulkan alamat muzik, atau kosongkannya."); return; }
+      save.disabled = true; save.textContent = t("Menyimpan…");
       try {
         await store.setSettings(slug, { wall: normalizeWall(wallDraft) });
         event.wall = normalizeWall(wallDraft);
-        toast("Paparan disimpan");
-      } catch (e) { console.error(e); err.textContent = "Tidak dapat menyimpan. Cuba lagi."; }
-      save.disabled = false; save.textContent = "Simpan paparan";
+        toast(t("Paparan disimpan"));
+      } catch (e) { console.error(e); err.textContent = t("Tidak dapat menyimpan. Cuba lagi."); }
+      save.disabled = false; save.textContent = t("Simpan paparan");
     });
     const url = `${location.origin}/${slug}/slideshow`;
-    return section("Live Wall (skrin di majlis)",
-      h("p", { class: "muted" }, "Buka halaman ini pada TV, projektor atau komputer riba yang disambung ke skrin. Tekan Mula sekali: ia terus skrin penuh, kekal hidup dan memainkan muzik."),
+    return section(t("Live Wall (skrin di majlis)"),
+      h("p", { class: "muted" }, t("Buka halaman ini pada TV, projektor atau komputer riba yang disambung ke skrin. Tekan Mula sekali: ia terus skrin penuh, kekal hidup dan memainkan muzik.")),
       body, err,
       h("div", { class: "btnrow" }, save,
-        h("button", { class: "btn light slim", onclick: () => window.open(`/${slug}/slideshow`, "_blank", "noopener") }, "Buka paparan"),
-        h("button", { class: "btn light slim", onclick: async () => { try { await navigator.clipboard.writeText(url); toast("Pautan disalin"); } catch { toast("Tidak dapat menyalin pautan."); } } }, "Salin pautan")),
-      h("p", { class: "muted" }, "Perubahan sampai ke skrin selepas halaman dimuat semula. Tekan F untuk skrin penuh."));
+        h("button", { class: "btn light slim", onclick: () => window.open(`/${slug}/slideshow`, "_blank", "noopener") }, t("Buka paparan")),
+        h("button", { class: "btn light slim", onclick: async () => { try { await navigator.clipboard.writeText(url); toast(t("Pautan disalin")); } catch { toast(t("Tidak dapat menyalin pautan.")); } } }, t("Salin pautan"))),
+      h("p", { class: "muted" }, t("Perubahan sampai ke skrin selepas halaman dimuat semula. Tekan F untuk skrin penuh.")));
   }
 
   /* ---------- camera frames: which ones guests can use, and in what order ---------- */
@@ -329,7 +332,7 @@ function adminPage({ event, slug, go, mount }) {
     frameDraft ||= effectiveFrames(event.frameIds, null);
     const body = h("div", { class: "frame-grid" });
     const err = h("p", { class: "err center", role: "alert" });
-    const save = h("button", { class: "btn light slim" }, "Simpan bingkai");
+    const save = h("button", { class: "btn light slim" }, t("Simpan bingkai"));
     const singles = () => frameDraft.filter((f) => !isStripFrame(f));
     const move = (id, by) => {
       const i = frameDraft.indexOf(id), j = i + by;
@@ -357,30 +360,30 @@ function adminPage({ event, slug, go, mount }) {
       const file = overlayFile.files[0]; overlayFile.value = "";
       if (!file) return;
       overlayMsg.textContent = "";
-      if (!(await sizeOk(file))) { overlayMsg.textContent = "Saiz mesti nisbah 4:5, lebar 600 hingga 2500 piksel (cth. 1000 × 1250)."; return; }
+      if (!(await sizeOk(file))) { overlayMsg.textContent = t("Saiz mesti nisbah 4:5, lebar 600 hingga 2500 piksel (cth. 1000 × 1250)."); return; }
       try {
         const updated = await store.setFrameOverlay(slug, file);
         event.frameOverlayUrl = updated.frameOverlayUrl; frameSamples.delete("custom");
-        toast("Bingkai dimuat naik"); draw();
+        toast(t("Bingkai dimuat naik")); draw();
       } catch (e) {
         console.error(e);
-        overlayMsg.textContent = ({ needs_transparency: "PNG ini tiada bahagian lutsinar. Bahagian tengah mesti lutsinar supaya gambar tetamu kelihatan.", bad_dimensions: "Saiz mesti nisbah 4:5, lebar 600 hingga 2500 piksel (cth. 1000 × 1250).", too_large: "Fail terlalu besar (maksimum 1.5 MB).", unsupported_media: "Gunakan fail PNG." })[e.code] || "Tidak dapat memuat naik. Cuba lagi.";
+        overlayMsg.textContent = ({ needs_transparency: t("PNG ini tiada bahagian lutsinar. Bahagian tengah mesti lutsinar supaya gambar tetamu kelihatan."), bad_dimensions: t("Saiz mesti nisbah 4:5, lebar 600 hingga 2500 piksel (cth. 1000 × 1250)."), too_large: t("Fail terlalu besar (maksimum 1.5 MB)."), unsupported_media: t("Gunakan fail PNG.") })[e.code] || t("Tidak dapat memuat naik. Cuba lagi.");
       }
     });
     const overlayControls = () => h("div", { class: "overlay-ctl" },
-      h("span", { class: "muted" }, event.frameOverlayUrl ? "Bingkai anda dimuat naik." : "Muat naik PNG lutsinar 1000 × 1250 piksel (nisbah 4:5), maksimum 1.5 MB. Bahagian tengah mesti lutsinar."),
+      h("span", { class: "muted" }, event.frameOverlayUrl ? t("Bingkai anda dimuat naik.") : t("Muat naik PNG lutsinar 1000 × 1250 piksel (nisbah 4:5), maksimum 1.5 MB. Bahagian tengah mesti lutsinar.")),
       h("div", { class: "btnrow" },
-        h("button", { class: "btn light slim", onclick: () => overlayFile.click() }, event.frameOverlayUrl ? "Tukar PNG" : "Muat naik PNG"),
+        h("button", { class: "btn light slim", onclick: () => overlayFile.click() }, event.frameOverlayUrl ? t("Tukar PNG") : t("Muat naik PNG")),
         event.frameOverlayUrl ? h("button", { class: "btn light slim danger", onclick: async () => {
           try {
             await store.removeFrameOverlay(slug);
             const fresh = await store.loadEventConfig(slug, { fresh: true }); // the server also took it out of the chosen frames
             event.frameOverlayUrl = fresh?.frameOverlayUrl || null; event.frameIds = fresh?.frameIds || event.frameIds;
             frameDraft = effectiveFrames(event.frameIds, null); frameSamples.delete("custom");
-            toast("Bingkai dibuang"); draw();
-          } catch (e) { console.error(e); overlayMsg.textContent = "Tidak dapat membuang. Cuba lagi."; }
-        } }, "Buang") : null,
-        h("button", { class: "btn light slim", onclick: async () => { const blob = await frameGuide(); const a = h("a", { href: URL.createObjectURL(blob), download: "panduan-bingkai.png" }); document.body.append(a); a.click(); a.remove(); } }, "Muat turun panduan")),
+            toast(t("Bingkai dibuang")); draw();
+          } catch (e) { console.error(e); overlayMsg.textContent = t("Tidak dapat membuang. Cuba lagi."); }
+        } }, t("Buang")) : null,
+        h("button", { class: "btn light slim", onclick: async () => { const blob = await frameGuide(); const a = h("a", { href: URL.createObjectURL(blob), download: "panduan-bingkai.png" }); document.body.append(a); a.click(); a.remove(); } }, t("Muat turun panduan"))),
       overlayFile, overlayMsg);
     const card = (id) => {
       const on = frameDraft.includes(id);
@@ -390,63 +393,63 @@ function adminPage({ event, slug, go, mount }) {
       const toggle = h("button", { class: `btn slim ${on ? "light" : "primary"}`, disabled: on ? lastSingle : (atCap || noOverlay), onclick: () => {
         frameDraft = on ? frameDraft.filter((f) => f !== id) : [...frameDraft, id];
         draw();
-      } }, on ? "Berhenti guna" : "Guna");
+      } }, on ? t("Berhenti guna") : t("Guna"));
       const pos = frameDraft.indexOf(id);
       return h("article", { class: `frame-card${on ? " on" : ""}` },
         thumb(id),
         h("div", { class: "frame-info" },
-          h("strong", {}, FRAME_NAMES[id], pos === 0 ? h("span", { class: "frame-first" }, "Utama") : null),
-          h("span", { class: "muted" }, FRAME_BLURBS[id]),
+          h("strong", {}, t(FRAME_NAMES[id]), pos === 0 ? h("span", { class: "frame-first" }, t("Utama")) : null),
+          h("span", { class: "muted" }, t(FRAME_BLURBS[id])),
           id === "custom" ? overlayControls() : null),
         h("div", { class: "btnrow" }, toggle,
-          on ? h("button", { class: "iconbtn", "aria-label": `Naikkan ${FRAME_NAMES[id]}`, disabled: pos === 0, onclick: () => move(id, -1) }, "↑") : null,
-          on ? h("button", { class: "iconbtn", "aria-label": `Turunkan ${FRAME_NAMES[id]}`, disabled: pos === frameDraft.length - 1, onclick: () => move(id, 1) }, "↓") : null));
+          on ? h("button", { class: "iconbtn", "aria-label": t("Naikkan {name}", { name: t(FRAME_NAMES[id]) }), disabled: pos === 0, onclick: () => move(id, -1) }, "↑") : null,
+          on ? h("button", { class: "iconbtn", "aria-label": t("Turunkan {name}", { name: t(FRAME_NAMES[id]) }), disabled: pos === frameDraft.length - 1, onclick: () => move(id, 1) }, "↓") : null));
     };
     function draw() {
       body.replaceChildren(...[...frameDraft, ...FRAME_IDS.filter((f) => !frameDraft.includes(f))].map(card));
     }
     draw();
     save.addEventListener("click", async () => {
-      err.textContent = ""; save.disabled = true; save.textContent = "Menyimpan…";
+      err.textContent = ""; save.disabled = true; save.textContent = t("Menyimpan…");
       try {
         await store.setSettings(slug, { frames: frameDraft });
         event.frameIds = [...frameDraft];
-        toast("Bingkai disimpan");
+        toast(t("Bingkai disimpan"));
       } catch (e) {
         console.error(e);
-        err.textContent = e.code === "frame_limit" ? "Pakej anda membenarkan bilangan bingkai yang lebih sedikit." : "Tidak dapat menyimpan. Cuba lagi.";
+        err.textContent = e.code === "frame_limit" ? t("Pakej anda membenarkan bilangan bingkai yang lebih sedikit.") : t("Tidak dapat menyimpan. Cuba lagi.");
       }
-      save.disabled = false; save.textContent = "Simpan bingkai";
+      save.disabled = false; save.textContent = t("Simpan bingkai");
     });
-    return section("Bingkai kamera",
-      h("p", { class: "muted" }, cap === null ? "Pilih bingkai yang boleh digunakan tetamu. Yang pertama ialah pilihan awal mereka." : `Pakej anda membenarkan ${cap} bingkai. Naik taraf untuk semua bingkai.`),
+    return section(t("Bingkai kamera"),
+      h("p", { class: "muted" }, cap === null ? t("Pilih bingkai yang boleh digunakan tetamu. Yang pertama ialah pilihan awal mereka.") : t("Pakej anda membenarkan {n} bingkai. Naik taraf untuk semua bingkai.", { n: cap })),
       body, err,
-      h("div", { class: "btnrow" }, save, h("button", { class: "btn light slim", onclick: () => window.open(`/${slug}/create`, "_blank", "noopener") }, "Cuba sebagai tetamu")),
-      h("p", { class: "muted" }, "Perubahan sampai kepada tetamu dalam masa kira-kira 30 saat."));
+      h("div", { class: "btnrow" }, save, h("button", { class: "btn light slim", onclick: () => window.open(`/${slug}/create`, "_blank", "noopener") }, t("Cuba sebagai tetamu"))),
+      h("p", { class: "muted" }, t("Perubahan sampai kepada tetamu dalam masa kira-kira 30 saat.")));
   }
 
   function uploadsSection() {
     const open = event.uploadsOpen !== false;
     const flip = async () => {
-      if (open && !confirm("Tutup muat naik? Tetamu tidak akan dapat menghantar kenangan baharu sehingga anda membukanya semula. Dinding kenangan masih boleh dilihat.")) return;
+      if (open && !(await confirmDialog({ title: t("Tutup muat naik?"), text: t("Tetamu tidak akan dapat menghantar kenangan baharu sehingga anda membukanya semula. Dinding kenangan masih boleh dilihat."), confirmLabel: t("Tutup muat naik"), danger: true }))) return;
       try {
         await store.setUploadsOpen(slug, !open);
         event.uploadsOpen = !open;
-        toast(open ? "Muat naik ditutup" : "Muat naik dibuka semula");
+        toast(open ? t("Muat naik ditutup") : t("Muat naik dibuka semula"));
         render();
-      } catch (err) { console.error(err); toast("Tidak dapat menukar. Cuba lagi."); }
+      } catch (err) { console.error(err); toast(t("Tidak dapat menukar. Cuba lagi.")); }
     };
-    return section("Muat naik tetamu",
-      h("p", { class: "muted" }, open ? "Tetamu boleh menghantar kenangan. Tutup apabila anda mahu berhenti menerima kenangan baharu." : "Muat naik ditutup. Tetamu hanya boleh melihat dinding."),
-      h("button", { class: open ? "btn light slim danger" : "btn light slim", onclick: flip }, open ? "Tutup muat naik" : "Buka semula muat naik"));
+    return section(t("Muat naik tetamu"),
+      h("p", { class: "muted" }, open ? t("Tetamu boleh menghantar kenangan. Tutup apabila anda mahu berhenti menerima kenangan baharu.") : t("Muat naik ditutup. Tetamu hanya boleh melihat dinding.")),
+      h("button", { class: open ? "btn light slim danger" : "btn light slim", onclick: flip }, open ? t("Tutup muat naik") : t("Buka semula muat naik")));
   }
 
   function settingsTab() {
     const s = settings();
-    const choice = (value, title, sub) => h("button", { class: `choice${s.autoApprove === value ? " on" : ""}`, role: "radio", "aria-checked": String(s.autoApprove === value), onclick: () => { store.setSettings(slug, { autoApprove: value }); toast("Disimpan"); render(); } },
+    const choice = (value, title, sub) => h("button", { class: `choice${s.autoApprove === value ? " on" : ""}`, role: "radio", "aria-checked": String(s.autoApprove === value), onclick: () => { store.setSettings(slug, { autoApprove: value }); toast(t("Disimpan")); render(); } },
       h("span", { class: "radio" + (s.autoApprove === value ? " on" : "") }, s.autoApprove === value ? icon("check") : null), h("div", {}, h("strong", {}, title), h("span", {}, sub)));
-    const thanks = h("textarea", { rows: 3, maxlength: 240, placeholder: "Contoh: Terima kasih kerana hadir dan meraikan hari bahagia kami." }, s.thanks);
-    const laneCaption = h("input", { type: "text", maxlength: 80, placeholder: "Kapsyen (pilihan), cth. Kali pertama kami berjumpa" });
+    const thanks = h("textarea", { rows: 3, maxlength: 240, placeholder: t("Contoh: Terima kasih kerana hadir dan meraikan hari bahagia kami.") }, s.thanks);
+    const laneCaption = h("input", { type: "text", maxlength: 80, placeholder: t("Kapsyen (pilihan), cth. Kali pertama kami berjumpa") });
     const laneFile = h("input", { type: "file", accept: "image/*", hidden: true });
     laneFile.addEventListener("change", async () => {
       const file = laneFile.files[0];
@@ -455,34 +458,34 @@ function adminPage({ event, slug, go, mount }) {
         const small = await shrink(URL.createObjectURL(file));
         const blob = await polaroid({ photo: small.url, event, caption: laneCaption.value.trim() });
         await store.addMemory(slug, { type: "photo", name: `${event.couple.first} & ${event.couple.second}`, message: laneCaption.value.trim(), frame: "polaroid", source: "couple" }, blob, { status: "approved" });
-        laneCaption.value = ""; laneFile.value = ""; toast("Ditambah ke dinding"); load();
-      } catch (err) { console.error(err); toast("Gambar tidak dapat ditambah"); }
+        laneCaption.value = ""; laneFile.value = ""; toast(t("Ditambah ke dinding")); load();
+      } catch (err) { console.error(err); toast(t("Gambar tidak dapat ditambah")); }
     });
     return [
-      section("Kelulusan kenangan tetamu",
+      section(t("Kelulusan kenangan tetamu"),
         h("div", { class: "choices", role: "radiogroup" },
-          choice("all", "Semua kenangan terus ke dinding", "Disyorkan: anda tidak perlu menjaga telefon pada hari majlis. Anda masih boleh menyembunyikan apa-apa kemudian."),
-          choice("text", "Ucapan bertulis sahaja", "Gambar, suara dan video menunggu semakan anda."),
-          choice("off", "Saya luluskan satu persatu", "Semua kenangan menunggu dalam tab Semakan."))),
-      section("Mesej terima kasih", h("p", { class: "muted" }, "Dipaparkan kepada tetamu selepas mereka menghantar kenangan."), thanks,
-        h("button", { class: "btn light slim", onclick: () => { store.setSettings(slug, { thanks: thanks.value.trim() }); toast("Mesej terima kasih disimpan"); } }, "Simpan mesej")),
+          choice("all", t("Semua kenangan terus ke dinding"), t("Disyorkan: anda tidak perlu menjaga telefon pada hari majlis. Anda masih boleh menyembunyikan apa-apa kemudian.")),
+          choice("text", t("Ucapan bertulis sahaja"), t("Gambar, suara dan video menunggu semakan anda.")),
+          choice("off", t("Saya luluskan satu persatu"), t("Semua kenangan menunggu dalam tab Semakan.")))),
+      section(t("Mesej terima kasih"), h("p", { class: "muted" }, t("Dipaparkan kepada tetamu selepas mereka menghantar kenangan.")), thanks,
+        h("button", { class: "btn light slim", onclick: () => { store.setSettings(slug, { thanks: thanks.value.trim() }); toast(t("Mesej terima kasih disimpan")); } }, t("Simpan mesej"))),
       typeof store.setUploadsOpen === "function" ? uploadsSection() : null,
       typeof store.setSettings === "function" && "framesCap" in event ? wallSection() : null,
       typeof store.setSettings === "function" && "framesCap" in event ? framesSection() : null,
-      section("Imbas kembali", h("p", { class: "muted" }, "Tambah gambar lama anda berdua sebelum majlis. Terus muncul di dinding."), h("label", { class: "field flat" }, "Kapsyen", laneCaption),
-        h("button", { class: "btn light slim", onclick: () => laneFile.click() }, icon("images"), "Pilih gambar"), laneFile),
+      section(t("Imbas kembali"), h("p", { class: "muted" }, t("Tambah gambar lama anda berdua sebelum majlis. Terus muncul di dinding.")), h("label", { class: "field flat" }, t("Kapsyen"), laneCaption),
+        h("button", { class: "btn light slim", onclick: () => laneFile.click() }, icon("images"), t("Pilih gambar")), laneFile),
       section(null, isSecured(slug)
-        ? h("p", { class: "muted" }, `Log masuk sebagai ${store.user?.email || ""} · `, h("a", { class: "link", href: "#", onclick: async (e) => { e.preventDefault(); await store.signOut(); go(`/${slug}`); } }, "Log keluar"))
-        : h("p", { class: "muted" }, "Mod demo: tanpa log masuk. Versi sebenar memerlukan log masuk pasangan."))
+        ? h("p", { class: "muted" }, t("Log masuk sebagai {email} · ", { email: store.user?.email || "" }), h("a", { class: "link", href: "#", onclick: async (e) => { e.preventDefault(); await store.signOut(); go(`/${slug}`); } }, t("Log keluar")))
+        : h("p", { class: "muted" }, t("Mod demo: tanpa log masuk. Versi sebenar memerlukan log masuk pasangan.")))
     ];
   }
 
   load();
   root.append(
     h("header", { class: "bar adminhead" },
-      h("button", { class: "iconbtn", "aria-label": "Kembali", onclick: () => go(`/${slug}`) }, icon("back")),
+      h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(`/${slug}`) }, icon("back")),
       h("h1", {}, `${event.couple.first} & ${event.couple.second}`,
-        h("span", { class: "sub" }, isSecured(slug) ? [store.user?.email || "", " · ", h("a", { class: "link", href: "#", onclick: async (e) => { e.preventDefault(); await store.signOut(); go(`/${slug}`); } }, "Log keluar")] : "Mod demo")),
+        h("span", { class: "sub" }, isSecured(slug) ? [store.user?.email || "", " · ", h("a", { class: "link", href: "#", onclick: async (e) => { e.preventDefault(); await store.signOut(); go(`/${slug}`); } }, t("Log keluar")), " · ", langLinks()] : t("Mod demo"))),
       h("span", { class: "pkg" }, packageName(event.package))),
     tabsEl, body, modal);
   return root;

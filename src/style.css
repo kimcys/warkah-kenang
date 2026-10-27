@@ -1063,3 +1063,70 @@ body.site #app { max-width: none; box-shadow: none; }
 .adminhead h1 { min-width: 0; }
 .adminhead h1 .sub { overflow-wrap: anywhere; }
 .adminhead .pkg { flex: 0 1 auto; max-width: 42%; text-align: center; line-height: 1.25; }
+
+/* ---------- fixes from the UI audit ---------- */
+/* a centred row that also scrolls sideways hides its first items; centre with auto margins instead, so everything can be reached */
+.framebar { justify-content: flex-start; position: relative; }
+.framebar > :first-child { margin-left: auto; }
+.framebar > :last-child { margin-right: auto; }
+.framebar.light > :first-child { margin-left: 0; }
+.framebar.light > :last-child { margin-right: 0; }
+.tabwrap.end::after { opacity: 0; }
+/* the frame step: a smaller preview so the frames, looks and stickers are on the first screen of a phone */
+.preview:not(.dark) img { max-height: 40dvh; }
+
+/* the couple's confirm box (replaces the browser's own) */
+.confirm-scrim { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 20px; background: rgba(43, 27, 24, 0.55); }
+.confirm-box { width: min(100%, 420px); display: grid; gap: 10px; padding: 22px; border-radius: 18px; background: var(--paper); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5); }
+.confirm-box h2 { margin: 0; font-size: 1.15rem; }
+.confirm-box p { margin: 0; color: var(--text2); line-height: 1.5; white-space: pre-line; }
+.confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.btn.danger-fill { background: var(--bad); }
+
+/* the couple's memory detail sheet: the memory itself, then what can be done with it */
+.sheet-media { display: grid; gap: 8px; justify-items: center; margin-bottom: 12px; }
+.sheet-media img, .sheet-media video { max-width: 100%; max-height: 42dvh; border-radius: 10px; background: #000; object-fit: contain; }
+.sheet-media audio { width: 100%; }
+.sheet-caption { margin: 0; font-style: italic; color: var(--text2); text-align: center; }
+.sheet-wish { margin: 0; width: 100%; padding: 18px; border-radius: 10px; text-align: center; font: italic 500 1.05rem/1.4 var(--serif); background: var(--wish-bg); color: var(--wish-ink); border: 1px solid var(--wish-line); }
+.sheet-actions { margin: 10px 0 12px; }
+.actionhint { grid-column: 1 / -1; margin: 0; }
+
+/* text that was set in a decorative colour: the rank numbers and the names under wishes now read at 4.5 : 1 or better */
+.toprow .rank { color: var(--ink); }
+.mini.wish small, .album-words cite { color: color-mix(in srgb, var(--wish-ink, #4A3524) 82%, var(--wish-bg, #FBF3E4)); }
+:root { --text3: #6B5744; }
+
+/* tap targets: at least 44 px high wherever a finger is the pointer */
+.lang button, .rpill, .cpill { position: relative; }
+.lang button::before, .rpill::before, .cpill::before { content: ""; position: absolute; inset: -8px 0; }
+@media (pointer: coarse) {
+  .chips button, .pillbtn, .camchip, .tabs button, .stripcount button, .btn.slim { min-height: 44px; height: auto; }
+  .iconbtn, .playbtn { width: 44px; height: 44px; }
+  .atabs button { min-height: 44px; padding-bottom: 0; }
+  .lang button { min-height: 32px; }
+}
+/* frame step: looks and stickers are one sideways-scrolling row each, so they stay above the button bar on a phone */
+.optgroup .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.optgroup .chips button { flex: none; }
+.preview:not(.dark) img { max-height: 36dvh; }
+/* reaction and comment pills are clipped by their card, so the 44 px target is made of real height, not an invisible extension */
+@media (pointer: coarse) {
+  .rpill, .cpill { height: 36px; }
+  .rpill::before, .cpill::before { inset: -4px 0; }
+}
+@media (pointer: coarse) {
+  .rpill, .cpill, .shbtn { height: 44px; min-width: 44px; }
+  .rpill::before, .cpill::before { content: none; }
+}
+
+/* the couple's BM | EN switch: a small text pair that reloads the page */
+.langlinks { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.langlinks button { min-width: 36px; min-height: 36px; padding: 4px 6px; border: 0; background: none; font: 500 0.78rem var(--body); color: var(--text3); cursor: pointer; border-radius: 8px; }
+.langlinks button.on { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.langlinks.dark button { color: var(--on-ink2); } .langlinks.dark button.on { color: var(--on-ink); }
+.adminhead .langlinks { vertical-align: baseline; } .adminhead .langlinks button { min-height: 28px; min-width: 28px; padding: 0 4px; font-size: inherit; }
+.page.signin { position: relative; }
+.signlang { position: absolute; top: 10px; right: 12px; z-index: 2; }
+@media (pointer: coarse) { .adminhead .langlinks button { min-height: 36px; } }
+@media print { .langlinks, .signlang { display: none !important; } }
