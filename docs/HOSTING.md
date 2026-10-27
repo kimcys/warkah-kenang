@@ -34,24 +34,22 @@ and others are reserved (`shared/slugs.ts`). If you add a top-level folder under
 
 ## Staging
 
-Deployed 2026-10-27 to `https://warkah-kenang-api.warkah-kenang-media.workers.dev` (Worker `warkah-kenang-api`, D1 `warkah-kenang` in APAC,
-R2 `warkah-kenang-api-media`), with migrations 0001 to 0005 applied, the `OTP_PEPPER` secret set, and the daily cleanup cron registered
-(`0 20 * * *`). The custom domain is not enabled yet.
+Live at **https://kenang.aimanhakimcy.com** since 2026-10-27 (Worker `warkah-kenang-api`, D1 `warkah-kenang` in APAC, R2 `warkah-kenang-api-media`), with migrations 0001 to 0006 applied, the
+secrets `OTP_PEPPER`, `RESEND_API_KEY`, `EMAIL_FROM` and `EMAIL_REPLY_TO` set, and the daily cron registered (`0 20 * * *`). Cloudflare created the DNS record and the certificate when the route
+was deployed. **The old `*.workers.dev` address is switched off** (404): a custom route turns it off, and `workers_dev = false` in `api/wrangler.toml` says so explicitly. Everything that builds a link
+(emails, QR codes, reminders, payment redirects) uses `PUBLIC_ORIGIN`, which is that same address.
 
-**Verified on the real deployment:** the app and SPA fallback, hashed assets (immutable) and HTML (revalidated), `/api` and `/media`
-returning JSON and never the app, `nosniff` and the other headers, then a planted test event (since removed) exercised through the guest
-endpoints against real D1 and R2: public config and code lookup, photo upload (the file is in R2), a script disguised as a photo
-refused (415), video refused on the free tier (403), pending media hidden, approved media served with correct headers, Range requests
-(206), a reaction and a comment. Sign-in, checkout and the payment webhook fail closed (500 `email_not_configured`,
-401, 500 `payment_not_configured`) and a cross-origin write is refused (403).
+**Verified on the real deployment:** TLS (a valid certificate, no warnings), the app and SPA fallback, `/api` and `/media` returning JSON, caching and security headers, and the earlier guest, sign-in
+(emailed code, through Resend from `hello@aimanhakimcy.com`), upload and moderation checks.
 
-**Not verified on staging:** sign-in and the couple's side (no email provider yet), payments (no CHIP credentials; the adapter has also
-never run against a CHIP sandbox), and the daily cleanup job (tested locally only; it first runs at 04:00 Malaysia time).
+**Not verified:** the couple's side on a real phone, payments (manual for now, see `docs/MANUAL-PAYMENTS.md`; CHIP untested), and the daily cleanup job (it first runs at 04:00 Malaysia time).
+
+**Known gap: plain `http://` is not redirected to `https://`.** Typing the address without `https` serves the app, but signing in then fails to stick (the login cookie is `Secure`). Fix it in the Cloudflare
+dashboard: the zone `aimanhakimcy.com`, SSL/TLS, Edge Certificates, turn on **Always Use HTTPS**.
 
 ## Cutover checklist (before real couples use it)
 
-1. Put `aimanhakimcy.com` (or the Warkah domain) on this Cloudflare account, then enable the `routes` line in `api/wrangler.toml`
-   and set `PUBLIC_ORIGIN`. **`PUBLIC_ORIGIN` must be a live, reachable origin before CHIP is switched on:** it is the address CHIP sends the
+1. ~~Put the domain on this Cloudflare account and enable the route.~~ Done for `aimanhakimcy.com`. To move to the Warkah domain later, change `routes` and `PUBLIC_ORIGIN` together in `api/wrangler.toml`. **`PUBLIC_ORIGIN` must be a live, reachable origin before CHIP is switched on:** it is the address CHIP sends the
    couple back to (`/app/billing/success|failed`) and calls for payment confirmation (`/api/billing/webhook/chip`, no explicit port).
 2. ~~Apply the remote migrations.~~ Done on staging.
 3. **Payment is manual for now** (`docs/MANUAL-PAYMENTS.md`): run `npm run make-admin -- <your email> --remote` once, and keep `CONTACT_WHATSAPP` right in `api/wrangler.toml`. When a provider is ready: CHIP, run the sandbox test in `docs/CHIP.md` first. Set the remaining secrets with `wrangler secret put`: `RESEND_API_KEY`, `EMAIL_FROM`, `CHIP_API_KEY`, `CHIP_BRAND_ID`

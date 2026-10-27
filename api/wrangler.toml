@@ -2,6 +2,14 @@ name = "warkah-kenang-api"
 main = "src/index.ts"
 compatibility_date = "2025-09-01"
 
+# The app's address. Cloudflare creates the DNS record and certificate for it (the zone is on this account). To move to another
+# domain later, change this and PUBLIC_ORIGIN below together.
+routes = [{ pattern = "kenang.aimanhakimcy.com", custom_domain = true }]
+# One public address only: the app, its cookies, its emailed links and (later) CHIP's return URLs all use PUBLIC_ORIGIN, so the
+# *.workers.dev address and preview URLs are switched off. (Wrangler would turn them off anyway once a route is set.)
+workers_dev = false
+preview_urls = false
+
 [[d1_databases]]
 binding = "DB"
 database_name = "warkah-kenang"
@@ -18,9 +26,6 @@ PUBLIC_ORIGIN = "https://kenang.aimanhakimcy.com"
 
 # While online payment is off, couples are sent to this WhatsApp number to upgrade (digits only, with country code). Shown publicly in the app.
 CONTACT_WHATSAPP = "60172655375"
-
-# Enable once the aimanhakimcy.com zone is on this Cloudflare account:
-# routes = [{ pattern = "kenang.aimanhakimcy.com", custom_domain = true }]
 
 # Daily cleanup at 20:00 UTC = 04:00 Malaysia time: removes data past its access window.
 [triggers]
