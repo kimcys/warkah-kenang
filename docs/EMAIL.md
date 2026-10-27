@@ -1,9 +1,10 @@
 # Email (Resend)
 
-Status: **working against the live Resend service (checked 2026-10-27).** A real send through Resend's testing address was accepted, and staging then
-sent a sign-in code through it (200, Resend's message id recorded, the one-per-minute limit refused a repeat). It is using Resend's **shared test sender**
-(`EMAIL_FROM=Warkah Kenang <onboarding@resend.dev>`), so **until a domain is verified Resend will only deliver to the email address of the Resend account**, which means couples cannot
-receive sign-in codes yet. Not yet checked: a code arriving in a real inbox, and the daily reminder against live Resend.
+Status: **working against the live Resend service, from a verified domain (2026-10-27).** The domain `aimanhakimcy.com` is verified in Resend (DKIM at `resend._domainkey`,
+return-path at `send.`, both published in Cloudflare DNS) and staging sends sign-in codes from `Warkah Kenang <hello@aimanhakimcy.com>` with replies going to the admin's Gmail
+(`EMAIL_FROM` and `EMAIL_REPLY_TO` are secrets on the staging Worker). Resend accepted a sign-in code to a real address. It first went out from Resend's shared test sender
+(`onboarding@resend.dev`) and landed in spam, which is why the domain was verified. Not yet checked: where mail from the verified domain lands for other people's mailboxes, a DMARC
+record (none is published yet), and the daily reminder against live Resend.
 
 ## What we send
 
