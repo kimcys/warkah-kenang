@@ -8,6 +8,8 @@ declare namespace Cloudflare {
     /** Resend credentials. Both are secrets; without them email fails closed unless EMAIL_MODE is "fake". */
     RESEND_API_KEY?: string;
     EMAIL_FROM?: string;
+    /** Optional: where replies to our emails go (a monitored inbox). */
+    EMAIL_REPLY_TO?: string;
     /** "fake" prints emails to the console. Local development only; never set on a deployed Worker. */
     EMAIL_MODE?: string;
     /** CHIP Collect. Without both, checkout fails closed unless PAYMENT_MODE is "fake". */

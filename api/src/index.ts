@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { senderFromEnv, type EmailSender } from "./lib/email";
 import { providerFromEnv, type PaymentProvider } from "./lib/payments";
 import { sameOriginOnly, type AppEnv } from "./lib/session";
-import { cleanup } from "./lib/cleanup";
+import { runDaily } from "./lib/daily";
 import { authRoutes } from "./routes/auth";
 import { billingRoutes } from "./routes/billing";
 import { eventRoutes } from "./routes/events";
@@ -63,7 +63,8 @@ const app = createApp();
 
 export default {
   fetch: app.fetch,
-  async scheduled(_event: ScheduledController, env: Cloudflare.Env, ctx: ExecutionContext) {
-    ctx.waitUntil(cleanup(env, Date.now()));
+  async scheduled(controller: ScheduledController, env: Cloudflare.Env, ctx: ExecutionContext) {
+    // The time the cron was scheduled for, so a delayed run still judges "closing soon" and "expired" by the day it was meant for.
+    ctx.waitUntil(runDaily(env, controller.scheduledTime ?? Date.now()));
   }
 } satisfies ExportedHandler<Cloudflare.Env>;

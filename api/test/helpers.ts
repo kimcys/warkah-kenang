@@ -13,7 +13,7 @@ export function harness(opts: { payments?: PaymentProvider } = {}) {
   const clock = { now: 1_800_000_000_000 };
   const ip = `10.${Math.floor(seq / 62500) % 250}.${Math.floor(seq / 250) % 250}.${seq % 250}`;
   const payments = opts.payments ?? new FakeProvider();
-  const app = createApp({ email: () => ({ send: async (m) => void sent.push(m) }), payments: () => payments, now: () => clock.now });
+  const app = createApp({ email: () => ({ send: async (m) => (sent.push(m), { id: `test-${sent.length}` }) }), payments: () => payments, now: () => clock.now });
 
   const call = (method: string, path: string, body?: unknown, cookie?: string, extra: Record<string, string> = {}) =>
     app.request(

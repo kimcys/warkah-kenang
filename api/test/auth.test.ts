@@ -1,5 +1,5 @@
 import { env } from "cloudflare:test";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/index";
 import { senderFromEnv, type EmailMessage } from "../src/lib/email";
 
@@ -13,7 +13,7 @@ beforeEach(() => {
   testNo++;
   sent = [];
   now = 1_800_000_000_000;
-  app = createApp({ email: () => ({ send: async (m) => void sent.push(m) }), now: () => now });
+  app = createApp({ email: () => ({ send: async (m) => (sent.push(m), { id: `test-${sent.length}` }) }), now: () => now });
 });
 
 const call = (path: string, body?: unknown, headers: Record<string, string> = {}) =>
@@ -77,6 +77,29 @@ describe("requesting a code", () => {
     expect(res.status).toBe(502);
     const row = await env.DB.prepare("SELECT 1 FROM otp_codes WHERE email = 'fail@example.com'").first();
     expect(row).toBeNull();
+  });
+});
+
+describe("the sign-in email log", () => {
+  it("records that a code was sent and the provider's id, but neither the address nor the code", async () => {
+    const id = crypto.randomUUID();
+    const when = now + 12_345;
+    app = createApp({ email: () => ({ send: async (m) => (sent.push(m), { id }) }), now: () => when });
+    await call("/api/auth/otp/request", { email: "logged@example.com" });
+    const row = await env.DB.prepare("SELECT * FROM email_log WHERE provider_id = ?").bind(id).first<Record<string, unknown>>();
+    expect(row).toMatchObject({ kind: "otp", user_id: null, ref: null, sent_at: when });
+    const everything = JSON.stringify(row);
+    expect(everything).not.toContain("logged@example.com");
+    expect(everything).not.toContain(lastCode());
+  });
+
+  it("records nothing when the email could not be sent", async () => {
+    const when = now + 54_321;
+    app = createApp({ email: () => ({ send: async () => { throw new Error("down"); } }), now: () => when });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await call("/api/auth/otp/request", { email: "nolog@example.com" })).status).toBe(502);
+    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM email_log WHERE kind = 'otp' AND sent_at = ?").bind(when).first<{ n: number }>();
+    expect(n?.n).toBe(0);
   });
 });
 

@@ -56,7 +56,8 @@ never run against a CHIP sandbox), and the daily cleanup job (tested locally onl
 2. ~~Apply the remote migrations.~~ Done on staging.
 3. Set the remaining secrets with `wrangler secret put`: `RESEND_API_KEY`, `EMAIL_FROM`, `CHIP_API_KEY`, `CHIP_BRAND_ID`
    (`OTP_PEPPER` is set). Never set `EMAIL_MODE` or `PAYMENT_MODE` on the deployed Worker. Set `CHIP_ALLOW_TEST=true` on staging only.
-4. Resend needs SPF and DKIM records on the sender domain.
+4. Email: verify a sending domain in Resend (SPF and DKIM), check the key with `npm run email:test` in `api/`, then set the secrets. The whole
+   procedure is in `docs/EMAIL.md`. Until then sign-in fails closed on staging.
 5. Old events keep their printed QR codes (`warkah-kenang.web.app/<slug>`), so **leave Firebase Hosting running** until the last of them
    has expired. New events use the new host. If you also want old events reachable on the new host, add its origin to Firebase's
    authorised domains (Google sign-in) and to `ALLOWED_ORIGINS` in `workers/media/wrangler.toml`.

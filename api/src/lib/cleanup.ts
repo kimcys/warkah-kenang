@@ -42,7 +42,8 @@ export async function cleanup(env: Cloudflare.Env, now: number): Promise<Cleanup
   await env.DB.batch([
     env.DB.prepare("DELETE FROM rate_limits WHERE window_start < ?").bind(now - 2 * DAY),
     env.DB.prepare("DELETE FROM otp_codes WHERE expires_at < ?").bind(now - DAY),
-    env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now)
+    env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now),
+    env.DB.prepare("DELETE FROM email_log WHERE kind = 'otp' AND sent_at < ?").bind(now - 30 * DAY)
   ]);
   const total = { memories: expired.memories + deleted.memories, files: expired.files + deleted.files };
   console.log("cleanup", JSON.stringify(total));

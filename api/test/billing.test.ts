@@ -119,7 +119,7 @@ describe("checkout", () => {
   it("fails closed without payment credentials and creates no order", async () => {
     const h = harness();
     const { cookie, wedding } = await setup(h);
-    const real = createApp({ email: () => ({ send: async () => {} }), now: () => h.clock.now });
+    const real = createApp({ email: () => ({ send: async () => ({ id: null }) }), now: () => h.clock.now });
     const res = await real.request("https://kenang.test/api/billing/checkout", { method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify({ weddingId: wedding.id, package: "foto" }) }, env);
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: "payment_not_configured" });

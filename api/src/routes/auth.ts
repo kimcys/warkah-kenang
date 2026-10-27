@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { randomCode, randomToken, safeEqual, sha256Hex } from "../lib/crypto";
-import { otpEmail, type EmailSender } from "../lib/email";
+import type { EmailSender } from "../lib/email";
+import { otpEmail } from "../lib/emails";
 import { allow } from "../lib/ratelimit";
 import {
   SESSION_DAYS,
@@ -55,7 +56,10 @@ export function authRoutes(getSender: (env: Cloudflare.Env) => EmailSender) {
       .run();
 
     try {
-      await sender.send({ to: email, ...otpEmail(code, OTP_MINUTES) });
+      const sent = await sender.send({ to: email, ...otpEmail(code, OTP_MINUTES) });
+      // For tracing a missing email in the provider's dashboard. No address and no code: just that one was sent, and its id.
+      await db.prepare("INSERT INTO email_log (id, kind, provider_id, sent_at) VALUES (?, 'otp', ?, ?)").bind(crypto.randomUUID(), sent.id, now).run()
+        .catch((e) => console.error("email_log insert failed", e));
     } catch (err) {
       await db.prepare("DELETE FROM otp_codes WHERE email = ?").bind(email).run();
       console.error(err);

@@ -26,7 +26,8 @@ curl -i -X POST localhost:8787/api/auth/otp/verify -H 'Content-Type: application
 | Name | Purpose |
 |---|---|
 | `OTP_PEPPER` | Mixed into one-time code hashes. Required. `openssl rand -hex 32` |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Real email. Without both, sending **fails closed** (500 `email_not_configured`). |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Real email (`EMAIL_FROM` is `address` or `Name <address>`). Without both, sending **fails closed** (500 `email_not_configured`). See `../docs/EMAIL.md`. |
+| `EMAIL_REPLY_TO` | Optional: where replies go. |
 | `CHIP_API_KEY`, `CHIP_BRAND_ID` | CHIP Collect. Without both, checkout **fails closed** (500 `payment_not_configured`). |
 | `CHIP_ALLOW_TEST` | `true` on staging only: lets CHIP test-mode purchases grant packages. Never set in production. |
 
@@ -95,6 +96,7 @@ The app side is `../src/lib/api-store.js` (store interface over these routes) an
 Verified in a real browser (guest upload, emailed-code sign-in, moderation, reactions, comments, settings) against a local Worker.
 The couple's create-wedding screen is `../src/screens/account.js` at `/app` (sign in with a code, create a wedding and first event, get the link, QR and event code; list weddings; add a second event).
 The upgrade and payment screens are `../src/screens/billing.js`: `/app/upgrade/<weddingId>` (offers from the API, the unfinished-payment banner, checkout) and `/app/billing/success|failed?order=<id>` (waits for the provider's confirmation before saying anything final; checked in a browser with the fake provider, not against CHIP).
-Not built: Resend wiring, editing wedding details, deleting an event, promo codes, add-ons, a screen for flagged orders, and any link to `/app` from the landing page.
+Not built: bounce and complaint handling, a CAPTCHA on sign-in, editing wedding details, deleting an event, promo codes, add-ons, a screen for flagged orders, and any link to `/app` from the landing page.
 The Worker also serves the built app (static assets, SPA fallback), so app and API share one origin: see `../docs/HOSTING.md`.
-Next: Resend wiring (so sign-in works on staging), then a CHIP sandbox test of the whole payment path.
+Email is built (hardened Resend sender with retries and idempotency, sign-in code, daily expiry reminders, `npm run email:test` to check a key): see `../docs/EMAIL.md`. Never run against live Resend.
+Next: a Resend key and a verified domain (so sign-in works on staging), then a CHIP sandbox test of the whole payment path.
