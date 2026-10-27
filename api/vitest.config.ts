@@ -7,7 +7,7 @@ export default defineConfig(async () => {
     plugins: [
       cloudflareTest({
         wrangler: { configPath: "./wrangler.toml" },
-        miniflare: { bindings: { TEST_MIGRATIONS: migrations } }
+        miniflare: { bindings: { TEST_MIGRATIONS: migrations, OTP_PEPPER: "test-pepper" } }
       })
     ],
     test: { setupFiles: ["./test/apply-migrations.ts"] }

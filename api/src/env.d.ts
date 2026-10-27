@@ -1,8 +1,15 @@
 declare namespace Cloudflare {
   interface Env {
     DB: D1Database;
-    PUBLIC_ORIGIN: string;
     MEDIA: R2Bucket;
+    PUBLIC_ORIGIN: string;
+    /** Secret mixed into one-time code hashes. Required. */
+    OTP_PEPPER: string;
+    /** Resend credentials. Both are secrets; without them email fails closed unless EMAIL_MODE is "fake". */
+    RESEND_API_KEY?: string;
+    EMAIL_FROM?: string;
+    /** "fake" prints emails to the console. Local development only; never set on a deployed Worker. */
+    EMAIL_MODE?: string;
     TEST_MIGRATIONS: import("cloudflare:test").D1Migration[];
   }
 }
