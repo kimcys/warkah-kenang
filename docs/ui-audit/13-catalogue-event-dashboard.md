@@ -2,7 +2,7 @@
 
 The five sections a couple uses on and after the day: summary, review (moderation), quiz, downloads, settings (with Live Wall and camera-frame settings).
 
-16 screens, 21 screenshots. Phone = 390 px wide, laptop = 1360 px wide. Test data: invented names, placeholder pictures (soft scenes) instead of real photos. [Back to the guide](README.md).
+17 screens, 23 screenshots. Phone = 390 px wide, laptop = 1360 px wide. Test data: invented names, placeholder pictures (soft scenes) instead of real photos. [Back to the guide](README.md).
 
 | # | Screen | Route | Shown to |
 |---|---|---|---|
@@ -18,10 +18,11 @@ The five sections a couple uses on and after the day: summary, review (moderatio
 | 10 | [Settings: Live Wall settings](#settings-wall) | `/<event>/admin (Tetapan)` | couple |
 | 11 | [Settings: Camera frames](#settings-frames) | `/<event>/admin (Tetapan)` | couple |
 | 12 | [Settings: Throwback photos](#settings-throwback) | `/<event>/admin (Tetapan)` | couple |
-| 13 | [Dashboard on the free package](#summary-free) | `/<event>/admin` | couple |
-| 14 | [Camera frames on the free package](#settings-frames-free) | `/<event>/admin (Tetapan)` | couple |
-| 15 | [Dashboard with uploads closed](#summary-uploads-closed) | `/<event>/admin` | couple |
-| 16 | [Settings: uploads closed](#settings-uploads-closed) | `/<event>/admin (Tetapan)` | couple |
+| 13 | [Confirm dialog (close uploads)](#confirm-close-uploads) | `/<event>/admin (Tetapan)` | couple |
+| 14 | [Dashboard on the free package](#summary-free) | `/<event>/admin` | couple |
+| 15 | [Camera frames on the free package](#settings-frames-free) | `/<event>/admin (Tetapan)` | couple |
+| 16 | [Dashboard with uploads closed](#summary-uploads-closed) | `/<event>/admin` | couple |
+| 17 | [Settings: uploads closed](#settings-uploads-closed) | `/<event>/admin (Tetapan)` | couple |
 
 ## 1. Dashboard: Summary
 <a id="summary"></a>
@@ -148,7 +149,19 @@ The five sections a couple uses on and after the day: summary, review (moderatio
 
 ![Settings: Throwback photos, mobile](screens/dashboard/settings-throwback--mobile.jpg)
 
-## 13. Dashboard on the free package
+## 13. Confirm dialog (close uploads)
+<a id="confirm-close-uploads"></a>
+
+- **Route:** `/<event>/admin (Tetapan)`
+- **Shown to:** couple
+- **State:** dialog open
+- **What it shows:** The app's own confirm box, used for every destructive action (close uploads, delete an event, delete a memory, activate a package): title, plain explanation, Cancel (focused) and a red confirm button. Escape or a tap outside cancels.
+
+| Phone | Laptop |
+|---|---|
+| ![Confirm dialog (close uploads), mobile](screens/dashboard/confirm-close-uploads--mobile.jpg) | ![Confirm dialog (close uploads), desktop](screens/dashboard/confirm-close-uploads--desktop.jpg) |
+
+## 14. Dashboard on the free package
 <a id="summary-free"></a>
 
 - **Route:** `/<event>/admin`
@@ -158,7 +171,7 @@ The five sections a couple uses on and after the day: summary, review (moderatio
 
 ![Dashboard on the free package, mobile](screens/dashboard/summary-free--mobile.jpg)
 
-## 14. Camera frames on the free package
+## 15. Camera frames on the free package
 <a id="settings-frames-free"></a>
 
 - **Route:** `/<event>/admin (Tetapan)`
@@ -168,7 +181,7 @@ The five sections a couple uses on and after the day: summary, review (moderatio
 
 ![Camera frames on the free package, mobile](screens/dashboard/settings-frames-free--mobile.jpg)
 
-## 15. Dashboard with uploads closed
+## 16. Dashboard with uploads closed
 <a id="summary-uploads-closed"></a>
 
 - **Route:** `/<event>/admin`
@@ -178,7 +191,7 @@ The five sections a couple uses on and after the day: summary, review (moderatio
 
 ![Dashboard with uploads closed, mobile](screens/dashboard/summary-uploads-closed--mobile.jpg)
 
-## 16. Settings: uploads closed
+## 17. Settings: uploads closed
 <a id="settings-uploads-closed"></a>
 
 - **Route:** `/<event>/admin (Tetapan)`

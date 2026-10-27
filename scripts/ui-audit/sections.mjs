@@ -153,6 +153,13 @@ sections.dashboard = async ({ browser, context, snap, step }) => {
     }
     await ctx.close();
   }
+  // the app's own confirm dialog (it replaced the browser's)
+  for (const device of ["mobile", "desktop"]) {
+    const cx = await context(browser, { who: "couple", device }); const q = await cx.newPage();
+    await q.goto("/aiman-alyana-resepsi/admin"); await q.waitForSelector(".adminhead"); await q.locator(".atabs button").nth(4).click(); await q.waitForTimeout(1800);
+    await step("confirm", async () => { await q.getByRole("button", { name: "Tutup muat naik", exact: true }).click(); await q.waitForSelector(".confirm-box"); await snap(q, { area: "dashboard", id: "confirm-close-uploads", title: "Confirm dialog (close uploads)", route: "/<event>/admin (Tetapan)", who: "couple", desc: "The app's own confirm box, used for every destructive action (close uploads, delete an event, delete a memory, activate a package): title, plain explanation, Cancel (focused) and a red confirm button. Escape or a tap outside cancels.", states: "dialog open" }); });
+    await cx.close();
+  }
   // other states
   const m = await context(browser, { who: "couple", device: "mobile" }); const p = await m.newPage();
   await p.goto("/hakim-sarah/admin"); await step("free dash", async () => { await p.waitForSelector(".adminhead"); await p.waitForTimeout(1200); await snap(p, { area: "dashboard", id: "summary-free", title: "Dashboard on the free package", route: "/<event>/admin", who: "couple", desc: "Header badge says Kenang Percuma; the wall ends 3 days after the event.", states: "free package" }, { full: true }); });
@@ -361,4 +368,33 @@ sections.guest = async ({ browser, context, snap, step, STATE, api }) => {
     await step("large", async () => { await p.waitForSelector(".hero"); await p.waitForTimeout(900); await snap(p, meta("landing-large-text", "Landing page with large text (A+)", "/<event>", "The A+ switch raises the root size to 125% for older guests; layout must not break.", { states: "large text" }), { full: true }); });
     await p.goto(`/${RES}/wall`); await step("large wall", async () => { await p.waitForSelector(".wall"); await p.waitForTimeout(1800); await snap(p, meta("wall-large-text", "Wall with large text", "/<event>/wall", "Large text on the wall.", { states: "large text" })); });
     await ctx.close(); }
+};
+
+
+/* ------------------------------------------------------------------ the couple's screens in English */
+sections.english = async ({ browser, context, snap, step }) => {
+  const A = (await import("node:fs")).readFileSync(process.env.STATE, "utf8");
+  const W = JSON.parse(A).weddings;
+  const meta = (id, title, route, desc, extra = {}) => ({ area: "english", id, title, route, who: "couple", desc, states: "English", ...extra });
+  for (const device of ["mobile", "desktop"]) {
+    const ctx = await context(browser, { who: "couple", device, lang: "en" }); const p = await ctx.newPage();
+    await p.goto("/app"); await step("my weddings", async () => { await p.waitForSelector(".evcard"); await snap(p, meta("my-weddings-en", "My weddings in English", "/app", "The couple's pages have a BM | EN text switch in the header; the choice is kept on that device and the page reloads.")); });
+    if (device === "mobile") {
+      await p.goto(`/app/edit/${W.A}`); await step("editor", async () => { await p.waitForSelector(".hub-url"); await p.waitForTimeout(2500); await snap(p, meta("edit-en", "Editor in English", "/app/edit/<wedding>", "Same editor, English labels, hints and buttons."), { full: true }); });
+      await p.goto(`/app/upgrade/${W.B}`); await step("upgrade", async () => { await p.waitForSelector(".offer"); await snap(p, meta("upgrade-en", "Upgrade page in English", "/app/upgrade/<wedding>", "Offers and the manual-payment note in English; the WhatsApp message to Warkah stays Malay."), { full: true }); });
+    }
+    await p.goto("/aiman-alyana-resepsi/admin"); await step("dashboard", async () => {
+      await p.waitForSelector(".adminhead"); await p.waitForTimeout(1500);
+      const tabs = [["summary", "Dashboard summary"], ["review", "Review queue"], ["quiz", "Quiz editor"], ["downloads", "Downloads"], ["settings", "Settings"]];
+      for (const [i, [id, title]] of tabs.entries()) { await p.locator(".atabs button").nth(i).click(); await p.waitForTimeout(1500); if (device === "desktop" && !["summary", "settings"].includes(id)) continue; await snap(p, meta(`dashboard-${id}-en`, `${title} in English`, "/<event>/admin", `The ${title.toLowerCase()} tab with English text.`), { full: true }); }
+    });
+    if (device === "mobile") {
+      await p.goto("/aiman-alyana-resepsi/standee"); await step("qr", async () => { await p.waitForSelector(".qrs-stage .qrs"); await p.waitForTimeout(800); await snap(p, meta("qr-designer-en", "QR designer in English", "/<event>/standee", "The designer's own interface is English; the printed sheet keeps its Malay wording on purpose, because the couple prints it for their guests in Malaysia."), { full: true }); });
+      await p.goto("/aiman-alyana-resepsi/report"); await step("report", async () => { await p.waitForTimeout(2200); await snap(p, meta("report-en", "Memory report in English", "/<event>/report", "The shareable report in English (dates use the English locale)."), { full: true }); });
+    }
+    await ctx.close();
+  }
+  const anon = await context(browser, { who: "guest", device: "mobile", lang: "en" }); const g = await anon.newPage();
+  await g.goto("/app"); await step("sign-in", async () => { await g.waitForSelector(".signbody"); await snap(g, meta("signin-en", "Sign-in in English", "/app", "The sign-in screen with its own BM | EN switch top right.", { who: "couple" })); });
+  await anon.close();
 };

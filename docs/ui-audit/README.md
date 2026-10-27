@@ -4,7 +4,7 @@ A complete, current record of the whole system for a redesign: **every page, eve
 
 It replaces the older [`docs/design`](../design/README.md) set, which describes the first Firebase-only version (guest pages only, demo mode). Everything here is the current system: the Cloudflare backend, the couple's account, the dashboard, the QR designer, camera frames, Live Wall, public site, and laptop layouts.
 
-**165 screenshots** across **136 screens**, on a phone (390 px) and a laptop (1360 px) where the page is used on both.
+**181 screenshots** across **148 screens**, on a phone (390 px) and a laptop (1360 px) where the page is used on both.
 
 ## Start here
 
@@ -14,7 +14,7 @@ It replaces the older [`docs/design`](../design/README.md) set, which describes 
 | [02 Design system](02-design-system.md) | Colour, type, shape, layout, components, motion, copy tone, brand assets, as they are today |
 | [03 User flows](03-flows.md) | Nine journeys, each a strip of screenshots in the order a person meets them |
 | [04 Behaviours](04-behaviours.md) | What happens over time, offline, on print, on a slow phone |
-| [05 Findings](05-findings.md) | 10 defects and 18 opportunities, each with a screenshot |
+| [05 Findings](05-findings.md) | 10 defects (all fixed, with how each was checked) and 18 design opportunities |
 
 ## The catalogues (every screen)
 
@@ -23,9 +23,10 @@ It replaces the older [`docs/design`](../design/README.md) set, which describes 
 | [Public and marketing pages](10-catalogue-public.md) | 7 | Visitors |
 | [Sign-in and first run](11-catalogue-sign-in-and-first-run.md) | 8 | Couples (new) |
 | [The couple's account (/app)](12-catalogue-couple-account.md) | 18 | Couples |
-| [The event dashboard (/<event>/admin)](13-catalogue-event-dashboard.md) | 16 | Couples |
+| [The event dashboard (/<event>/admin)](13-catalogue-event-dashboard.md) | 17 | Couples |
 | [Tools: QR designer, report, album, Live Wall](14-catalogue-tools.md) | 18 | Couples |
 | [Warkah staff (/app/admin)](15-catalogue-staff.md) | 3 | Warkah staff |
+| [The couple's screens in English](16-catalogue-couple-english.md) | 11 | Couples (English) |
 | [The guest experience](20-catalogue-guest.md) | 66 | Guests |
 
 Each entry gives the route, who sees it, the state shown, what is on it, and the screenshot(s). The `sheets/` folder has one thumbnail grid per area ([guest](sheets/guest-mobile.jpg), [account](sheets/account-mobile.jpg), [dashboard](sheets/dashboard-mobile.jpg)...) for seeing a whole area at once.

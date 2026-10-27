@@ -57,8 +57,8 @@ Always one phone-width column. From scanning the QR to sending a memory, browsin
 | 49 | [Boomerang camera](#boomerang-camera) | `/<event>/create (Boomerang)` | guest |
 | 50 | [Sending without internet](#send-offline) | `/<event>/create` | guest |
 | 51 | [Memory wall](#wall) | `/<event>/wall` | guest |
-| 52 | [Wall tab: Foto 16](#wall-tab-1) | `/<event>/wall` | guest |
-| 53 | [Wall tab: Ucapan 8](#wall-tab-2) | `/<event>/wall` | guest |
+| 52 | [Wall tab: Foto 17](#wall-tab-1) | `/<event>/wall` | guest |
+| 53 | [Wall tab: Ucapan 7](#wall-tab-2) | `/<event>/wall` | guest |
 | 54 | [Wall tab: Cabaran 6](#wall-tab-3) | `/<event>/wall` | guest |
 | 55 | [Wall tab: Video 1](#wall-tab-4) | `/<event>/wall` | guest |
 | 56 | [Wall tab: Suara 1](#wall-tab-5) | `/<event>/wall` | guest |
@@ -582,27 +582,27 @@ Always one phone-width column. From scanning the QR to sending a memory, browsin
 
 ![Memory wall, mobile](screens/guest/wall--mobile.jpg)
 
-## 52. Wall tab: Foto 16
+## 52. Wall tab: Foto 17
 <a id="wall-tab-1"></a>
 
 - **Route:** `/<event>/wall`
 - **Shown to:** guest
 - **State:** tab Foto
-16
+17
 - **What it shows:** A filtered view of the wall.
 
-![Wall tab: Foto 16, mobile](screens/guest/wall-tab-1--mobile.jpg)
+![Wall tab: Foto 17, mobile](screens/guest/wall-tab-1--mobile.jpg)
 
-## 53. Wall tab: Ucapan 8
+## 53. Wall tab: Ucapan 7
 <a id="wall-tab-2"></a>
 
 - **Route:** `/<event>/wall`
 - **Shown to:** guest
 - **State:** tab Ucapan
-8
+7
 - **What it shows:** A filtered view of the wall.
 
-![Wall tab: Ucapan 8, mobile](screens/guest/wall-tab-2--mobile.jpg)
+![Wall tab: Ucapan 7, mobile](screens/guest/wall-tab-2--mobile.jpg)
 
 ## 54. Wall tab: Cabaran 6
 <a id="wall-tab-3"></a>

@@ -17,7 +17,7 @@
  "dashboard": {
   "file": "13-catalogue-event-dashboard.md",
   "title": "The event dashboard (/<event>/admin)",
-  "count": 21
+  "count": 23
  },
  "tools": {
   "file": "14-catalogue-tools.md",
@@ -28,6 +28,11 @@
   "file": "15-catalogue-staff.md",
   "title": "Warkah staff (/app/admin)",
   "count": 5
+ },
+ "english": {
+  "file": "16-catalogue-couple-english.md",
+  "title": "The couple's screens in English",
+  "count": 14
  },
  "guest": {
   "file": "20-catalogue-guest.md",

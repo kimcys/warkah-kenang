@@ -96,7 +96,7 @@ function adminPage({ event, slug, go, mount }) {
         : null,
       at !== null ? h("p", { class: "muted pad20" }, t("Muat turun kenangan kegemaran anda sebelum tarikh itu: selepas itu semuanya dipadam.")) : null,
       h("div", { class: "stats" },
-        h("div", { class: "hero-stat" }, h("div", {}, h("p", { class: "gold-eyebrow" }, t("Kenangan")), h("strong", {}, String(ok.length))), h("div", { class: "side" }, t("dari {n} tetamu", { n: guests.size }), h("br"), h("b", {}, t("{n} menunggu semakan", { n: pending().length })))),
+        h("div", { class: "hero-stat" }, h("div", {}, h("p", { class: "gold-eyebrow" }, (getLang() === "en" ? "Memories" : t("Kenangan"))), h("strong", {}, String(ok.length))), h("div", { class: "side" }, t("dari {n} tetamu", { n: guests.size }), h("br"), h("b", {}, t("{n} menunggu semakan", { n: pending().length })))),
         stat(count("photo", "strip"), t("Gambar")), stat(count("message"), t("Ucapan")), stat(count("voice"), t("Nota suara")), stat(count("video", "boomerang"), "Video")),
       eyebrow(t("Alat majlis")),
       h("div", { class: "tools" },

@@ -54,7 +54,7 @@ export function report({ event, slug, go }) {
 
     body.replaceChildren(
       h("section", { class: "rstrip" },
-        stat(guests.size, getLang() === "en" ? "Guests" : "Tetamu"), stat(guestItems.length, t("Kenangan")), stat(reactionCount, topEmoji ? t("Reaksi {e}", { e: topEmoji }) : t("Reaksi")), stat(count("voice"), t("Suara"))),
+        stat(guests.size, getLang() === "en" ? "Guests" : "Tetamu"), stat(guestItems.length, getLang() === "en" ? "Memories" : t("Kenangan")), stat(reactionCount, topEmoji ? t("Reaksi {e}", { e: topEmoji }) : t("Reaksi")), stat(count("voice"), t("Suara"))),
       h("section", { class: "rsec" },
         h("div", { class: "rsechead" }, h("h2", {}, perDay ? t("Mengikut hari") : t("Mengikut jam")), peakText ? h("span", {}, t("Paling meriah {x}", { x: peakText })) : null),
         series.length

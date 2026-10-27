@@ -12,9 +12,10 @@ const AREAS = {
   dashboard: ["13-catalogue-event-dashboard.md", "The event dashboard (/<event>/admin)", "The five sections a couple uses on and after the day: summary, review (moderation), quiz, downloads, settings (with Live Wall and camera-frame settings)."],
   tools: ["14-catalogue-tools.md", "Tools: QR designer, report, album, Live Wall", "Printable and displayable outputs: the QR sheet designer, the shareable report, the keepsake album, and the TV Live Wall."],
   staff: ["15-catalogue-staff.md", "Warkah staff (/app/admin)", "Where Warkah staff find a wedding and activate a paid package after a manual payment."],
+  english: ["16-catalogue-couple-english.md", "The couple's screens in English", "The couple's pages (account, dashboard, tools, sign-in) have a BM | EN switch. These are the English versions, with the same layouts."],
   guest: ["20-catalogue-guest.md", "The guest experience", "Always one phone-width column. From scanning the QR to sending a memory, browsing the wall and playing the quiz, plus every edge state."]
 };
-const order = ["public", "auth", "account", "dashboard", "tools", "staff", "guest"];
+const order = ["public", "auth", "account", "dashboard", "tools", "staff", "english", "guest"];
 
 const byArea = {};
 for (const m of manifest) (byArea[m.area] ||= []).push(m);
