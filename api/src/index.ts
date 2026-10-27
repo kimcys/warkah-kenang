@@ -2,9 +2,11 @@ import { Hono } from "hono";
 import { senderFromEnv, type EmailSender } from "./lib/email";
 import { providerFromEnv, type PaymentProvider } from "./lib/payments";
 import { sameOriginOnly, type AppEnv } from "./lib/session";
+import { cleanup } from "./lib/cleanup";
 import { authRoutes } from "./routes/auth";
 import { billingRoutes } from "./routes/billing";
 import { eventRoutes } from "./routes/events";
+import { guestMemoryRoutes, mediaRoutes, ownerMemoryRoutes } from "./routes/memories";
 import { publicRoutes } from "./routes/public";
 import { weddingRoutes } from "./routes/weddings";
 
@@ -35,7 +37,10 @@ export function createApp(overrides: Partial<Deps> = {}) {
   app.route("/api/billing", billingRoutes(deps.payments));
   app.route("/api/weddings", weddingRoutes);
   app.route("/api/events", eventRoutes);
+  app.route("/api/events", ownerMemoryRoutes);
+  app.route("/api", guestMemoryRoutes);
   app.route("/api", publicRoutes);
+  app.route("/media", mediaRoutes);
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));
   app.onError((err, c) => {
@@ -47,4 +52,11 @@ export function createApp(overrides: Partial<Deps> = {}) {
   return app;
 }
 
-export default createApp();
+const app = createApp();
+
+export default {
+  fetch: app.fetch,
+  async scheduled(_event: ScheduledController, env: Cloudflare.Env, ctx: ExecutionContext) {
+    ctx.waitUntil(cleanup(env, Date.now()));
+  }
+} satisfies ExportedHandler<Cloudflare.Env>;

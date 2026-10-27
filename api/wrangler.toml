@@ -19,5 +19,9 @@ PUBLIC_ORIGIN = "https://kenang.aimanhakimcy.com"
 # Enable once the aimanhakimcy.com zone is on this Cloudflare account:
 # routes = [{ pattern = "kenang.aimanhakimcy.com", custom_domain = true }]
 
+# Daily cleanup at 20:00 UTC = 04:00 Malaysia time: removes data past its access window.
+[triggers]
+crons = ["0 20 * * *"]
+
 [observability]
 enabled = true

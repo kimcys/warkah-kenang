@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { ownedEvent } from "../lib/access";
-import { dayStartMs } from "../lib/events";
+import { dayStartMs, syncExpiry } from "../lib/events";
 import { DEFAULT_SETTINGS, type EventRow } from "../lib/rows";
 import { requireUser, type AppEnv } from "../lib/session";
 import { PatchEventSchema, readJson } from "../lib/validate";
@@ -38,6 +38,7 @@ eventRoutes.patch("/:id", async (c) => {
     values.push(JSON.stringify({ ...DEFAULT_SETTINGS, ...current, ...body.settings }));
   }
   await db.prepare(`UPDATE events SET ${sets.join(", ")} WHERE id = ?`).bind(...values, found.event.id).run();
+  if (body.date !== undefined) await syncExpiry(db, found.wedding.id);
   const row = await db.prepare("SELECT * FROM events WHERE id = ?").bind(found.event.id).first<EventRow>();
   return c.json({ event: eventView(row!, found.wedding, await getEntitlement(db, found.wedding.id)) });
 });

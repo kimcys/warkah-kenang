@@ -1,0 +1,224 @@
+import { Hono } from "hono";
+import * as v from "valibot";
+import { LIMITS, MEMORY_STATUSES, REACTIONS } from "../../../shared/limits";
+import { contextById, contextBySlug, ownedWedding, windowState, type EventContext } from "../lib/access";
+import { serveObject } from "../lib/media";
+import { createMemory, listMemories, memoryView, reactionTally, statusCounts, type CreateError, type MemoryRow } from "../lib/memories";
+import { allow } from "../lib/ratelimit";
+import { findSessionUser, readSessionToken, requireUser, type AppEnv } from "../lib/session";
+import { readJson } from "../lib/validate";
+
+const MINUTE = 60_000;
+const CREATE_STATUS: Record<CreateError, 400 | 403 | 413 | 415> = {
+  invalid_input: 400, file_required: 400, file_not_allowed: 400, unsupported_media: 415, too_large: 413,
+  not_in_package: 403, photo_limit: 403, event_full: 403
+};
+const ip = (req: Request) => req.headers.get("cf-connecting-ip") ?? "unknown";
+const DEVICE = v.pipe(v.string(), v.regex(/^[A-Za-z0-9-]{8,64}$/));
+
+/** Parses `?limit=&cursor=` without ever throwing. */
+const pageParams = (c: { req: { query: (k: string) => string | undefined } }) => {
+  const n = Number(c.req.query("limit"));
+  return { limit: Number.isFinite(n) && n > 0 ? Math.floor(n) : undefined, cursor: c.req.query("cursor") };
+};
+
+/* ------------------------------------------------------------------ guests */
+
+export const guestMemoryRoutes = new Hono<AppEnv>();
+
+guestMemoryRoutes.post("/e/:slug/memories", async (c) => {
+  const db = c.env.DB;
+  const ctx = await contextBySlug(db, c.req.param("slug"));
+  if (!ctx) return c.json({ error: "not_found" }, 404);
+  const win = windowState(ctx, c.get("now"));
+  if (win.expired) return c.json({ error: "expired" }, 410);
+  if (!win.open) return c.json({ error: "uploads_closed" }, 403);
+
+  // Cheap header checks first, so oversized or junk requests are refused before they count against anyone's allowance.
+  const length = Number(c.req.header("content-length") ?? 0);
+  if (length > LIMITS.videoBytes + 64 * 1024) return c.json({ error: "too_large" }, 413);
+  if (!(c.req.header("content-type") ?? "").toLowerCase().startsWith("multipart/form-data")) return c.json({ error: "invalid_input" }, 400);
+  // Per IP is generous because a venue's wifi puts many guests behind one address; per event stops floods from many IPs.
+  const now = c.get("now");
+  if (!(await allow(db, `mem:ip:${ip(c.req.raw)}`, 40, MINUTE, now)) || !(await allow(db, `mem:event:${ctx.event.id}`, 600, MINUTE, now))) {
+    c.header("Retry-After", "60");
+    return c.json({ error: "slow_down" }, 429);
+  }
+
+  const form = await c.req.formData().catch(() => null);
+  if (!form) return c.json({ error: "invalid_input" }, 400);
+  const result = await createMemory(c.env, ctx, form, { owner: false, now });
+  if (!result.ok) return c.json({ error: result.error }, CREATE_STATUS[result.error]);
+  return c.json({ memory: memoryView(result.memory, ctx.event.slug) }, 201);
+});
+
+guestMemoryRoutes.get("/e/:slug/memories", async (c) => {
+  const ctx = await contextBySlug(c.env.DB, c.req.param("slug"));
+  if (!ctx) return c.json({ error: "not_found" }, 404);
+  if (windowState(ctx, c.get("now")).expired) return c.json({ error: "expired" }, 410);
+  c.header("Cache-Control", "public, max-age=3, s-maxage=3"); // a wall refreshing every few seconds is served from the edge
+  return c.json(await listMemories(c.env.DB, ctx.event, { publicOnly: true, ...pageParams(c) }));
+});
+
+/** A memory guests may interact with: approved, not private, in an event still inside its window. */
+async function publicMemory(c: { env: Cloudflare.Env; get: (k: "now") => number }, slug: string, id: string): Promise<{ ctx: EventContext; memory: MemoryRow } | "expired" | null> {
+  const ctx = await contextBySlug(c.env.DB, slug);
+  if (!ctx) return null;
+  if (windowState(ctx, c.get("now")).expired) return "expired";
+  const memory = await c.env.DB
+    .prepare("SELECT * FROM memories WHERE id = ? AND event_id = ? AND status = 'approved' AND private = 0")
+    .bind(id, ctx.event.id)
+    .first<MemoryRow>();
+  return memory ? { ctx, memory } : null;
+}
+
+const ReactionSchema = v.strictObject({ deviceId: DEVICE, emoji: v.nullable(v.picklist(REACTIONS)) });
+
+// One reaction per device per memory. `emoji: null` takes it back. (The app decides whether a tap adds, switches or removes.)
+guestMemoryRoutes.put("/e/:slug/memories/:id/reaction", async (c) => {
+  const db = c.env.DB;
+  const body = await readJson(c, ReactionSchema);
+  if (!body) return c.json({ error: "invalid_input" }, 400);
+  if (!(await allow(db, `react:ip:${ip(c.req.raw)}`, 120, MINUTE, c.get("now")))) return c.json({ error: "slow_down" }, 429);
+  const found = await publicMemory(c, c.req.param("slug"), c.req.param("id"));
+  if (found === "expired") return c.json({ error: "expired" }, 410);
+  if (!found) return c.json({ error: "not_found" }, 404);
+
+  if (body.emoji === null) {
+    await db.prepare("DELETE FROM reactions WHERE memory_id = ? AND device_id = ?").bind(found.memory.id, body.deviceId).run();
+  } else {
+    await db
+      .prepare(
+        "INSERT INTO reactions (memory_id, device_id, emoji, at) VALUES (?, ?, ?, ?) " +
+          "ON CONFLICT(memory_id, device_id) DO UPDATE SET emoji = excluded.emoji, at = excluded.at"
+      )
+      .bind(found.memory.id, body.deviceId, body.emoji, c.get("now"))
+      .run();
+  }
+  const reactions = await reactionTally(db, found.memory.id);
+  return c.json({ reactions, hearts: Object.values(reactions).reduce((a, b) => a + b, 0), mine: body.emoji });
+});
+
+const CommentSchema = v.strictObject({
+  name: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(LIMITS.commentName)),
+  text: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(LIMITS.commentText))
+});
+
+guestMemoryRoutes.get("/e/:slug/memories/:id/comments", async (c) => {
+  const found = await publicMemory(c, c.req.param("slug"), c.req.param("id"));
+  if (found === "expired") return c.json({ error: "expired" }, 410);
+  if (!found) return c.json({ error: "not_found" }, 404);
+  const rows = await c.env.DB.prepare("SELECT id, name, text, at FROM comments WHERE memory_id = ? ORDER BY at, id LIMIT 200").bind(found.memory.id).all<{ id: string; name: string; text: string; at: number }>();
+  return c.json({ comments: rows.results.map((r) => ({ id: r.id, name: r.name, text: r.text, createdAt: r.at })) });
+});
+
+guestMemoryRoutes.post("/e/:slug/memories/:id/comments", async (c) => {
+  const db = c.env.DB;
+  const body = await readJson(c, CommentSchema);
+  if (!body) return c.json({ error: "invalid_input" }, 400);
+  if (!(await allow(db, `comment:ip:${ip(c.req.raw)}`, 20, MINUTE, c.get("now")))) return c.json({ error: "slow_down" }, 429);
+  const found = await publicMemory(c, c.req.param("slug"), c.req.param("id"));
+  if (found === "expired") return c.json({ error: "expired" }, 410);
+  if (!found) return c.json({ error: "not_found" }, 404);
+  const id = crypto.randomUUID();
+  await db.prepare("INSERT INTO comments (id, memory_id, name, text, at) VALUES (?, ?, ?, ?, ?)").bind(id, found.memory.id, body.name, body.text, c.get("now")).run();
+  return c.json({ comment: { id, name: body.name, text: body.text, createdAt: c.get("now") } }, 201);
+});
+
+/* ------------------------------------------------------------------ couple */
+
+export const ownerMemoryRoutes = new Hono<AppEnv>();
+ownerMemoryRoutes.use("*", requireUser);
+
+/** The event, if it belongs to the signed-in user (or they are an admin). Anyone else gets null, answered as 404. */
+async function ownedContext(c: { env: Cloudflare.Env; get: (k: "user") => import("../lib/session").SessionUser }, eventId: string) {
+  const ctx = await contextById(c.env.DB, eventId);
+  if (!ctx) return null;
+  return (await ownedWedding(c.env.DB, c.get("user"), ctx.wedding.id)) ? ctx : null;
+}
+
+ownerMemoryRoutes.get("/:id/memories", async (c) => {
+  const ctx = await ownedContext(c, c.req.param("id"));
+  if (!ctx) return c.json({ error: "not_found" }, 404);
+  const s = c.req.query("status");
+  const status = (MEMORY_STATUSES as readonly string[]).includes(s ?? "") ? (s as (typeof MEMORY_STATUSES)[number]) : undefined;
+  const page = await listMemories(c.env.DB, ctx.event, { publicOnly: false, status, ...pageParams(c) });
+  return c.json({ ...page, counts: await statusCounts(c.env.DB, ctx.event.id) });
+});
+
+// The couple's own "memory lane" photos and other uploads: approved at once, tagged as the couple's.
+ownerMemoryRoutes.post("/:id/memories", async (c) => {
+  const ctx = await ownedContext(c, c.req.param("id"));
+  if (!ctx) return c.json({ error: "not_found" }, 404);
+  if (windowState(ctx, c.get("now")).expired) return c.json({ error: "expired" }, 410);
+  const form = await c.req.formData().catch(() => null);
+  if (!form) return c.json({ error: "invalid_input" }, 400);
+  const result = await createMemory(c.env, ctx, form, { owner: true, now: c.get("now") });
+  if (!result.ok) return c.json({ error: result.error }, CREATE_STATUS[result.error]);
+  return c.json({ memory: memoryView(result.memory, ctx.event.slug) }, 201);
+});
+
+const StatusSchema = v.strictObject({
+  ids: v.pipe(v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(64))), v.minLength(1), v.maxLength(LIMITS.bulkStatusMax)),
+  status: v.picklist(MEMORY_STATUSES)
+});
+
+// Approve, reject or un-approve many at once. Ids that belong to another event simply match nothing.
+ownerMemoryRoutes.post("/:id/memories/status", async (c) => {
+  const ctx = await ownedContext(c, c.req.param("id"));
+  if (!ctx) return c.json({ error: "not_found" }, 404);
+  const body = await readJson(c, StatusSchema);
+  if (!body) return c.json({ error: "invalid_input" }, 400);
+  const db = c.env.DB;
+  const chunks: string[][] = [];
+  for (let i = 0; i < body.ids.length; i += 50) chunks.push(body.ids.slice(i, i + 50)); // D1 allows 100 bound values per statement
+  const results = await db.batch(
+    chunks.map((ids) => db.prepare(`UPDATE memories SET status = ? WHERE event_id = ? AND id IN (${ids.map(() => "?").join(",")})`).bind(body.status, ctx.event.id, ...ids))
+  );
+  return c.json({ updated: results.reduce((n, r) => n + (r.meta.changes ?? 0), 0) });
+});
+
+ownerMemoryRoutes.delete("/:id/memories/:mid", async (c) => {
+  const ctx = await ownedContext(c, c.req.param("id"));
+  if (!ctx) return c.json({ error: "not_found" }, 404);
+  const row = await c.env.DB.prepare("SELECT media_key FROM memories WHERE id = ? AND event_id = ?").bind(c.req.param("mid"), ctx.event.id).first<{ media_key: string | null }>();
+  if (!row) return c.json({ error: "not_found" }, 404);
+  await c.env.DB.prepare("DELETE FROM memories WHERE id = ?").bind(c.req.param("mid")).run(); // reactions and comments go with it
+  if (row.media_key) await c.env.MEDIA.delete(row.media_key).catch((e) => console.error("media delete failed", e));
+  return c.json({ ok: true });
+});
+
+ownerMemoryRoutes.delete("/:id/comments/:cid", async (c) => {
+  const ctx = await ownedContext(c, c.req.param("id"));
+  if (!ctx) return c.json({ error: "not_found" }, 404);
+  const res = await c.env.DB
+    .prepare("DELETE FROM comments WHERE id = ? AND memory_id IN (SELECT id FROM memories WHERE event_id = ?)")
+    .bind(c.req.param("cid"), ctx.event.id)
+    .run();
+  return res.meta.changes ? c.json({ ok: true }) : c.json({ error: "not_found" }, 404);
+});
+
+/* ------------------------------------------------------------------- media */
+
+export const mediaRoutes = new Hono<AppEnv>();
+
+// Files are served through the Worker so access is decided by the database, not by a hard-to-guess URL:
+// approved public memories for anyone, everything else (pending, rejected, private blessings) only for the couple.
+mediaRoutes.get("/:slug/:id", async (c) => {
+  const db = c.env.DB;
+  const ctx = await contextBySlug(db, c.req.param("slug"));
+  if (!ctx) return c.json({ error: "not_found" }, 404);
+  const memory = await db.prepare("SELECT * FROM memories WHERE id = ? AND event_id = ? AND media_key IS NOT NULL").bind(c.req.param("id"), ctx.event.id).first<MemoryRow>();
+  if (!memory) return c.json({ error: "not_found" }, 404);
+
+  const token = readSessionToken(c);
+  const user = token ? await findSessionUser(db, token, c.get("now")) : null;
+  const isOwner = user ? !!(await ownedWedding(db, user, ctx.wedding.id)) : false;
+  const isPublic = memory.status === "approved" && memory.private === 0;
+  if (!isPublic && !isOwner) return c.json({ error: "not_found" }, 404);
+  if (!isOwner && windowState(ctx, c.get("now")).expired) return c.json({ error: "expired" }, 410);
+
+  // Approved files may be cached briefly; anything only the couple can see must never be stored by a shared cache.
+  const res = await serveObject(c.env.MEDIA, memory.media_key!, c.req.raw, isPublic ? "public, max-age=300" : "private, no-store");
+  return res ?? c.json({ error: "not_found" }, 404);
+});

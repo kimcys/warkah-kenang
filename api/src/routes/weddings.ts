@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { DEFAULT_THEME } from "../../../shared/themes";
 import { isValidSlug } from "../../../shared/slugs";
 import { grantStatement } from "../lib/entitlements";
-import { createEvent, dayStartMs } from "../lib/events";
+import { createEvent, dayStartMs, syncExpiry } from "../lib/events";
 import { ownedWedding } from "../lib/access";
 import { allow } from "../lib/ratelimit";
 import type { EntitlementRow, EventRow, WeddingRow } from "../lib/rows";
@@ -112,6 +112,7 @@ weddingRoutes.patch("/:id", async (c) => {
     values.push(JSON.stringify(body.theme));
   }
   await db.prepare(`UPDATE weddings SET ${sets.join(", ")} WHERE id = ?`).bind(...values, w.id).run();
+  if (body.weddingDate !== undefined) await syncExpiry(db, w.id);
   const row = await db.prepare("SELECT * FROM weddings WHERE id = ?").bind(w.id).first<WeddingRow>();
   return c.json({ wedding: weddingView(row!, await entitlementOf(db, w.id), (await eventsOf(db, w.id)).results) });
 });

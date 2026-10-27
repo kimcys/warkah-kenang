@@ -1,5 +1,6 @@
 import { PACKAGES, PACKAGE_RANK, isPackageId, type PackageId } from "../../../shared/packages";
 import { getEntitlement, grantStatement } from "./entitlements";
+import { syncExpiry } from "./events";
 import type { Checkout, PaymentProvider, VerifiedPayment } from "./payments";
 
 const DAY = 86_400_000;
@@ -165,7 +166,10 @@ export async function applyPayment(db: D1Database, p: VerifiedPayment, rawPayloa
     markProcessed
   ]);
   const ent = await getEntitlement(db, order.wedding_id);
-  if (ent?.package === target) return "granted";
+  if (ent?.package === target) {
+    await syncExpiry(db, order.wedding_id); // an upgrade can lengthen every event's window
+    return "granted";
+  }
   await note("paid_but_no_upgrade: wedding already had an equal or higher package").run();
   return "no_upgrade";
 }

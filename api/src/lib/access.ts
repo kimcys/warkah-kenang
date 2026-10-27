@@ -14,3 +14,36 @@ export async function ownedEvent(db: D1Database, user: SessionUser, id: string):
   const wedding = await ownedWedding(db, user, event.wedding_id);
   return wedding ? { event, wedding } : null;
 }
+
+import type { EntitlementRow } from "./rows";
+import { eventExpiresAt } from "./views";
+
+export interface EventContext {
+  event: EventRow;
+  wedding: WeddingRow;
+  ent: EntitlementRow;
+}
+
+/** The event a guest's slug points at, with its wedding and package. Deleted events do not exist. */
+export async function contextBySlug(db: D1Database, slug: string): Promise<EventContext | null> {
+  const event = await db.prepare("SELECT * FROM events WHERE slug = ? AND deleted_at IS NULL").bind(slug.toLowerCase()).first<EventRow>();
+  if (!event) return null;
+  const wedding = await db.prepare("SELECT * FROM weddings WHERE id = ?").bind(event.wedding_id).first<WeddingRow>();
+  const ent = await db.prepare("SELECT * FROM entitlements WHERE wedding_id = ?").bind(event.wedding_id).first<EntitlementRow>();
+  return wedding && ent ? { event, wedding, ent } : null;
+}
+
+export async function contextById(db: D1Database, eventId: string): Promise<EventContext | null> {
+  const event = await db.prepare("SELECT * FROM events WHERE id = ? AND deleted_at IS NULL").bind(eventId).first<EventRow>();
+  if (!event) return null;
+  const wedding = await db.prepare("SELECT * FROM weddings WHERE id = ?").bind(event.wedding_id).first<WeddingRow>();
+  const ent = await db.prepare("SELECT * FROM entitlements WHERE wedding_id = ?").bind(event.wedding_id).first<EntitlementRow>();
+  return wedding && ent ? { event, wedding, ent } : null;
+}
+
+/** Whether this event's own access window has ended, and whether the couple is still taking uploads. */
+export function windowState(ctx: EventContext, now: number) {
+  const expiresAt = eventExpiresAt(ctx.event, ctx.wedding, ctx.ent.access_days);
+  const expired = now > expiresAt;
+  return { expiresAt, expired, open: ctx.event.accepting_uploads === 1 && !expired };
+}

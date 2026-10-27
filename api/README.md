@@ -46,6 +46,14 @@ Set with `npx wrangler secret put NAME`. Apply schema changes with `npx wrangler
 | `POST /api/billing/checkout` | owner | `{weddingId, package}`; upgrade price is the difference; one unpaid order per package |
 | `GET /api/billing/weddings/:id` | owner | entitlement, orders, `pendingPayment` (for the "payment unfinished" banner) |
 | `POST /api/billing/webhook/:provider` | payment provider | signature checked, purchase re-fetched from the provider, idempotent |
+| `POST /api/e/:slug/memories` | guest | multipart: `type`, `name`, `message`, `frame`, `prompt`, `captions`, `private`, `file`. Sniffed, size-capped, package-gated; photo cap and event ceiling enforced inside the insert |
+| `GET /api/e/:slug/memories` | guest | approved, non-private only; newest first; `?limit=&cursor=`; reaction counts; edge-cached 3 s |
+| `PUT /api/e/:slug/memories/:id/reaction` | guest | `{deviceId, emoji or null}`: one per device, seven emoji |
+| `GET/POST /api/e/:slug/memories/:id/comments` | guest | name 40, text 200 |
+| `GET /media/:slug/:id` | anyone / couple | approved public files for anyone; pending, rejected and private only for the couple. Range supported |
+| `GET/POST /api/events/:id/memories` | owner | all statuses + counts; POST is the couple's own throwback photo (approved, `source: couple`) |
+| `POST /api/events/:id/memories/status` | owner | `{ids (max 200), status}` bulk approve / reject / un-approve |
+| `DELETE /api/events/:id/memories/:mid`, `/comments/:cid` | owner | removes the file, reactions and comments too |
 | `GET /api/e/:slug` | guest | public config in the shape of `events/*.json`; cached 10 s |
 | `GET /api/codes/:code` | guest | event code to slug, rate limited |
 
@@ -65,10 +73,21 @@ Money rules (all covered by tests, and each one was checked by deliberately brea
 equal the order; a processed event is never acted on twice; a payment can raise a wedding's package but never lower it;
 test-mode payments grant nothing unless `CHIP_ALLOW_TEST=true`; anything odd leaves a `note` on the order for a person to resolve.
 
+## Memories
+
+Limits mirror the old backend (`../shared/limits.ts`): name 60, message 400, captions 600, comment name 40 and text 200, photo and
+voice 3 MB, video and boomerang 10 MB, seven reactions. Files are identified by their first bytes, not the browser's label.
+Voice and video **duration** is not checked on the server (the app limits it while recording); the byte caps are the backstop.
+
+A daily cron (`src/lib/cleanup.ts`, 04:00 Malaysia time) deletes memories and their files once their event's window has ended, and
+those of events deleted more than 30 days ago. Memories carry their own `expire_at`, which is re-stamped whenever an event date,
+the wedding date, or the package changes. R2 files that lost their row (a crash between upload and insert) are not swept yet.
+
 ## Status
 
-Done: health, schema (0001 to 0004), email-code sign-in, weddings, events, entitlements, public config, checkout, CHIP adapter, webhook.
-Remote D1 has 0001 only; 0002 to 0004 and the new routes are **not deployed**.
-The CHIP adapter follows CHIP's published docs but has **not been run against a live CHIP sandbox**.
-Not built: promo codes, add-ons and Story credits, refund handling beyond flagging, receipts by Resend, an admin screen for flagged orders.
-Next: Resend wiring, the memories API (phase 2), the couple app.
+Done: health, schema (0001 to 0005), email-code sign-in, weddings, events, entitlements, public config, payments (CHIP), memories API
+(upload, list, moderation, reactions, comments, media, cleanup).
+Remote D1 has 0001 only; 0002 to 0005, the routes and the cron are **not deployed**.
+The CHIP adapter has **not been run against a live CHIP sandbox**.
+Not built: the app's `api-store.js` (so the app still talks to Firebase), Resend wiring, promo codes, add-ons, a screen for flagged orders.
+Next: `src/lib/api-store.js` implementing the store interface against these routes, behind a per-event flag.
