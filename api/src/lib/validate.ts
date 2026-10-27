@@ -67,6 +67,7 @@ const Line = text(140);
 export const SettingsSchema = v.strictObject({
   autoApprove: v.optional(v.picklist(["off", "text", "all"])),
   thanks: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(400))),
+  welcome: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(280))),
   prompts: v.optional(v.pipe(v.array(Line), v.maxLength(20))),
   quiz: v.optional(
     v.pipe(

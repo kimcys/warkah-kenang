@@ -77,6 +77,13 @@ Money path (Phone A, then the admin):
 - [ ] **Uploads closed:** on Phone A, dashboard, **Tetapan**, **Muat naik tetamu**, **Tutup muat naik** (confirm). The **Ringkasan** tab shows a red "Muat naik ditutup" banner. On Phone B the landing page says "Muat naik ditutup" and every tile on the create screen is off. **Buka semula muat naik** brings it back.
 - [ ] No Video or Boomerang tile on the free package.
 
+### B2. Editing details (Phone A)
+- [ ] **Majlis saya**, **Ubah butiran**. The couple's names, date, venue and address are filled in. Change a name and the venue, **Simpan butiran**: "Disimpan", and Phone B's guest page shows the new name.
+- [ ] **Warna halaman tetamu:** pick another colour set, **Simpan warna**. Reload Phone B's guest page: the colours changed.
+- [ ] Per event: change the name, add a **hashtag** (a bad one like `a b!` is refused with a message) and an **Ucapan sambutan**. Phone B's landing page shows the hashtag and the greeting under the names.
+- [ ] The guest link under each event says it cannot be changed. Choosing a date in the past is refused.
+- [ ] **Padam majlis ini** asks to confirm. After it, the event's link on Phone B says "Kenangan tidak dijumpai", and **Tambah majlis** does not give the slot back (the package's event count stays used).
+
 ### D. The couple's dashboard (Phone A)
 - [ ] **Ringkasan** counts are right. **Semakan** lists new items newest first; **Luluskan**, **Tolak** and **Sembunyi** each do what they say.
 - [ ] Photos load quickly on mobile data; voice notes play.
@@ -125,7 +132,7 @@ Do the smoke test steps 6 to 12 at least once on each of these, and write down a
 1. **Nothing links to `/app`.** Type or bookmark the address.
 2. **`http://` is not redirected to `https://`** until "Always Use HTTPS" is turned on in Cloudflare, and sign-in does not stick over plain http.
 3. **The admin cannot undo** an activation, and no receipt is sent. Payment is manual until the business bank account exists.
-4. **A couple cannot edit or delete a wedding or an event** from the app.
+4. **No cover photo, decorations or welcome screen yet**, and no way to edit a wedding's guest link.
 5. **Video across iPhone and Android is unproven.** The app records MP4 where the phone allows and WebM otherwise, and an older iPhone cannot play WebM.
 
 ## How to report a problem

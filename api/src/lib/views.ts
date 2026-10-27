@@ -99,6 +99,7 @@ export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, no
     hashtag: e.hashtag,
     eventCode: e.event_code,
     thanks: settings.thanks ?? "",
+    welcome: settings.welcome ?? "",
     prompts: settings.prompts,
     quiz: settings.quiz,
     autoApprove: settings.autoApprove,

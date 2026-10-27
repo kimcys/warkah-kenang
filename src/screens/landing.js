@@ -27,6 +27,7 @@ export function landing({ event, slug, go, rerender }) {
       h("h1", { class: "names" }, couple.first, " ", h("i", {}, "&"), " ", couple.second),
       h("div", { class: "rule" }),
       h("p", { class: "tagline" }, t("Tinggalkan sedikit kenangan bersama kami")),
+      event.welcome ? h("p", { class: "welcome" }, event.welcome) : null,
       event.hashtag ? h("p", { class: "hashtag" }, event.hashtag) : null
     ),
     h("div", { class: "cta" },

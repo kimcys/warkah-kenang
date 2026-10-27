@@ -41,4 +41,4 @@ export interface EntitlementRow {
   updated_at: number;
 }
 
-export const DEFAULT_SETTINGS = { autoApprove: "off", thanks: "", prompts: [] as string[], quiz: [] as unknown[] };
+export const DEFAULT_SETTINGS = { autoApprove: "off", thanks: "", welcome: "", prompts: [] as string[], quiz: [] as unknown[] };

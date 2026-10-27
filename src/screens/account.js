@@ -7,6 +7,7 @@ import { signInView } from "./signin.js";
 import { pendingBanner } from "../lib/billing-view.js";
 import { resultView, upgradeView } from "./billing.js";
 import { staffView } from "./staff.js";
+import { editView } from "./edit.js";
 
 // The couple's own page at /app: sign in with an emailed code, create a wedding and its first event, then get the guest link,
 // QR code and event code. Needs the new API (VITE_API=1); the older backends create events in Studio.
@@ -66,9 +67,10 @@ export function account({ go, path = [] }) {
 
   /** /app, /app/upgrade/<weddingId>, or /app/billing/success|failed?order=<id> (where the payment provider sends the couple back). */
   function route() {
-    const ctx = { api, go, show, page, header, waiting, signIn, view };
+    const ctx = { api, go, show, page, header, waiting, signIn, view, field, input };
     const [section, a] = path;
     if (section === "admin") return staffView(ctx);
+    if (section === "edit" && a) return editView(ctx, a);
     if (section === "upgrade" && a) return upgradeView(ctx, a);
     if (section === "billing" && (a === "success" || a === "failed")) return resultView(ctx, a, new URLSearchParams(location.search).get("order"));
     return home();
@@ -104,6 +106,7 @@ export function account({ go, path = [] }) {
       pendingRow(billing.get(w.id)),
       ...(w.events || []).map((e) => eventRow(w, e)),
       h("div", { class: "evactions" },
+        h("button", { onclick: () => go(`/app/edit/${w.id}`) }, "Ubah butiran"),
         w.entitlement && (w.events || []).length < w.entitlement.eventSlots ? h("button", { onclick: () => eventForm(w) }, "Tambah majlis") : null,
         billing.get(w.id)?.offers?.length ? h("button", { onclick: () => go(`/app/upgrade/${w.id}`) }, "Naik taraf pakej") : null));
 

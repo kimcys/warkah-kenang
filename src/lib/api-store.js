@@ -125,6 +125,9 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
     },
 
     /* ----- upgrading: what can be bought, paying, and coming back from the payment page ----- */
+    updateWedding: async (weddingId, body) => (await api(`/api/weddings/${enc(weddingId)}`, { method: "PATCH", json: body })).wedding,
+    updateEvent: async (eventId, body) => (await api(`/api/events/${enc(eventId)}`, { method: "PATCH", json: body })).event,
+    deleteEvent: (eventId) => api(`/api/events/${enc(eventId)}`, { method: "DELETE" }),
     getBilling: (weddingId) => api(`/api/billing/weddings/${enc(weddingId)}`),
     /** Starts (or reuses) the unpaid checkout for a package. The result's `checkoutUrl` is where to send the couple. */
     startCheckout: (weddingId, pkg) => api("/api/billing/checkout", { method: "POST", json: { weddingId, package: pkg } }),
