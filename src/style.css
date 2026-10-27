@@ -1059,3 +1059,7 @@ body.site #app { max-width: none; box-shadow: none; }
 @media (min-width: 980px) { .acct .page.wide > .panel:first-of-type { margin-left: 12px; } .acct .staff-results { padding-left: 12px; padding-right: 12px; } .acct .page.wide > p.pad20 { padding-left: 12px; } }
 .acct .evmain .evactions { flex: 1 1 100%; justify-content: flex-start; }
 @media (min-width: 980px) { .acct .evmain .evactions { flex: 0 1 auto; justify-content: flex-end; } }
+/* the dashboard header: a long email or the package badge must not push the page wider than a phone */
+.adminhead h1 { min-width: 0; }
+.adminhead h1 .sub { overflow-wrap: anywhere; }
+.adminhead .pkg { flex: 0 1 auto; max-width: 42%; text-align: center; line-height: 1.25; }
