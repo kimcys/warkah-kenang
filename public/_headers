@@ -1,0 +1,11 @@
+# Read by Cloudflare Workers static assets (api/wrangler.toml [assets]). Same caching as the Firebase Hosting config.
+# Not meant to be served as a page: firebase.json ignores it.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=()
+
+# Hashed bundles never change under the same name.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -242,3 +242,16 @@ describe("public event config", () => {
     expect(last).toBe(429);
   });
 });
+
+describe("response caching", () => {
+  it("keeps the short public cache on the event config and the wall list, but not on private routes", async () => {
+    const h = harness();
+    const cookie = await h.signIn(`cache-${uniq()}@example.com`);
+    const { wedding } = await h.json(await h.call("POST", "/api/weddings", couple({ weddingDate: "2027-01-15" }), cookie));
+    const { event } = await h.json(await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Majlis" }, cookie));
+    expect((await h.call("GET", `/api/e/${event.slug}`)).headers.get("cache-control")).toContain("s-maxage=30");
+    expect((await h.call("GET", `/api/e/${event.slug}/memories`)).headers.get("cache-control")).toContain("s-maxage=3");
+    expect((await h.call("GET", "/api/weddings", undefined, cookie)).headers.get("cache-control")).toBe("no-store");
+    expect((await h.call("GET", "/api/auth/me", undefined, cookie)).headers.get("cache-control")).toBe("no-store");
+  });
+});

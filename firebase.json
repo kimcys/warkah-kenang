@@ -3,7 +3,7 @@
   "hosting": {
     "site": "warkah-kenang",
     "public": "dist",
-    "ignore": ["**/.*"],
+    "ignore": ["**/.*", "_headers"],
     "cleanUrls": true,
     "rewrites": [{ "source": "**", "destination": "/index.html" }],
     "headers": [

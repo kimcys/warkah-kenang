@@ -91,5 +91,6 @@ Remote D1 has 0001 only; 0002 to 0005, the routes and the cron are **not deploye
 The CHIP adapter has **not been run against a live CHIP sandbox**.
 The app side is `../src/lib/api-store.js` (store interface over these routes) and `../src/lib/router-store.js` (picks the backend per event).
 Verified in a real browser (guest upload, emailed-code sign-in, moderation, reactions, comments, settings) against a local Worker.
-Not built: serving the app from this Worker (needed for production, same origin), Resend wiring, promo codes, add-ons, a screen for flagged orders, the couple dashboard for creating weddings.
-Next: host the built app from the Worker (static assets) so the app and API share one origin, then deploy to staging.
+Not built: Resend wiring, promo codes, add-ons, a screen for flagged orders, the couple dashboard for creating weddings.
+The Worker also serves the built app (static assets, SPA fallback), so app and API share one origin: see `../docs/HOSTING.md`.
+Next: deploy to staging (needs remote migrations 0002 to 0005 and secrets), then a screen for couples to create their wedding and event.

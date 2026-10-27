@@ -9,3 +9,8 @@ it("accepts normal slugs and rejects reserved or malformed ones", () => {
   expect(isValidSlug("Has-Caps")).toBe(false);
   expect(isValidSlug("a")).toBe(false);
 });
+
+it("keeps the app's own folder names free", () => {
+  expect(isValidSlug("assets")).toBe(false);
+  expect(isValidSlug("brand")).toBe(false);
+});

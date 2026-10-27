@@ -27,6 +27,13 @@ export function createApp(overrides: Partial<Deps> = {}) {
     await next();
   });
   app.use("/api/*", sameOriginOnly);
+  // API answers carry sessions, orders and private data: shared caches must not keep them unless a route says otherwise
+  // (the public event config and wall list set their own short cache).
+  app.use("/api/*", async (c, next) => {
+    await next();
+    c.res.headers.set("X-Content-Type-Options", "nosniff");
+    if (!c.res.headers.has("Cache-Control")) c.res.headers.set("Cache-Control", "no-store");
+  });
 
   app.get("/api/health", async (c) => {
     const row = await c.env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>();

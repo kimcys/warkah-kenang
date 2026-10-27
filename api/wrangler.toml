@@ -23,5 +23,13 @@ PUBLIC_ORIGIN = "https://kenang.aimanhakimcy.com"
 [triggers]
 crons = ["0 20 * * *"]
 
+# The app itself: the Vite build is served from this Worker, so the app and the API share one origin (the API refuses cross-origin
+# writes and its session cookie is same-origin). Build first: `npm run build` in the repo root. Unknown paths get index.html,
+# like the Firebase rewrite did; only /api and /media run the Worker's code first.
+[assets]
+directory = "../dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/media/*"]
+
 [observability]
 enabled = true
