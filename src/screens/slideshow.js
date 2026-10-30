@@ -1,6 +1,6 @@
 import { h, icon } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
-import { qrDataUrl } from "../lib/qr.js";
+import { printQr } from "../lib/qr.js";
 import { kenangUrl } from "../lib/events.js";
 import { t } from "../lib/i18n.js";
 import { toneOf } from "../lib/frames.js";
@@ -39,7 +39,7 @@ export function slideshow({ event, slug, go, mount }) {
   const progress = h("i", {});
   const ticker = h("p", { class: "ticker", "aria-live": "polite" });
   const qr = h("img", { class: "qr", alt: t("Kod QR"), width: 96, height: 96 });
-  qrDataUrl(kenangUrl(slug), { size: 240 }).then((u) => (qr.src = u));
+  printQr(kenangUrl(slug), 480).then((u) => (qr.src = u));
   let items = [];
   let seen = new Set();
   let queue = [];
@@ -146,13 +146,18 @@ export function slideshow({ event, slug, go, mount }) {
 
   const drawTicker = () => {
     if (!wall.showTicker) return;
+    if (offline) return; // the quiet "no connection" note stays until the signal is back
     if (!recent.length) { ticker.textContent = ""; return; }
     const r = recent[tickAt++ % recent.length];
     ticker.textContent = `${r.text} · ${ago(r.at)}`;
   };
 
+  // If the connection drops the wall keeps showing what it already has, with one quiet line saying so, and picks up again by itself.
+  let offline = false;
   const refresh = async () => {
-    const list = await getStore().listMemories(slug, { status: "approved" });
+    let list;
+    try { list = await getStore().listMemories(slug, { status: "approved" }); } catch { offline = true; ticker.textContent = t("Tiada sambungan. Memaparkan kenangan yang sudah dimuatkan."); return; }
+    if (offline) { offline = false; ticker.textContent = ""; }
     for (const m of list) {
       if (seen.has(m.id)) continue;
       if (seen.size) queue.push(m);

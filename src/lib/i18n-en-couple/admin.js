@@ -1,5 +1,6 @@
 // English for the couple's event dashboard (src/screens/admin.js). Keys are the Malay text used in the code (see i18n.js); values are English.
 export default {
+  "Tiada sambungan. Memaparkan kenangan yang sudah dimuatkan.": "No connection. Showing the memories already loaded.",
   "{n} kenangan menunggu semakan": "{n} memories waiting for review",
   "Selesai": "Done",
   "Diluluskan {n}": "Approved {n}",

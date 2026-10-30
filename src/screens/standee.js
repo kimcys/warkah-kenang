@@ -1,5 +1,5 @@
 import { h, icon, toast } from "../lib/dom.js";
-import { qrDataUrl } from "../lib/qr.js";
+import { printQr } from "../lib/qr.js";
 import { kenangUrl } from "../lib/events.js";
 import { MAX, SIZES, TEMPLATES, draftKey, normalizeDesign, pageRule, printEnquiry, sheetDate } from "../lib/standee.js";
 import { phoneLabel, whatsappLink } from "../lib/site.js";
@@ -115,7 +115,7 @@ export function standee({ event, slug, go }) {
 
   async function downloadQr() {
     try {
-      const big = await qrDataUrl(url, { size: 2000, dark: event.theme.ink });
+      const big = await printQr(url, 2000);
       const a = h("a", { href: big, download: `kod-qr-${slug}.png` });
       document.body.append(a); a.click(); a.remove();
     } catch (e) { console.error(e); toast(t("Tidak dapat menyediakan kod QR.")); }
@@ -123,7 +123,7 @@ export function standee({ event, slug, go }) {
 
   pageStyle.textContent = pageRule(design.size);
   drawTabs(); drawPanel();
-  qrDataUrl(url, { size: 1600, dark: event.theme.ink }).then((data) => { qr = data; drawPreview(); drawPanel(); });
+  printQr(url, 1600).then((data) => { qr = data; drawPreview(); drawPanel(); });
 
   return h("main", { class: "page standee" },
     pageStyle,

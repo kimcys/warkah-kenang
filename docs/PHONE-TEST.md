@@ -211,6 +211,15 @@ Do this on the day of an event, or send a few photos first to an event with appr
 8. [ ] On a laptop: **J** and **K** move down and up, **A** approves, **H** takes away, **X** chooses, **Z** undoes. The keys are printed on the buttons.
 9. [ ] **Padam** (inside a memory) is the only thing that still asks first, and says exactly what goes.
 
+## Print and the TV (Sampul, phase 6)
+
+1. [ ] **QR sheet**: open `/<event>/standee`. The code on every look is **black on a white tile** (not maroon). Print one of each look at **A6 on a home printer**, in colour and on a black-and-white printer, and scan each with **three different phones** at arm's length, once in dim light. This is the check the software test below cannot replace.
+2. [ ] Print one at **A3** (or A4) and scan it from two metres.
+3. [ ] **Live Wall**: open `/<event>/slideshow` on a real TV or projector (use a laptop with an HDMI cable). Tap **Mula paparan**. From the back of the room the couple's names, the "Imbas untuk tambah kenangan" line and the QR should be readable, and nothing important should be cut off at the screen edges (everything keeps 5% clear).
+4. [ ] Scan the QR **on the TV** with a phone from your seat.
+5. [ ] While it runs, send a photo from a phone: it appears gently, one tile at a time, and the line at the bottom says who added what.
+6. [ ] Turn the laptop's wifi off for a minute: the wall keeps showing what it has, with one quiet line "Tiada sambungan…", and carries on by itself when the wifi returns.
+
 For each `[!]`, send me:
 - **What you did**, step by step, and **what you expected**.
 - **What happened**: a screenshot or screen recording, and the exact words of any message.
