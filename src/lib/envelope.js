@@ -53,9 +53,10 @@ export function linerCss(liner) {
 
 /**
  * Builds an envelope. `letter` is { eyebrow, names: [first, second], line, photo, photoAlt }; with `photo` the letter carries the picture.
+ * `size` is the scale to draw it at (the landing uses 1.35; the thank-you and the error banner are small).
  * Returns { el, set(state), play(name, onDone), state }. `play` runs one of SEQUENCES and returns { finish, cancel }.
  */
-export function envelope({ initials = "", liner = "plain", state = "out", letter = {}, label = "", onSeal } = {}) {
+export function envelope({ initials = "", liner = "plain", state = "out", letter = {}, label = "", onSeal, size } = {}) {
   const [first = "", second = ""] = letter.names || [];
   const content = letter.photo
     ? [h("div", { class: "env-photo" }, h("img", { src: letter.photo, alt: letter.photoAlt || "", draggable: "false" })), h("span", { class: "env-names-s" }, first, " & ", second)]
@@ -73,6 +74,7 @@ export function envelope({ initials = "", liner = "plain", state = "out", letter
     seal);
   const el = h("div", { class: "env", "data-state": state }, inner);
   el.style.setProperty("--liner", linerCss(liner));
+  if (size) el.style.setProperty("--s-max", String(size));
   // never wider than the phone: 240 px of envelope plus 12 px of air each side (the CSS takes the smaller of this and the size it wants)
   if (typeof innerWidth === "number") el.style.setProperty("--s-fit", String(Math.max(0.8, (Math.min(innerWidth, 480) - 24) / 240)));
   const set = (next) => {

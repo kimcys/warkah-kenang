@@ -1361,3 +1361,66 @@ button.env-seal { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ch-row .sub { font-size: 0.8125rem; color: var(--text2); text-align: right; }
 .ch-row.off { cursor: default; }
 .ch-row.off > .ico, .ch-row.off .lbl { opacity: 0.6; }
+
+/* ---------- guest loop: decorate & send, and the thank-you ---------- */
+.hh-preview { min-height: 240px; align-items: center; padding: 4px 20px 12px; }
+.hh-preview img { max-height: 38dvh; }
+.hh-left { font-size: 0.8125rem; color: var(--text2); text-align: right; }
+.hh-tabs { display: flex; gap: 22px; padding: 0 20px; border-bottom: 1px solid var(--hair); }
+.hh-tabs button { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text2); font-size: 0.9375rem; }
+.hh-tabs button.on { color: var(--head); border-bottom-color: var(--accent); }
+.hh-panel { padding: 10px 20px 0; min-height: 76px; }
+.hh-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.hh-chips button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--ctl-border); background: transparent; color: var(--text); font-size: 0.875rem; white-space: nowrap; }
+.hh-chips button.on { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-fg); }
+.hh-onphoto { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 6px; font-size: 0.875rem; }
+.hh-onphoto input { width: 20px; height: 20px; }
+.hh-fields { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; padding: 14px 20px 0; }
+.hh-fields .field { margin: 0; }
+.hh-fields .field em { font-style: normal; color: var(--text2); }
+.hh-banner { display: flex; gap: 12px; align-items: flex-start; margin: 14px 20px 0; padding: 12px 14px; border-radius: var(--r-field); font-size: 0.875rem; line-height: 1.45; }
+.hh-wrap > .hh-banner { margin: 14px 20px 0; }
+.hh-banner .msg { display: flex; flex-direction: column; gap: 3px; }
+.hh-banner .ico { font-size: 1.2rem; padding-top: 2px; }
+.hh-banner.err { background: var(--c-error-bg); box-shadow: inset 3px 0 0 var(--c-error); color: var(--c-ink); }
+.hh-banner.err strong { color: var(--c-error); font-weight: 500; }
+.hh-banner.info { background: var(--c-card); border: 1px solid var(--ctl-border); }
+.hh-banner .crack { flex: 0 0 46px; margin-top: -4px; }
+.hh-bottom { margin-top: auto; padding: 12px 20px 16px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.hh-bottom .btn { min-height: 54px; }
+.hh-hint { margin: 0; font-size: 0.8125rem; color: var(--text2); text-align: center; }
+.hh-consent { margin: 0; font-size: 0.78rem; line-height: 1.45; color: var(--text2); text-align: center; }
+.hh-consent a, .hh-tick a, .hh-link { color: var(--link); border-bottom: 1px solid var(--accent); }
+.hh-link { min-height: 44px; display: inline-flex; align-items: center; padding: 0; border-top: 0; border-left: 0; border-right: 0; background: none; font-size: 0.9375rem; }
+.hh-tick { display: flex; gap: 2px; align-items: flex-start; width: 100%; padding-bottom: 6px; font-size: 0.84rem; line-height: 1.45; }
+.hh-tick small { display: block; margin-top: 2px; font-size: 0.78rem; color: var(--text2); }
+.tickwrap { position: relative; flex: 0 0 44px; height: 44px; margin: -10px 0 0 -10px; display: flex; align-items: center; justify-content: center; }
+.tickwrap input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tickwrap i { width: 24px; height: 24px; border-radius: 6px; border: 1.5px solid var(--head); display: flex; align-items: center; justify-content: center; color: transparent; font-style: normal; pointer-events: none; }
+.tickwrap input:checked + i { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); }
+.tickwrap input:focus-visible + i { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+.ty { display: flex; flex-direction: column; align-items: center; padding: 6px 22px 16px; flex: 1; }
+.ty-env { height: 113px; display: flex; align-items: flex-end; justify-content: center; }
+.ty h1 { margin: 8px 0 0; font: 500 1.875rem/1.1 var(--f-display); color: var(--head); text-align: center; }
+.ty-status { margin: 6px 0 0; min-height: 22px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 0.875rem; color: var(--text2); text-align: center; }
+.ty-status.done { color: var(--c-ok-text); }
+.ty-status .dots::before { content: "…"; }
+.ty-print { position: relative; margin-top: 16px; width: 256px; background: var(--card); padding: 11px 11px 34px; transform: rotate(-2deg); box-shadow: var(--shadow-print), 0 18px 34px -18px rgba(43, 27, 24, 0.6); }
+.ty-print img { display: block; width: 100%; max-height: 300px; object-fit: contain; outline: 1px solid var(--accent); outline-offset: -6px; }
+.ty-print .cap { position: absolute; left: 11px; right: 11px; bottom: 8px; text-align: center; font-size: 0.66rem; letter-spacing: 0.18em; color: var(--c-text-2); }
+.ty-print .dev, .ty-print .warm { position: absolute; left: 11px; right: 11px; top: 11px; bottom: 34px; opacity: 0; pointer-events: none; }
+.ty-print .dev { background: var(--card); }
+.ty-print .warm { background: #B8925A; }
+.ty-print.developing .dev { animation: develop 1300ms var(--ease-standard) forwards; }
+.ty-print.developing .warm { animation: develop-warm 1300ms var(--ease-standard) forwards; }
+@keyframes develop { from { opacity: 1; } to { opacity: 0; } }
+@keyframes develop-warm { from { opacity: 0.6; } to { opacity: 0; } }
+.ty .gl-chip { margin-top: 16px; }
+.ty-extra { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 10px; }
+.ty-actions { margin-top: auto; padding-top: 18px; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ty-actions .btn { min-height: 54px; }
+.ty-wall { min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: 0.9375rem; color: var(--link); }
+.ty-wall > span:first-child { border-bottom: 1px solid var(--accent); padding-bottom: 2px; }
+.ty-left { font-size: 0.8125rem; color: var(--text2); }
+.ty-more { display: flex; gap: 22px; }

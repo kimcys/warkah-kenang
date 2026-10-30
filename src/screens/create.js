@@ -13,6 +13,9 @@ import { marketingOn } from "../lib/site.js";
 import { FRAME_NAMES, framesFor, isStripFrame } from "../lib/frame-list.js";
 import { STRIP_MAX, defaultLayoutFor, layoutFor, layoutsFor, normalizedCells } from "../lib/strip-layouts.js";
 import { capacityView, uploadError } from "../lib/guest-errors.js";
+import { consentRecord, needsTick, rememberTick } from "../lib/consent.js";
+import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
+import { reducedMotion } from "../lib/motion.js";
 
 // Create flow:  1 choose  2 shoot or pick  3 frame  4 send  5 thank you
 export function create({ event, slug, go, mount, rerender }) {
@@ -50,7 +53,7 @@ export function create({ event, slug, go, mount, rerender }) {
   // One obvious action (the selfie camera) and the other ways as one list. Room left for photos is told before any work and kept fresh
   // while the guest stays here; the server still decides, and the send screen explains a refusal.
   function choose() {
-    stop(); state.photos = []; state.captions = "";
+    stop(); state.photos = []; state.captions = ""; state.sendError = null;
     const done = doneHere(slug);
     const prompts = feature(event, "prompts") && event.prompts?.length ? event.prompts : [];
     const doneCount = prompts.filter((p) => done.includes(p)).length;
@@ -271,10 +274,56 @@ export function create({ event, slug, go, mount, rerender }) {
     setTimeout(() => input.remove(), 60000);
   }
 
-  /* ---------- 3. frame ---------- */
+  /* ---------- shared: consent, banners, sending ---------- */
+  // Consent is a tick on the guest's first post of a visit and a line under "Hantar" after that; each send carries the time and the wording version.
+  function consentPart(auto) {
+    const tick = needsTick(sessionStorage, slug);
+    const privacy = marketingOn ? [" ", h("a", { href: "/privasi", target: "_blank", rel: "noopener" }, t("Privasi"))] : [];
+    if (tick) {
+      const box = h("input", { type: "checkbox", id: "consent-box" });
+      const node = h("label", { class: "hh-tick", for: "consent-box" }, h("span", { class: "tickwrap" }, box, h("i", { "aria-hidden": "true" }, icon("check"))),
+        h("span", {}, auto ? t("Saya bersetuju kenangan ini dipaparkan dan ia tiada kandungan yang tidak sesuai.") : t("Saya bersetuju kenangan ini dipaparkan selepas diluluskan pengantin dan ia tiada kandungan yang tidak sesuai."), ...privacy,
+          h("small", {}, t("Ditanya sekali sahaja untuk lawatan ini."))));
+      return { top: node, line: null, box, ok: () => box.checked, record: () => consentRecord("tick"), commit: () => rememberTick(sessionStorage, slug), hint: t("Tandakan persetujuan untuk menghantar") };
+    }
+    const line = h("p", { class: "hh-consent" }, auto ? t("Dengan menekan Hantar, anda bersetuju kenangan ini dipaparkan dan ia tiada kandungan yang tidak sesuai.") : t("Dengan menekan Hantar, anda bersetuju kenangan ini dipaparkan selepas diluluskan pengantin dan ia tiada kandungan yang tidak sesuai."), ...privacy);
+    return { top: null, line, box: null, ok: () => true, record: () => consentRecord("line"), commit() {}, hint: "" };
+  }
+
+  // The notice above the send button after a send that did not go through. The photo stays; sending again never makes a second copy.
+  function problemBanner(failure) {
+    if (!failure) return null;
+    const k = failure.kind;
+    const mini = (state.type === "photo" || state.type === "strip") && state.blob ? { photo: URL.createObjectURL(state.blob) } : { eyebrow: "" };
+    const crack = envelope({ size: 0.19, state: "error", initials: initialsOf(event.couple.first, event.couple.second), liner: linerFor(event.theme?.decoration), letter: { ...mini, names: [event.couple.first, event.couple.second] } }).el;
+    const box = (cls, lead, title, body) => h("div", { class: `hh-banner ${cls}`, role: "alert" }, lead, h("span", { class: "msg" }, h("strong", {}, title), h("span", {}, body)));
+    if (k === "photoLimit") return { node: box("info", icon("images"), t("Had gambar untuk majlis ini telah dicapai"), t("Tetamu lain sempat menghantar dahulu. Gambar anda masih di sini, dan ucapan tiada had.")), primary: { label: t("Tulis ucapan"), ico: "pen", run: () => { state.type = "message"; state.sendError = null; compose(); } }, secondary: { label: t("Simpan ke galeri"), run: saveCopy } };
+    if (k === "uploadsClosed" || k === "wallClosed") return { node: box("info", icon("lock"), t("Muat naik telah ditutup"), t("Pengantin menutup muat naik semasa anda menyediakan kenangan ini. Anda boleh menyimpannya ke telefon.")), primary: { label: t("Simpan ke galeri"), ico: "download", run: saveCopy }, secondary: { label: t("Lihat dinding kenangan"), run: () => go(`/${slug}/wall`) } };
+    if (failure.final) return { node: box("info", icon("alert"), t("Belum dihantar"), t(failure.text)), primary: { label: t("Simpan ke galeri"), ico: "download", run: saveCopy } };
+    return { node: box("err", h("span", { class: "crack" }, crack), t("Belum dihantar"), k === "network" ? t("Tiada sambungan internet. Ketik Hantar untuk cuba lagi; kenangan ini tidak akan dihantar dua kali.") : t(failure.text) + " " + t("Kenangan ini tidak akan dihantar dua kali.")) };
+  }
+  const saveCopy = async () => { if (state.type === "message") return shareOrSave(await messageCard({ event, name: state.name, message: state.message, tone: state.tone }), "ucapan.jpg", hashtagLine); if (state.blob) await shareOrSave(state.blob, state.type === "voice" ? "kenangan.m4a" : state.type === "video" || state.type === "boomerang" ? `kenangan.${clipExt(state.blob)}` : "kenangan.jpg", hashtagLine); };
+
+  // Starts the request at the tap and shows the thank-you at once: the seal ceremony never waits for the network. If the send fails the guest
+  // is returned to the screen they were on, with a notice; the same id goes with the next try.
+  function begin(consent, back) {
+    const type = state.type;
+    const isPhoto = type === "photo" || type === "strip";
+    const frame = isPhoto ? state.frame : type === "message" ? state.tone : "";
+    state.approved = autoApproved(type);
+    state.sendError = null;
+    const memory = { type, name: state.name, message: state.message, frame, prompt: state.prompt, captions: state.captions, clientId: state.clientId, consent };
+    const promise = getStore().addMemory(slug, memory, state.blob || null);
+    sent(promise, back);
+  }
+
+  /* ---------- 3. decorate and send (photos and strips) ---------- */
   async function frameStep() {
     stop();
-    const preview = h("div", { class: "preview" });
+    state.clientId ||= crypto.randomUUID();
+    const auto = autoApproved(state.type === "strip" ? "strip" : "photo");
+    const consent = consentPart(auto);
+    const preview = h("div", { class: "preview hh-preview" });
     let drawing = Promise.resolve();
     let url = "";
     const draw = () => (drawing = drawing.then(async () => {
@@ -289,36 +338,78 @@ export function create({ event, slug, go, mount, rerender }) {
     const stripOptions = FRAMES().filter(([k]) => isStrip(k));
     const options = many ? (stripOptions.length ? stripOptions : [["strip-cream", t("Strip krim")]]) : FRAMES().filter(([k]) => !isStrip(k) || k === "strip-cream");
     if (!options.some(([k]) => k === state.frame)) state.frame = options[0][0];
+
+    // tabs: Bingkai | Rupa | Pelekat | Susun (strips only)
     const frameRow = h("div", { class: "framebar light" });
     const drawFrames = () => { frameRow.replaceChildren(...options.map(([k, label]) => frameThumb(k, label, state.frame === k, () => { state.frame = k; drawFrames(); draw(); }))); reveal(frameRow); };
-    drawFrames();
-    // several pictures: choose how they are arranged (the strip layouts for exactly this many photos)
     const layoutRow = h("div", {});
     const drawLayouts = () => { layoutRow.replaceChildren(layoutPicker(state.photos.length, state.stripLayout, (id) => { state.stripLayout = id; drawLayouts(); draw(); })); };
-    if (many) drawLayouts();
-    const lookRow = feature(event, "filters") ? h("div", { class: "chips" }, looks().map(([k, label]) =>
-      h("button", { class: state.look === k ? "on" : "", onclick: (e) => { state.look = k; [...e.currentTarget.parentNode.children].forEach((b) => b.classList.remove("on")); e.currentTarget.classList.add("on"); draw(); } }, label))) : null;
-    const stickerRow = feature(event, "stickers") ? h("div", { class: "chips" }, stickerOptions(event).map(([k, text]) =>
-      h("button", { class: state.stickers.includes(k) ? "on" : "", onclick: (e) => {
-        state.stickers = state.stickers.includes(k) ? state.stickers.filter((x) => x !== k) : [...state.stickers, k];
-        e.currentTarget.classList.toggle("on"); draw();
-      } }, text))) : null;
     const nameInput = h("input", { type: "text", class: "inline-name", maxlength: 40, placeholder: t("Nama anda"), value: state.name, hidden: !state.onPhoto, "aria-label": t("Nama anda") });
     nameInput.addEventListener("change", () => { state.name = nameInput.value; draw(); });
-    const nameField = feature(event, "nameOnPhoto") ? h("label", { class: "consent slim" },
+    const nameField = feature(event, "nameOnPhoto") ? h("label", { class: "hh-onphoto" },
       h("input", { type: "checkbox", checked: state.onPhoto, onchange: (e) => { state.onPhoto = e.target.checked; nameInput.hidden = !state.onPhoto; draw(); } }),
       h("span", {}, t("Letak nama saya pada gambar"))) : null;
+    const lookRow = h("div", { class: "hh-chips" }, looks().map(([k, label]) =>
+      h("button", { type: "button", class: state.look === k ? "on" : "", "aria-pressed": String(state.look === k), onclick: (e) => { state.look = k; [...e.currentTarget.parentNode.children].forEach((b) => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); }); e.currentTarget.classList.add("on"); e.currentTarget.setAttribute("aria-pressed", "true"); draw(); } }, label)));
+    const stickerRow = h("div", { class: "hh-chips" }, stickerOptions(event).map(([k, text]) =>
+      h("button", { type: "button", class: state.stickers.includes(k) ? "on" : "", "aria-pressed": String(state.stickers.includes(k)), onclick: (e) => {
+        state.stickers = state.stickers.includes(k) ? state.stickers.filter((x) => x !== k) : [...state.stickers, k];
+        e.currentTarget.classList.toggle("on"); e.currentTarget.setAttribute("aria-pressed", String(state.stickers.includes(k))); draw();
+      } }, text)));
+    const tabs = [["frame", t("Bingkai"), h("div", {}, frameRow, nameField, nameInput)],
+      ...(feature(event, "filters") ? [["look", t("Rupa"), lookRow]] : []),
+      ...(feature(event, "stickers") ? [["sticker", t("Pelekat"), stickerRow]] : []),
+      ...(many && layoutsFor(state.photos.length).length > 1 ? [["layout", t("Susun"), layoutRow]] : [])];
+    let tab = "frame";
+    const tabBar = h("div", { class: "hh-tabs", role: "tablist" });
+    const panel = h("div", { class: "hh-panel", role: "tabpanel" });
+    const drawTabs = () => {
+      tabBar.replaceChildren(...tabs.map(([k, label]) => h("button", { type: "button", role: "tab", "aria-selected": String(tab === k), class: tab === k ? "on" : "", onclick: () => { tab = k; drawTabs(); } }, label)));
+      panel.replaceChildren(tabs.find(([k]) => k === tab)[2]);
+      if (tab === "frame") reveal(frameRow);
+    };
+    drawFrames(); if (many) drawLayouts(); drawTabs();
+
+    // the guest: name (required) and a short caption (optional)
+    const name = h("input", { type: "text", maxlength: 60, placeholder: t("Nama anda"), autocomplete: "name", value: state.name });
+    const msg = h("input", { type: "text", maxlength: 400, placeholder: t("Untuk pengantin…"), value: state.message });
+    const failure = problemBanner(state.sendError);
+    state.sendError = null;
+    const send = h("button", { class: "btn primary", disabled: true }, icon("send"), t("Hantar"));
+    const hint = h("p", { class: "hh-hint", hidden: true });
+    const check = () => {
+      const ok = name.value.trim() && consent.ok();
+      send.disabled = !ok;
+      hint.textContent = !name.value.trim() ? t("Taip nama anda untuk menghantar") : consent.hint;
+      hint.hidden = Boolean(ok);
+    };
+    [name, msg].forEach((el) => el.addEventListener("input", check));
+    consent.box?.addEventListener("change", check);
+    const doSend = () => {
+      send.disabled = true;
+      state.name = name.value.trim(); state.message = msg.value.trim(); state.captions = "";
+      try { localStorage.setItem("kenang-name", state.name); } catch { /* private mode */ }
+      consent.commit();
+      begin(consent.record(), frameStep);
+    };
+    send.addEventListener("click", failure?.primary ? () => failure.primary.run() : doSend);
+    if (failure?.primary) { send.replaceChildren(failure.primary.ico ? icon(failure.primary.ico) : "", failure.primary.label); send.disabled = false; }
+    else name.addEventListener("keydown", (e) => e.key === "Enter" && !send.disabled && doSend());
+
+    const remaining = h("span", { class: "hh-left" });
+    getStore().capacity?.(slug)?.then((cap) => { const v = capacityView(cap); if (v.label && !v.photosBlocked) remaining.textContent = t(v.label, v.labelVars); }).catch(() => {});
     set(
-      header(t("Pilih bingkai"), choose, step(1, 2)),
+      h("header", { class: "bar" }, h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: choose }, icon("back")), h("h1", {}, t("Hias & hantar")), remaining),
       preview,
-      h("div", { class: "optgroup" },
-        h("p", { class: "eyebrow" }, t("Bingkai")), frameRow,
-        many && layoutsFor(state.photos.length).length > 1 ? h("p", { class: "eyebrow" }, t("Susun atur")) : null, many ? layoutRow : null,
-        lookRow ? h("p", { class: "eyebrow" }, t("Rupa")) : null, lookRow,
-        stickerRow ? h("p", { class: "eyebrow" }, t("Pelekat")) : null, stickerRow,
-        nameField, nameInput),
-      bottom(h("button", { class: "btn primary", onclick: () => { state.name = nameInput.value || state.name; state.type = state.photos.length > 1 || isStrip() ? "strip" : "photo"; compose(); } }, t("Seterusnya")))
+      tabBar, panel,
+      h("div", { class: "hh-fields" },
+        h("label", { class: "field flat" }, t("Nama"), name),
+        h("label", { class: "field flat" }, h("span", {}, t("Kapsyen"), " ", h("em", {}, t("(pilihan)"))), msg)),
+      state.prompt ? h("p", { class: "prompt-note" }, h("b", {}, t("Cabaran")), state.prompt) : null,
+      failure?.node || null,
+      h("div", { class: "hh-bottom" }, consent.top, send, hint, failure?.secondary ? h("button", { type: "button", class: "hh-link", onclick: failure.secondary.run }, failure.secondary.label) : null, failure?.primary ? null : consent.line)
     );
+    check();
     await draw();
   }
 
@@ -452,32 +543,29 @@ export function create({ event, slug, go, mount, rerender }) {
     draw();
   }
 
-  /* ---------- 4. send ---------- */
+  /* ---------- 4. send (wish card, voice note, video, boomerang) ---------- */
   function compose() {
-    // Made up once for this send screen. If the answer to a send is lost and the guest presses Hantar again, the same id goes with it
-    // and the server hands back the memory it already stored instead of making a second one. A new screen (Tambah lagi) gets a new id.
-    const clientId = crypto.randomUUID();
+    // One id for this memory. If the answer to a send is lost and the guest presses Hantar again, the same id goes with it and the server
+    // hands back the memory it already stored. A new memory (Hantar satu lagi) gets a new id.
+    state.clientId ||= crypto.randomUUID();
     const isCard = state.type === "message";
     const isVideo = state.type === "video";
     const isClip = isVideo || state.type === "boomerang";
-    const isPhoto = state.type === "photo" || state.type === "strip";
     const auto = autoApproved(state.type);
+    const consent = consentPart(auto);
     const name = h("input", { type: "text", maxlength: 60, placeholder: t("Nama anda"), autocomplete: "name", value: state.name });
     const maxMsg = 400;
     const counter = h("span", {}, `${state.message.length} / ${maxMsg}`);
     const msg = h("textarea", { maxlength: maxMsg, rows: isCard ? 4 : 3, placeholder: isCard ? (state.prompt || t("Tulis ucapan anda…")) : t("Tulis sesuatu untuk {names}", { names }) }, state.message);
     const captions = h("textarea", { maxlength: 600, rows: 3, placeholder: t("Taip sari kata supaya saudara yang kurang mendengar dapat mengikuti.") }, state.captions || "");
-    const consent = h("input", { type: "checkbox", checked: state.consent });
-    const HINT = t("Tandakan persetujuan untuk menghantar");
-    const hint = h("span", { class: "hint" }, HINT);
-    const send = h("button", { class: "btn primary", disabled: true }, isCard ? t("Hantar ucapan") : t("Hantar"));
-    // `blocked` holds the reason when sending again cannot work (the wall is full, uploads are closed...): it stays on screen and the button stays off
-    let blocked = "";
+    const failure = problemBanner(state.sendError);
+    state.sendError = null;
+    const send = h("button", { class: "btn primary", disabled: true }, icon("send"), isCard ? t("Hantar ucapan") : t("Hantar"));
+    const hint = h("p", { class: "hh-hint", hidden: true });
     const check = () => {
-      const ok = consent.checked && name.value.trim() && (!isCard || msg.value.trim()) && !blocked;
+      const ok = name.value.trim() && (!isCard || msg.value.trim()) && consent.ok();
       send.disabled = !ok;
-      hint.textContent = blocked ? t(blocked) : HINT;
-      hint.classList.toggle("bad", Boolean(blocked));
+      hint.textContent = !name.value.trim() ? t("Taip nama anda untuk menghantar") : isCard && !msg.value.trim() ? t("Tulis ucapan anda untuk menghantar") : consent.hint;
       hint.hidden = Boolean(ok);
     };
 
@@ -491,43 +579,23 @@ export function create({ event, slug, go, mount, rerender }) {
     const tones = h("div", { class: "tones" }, cardToneOptions().map(([k, label]) =>
       h("button", { class: `tone tone-${k}${state.tone === k ? " on" : ""}`, "aria-label": label, "aria-pressed": String(state.tone === k), onclick: (e) => { state.tone = k; [...tones.children].forEach((b) => b.classList.remove("on")); e.currentTarget.classList.add("on"); drawCard(); } }, h("i"), h("span", {}, label))));
 
-    [name, msg, consent].forEach((el) => el.addEventListener("input", check));
+    [name, msg].forEach((el) => el.addEventListener("input", check));
     [name, msg].forEach((el) => el.addEventListener("input", drawCard));
+    consent.box?.addEventListener("change", check);
     msg.addEventListener("input", () => (counter.textContent = `${msg.value.length} / ${maxMsg}`));
-    consent.addEventListener("change", check);
-    send.addEventListener("click", async () => {
-      send.disabled = true; send.textContent = t("Menghantar…");
-      try {
-        state.name = name.value.trim(); state.message = msg.value.trim(); state.captions = isVideo ? captions.value.trim() : "";
-        try { localStorage.setItem("kenang-name", state.name); } catch { /* private mode */ }
-        const frame = isPhoto ? state.frame : isCard ? state.tone : "";
-        await getStore().addMemory(slug, { type: state.type, name: state.name, message: state.message, frame, prompt: state.prompt, captions: state.captions, clientId }, state.blob || null);
-        state.doneNow = state.prompt ? markDone(slug, state.prompt) : null;
-        state.lastBlob = isPhoto || isClip ? state.blob : null;
-        state.approved = auto;
-        sent();
-      } catch (err) {
-        console.error(err);
-        const failure = uploadError(err);
-        // A problem that sending again cannot fix stays on screen (under the button); a brief toast would only cover it.
-        if (failure.final) blocked = failure.text; else toast(t(failure.text));
-        send.textContent = isCard ? t("Hantar ucapan") : t("Hantar"); check();
-      }
-    });
-    const back = isCard ? choose : state.type === "voice" ? voice : isClip ? clipPreview : frameStep;
-    const consentText = auto
-      ? t("Kenangan ini boleh dipaparkan di dinding. Saya tidak memuat naik kandungan yang tidak sesuai.")
-      : t("Kenangan ini akan muncul di dinding selepas diluluskan oleh pengantin. Saya tidak memuat naik kandungan yang tidak sesuai.");
-    // thumbnail: the framed photo or the clip, tilted like a print on a table
-    const frameLabel = FRAMES().find(([k]) => k === state.frame)?.[1] || "";
-    const thumbUrl = state.blob && (isPhoto || isClip) ? URL.createObjectURL(state.blob) : "";
-    const extras = [state.look !== "none" ? looks().find(([k]) => k === state.look)?.[1] : "", ...state.stickers.map((k) => stickerOptions(event).find(([x]) => x === k)?.[1])].filter(Boolean).join(" · ");
-    const thumb = isPhoto && thumbUrl ? h("div", { class: "printrow" },
-      h("div", { class: "print" }, h("img", { src: thumbUrl, alt: "" })),
-      h("div", { class: "printinfo" }, h("p", { class: "eyebrow" }, t("Bingkai")), h("strong", { class: "serif" }, frameLabel), extras ? h("span", {}, extras) : null,
-        h("a", { class: "link", href: "#", onclick: (e) => { e.preventDefault(); frameStep(); } }, t("Tukar bingkai"))))
-      : isClip && thumbUrl ? h("div", { class: "printrow center" }, h("video", { class: "clipthumb", src: thumbUrl, muted: true, loop: true, autoplay: true, playsinline: true }))
-      : null;
+    const doSend = () => {
+      send.disabled = true;
+      state.name = name.value.trim(); state.message = msg.value.trim(); state.captions = isVideo ? captions.value.trim() : "";
+      try { localStorage.setItem("kenang-name", state.name); } catch { /* private mode */ }
+      consent.commit();
+      begin(consent.record(), compose);
+    };
+    send.addEventListener("click", failure?.primary ? () => failure.primary.run() : doSend);
+    if (failure?.primary) { send.replaceChildren(failure.primary.ico ? icon(failure.primary.ico) : "", failure.primary.label); send.disabled = false; }
+    const back = isCard ? choose : state.type === "voice" ? voice : clipPreview;
+    // thumbnail of the clip, tilted like a print on a table
+    const thumbUrl = state.blob && isClip ? URL.createObjectURL(state.blob) : "";
+    const thumb = isClip && thumbUrl ? h("div", { class: "printrow center" }, h("video", { class: "clipthumb", src: thumbUrl, muted: true, loop: true, autoplay: true, playsinline: true })) : null;
     set(
       header(isCard ? t("Tulis ucapan") : t("Hantar kenangan"), back, isCard ? null : step(2, 2)),
       isCard ? [card, tones] : thumb,
@@ -535,63 +603,90 @@ export function create({ event, slug, go, mount, rerender }) {
       h("label", { class: "field" }, t("Nama"), name),
       h("label", { class: "field" }, h("span", { class: "row" }, isCard ? h("span", {}, t("Ucapan")) : h("span", {}, t("Pesanan ringkas"), " ", h("em", {}, t("(pilihan)"))), counter), msg),
       isVideo ? h("label", { class: "field" }, t("Sari kata (boleh diedit)"), captions) : null,
-      h("label", { class: "consent" }, consent, h("span", {}, consentText)),
-      marketingOn ? h("p", { class: "legal-link" }, h("a", { href: "/privasi", target: "_blank", rel: "noopener" }, t("Notis privasi"))) : null,
-      bottom(send, hint)
+      failure?.node ? h("div", { class: "hh-wrap" }, failure.node) : null,
+      h("div", { class: "hh-bottom" }, consent.top, send, hint, failure?.secondary ? h("button", { type: "button", class: "hh-link", onclick: failure.secondary.run }, failure.secondary.label) : null, failure?.primary ? null : consent.line)
     );
     drawCard();
     check();
   }
 
-  /* ---------- 5. sent ---------- */
-  function sent() {
+  /* ---------- 5. thank you ---------- */
+  // Shown at the tap. The envelope seals and the print develops in 1.3 s while the request runs; the status line says when it is done.
+  function sent(promise, back) {
     stop();
-    const mine = state.lastBlob;
     const type = state.type;
+    const isPhoto = type === "photo" || type === "strip";
     const isClip = type === "video" || type === "boomerang";
     const isCard = type === "message";
+    const mine = isPhoto || isClip ? state.blob : null;
     const card = isCard ? { event, name: state.name, message: state.message, tone: state.tone } : null;
     const clipStory = mine && isClip ? { clip: mine, type, captions: state.captions } : null;
     const thanks = getStore().getSettings?.(slug).thanks;
     const live = state.approved;
-    const progress = state.doneNow && event.prompts?.length ? { done: state.doneNow.filter((p) => event.prompts.includes(p)).length, n: event.prompts.length } : null;
     const from = state.name;
     const share = feature(event, "share");
     const heroUrl = mine ? URL.createObjectURL(mine) : "";
+    const reduced = reducedMotion();
+    const status = h("p", { class: "ty-status", role: "status" }, h("span", { class: "dots", "aria-hidden": "true" }), t("Menghantar…"));
+    const extra = h("div", { class: "ty-extra" });
+    const env = envelope({ size: 0.38, state: "out", initials: initialsOf(event.couple.first, event.couple.second), liner: linerFor(event.theme?.decoration),
+      letter: isPhoto ? { photo: heroUrl, names: [event.couple.first, event.couple.second] } : { eyebrow: "", names: [event.couple.first, event.couple.second] } });
     const hero = isCard ? h("div", { class: `wishprev tilt tone-${state.tone}` }, h("div", { class: "wishin" }, h("span", { class: "orn", "aria-hidden": "true" }, "“"), h("p", {}, state.message), h("i", { class: "wr" }), h("b", {}, from || t("Tetamu"))))
       : isClip ? h("div", { class: "print dark tilt" }, h("video", { src: heroUrl, muted: true, loop: true, autoplay: true, playsinline: true }))
       : type === "voice" ? h("div", { class: "print dark tilt voicecard" }, icon("mic"))
-      : heroUrl ? h("div", { class: "print tilt" }, h("img", { src: heroUrl, alt: "" })) : null;
-    state.blob = null; state.message = ""; state.consent = false; state.prompt = ""; state.stickers = []; state.captions = ""; state.doneNow = null;
+      : heroUrl ? h("div", { class: `ty-print${reduced ? "" : " developing"}` }, h("img", { src: heroUrl, alt: "" }), h("i", { class: "dev", "aria-hidden": "true" }), h("i", { class: "warm", "aria-hidden": "true" }), h("span", { class: "cap" }, from ? `${from} · ${event.dateLabel || ""}` : event.dateLabel || "")) : null;
     const saveRaw = async () => {
       if (card) return shareOrSave(await messageCard(card), "ucapan.jpg", hashtagLine);
       if (mine) return shareOrSave(mine, isClip ? `kenangan.${clipExt(mine)}` : "kenangan.jpg", hashtagLine);
     };
+    const copy = h("button", { type: "button", onclick: async () => {
+      try { await navigator.clipboard.writeText(event.hashtag); } catch { /* the chip text can still be selected by hand */ }
+      copy.lastChild.textContent = t("Disalin"); setTimeout(() => (copy.lastChild.textContent = t("Salin")), 2000);
+    } }, icon("copy"), h("span", {}, t("Salin")));
+    const left = h("span", { class: "ty-left" });
+    const another = h("button", { class: "btn primary", onclick: () => { state.clientId = null; choose(); } }, icon("camera"), t("Hantar satu lagi"));
     set(
-      h("div", { class: "sent" },
-        h("div", { class: "herowrap" }, hero, h("img", { class: "stamp", src: "/brand/seal-w.png", alt: "" })),
-        h("div", { class: "sent-text" }, h("h1", {}, from ? t("Terima kasih, {name}", { name: from }) : t("Terima kasih!")), h("p", {}, live ? t("Kenangan anda kini di dinding.") : t("Kenangan anda telah dihantar. Ia akan muncul di dinding selepas diluluskan oleh pengantin."))),
-        progress ? h("p", { class: `badge${progress.done === progress.n ? " seal" : ""}` }, h("b", {}, `${progress.done} / ${progress.n}`), progress.done === progress.n ? t("Juara Cabaran · lencana anda sudah dimeterai") : t("Cabaran selesai")) : null,
-        thanks ? h("p", { class: "thanks" }, `“${thanks}”`, h("span", {}, ` · ${names}`)) : null),
-      h("div", { class: "sent-actions" },
-        share && (card || (mine && !isClip) || clipStory) ? h("button", { class: "btn primary", onclick: async (e) => {
-          const btn = e.currentTarget; btn.disabled = true;
-          try {
-            if (clipStory) {
-              if (!canStoryVideo()) await shareOrSave(clipStory.clip, `kenangan.${clipExt(clipStory.clip)}`, hashtagLine);
-              else {
-                const out = await storyVideo({ event, clip: clipStory.clip, type: clipStory.type, from, captions: clipStory.captions, onProgress: ({ at, total }) => (btn.lastChild.textContent = t("Menyediakan video Story… {at}/{total} saat", { at: Math.floor(at), total: Math.ceil(total) })) });
-                await shareOrSave(out.blob, `story.${out.ext}`, hashtagLine);
-              }
-            } else await shareOrSave(await storyCard({ event, image: card ? await messageCard(card) : mine, from }), "story.jpg", hashtagLine);
-          } catch (err) { console.error(err); toast(t("Kad Story tidak dapat disediakan.")); }
-          btn.disabled = false; btn.lastChild.textContent = t("Kongsi ke Story");
-        } }, icon("share"), t("Kongsi ke Story")) : null,
-        h("div", { class: "pair" },
-          share && (card || mine) ? h("button", { class: "btn light", onclick: saveRaw }, icon("download"), t("Simpan")) : null,
-          h("button", { class: "btn light", onclick: choose }, icon("plus"), t("Tambah lagi"))),
-        h("a", { class: "link center", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, t("Lihat dinding kenangan")))
-    );
+      h("div", { class: "ty" },
+        h("div", { class: "ty-env" }, env.el),
+        h("h1", {}, t("Kenangan anda telah dimeterai")),
+        status,
+        hero,
+        extra,
+        event.hashtag ? h("span", { class: "gl-chip" }, event.hashtag, copy) : null,
+        h("div", { class: "ty-actions" },
+          another,
+          h("a", { class: "ty-wall", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, h("span", {}, t("Lihat dinding kenangan")), left),
+          share && (card || mine) ? h("div", { class: "ty-more" },
+            h("button", { class: "hh-link", onclick: async (e) => {
+              const btn = e.currentTarget; btn.disabled = true;
+              try {
+                if (clipStory) {
+                  if (!canStoryVideo()) await shareOrSave(clipStory.clip, `kenangan.${clipExt(clipStory.clip)}`, hashtagLine);
+                  else {
+                    const out = await storyVideo({ event, clip: clipStory.clip, type: clipStory.type, from, captions: clipStory.captions, onProgress: ({ at, total }) => (btn.textContent = t("Menyediakan video Story… {at}/{total} saat", { at: Math.floor(at), total: Math.ceil(total) })) });
+                    await shareOrSave(out.blob, `story.${out.ext}`, hashtagLine);
+                  }
+                } else await shareOrSave(await storyCard({ event, image: card ? await messageCard(card) : mine, from }), "story.jpg", hashtagLine);
+              } catch (err) { console.error(err); toast(t("Kad Story tidak dapat disediakan.")); }
+              btn.disabled = false; btn.textContent = t("Kongsi ke Story");
+            } }, t("Kongsi ke Story")),
+            h("button", { class: "hh-link", onclick: saveRaw }, t("Simpan"))) : null)));
+    env.play("send");
+    const finish = () => {
+      status.replaceChildren(icon(live ? "check" : "timer"), live ? t("Dihantar · kini di dinding kenangan") : t("Dihantar · akan dipaparkan selepas diluluskan pengantin"));
+      status.classList.add("done");
+      const doneNow = state.prompt ? markDone(slug, state.prompt) : null;
+      const progress = doneNow && event.prompts?.length ? { done: doneNow.filter((p) => event.prompts.includes(p)).length, n: event.prompts.length } : null;
+      if (progress) extra.append(h("p", { class: `badge${progress.done === progress.n ? " seal" : ""}` }, h("b", {}, `${progress.done} / ${progress.n}`), progress.done === progress.n ? t("Juara Cabaran · lencana anda sudah dimeterai") : t("Cabaran selesai")));
+      if (thanks) extra.append(h("p", { class: "thanks" }, `“${thanks}”`, h("span", {}, ` · ${names}`)));
+      state.message = ""; state.prompt = ""; state.stickers = []; state.captions = ""; state.clientId = null;
+      getStore().capacity?.(slug)?.then((cap) => { const v = capacityView(cap); if (v.label && !v.photosBlocked) left.textContent = t(v.label, v.labelVars); }).catch(() => {});
+    };
+    promise.then(finish, (err) => {
+      console.error(err);
+      state.sendError = uploadError(err);
+      back();
+    });
   }
 
   choose();

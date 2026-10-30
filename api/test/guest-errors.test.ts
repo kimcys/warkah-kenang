@@ -32,7 +32,7 @@ describe("uploadError: the reason a guest is given", () => {
   it("tells the different 403 reasons apart by code, and gives a general message for a 403 with no reason", () => {
     const texts = ["uploads_closed", "photo_limit", "event_full", "not_in_package"].map((c) => uploadError(apiErr(c, 403)).text);
     expect(new Set(texts).size).toBe(4);
-    expect(uploadError(statusErr(403))).toEqual({ text: "Maaf, tidak dapat menghantar. Cuba lagi.", final: false });
+    expect(uploadError(statusErr(403))).toMatchObject({ text: "Maaf, tidak dapat menghantar. Cuba lagi.", final: false });
   });
 
   it("understands the older store's errors, which carry only a status", () => {
@@ -45,13 +45,13 @@ describe("uploadError: the reason a guest is given", () => {
 
   it("recognises a dropped connection however the browser words it, and treats it as worth retrying", () => {
     for (const err of [new TypeError("Failed to fetch"), new TypeError("Load failed"), new TypeError("NetworkError when attempting to fetch resource."), new DOMException("x", "AbortError"), new DOMException("x", "TimeoutError")]) {
-      expect(uploadError(err), String(err)).toEqual({ text: "Tiada sambungan internet. Semak sambungan anda dan cuba lagi.", final: false });
+      expect(uploadError(err), String(err)).toMatchObject({ text: "Tiada sambungan internet. Semak sambungan anda dan cuba lagi.", final: false });
     }
   });
 
   it("falls back to the general message for anything it does not know, and never throws", () => {
     for (const err of [new Error("boom"), undefined, null, {}, "text", 42]) {
-      expect(uploadError(err as any), String(err)).toEqual({ text: "Maaf, tidak dapat menghantar. Cuba lagi.", final: false });
+      expect(uploadError(err as any), String(err)).toMatchObject({ text: "Maaf, tidak dapat menghantar. Cuba lagi.", final: false });
     }
   });
 });
@@ -130,7 +130,7 @@ describe("the real server's refusals, as the guest would meet them", () => {
     const { cookie, ev } = await event(h);
     await h.call("PATCH", `/api/events/${ev.id}`, { acceptingUploads: false }, cookie);
     const r = uploadError(await attempt(guestStore(h).addMemory(ev.slug, { type: "message", name: "A", message: "x" })));
-    expect(r).toEqual({ text: expect.stringMatching(/menutup muat naik/), final: true });
+    expect(r).toMatchObject({ text: expect.stringMatching(/menutup muat naik/), final: true });
   });
 
   it("a wall past its window", async () => {
@@ -138,14 +138,14 @@ describe("the real server's refusals, as the guest would meet them", () => {
     const { ev } = await event(h);
     h.clock.now = Date.parse("2027-01-15T23:59:59+08:00") + 3 * 86_400_000 + 1;
     const r = uploadError(await attempt(guestStore(h).addMemory(ev.slug, { type: "message", name: "A", message: "x" })));
-    expect(r).toEqual({ text: expect.stringMatching(/sudah ditutup/), final: true });
+    expect(r).toMatchObject({ text: expect.stringMatching(/sudah ditutup/), final: true });
   });
 
   it("a video on the free package", async () => {
     const h = harness();
     const { ev } = await event(h);
     const r = uploadError(await attempt(guestStore(h).addMemory(ev.slug, { type: "video", name: "A" }, new Blob([mp4("video/mp4")], { type: "video/mp4" }))));
-    expect(r).toEqual({ text: expect.stringMatching(/tidak tersedia/), final: true });
+    expect(r).toMatchObject({ text: expect.stringMatching(/tidak tersedia/), final: true });
   });
 
   it("a file that is too large, and one that is not what it claims", async () => {
@@ -153,15 +153,15 @@ describe("the real server's refusals, as the guest would meet them", () => {
     const { ev } = await event(h);
     const store = guestStore(h);
     const big = new Blob([jpeg(LIMITS.imageBytes + 1)], { type: "image/jpeg" });
-    expect(uploadError(await attempt(store.addMemory(ev.slug, { type: "photo", name: "A" }, big)))).toEqual({ text: expect.stringMatching(/terlalu besar/), final: false });
+    expect(uploadError(await attempt(store.addMemory(ev.slug, { type: "photo", name: "A" }, big)))).toMatchObject({ text: expect.stringMatching(/terlalu besar/), final: false });
     const fake = new Blob([new Uint8Array(100)], { type: "image/jpeg" });
-    expect(uploadError(await attempt(store.addMemory(ev.slug, { type: "photo", name: "A" }, fake)))).toEqual({ text: expect.stringMatching(/tidak disokong/), final: false });
+    expect(uploadError(await attempt(store.addMemory(ev.slug, { type: "photo", name: "A" }, fake)))).toMatchObject({ text: expect.stringMatching(/tidak disokong/), final: false });
   });
 
   it("an event that does not exist", async () => {
     const h = harness();
     const r = uploadError(await attempt(guestStore(h).addMemory("no-such-event", { type: "message", name: "A", message: "x" })));
-    expect(r).toEqual({ text: expect.stringMatching(/tidak dijumpai/), final: true });
+    expect(r).toMatchObject({ text: expect.stringMatching(/tidak dijumpai/), final: true });
   });
 
   it("a wall at the hard ceiling", async () => {
@@ -173,7 +173,7 @@ describe("the real server's refusals, as the guest would meet them", () => {
     try {
       const store = guestStore(h);
       await store.addMemory(ev.slug, { type: "message", name: "A", message: "1" });
-      expect(uploadError(await attempt(store.addMemory(ev.slug, { type: "message", name: "A", message: "2" })))).toEqual({ text: expect.stringMatching(/sudah penuh/), final: true });
+      expect(uploadError(await attempt(store.addMemory(ev.slug, { type: "message", name: "A", message: "2" })))).toMatchObject({ text: expect.stringMatching(/sudah penuh/), final: true });
     } finally {
       limits.maxMemoriesPerEvent = original;
     }
@@ -185,7 +185,7 @@ describe("the real server's refusals, as the guest would meet them", () => {
     const store = guestStore(h);
     let failure = null;
     for (let i = 0; i < 41 && !failure; i++) failure = await attempt(store.addMemory(ev.slug, { type: "message", name: "A", message: `m${i}` }));
-    expect(uploadError(failure)).toEqual({ text: expect.stringMatching(/Terlalu ramai/), final: false });
+    expect(uploadError(failure)).toMatchObject({ text: expect.stringMatching(/Terlalu ramai/), final: false });
   });
 
   it("no connection at all", async () => {
@@ -193,7 +193,7 @@ describe("the real server's refusals, as the guest would meet them", () => {
     const { ev } = await event(h);
     const offline = (async () => { throw new TypeError("Failed to fetch"); }) as unknown as typeof fetch;
     const r = uploadError(await attempt(guestStore(h, offline).addMemory(ev.slug, { type: "message", name: "A", message: "x" })));
-    expect(r).toEqual({ text: expect.stringMatching(/Tiada sambungan/), final: false });
+    expect(r).toMatchObject({ text: expect.stringMatching(/Tiada sambungan/), final: false });
   });
 
   it("a comment or reaction on a memory the couple has since removed", async () => {
@@ -201,8 +201,8 @@ describe("the real server's refusals, as the guest would meet them", () => {
     const { ev } = await event(h);
     const store = guestStore(h);
     const gone = crypto.randomUUID();
-    expect(commentError(await attempt(store.addComment(ev.slug, gone, { name: "A", text: "x" })))).toEqual({ text: "Kenangan ini sudah tiada.", final: true });
-    expect(reactionError(await attempt(store.react(ev.slug, gone, "❤️")))).toEqual({ text: "Kenangan ini sudah tiada.", final: true });
+    expect(commentError(await attempt(store.addComment(ev.slug, gone, { name: "A", text: "x" })))).toMatchObject({ text: "Kenangan ini sudah tiada.", final: true });
+    expect(reactionError(await attempt(store.react(ev.slug, gone, "❤️")))).toMatchObject({ text: "Kenangan ini sudah tiada.", final: true });
   });
 });
 

@@ -60,13 +60,13 @@ function reason(err) {
 /** Reasons where sending again cannot work, so the screen keeps the explanation and switches the button off. */
 const FINAL = new Set(["wallClosed", "uploadsClosed", "photoLimit", "wallFull", "notInPackage", "notFound"]);
 
-/** For a memory that failed to send: { text, final }. `final` means trying again is pointless. */
+/** For a memory that failed to send: { text, final, kind }. `final` means trying again is pointless; `kind` is the reason in one word. */
 export function uploadError(err) {
   const r = reason(err);
   const text = { network: MSG.network, busy: MSG.busy, wallClosed: MSG.wallClosed, uploadsClosed: MSG.uploadsClosed, photoLimit: MSG.photoLimit,
     wallFull: MSG.wallFull, notInPackage: MSG.notInPackage, tooLarge: MSG.tooLarge, unsupported: MSG.unsupported, notFound: MSG.notFound,
     incomplete: MSG.incomplete, server: MSG.server }[r] ?? MSG.sendFailed;
-  return { text, final: FINAL.has(r) };
+  return { text, final: FINAL.has(r), kind: r };
 }
 
 /** For a comment that failed to send. */
