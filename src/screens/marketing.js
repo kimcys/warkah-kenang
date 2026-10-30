@@ -2,6 +2,8 @@ import { h, icon } from "../lib/dom.js";
 import { langSwitch, t } from "../lib/i18n.js";
 import { PRICING, upgradePriceRM } from "../lib/pricing.js";
 import { phoneLabel, setPageMeta, whatsappLink } from "../lib/site.js";
+import { envelope } from "../lib/envelope.js";
+import { reducedMotion, setReducedMotion, storedMotion } from "../lib/motion.js";
 
 // The public pages: the home page (/) and the pricing page (/harga). They sell Warkah Kenang to couples; the couple's sign-up
 // and everything after it is at /app. Copy is Malay with English through t() (the switch in the top bar), like the guest pages.
@@ -37,7 +39,15 @@ export function siteFooter({ go }) {
         link(go, "/", t("Utama")), link(go, "/harga", t("Harga")), link(go, "/privasi", t("Notis Privasi")), link(go, "/terma", t("Terma Perkhidmatan")), link(go, "/demo", t("Contoh dinding")), link(go, "/app", t("Log masuk pasangan")), link(go, "/join", t("Saya tetamu: masukkan kod"))),
       h("div", {}, h("strong", {}, t("Hubungi kami")),
         h("a", { href: whatsappLink("Salam, saya mahu tanya tentang Warkah Kenang."), target: "_blank", rel: "noopener" }, `WhatsApp ${phoneLabel}`),
-        h("p", { class: "fine" }, t("Pembayaran melalui WhatsApp dan pindahan bank buat masa ini. Kami aktifkan pakej anda selepas pembayaran diterima.")))));
+        h("p", { class: "fine" }, t("Pembayaran melalui WhatsApp dan pindahan bank buat masa ini. Kami aktifkan pakej anda selepas pembayaran diterima.")),
+        motionToggle())));
+}
+
+// "Kurangkan gerakan": for people who have not turned motion down on their phone. Remembered on this device only, never sent to Warkah.
+function motionToggle() {
+  const label = () => (storedMotion(localStorage) ? t("Gerakan penuh") : t("Kurangkan gerakan"));
+  const b = h("button", { type: "button", class: "motion-toggle", onclick: () => { setReducedMotion(!storedMotion(localStorage)); b.textContent = label(); } }, label());
+  return b;
 }
 
 const section = (id, cls, ...kids) => h("section", { class: `site-sec ${cls || ""}`, id: id || null }, h("div", { class: "site-wrap" }, ...kids));
@@ -46,7 +56,7 @@ const heading = (eyebrow, title, sub) => h("div", { class: "site-title" }, h("p"
 const STEPS = () => [
   ["1", t("Cipta majlis anda"), t("Daftar dengan e-mel, isi nama dan tarikh. Mula percuma, tanpa kad kredit.")],
   ["2", t("Kongsi kod QR"), t("Cetak standee atau letak pautan di kad jemputan. Tetamu imbas dan terus hantar, tanpa aplikasi dan tanpa akaun.")],
-  ["3", t("Kumpul kenangan"), t("Anda lulus dahulu atau biarkan terus ke dinding. Paparkan di skrin majlis dan muat turun selepas itu.")]
+  ["3", t("Kumpul kenangan"), t("Anda luluskan dahulu atau biarkan terus ke dinding. Paparkan di skrin majlis dan muat turun selepas itu.")]
 ];
 
 const GUEST_FEATURES = () => [
@@ -134,24 +144,63 @@ const INCLUDED = () => [
 const faqList = () => h("div", { class: "faq" }, FAQ().map(([q, a]) => h("details", {}, h("summary", {}, q), h("p", {}, a))));
 
 /* ---------- pages ---------- */
+// The hero picture: a sample couple's envelope. It opens once per visit (about 1.6 s; a tap, a key or a scroll skips it), then three
+// notes land around it. With reduced motion, or on a return visit, it is simply open. Decorative, so hidden from screen readers.
+function heroArt() {
+  const env = envelope({ initials: "A·A", liner: "songket", size: 1.05, state: "closed", letter: { eyebrow: [t("Majlis Resepsi")], names: ["Aiman", "Alyana"], line: t("Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.") } });
+  const art = h("div", { class: "hero-art", "aria-hidden": "true" }, env.el,
+    h("div", { class: "art-card tone-cream a1" }, h("p", {}, "“", t("Semoga berkekalan hingga ke syurga."), "”"), h("small", {}, "Mak Long")),
+    h("div", { class: "art-card tone-maroon a2" }, icon("mic"), h("small", {}, t("Nota suara · 0:12"))),
+    h("div", { class: "art-card tone-sage a3" }, h("p", {}, "“", t("Tahniah! Bahagia selalu."), "”"), h("small", {}, "Kak Ain")));
+  let seen = false;
+  try { seen = sessionStorage.getItem("kenang-hero-seen") === "1"; } catch { /* private mode */ }
+  const settle = () => art.classList.add("settled");
+  if (seen || reducedMotion()) { env.set("out"); settle(); return art; }
+  let player = null, skipped = false;
+  const skip = () => { if (skipped) return; skipped = true; player?.finish(); settle(); for (const ev of ["pointerdown", "keydown", "wheel"]) window.removeEventListener(ev, skip); };
+  const start = setTimeout(() => {
+    try { sessionStorage.setItem("kenang-hero-seen", "1"); } catch { /* private mode */ }
+    player = env.play("open", () => setTimeout(settle, 300));
+  }, 500);
+  for (const ev of ["pointerdown", "keydown", "wheel"]) window.addEventListener(ev, skip, { passive: true });
+  art.addEventListener("remove", () => clearTimeout(start));
+  return art;
+}
+
+// Sections fade up as they come into view (transform and opacity only). Not at all with reduced motion. Anything above the bottom of the
+// screen is shown, so a jump straight down the page (an anchor link) never leaves the sections it skipped invisible.
+function revealOnScroll(root) {
+  if (reducedMotion()) return;
+  const pending = new Set(root.querySelectorAll(".site-title, .steps li, .feat, .plan-card, .faq details, .site-final .site-wrap"));
+  let i = 0;
+  for (const el of pending) { el.classList.add("rv"); el.style.setProperty("--i", String(i++ % 3)); }
+  let queued = false;
+  const check = () => {
+    queued = false;
+    const edge = window.innerHeight * 0.94;
+    for (const el of pending) if (!el.isConnected || el.getBoundingClientRect().top < edge) { el.classList.add("rv-in"); pending.delete(el); }
+    if (!pending.size) { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); }
+  };
+  const on = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+  window.addEventListener("scroll", on, { passive: true });
+  window.addEventListener("resize", on);
+  requestAnimationFrame(() => requestAnimationFrame(check)); // once it is on the page: whatever is already in view
+}
+
 export function home(ctx) {
   const { go } = ctx;
   setPageMeta("Warkah Kenang: dinding kenangan majlis anda", t("Tetamu hantar gambar, video, ucapan dan nota suara melalui kod QR. Tanpa aplikasi. Mula percuma."));
-  return h("div", { class: "site-page" },
+  const page = h("div", { class: "site-page" },
     siteHeader(ctx, "home"),
     h("section", { class: "site-hero" },
       h("div", { class: "site-wrap hero-grid" },
         h("div", { class: "hero-copy" },
           h("p", { class: "hero-eyebrow" }, t("Setiap jemputan, satu kenangan.")),
           h("h1", {}, t("Dinding kenangan majlis anda, daripada telefon setiap tetamu")),
-          h("p", { class: "hero-lead" }, t("Tetamu mengimbas satu kod QR dan menghantar gambar, video, ucapan dan nota suara. Anda lulus dan simpan semuanya di satu tempat. Tanpa aplikasi.")),
+          h("p", { class: "hero-lead" }, t("Tetamu mengimbas satu kod QR dan menghantar gambar, video, ucapan dan nota suara. Anda luluskan dan simpan semuanya di satu tempat. Tanpa aplikasi.")),
           h("div", { class: "hero-cta" }, cta(go, t("Cipta majlis percuma")), cta(go, t("Lihat contoh dinding"), "/demo", "btn ghost big")),
           h("p", { class: "hero-note" }, t("Tanpa kad kredit. Dibuat di Malaysia."))),
-        h("div", { class: "hero-art", "aria-hidden": "true" },
-          h("div", { class: "art-card tone-cream a1" }, h("p", {}, "“", t("Semoga berkekalan hingga ke syurga."), "”"), h("small", {}, "Mak Long")),
-          h("div", { class: "art-photo" }, icon("camera"), h("small", {}, t("Swafoto berbingkai"))),
-          h("div", { class: "art-card tone-maroon a2" }, icon("mic"), h("small", {}, t("Nota suara · 0:12"))),
-          h("div", { class: "art-card tone-sage a3" }, h("p", {}, "“", t("Tahniah! Bahagia selalu."), "”"), h("small", {}, "Kak Ain"))))),
+        heroArt())),
 
     section("cara", "", heading(t("Cara ia berfungsi"), t("Tiga langkah, sebelum hari majlis")),
       h("ol", { class: "steps" }, STEPS().map(([n, title, body]) => h("li", {}, h("span", { class: "step-n" }, n), h("h3", {}, title), h("p", {}, body))))),
@@ -173,6 +222,8 @@ export function home(ctx) {
       h("p", {}, t("Cipta majlis percuma dalam beberapa minit.")),
       cta(go, t("Cipta majlis percuma")))),
     siteFooter(ctx));
+  revealOnScroll(page);
+  return page;
 }
 
 export function pricing(ctx) {

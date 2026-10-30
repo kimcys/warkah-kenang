@@ -107,3 +107,13 @@ describe("palette contrast", () => {
     });
   }
 });
+
+import { MOTION_KEY, storedMotion } from "../../src/lib/motion.js";
+describe("the app's own reduced-motion setting", () => {
+  it("is on only when it was set on this device, and never throws on blocked storage", () => {
+    expect(storedMotion({ getItem: (k: string) => (k === MOTION_KEY ? "reduce" : null) })).toBe(true);
+    expect(storedMotion({ getItem: () => null })).toBe(false);
+    expect(storedMotion({ getItem: () => { throw new Error("blocked"); } })).toBe(false);
+    expect(storedMotion(undefined)).toBe(false);
+  });
+});

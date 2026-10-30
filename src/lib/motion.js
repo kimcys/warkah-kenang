@@ -1,7 +1,22 @@
 // Motion helpers shared by the ceremonies (welcome opening, Hantar seal, closed wall). Plain functions, no library.
 // Rule from the design: motion never blocks a tap or reading, and with reduced motion every sequence jumps to its end state.
 
-export const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const MOTION_KEY = "kenang-motion";
+
+/** "reduce" when the person turned motion down on this device (the "Kurangkan gerakan" link); kept here only, never sent anywhere. */
+export function storedMotion(storage) { try { return storage?.getItem(MOTION_KEY) === "reduce"; } catch { return false; } }
+
+/** Reduced motion if the phone asks for it, or if it was turned down in the app. */
+export const reducedMotion = () => (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) || (typeof localStorage !== "undefined" && storedMotion(localStorage));
+
+/** Turns the app's own reduced-motion setting on or off, and applies it to the page (the stylesheet watches html[data-reduce-motion]). */
+export function setReducedMotion(on) {
+  try { on ? localStorage.setItem(MOTION_KEY, "reduce") : localStorage.removeItem(MOTION_KEY); } catch { /* private mode: it lasts for this page only */ }
+  if (typeof document !== "undefined") document.documentElement.toggleAttribute("data-reduce-motion", on);
+}
+
+/** Applies the stored setting at start-up. */
+export const applyMotionPreference = () => { if (typeof document !== "undefined" && typeof localStorage !== "undefined" && storedMotion(localStorage)) document.documentElement.setAttribute("data-reduce-motion", ""); };
 
 /**
  * Plays a list of [state, delayMs] steps, calling apply(state) at each delay. With `reduced` it applies only the last state, at once.

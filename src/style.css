@@ -49,6 +49,7 @@
   --radius: var(--r-panel); --shadow: 0 30px 60px -24px rgba(43, 27, 24, 0.4);
 }
 @media (prefers-reduced-motion: reduce) { :root { --t-move: 150ms; --t-settle: 150ms; --t-ceremony: 150ms; } }
+html[data-reduce-motion] { --t-move: 150ms; --t-settle: 150ms; --t-ceremony: 150ms; }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
 body { background: #E2D7C6; color: var(--text); font-family: var(--body); font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased; font-synthesis: none; }
@@ -117,6 +118,7 @@ a:hover { text-decoration: underline; }
 
 .toast { position: fixed; left: 50%; bottom: 28px; z-index: 50; transform: translateX(-50%); min-height: 48px; display: flex; align-items: center; padding: 11px 18px; border-radius: var(--r-field); background: rgba(43, 27, 24, 0.94); color: #FBF6EE; font-size: 0.85rem; max-width: 90vw; }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 150ms !important; transition-delay: 0s !important; animation: none !important; scroll-behavior: auto !important; } }
+html[data-reduce-motion] *, html[data-reduce-motion] *::before, html[data-reduce-motion] *::after { transition-duration: 150ms !important; transition-delay: 0s !important; animation: none !important; scroll-behavior: auto !important; }
 html[data-large] { font-size: 125%; }
 html[data-large] .muted, html[data-large] .eyebrow { font-size: max(1rem, 0.85em); }
 
@@ -1638,3 +1640,21 @@ button.env-seal { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .page.slideshow .sprogress { height: calc(var(--u) * 6); }
 @keyframes gin { from { opacity: 0; transform: translateY(calc(var(--u) * -18)) rotate(-1.2deg) scale(0.97); } to { opacity: 1; transform: none; } }
 .page.slideshow .gtile.in { animation: gin 1.2s var(--ease-standard) forwards; }
+
+/* ---------- public site: the hero envelope, scroll reveals, the motion switch ---------- */
+.hero-art .env { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; }
+.hero-art .art-card { z-index: 2; opacity: 0; transform: translateY(12px) rotate(var(--r, 0deg)); transition: opacity 320ms var(--ease-standard), transform 320ms var(--ease-standard); }
+.hero-art .a2 { transition-delay: 120ms; } .hero-art .a3 { transition-delay: 240ms; }
+.hero-art.settled .art-card { opacity: 1; transform: rotate(var(--r, 0deg)); }
+/* the notes sit around the letter, never over the names on it */
+.hero-art .art-card.a1 { top: 236px; left: 2%; --r: -4deg; }
+.hero-art .art-card.a2 { top: 14px; left: -9%; width: 150px; --r: 3deg; }
+@media (max-width: 760px) { .hero-art .art-card.a1 { display: none; } .hero-art .art-card.a2 { top: 248px; left: 0; width: 150px; } .hero-art .art-card.a3 { top: 232px; right: 0; width: 160px; } }
+.hero-art .art-card.a3 { top: 196px; right: 0; --r: 5deg; }
+.hero-art .env { --env-stock: color-mix(in srgb, var(--c-cream) 65%, #fff); --env-shade: color-mix(in srgb, var(--c-cream) 93%, var(--ink)); --env-card: color-mix(in srgb, var(--c-cream) 40%, #fff); }
+.rv { opacity: 0; transform: translateY(12px); transition: opacity 320ms var(--ease-standard) calc(var(--i, 0) * 70ms), transform 320ms var(--ease-standard) calc(var(--i, 0) * 70ms); }
+.rv.rv-in { opacity: 1; transform: none; }
+@media print { .rv { opacity: 1 !important; transform: none !important; } }
+.motion-toggle { margin-top: 10px; padding: 0; min-height: 44px; border: 0; border-bottom: 1px solid var(--accent); background: none; color: var(--on-ink2, #E8D8C2); font-size: 0.8125rem; }
+.staff-results { padding: 0 20px; }
+.staff-results .panel { margin: 0 0 14px; }

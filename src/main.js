@@ -16,6 +16,7 @@ import { account } from "./screens/account.js";
 import { report } from "./screens/report.js";
 import { quiz } from "./screens/quiz.js";
 import { t } from "./lib/i18n.js";
+import { applyMotionPreference } from "./lib/motion.js";
 import { statusPage } from "./screens/status.js";
 import { home, pricing } from "./screens/marketing.js";
 import { privacyPage, termsPage } from "./screens/legal.js";
@@ -76,4 +77,5 @@ async function render() {
   window.scrollTo(0, 0);
 }
 
+applyMotionPreference(); // the "Kurangkan gerakan" setting, before anything moves
 render();

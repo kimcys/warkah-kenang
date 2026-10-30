@@ -2,6 +2,8 @@
 import couple from "./i18n-en-couple/index.js";
 
 const BASE = {
+  "Kurangkan gerakan": "Reduce motion",
+  "Gerakan penuh": "Full motion",
   "Menunggu kelulusan · hanya anda nampak": "Waiting for approval · only you can see this",
   "Baru · anda": "New · you",
   "Reaksi untuk kenangan {name}": "Reactions for {name}'s memory",
@@ -374,7 +376,7 @@ const BASE = {
   "Kongsi kod QR": "Share the QR code",
   "Cetak standee atau letak pautan di kad jemputan. Tetamu imbas dan terus hantar, tanpa aplikasi dan tanpa akaun.": "Print the standee or put the link on your invitation. Guests scan and send straight away, no app and no account.",
   "Kumpul kenangan": "Collect memories",
-  "Anda lulus dahulu atau biarkan terus ke dinding. Paparkan di skrin majlis dan muat turun selepas itu.": "Approve first or let everything go straight to the wall. Show it on a screen at the event and download it afterwards.",
+  "Anda luluskan dahulu atau biarkan terus ke dinding. Paparkan di skrin majlis dan muat turun selepas itu.": "Approve first or let everything go straight to the wall. Show it on a screen at the event and download it afterwards.",
   "Swafoto berbingkai": "Framed selfies",
   "Ambil gambar dengan bingkai majlis, tapis dan pelekat.": "Take photos with your event frame, filters and stickers.",
   "Muat naik dari galeri": "Upload from the gallery",
@@ -447,7 +449,7 @@ const BASE = {
   "Tiada aplikasi untuk tetamu": "No app for guests",
   "Tetamu hantar gambar, video, ucapan dan nota suara melalui kod QR. Tanpa aplikasi. Mula percuma.": "Guests send photos, video, wishes and voice notes through a QR code. No app. Start free.",
   "Dinding kenangan majlis anda, daripada telefon setiap tetamu": "Your event's memory wall, from every guest's phone",
-  "Tetamu mengimbas satu kod QR dan menghantar gambar, video, ucapan dan nota suara. Anda lulus dan simpan semuanya di satu tempat. Tanpa aplikasi.": "Guests scan one QR code and send photos, video, wishes and voice notes. You approve and keep everything in one place. No app.",
+  "Tetamu mengimbas satu kod QR dan menghantar gambar, video, ucapan dan nota suara. Anda luluskan dan simpan semuanya di satu tempat. Tanpa aplikasi.": "Guests scan one QR code and send photos, video, wishes and voice notes. You approve and keep everything in one place. No app.",
   "Cipta majlis percuma": "Create a free event",
   "Lihat contoh dinding": "See an example wall",
   "Tanpa kad kredit. Dibuat di Malaysia.": "No credit card. Made in Malaysia.",

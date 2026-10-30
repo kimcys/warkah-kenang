@@ -220,6 +220,15 @@ Do this on the day of an event, or send a few photos first to an event with appr
 5. [ ] While it runs, send a photo from a phone: it appears gently, one tile at a time, and the line at the bottom says who added what.
 6. [ ] Turn the laptop's wifi off for a minute: the wall keeps showing what it has, with one quiet line "Tiada sambungan…", and carries on by itself when the wifi returns.
 
+## The public site (Sampul, phase 7)
+
+1. [ ] Open the home page in a fresh tab. The envelope in the top picture **opens by itself** (about a second and a half), then three notes land around it. Open the home page again in the same tab: it is already open. Tap or scroll while it opens: it jumps to the end at once.
+2. [ ] On a phone with **Reduce motion** turned on in the phone's settings: the envelope is simply open and nothing slides in as you scroll.
+3. [ ] At the foot of the page, tap **Kurangkan gerakan**: it becomes "Gerakan penuh", and after a reload nothing animates. (This is kept on that phone only.)
+4. [ ] Scroll down the home page: each section fades up gently as it comes into view. Jump straight to the bottom with a menu link: nothing you skipped is left blank.
+5. [ ] Switch to **EN**: the whole home page, the pricing page and the footer read naturally in English (no Malay left over).
+6. [ ] Sign in as Warkah staff and open `/app/admin`: search for a wedding by email, activate a package: the confirm shows the names and the amount and says it cannot be undone from that screen.
+
 For each `[!]`, send me:
 - **What you did**, step by step, and **what you expected**.
 - **What happened**: a screenshot or screen recording, and the exact words of any message.
