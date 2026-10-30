@@ -210,6 +210,8 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
       if (memory.private) form.set("private", "1");
       // Made up once per send by the screen. If the answer is lost and the guest sends again, the server hands back the first copy.
       if (memory.clientId) form.set("clientId", memory.clientId);
+      // What the guest agreed to (the wording version); the server adds the time it arrived.
+      if (memory.consent?.version) form.set("consentVersion", memory.consent.version);
       if (blob) form.set("file", blob, blob.name || memory.type);
       // The couple's own photos (status given) go through the owner route and arrive approved.
       const path = status ? `/api/events/${await ownerEventId(slug)}/memories` : `/api/e/${enc(slug)}/memories`;

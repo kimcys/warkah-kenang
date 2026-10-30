@@ -56,7 +56,9 @@ const FieldsSchema = v.object({
   captions: optionalText(LIMITS.captions),
   private: v.optional(v.picklist(["1", "0", "true", "false"])),
   /** Made up by the phone once per send. A retry carrying the same id gets the memory already stored instead of a second one. */
-  clientId: v.optional(v.pipe(v.string(), v.regex(/^[A-Za-z0-9-]{8,64}$/)))
+  clientId: v.optional(v.pipe(v.string(), v.regex(/^[A-Za-z0-9-]{8,64}$/))),
+  /** The wording of the consent the guest saw, as "2026-10:tick" or "2026-10:line". Stored with the server's time as proof of what was agreed. */
+  consentVersion: v.optional(v.pipe(v.string(), v.regex(/^\d{4}-\d{2}:(tick|line)$/)))
 });
 
 type MediaRule = { family: Family; containers: Container[]; maxBytes: number };
@@ -94,7 +96,7 @@ export async function createMemory(
   opts: { owner: boolean; now: number }
 ): Promise<CreateResult> {
   const raw: Record<string, string> = {};
-  for (const k of ["type", "name", "message", "frame", "prompt", "captions", "private", "clientId"]) {
+  for (const k of ["type", "name", "message", "frame", "prompt", "captions", "private", "clientId", "consentVersion"]) {
     const val = form.get(k);
     if (typeof val === "string") raw[k] = val;
   }
@@ -154,15 +156,16 @@ export async function createMemory(
   try {
     const res = await env.DB
       .prepare(
-        "INSERT INTO memories (id, event_id, type, name, message, frame, prompt, media_key, captions, status, private, source, created_at, expire_at, client_id) " +
-          "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?17 " +
+        "INSERT INTO memories (id, event_id, type, name, message, frame, prompt, media_key, captions, status, private, source, created_at, expire_at, client_id, consent_version, consent_at) " +
+          "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?17, ?18, ?19 " +
           "WHERE (SELECT COUNT(*) FROM memories WHERE event_id = ?2) < ?15 " +
           "AND (?3 NOT IN ('photo', 'strip') OR ?16 IS NULL OR (SELECT COUNT(*) FROM memories WHERE event_id = ?2 AND type IN ('photo', 'strip') AND status != 'rejected') < ?16)"
       )
       .bind(
         id, ctx.event.id, type, f.name ?? "", f.message ?? "", f.frame ?? "", f.prompt ?? "", mediaKey, f.captions ?? null,
         status, isPrivate ? 1 : 0, opts.owner ? "couple" : "guest", opts.now, eventExpiresAt(ctx.event, ctx.wedding, ctx.ent.access_days),
-        LIMITS.maxMemoriesPerEvent, isPhoto ? ctx.ent.photo_cap : null, f.clientId ?? null
+        LIMITS.maxMemoriesPerEvent, isPhoto ? ctx.ent.photo_cap : null, f.clientId ?? null,
+        opts.owner ? null : f.consentVersion ?? null, opts.owner || !f.consentVersion ? null : opts.now
       )
       .run();
     if (res.meta.changes === 0) {
