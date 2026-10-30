@@ -123,7 +123,7 @@ export function openMemorySheet(m, { slug, event, moderate = false, onChange = (
   const act = (key) => h("button", { class: `btn slim ${key === "approve" ? "primary" : "light"}`, onclick: async (e) => {
     const [, done, status] = MOD[key];
     e.currentTarget.disabled = true;
-    try { await store.setStatus(slug, m.id, status); toast(done); sheet.close(); onAction(); } catch (err) { console.error(err); toast(t("Tidak dapat menukar. Cuba lagi.")); e.currentTarget.disabled = false; }
+    try { await store.setStatus(slug, m.id, status); toast(done); sheet.close(); onAction({ id: m.id, from: m.status, to: status, label: `${done} · ${m.name || t("Tetamu")}` }); } catch (err) { console.error(err); toast(t("Tidak dapat menukar. Cuba lagi.")); e.currentTarget.disabled = false; }
   } }, MOD[key][0]);
   const del = () => h("button", { class: "btn slim light danger", onclick: async () => {
     if (!(await confirmDialog({ title: t("Padam kenangan ini?"), text: t("Ia akan dipadam untuk selama-lamanya, bersama komen dan reaksinya."), confirmLabel: t("Padam"), danger: true }))) return;

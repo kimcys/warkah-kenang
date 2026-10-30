@@ -499,7 +499,7 @@ ul.plain { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.85rem; d
 .linkbtn { border: 0; background: none; padding: 0; color: var(--ink); font-size: 0.8rem; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
 .linkbtn.bad { color: var(--bad); }
 .rowlist { padding: 12px 20px 0; display: grid; gap: 10px; }
-.rrow-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--hair); }
+.rrow-item { position: relative; touch-action: pan-y; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--hair); }
 .check { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--ink); background: transparent; color: var(--on-ink); font-size: 0.85rem; padding: 0; }
 .check.on { background: var(--ink); }
 .rowmain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; text-align: left; }
@@ -1573,3 +1573,34 @@ button.env-seal { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .ed-grid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; align-items: start; }
   .ed-aside { display: block; position: sticky; top: 64px; }
 }
+
+/* ---------- couple: the review queue (undo, swipe, keys) ---------- */
+.rrow-item.cur { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.rrow-item.sel { background: var(--c-selected); border-color: var(--ink); }
+.rrow-item[data-swipe="approve"] { background: var(--c-ok-bg); border-color: var(--c-ok); }
+.rrow-item[data-swipe="reject"] { background: var(--c-bar); border-color: var(--c-text-2); }
+.rrow-item { transition: transform 120ms var(--ease-standard), background 120ms linear; user-select: none; -webkit-user-select: none; }
+.rowmain { min-height: 64px; touch-action: pan-y; -webkit-touch-callout: none; }
+.qbtn { flex: none; min-width: 44px; min-height: 44px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 12px; border: 1px solid var(--ctl-border); background: transparent; color: var(--c-text-2); font-size: 0.8125rem; }
+.qbtn.yes { background: var(--c-ok); border-color: var(--c-ok); color: #fff; }
+.qbtn.no { color: var(--c-text-2); }
+.qbtn .ql { display: none; }
+.qbtn kbd, .ed-undo kbd { display: none; font: 500 0.68rem var(--f-body); padding: 1px 5px; border: 1px solid currentColor; border-radius: 4px; opacity: 0.8; }
+@media (min-width: 560px) { .qbtn .ql { display: inline; } }
+.qbtn.wide .ql { display: inline; }
+@media (hover: hover) and (pointer: fine) { .qbtn kbd, .ed-undo kbd { display: inline-block; } }
+.btn.ok { background: var(--c-ok); color: #fff; }
+.selacts { display: inline-flex; gap: 18px; }
+.qtip { font-size: 0.78rem; line-height: 1.5; }
+.seg button { min-height: 44px; }
+
+/* the dashboard header: the wordmark bar, then the couple, the event and the package */
+.adminhead { border-bottom: 1px solid var(--hair); }
+.adminhead .brandbar { border-bottom: 0; }
+.adminhead > .bar { padding: 6px 20px 14px; }
+.adminhead > .bar h1 { display: flex; flex-direction: column; min-width: 0; font: 500 1.625rem/1.1 var(--f-display); }
+.adminhead > .bar h1 .sub { font: 400 0.8125rem var(--f-body); color: var(--c-text-2); overflow-wrap: anywhere; margin-top: 2px; }
+@media (min-width: 980px) { .adminpage > .adminhead { padding: 0 20px; } .adminhead > .bar { padding: 6px 12px 18px; } }
+.nextcard { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: calc(100% - 40px); margin: 14px 20px 0; min-height: 64px; padding: 10px 16px; border: 1px solid var(--c-maroon); border-radius: var(--r-panel); background: var(--c-card); color: var(--c-ink); text-align: left; }
+.nextcard small { display: block; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--c-text-2); }
+.nextcard strong { font: 500 1.25rem var(--f-display); }

@@ -11,7 +11,7 @@ import { mergeVoiceNotes, clock } from "../lib/voice-merge.js";
 import { buildReel } from "../lib/reel.js";
 import { quizFor } from "../lib/quiz.js";
 import { confirmDialog } from "../lib/confirm.js";
-import { keepSelection, toggleAll } from "../lib/review.js";
+import { bucketOf, keepSelection, moveCursor, swipeAction, toggleAll, undoGroups } from "../lib/review.js";
 import { WALL_LAYOUTS, WALL_SECONDS, normalizeWall, parseYouTube } from "../lib/wall.js";
 import { signInView } from "./signin.js";
 import { t, getLang, langLinks } from "../lib/i18n.js";
@@ -44,18 +44,20 @@ function adminPage({ event, slug, go, mount }) {
   const tabsEl = h("nav", { class: "atabs", "aria-label": t("Bahagian") });
   const modal = h("div", { class: "bar-host" });
   let all = [];
+  const tabKey = `kenang-admintab-${slug}`;
   let tab = "ringkasan";
+  try { const saved = sessionStorage.getItem(tabKey); if (saved) { tab = saved; sessionStorage.removeItem(tabKey); } } catch { /* private mode */ }
   let pendView = "pending";
   let selected = new Set();
   let player;
   let loaded = false;
   let quizDraft = null;
   let quizOpen = 0;
-  mount(() => player?.pause());
 
   const settings = () => store.getSettings(slug);
-  const approved = () => all.filter((m) => m.status === "approved");
-  const pending = () => all.filter((m) => m.status === "pending");
+  const approved = () => all.filter((m) => bucketOf(m) === "approved");
+  const pending = () => all.filter((m) => bucketOf(m) === "pending");
+  const hidden = () => all.filter((m) => bucketOf(m) === "hidden");
 
   const load = async () => {
     try { all = await store.listMemories(slug); loaded = true; } catch (err) {
@@ -71,10 +73,10 @@ function adminPage({ event, slug, go, mount }) {
   /* ---------- tabs ---------- */
   const TABS = () => [["ringkasan", t("Ringkasan")], ["semakan", pending().length ? t("Semakan · {n}", { n: pending().length }) : t("Semakan")], ["kuiz", t("Kuiz")], ["muat", t("Muat turun")], ["tetapan", t("Tetapan")]];
   const render = () => {
-    tabsEl.replaceChildren(...TABS().map(([k, label]) => h("button", { class: k === tab ? "on" : "", "aria-current": k === tab ? "page" : null, onclick: () => { tab = k; render(); window.scrollTo(0, 0); } }, label)));
+    tabsEl.replaceChildren(...TABS().map(([k, label]) => h("button", { class: k === tab ? "on" : "", "aria-current": k === tab ? "page" : null, onclick: () => { tab = k; selecting = false; cursor = -1; render(); window.scrollTo(0, 0); } }, label)));
     body.dataset.tab = tab; // lets the desktop layout lay each tab out in its own way
     body.replaceChildren(...({ ringkasan: summary, semakan: review, kuiz: quizEditor, muat: downloads, tetapan: settingsTab }[tab])().filter(Boolean));
-    modal.replaceChildren(...(tab === "semakan" && pendView === "pending" && pending().length ? [reviewBar()] : []));
+    modal.replaceChildren(...(tab === "semakan" && pendView === "pending" && selecting && pending().length ? [reviewBar()] : []));
   };
 
   const stat = (n, label, big) => h("div", { class: big ? "stat big" : "stat" }, h("strong", {}, String(n)), h("span", {}, label));
@@ -90,6 +92,7 @@ function adminPage({ event, slug, go, mount }) {
     const at = expiresAt(event);
     const date = at ? new Date(at).toLocaleDateString(getLang() === "en" ? "en-MY" : "ms-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" }) : "";
     return [
+      pending().length ? h("button", { class: "nextcard", onclick: () => { tab = "semakan"; render(); window.scrollTo(0, 0); } }, h("span", {}, h("small", {}, t("Seterusnya")), h("strong", {}, t("{n} kenangan menunggu semakan", { n: pending().length }))), h("span", { "aria-hidden": "true" }, "\u203a")) : null,
       h("div", { class: `banner${left !== null && left <= 3 ? " warn" : ""}` }, h("span", {}, at === null ? t("Majlis demo: tidak tamat tempoh") : t("Dinding aktif sehingga {date}", { date })), at === null ? null : h("b", {}, t("{n} hari lagi", { n: left }))),
       event.uploadsOpen === false && at !== null && Date.now() <= at
         ? h("div", { class: "banner warn" }, h("span", {}, t("Muat naik ditutup. Tetamu tidak boleh menghantar kenangan baharu.")), h("a", { class: "link", href: "#", onclick: (e) => { e.preventDefault(); tab = "tetapan"; render(); window.scrollTo(0, 0); } }, t("Buka semula")))
@@ -113,34 +116,144 @@ function adminPage({ event, slug, go, mount }) {
     if (m.type === "voice") return h("div", { class: "thumb ink" }, icon("mic"));
     return h("div", { class: `thumb tone-${toneOf(m)} wish` }, icon("pen"));
   };
+
+  // Changing a memory's status shows at once on the screen, and can be undone for six seconds. If the change cannot be saved the memory
+  // goes back where it was, with the reason. Nothing is asked first: Padam (in the memory sheet) is the only action that cannot be undone.
+  let selecting = false;
+  let cursor = -1;
+  const undoBar = h("div", { class: "ed-undo", hidden: true, role: "status" });
+  let undoTimer = 0;
+  let lastUndo = null;
+  const offerUndo = (label, run) => {
+    clearTimeout(undoTimer);
+    lastUndo = async () => { undoBar.hidden = true; clearTimeout(undoTimer); lastUndo = null; try { await run(); toast(t("Dibuat asal")); } catch (err) { console.error(err); toast(t("Tidak dapat membuat asal. Cuba lagi.")); } };
+    undoBar.replaceChildren(h("span", {}, label), h("button", { type: "button", onclick: () => lastUndo?.() }, t("Buat asal"), " ", h("kbd", {}, "Z")));
+    undoBar.hidden = false;
+    undoTimer = setTimeout(() => { undoBar.hidden = true; lastUndo = null; }, 6000);
+  };
+  const setLocal = (ids, status) => { for (const m of all) if (ids.includes(m.id)) m.status = status; };
+  const putBack = async (prev, ids) => { for (const g of undoGroups(prev, ids)) { await store.setStatusMany(slug, g.ids, g.status); setLocal(g.ids, g.status); } selected = keepSelection(selected, pending().map((m) => m.id)); render(); };
+  let chain = Promise.resolve();
+  const change = (ids, to, label) => {
+    const prev = new Map(ids.map((id) => [id, all.find((m) => m.id === id)?.status]));
+    const changed = ids.filter((id) => prev.get(id) && prev.get(id) !== to);
+    if (!changed.length) return;
+    setLocal(changed, to);
+    selected = keepSelection(selected, pending().map((m) => m.id));
+    if (!pending().length) selecting = false;
+    cursor = Math.min(cursor, Math.max(0, currentList().length - 1));
+    render();
+    chain = chain.then(async () => {
+      try { await store.setStatusMany(slug, changed, to); offerUndo(label, () => putBack(prev, changed)); } catch (err) {
+        console.error(err);
+        if (err?.status === 401 || err?.code === "unauthorized") {
+          try { sessionStorage.setItem(tabKey, tab); } catch { /* private mode */ }
+          root.replaceWith(signInPage({ go, slug, event }, t("Sesi anda telah tamat. Log masuk semula untuk meneruskan di tempat yang sama.")));
+          return;
+        }
+        for (const [id, status] of prev) if (changed.includes(id)) setLocal([id], status);
+        render();
+        toast(err instanceof TypeError ? t("Tiada sambungan internet. Kenangan dikembalikan ke tempat asal.") : t("Tidak dapat menukar. Kenangan dikembalikan ke tempat asal."));
+      }
+    });
+  };
+  const approve = (ids) => change(ids, "approved", t("Diluluskan {n}", { n: ids.length }));
+  const takeAway = (ids, wasLive) => change(ids, "rejected", wasLive ? t("Disembunyikan {n}", { n: ids.length }) : t("Ditolak {n}", { n: ids.length }));
+  const currentList = () => (pendView === "pending" ? pending() : pendView === "approved" ? approved() : hidden());
+
+  // swipe right to approve, left to take away; press and hold to start choosing several
+  function queueRow(m, i) {
+    const bucket = bucketOf(m);
+    const on = selected.has(m.id);
+    const row = h("div", { class: `rrow-item${i === cursor ? " cur" : ""}${on ? " sel" : ""}`, "data-id": m.id });
+    const label = `${m.name || t("Tetamu")}`;
+    const text = h("div", { class: "rtext" }, h("strong", {}, m.name || t("Tetamu"), h("span", {}, ` \u00b7 ${TYPE_LABEL[m.type] || m.type}`)), h("em", {}, m.message || m.captions || (m.prompt ? m.prompt : "")));
+    let startX = 0, startY = 0, timer = 0, held = false, swiped = false, tracking = false;
+    const main = h("button", { type: "button", class: "rowmain", onclick: () => {
+      if (held || swiped) { held = swiped = false; return; }
+      if (selecting && bucket === "pending") { on ? selected.delete(m.id) : selected.add(m.id); render(); return; }
+      openMemorySheet(m, { slug, event, moderate: true, onAction: (info) => { load(); if (info?.to) offerUndo(info.label, async () => { await store.setStatus(slug, m.id, info.from); await load(); }); } });
+    } }, thumbOf(m), text);
+    if (bucket === "pending") {
+      main.addEventListener("pointerdown", (e) => {
+        startX = e.clientX; startY = e.clientY; held = swiped = false; tracking = true;
+        clearTimeout(timer);
+        timer = setTimeout(() => { if (!selecting) { held = true; selecting = true; selected.add(m.id); render(); try { navigator.vibrate?.(12); } catch { /* not allowed */ } } }, 450);
+      });
+      main.addEventListener("pointermove", (e) => {
+        if (!tracking || selecting) return;
+        const dx = e.clientX - startX, dy = e.clientY - startY;
+        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) clearTimeout(timer);
+        const a = swipeAction(dx, dy, 24);
+        if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 1.6) { row.dataset.swipe = dx > 0 ? "approve" : "reject"; row.style.transform = `translateX(${Math.max(-120, Math.min(120, dx))}px)`; } else if (!a) { delete row.dataset.swipe; row.style.transform = ""; }
+      });
+      const end = (e) => {
+        clearTimeout(timer);
+        if (!tracking) return;
+        tracking = false;
+        const act = e.type === "pointerup" ? swipeAction(e.clientX - startX, e.clientY - startY) : null;
+        delete row.dataset.swipe; row.style.transform = "";
+        if (act) { swiped = true; act === "approve" ? approve([m.id]) : takeAway([m.id], false); }
+      };
+      main.addEventListener("pointerup", end); main.addEventListener("pointercancel", end); main.addEventListener("pointerleave", end);
+      main.addEventListener("contextmenu", (e) => e.preventDefault());
+    }
+    const btn = (cls, ico, text, key, fn) => h("button", { type: "button", class: `qbtn ${cls}${bucket === "pending" ? "" : " wide"}`, "aria-label": `${text}: ${label}`, onclick: fn }, icon(ico), h("span", { class: "ql" }, text), key ? h("kbd", {}, key) : null);
+    const check = h("button", { type: "button", class: `check${on ? " on" : ""}`, role: "checkbox", "aria-checked": String(on), "aria-label": t("Pilih {name}", { name: m.name || t("tetamu") }), onclick: () => { on ? selected.delete(m.id) : selected.add(m.id); render(); } }, on ? icon("check") : null);
+    row.append(...(bucket === "pending" && selecting ? [check] : []), main,
+      ...(bucket === "pending" && !selecting ? [btn("no", "close", t("Tolak"), "H", () => takeAway([m.id], false)), btn("yes", "check", t("Luluskan"), "A", () => approve([m.id]))]
+        : bucket === "approved" ? [btn("no", "close", t("Sembunyikan"), "H", () => takeAway([m.id], true))]
+        : [btn("yes", "check", t("Paparkan semula"), "A", () => approve([m.id]))]));
+    return row;
+  }
+
   function review() {
     const seg = h("div", { class: "seg" },
-      h("button", { class: pendView === "pending" ? "on" : "", onclick: () => { pendView = "pending"; render(); } }, t("Menunggu · {n}", { n: pending().length })),
-      h("button", { class: pendView === "approved" ? "on" : "", onclick: () => { pendView = "approved"; render(); } }, t("Diluluskan · {n}", { n: approved().length })));
-    if (pendView === "pending") {
-      const list = pending();
-      const allOn = list.length > 0 && list.every((m) => selected.has(m.id));
-      return [seg,
-        list.length ? h("div", { class: "selrow" }, h("span", {}, t("{n} menunggu · terbaru dahulu", { n: list.length })), h("button", { class: "linkbtn", onclick: () => { selected = toggleAll(selected, list.map((m) => m.id)); render(); } }, allOn ? t("Nyahpilih semua") : t("Pilih semua"))) : null,
-        h("div", { class: "rowlist" }, list.length ? list.map((m) => {
-          const on = selected.has(m.id);
-          return h("div", { class: "rrow-item" },
-            h("button", { class: `check${on ? " on" : ""}`, role: "checkbox", "aria-checked": String(on), "aria-label": t("Pilih {name}", { name: m.name || t("tetamu") }), onclick: () => { on ? selected.delete(m.id) : selected.add(m.id); render(); } }, on ? icon("check") : null),
-            h("button", { class: "rowmain", onclick: () => openMemorySheet(m, { slug, event, moderate: true, onAction: () => load() }) }, thumbOf(m), h("div", { class: "rtext" }, h("strong", {}, m.name || t("Tetamu"), h("span", {}, ` · ${TYPE_LABEL[m.type] || m.type}`)), h("em", {}, m.message || m.captions || (m.prompt ? m.prompt : "")))));
-        }) : [h("p", { class: "muted emptyp" }, settings().autoApprove === "all" ? t("Tiada kenangan menunggu. Semuanya terus ke dinding.") : t("Tiada kenangan menunggu kelulusan."))])];
-    }
-    return [seg, h("div", { class: "rowlist" }, approved().length ? approved().map((m) => h("div", { class: "rrow-item" },
-      h("button", { class: "rowmain", onclick: () => openMemorySheet(m, { slug, event, moderate: true, onAction: () => load() }) }, thumbOf(m), h("div", { class: "rtext" }, h("strong", {}, m.name || t("Tetamu"), h("span", {}, ` · ${TYPE_LABEL[m.type] || m.type}`)), h("em", {}, m.message || m.captions || ""))),
-      h("button", { class: "btn light slim", onclick: async () => { await store.setStatus(slug, m.id, "rejected"); toast(t("Disembunyikan")); load(); } }, t("Sembunyi")))) : [h("p", { class: "muted emptyp" }, t("Belum ada kenangan yang diluluskan."))])];
+      h("button", { class: pendView === "pending" ? "on" : "", onclick: () => { pendView = "pending"; cursor = -1; render(); } }, t("Menunggu · {n}", { n: pending().length })),
+      h("button", { class: pendView === "approved" ? "on" : "", onclick: () => { pendView = "approved"; selecting = false; cursor = -1; render(); } }, t("Diluluskan · {n}", { n: approved().length })),
+      h("button", { class: pendView === "hidden" ? "on" : "", onclick: () => { pendView = "hidden"; selecting = false; cursor = -1; render(); } }, t("Disembunyikan · {n}", { n: hidden().length })));
+    const list = currentList();
+    const empty = pendView === "pending" ? (settings().autoApprove === "all" ? t("Tiada kenangan menunggu. Semuanya terus ke dinding.") : t("Tiada kenangan menunggu kelulusan."))
+      : pendView === "approved" ? t("Belum ada kenangan yang diluluskan.") : t("Tiada kenangan yang disembunyikan atau ditolak.");
+    const head = pendView === "pending" && list.length
+      ? h("div", { class: "selrow" },
+          h("span", {}, selecting ? t("{n} dipilih daripada {total}", { n: selected.size, total: list.length }) : t("{n} menunggu · terbaru dahulu", { n: list.length })),
+          selecting
+            ? h("span", { class: "selacts" }, h("button", { class: "linkbtn", onclick: () => { selected = toggleAll(selected, list.map((m) => m.id)); render(); } }, selected.size === list.length ? t("Nyahpilih semua") : t("Pilih semua")), h("button", { class: "linkbtn", onclick: () => { selecting = false; selected = new Set(); render(); } }, t("Selesai")))
+            : (list.length > 1 ? h("button", { class: "linkbtn", onclick: async () => {
+                const ids = list.map((m) => m.id); // the count is fixed when the box opens: only these are approved
+                if (await confirmDialog({ title: t("Luluskan {n} kenangan?", { n: ids.length }), text: t("Semuanya akan muncul di dinding. Anda boleh membuat asal selama enam saat."), confirmLabel: t("Luluskan {n}", { n: ids.length }) })) approve(ids);
+              } }, t("Luluskan semua ({n})", { n: list.length })) : null))
+      : null;
+    const tip = pendView === "pending" && list.length && !selecting ? h("p", { class: "muted pad20 qtip" }, t("Leret ke kanan untuk meluluskan, ke kiri untuk menolak. Tahan untuk memilih beberapa. Papan kekunci: J K untuk bergerak, A luluskan, H tolak, X pilih, Z buat asal.")) : null;
+    return [seg, head, tip, h("div", { class: "rowlist" }, list.length ? list.map(queueRow) : [h("p", { class: "muted emptyp" }, empty)])];
   }
   function reviewBar() {
     const n = selected.size;
-    const act = (status, msg) => async () => { await store.setStatusMany(slug, [...selected], status); toast(msg); load(); };
     return h("div", { class: "actionbar" },
-      h("button", { class: "btn light", disabled: !n, onclick: act("rejected", t("Ditolak")) }, t("Tolak")),
-      h("button", { class: "btn primary", disabled: !n, onclick: act("approved", t("Diluluskan")) }, n ? t("Luluskan {n}", { n }) : t("Luluskan")),
-      n ? null : h("p", { class: "muted center actionhint" }, t("Tandakan kenangan yang mahu diluluskan atau ditolak.")));
+      h("button", { class: "btn light", disabled: !n, onclick: () => takeAway([...selected], false) }, t("Tolak")),
+      h("button", { class: "btn ok", disabled: !n, onclick: () => approve([...selected]) }, n ? t("Luluskan {n}", { n }) : t("Luluskan")),
+      n ? null : h("p", { class: "muted center actionhint" }, t("Ketik kenangan yang mahu dipilih.")));
   }
+
+  // keyboard on a laptop: J and K move down and up the list, A approves, H takes away, X chooses, Z undoes
+  const onKey = (e) => {
+    if (tab !== "semakan" || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) || e.target?.isContentEditable) return;
+    if (document.querySelector(".confirm-scrim, .sheet-scrim, [role=dialog]")) return;
+    const list = currentList();
+    const k = e.key.toLowerCase();
+    const cur = list[cursor];
+    if (k === "j" || k === "k") { cursor = moveCursor(cursor, list.length, k); render(); document.querySelector(".rrow-item.cur")?.scrollIntoView({ block: "nearest" }); }
+    else if (k === "a" && (selecting && selected.size ? true : cur)) { const ids = selecting && selected.size ? [...selected] : [cur.id]; if (bucketOf(list[0]) !== "approved") approve(ids); }
+    else if (k === "h" && (selecting && selected.size ? true : cur)) { const ids = selecting && selected.size ? [...selected] : [cur.id]; takeAway(ids, pendView === "approved"); }
+    else if (k === "x" && cur && pendView === "pending") { selecting = true; selected.has(cur.id) ? selected.delete(cur.id) : selected.add(cur.id); render(); }
+    else if (k === "z" && lastUndo) lastUndo();
+    else return;
+    e.preventDefault();
+  };
+  document.addEventListener("keydown", onKey);
+  mount(() => { player?.pause(); document.removeEventListener("keydown", onKey); clearTimeout(undoTimer); });
 
   /* ---------- Kuiz: visual editor ---------- */
   function quizEditor() {
@@ -482,11 +595,13 @@ function adminPage({ event, slug, go, mount }) {
 
   load();
   root.append(
-    h("header", { class: "bar adminhead" },
-      h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(`/${slug}`) }, icon("back")),
-      h("h1", {}, `${event.couple.first} & ${event.couple.second}`,
-        h("span", { class: "sub" }, isSecured(slug) ? [store.user?.email || "", " · ", h("a", { class: "link", href: "#", onclick: async (e) => { e.preventDefault(); await store.signOut(); go(`/${slug}`); } }, t("Log keluar")), " · ", langLinks()] : t("Mod demo"))),
-      h("span", { class: "pkg" }, packageName(event.package))),
-    tabsEl, body, modal);
+    h("div", { class: "adminhead" },
+      h("div", { class: "brandbar" }, h("img", { src: "/brand/wordmark-maroon.png", alt: "warkah", height: "26" }),
+        h("span", { class: "brandright" }, isSecured(slug) ? h("button", { class: "linkbtn", onclick: async () => { await store.signOut(); go(`/${slug}`); } }, t("Log keluar")) : null, langLinks())),
+      h("header", { class: "bar" },
+        h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(`/${slug}`) }, icon("back")),
+        h("h1", {}, `${event.couple.first} & ${event.couple.second}`, h("span", { class: "sub" }, [event.name, isSecured(slug) ? store.user?.email : t("Mod demo")].filter(Boolean).join(" \u00b7 "))),
+        h("span", { class: "pkg" }, packageName(event.package)))),
+    tabsEl, body, modal, undoBar);
   return root;
 }

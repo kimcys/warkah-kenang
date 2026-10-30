@@ -197,6 +197,20 @@ Use a real phone, once on iPhone (Safari) and once on Android (Chrome).
 7. [ ] Pick a colour set: it saves at once and the preview (tab **Pratonton** on a phone, beside the form on a laptop) shows the real guest page in the new colours.
 8. [ ] Turn on airplane mode and change a field: "Belum disimpan" and a plain message, nothing lost silently.
 
+## The event dashboard (Sampul, phase 5)
+
+Do this on the day of an event, or send a few photos first to an event with approvals on ("Saya luluskan satu persatu").
+
+1. [ ] **Ringkasan**: when memories are waiting, the first card says so ("n kenangan menunggu semakan") and takes you to **Semakan** in one tap.
+2. [ ] In **Semakan**, tap **Luluskan** on one row: it leaves the list at once and a bar says "Diluluskan 1 · Buat asal". Tap **Buat asal** within six seconds: it comes back. No confirm box appears for approving, rejecting or hiding.
+3. [ ] **Swipe** a row to the right: approved. To the left: rejected. Scrolling the list with your thumb must not change anything by accident.
+4. [ ] **Press and hold** a row: it starts choosing several, with that one chosen. Nothing is chosen until you do it. The bottom bar shows the count ("Luluskan 3").
+5. [ ] **Luluskan semua (n)** asks once, with the number, and approves exactly those.
+6. [ ] The **Disembunyikan** list shows what you rejected or hid; **Paparkan semula** puts one back on the wall.
+7. [ ] Turn off the signal and approve one: it comes back to the list with a plain message, not lost.
+8. [ ] On a laptop: **J** and **K** move down and up, **A** approves, **H** takes away, **X** chooses, **Z** undoes. The keys are printed on the buttons.
+9. [ ] **Padam** (inside a memory) is the only thing that still asks first, and says exactly what goes.
+
 For each `[!]`, send me:
 - **What you did**, step by step, and **what you expected**.
 - **What happened**: a screenshot or screen recording, and the exact words of any message.
