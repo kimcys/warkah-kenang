@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#120C0B;font-family:'Jost',sans-serif;overflow:hidden}a{color:#E8DCCB}a:hover{color:#FFFFFF}*{box-sizing:border-box}@keyframes lwIn{0%{opacity:0;transform:translateY(-40px) rotate(-6deg) scale(1.08)}50%{opacity:1}85%{transform:translateY(2px) rotate(-.8deg) scale(1)}100%{opacity:1;transform:rotate(-1.2deg)}}@keyframes lwFade{0%{opacity:0}100%{opacity:1}}@keyframes lwSeal{0%{transform:scale(1.3);opacity:0}60%{transform:scale(.95);opacity:1}100%{transform:scale(1)}}</style>
+</helmet>
+<div ref="{{ stageRef }}" onMouseMove="{{ wake }}" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#120C0B;cursor:{{ cursor }}">
+  <div style="width:{{ sw }};height:{{ sh }};position:relative;overflow:hidden">
+    <div style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform:{{ sc }};transform-origin:0 0;background:{{ room.bg }};color:{{ room.fg }};overflow:hidden">
+
+      <sc-if value="{{ isStart }}">
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(135deg,#5A463E 0 22px,#4E3C35 22px 44px)"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,10,9,.35),rgba(15,10,9,.78))"></div>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;color:#F5EDE0">
+          <span style="font:500 30px Jost;letter-spacing:.3em;text-transform:uppercase">Majlis Resepsi</span>
+          <span style="font:500 150px/1 'Cormorant Garamond',serif">Aiman <i>&amp;</i> Alyana</span>
+          <span style="font-size:36px">Sabtu, 31 Oktober 2026</span>
+          <span onClick="{{ start }}" style="cursor:pointer;margin-top:40px;height:120px;padding:0 70px;border-radius:24px;background:#F5EDE0;color:{{ set.ink }};display:flex;align-items:center;gap:22px;font:500 44px Jost">▶ Mula paparan</span>
+          <span style="font-size:28px;color:#E8DCCB">{{ startHint }}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isRun }}">
+        <sc-if value="{{ isEmpty }}"><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;padding:0 200px 160px;animation:lwFade 600ms both"><span style="font:500 96px/1.05 'Cormorant Garamond',serif">Jadilah yang pertama</span><span style="font-size:40px;line-height:1.45;color:{{ room.sub }}">Imbas kod QR di sudut kanan dan kongsikan gambar atau ucapan untuk Aiman &amp; Alyana.</span></div></sc-if>
+
+        <sc-if value="{{ showSingle }}">
+          <div style="position:absolute;left:96px;right:96px;top:54px;height:8px;border-radius:4px;background:{{ room.track }}"><div style="width:{{ progress }};height:100%;border-radius:4px;background:{{ room.accent }};transition:{{ progTr }}"></div></div>
+          <div key="{{ cur.key }}" style="position:absolute;left:96px;top:110px;bottom:190px;width:720px;display:flex;align-items:center;justify-content:center;animation:{{ inAnim }}">
+            <sc-if value="{{ cur.isPhoto }}"><div style="background:#FFFFFF;padding:22px 22px 0;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)"><div style="width:620px;height:620px;background:{{ cur.ph }};outline:2px solid {{ room.accent }};outline-offset:-12px;position:relative"><sc-if value="{{ cur.clip }}"><span style="position:absolute;left:24px;bottom:24px;height:48px;padding:0 20px;border-radius:999px;background:rgba(15,10,9,.7);color:#F5EDE0;display:flex;align-items:center;font-size:26px">{{ cur.clip }}</span></sc-if></div><div style="padding:16px 0 20px;text-align:center;font:italic 500 38px 'Cormorant Garamond',serif;color:{{ set.ink }}">Aiman &amp; Alyana</div></div></sc-if>
+            <sc-if value="{{ cur.isWish }}"><div style="width:720px;min-height:560px;background:{{ set.ink }};outline:2px solid {{ room.accent }};outline-offset:-18px;display:flex;align-items:center;justify-content:center;padding:80px 70px;text-align:center;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)"><span style="font:italic 500 64px/1.3 'Cormorant Garamond',serif;color:#F5EDE0">{{ cur.text }}</span></div></sc-if>
+            <sc-if value="{{ cur.isVoice }}"><div style="width:720px;min-height:420px;background:{{ set.ink }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;padding:60px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)"><span style="font:500 30px Jost;letter-spacing:.24em;text-transform:uppercase;color:#E8DCCB">Nota suara · {{ cur.dur }}</span><span style="font:italic 500 44px/1.35 'Cormorant Garamond',serif;color:#F5EDE0;text-align:center">{{ cur.text }}</span></div></sc-if>
+          </div>
+          <div key="{{ cur.key2 }}" style="position:absolute;right:96px;top:150px;bottom:210px;width:820px;display:flex;flex-direction:column;justify-content:center;gap:26px;animation:lwFade 900ms 300ms both">
+            <sc-if value="{{ isHighlight }}"><div style="display:flex;align-items:center;gap:18px"><img src="assets/seal-flat.png" alt="" style="width:84px;height:auto;animation:{{ sealAnim }}"><span style="font:500 34px Jost;letter-spacing:.2em;text-transform:uppercase;color:{{ room.accent }}">Pilihan jam {{ hourNow }}</span></div></sc-if>
+            <span style="align-self:flex-start;height:56px;padding:0 24px;border-radius:999px;border:2px solid {{ room.accent }};display:flex;align-items:center;font:500 28px Jost">{{ cur.badge }}</span>
+            <sc-if value="{{ cur.quote }}"><span style="font:italic 500 58px/1.3 'Cormorant Garamond',serif">{{ cur.quote }}</span></sc-if>
+            <span style="font:500 52px 'Cormorant Garamond',serif;color:{{ room.nameC }}">{{ cur.name }}</span>
+            <span style="font-size:34px;color:{{ room.sub }}">{{ cur.rx }}</span>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showGallery }}">
+          <div style="position:absolute;left:96px;right:96px;top:54px;bottom:290px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:36px">
+            <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="6">
+              <div key="{{ t.key }}" style="position:relative;display:flex;align-items:center;justify-content:center;animation:{{ t.anim }}">
+                <sc-if value="{{ t.isPhoto }}"><div style="background:#FFFFFF;padding:12px 12px 0;box-shadow:0 24px 50px -22px rgba(0,0,0,.6);transform:rotate({{ t.rot }})"><div style="width:320px;height:220px;background:{{ t.ph }};outline:1.5px solid {{ room.accent }};outline-offset:-8px"></div><div style="padding:10px 0 12px;display:flex;justify-content:space-between;font-size:24px;color:#2B1B18"><span style="font-weight:500">{{ t.name }}</span><span style="color:#5C4A3E">{{ t.rx }}</span></div></div></sc-if>
+                <sc-if value="{{ t.isCard }}"><div style="width:90%;height:88%;background:{{ set.ink }};outline:1.5px solid {{ room.accent }};outline-offset:-12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;gap:14px;transform:rotate({{ t.rot }})"><span style="font:italic 500 38px/1.3 'Cormorant Garamond',serif;color:#F5EDE0">{{ t.text }}</span><span style="font-size:24px;color:#E8DCCB">{{ t.name }}</span></div></sc-if>
+                <sc-if value="{{ t.isNew }}"><span style="position:absolute;top:-22px;left:50%;transform:translateX(-50%);height:40px;padding:0 16px;border-radius:999px;background:{{ room.accent }};color:#1A1412;display:flex;align-items:center;font:500 22px Jost">Baru</span></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ ticker }}"><div key="{{ tickKey }}" style="position:absolute;left:50%;top:960px;transform:translateX(-50%);height:68px;padding:0 30px;border-radius:999px;background:{{ room.pill }};display:flex;align-items:center;gap:14px;font-size:30px;white-space:nowrap;animation:lwFade 400ms both"><span style="width:12px;height:12px;border-radius:50%;background:{{ room.accent }}"></span>{{ ticker }}</div></sc-if>
+        <div style="position:absolute;left:96px;bottom:54px;display:flex;flex-direction:column;gap:4px"><span style="font:500 56px/1 'Cormorant Garamond',serif;color:{{ room.nameC }}">Aiman <i>&amp;</i> Alyana</span><span style="font-size:30px;color:{{ room.sub }}">#AimanAlyana2026</span></div>
+        <sc-if value="{{ showQr }}"><div style="position:absolute;right:96px;bottom:54px;display:flex;align-items:center;gap:22px"><span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span style="font:500 30px Jost">Imbas untuk berkongsi</span><span style="font-size:26px;color:{{ room.sub }}">warkah.web.app/aiman-alyana</span></span><div style="background:#FFFFFF;padding:12px;display:flex;border-radius:6px">{{ qr }}</div></div></sc-if>
+        <sc-if value="{{ offline }}"><div style="position:absolute;left:50%;top:84px;transform:translateX(-50%);height:64px;padding:0 28px;border-radius:999px;background:{{ room.pill }};display:flex;align-items:center;font-size:28px">Sambungan terputus · menunjukkan kenangan yang sudah dimuat</div></sc-if>
+        <div style="position:absolute;left:96px;top:84px;display:flex;gap:14px;opacity:{{ uiO }};transition:opacity 400ms;pointer-events:{{ uiPE }}">
+          <span onClick="{{ toggleFs }}" style="cursor:pointer;height:72px;padding:0 26px;border-radius:14px;background:{{ room.pill }};display:flex;align-items:center;font-size:26px">⛶ Skrin penuh (F)</span>
+          <span onClick="{{ togglePause }}" style="cursor:pointer;height:72px;padding:0 26px;border-radius:14px;background:{{ room.pill }};display:flex;align-items:center;font-size:26px">{{ pauseLabel }}</span>
+          <span onClick="{{ toggleLayout }}" style="cursor:pointer;height:72px;padding:0 26px;border-radius:14px;background:{{ room.pill }};display:flex;align-items:center;font-size:26px">{{ layoutLabel }}</span>
+        </div>
+        <div style="position:absolute;right:96px;top:84px;height:72px;padding:0 26px;border-radius:999px;background:{{ room.pill }};display:flex;align-items:center;gap:14px;font-size:26px;opacity:{{ uiO }};transition:opacity 400ms">♪ {{ musicLabel }}</div>
+      </sc-if>
+    </div>
+  </div>
+  <div style="position:fixed;left:16px;top:16px;display:flex;gap:8px;flex-wrap:wrap;max-width:640px;z-index:10;opacity:{{ simO }};transition:opacity 400ms">
+    <sc-for list="{{ simBtns }}" as="b" hint-placeholder-count="5"><span onClick="{{ b.go }}" style="cursor:pointer;height:40px;padding:0 14px;border-radius:10px;background:rgba(245,237,224,.12);color:#F5EDE0;display:flex;align-items:center;font-size:13px;border:1px solid rgba(245,237,224,.2)">{{ b.t }}</span></sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;set&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Emas diraja&quot;,&quot;Tengah malam&quot;,&quot;Kasih&quot;,&quot;Terakota&quot;],&quot;default&quot;:&quot;Emas diraja&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pengantin&quot;},&quot;dwell&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[5,7,10,15],&quot;default&quot;:7,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Pengantin&quot;},&quot;showWishes&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Pengantin&quot;},&quot;showQr&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Pengantin&quot;},&quot;music&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Pengantin&quot;},&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Akses&quot;}}">
+class Component extends DCLogic {
+  stageRef = React.createRef();
+  POOL = [
+    { type: 'photo', badge: 'Gambar', quote: '"Meja 7 paling ceria malam ni!"', name: 'Syafiqah', rx: '❤️ 12   😂 5', score: 17 },
+    { type: 'wish', badge: 'Ucapan', text: 'Semoga bahagia hingga ke Jannah. Doa kami sentiasa.', name: 'Kak Ain', rx: '🤲 14   ❤️ 6', score: 20 },
+    { type: 'photo', badge: 'Jalur · 3 gambar', quote: '"Geng sekolah!"', name: 'Hazig', rx: '❤️ 9   😂 6', score: 15 },
+    { type: 'voice', badge: 'Nota suara', text: 'Tok Wan meninggalkan doa untuk cucu.', dur: '0:12', name: 'Tok Wan', rx: '🥹 19', score: 19 },
+    { type: 'photo', badge: 'Video', clip: '▶ 0:09 · tanpa bunyi', name: 'Amir', rx: '🎉 4', score: 4, clipMs: 9000 },
+    { type: 'photo', badge: 'Gambar', quote: '"Tiga generasi di satu meja."', name: 'Keluarga Hakim', rx: '❤️ 21   🎉 7', score: 28 },
+  ];
+  NEWBIES = ['Ummi', 'Pak Cik Lan', 'Sara', 'Danial', 'Mira'];
+  state = { started: false, layout: 'single', queue: this.POOL.map((m, k) => ({ ...m, key: 'm' + k })), idx: 0, t0: Date.now(), now: Date.now(), paused: false, ticker: '', tickKey: 0, idleAt: Date.now(), offline: false, empty: false, highlight: false, newKey: null, tiles: [0, 1, 2, 3, 4, 5], tileBeat: 0, w: 1280, h: 720, rm: false };
+  componentDidMount() {
+    this.onResize = () => this.setState({ w: window.innerWidth, h: window.innerHeight });
+    this.onResize(); window.addEventListener('resize', this.onResize);
+    this.onKey = (e) => { if (e.key === 'f' || e.key === 'F') this.toggleFs(); };
+    window.addEventListener('keydown', this.onKey);
+    this.iv = setInterval(() => this.tick(), 100);
+    try { this.setState({ rm: window.matchMedia('(prefers-reduced-motion: reduce)').matches }); } catch (e) {}
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); window.removeEventListener('keydown', this.onKey); clearInterval(this.iv); clearTimeout(this.tt); }
+  dwell() { const m = this.cur(); if (this.state.highlight) return 11000; if (m && m.clipMs) return m.clipMs; const d = (this.props.dwell ?? 7) * 1000; return m && m.type === 'wish' ? Math.max(d, 10000) : d; }
+  cur() { const q = this.visible(); return q[this.state.idx % Math.max(1, q.length)]; }
+  visible() { const showWishes = this.props.showWishes ?? true; return this.state.queue.filter(m => showWishes || m.type !== 'wish'); }
+  tick() {
+    const st = this.state, now = Date.now(); if (!st.started) return;
+    const patch = { now };
+    if (!st.paused && !st.empty && now - st.t0 > this.dwell()) {
+      if (st.layout === 'single') { patch.idx = (st.idx + 1) % Math.max(1, this.visible().length); patch.highlight = false; }
+      else { const t = st.tiles.slice(), slot = st.tileBeat % 6, used = new Set(t); let nx = (Math.max(...t) + 1) % st.queue.length; for (let k = 0; k < st.queue.length && used.has(nx); k++) nx = (nx + 1) % st.queue.length; t[slot] = nx; patch.tiles = t; patch.tileBeat = st.tileBeat + 1; patch.newKey = null; }
+      patch.t0 = now;
+    }
+    this.setState(patch);
+  }
+  wake = () => this.setState({ idleAt: Date.now() });
+  start = () => { this.setState({ started: true, t0: Date.now(), idleAt: Date.now() }); this.goFs(); };
+  goFs() { const el = this.stageRef.current; try { if (el && !document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {}); } catch (e) {} try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {} }
+  toggleFs = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else this.goFs(); } catch (e) {} };
+  arrive = () => {
+    const st = this.state, name = this.NEWBIES[st.queue.length % this.NEWBIES.length];
+    const m = { type: 'photo', badge: 'Gambar', quote: '"Tahniah!"', name, rx: 'Baru', score: 0, key: 'n' + Date.now() };
+    if (st.empty) { this.setState({ empty: false }); }
+    if (st.layout === 'single') { const q = this.visible(); const pos = (st.idx + 1) % (q.length + 1); const queue = st.queue.slice(); queue.splice(Math.min(pos, queue.length), 0, m); this.setState({ queue, idx: pos, t0: Date.now(), highlight: false }); }
+    else { const queue = [...st.queue, m], t = st.tiles.slice(), slot = st.tileBeat % 6; t[slot] = queue.length - 1; this.setState({ queue, tiles: t, tileBeat: st.tileBeat + 1, newKey: m.key, t0: Date.now() }); }
+    clearTimeout(this.tt); this.setState({ ticker: name + ' baru sahaja menambah kenangan', tickKey: Date.now() }); this.tt = setTimeout(() => this.setState({ ticker: '' }), 6000);
+  };
+  highlight = () => { const q = this.visible(); let best = 0; q.forEach((m, k) => { if (m.score > q[best].score) best = k; }); this.setState({ layout: 'single', idx: best, highlight: true, t0: Date.now() }); };
+  renderVals() {
+    const st = this.state, h = React.createElement;
+    const mix = (x, y, t) => '#' + [1, 3, 5].map(k => Math.round(parseInt(x.slice(k, k + 2), 16) * (1 - t) + parseInt(y.slice(k, k + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+    const SETS = { 'Emas diraja': ['#6B2119', '#B98A3E', '#F5EDE0', 'dark'], 'Tengah malam': ['#1B2A4A', '#C8A24A', '#F3F4F8', 'dark'], 'Kasih': ['#7A1F3D', '#C2576F', '#FBF1F2', 'light'], 'Terakota': ['#8A3B22', '#D08A4E', '#FAF1EA', 'light'] };
+    const [ink, accent, paper, mode] = SETS[this.props.set ?? 'Emas diraja'] || SETS['Emas diraja'];
+    const night = mix(ink, '#0B0706', .62), dark = mode === 'dark';
+    const room = dark ? { bg: night, fg: '#F5EDE0', sub: mix('#F5EDE0', night, .22), nameC: '#F5EDE0', accent, track: 'rgba(245,237,224,.18)', pill: 'rgba(245,237,224,.12)' } : { bg: paper, fg: '#2B1B18', sub: '#5C4A3E', nameC: ink, accent, track: 'rgba(43,27,24,.12)', pill: 'rgba(43,27,24,.08)' };
+    if (!this.qrSvg) { let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280; const N = 25, fd = (x, y, r, c) => { const dx = c - x, dy = r - y; if (dx < 0 || dy < 0 || dx > 6 || dy > 6) return null; return dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4); }; let d = ''; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { let on = fd(0, 0, r, c); if (on === null) on = fd(N - 7, 0, r, c); if (on === null) on = fd(0, N - 7, r, c); if (on === null) { const nf = (r < 8 && c < 8) || (r < 8 && c > N - 9) || (r > N - 9 && c < 8); on = nf ? false : (r === 6 || c === 6) ? (r + c) % 2 === 0 : rnd() > .52; } if (on) d += 'M' + c + ' ' + r + 'h1v1h-1z'; } this.qrSvg = h('svg', { viewBox: '0 0 25 25', width: 190, height: 190, shapeRendering: 'crispEdges' }, h('path', { d, fill: '#000' })); }
+    const scale = Math.min(st.w / 1920, st.h / 1080);
+    const q = this.visible(), m = q[st.idx % Math.max(1, q.length)] || this.POOL[0];
+    const PH = ['repeating-linear-gradient(135deg,#C9B79F 0 18px,#D6C6B0 18px 36px)', 'repeating-linear-gradient(135deg,#B9A58A 0 18px,#C8B69C 18px 36px)'];
+    const idle = st.now - st.idleAt > 3000;
+    const rm = st.rm || !!this.props.reducedMotion;
+    const elapsed = Math.min(1, (st.now - st.t0) / this.dwell());
+    const tiles = st.tiles.map((qi, n) => { const t = st.queue[qi] || this.POOL[0]; return { key: t.key + '-' + n, isPhoto: t.type !== 'wish' && t.type !== 'voice', isCard: t.type === 'wish' || t.type === 'voice', text: t.type === 'voice' ? 'Nota suara · ' + t.text : t.text, name: t.name, rx: t.rx, ph: PH[n % 2].replace(/18px/g, '12px').replace(/36px/g, '24px'), rot: [-1.2, 1, .6, 1.3, -.7, -1][n] + 'deg', isNew: t.key === st.newKey, anim: rm ? 'lwFade 400ms both' : 'lwIn 1600ms cubic-bezier(.2,.7,.2,1) both' }; });
+    const simBtns = [
+      { t: 'Kenangan baru tiba', go: this.arrive }, { t: 'Pilihan jam', go: this.highlight },
+      { t: st.offline ? 'Sambung semula' : 'Putus sambungan', go: () => this.setState({ offline: !st.offline }) },
+      { t: st.empty ? 'Isi dinding' : 'Dinding kosong', go: () => this.setState({ empty: !st.empty }) },
+    ];
+    return {
+      stageRef: this.stageRef, wake: this.wake, cursor: st.started && idle ? 'none' : 'default',
+      sw: 1920 * scale + 'px', sh: 1080 * scale + 'px', sc: 'scale(' + scale + ')', room, set: { ink },
+      isStart: !st.started, isRun: st.started, start: this.start,
+      startHint: (this.props.music ?? true) ? 'Satu ketikan untuk skrin penuh dan muzik. Tekan F untuk keluar skrin penuh.' : 'Satu ketikan untuk skrin penuh. Pengantin tidak memilih muzik.',
+      isEmpty: st.empty, showSingle: !st.empty && st.layout === 'single', showGallery: !st.empty && st.layout === 'gallery',
+      cur: { ...m, key: m.key + (st.highlight ? 'h' : ''), key2: m.key + 't' + (st.highlight ? 'h' : ''), isPhoto: m.type === 'photo', isWish: m.type === 'wish', isVoice: m.type === 'voice', ph: PH[st.idx % 2], clip: m.clip || '' },
+      inAnim: rm ? 'lwFade 400ms both' : 'lwIn 1600ms cubic-bezier(.2,.7,.2,1) both', sealAnim: rm ? 'none' : 'lwSeal 300ms ease-out both',
+      progress: (st.paused ? elapsed : elapsed) * 100 + '%', progTr: 'width 100ms linear',
+      isHighlight: st.highlight, hourNow: new Date(Date.now() + (8 * 60 + new Date().getTimezoneOffset()) * 60000).getHours(),
+      tiles, ticker: st.ticker, tickKey: st.tickKey, showQr: this.props.showQr ?? true, qr: this.qrSvg, offline: st.offline,
+      uiO: idle ? 0 : 1, uiPE: idle ? 'none' : 'auto', simO: idle ? .15 : 1,
+      toggleFs: this.toggleFs, togglePause: () => this.setState({ paused: !st.paused, t0: Date.now() }), pauseLabel: st.paused ? '▶ Teruskan' : '❚❚ Jeda',
+      toggleLayout: () => this.setState({ layout: st.layout === 'single' ? 'gallery' : 'single', t0: Date.now(), highlight: false }), layoutLabel: st.layout === 'single' ? '▦ Galeri' : '▢ Satu gambar',
+      musicLabel: (this.props.music ?? true) ? 'Senarai lagu pengantin' : 'Tiada muzik', simBtns,
+    };
+  }
+}
+</script>
+</body>
+</html>

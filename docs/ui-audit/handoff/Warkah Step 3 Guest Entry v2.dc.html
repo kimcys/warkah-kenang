@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E0D2;font-family:'Jost',sans-serif;color:#2B1B18;-webkit-font-smoothing:antialiased}
+a{color:#6B2119;text-decoration:none;border-bottom:1px solid #B98A3E}a:hover{color:#2B1B18}
+*{box-sizing:border-box}
+</style>
+</helmet>
+
+<div style="padding:64px 72px 160px;display:flex;flex-direction:column;gap:96px;width:2040px">
+
+<header style="display:flex;flex-direction:column;gap:16px;max-width:1120px">
+  <div style="font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:#5C4A3E">Langkah 3 · Kemasukan tetamu · papan v2</div>
+  <div style="font:500 64px/1 'Cormorant Garamond',serif">Membuka warkah</div>
+  <div style="font-size:17px;line-height:1.6;color:#3E2E28;text-wrap:pretty">The guest's way in on a phone: the optional welcome (the envelope opening, the only ceremony here), the landing page, choosing how to share, joining by code and the wedding hub. Each screen has one primary action. v2 adds the per-event photo limit ("Baki {n} gambar", free events 10), the welcome once per visit with "Langkau", the quiet hashtag chip beside the recent memories, and hub cards with their own cover photos.</div>
+  <div style="display:flex;gap:26px;font-size:14px;flex-wrap:wrap"><a href="#checks">Semakan Langkah 2</a><a href="#flow">Aliran</a><a href="#story">Papan cerita</a><a href="#states">Keadaan</a><a href="#variants">Variasi</a><a href="#sets">Set warna</a><a href="#aplus">Teks besar</a><a href="#copy">Dek teks</a><a href="#questions">Soalan</a></div>
+</header>
+
+<!-- ============ STEP 2 CHECKS ============ -->
+<section id="checks" data-screen-label="Step 2 checks" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Lima semakan Langkah 2 · ditutup</span></div>
+  <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px">
+    <sc-for list="{{ checks }}" as="c" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(107,33,25,.15);padding-top:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font:500 20px/1.2 'Cormorant Garamond',serif">{{ c.k }}</span><span style="font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid rgba(79,93,42,.5);color:#3F4A1E;white-space:nowrap">{{ c.status }}</span></div><span style="font-size:13.5px;line-height:1.55;color:#3E2E28">{{ c.v }}</span></div></sc-for>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <span style="font:500 26px 'Cormorant Garamond',serif">Lapik botani &amp; songket · lukisan sebenar</span>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 360px;gap:20px;align-items:end">
+      <sc-for list="{{ linerShow }}" as="l" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:8px"><div style="height:270px;border-radius:14px;background:{{ l.paper }};display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px"><dc-import name="SampulEnvelope" state="open" liner="{{ l.liner }}" ink="{{ l.ink }}" accent="{{ l.accent }}" soft="{{ l.soft }}" paper="{{ l.paper }}" rm="{{ true }}" scale="{{ 0.82 }}" hint-size="197px,246px"></dc-import></div><span style="font-size:13px">{{ l.name }}</span></div></sc-for>
+      <div style="display:flex;flex-direction:column;gap:8px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="height:170px;border-radius:10px;background:{{ tileBotani }}"></div><div style="height:170px;border-radius:10px;background:{{ tileSongket }}"></div></div><span style="font-size:12.5px;line-height:1.5;color:#5C4A3E">Tiles at 2×. Botani: a 56 px tile of one sprig (stem plus six leaves in --soft and a --soft/--ink mix) with two small --accent seeds. Songket: a 24 px tile of a diamond lattice with an inner diamond and a filled core in --accent, 0.8 px lines. Both are inline SVG, so each colour set re-tints them through its variables.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FLOW ============ -->
+<section id="flow" data-screen-label="Flow" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Aliran · Emas diraja, dewan terang</span><span style="font-size:14px;color:#5C4A3E">QR → welcome (first visit only) → landing → choose → camera (Step 4). Code and hub are the other doors in.</span></div>
+  <div style="display:flex;gap:30px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:12px;width:351px"><div style="display:flex;gap:8px;align-items:center"><span style="background:#6B2119;color:#F5EDE0;font:500 12px Jost;padding:3px 8px;border-radius:6px">3a</span><span style="font:500 22px 'Cormorant Garamond',serif">Selamat datang</span></div><dc-import name="GuestLanding" variant="welcome" fold="{{ true }}" rm="{{ rm }}" scale="{{ 0.9 }}" hint-size="351px,904px"></dc-import><span style="font-size:13px;line-height:1.55;color:#3E2E28">Shown once per visit per event. Primary: "Buka warkah", or tap the seal. "Langkau" (top left) skips it with one tap. Couples can turn it off, and then the QR code opens 3b directly.</span></div>
+    <div style="display:flex;flex-direction:column;gap:12px;width:351px"><div style="display:flex;gap:8px;align-items:center"><span style="background:#6B2119;color:#F5EDE0;font:500 12px Jost;padding:3px 8px;border-radius:6px">3b</span><span style="font:500 22px 'Cormorant Garamond',serif">Halaman majlis</span></div><dc-import name="GuestLanding" variant="landing" fold="{{ true }}" rm="{{ rm }}" scale="{{ 0.9 }}" hint-size="351px,904px"></dc-import><span style="font-size:13px;line-height:1.55;color:#3E2E28"><b style="font-weight:500;color:#6B2119">One voice:</b> the names and one invitation line, on the letter. Date and venue are one quiet line. Below are the recent memories, with the optional hashtag as a small chip with "Salin". Primary: "Cipta kenangan". The dashed line marks the fold.</span></div>
+    <div style="display:flex;flex-direction:column;gap:12px;width:351px"><div style="display:flex;gap:8px;align-items:center"><span style="background:#6B2119;color:#F5EDE0;font:500 12px Jost;padding:3px 8px;border-radius:6px">3c</span><span style="font:500 22px 'Cormorant Garamond',serif">Pilih cara berkongsi</span></div><dc-import name="GuestChoose" variant="normal" scale="{{ 0.9 }}" hint-size="351px,760px"></dc-import><span style="font-size:13px;line-height:1.55;color:#3E2E28"><b style="font-weight:500;color:#6B2119">Leads with the main action:</b> the framed front-camera preview and "Ambil swafoto". The other five ways are one list of words. On a free event the remaining photos for the whole event ("Baki 7 gambar") are shown before any work; a paid event shows no counter.</span></div>
+    <div style="display:flex;flex-direction:column;gap:12px;width:351px"><div style="display:flex;gap:8px;align-items:center"><span style="background:#6B2119;color:#F5EDE0;font:500 12px Jost;padding:3px 8px;border-radius:6px">3d</span><span style="font:500 22px 'Cormorant Garamond',serif">Masuk dengan kod</span></div>
+      <sc-for list="{{ joinMain }}" as="j" hint-placeholder-count="1">
+        <div style="position:relative;width:{{ j.W }};height:{{ j.H }}"><div style="position:absolute;left:0;top:0;width:390px;height:{{ j.PH }};transform:{{ j.sc }};transform-origin:0 0;border-radius:28px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+          <div style="height:44px;flex:0 0 44px;background:#EADFCF;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5C4A3E">warkah.web.app/join</div>
+          <div style="flex:1;display:flex;flex-direction:column;zoom:{{ j.zoom }}">
+            <div style="height:60px;display:flex;align-items:center;justify-content:flex-end;padding:0 14px"><div style="display:flex;border:1px solid rgba(107,33,25,.25);border-radius:999px;padding:2px;font-size:13px"><span style="min-width:44px;height:40px;padding:0 10px;border-radius:999px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center">BM</span><span style="min-width:44px;height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center">EN</span><span style="min-width:44px;height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center;border-left:1px solid rgba(107,33,25,.25)">A+</span></div></div>
+            <div style="flex:1;display:flex;flex-direction:column;padding:56px 28px 18px;gap:14px">
+              <span style="font:500 42px/1.05 'Cormorant Garamond',serif">Masuk ke majlis</span>
+              <span style="font-size:16px;line-height:1.55;color:#3E2E28">Masukkan kod majlis yang tertera pada helaian QR.</span>
+              <span style="margin-top:14px;font-size:13px;color:{{ j.labelC }}">Kod majlis</span>
+              <div style="height:58px;border-radius:12px;background:#FBF7F0;border:{{ j.bd }};box-shadow:{{ j.ring }};display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:500 20px Jost;letter-spacing:.16em"><span>{{ j.value }}</span><span style="display:flex;font-size:20px;color:#8A2A1C">{{ j.icon }}</span></div>
+              <span style="font-size:13.5px;line-height:1.45;color:{{ j.helpC }};display:flex;gap:6px;min-height:20px"><span style="display:flex;font-size:15px;padding-top:1px">{{ j.icon }}</span>{{ j.help }}</span>
+              <span style="height:54px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font:500 16px Jost">Teruskan</span>
+              <span style="font-size:14px;line-height:1.5;color:#5C4A3E;text-align:center;padding-top:8px">Ada kod QR? Imbas dengan kamera telefon anda.</span>
+              <img src="assets/credit-light.png" alt="Kad oleh warkah" style="margin-top:auto;align-self:center;height:18px;width:auto">
+            </div>
+          </div>
+        </div></div>
+      </sc-for>
+      <span style="font-size:13px;line-height:1.55;color:#3E2E28">For guests whose camera won't scan. The code isn't case-sensitive and spaces are ignored. Primary: "Teruskan". There is no couple yet, so the brand default colours are used.</span></div>
+    <div style="display:flex;flex-direction:column;gap:12px;width:351px"><div style="display:flex;gap:8px;align-items:center"><span style="background:#6B2119;color:#F5EDE0;font:500 12px Jost;padding:3px 8px;border-radius:6px">3e</span><span style="font:500 22px 'Cormorant Garamond',serif">Halaman pengantin</span></div>
+      <div style="position:relative;width:351px;height:760px"><div style="position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(.9);transform-origin:0 0;border-radius:28px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <div style="height:44px;flex:0 0 44px;background:#EADFCF;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5C4A3E">warkah.web.app/aiman-alyana</div>
+        <div style="height:60px;display:flex;align-items:center;justify-content:flex-end;padding:0 14px"><div style="display:flex;border:1px solid rgba(107,33,25,.25);border-radius:999px;padding:2px;font-size:13px"><span style="min-width:44px;height:40px;padding:0 10px;border-radius:999px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center">BM</span><span style="min-width:44px;height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center">EN</span><span style="min-width:44px;height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center;border-left:1px solid rgba(107,33,25,.25)">A+</span></div></div>
+        <div style="padding:10px 24px 0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><span style="font:500 11px Jost;letter-spacing:.26em;text-transform:uppercase;color:#5C4A3E">Majlis perkahwinan</span><span style="font:500 46px/1 'Cormorant Garamond',serif;color:#6B2119">Aiman <span style="font-style:italic">&amp;</span> Alyana</span><span style="width:48px;height:1px;background:#B98A3E"></span><span style="font-size:15px;color:#3E2E28">Pilih majlis yang anda hadiri.</span></div>
+        <div style="padding:22px 20px 0;display:flex;flex-direction:column;gap:12px">
+          <div style="border-radius:14px;background:#FBF7F0;border:1.5px solid #6B2119;overflow:hidden;display:flex;flex-direction:column"><div style="height:118px;background:repeating-linear-gradient(135deg,#E2D6C2 0 7px,#EBE1D1 7px 14px);display:flex;align-items:flex-end;padding:8px;font-family:ui-monospace,monospace;font-size:10px;color:#5C4A3E">foto kulit · Resepsi</div><div style="padding:12px 16px 16px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:500 24px 'Cormorant Garamond',serif">Majlis Resepsi</span><span style="font-size:12px;color:#3F4A1E;display:flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:50%;background:#4F5D2A"></span>Hari ini</span></div><span style="font-size:14px;color:#3E2E28">Rabu, 28 Oktober · 7.30 malam</span><span style="font-size:14px;color:#3E2E28">Dewan Seri Endon, Putrajaya</span><span style="margin-top:8px;height:52px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font:500 16px Jost">Buka warkah</span></div></div>
+          <div style="border-radius:14px;border:1px solid rgba(107,33,25,.15);overflow:hidden;display:flex;min-height:96px"><div style="width:92px;flex:0 0 92px"><div style="height:96px;background:repeating-linear-gradient(135deg,#E2D6C2 0 7px,#EBE1D1 7px 14px);display:flex;align-items:flex-end;padding:8px;font-family:ui-monospace,monospace;font-size:10px;color:#5C4A3E">kulit</div></div><div style="flex:1;padding:10px 14px;display:flex;flex-direction:column;gap:2px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:500 20px 'Cormorant Garamond',serif">Majlis Bertandang</span><span style="font-size:13px;color:#5C4A3E">›</span></div><span style="font-size:13px;color:#3E2E28">Sabtu, 7 November · 11 pagi</span><span style="font-size:13px;color:#3E2E28">Kuala Kangsar, Perak</span><span style="font-size:12.5px;color:#5C4A3E">Dibuka pada hari majlis</span></div></div>
+          <div style="border-radius:14px;border:1px solid rgba(107,33,25,.15);overflow:hidden;display:flex;min-height:96px"><div style="width:92px;flex:0 0 92px;opacity:.7"><div style="height:96px;background:repeating-linear-gradient(135deg,#E2D6C2 0 7px,#EBE1D1 7px 14px);display:flex;align-items:flex-end;padding:8px;font-family:ui-monospace,monospace;font-size:10px;color:#5C4A3E">kulit</div></div><div style="flex:1;padding:10px 14px;display:flex;flex-direction:column;gap:2px"><span style="font:500 20px 'Cormorant Garamond',serif">Majlis Akad Nikah</span><span style="font-size:13px;color:#3E2E28">Jumaat, 23 Oktober · 9 pagi</span><span style="font-size:13px;color:#3E2E28">Masjid Putra, Putrajaya</span><span style="font-size:12.5px;color:#5C4A3E">Dimeterai · Dinding ini sudah ditutup.</span></div></div>
+        </div>
+        <img src="assets/credit-light.png" alt="Kad oleh warkah" style="margin:auto auto 18px;height:18px;width:auto">
+      </div></div>
+      <span style="font-size:13px;line-height:1.55;color:#3E2E28">For couples with more than one event. All events share one colour set and liner; each card has its own cover photo, name, date, time and place. Today's event is the only card with a filled button.</span></div>
+  </div>
+</section>
+
+<!-- ============ STORYBOARD ============ -->
+<section id="story" data-screen-label="Welcome storyboard" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Papan cerita · buka warkah</span><span style="font-size:14px;color:#5C4A3E">1.3 s in total. "Cipta kenangan" can be tapped from 600 ms, and a tap anywhere skips to the end.</span></div>
+  <div style="display:grid;grid-template-columns:400px minmax(0,1fr);gap:48px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+      <dc-import name="GuestLanding" variant="{{ dv }}" env="{{ de }}" rm="{{ rm }}" scale="{{ 1 }}" hint-size="390px,1004px"></dc-import>
+      <div style="display:flex;gap:10px"><span onClick="{{ play }}" style="height:44px;padding:0 18px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;font-size:14px;cursor:pointer">Main pembukaan</span><span onClick="{{ reset }}" style="height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(107,33,25,.3);color:#6B2119;display:flex;align-items:center;font-size:14px;cursor:pointer">Set semula</span></div>
+      <span style="font-size:13px;color:#5C4A3E;line-height:1.5">Switch on "Reduced motion" in Tweaks to see the static equivalent.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:22px">
+      <div style="display:flex;gap:14px">
+        <sc-for list="{{ frames }}" as="f" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;gap:6px;width:176px"><dc-import name="GuestLanding" variant="{{ f.v }}" env="{{ f.env }}" rm="{{ true }}" scale="{{ 0.45 }}" hint-size="176px,452px"></dc-import><span style="font:500 13px Jost;font-variant-numeric:tabular-nums">{{ f.t }}</span><span style="font-size:12.5px;color:#5C4A3E;line-height:1.4">{{ f.cap }}</span></div></sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <sc-for list="{{ bars }}" as="b" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:300px minmax(0,1fr) 110px;gap:14px;align-items:center;font-size:13px"><span>{{ b.what }}</span><div style="height:6px;border-radius:3px;background:rgba(107,33,25,.08);position:relative"><div style="position:absolute;top:0;bottom:0;border-radius:3px;background:#6B2119;left:{{ b.l }};width:{{ b.w }}"></div></div><span style="color:#5C4A3E;font-variant-numeric:tabular-nums;text-align:right">{{ b.ms }}</span></div></sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:176px 176px minmax(0,1fr);gap:14px;align-items:start;border-top:1px solid rgba(107,33,25,.15);padding-top:18px">
+        <div style="display:flex;flex-direction:column;gap:6px"><dc-import name="GuestLanding" variant="welcome" rm="{{ true }}" scale="{{ 0.45 }}" hint-size="176px,452px"></dc-import><span style="font:500 13px Jost">0 ms</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><dc-import name="GuestLanding" variant="landing" rm="{{ true }}" scale="{{ 0.45 }}" hint-size="176px,452px"></dc-import><span style="font:500 13px Jost">0–150 ms</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 24px 'Cormorant Garamond',serif">Gerakan dikurangkan</span><span style="font-size:14px;line-height:1.6;color:#3E2E28">A single 150 ms crossfade from the closed envelope to the open letter, with no travel, flip or lift. The seal fades with it. The landing is interactive at once. The welcome shows once per visit per event, "Langkau" skips it with one tap, and couples can turn it off in Tetapan (Step 5).</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATES ============ -->
+<section id="states" data-screen-label="States" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Keadaan</span><span style="font-size:14px;color:#5C4A3E">Each says what happened and offers the next useful action. Statuses are not errors; only the wrong code is an error.</span></div>
+  <div style="display:flex;gap:26px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:10px;width:292px"><span style="font:500 21px 'Cormorant Garamond',serif">Muat naik ditutup</span><dc-import name="GuestLanding" variant="closed" scale="{{ 0.75 }}" hint-size="292px,813px"></dc-import><span style="font-size:12.5px;line-height:1.5;color:#3E2E28">The primary becomes "Lihat dinding kenangan". A status line, not an error, explains that reactions still work.</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px;width:292px"><span style="font:500 21px 'Cormorant Garamond',serif">Had gambar dicapai</span><dc-import name="GuestChoose" variant="limit" scale="{{ 0.75 }}" hint-size="292px,633px"></dc-import><span style="font-size:12.5px;line-height:1.5;color:#3E2E28">Event-wide, told on the choose screen before the camera opens: "Had gambar untuk majlis ini telah dicapai". Wishes and voice notes are never capped, so the primary becomes "Tulis ucapan".</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px;width:292px"><span style="font:500 21px 'Cormorant Garamond',serif">Majlis kosong</span><dc-import name="GuestLanding" variant="empty" scale="{{ 0.75 }}" hint-size="292px,753px"></dc-import><span style="font-size:12.5px;line-height:1.5;color:#3E2E28">No fake count. The recent row is replaced by a short invitation, and the hashtag chip stays.</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px;width:292px"><span style="font:500 21px 'Cormorant Garamond',serif">Dimeterai</span><dc-import name="GuestLanding" variant="sealed" scale="{{ 0.75 }}" hint-size="292px,753px"></dc-import><span style="font-size:12.5px;line-height:1.5;color:#3E2E28">The sealed envelope with "Dimeterai" and its plain line "Dinding ini sudah ditutup." One quiet way on, to the couple's page.</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px;width:292px"><span style="font:500 21px 'Cormorant Garamond',serif">Tidak dijumpai</span>
+      <div style="position:relative;width:292px;height:633px"><div style="position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(.75);transform-origin:0 0;border-radius:28px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <div style="height:44px;flex:0 0 44px;background:#EADFCF;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5C4A3E">warkah.web.app/aiman-alyna</div>
+        <div style="flex:1;display:flex;flex-direction:column;padding:120px 28px 18px;gap:14px">
+          <div style="position:relative;width:64px;height:64px"><div style="position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(107,33,25,.4)"></div><div style="position:absolute;inset:12px;border-radius:50%;border:1px solid rgba(185,138,62,.7)"></div></div>
+          <span style="font:500 40px/1.05 'Cormorant Garamond',serif">Warkah ini tidak dijumpai</span>
+          <span style="font-size:16px;line-height:1.55;color:#3E2E28">Pautan mungkin tersalah eja, atau majlis ini belum dibuka.</span>
+          <span style="margin-top:12px;height:54px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font:500 16px Jost">Masukkan kod majlis</span>
+          <span style="align-self:center;font-size:15px;color:#6B2119;border-bottom:1px solid #B98A3E;padding-bottom:3px">Imbas semula kod QR di majlis</span>
+          <img src="assets/credit-light.png" alt="Kad oleh warkah" style="margin-top:auto;align-self:center;height:18px;width:auto">
+        </div>
+      </div></div>
+      <span style="font-size:12.5px;line-height:1.5;color:#3E2E28">Plain paper, no envelope. The empty seal imprint is the only mark. Primary: enter the code.</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px;width:292px"><span style="font:500 21px 'Cormorant Garamond',serif">Kod salah</span>
+      <sc-for list="{{ joinWrong }}" as="j" hint-placeholder-count="1">
+        <div style="position:relative;width:{{ j.W }};height:{{ j.H }}"><div style="position:absolute;left:0;top:0;width:390px;height:{{ j.PH }};transform:{{ j.sc }};transform-origin:0 0;border-radius:28px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+          <div style="height:44px;flex:0 0 44px;background:#EADFCF;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5C4A3E">warkah.web.app/join</div>
+          <div style="flex:1;display:flex;flex-direction:column;zoom:{{ j.zoom }}">
+            <div style="height:60px;display:flex;align-items:center;justify-content:flex-end;padding:0 14px"><div style="display:flex;border:1px solid rgba(107,33,25,.25);border-radius:999px;padding:2px;font-size:13px"><span style="min-width:44px;height:40px;padding:0 10px;border-radius:999px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center">BM</span><span style="min-width:44px;height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center">EN</span><span style="min-width:44px;height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center;border-left:1px solid rgba(107,33,25,.25)">A+</span></div></div>
+            <div style="flex:1;display:flex;flex-direction:column;padding:56px 28px 18px;gap:14px">
+              <span style="font:500 42px/1.05 'Cormorant Garamond',serif">Masuk ke majlis</span>
+              <span style="font-size:16px;line-height:1.55;color:#3E2E28">Masukkan kod majlis yang tertera pada helaian QR.</span>
+              <span style="margin-top:14px;font-size:13px;color:{{ j.labelC }}">Kod majlis</span>
+              <div style="height:58px;border-radius:12px;background:#FBF7F0;border:{{ j.bd }};box-shadow:{{ j.ring }};display:flex;align-items:center;justify-content:space-between;padding:0 16px;font:500 20px Jost;letter-spacing:.16em"><span>{{ j.value }}</span><span style="display:flex;font-size:20px;color:#8A2A1C">{{ j.icon }}</span></div>
+              <span style="font-size:13.5px;line-height:1.45;color:{{ j.helpC }};display:flex;gap:6px;min-height:20px"><span style="display:flex;font-size:15px;padding-top:1px">{{ j.icon }}</span>{{ j.help }}</span>
+              <span style="height:54px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font:500 16px Jost">Teruskan</span>
+              <span style="font-size:14px;line-height:1.5;color:#5C4A3E;text-align:center;padding-top:8px">Ada kod QR? Imbas dengan kamera telefon anda.</span>
+              <img src="assets/credit-light.png" alt="Kad oleh warkah" style="margin-top:auto;align-self:center;height:18px;width:auto">
+            </div>
+          </div>
+        </div></div>
+      </sc-for>
+      <span style="font-size:12.5px;line-height:1.5;color:#3E2E28">The only error here: an icon and words, a border in --err, and the text stays put. "Teruskan" stays usable.</span></div>
+  </div>
+</section>
+
+<section id="variants" data-screen-label="Variations" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Variasi</span><span style="font-size:14px;color:#5C4A3E">Paid event, no hashtag, welcome turned off</span></div>
+  <div style="display:flex;gap:26px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:10px;width:292px"><span style="font:500 21px 'Cormorant Garamond',serif">Pakej berbayar · tiada had</span><dc-import name="GuestChoose" variant="paid" scale="{{ 0.75 }}" hint-size="292px,633px"></dc-import><span style="font-size:12.5px;line-height:1.5;color:#3E2E28">No counter at all, and nothing about packages on a guest page.</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px;width:292px"><span style="font:500 21px 'Cormorant Garamond',serif">Tanpa hashtag</span><dc-import name="GuestLanding" variant="landing" hashtag="{{ false }}" scale="{{ 0.75 }}" hint-size="292px,753px"></dc-import><span style="font-size:12.5px;line-height:1.5;color:#3E2E28">The chip row is simply absent. The recent memories close up and nothing else moves.</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px;width:420px;padding-top:34px">
+      <span style="font:500 24px 'Cormorant Garamond',serif">Pembukaan dimatikan</span>
+      <span style="font-size:14px;line-height:1.6;color:#3E2E28">If the couple turns the welcome off, the QR code opens 3b directly with the letter already out of the envelope, and no animation plays. The envelope still appears there as the frame for the names. It is never removed, so the page looks the same either way.</span>
+      <span style="font-size:14px;line-height:1.6;color:#3E2E28">"Once per visit": a visit ends when the browser tab is closed. Opening the QR code again later replays it; navigating back to 3b inside the same visit does not.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SETS ============ -->
+<section id="sets" data-screen-label="Colour sets" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Halaman majlis · empat set, dua dewan</span><span style="font-size:14px;color:#5C4A3E">Same fonts and the same layout. Only the four variables change. The envelope stays light paper on a dark hall.</span></div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px">
+    <sc-for list="{{ sets }}" as="s" hint-placeholder-count="4">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:500 22px 'Cormorant Garamond',serif">{{ s.name }}</span><span style="font-size:12px;color:#5C4A3E">lapik {{ s.linerName }}</span></div>
+        <div style="display:flex;gap:16px">
+          <sc-for list="{{ s.modes }}" as="m" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;gap:6px"><dc-import name="GuestLanding" variant="landing" hall="{{ m.hall }}" ink="{{ s.ink }}" accent="{{ s.accent }}" soft="{{ s.soft }}" paper="{{ s.paper }}" liner="{{ s.liner }}" rm="{{ true }}" scale="{{ 0.47 }}" hint-size="183px,472px"></dc-import><span style="font-size:11.5px;color:#5C4A3E;line-height:1.45">{{ m.label }}<br>teks kecil {{ m.r1 }} · butang {{ m.r2 }}</span></div></sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<!-- ============ A+ ============ -->
+<section id="aplus" data-screen-label="Large text" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Teks besar · A+ 125%</span><span style="font-size:14px;color:#5C4A3E">The page gets longer, nothing gets cut. Each button keeps one line, and the lists wrap their right-hand detail under the label if needed.</span></div>
+  <div style="display:flex;gap:34px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">3b Halaman majlis</span><dc-import name="GuestLanding" variant="landing" aplus="{{ true }}" rm="{{ true }}" scale="{{ 0.72 }}" hint-size="281px,936px"></dc-import></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">3c Pilih cara</span><dc-import name="GuestChoose" variant="normal" aplus="{{ true }}" scale="{{ 0.72 }}" hint-size="281px,828px"></dc-import></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">3d Kod salah</span>
+      <sc-for list="{{ joinAplus }}" as="j" hint-placeholder-count="1">
+        <div style="position:relative;width:{{ j.W }};height:{{ j.H }}"><div style="position:absolute;left:0;top:0;width:390px;height:{{ j.PH }};transform:{{ j.sc }};transform-origin:0 0;border-radius:28px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+          <div style="height:44px;flex:0 0 44px;background:#EADFCF;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5C4A3E">warkah.web.app/join</div>
+          <div style="flex:1;display:flex;flex-direction:column;zoom:{{ j.zoom }}">
+            <div style="height:60px;display:flex;align-items:center;justify-content:flex-end;padding:0 14px"><div style="display:flex;border:1px solid rgba(107,33,25,.25);border-radius:999px;padding:2px;font-size:13px"><span style="min-width:44px;height:40px;padding:0 10px;border-radius:999px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center">BM</span><span style="min-width:44px;height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center">EN</span><span style="min-width:44px;height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center;border-left:1px solid rgba(107,33,25,.25)">A+</span></div></div>
+            <div style="flex:1;display:flex;flex-direction:column;padding:40px 24px 18px;gap:14px">
+              <span style="font:500 42px/1.05 'Cormorant Garamond',serif">Masuk ke majlis</span>
+              <span style="font-size:16px;line-height:1.55;color:#3E2E28">Masukkan kod majlis yang tertera pada helaian QR.</span>
+              <span style="margin-top:10px;font-size:13px;color:{{ j.labelC }}">Kod majlis</span>
+              <div style="height:58px;border-radius:12px;background:#FBF7F0;border:{{ j.bd }};display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:500 18px Jost;letter-spacing:.1em"><span>{{ j.value }}</span><span style="display:flex;font-size:20px;color:#8A2A1C">{{ j.icon }}</span></div>
+              <span style="font-size:13.5px;line-height:1.45;color:{{ j.helpC }};display:flex;gap:6px"><span style="display:flex;font-size:15px;padding-top:1px">{{ j.icon }}</span>{{ j.help }}</span>
+              <span style="height:54px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font:500 16px Jost">Teruskan</span>
+              <span style="font-size:14px;line-height:1.5;color:#5C4A3E;text-align:center;padding-top:8px">Ada kod QR? Imbas dengan kamera telefon anda.</span>
+              <img src="assets/credit-light.png" alt="Kad oleh warkah" style="margin-top:auto;align-self:center;height:18px;width:auto">
+            </div>
+          </div>
+        </div></div>
+      </sc-for>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;max-width:380px;padding-top:34px;font-size:14px;line-height:1.6;color:#3E2E28">
+      <span style="font:500 24px 'Cormorant Garamond',serif">Apa yang disemak</span>
+      <sc-for list="{{ aplusChecks }}" as="c" hint-placeholder-count="5"><span style="padding:8px 0;border-top:1px solid rgba(107,33,25,.12)">{{ c }}</span></sc-for>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COPY DECK ============ -->
+<section id="copy" data-screen-label="Copy deck" style="display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Dek teks · BM &amp; EN</span><span style="font-size:14px;color:#5C4A3E">For approval. The couple's names, date and venue are placeholders.</span></div>
+  <div style="display:grid;grid-template-columns:150px 200px minmax(0,1fr) minmax(0,1fr);font-size:14px;line-height:1.5">
+    <div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Skrin</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Unsur</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">BM</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">EN</div>
+    <sc-for list="{{ copy }}" as="c" hint-placeholder-count="30">
+      <div style="padding:10px 12px 10px 0;border-top:1px solid rgba(107,33,25,.1);font-size:13px;color:#6B2119">{{ c.s }}</div>
+      <div style="padding:10px 12px 10px 0;border-top:1px solid rgba(107,33,25,.1);font-size:13px;color:#5C4A3E">{{ c.k }}</div>
+      <div style="padding:10px 16px 10px 0;border-top:1px solid rgba(107,33,25,.1)">{{ c.bm }}</div>
+      <div style="padding:10px 0;border-top:1px solid rgba(107,33,25,.1);color:#3E2E28">{{ c.en }}</div>
+    </sc-for>
+  </div>
+</section>
+
+<!-- ============ QUESTIONS ============ -->
+<section id="questions" data-screen-label="Open questions" style="display:flex;flex-direction:column;gap:14px;max-width:1100px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Untuk keputusan anda</span></div>
+  <sc-for list="{{ questions }}" as="q" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid rgba(107,33,25,.1);font-size:15px;line-height:1.55"><span style="font:500 22px 'Cormorant Garamond',serif;color:#6B2119">{{ q.n }}</span><span>{{ q.q }}</span></div></sc-for>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Preview&quot;}}">
+class Component extends DCLogic {
+  state = { dv: 'welcome', de: 'closed' };
+  componentWillUnmount() { (this.timers || []).forEach(clearTimeout); }
+  play = () => {
+    (this.timers || []).forEach(clearTimeout);
+    if (this.props.reducedMotion) { this.setState({ dv: 'landing', de: 'out' }); return; }
+    this.setState({ dv: 'welcome', de: 'closed' });
+    const seq = [[30, 'opening', 'lifting'], [330, 'opening', 'open'], [600, 'opening', 'out'], [1300, 'landing', 'out']];
+    this.timers = seq.map(([t, dv, de]) => setTimeout(() => this.setState({ dv, de }), t));
+  };
+  reset = () => { (this.timers || []).forEach(clearTimeout); this.setState({ dv: 'welcome', de: 'closed' }); };
+  renderVals() {
+    const rm = !!this.props.reducedMotion, h = React.createElement;
+    const hex = (x) => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+    const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join(''); };
+    const lum = (x) => { const [r, g, b] = hex(x).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+    const cr = (a, b) => { const L1 = lum(a), L2 = lum(b); return ((Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05)).toFixed(1) + ' : 1'; };
+    const CREAM = '#F5EDE0', TEXT2 = '#5C4A3E';
+    const alert = h('svg', { viewBox: '0 0 24 24', width: '1em', height: '1em', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' }, h('circle', { key: 1, cx: 12, cy: 12, r: 9 }), h('path', { key: 2, d: 'M12 7.5v5.5M12 16.5v.01' }));
+
+    const songket = (a) => "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><g fill='none' stroke='" + a + "' stroke-width='.8'><path d='M12 0L24 12L12 24L0 12Z'/><path d='M12 6.5L17.5 12L12 17.5L6.5 12Z'/><path d='M12 0v3M12 21v3M0 12h3M21 12h3'/></g><path d='M12 10l2 2-2 2-2-2z' fill='" + a + "'/></svg>";
+    const botani = (s, s2, a) => "<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><path d='M8 50C13 40 18 31 29 20' fill='none' stroke='" + s + "' stroke-width='.9' stroke-linecap='round'/><path d='M14 40c-6-1-9-5-9-10 5 0 8 4 9 10z' fill='" + s + "'/><path d='M17 34c5-4 10-4 13-1-4 4-9 4-13 1z' fill='" + s2 + "'/><path d='M21 28c-5-3-7-8-6-12 4 2 6 7 6 12z' fill='" + s + "'/><path d='M25 23c4-4 9-5 12-3-3 4-8 5-12 3z' fill='" + s2 + "'/><path d='M29 20c1-5 5-8 9-8 0 4-4 8-9 8z' fill='" + s + "'/><path d='M40 50c2-4 5-6 8-6' fill='none' stroke='" + s2 + "' stroke-width='.8' stroke-linecap='round'/><path d='M44 46c-3 0-5-2-5-5 3 0 5 2 5 5z' fill='" + s2 + "'/><circle cx='45' cy='13' r='1.3' fill='" + a + "'/><circle cx='4' cy='8' r='.9' fill='" + a + "'/></svg>";
+    const u = (svg) => 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+
+    const rawSets = [
+      { name: 'Emas diraja', ink: '#6B2119', accent: '#B98A3E', soft: '#E0C9A0', paper: '#F5EDE0', liner: 'songket', linerName: 'songket' },
+      { name: 'Tengah malam', ink: '#1E2B4A', accent: '#C4A052', soft: '#C7CFE0', paper: '#F2F1EC', liner: 'kertas', linerName: 'kertas' },
+      { name: 'Kasih', ink: '#7A1E43', accent: '#C4607E', soft: '#F0C3D1', paper: '#FBF1F3', liner: 'botani', linerName: 'botani' },
+      { name: 'Warna sendiri', ink: '#2E4A3B', accent: '#B98A3E', soft: null, paper: null, liner: 'botani', linerName: 'botani' },
+    ];
+    const sets = rawSets.map(s => {
+      const soft = s.soft || mix(s.ink, '#FFFFFF', .72), paper = s.paper || mix(s.ink, '#FFFFFF', .93);
+      const night = mix(s.ink, '#0B0706', .62), nT2 = mix(CREAM, night, .26);
+      return { ...s, soft, paper, modes: [
+        { hall: 'light', label: 'Dewan terang', r1: cr(TEXT2, paper), r2: cr(CREAM, s.ink) },
+        { hall: 'dark', label: 'Dewan gelap', r1: cr(nT2, night), r2: cr(s.ink, CREAM) },
+      ] };
+    });
+    const E = sets[0], K = sets[2], T = sets[1];
+    const linerShow = [
+      { name: 'Emas diraja · songket', ...E, liner: 'songket' },
+      { name: 'Emas diraja · botani', ...E, liner: 'botani' },
+      { name: 'Kasih · botani', ...K, liner: 'botani' },
+      { name: 'Tengah malam · songket', ...T, liner: 'songket' },
+    ];
+
+    const J = (o) => ({ value: 'AIMANALYANA', bd: '1px solid rgba(107,33,25,.28)', ring: 'none', labelC: '#2B1B18', help: 'Huruf besar atau kecil, kedua-duanya diterima.', helpC: TEXT2, icon: '', zoom: 1, ...o });
+    const sz = (s, PH) => ({ W: 390 * s + 'px', H: PH * s + 'px', PH: PH + 'px', sc: 'scale(' + s + ')' });
+    const wrong = { value: 'AIMANALYNA', bd: '1.5px solid #8A2A1C', labelC: '#8A2A1C', help: 'Kod ini tidak dijumpai. Semak ejaan pada helaian QR.', helpC: '#8A2A1C', icon: alert };
+    const joinMain = [J({ ...sz(.9, 844), bd: '1px solid #6B2119', ring: '0 0 0 2px #F5EDE0,0 0 0 4px #6B2119' })];
+    const joinWrong = [J({ ...sz(.75, 844), ...wrong })];
+    const joinAplus = [J({ ...sz(.72, 1060), ...wrong, zoom: 1.25 })];
+
+    const frames = [
+      { v: 'welcome', env: 'closed', t: '0 ms', cap: 'Closed envelope, the names above, "Buka warkah" and "Langkau"' },
+      { v: 'opening', env: 'lifting', t: '0–300 ms', cap: 'Tap: the seal lifts and fades; the names and button fade out (320)' },
+      { v: 'opening', env: 'open', t: '30–530 ms', cap: 'The flap turns up; the songket liner shows at 280 ms' },
+      { v: 'opening', env: 'out', t: '600–1300 ms', cap: 'The letter rises with the names and one line, then settles' },
+      { v: 'landing', env: 'out', t: '900–1220 ms', cap: 'Date line, "Cipta kenangan" and links fade in (tappable from 600)' },
+    ];
+    const bars = [['seal-lift', 0, 300], ['welcome text and button fade out', 0, 320], ['flap-open (face swap at 280)', 30, 500], ['letter-rise and 3% settle', 600, 700], ['landing actions fade in', 900, 320], ['interactive from', 600, 700]].map(([what, s, d]) => ({ what, ms: s + '–' + (s + d) + ' ms', l: (s / 1300 * 100) + '%', w: (d / 1300 * 100) + '%' }));
+
+    const checks = [
+      { k: '1 · Kosa kata', status: 'Dikemas kini', v: 'In the Step 2 table, "Luluskan / Approve" and "Tolak / Reject" are now for memories waiting in review. "Sembunyikan / Hide" (and "Tunjukkan semula / Show again") is for a memory already live. "Padam / Delete" is permanent and always names its object.' },
+      { k: '2 · Terima kasih', status: 'Dicatat', v: 'The develop effect is dropped. In Step 4 the guest\u2019s framed Polaroid is the hero of the thank-you and fades in (base, 320 ms) as the seal settles. The ceremony stays within 1.3 s and the screen is interactive at 0 ms. The Step 2 storyboard text is updated.' },
+      { k: '3 · Lapik botani', status: 'Dilukis', v: 'The botani liner is now drawn as SVG paths (one sprig per 56 px tile). The songket liner is an SVG lattice pattern. Both are built into the envelope component and tinted by the colour set (shown below).' },
+      { k: '4 · Hantar gagal', status: 'Dikemas kini', v: 'The request starts at the tap, in parallel with the ceremony, and the animation never waits for the network. If the send fails or the phone is offline, the cracked-envelope state shows with words, and "Hantar" stays usable to retry. Step 2 motion and storyboard updated.' },
+      { k: '5 · Semakan latar', status: 'Lulus', v: 'After the width fix, the Step 2 background check came back with no further issues: no overlaps, no clipped code, pills on one line. Contrast values are computed on the board itself and all text pairs are 4.5 : 1 or better. It reads cleanly at 100% when you pan.' },
+    ];
+    const aplusChecks = [
+      'Text 125% (simulated with zoom on the phone content): the page scrolls, and no text is cut or overlaps.',
+      'Buttons stay at least 54 px tall with their label on one line; "Lihat dinding kenangan" fits at 390 px.',
+      'The language and A+ pills stay at 44 px targets; A+ is a toggle and shows its pressed state.',
+      'At A+ the envelope is drawn at 1.15× so it fits the 312 px column; the names on the letter stay at least 24 px.',
+      'Error text and its icon grow together, and the message wraps to two lines without moving the button.',
+    ];
+    const copy = [["3a Selamat datang","Label","Majlis Resepsi · 28.10.2026","Wedding Reception · 28.10.2026"],["3a Selamat datang","Pengenalan","Sepucuk warkah daripada","A letter from"],["3a Selamat datang","Butang utama","Buka warkah","Open the letter"],["3a Selamat datang","Petunjuk","atau ketik meterai pada sampul","or tap the seal on the envelope"],["3a Selamat datang","Langkau","Langkau","Skip"],["3b Halaman","Baris pada warkah","Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.","Leave us a prayer or a photo to keep."],["3b Halaman","Butiran","Rabu, 28 Oktober · 7.30 malam · Dewan Seri Endon","Wednesday, 28 October · 7.30 pm · Dewan Seri Endon"],["3b Halaman","Butang utama","Cipta kenangan","Create a memory"],["3b Halaman","Bahagian","Kenangan terbaru · Lihat semua · 26","Recent memories · See all · 26"],["3b Halaman","Hashtag","#AimanAlyana2026 · Salin → Disalin","#AimanAlyana2026 · Copy → Copied"],["3b Halaman","Pautan","Teka Pengantin · 3 soalan","Guess the Couple · 3 questions"],["3c Pilih cara","Tajuk","Cipta kenangan","Create a memory"],["3c Pilih cara","Baki (percuma)","Baki 7 gambar","7 photos left"],["3c Pilih cara","Butang utama","Ambil swafoto","Take a selfie"],["3c Pilih cara","Senarai","Cara lain: Muat naik gambar · Jalur gambar (1 hingga 6 gambar) · Tulis ucapan · Nota suara · Video ringkas","Other ways: Upload a photo · Photo strip (1 to 6 photos) · Write a wish · Voice note · Short video"],["3d Kod","Tajuk","Masuk ke majlis","Join an event"],["3d Kod","Arahan","Masukkan kod majlis yang tertera pada helaian QR.","Enter the event code printed on the QR sheet."],["3d Kod","Bantuan","Huruf besar atau kecil, kedua-duanya diterima.","Capital or small letters both work."],["3d Kod","Butang utama","Teruskan","Continue"],["3d Kod","Alternatif","Ada kod QR? Imbas dengan kamera telefon anda.","Have the QR code? Scan it with your phone camera."],["3e Halaman pengantin","Arahan","Pilih majlis yang anda hadiri.","Choose the event you are attending."],["3e Halaman pengantin","Status","Hari ini · Dibuka pada hari majlis · Dimeterai · Dinding ini sudah ditutup.","Today · Opens on the day · Sealed · This wall is closed."],["Muat naik ditutup","Status","Pengantin telah menutup muat naik. Anda masih boleh melihat dinding dan memberi reaksi.","The couple has closed uploads. You can still view the wall and react."],["Muat naik ditutup","Butang utama","Lihat dinding kenangan","View the memory wall"],["Had gambar","Tajuk","Had gambar untuk majlis ini telah dicapai","This event has reached its photo limit"],["Had gambar","Penerangan","Ucapan dan nota suara tiada had. Anda masih boleh menghantarnya.","Wishes and voice notes have no limit. You can still send them."],["Had gambar","Butang utama","Tulis ucapan","Write a wish"],["Majlis kosong","Status","Belum ada kenangan di dinding. Jadilah tetamu pertama.","No memories on the wall yet. Be the first guest."],["Dimeterai","Tajuk + baris biasa","Dimeterai · Dinding ini sudah ditutup.","Sealed · This wall is closed."],["Dimeterai","Penutup","Terima kasih kerana meraikan kami. Semua kenangan telah diserahkan kepada Aiman & Alyana.","Thank you for celebrating with us. Every memory has been handed to Aiman & Alyana."],["Tidak dijumpai","Tajuk","Warkah ini tidak dijumpai","This letter could not be found"],["Tidak dijumpai","Penerangan","Pautan mungkin tersalah eja, atau majlis ini belum dibuka.","The link may be misspelt, or this event has not opened yet."],["Kod salah","Ralat","Kod ini tidak dijumpai. Semak ejaan pada helaian QR.","We couldn’t find this code. Check the spelling on the QR sheet."]].map(([s, k, bm, en]) => ({ s, k, bm, en }));
+    const questions = [{"n":"1","q":"Video: does a short video count toward the 10-photo limit on free events? The board assumes it does not (only photos and strips are disabled at the limit)."},{"n":"2","q":"Photo strips: does a strip of 1 to 6 photos count as one item or as its number of photos toward the limit? This changes \"Baki {n} gambar\" after a strip is sent (Step 4)."},{"n":"3","q":"\"Baki {n} gambar\" is event-wide and changes as other guests send. Should the number update live while the guest is on 3c, or only when the page opens? The board assumes live."},{"n":"4","q":"Hub covers: if a couple has not uploaded a cover photo for an event, should the card fall back to the liner pattern (assumed) or to no image?"}];
+
+    return {
+      rm, dv: this.state.dv, de: this.state.de, play: this.play, reset: this.reset,
+      checks, linerShow, tileBotani: u(botani(E.soft, mix(E.soft, E.ink, .35), E.accent)) + ' 0 0/112px 112px,' + E.ink, tileSongket: u(songket(E.accent)) + ' 0 0/48px 48px,' + E.ink,
+      joinMain, joinWrong, joinAplus, frames, bars, sets, aplusChecks, copy, questions,
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E9E0D2;font-family:'Jost',sans-serif;color:#2B1B18;-webkit-font-smoothing:antialiased}a{color:#6B2119;text-decoration:none;border-bottom:1px solid #B98A3E}a:hover{color:#2B1B18}*{box-sizing:border-box}</style>
+</helmet>
+<div style="padding:64px 72px 160px;display:flex;flex-direction:column;gap:96px;width:2560px">
+
+<header style="display:flex;flex-direction:column;gap:16px;max-width:1200px">
+  <div style="font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:#5C4A3E">Langkah 8 · Alat &amp; cetakan · papan</div>
+  <div style="font:500 64px/1 'Cormorant Garamond',serif">Dari skrin ke kertas</div>
+  <div style="font-size:17px;line-height:1.6;color:#3E2E28;text-wrap:pretty">The QR designer, the memory report, the keepsake album and the photo frames. Printed pieces are paper keepsakes: cream stock, ink type, gold or ink hairlines, the flat seal, never screen chrome. Every A size shares the same 1 : 1.414 shape, so one layout scales from table card to poster and the preview is the print. The designer and other tools keep Warkah's fixed chrome; only the sheets and frames carry the couple's colours.</div>
+  <div style="display:flex;gap:26px;font-size:14px;flex-wrap:wrap"><a href="#designer">Pereka QR</a><a href="#looks">Enam rupa</a><a href="#bw">Hitam putih</a><a href="#edges">Kes tepi</a><a href="#bleed">Potong &amp; bleed</a><a href="#report">Laporan</a><a href="#album">Album</a><a href="#frames">Bingkai</a><a href="#strips">Jalur</a><a href="#copy">Dek teks</a><a href="#questions">Soalan</a></div>
+</header>
+
+<section id="designer" data-screen-label="QR designer" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Pereka QR · /&lt;acara&gt;/standee</span><span style="font-size:14px;color:#5C4A3E">Three steps. The sheet is always visible: beside the controls on a laptop, above them on a phone.</span></div>
+  <div style="display:flex;gap:30px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Komputer riba · langkah 3, saiz &amp; cetak</span>
+      <div style="position:relative;width:1088px;height:680px"><div style="position:absolute;left:0;top:0;width:1280px;height:800px;transform:scale(.85);transform-origin:0 0;border-radius:14px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.1);display:flex;flex-direction:column">
+        <div style="height:40px;background:#EADFCF;display:flex;align-items:center;gap:8px;padding:0 16px"><span style="width:11px;height:11px;border-radius:50%;background:#D6C6B0"></span><span style="width:11px;height:11px;border-radius:50%;background:#D6C6B0"></span><span style="width:11px;height:11px;border-radius:50%;background:#D6C6B0"></span><span style="margin-left:16px;font-size:12px;color:#5C4A3E">warkah.web.app/aiman-alyana-resepsi/standee</span></div>
+        <div style="height:60px;display:flex;align-items:center;gap:18px;padding:0 28px;border-bottom:1px solid rgba(107,33,25,.13)"><img src="assets/mark-small.png" alt="warkah" style="height:28px;width:auto"><span style="font:500 20px 'Cormorant Garamond',serif">Pereka kod QR</span><span style="margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13.5px;color:#5C4A3E"><span style="display:flex">{{ i.check }}</span>Draf disimpan pada telefon ini · 9.12</span></div>
+        <div style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:minmax(0,1fr)">
+          <div style="background:#E6DCCD;display:flex;align-items:center;justify-content:center;padding:24px">
+            <div style="width:{{ big.w }};height:{{ big.h }};background:{{ big.paper }};box-shadow:0 24px 44px -22px rgba(43,27,24,.6),0 0 0 1px rgba(43,27,24,.08);position:relative;display:flex;flex-direction:column;align-items:center;padding:{{ big.pad }};text-align:center;gap:{{ big.gap }};overflow:hidden">
+              <div style="position:absolute;inset:{{ big.inset }};border:{{ big.border }};background:{{ big.pattern }};pointer-events:none"></div>
+              <span style="position:relative;font:500 {{ big.f1 }} Jost;letter-spacing:.24em;text-transform:uppercase;color:{{ big.sub }}">Majlis Resepsi</span>
+              <span style="position:relative;font:500 {{ big.f2 }}/1 'Cormorant Garamond',serif;color:{{ big.ink }}">Aiman <i>&amp;</i> Alyana</span>
+              <span style="position:relative;font-size:{{ big.f3 }};color:{{ big.sub }}">31 Oktober 2026</span>
+              <span style="position:relative;font:italic 500 {{ big.f4 }}/1.35 'Cormorant Garamond',serif;color:{{ big.text }};max-width:85%">Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.</span>
+              <div style="position:relative;background:#FFFFFF;padding:{{ big.qpad }};margin-top:auto;display:flex">{{ qrBig }}</div>
+              <span style="position:relative;font:500 {{ big.f5 }} Jost;color:{{ big.scan }}">Imbas untuk berkongsi kenangan</span>
+              <span style="position:relative;font-size:{{ big.f3 }};color:{{ big.sub }}">#AimanAlyana2026</span>
+            </div>
+          </div>
+          <div style="border-left:1px solid rgba(107,33,25,.13);padding:22px 26px;display:flex;flex-direction:column;gap:16px;overflow:hidden">
+            <div style="display:flex;gap:4px"><sc-for list="{{ stepsTabs }}" as="t" hint-placeholder-count="3"><span style="flex:1;min-height:52px;border-radius:10px;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;background:{{ t.bg }};color:{{ t.fg }}"><span style="font-size:11.5px;color:#5C4A3E">Langkah {{ t.n }}</span><span style="font-size:14.5px">{{ t.t }}</span></span></sc-for></div>
+            <span style="font-size:14px;font-weight:500">Saiz kertas</span>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ sizes }}" as="z" hint-placeholder-count="4"><div style="min-height:76px;border-radius:12px;border:{{ z.bd }};background:{{ z.bg }};padding:10px;display:flex;gap:10px;align-items:center"><span style="width:{{ z.iw }};height:{{ z.ih }};border:1.5px solid #6B2119;background:#FFFFFF;flex:0 0 auto"></span><span style="display:flex;flex-direction:column"><span style="font-size:15px;font-weight:500">{{ z.k }}</span><span style="font-size:12.5px;color:#5C4A3E">{{ z.v }}</span><span style="font-size:12px;color:#5C4A3E">{{ z.mm }}</span></span></div></sc-for></div>
+            <div style="display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid rgba(107,33,25,.1)"><span style="flex:1;font-size:14.5px">Bilangan untuk dicetak</span><span style="display:flex;align-items:center;border:1px solid rgba(107,33,25,.28);border-radius:10px"><span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#6B2119">−</span><span style="width:40px;text-align:center;font-size:16px">20</span><span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#6B2119">+</span></span></div>
+            <span style="font-size:12.5px;color:#5C4A3E;line-height:1.5">Satu helaian setiap halaman, pada saiz penuh. Tiada tanda potong. Lihat "Potong &amp; bleed".</span>
+            <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><span style="height:52px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px Jost"><span style="display:flex">{{ i.print }}</span>Cetak</span><span style="height:50px;border-radius:12px;border:1px solid #6B2119;color:#6B2119;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px Jost"><span style="display:flex">{{ i.chat }}</span>Cetak untuk saya</span><span style="font-size:12.5px;color:#5C4A3E;text-align:center;line-height:1.45">Membuka WhatsApp dengan rupa, saiz dan bilangan. Warkah akan memberi sebut harga; tiada apa yang dipesan atau dibayar di sini.</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <sc-for list="{{ designerPhones }}" as="p" hint-placeholder-count="2">
+      <div style="display:flex;flex-direction:column;gap:10px;width:312px"><span style="font:500 21px 'Cormorant Garamond',serif">{{ p.label }}</span>
+        <div style="position:relative;width:312px;height:675px"><div style="position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(.8);transform-origin:0 0;border-radius:28px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+          <div style="height:44px;flex:0 0 44px;background:#EADFCF;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5C4A3E">warkah.web.app/…/standee</div>
+          <div style="height:54px;display:flex;align-items:center;gap:10px;padding:0 8px 0 4px;border-bottom:1px solid rgba(107,33,25,.13)"><span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#6B2119;font-size:22px">‹</span><span style="flex:1;font:500 20px 'Cormorant Garamond',serif">Pereka kod QR</span><span style="font-size:12px;color:#5C4A3E;display:flex;align-items:center;gap:5px"><span style="display:flex">{{ i.check }}</span>Draf disimpan</span></div>
+          <div style="height:330px;flex:0 0 330px;background:#E6DCCD;display:flex;align-items:center;justify-content:center">
+            <div style="width:{{ p.s.w }};height:{{ p.s.h }};background:{{ p.s.paper }};box-shadow:0 14px 26px -14px rgba(43,27,24,.6);position:relative;display:flex;flex-direction:column;align-items:center;padding:{{ p.s.pad }};text-align:center;gap:{{ p.s.gap }};overflow:hidden">
+              <div style="position:absolute;inset:{{ p.s.inset }};border:{{ p.s.border }};background:{{ p.s.pattern }}"></div>
+              <span style="position:relative;font:500 {{ p.s.f1 }} Jost;letter-spacing:.22em;text-transform:uppercase;color:{{ p.s.sub }}">Majlis Resepsi</span>
+              <span style="position:relative;font:500 {{ p.s.f2 }}/1 'Cormorant Garamond',serif;color:{{ p.s.ink }}">Aiman <i>&amp;</i> Alyana</span>
+              <span style="position:relative;font-size:{{ p.s.f3 }};color:{{ p.s.sub }}">31 Oktober 2026</span>
+              <span style="position:relative;font:italic 500 {{ p.s.f4 }}/1.35 'Cormorant Garamond',serif;color:{{ p.s.text }};max-width:85%">{{ p.words }}</span>
+              <div style="position:relative;background:#FFFFFF;padding:{{ p.s.qpad }};margin-top:auto;display:flex">{{ qrSmall }}</div>
+              <span style="position:relative;font:500 {{ p.s.f5 }} Jost;color:{{ p.s.scan }}">Imbas untuk berkongsi kenangan</span>
+            </div>
+          </div>
+          <div style="display:flex;padding:0 10px;border-bottom:1px solid rgba(107,33,25,.13)"><sc-for list="{{ p.tabs }}" as="t" hint-placeholder-count="3"><span style="flex:1;height:46px;display:flex;align-items:center;justify-content:center;font-size:14px;color:{{ t.fg }};border-bottom:2px solid {{ t.bd }}">{{ t.n }} · {{ t.t }}</span></sc-for></div>
+          <div style="flex:1;min-height:0;padding:14px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden">
+            <sc-if value="{{ p.isLook }}"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><sc-for list="{{ lookTiles }}" as="l" hint-placeholder-count="6"><div style="min-height:88px;border-radius:12px;border:{{ l.bd }};background:{{ l.bg }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px"><span style="width:34px;height:48px;background:{{ l.paper }};border:{{ l.border }};box-shadow:0 0 0 1px rgba(43,27,24,.12)"></span><span style="font-size:13px">{{ l.name }}</span></div></sc-for></div></sc-if>
+            <sc-if value="{{ p.isWords }}">
+              <label style="display:flex;flex-direction:column;gap:5px"><span style="font-size:14px;display:flex;justify-content:space-between">Kata-kata<span style="font-size:12.5px;color:#5C4A3E">62 / 120</span></span><div style="min-height:72px;border-radius:12px;background:#FBF7F0;border:1.5px solid #6B2119;padding:10px 12px;font-size:15px;line-height:1.45">{{ p.words }}</div></label>
+              <div style="display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid rgba(107,33,25,.1)"><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:14.5px">Hashtag</span><span style="font-size:12.5px;color:#5C4A3E">#AimanAlyana2026 · dari tetapan acara</span></span><span style="width:52px;height:30px;border-radius:999px;background:#4F5D2A;position:relative"><span style="position:absolute;top:4px;left:26px;width:22px;height:22px;border-radius:50%;background:#FBF7F0"></span></span></div>
+              <div style="display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid rgba(107,33,25,.1)"><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:14.5px">Kod acara</span><span style="font-size:12.5px;color:#5C4A3E">AA2610 · untuk yang tidak boleh imbas</span></span><span style="width:52px;height:30px;border-radius:999px;background:#B9AA98;position:relative"><span style="position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#FBF7F0"></span></span></div>
+            </sc-if>
+            <span style="margin-top:auto;height:52px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font:500 15px Jost">{{ p.btn }}</span>
+          </div>
+        </div></div>
+        <span style="font-size:13px;line-height:1.55;color:#3E2E28">{{ p.note }}</span>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section id="looks" data-screen-label="Six looks" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Enam rupa · A6 &amp; A3</span><span style="font-size:14px;color:#5C4A3E">Drawn to the same scale (1 px = 0.5 mm for A6, 0.25 mm for A3, so A3 is shown at half its relative size). Each follows the couple's colour set; here Emas diraja.</span></div>
+  <div style="display:flex;flex-direction:column;gap:40px">
+    <sc-for list="{{ looks }}" as="l" hint-placeholder-count="6">
+      <div style="display:grid;grid-template-columns:220px auto auto minmax(0,1fr);gap:32px;align-items:end">
+        <div style="display:flex;flex-direction:column;gap:6px;align-self:start"><span style="font:500 28px 'Cormorant Garamond',serif">{{ l.name }}</span><span style="font-size:13.5px;line-height:1.55;color:#3E2E28">{{ l.desc }}</span></div>
+        <sc-for list="{{ l.pair }}" as="s" hint-placeholder-count="2">
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+            <div style="width:{{ s.w }};height:{{ s.h }};background:{{ s.paper }};box-shadow:0 18px 32px -18px rgba(43,27,24,.55),0 0 0 1px rgba(43,27,24,.08);position:relative;display:flex;flex-direction:column;align-items:center;padding:{{ s.pad }};text-align:center;gap:{{ s.gap }};filter:{{ s.filter }};overflow:hidden">
+              <div style="position:absolute;inset:{{ s.inset }};border:{{ s.border }};background:{{ s.pattern }}"></div>
+              <sc-if value="{{ s.seal }}"><img src="assets/seal-flat.png" alt="" style="position:relative;width:{{ s.sealW }};height:auto"></sc-if>
+              <span style="position:relative;font:500 {{ s.f1 }} Jost;letter-spacing:.22em;text-transform:uppercase;color:{{ s.sub }}">Majlis Resepsi</span>
+              <span style="position:relative;font:{{ s.nameW }} {{ s.f2 }}/1 'Cormorant Garamond',serif;color:{{ s.ink }}">Aiman <i>&amp;</i> Alyana</span>
+              <span style="position:relative;width:{{ s.rule }};height:1px;background:{{ s.accent }}"></span>
+              <span style="position:relative;font-size:{{ s.f3 }};color:{{ s.sub }}">31 Oktober 2026</span>
+              <span style="position:relative;font:italic 500 {{ s.f4 }}/1.35 'Cormorant Garamond',serif;color:{{ s.text }};max-width:82%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.</span>
+              <div style="position:relative;background:#FFFFFF;padding:{{ s.qpad }};margin-top:auto;display:flex">{{ s.qr }}</div>
+              <span style="position:relative;font:500 {{ s.f5 }} Jost;color:{{ s.scan }}">Imbas untuk berkongsi kenangan</span>
+              <span style="position:relative;font-size:{{ s.f3 }};color:{{ s.sub }}">#AimanAlyana2026</span>
+            </div>
+            <span style="font-size:12.5px;color:#5C4A3E">{{ s.label }}</span>
+          </div>
+        </sc-for>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#3E2E28;line-height:1.5;align-self:start"><sc-for list="{{ l.spec }}" as="x" hint-placeholder-count="3"><span>{{ x }}</span></sc-for></div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section id="bw" data-screen-label="Black and white check" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Semakan hitam putih · A6</span><span style="font-size:14px;color:#5C4A3E">Each look in greyscale, as an office laser printer would give it. The flat seal, not the 3D one.</span></div>
+  <div style="display:flex;gap:28px;align-items:flex-end">
+    <sc-for list="{{ bwSheets }}" as="s" hint-placeholder-count="6">
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+        <div style="width:{{ s.w }};height:{{ s.h }};background:{{ s.paper }};box-shadow:0 14px 26px -16px rgba(43,27,24,.55),0 0 0 1px rgba(43,27,24,.12);position:relative;display:flex;flex-direction:column;align-items:center;padding:{{ s.pad }};text-align:center;gap:{{ s.gap }};filter:grayscale(1);overflow:hidden">
+          <div style="position:absolute;inset:{{ s.inset }};border:{{ s.border }};background:{{ s.pattern }}"></div>
+          <span style="position:relative;font:500 {{ s.f1 }} Jost;letter-spacing:.22em;text-transform:uppercase;color:{{ s.sub }}">Majlis Resepsi</span>
+          <span style="position:relative;font:{{ s.nameW }} {{ s.f2 }}/1 'Cormorant Garamond',serif;color:{{ s.ink }}">Aiman <i>&amp;</i> Alyana</span>
+          <span style="position:relative;font-size:{{ s.f3 }};color:{{ s.sub }}">31 Oktober 2026</span>
+          <span style="position:relative;font:italic 500 {{ s.f4 }}/1.35 'Cormorant Garamond',serif;color:{{ s.text }};max-width:82%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.</span>
+          <div style="position:relative;background:#FFFFFF;padding:{{ s.qpad }};margin-top:auto;display:flex">{{ s.qr }}</div>
+          <span style="position:relative;font:500 {{ s.f5 }} Jost;color:{{ s.scan }}">Imbas untuk berkongsi kenangan</span>
+        </div>
+        <span style="font-size:13px">{{ s.name }}</span><span style="font-size:12px;color:{{ s.verdictC }};display:flex;gap:5px;align-items:center"><span style="display:flex">{{ s.vIcon }}</span>{{ s.verdict }}</span>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font-size:14px;line-height:1.6;color:#3E2E28;max-width:1700px"><sc-for list="{{ qrRules }}" as="r" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(107,33,25,.15);padding-top:10px"><span style="font:500 20px 'Cormorant Garamond',serif;color:#2B1B18">{{ r.k }}</span><span>{{ r.v }}</span></div></sc-for></div>
+</section>
+
+<section id="edges" data-screen-label="Edge cases" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Kes tepi · A6, rupa Klasik</span><span style="font-size:14px;color:#5C4A3E">Names and words shrink in steps to a floor, then stop. The QR and its line never shrink.</span></div>
+  <div style="display:flex;gap:30px;align-items:flex-start">
+    <sc-for list="{{ edges }}" as="s" hint-placeholder-count="5">
+      <div style="display:flex;flex-direction:column;gap:8px;width:230px">
+        <span style="font:500 20px 'Cormorant Garamond',serif">{{ s.label }}</span>
+        <div style="width:210px;height:297px;background:#FBF7F0;box-shadow:0 14px 26px -16px rgba(43,27,24,.55),0 0 0 1px rgba(43,27,24,.08);position:relative;display:flex;flex-direction:column;align-items:center;padding:20px 16px 14px;text-align:center;gap:5px;overflow:hidden">
+          <div style="position:absolute;inset:7px;border:1px solid #B98A3E"></div>
+          <span style="position:relative;font:500 7.5px Jost;letter-spacing:.22em;text-transform:uppercase;color:#5C4A3E">Majlis Resepsi</span>
+          <span style="position:relative;font:500 {{ s.nameSize }}/1.05 'Cormorant Garamond',serif;color:#6B2119;text-wrap:balance">{{ s.names }}</span>
+          <sc-if value="{{ s.date }}"><span style="position:relative;font-size:9px;color:#5C4A3E">{{ s.date }}</span></sc-if>
+          <span style="position:relative;font:italic 500 {{ s.wordSize }}/1.35 'Cormorant Garamond',serif;color:#3E2E28;max-width:92%;display:-webkit-box;-webkit-line-clamp:{{ s.clamp }};-webkit-box-orient:vertical;overflow:hidden">{{ s.words }}</span>
+          <div style="position:relative;background:#FFFFFF;padding:6px;margin-top:auto;display:flex">{{ qrSmall }}</div>
+          <span style="position:relative;font:500 8.5px Jost;color:#2B1B18">Imbas untuk berkongsi kenangan</span>
+          <sc-if value="{{ s.tag }}"><span style="position:relative;font-size:8.5px;color:#5C4A3E">{{ s.tag }}</span></sc-if>
+          <sc-if value="{{ s.code }}"><span style="position:relative;font-size:8.5px;color:#5C4A3E">{{ s.code }}</span></sc-if>
+        </div>
+        <sc-if value="{{ s.warn }}"><div style="display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:#FBF7F0;border:1px solid rgba(107,33,25,.25);font-size:12.5px;line-height:1.45"><span style="display:flex;font-size:15px;color:#5C4A3E;padding-top:1px">{{ i.info }}</span><span>{{ s.warn }}</span></div></sc-if>
+        <span style="font-size:12.5px;line-height:1.5;color:#3E2E28">{{ s.note }}</span>
+      </div>
+    </sc-for>
+    <div style="display:flex;flex-direction:column;gap:8px;width:273px"><span style="font:500 20px 'Cormorant Garamond',serif">Pratonton pada A+ 125%</span>
+      <div style="position:relative;width:273px;height:591px"><div style="position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(.7);transform-origin:0 0;border-radius:28px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <div style="height:44px;background:#EADFCF;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5C4A3E">warkah.web.app/…/standee</div>
+        <div style="height:300px;background:#E6DCCD;display:flex;align-items:center;justify-content:center"><div style="width:190px;height:269px;background:#FBF7F0;box-shadow:0 14px 26px -14px rgba(43,27,24,.6);position:relative;display:flex;flex-direction:column;align-items:center;padding:16px 12px 10px;gap:4px;text-align:center"><div style="position:absolute;inset:6px;border:1px solid #B98A3E"></div><span style="position:relative;font:500 24px/1 'Cormorant Garamond',serif;color:#6B2119">Aiman <i>&amp;</i> Alyana</span><span style="position:relative;font-size:8px;color:#5C4A3E">31 Oktober 2026</span><div style="position:relative;background:#FFFFFF;padding:5px;margin-top:auto;display:flex">{{ qrSmall }}</div><span style="position:relative;font:500 8px Jost">Imbas untuk berkongsi kenangan</span></div></div>
+        <div style="flex:1;padding:14px 16px;display:flex;flex-direction:column;gap:12px;zoom:1.25"><span style="font-size:13px;color:#5C4A3E">Sheet stays at true print size; only the controls grow.</span><span style="height:46px;border-radius:12px;border:1px solid #6B2119;color:#6B2119;display:flex;align-items:center;justify-content:center;font-size:14px">Besarkan pratonton</span><span style="height:46px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:14px">Seterusnya</span></div>
+      </div></div>
+      <span style="font-size:12.5px;line-height:1.5;color:#3E2E28">The sheet is a picture of paper, so it does not reflow with A+. "Besarkan pratonton" opens it full-screen with pinch zoom.</span>
+    </div>
+  </div>
+</section>
+
+<section id="bleed" data-screen-label="Crop and bleed" style="display:flex;flex-direction:column;gap:20px;max-width:1800px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Potong &amp; bleed · andaian yang jelas</span></div>
+  <div style="display:grid;grid-template-columns:320px minmax(0,1fr);gap:40px;align-items:start">
+    <div style="position:relative;width:300px;height:424px;background:#FBF7F0;box-shadow:0 0 0 1px rgba(43,27,24,.15)">
+      <div style="position:absolute;inset:0;border:2px dashed #8A2A1C;opacity:.0"></div>
+      <div style="position:absolute;inset:14px;border:1px dashed #6B2119"></div>
+      <div style="position:absolute;inset:28px;border:1px solid #B98A3E"></div>
+      <span style="position:absolute;left:18px;top:16px;font-size:11px;color:#6B2119;background:#FBF7F0;padding:0 4px">Margin selamat 5 mm</span>
+      <span style="position:absolute;left:32px;top:40px;font-size:11px;color:#5C4A3E">Bingkai hiasan</span>
+      <span style="position:absolute;right:6px;bottom:-22px;font-size:11px;color:#5C4A3E">Tepi kertas = tepi reka bentuk</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:14.5px;line-height:1.6;color:#3E2E28">
+      <sc-for list="{{ bleedNotes }}" as="n" hint-placeholder-count="5"><span style="padding:8px 0;border-top:1px solid rgba(107,33,25,.12)">{{ n }}</span></sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="report" data-screen-label="Memory report" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Laporan kenangan · /&lt;acara&gt;/report</span><span style="font-size:14px;color:#5C4A3E">A shareable link that reads like a letter on a phone and prints as A4 pages.</span></div>
+  <div style="display:flex;gap:34px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:10px;width:312px"><span style="font:500 21px 'Cormorant Garamond',serif">Telefon</span>
+      <div style="position:relative;width:312px;height:675px"><div style="position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(.8);transform-origin:0 0;border-radius:28px;overflow:hidden;background:#FBF7F0;box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <div style="height:44px;flex:0 0 44px;background:#EADFCF;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5C4A3E">warkah.web.app/aiman-alyana-resepsi/report</div>
+        <div style="flex:1;overflow:hidden;padding:26px 24px;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center"><img src="assets/seal-flat.png" alt="" style="width:44px;height:auto"><span style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#5C4A3E">Laporan kenangan</span><span style="font:500 38px/1 'Cormorant Garamond',serif;color:#6B2119">Aiman <i>&amp;</i> Alyana</span><span style="font-size:13.5px;color:#5C4A3E">Majlis Resepsi · 31 Oktober 2026 · Dewan Seri Melati</span></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #B98A3E;border-bottom:1px solid #B98A3E;padding:12px 0"><sc-for list="{{ reportCounts }}" as="c" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;align-items:center"><span style="font:500 30px/1 'Cormorant Garamond',serif">{{ c.n }}</span><span style="font-size:12px;color:#5C4A3E">{{ c.k }}</span></div></sc-for></div>
+          <span style="font:500 22px 'Cormorant Garamond',serif">Ucapan pilihan</span>
+          <sc-for list="{{ reportWishes }}" as="w" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;gap:3px;border-left:1px solid #B98A3E;padding-left:12px"><span style="font:italic 500 17px/1.4 'Cormorant Garamond',serif">{{ w.t }}</span><span style="font-size:12.5px;color:#5C4A3E">{{ w.n }}</span></div></sc-for>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><sc-for list="{{ six }}" as="x" hint-placeholder-count="6"><span style="aspect-ratio:1;background:repeating-linear-gradient(135deg,#C9B79F 0 5px,#D6C6B0 5px 10px)"></span></sc-for></div>
+        </div>
+        <div style="padding:10px 20px 16px;border-top:1px solid rgba(107,33,25,.13);display:flex;gap:8px"><span style="flex:1;height:48px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:14.5px">Kongsi pautan</span><span style="flex:1;height:48px;border-radius:12px;border:1px solid #6B2119;color:#6B2119;display:flex;align-items:center;justify-content:center;font-size:14.5px">Cetak</span></div>
+      </div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Cetakan A4 · halaman 1 &amp; 2</span>
+      <div style="display:flex;gap:22px">
+        <div style="width:420px;height:594px;background:#FFFFFF;box-shadow:0 18px 32px -18px rgba(43,27,24,.5),0 0 0 1px rgba(43,27,24,.1);padding:44px 40px;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center"><img src="assets/seal-flat.png" alt="" style="width:48px;height:auto"><span style="font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#5C4A3E">Laporan kenangan</span><span style="font:500 42px/1 'Cormorant Garamond',serif;color:#6B2119">Aiman <i>&amp;</i> Alyana</span><span style="font-size:12px;color:#5C4A3E">Majlis Resepsi · 31 Oktober 2026 · Dewan Seri Melati, Shah Alam</span></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #B98A3E;border-bottom:1px solid #B98A3E;padding:12px 0"><sc-for list="{{ reportCounts }}" as="c" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;align-items:center"><span style="font:500 30px/1 'Cormorant Garamond',serif">{{ c.n }}</span><span style="font-size:11px;color:#5C4A3E">{{ c.k }}</span></div></sc-for></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;font-size:12px;line-height:1.5"><sc-for list="{{ reportFacts }}" as="f" hint-placeholder-count="4"><div style="display:flex;flex-direction:column"><span style="color:#5C4A3E;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase">{{ f.k }}</span><span>{{ f.v }}</span></div></sc-for></div>
+          <span style="margin-top:auto;font-size:10px;color:#5C4A3E;text-align:center">Halaman 1 daripada 6 · warkah.web.app</span>
+        </div>
+        <div style="width:420px;height:594px;background:#FFFFFF;box-shadow:0 18px 32px -18px rgba(43,27,24,.5),0 0 0 1px rgba(43,27,24,.1);padding:44px 40px;display:flex;flex-direction:column;gap:14px">
+          <span style="font:500 24px 'Cormorant Garamond',serif">Ucapan</span>
+          <sc-for list="{{ reportWishesLong }}" as="w" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;gap:2px;padding-bottom:10px;border-bottom:1px solid rgba(107,33,25,.12)"><span style="font:italic 500 15px/1.4 'Cormorant Garamond',serif">{{ w.t }}</span><span style="font-size:10.5px;color:#5C4A3E">{{ w.n }}</span></div></sc-for>
+          <span style="margin-top:auto;font-size:10px;color:#5C4A3E;text-align:center">Halaman 2 daripada 6</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;max-width:380px;padding-top:34px;font-size:14px;line-height:1.6;color:#3E2E28"><sc-for list="{{ reportNotes }}" as="n" hint-placeholder-count="4"><span style="padding:8px 0;border-top:1px solid rgba(107,33,25,.12)">{{ n }}</span></sc-for></div>
+  </div>
+</section>
+
+<section id="album" data-screen-label="Keepsake album" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Album kenangan · /&lt;acara&gt;/keepsake</span><span style="font-size:14px;color:#5C4A3E">Every package. A4 portrait, one sheet per page, one memory per page (two small wishes may share).</span></div>
+  <div style="display:flex;gap:22px;align-items:flex-start">
+    <sc-for list="{{ albumPages }}" as="a" hint-placeholder-count="5">
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+        <div style="width:300px;height:424px;background:{{ a.bg }};box-shadow:0 18px 32px -18px rgba(43,27,24,.5),0 0 0 1px rgba(43,27,24,.1);padding:30px 28px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;position:relative">
+          <div style="position:absolute;inset:12px;border:1px solid {{ a.line }}"></div>
+          <sc-if value="{{ a.isCover }}"><img src="assets/seal-flat.png" alt="" style="position:relative;width:54px;height:auto;margin-top:40px"><span style="position:relative;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#5C4A3E">Album kenangan</span><span style="position:relative;font:500 44px/1 'Cormorant Garamond',serif;color:#6B2119">Aiman <i>&amp;</i> Alyana</span><span style="position:relative;width:40px;height:1px;background:#B98A3E"></span><span style="position:relative;font-size:11.5px;color:#5C4A3E">31 Oktober 2026 · Dewan Seri Melati</span><span style="position:relative;margin-top:auto;font-size:10.5px;color:#5C4A3E">201 kenangan daripada 143 tetamu</span></sc-if>
+          <sc-if value="{{ a.isPhoto }}"><div style="position:relative;width:220px;background:#FFFFFF;padding:8px 8px 0;box-shadow:0 8px 18px -12px rgba(43,27,24,.5);margin-top:8px"><div style="height:220px;background:repeating-linear-gradient(135deg,#C9B79F 0 7px,#D6C6B0 7px 14px);outline:1px solid #B98A3E;outline-offset:-5px"></div><div style="padding:6px 0 8px;font:italic 500 13px 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</div></div><span style="position:relative;font:italic 500 16px/1.4 'Cormorant Garamond',serif;max-width:220px">"Meja 7 paling ceria malam ni!"</span><span style="position:relative;font-size:11px;color:#5C4A3E">Syafiqah · 9.34 malam</span></sc-if>
+          <sc-if value="{{ a.isStrip }}"><div style="position:relative;display:flex;gap:14px;margin-top:10px"><div style="width:96px;background:#FFFFFF;padding:5px;display:flex;flex-direction:column;gap:4px;box-shadow:0 8px 18px -12px rgba(43,27,24,.5)"><span style="height:66px;background:repeating-linear-gradient(135deg,#C9B79F 0 5px,#D6C6B0 5px 10px)"></span><span style="height:66px;background:repeating-linear-gradient(135deg,#C9B79F 0 5px,#D6C6B0 5px 10px)"></span><span style="height:66px;background:repeating-linear-gradient(135deg,#C9B79F 0 5px,#D6C6B0 5px 10px)"></span><span style="font:italic 500 10px 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</span></div><div style="display:flex;flex-direction:column;justify-content:center;text-align:left;gap:4px;max-width:120px"><span style="font:italic 500 15px/1.4 'Cormorant Garamond',serif">"Geng sekolah!"</span><span style="font-size:11px;color:#5C4A3E">Hazig · 9.12 malam</span></div></div></sc-if>
+          <sc-if value="{{ a.isWish }}"><span style="position:relative;margin-top:60px;font:italic 500 22px/1.45 'Cormorant Garamond',serif;color:#2B1B18;max-width:220px">Semoga bahagia hingga ke Jannah. Doa kami sentiasa bersama kalian.</span><span style="position:relative;width:30px;height:1px;background:#B98A3E"></span><span style="position:relative;font-size:11px;color:#5C4A3E">Kak Ain</span></sc-if>
+          <sc-if value="{{ a.isVoice }}"><span style="position:relative;margin-top:50px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#5C4A3E">Nota suara · 0:12</span><span style="position:relative;font:italic 500 19px/1.45 'Cormorant Garamond',serif;max-width:220px">Tok Wan meninggalkan doa untuk cucu.</span><div style="position:relative;background:#FFFFFF;padding:5px;display:flex">{{ qrTiny }}</div><span style="position:relative;font-size:10.5px;color:#5C4A3E">Imbas untuk mendengar</span></sc-if>
+          <span style="position:relative;margin-top:auto;font-size:9.5px;color:#5C4A3E">{{ a.foot }}</span>
+        </div>
+        <span style="font-size:13px">{{ a.label }}</span>
+      </div>
+    </sc-for>
+  </div>
+  <span style="font-size:13.5px;line-height:1.55;color:#3E2E28;max-width:1200px">No page cap: the album prints every approved photo, strip and wish. Voice notes and videos do not print (videos are in the ZIP). Hidden and deleted memories never appear. Before printing, a plain note says the length: "Album ini 214 halaman. Semak kertas dan tetapan pencetak sebelum mencetak." The album uses the couple's colour set with the flat seal; in black and white, gold hairlines print as mid grey.</span>
+</section>
+
+<section id="frames" data-screen-label="Frame family" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Keluarga bingkai · dilukis dalam kod</span><span style="font-size:14px;color:#5C4A3E">One family: a cream or white mat, a hairline, a caption band in Cormorant. They differ in border shape, pattern and ornament. Photo areas are placeholder portraits for now; real photos come later.</span></div>
+  <div style="display:grid;grid-template-columns:180px repeat(3,minmax(0,1fr));gap:18px 26px;align-items:center;max-width:2000px">
+    <span></span><sc-for list="{{ frameSets }}" as="c" hint-placeholder-count="3"><span style="font:500 20px 'Cormorant Garamond',serif">{{ c.name }}</span></sc-for>
+    <sc-for list="{{ frameRows }}" as="r" hint-placeholder-count="10">
+      <div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 22px 'Cormorant Garamond',serif">{{ r.name }}</span><span style="font-size:12.5px;color:#5C4A3E;line-height:1.45">{{ r.desc }}</span></div>
+      <sc-for list="{{ r.cells }}" as="f" hint-placeholder-count="3">
+        <div style="display:flex;justify-content:center;padding:6px 0">
+          <div style="width:{{ f.w }};background:{{ f.mat }};padding:{{ f.pad }};border:{{ f.border }};box-shadow:{{ f.shadow }};position:relative;border-radius:{{ f.radius }}">
+            <div style="position:absolute;inset:{{ f.pinset }};background:{{ f.pattern }};pointer-events:none;border-radius:{{ f.radius }}"></div>
+            <div style="position:relative;height:{{ f.ph }};background:repeating-linear-gradient(135deg,#C9B79F 0 7px,#D6C6B0 7px 14px);outline:{{ f.inner }};outline-offset:{{ f.inOff }}"></div>
+            <sc-if value="{{ f.caption }}"><div style="position:relative;padding:{{ f.capPad }};display:flex;flex-direction:column;align-items:center;gap:1px;background:{{ f.capBg }}"><span style="font:{{ f.capW }} {{ f.capF }} 'Cormorant Garamond',serif;color:{{ f.capC }}">Aiman &amp; Alyana</span><span style="font-size:8.5px;letter-spacing:.2em;color:{{ f.subC }}">31 · 10 · 2026</span></div></sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </sc-for>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font-size:14px;line-height:1.6;color:#3E2E28;max-width:1700px"><sc-for list="{{ frameNotes }}" as="n" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(107,33,25,.15);padding-top:10px"><span style="font:500 20px 'Cormorant Garamond',serif;color:#2B1B18">{{ n.k }}</span><span>{{ n.v }}</span></div></sc-for></div>
+</section>
+
+<section id="strips" data-screen-label="Strip layouts" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Jalur · 12 susun atur dalam dua bingkai</span><span style="font-size:14px;color:#5C4A3E">Polaroid jalur (white mat, ink caption) and Marun jalur (ink mat, cream caption), Emas diraja.</span></div>
+  <div style="display:flex;flex-direction:column;gap:22px">
+    <sc-for list="{{ stripGroups }}" as="g" hint-placeholder-count="6">
+      <div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:end;padding-top:12px;border-top:1px solid rgba(107,33,25,.12)">
+        <span style="font:500 26px 'Cormorant Garamond',serif;align-self:start">{{ g.n }} gambar</span>
+        <div style="display:flex;gap:30px;align-items:flex-end;flex-wrap:wrap">
+          <sc-for list="{{ g.items }}" as="l" hint-placeholder-count="4">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+              <div style="width:{{ l.w }};background:{{ l.mat }};padding:6px 6px 0;box-shadow:0 10px 20px -12px rgba(43,27,24,.55),0 0 0 1px rgba(43,27,24,.08)">
+                <div style="position:relative;width:100%;height:{{ l.h }}"><sc-for list="{{ l.cells }}" as="c" hint-placeholder-count="3"><span style="position:absolute;left:{{ c.l }};top:{{ c.t }};width:{{ c.w }};height:{{ c.h }};background:repeating-linear-gradient(135deg,#C9B79F 0 5px,#D6C6B0 5px 10px);outline:3px solid {{ l.mat }};outline-offset:-3px"></span></sc-for></div>
+                <div style="padding:5px 0 6px;text-align:center;font:italic 500 11px 'Cormorant Garamond',serif;color:{{ l.capC }}">Aiman &amp; Alyana</div>
+              </div>
+              <span style="font-size:12.5px">{{ l.name }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section id="copy" data-screen-label="Copy deck" style="display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Dek teks · BM &amp; EN</span></div>
+  <div style="display:grid;grid-template-columns:170px 200px minmax(0,1fr) minmax(0,1fr);font-size:14px;line-height:1.5;max-width:1800px">
+    <div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Skrin</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Unsur</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">BM</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">EN</div>
+    <sc-for list="{{ copy }}" as="c" hint-placeholder-count="30">
+      <div style="padding:10px 12px 10px 0;border-top:1px solid rgba(107,33,25,.1);font-size:13px;color:#6B2119">{{ c.s }}</div>
+      <div style="padding:10px 12px 10px 0;border-top:1px solid rgba(107,33,25,.1);font-size:13px;color:#5C4A3E">{{ c.k }}</div>
+      <div style="padding:10px 16px 10px 0;border-top:1px solid rgba(107,33,25,.1)">{{ c.bm }}</div>
+      <div style="padding:10px 0;border-top:1px solid rgba(107,33,25,.1);color:#3E2E28">{{ c.en }}</div>
+    </sc-for>
+  </div>
+</section>
+
+<section id="questions" data-screen-label="Open questions" style="display:flex;flex-direction:column;gap:14px;max-width:1200px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Soalan terbuka</span></div>
+  <sc-for list="{{ questions }}" as="q" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid rgba(107,33,25,.1);font-size:15px;line-height:1.55"><span style="font:500 22px 'Cormorant Garamond',serif;color:#6B2119">{{ q.n }}</span><span>{{ q.q }}</span></div></sc-for>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const h = React.createElement;
+    const ic = (d) => h('svg', { viewBox: '0 0 24 24', width: '1em', height: '1em', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }, ...d.map(([t, a], j) => h(t, { key: j, ...a })));
+    const i = {
+      check: ic([['path', { d: 'M5 12l5 5 9-10' }]]), info: ic([['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M12 11v5.5M12 7.5v.01' }]]),
+      alert: ic([['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M12 7.5v5.5M12 16.5v.01' }]]),
+      print: ic([['path', { d: 'M7 9V4h10v5M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2' }], ['rect', { x: 7, y: 14, width: 10, height: 6 }]]),
+      chat: ic([['path', { d: 'M4 20l1.5-4A8 8 0 1112 20a8 8 0 01-3.5-.8z' }]]),
+    };
+    // QR-like pattern (deterministic), 25 modules, with finder patterns
+    const N = 25; let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    const finder = (x, y, r, c) => { const dx = c - x, dy = r - y; if (dx < 0 || dy < 0 || dx > 6 || dy > 6) return null; return (dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4)); };
+    let d = '';
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      let on = finder(0, 0, r, c); if (on === null) on = finder(N - 7, 0, r, c); if (on === null) on = finder(0, N - 7, r, c);
+      if (on === null) { const nearF = (r < 8 && c < 8) || (r < 8 && c > N - 9) || (r > N - 9 && c < 8); on = nearF ? false : (r === 6 || c === 6) ? ((r + c) % 2 === 0) : rnd() > .52; }
+      if (on) d += 'M' + c + ' ' + r + 'h1v1h-1z';
+    }
+    const qr = (px) => h('svg', { viewBox: '0 0 ' + N + ' ' + N, width: px, height: px, shapeRendering: 'crispEdges', role: 'img', 'aria-label': 'Kod QR' }, h('path', { d, fill: '#000000' }));
+    const mix = (x, y, t) => '#' + [1, 3, 5].map(k => Math.round(parseInt(x.slice(k, k + 2), 16) * (1 - t) + parseInt(y.slice(k, k + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+    const C = { ink: '#6B2119', accent: '#B98A3E', paper: '#F5EDE0' };
+    const LOOKS = [
+      { name: 'Klasik', desc: 'Cream stock, one gold hairline inset, the flat seal on top.', paper: mix(C.paper, '#FFFFFF', .5), border: '1px solid ' + C.accent, pattern: 'none', inset: .035, seal: true, nameW: 500, sub: '#5C4A3E', text: '#3E2E28', nameC: C.ink },
+      { name: 'Marun', desc: 'Full ink ground, cream type, gold double rule. QR sits on its own white tile.', paper: C.ink, border: '3px double ' + C.accent, pattern: 'none', inset: .04, seal: false, nameW: 500, sub: '#E8DCCB', text: '#F5EDE0', nameC: '#F5EDE0', dark: true },
+      { name: 'Minimal', desc: 'White, no border, ink type only. The quietest and cheapest to print.', paper: '#FFFFFF', border: '0 solid transparent', pattern: 'none', inset: 0, seal: false, nameW: 500, sub: '#5C4A3E', text: '#3E2E28', nameC: '#2B1B18' },
+      { name: 'Botani', desc: 'Soft corner sprigs in the accent colour; generous white space.', paper: mix(C.paper, '#FFFFFF', .4), border: '1px solid ' + mix(C.accent, '#FFFFFF', .3), pattern: 'radial-gradient(circle at 0 0,' + mix(C.accent, '#FFFFFF', .55) + ' 0 9%,transparent 9.5%),radial-gradient(circle at 100% 100%,' + mix(C.accent, '#FFFFFF', .55) + ' 0 9%,transparent 9.5%)', inset: .045, seal: false, nameW: 500, sub: '#5C4A3E', text: '#3E2E28', nameC: C.ink },
+      { name: 'Songket', desc: 'A woven diamond band top and bottom in gold, from the Songket liner.', paper: mix(C.paper, '#FFFFFF', .4), border: '1px solid ' + C.accent, pattern: 'repeating-linear-gradient(45deg,' + C.accent + ' 0 1.2%,transparent 1.2% 4%) top/100% 5% no-repeat,repeating-linear-gradient(-45deg,' + C.accent + ' 0 1.2%,transparent 1.2% 4%) bottom/100% 5% no-repeat', inset: .03, seal: false, nameW: 600, sub: '#5C4A3E', text: '#3E2E28', nameC: C.ink },
+      { name: 'Kertas', desc: 'Deckled feel: warm paper tone and a torn-edge inner line, no colour fills.', paper: mix(C.paper, '#E9DCC6', .4), border: '1px dashed ' + mix(C.ink, '#FFFFFF', .45), pattern: 'none', inset: .05, seal: true, nameW: 500, sub: '#5C4A3E', text: '#3E2E28', nameC: C.ink },
+    ];
+    const sheet = (L, W, o = {}) => {
+      const H = Math.round(W * 1.414), u = W / 210;
+      return { w: W + 'px', h: H + 'px', paper: L.paper, border: L.border, pattern: L.pattern, inset: Math.round(L.inset * W) + 'px', pad: Math.round(16 * u) + 'px ' + Math.round(14 * u) + 'px ' + Math.round(10 * u) + 'px', gap: Math.round(4 * u) + 'px',
+        f1: (7 * u).toFixed(1) + 'px', f2: (27 * u).toFixed(1) + 'px', f3: (8.5 * u).toFixed(1) + 'px', f4: (10.5 * u).toFixed(1) + 'px', f5: Math.max(8.5, 8.5 * u).toFixed(1) + 'px', qpad: Math.round(5 * u) + 'px',
+        ink: L.nameC, sub: L.sub, text: L.text, accent: C.accent, nameW: L.nameW, rule: Math.round(30 * u) + 'px', seal: L.seal, sealW: Math.round(16 * u) + 'px', qr: qr(Math.round(72 * u)), filter: 'none', scan: L.dark ? '#F5EDE0' : '#2B1B18', ...o };
+    };
+    const looks = LOOKS.map(L => ({ name: L.name, desc: L.desc, pair: [{ ...sheet(L, 210), label: 'A6 · 105 × 148 mm · kad meja' }, { ...sheet(L, 420), label: 'A3 · 297 × 420 mm · poster (dilukis separuh)' }], spec: ['QR: 36 mm pada A6, 103 mm pada A3', 'Zon senyap: 4 modul putih di sekeliling', L.dark ? 'Latar gelap: QR di atas jubin putih' : 'QR hitam di atas putih, tidak diwarnakan'] }));
+    const big = sheet(LOOKS[0], 400);
+    const bwSheets = LOOKS.map(L => ({ ...sheet(L, 180), name: L.name, verdict: L.dark ? 'Lulus · latar kelabu gelap; semua teks, termasuk baris imbas, krim' : 'Lulus', vIcon: i.check, verdictC: '#3F4A1E' }));
+    const qrRules = [
+      { k: 'Besar & senyap', v: 'The QR is the largest element after the names: about 34% of the sheet width at every size. Always pure black on a white tile with a 4-module quiet zone; never tinted, framed by ornament or overlapped.' },
+      { k: 'Imbas pada A6 · ujian imbas belum dibuat', v: 'At A6 the QR is 36 mm, about 1.4 mm per module for a 25-module code, well above the ~0.5 mm a phone needs at arm\u2019s length. Error correction level M, so a small smudge still scans.' },
+      { k: 'Baris imbas', v: '"Imbas untuk berkongsi kenangan" sits directly under the QR at 8.5 pt minimum on A6, in Jost, ink on paper. It never shrinks with long names.' },
+    ];
+    const sizes = [['A6', 'Kad meja', '105 × 148 mm', 15, 21, 0], ['A5', 'Standee meja', '148 × 210 mm', 19, 27, 0], ['A4', 'Standee atau dinding', '210 × 297 mm', 23, 33, 1], ['A3', 'Poster', '297 × 420 mm', 28, 40, 0]].map(([k, v, mm, iw, ih, on]) => ({ k, v, mm, iw: iw + 'px', ih: ih + 'px', bd: on ? '1.5px solid #6B2119' : '1px solid rgba(107,33,25,.18)', bg: on ? '#F1E6DA' : '#FBF7F0' }));
+    const tabsFor = (on) => [['1', 'Rupa'], ['2', 'Kata-kata'], ['3', 'Saiz & cetak']].map(([n, t]) => ({ n, t, bg: n === on ? '#F1E6DA' : 'transparent', fg: n === on ? '#6B2119' : '#2B1B18', bd: n === on ? '#B98A3E' : 'transparent' }));
+    const lookTiles = LOOKS.map((L, n) => ({ name: L.name, paper: L.paper, border: L.border === '0 solid transparent' ? '1px solid transparent' : L.border, bd: n === 0 ? '1.5px solid #6B2119' : '1px solid rgba(107,33,25,.18)', bg: n === 0 ? '#F1E6DA' : '#FBF7F0' }));
+    const designerPhones = [
+      { label: 'Telefon · langkah 1, rupa', s: sheet(LOOKS[0], 210), words: 'Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.', tabs: tabsFor('1'), isLook: true, isWords: false, btn: 'Seterusnya: Kata-kata', note: 'The sheet sits above the controls and never scrolls away. Six look tiles, each in the couple\u2019s colour set.' },
+      { label: 'Telefon · langkah 2, kata-kata', s: sheet(LOOKS[3], 210), words: 'Terima kasih kerana hadir. Imbas dan kongsikan kenangan anda.', tabs: tabsFor('2'), isLook: false, isWords: true, btn: 'Seterusnya: Saiz & cetak', note: 'Hashtag and event code are switches, so leaving them out is one tap. The draft saves on the phone after each change.' },
+    ];
+    const stepsTabs = tabsFor('3');
+    const edges = [
+      { label: 'Tanpa hashtag', names: 'Aiman & Alyana', nameSize: '30px', date: '31 Oktober 2026', words: 'Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.', wordSize: '11.5px', clamp: 4, tag: '', code: '', warn: '', note: 'The line is removed and the space goes to the words. Nothing is left empty.' },
+      { label: 'Nama panjang', names: 'Muhammad Aiman Hakimi & Nur Alyana Sofea', nameSize: '19px', date: '31 Oktober 2026', words: 'Tinggalkan sepatah doa atau sekeping gambar.', wordSize: '11px', clamp: 4, tag: '#AimanAlyana2026', code: '', warn: '', note: 'Names step down 30 → 24 → 19 px (A6) and wrap to two balanced lines. 19 px is the floor.' },
+      { label: 'Kata-kata sangat panjang', names: 'Aiman & Alyana', nameSize: '30px', date: '31 Oktober 2026', words: 'Terima kasih kerana sudi hadir meraikan hari bahagia kami. Imbas kod di bawah, ambil gambar bersama keluarga dan sahabat, tinggalkan ucapan dan doa, dan biar kenangan malam ini kekal selamanya dalam warkah kami berdua.', wordSize: '9.5px', clamp: 5, tag: '#AimanAlyana2026', code: '', warn: 'Kata-kata terlalu panjang untuk A6. Teks dipotong selepas 5 baris. Pendekkan, atau pilih A5.', note: 'Words step down to 9.5 px, then stop at 5 lines. The designer says so in words and suggests a fix.' },
+      { label: 'Tiada tarikh', names: 'Aiman & Alyana', nameSize: '30px', date: '', words: 'Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.', wordSize: '11.5px', clamp: 4, tag: '#AimanAlyana2026', code: '', warn: 'Tarikh majlis belum ditetapkan, jadi ia tidak dicetak. Tambah di Penyunting.', note: 'The date line is dropped, never printed as a placeholder.' },
+      { label: 'Dengan kod acara', names: 'Aiman & Alyana', nameSize: '30px', date: '31 Oktober 2026', words: 'Tinggalkan sepatah doa atau sekeping gambar.', wordSize: '11px', clamp: 3, tag: '#AimanAlyana2026', code: 'Atau buka warkah.web.app · kod AA2610', warn: '', note: 'For guests whose camera won\u2019t scan. Optional; off by default.' },
+    ];
+    const bleedNotes = [
+      'The sheet is drawn edge to edge at the exact paper size, one sheet per printed page. What the couple sees is what the printer gets.',
+      'No bleed and no crop marks. Ornament and type stay inside a 5 mm safe margin (A6; 8 mm A4; 10 mm A3), so a home printer\u2019s unprintable edge never cuts anything important.',
+      'Full-colour grounds (Marun) print with a thin white edge on most home printers. The designer says so under the size choice for that look.',
+      'The app builds no PDF. The couple prints from the browser; for "Cetak untuk saya" they can save a PDF from the print window and send it in the WhatsApp chat. Any trimming or bleed is the printer\u2019s to add.',
+      'Each QR points to one event page (/<acara>). With two events, each has its own QR and sheet. A hub QR is a later idea.',
+      'Print uses the flat seal and solid fills only: no shadows, no 3D, no transparency, so the PDF looks the same in every print driver.',
+    ];
+    const reportCounts = [{ n: 201, k: 'kenangan' }, { n: 143, k: 'tetamu' }, { n: 41, k: 'ucapan' }, { n: 612, k: 'reaksi' }];
+    const reportWishes = [{ t: 'Semoga bahagia hingga ke Jannah.', n: 'Kak Ain' }, { t: 'Bahagia selalu, adik-adikku.', n: 'Mak Long' }];
+    const reportWishesLong = [{ t: 'Semoga bahagia hingga ke Jannah. Doa kami sentiasa.', n: 'Kak Ain · 8.55 malam' }, { t: 'Bahagia selalu, adik-adikku.', n: 'Mak Long · 9.02 malam' }, { t: 'Moga dikurniakan zuriat yang soleh dan solehah.', n: 'Pak Ngah · 9.10 malam' }, { t: 'Tahniah! Meja 12 sentiasa sokong kalian.', n: 'Hakim · 9.14 malam' }, { t: 'Rindu zaman sekolah kita. Selamat pengantin baru!', n: 'Hazig · 9.20 malam' }];
+    const reportFacts = [{ k: 'Paling banyak reaksi', v: 'Gambar keluarga Hakim · 28 reaksi' }, { k: 'Waktu paling sibuk', v: '9.40 – 9.50 malam · 40 kenangan' }, { k: 'Cabaran paling popular', v: 'Tangkap senyuman nenek · 6' }, { k: 'Kuiz Teka Pengantin', v: '58 tetamu bermain' }];
+    const reportNotes = [
+      'Only live memories and their counts. Guest names appear as they wrote them; no emails or phone numbers.',
+      'The link is unlisted and read-only; anyone with it can view. It has no off switch today. Later idea, not designed: "Matikan pautan".',
+      'Includes the approved photos as a contact grid after the wishes. Print: A4 portrait, one sheet per page, page numbers in the foot.',
+      'On a phone it reads top to bottom like a letter; "Cetak" uses the same page breaks as the A4 version.',
+    ];
+    const six = [1, 2, 3, 4, 5, 6];
+    const albumPages = [
+      { label: 'Kulit', isCover: true, bg: mix(C.paper, '#FFFFFF', .4), line: C.accent, foot: '' },
+      { label: 'Gambar', isPhoto: true, bg: '#FFFFFF', line: 'rgba(185,138,62,.6)', foot: '2' },
+      { label: 'Jalur', isStrip: true, bg: '#FFFFFF', line: 'rgba(185,138,62,.6)', foot: '3' },
+      { label: 'Ucapan', isWish: true, bg: mix(C.paper, '#FFFFFF', .4), line: 'rgba(185,138,62,.6)', foot: '4' },
+    ].map(a => ({ isCover: false, isPhoto: false, isStrip: false, isWish: false, isVoice: false, ...a }));
+    const SETS = [{ name: 'Emas diraja', ink: '#6B2119', accent: '#B98A3E', paper: '#F5EDE0' }, { name: 'Tengah malam', ink: '#1B2A4A', accent: '#C8A24A', paper: '#F3F4F8' }, { name: 'Kasih', ink: '#7A1F3D', accent: '#C2576F', paper: '#FBF1F2' }];
+    const F = {
+      Polaroid: { desc: 'White mat, wide bottom band, ink caption. The default.', f: (s) => ({ mat: '#FFFFFF', pad: '9px 9px 0', border: '0 solid transparent', inner: '0 solid transparent', capC: '#2B1B18', capBg: 'transparent' }) },
+      Tema: { desc: 'Paper mat with an accent hairline inside the photo and the couple\u2019s ink caption.', f: (s) => ({ mat: mix(s.paper, '#FFFFFF', .6), pad: '9px 9px 0', border: '0 solid transparent', inner: '1px solid ' + s.accent, capC: s.ink, capBg: 'transparent' }) },
+      Songket: { desc: 'Woven diamond band in the accent colour along the bottom.', f: (s) => ({ mat: mix(s.paper, '#FFFFFF', .5), pad: '9px 9px 0', border: '0 solid transparent', inner: '1px solid ' + s.accent, capC: s.ink, capBg: 'repeating-linear-gradient(45deg,' + mix(s.accent, '#FFFFFF', .55) + ' 0 3px,transparent 3px 9px)', capW: 600 }) },
+      Botani: { desc: 'Soft accent sprigs at two corners of the mat, rounded inner corners.', f: (s) => ({ mat: mix(s.paper, '#FFFFFF', .5), pad: '12px 12px 0', border: '0 solid transparent', inner: '1px solid ' + mix(s.accent, '#FFFFFF', .3), capC: s.ink, capBg: 'transparent', pattern: 'radial-gradient(circle at 0 0,' + mix(s.accent, '#FFFFFF', .5) + ' 0 22px,transparent 23px),radial-gradient(circle at 100% 100%,' + mix(s.accent, '#FFFFFF', .5) + ' 0 22px,transparent 23px)' }) },
+      Kertas: { desc: 'Warm recycled-paper tone and a dashed inner rule, like a torn edge.', f: (s) => ({ mat: mix(s.paper, '#E2D2B8', .45), pad: '10px 10px 0', border: '0 solid transparent', inner: '1px dashed ' + mix(s.ink, '#FFFFFF', .4), inOff: '3px', capC: s.ink, capBg: 'transparent' }) },
+      Marun: { desc: 'Full ink mat with cream caption; the photo gets a gold hairline.', f: (s) => ({ mat: s.ink, pad: '9px 9px 0', border: '0 solid transparent', inner: '1px solid ' + s.accent, capC: '#F5EDE0', subC: '#E8DCCB', capBg: 'transparent' }) },
+      Minimal: { desc: 'Thin white border, no caption. For couples who want only the photo.', f: (s) => ({ mat: '#FFFFFF', pad: '6px', border: '0 solid transparent', inner: '0 solid transparent', caption: false }) },
+      'Bingkai sendiri': { desc: 'The couple\u2019s transparent PNG laid over the photo. Shown with a sample outline.', f: (s) => ({ mat: 'transparent', pad: '0', border: '2px dashed ' + mix(s.ink, '#FFFFFF', .3), inner: '0 solid transparent', caption: false, shadow: 'none', pattern: 'linear-gradient(transparent 82%,' + mix(s.ink, '#FFFFFF', .2) + ' 82%)' }) },
+      Tiada: { desc: 'No frame at all. The photo as taken.', f: (s) => ({ mat: 'transparent', pad: '0', border: '0 solid transparent', inner: '0 solid transparent', caption: false, shadow: '0 10px 20px -12px rgba(43,27,24,.55)' }) },
+    };
+    const frameSets = SETS;
+    const frameRows = Object.keys(F).map(name => ({ name, desc: F[name].desc, cells: SETS.map(s => ({ w: '190px', ph: '190px', shadow: '0 12px 24px -14px rgba(43,27,24,.55),0 0 0 1px rgba(43,27,24,.08)', caption: true, capPad: '8px 0 10px', capF: '15px', capW: 500, subC: '#5C4A3E', pattern: 'none', pinset: '0', radius: '0', inOff: '-5px', ...F[name].f(s) })) }));
+    const frameNotes = [
+      { k: 'Satu keluarga', v: 'All frames share the mat proportions (9 px sides, ~18% bottom band), the Cormorant caption with a spaced date, and the colour roles: paper for mats, ink for type, accent for hairlines and patterns.' },
+      { k: 'Bingkai sendiri', v: 'A transparent PNG, 1200 × 1000 (6:5), placed over the photo. The upload checks for transparency and says plainly if the centre is not see-through. Kenang Percuma: one frame in total.' },
+      { k: 'Dicetak', v: 'Frames are drawn in code at full resolution, so prints are sharp at A4. In black and white, accent hairlines become mid grey and Marun becomes dark grey with white type.' },
+    ];
+    const LAY = [
+      [1, 'Satu', .8, [[0, 0, 1, 1]]], [2, '2 tegak', .5, [[0, 0, 1, .5], [0, .5, 1, .5]]], [2, '2 melintang', 1.6, [[0, 0, .5, 1], [.5, 0, .5, 1]]],
+      [3, '3 tegak', .36, [[0, 0, 1, .333], [0, .333, 1, .333], [0, .666, 1, .334]]], [3, '3 bentuk L', 1.25, [[0, 0, .62, 1], [.62, 0, .38, .5], [.62, .5, .38, .5]]], [3, '3 bentuk T', .8, [[0, 0, 1, .55], [0, .55, .5, .45], [.5, .55, .5, .45]]],
+      [4, '4 grid', .8, [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]]], [4, '4 tegak', .28, [[0, 0, 1, .25], [0, .25, 1, .25], [0, .5, 1, .25], [0, .75, 1, .25]]],
+      [5, '5 · 2 + 3', 1, [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .333, .5], [.333, .5, .334, .5], [.667, .5, .333, .5]]], [5, '5 · 1 besar + 4', 1.5, [[0, 0, .5, 1], [.5, 0, .25, .5], [.75, 0, .25, .5], [.5, .5, .25, .5], [.75, .5, .25, .5]]],
+      [6, '6 grid', .67, [[0, 0, .5, .333], [.5, 0, .5, .333], [0, .333, .5, .334], [.5, .333, .5, .334], [0, .667, .5, .333], [.5, .667, .5, .333]]], [6, '6 melintang', 1.5, [[0, 0, .333, .5], [.333, 0, .334, .5], [.667, 0, .333, .5], [0, .5, .333, .5], [.333, .5, .334, .5], [.667, .5, .333, .5]]],
+    ];
+    const BOX = 120;
+    const stripGroups = [1, 2, 3, 4, 5, 6].map(n => ({ n, items: LAY.filter(l => l[0] === n).flatMap(l => {
+      const a = l[2], w = a >= 1 ? BOX : BOX * a, hh = a >= 1 ? BOX / a : BOX;
+      const cells = l[3].map(([x, y, cw, ch]) => ({ l: x * 100 + '%', t: y * 100 + '%', w: cw * 100 + '%', h: ch * 100 + '%' }));
+      return [{ name: l[1] + ' · Polaroid', w: (w + 12) + 'px', h: hh + 'px', mat: '#FFFFFF', capC: '#2B1B18', cells }, { name: l[1] + ' · Marun', w: (w + 12) + 'px', h: hh + 'px', mat: '#6B2119', capC: '#F5EDE0', cells }];
+    }) }));
+    const copy = [
+      ['Pereka QR', 'Tajuk', 'Pereka kod QR', 'QR designer'],
+      ['Pereka QR', 'Langkah', '1 · Rupa · 2 · Kata-kata · 3 · Saiz & cetak', '1 · Look · 2 · Words · 3 · Size & print'],
+      ['Pereka QR', 'Rupa', 'Klasik · Marun · Minimal · Botani · Songket · Kertas', 'Classic · Maroon · Minimal · Botanical · Songket · Paper'],
+      ['Pereka QR', 'Saiz', 'A6 · Kad meja · A5 · Standee meja · A4 · Standee atau dinding · A3 · Poster', 'A6 · Table card · A5 · Table standee · A4 · Standee or wall · A3 · Poster'],
+      ['Pereka QR', 'Medan', 'Kata-kata · Hashtag · Kod acara · Bilangan untuk dicetak', 'Words · Hashtag · Event code · Number to print'],
+      ['Pereka QR', 'Draf', 'Draf disimpan pada telefon ini · {masa}', 'Draft saved on this phone · {time}'],
+      ['Pereka QR', 'Butang', 'Seterusnya: Kata-kata · Seterusnya: Saiz & cetak · Cetak · Cetak untuk saya', 'Next: Words · Next: Size & print · Print · Print for me'],
+      ['Pereka QR', 'Cetak untuk saya', 'Membuka WhatsApp dengan rupa, saiz dan bilangan. Warkah akan memberi sebut harga; tiada apa yang dipesan atau dibayar di sini.', 'Opens WhatsApp with the look, size and quantity. Warkah will send a quote; nothing is ordered or paid here.'],
+      ['Pereka QR', 'Mesej WhatsApp', 'Salam Warkah, saya ingin mencetak kod QR untuk "{nama}" ({kod}). Rupa: {rupa}. Saiz: {saiz}. Bilangan: {n}.', 'Hello Warkah, I would like to print QR cards for "{name}" ({code}). Look: {look}. Size: {size}. Quantity: {n}.'],
+      ['Helaian', 'Baris imbas', 'Imbas untuk berkongsi kenangan', 'Scan to share a memory'],
+      ['Helaian', 'Kod acara', 'Atau buka warkah.web.app · kod {kod}', 'Or open warkah.web.app · code {code}'],
+      ['Helaian', 'Kata-kata lalai', 'Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.', 'Leave a prayer or a photo for us to keep.'],
+      ['Pereka QR', 'Amaran panjang', 'Kata-kata terlalu panjang untuk {saiz}. Teks dipotong selepas 5 baris. Pendekkan, atau pilih {saiz lebih besar}.', 'The words are too long for {size}. Text is cut after 5 lines. Shorten it, or choose {larger size}.'],
+      ['Pereka QR', 'Tiada tarikh', 'Tarikh majlis belum ditetapkan, jadi ia tidak dicetak. Tambah di Penyunting.', 'The wedding date is not set, so it is not printed. Add it in the editor.'],
+      ['Pereka QR', 'Latar penuh', 'Kebanyakan pencetak rumah meninggalkan tepi putih nipis pada rupa ini.', 'Most home printers leave a thin white edge on this look.'],
+      ['Pereka QR', 'Pratonton', 'Besarkan pratonton', 'Enlarge preview'],
+      ['Laporan', 'Tajuk', 'Laporan kenangan', 'Memory report'],
+      ['Laporan', 'Kiraan', 'kenangan · tetamu · ucapan · reaksi', 'memories · guests · wishes · reactions'],
+      ['Laporan', 'Fakta', 'Paling banyak reaksi · Waktu paling sibuk · Cabaran paling popular · Kuiz Teka Pengantin', 'Most reactions · Busiest time · Most popular challenge · Guess the Couple quiz'],
+      ['Laporan', 'Tindakan', 'Kongsi pautan · Cetak', 'Share link · Print'],
+      ['Laporan', 'Kaki', 'Halaman {n} daripada {n}', 'Page {n} of {n}'],
+      ['Album', 'Kulit', 'Album kenangan · {n} kenangan daripada {n} tetamu', 'Keepsake album · {n} memories from {n} guests'],
+      ['Album', 'Panjang', 'Album ini {n} halaman. Semak kertas dan tetapan pencetak sebelum mencetak.', 'This album is {n} pages. Check your paper and printer settings before printing.'],
+      ['Pereka QR', 'Simpan PDF', 'Untuk menghantar fail, simpan sebagai PDF dari tetingkap cetak pelayar dan lampirkan dalam sembang.', 'To send a file, save as PDF from the browser\u2019s print window and attach it in the chat.'],
+      ['Pereka QR', 'Satu acara', 'Kod QR ini untuk {acara}. Setiap acara ada kod QR sendiri.', 'This QR is for {event}. Each event has its own QR.'],
+      ['Bingkai', 'Nama', 'Polaroid · Tema · Songket · Botani · Kertas · Marun · Minimal · Bingkai sendiri · Tiada', 'Polaroid · Theme · Songket · Botanical · Paper · Maroon · Minimal · Your own frame · None'],
+      ['Bingkai', 'Muat naik', 'PNG lutsinar, 1200 × 1000. Bahagian tengah mesti lutsinar supaya gambar kelihatan.', 'Transparent PNG, 1200 × 1000. The centre must be see-through so the photo shows.'],
+      ['Bingkai', 'Ralat', 'Bingkai ini tidak lutsinar di tengah, jadi gambar akan tertutup. Pilih fail PNG yang lain.', 'This frame is not see-through in the centre, so it would cover the photo. Choose another PNG.'],
+      ['Jalur', 'Bingkai', 'Polaroid jalur · Marun jalur', 'Polaroid strip · Maroon strip'],
+    ].map(([s, k, bm, en]) => ({ s, k, bm, en }));
+    const questions = [
+      { n: '1', q: 'Scan test pending: when can we print an A6 test card on an office printer and scan it with 3 phones (older Android, iPhone, mid-range)?' },
+      { n: '2', q: 'Long albums: should the length note suggest printing a selection (e.g. "Pilih 50 kegemaran"), or only state the length?' },
+    ];
+    return { i, qrBig: qr(137), qrSmall: qr(72), qrTiny: qr(54), big, stepsTabs, sizes, designerPhones, lookTiles, looks, bwSheets, qrRules, edges, bleedNotes, reportCounts, reportWishes, reportWishesLong, reportFacts, reportNotes, six, albumPages, frameSets, frameRows, frameNotes, stripGroups, copy, questions };
+  }
+}
+</script>
+</body>
+</html>

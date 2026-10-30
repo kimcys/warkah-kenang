@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E9E0D2;font-family:'Jost',sans-serif;color:#2B1B18}a{color:#6B2119}a:hover{color:#2B1B18}*{box-sizing:border-box}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;justify-content:center;align-items:center;gap:40px;padding:24px;flex-wrap:wrap">
+  <div style="width:{{ fw }};height:{{ fh }};position:relative;flex:0 0 auto">
+    <div style="position:absolute;left:0;top:0;width:390px;height:844px;transform:{{ fit }};transform-origin:0 0;border-radius:28px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.5),0 0 0 1px rgba(43,27,24,.1)">
+      <div ref="{{ scroller }}" style="position:absolute;inset:0;overflow-y:auto;overflow-x:hidden">
+        <sc-if value="{{ isLanding }}"><dc-import name="GuestLanding" variant="{{ landV }}" env="{{ landEnv }}" rm="{{ rm }}" onOpen="{{ open }}" onPrimary="{{ toChoose }}" hint-size="390px,1004px"></dc-import></sc-if>
+        <sc-if value="{{ isChoose }}"><dc-import name="GuestChoose" variant="normal" onShoot="{{ shoot }}" onRow="{{ row }}" hint-size="390px,844px"></dc-import></sc-if>
+        <sc-if value="{{ isCam }}"><dc-import name="GuestCamera" variant="{{ camV }}" pkg="{{ pkg }}" left="{{ leftTxt }}" onShutter="{{ shutter }}" onBack="{{ toChoose }}" hint-size="390px,844px"></dc-import></sc-if>
+        <sc-if value="{{ isCompose }}"><dc-import name="GuestCompose" variant="{{ compV }}" count="{{ 2 }}" left="{{ leftTxt }}" onPrimary="{{ send }}" onBack="{{ toChoose }}" hint-size="390px,844px"></dc-import></sc-if>
+        <sc-if value="{{ isThanks }}"><dc-import name="GuestThanks" variant="{{ thanksV }}" env="{{ env }}" dev="{{ dev }}" sent="{{ sent }}" rm="{{ rm }}" left="{{ leftTxt }}" onPrimary="{{ toChoose }}" onWall="{{ toWall }}" hint-size="390px,844px"></dc-import></sc-if>
+        <sc-if value="{{ isWall }}">
+          <div style="width:390px;min-height:844px;background:#F5EDE0;display:flex;flex-direction:column">
+            <div style="height:44px;flex:0 0 44px;background:#EADFCF;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5C4A3E">warkah.web.app/aiman-alyana-resepsi/dinding</div>
+            <div style="display:flex;align-items:center;gap:12px;padding:10px 16px"><span onClick="{{ toChoose }}" style="cursor:pointer;width:44px;height:44px;border-radius:50%;border:1px solid rgba(107,33,25,.28);display:flex;align-items:center;justify-content:center;color:#6B2119;font-size:20px">‹</span><span style="flex:1;display:flex;flex-direction:column"><span style="font:500 24px/1.05 'Cormorant Garamond',serif">Dinding kenangan</span><span style="font-size:12.5px;color:#5C4A3E">{{ wallCount }}</span></span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 16px">
+              <div style="background:#FBF7F0;padding:7px 7px 0;box-shadow:0 0 0 2px #F5EDE0,0 0 0 3px #6B2119,0 10px 22px -16px rgba(43,27,24,.45);transform:rotate(-1.5deg)"><div style="aspect-ratio:4/5;background:repeating-linear-gradient(135deg,#C9B79F 0 7px,#D6C6B0 7px 14px);outline:1px solid #B98A3E;outline-offset:-5px"></div><div style="padding:9px 3px 10px;display:flex;flex-direction:column;gap:3px;font-size:13px"><span style="font-weight:500">Hakim</span><span style="color:#6B2119">{{ mine }}</span></div></div>
+              <div style="background:#FBF7F0;padding:7px;box-shadow:0 10px 22px -16px rgba(43,27,24,.45);transform:rotate(1deg)"><div style="aspect-ratio:4/5;background:#6B2119;outline:1px solid #B98A3E;outline-offset:-6px;display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;font:italic 500 16px/1.35 'Cormorant Garamond',serif;color:#F5EDE0">Selamat pengantin baru!</div><div style="padding:9px 3px 2px;font-size:13px;font-weight:500">Kak Ain</div></div>
+              <div style="background:#FBF7F0;padding:7px 7px 0;box-shadow:0 10px 22px -16px rgba(43,27,24,.45)"><div style="aspect-ratio:4/5;background:repeating-linear-gradient(135deg,#E2D6C2 0 7px,#EBE1D1 7px 14px)"></div><div style="padding:9px 3px 10px;font-size:13px;font-weight:500">Syafiqah</div></div>
+              <div style="background:#FBF7F0;padding:7px 7px 0;box-shadow:0 10px 22px -16px rgba(43,27,24,.45);transform:rotate(-.8deg)"><div style="aspect-ratio:4/5;background:repeating-linear-gradient(135deg,#E2D6C2 0 7px,#EBE1D1 7px 14px)"></div><div style="padding:9px 3px 10px;font-size:13px;font-weight:500">Hazig</div></div>
+            </div>
+            <span style="padding:6px 20px;font-size:13px;color:#5C4A3E;text-align:center">Dinding penuh direka dalam Langkah 5.</span>
+            <div style="margin-top:auto;padding:12px 20px 18px"><span onClick="{{ toChoose }}" style="cursor:pointer;height:54px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font:500 16px Jost">Cipta kenangan</span></div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+  <div style="width:300px;display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#5C4A3E">Prototaip · gelung tetamu</span><span style="font:500 30px/1.1 'Cormorant Garamond',serif">{{ stepName }}</span></div>
+    <div style="display:flex;gap:28px">
+      <div style="display:flex;flex-direction:column"><span style="font:500 44px/1 'Cormorant Garamond',serif;color:#6B2119;font-variant-numeric:tabular-nums">{{ taps }}</span><span style="font-size:12.5px;color:#5C4A3E">ketikan</span></div>
+      <div style="display:flex;flex-direction:column"><span style="font:500 44px/1 'Cormorant Garamond',serif;color:#6B2119;font-variant-numeric:tabular-nums">{{ secs }}</span><span style="font-size:12.5px;color:#5C4A3E">saat sejak mula</span></div>
+    </div>
+    <span style="font-size:13.5px;line-height:1.55;color:#3E2E28">{{ hint }}</span>
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#3E2E28;border-top:1px solid rgba(107,33,25,.15);padding-top:12px"><span>Rangkaian: <b style="font-weight:500">{{ netName }}</b></span><span>Kelulusan pengantin: <b style="font-weight:500">{{ modName }}</b></span><span>Pakej: <b style="font-weight:500">{{ pkgName }}</b></span><span style="color:#5C4A3E">Tukar dalam Tweaks.</span></div>
+    <div style="display:flex;gap:10px"><span onClick="{{ restart }}" style="cursor:pointer;height:44px;padding:0 18px;border-radius:12px;border:1px solid rgba(107,33,25,.3);color:#6B2119;display:flex;align-items:center;font-size:14px">Mula semula</span></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;network&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ok&quot;,&quot;offline&quot;,&quot;fail&quot;],&quot;default&quot;:&quot;ok&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Simulasi&quot;},&quot;moderation&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Simulasi&quot;},&quot;pkg&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;free&quot;,&quot;mid&quot;,&quot;full&quot;],&quot;default&quot;:&quot;free&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Simulasi&quot;},&quot;welcome&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Simulasi&quot;},&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Simulasi&quot;}}">
+class Component extends DCLogic {
+  state = { screen: 'landing', landV: 'welcome', landEnv: 'closed', camV: 'photo', compV: 'photo', env: 'out', dev: 0, sent: false, taps: 0, t0: null, now: Date.now(), left: 7, posted: false, fit: 1 };
+  scroller = React.createRef();
+  T = [];
+  componentDidMount() {
+    if (this.props.welcome === false) this.setState({ landV: 'landing' });
+    this.onResize = () => { const h = window.innerHeight; this.setState({ fit: h > 0 ? Math.max(0.4, Math.min(1, (h - 48) / 844)) : 1 }); };
+    this.onResize(); window.addEventListener('resize', this.onResize);
+    requestAnimationFrame(this.onResize); setTimeout(this.onResize, 300);
+    this.tick = setInterval(() => { if (this.state.t0 && !this.state.posted) this.setState({ now: Date.now() }); }, 250);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); clearInterval(this.tick); this.T.forEach(clearTimeout); }
+  later(ms, fn) { this.T.push(setTimeout(fn, ms)); }
+  go(patch) { this.setState(patch); if (this.scroller.current) this.scroller.current.scrollTop = 0; }
+  tap() { this.setState(s => ({ taps: s.taps + 1, t0: s.t0 || Date.now(), now: Date.now() })); }
+  rm() { return !!this.props.reducedMotion; }
+  open = () => {
+    this.tap();
+    if (this.rm()) { this.setState({ landV: 'landing' }); return; }
+    this.setState({ landV: 'opening', landEnv: 'open' });
+    this.later(450, () => this.setState({ landEnv: 'out' }));
+    this.later(1300, () => this.setState({ landV: 'landing' }));
+  };
+  toChoose = () => { this.tap(); this.go({ screen: 'choose' }); };
+  shoot = () => { this.tap(); this.go({ screen: 'compose', compV: 'photo' }); };
+  row = (label) => { this.tap(); if (label === 'Jalur gambar') this.go({ screen: 'cam', camV: 'strip' }); else if (label === 'Muat naik gambar' || label === 'Tulis ucapan') this.go({ screen: 'compose', compV: 'photo' }); else this.go({ screen: 'cam', camV: 'photo' }); };
+  shutter = () => { this.tap(); const strip = this.state.camV === 'strip'; this.go({ screen: 'compose', compV: strip ? 'strip' : 'photo' }); };
+  send = () => {
+    this.tap();
+    const v = this.state.compV;
+    if (v === 'closed' || v === 'limit') { this.go({ screen: 'choose' }); return; }
+    if (v === 'duplicate') { this.go({ screen: 'wall' }); return; }
+    const net = this.props.network ?? 'ok';
+    if (net === 'offline' && v !== 'offline') { this.setState({ compV: 'offline' }); return; }
+    this.T.forEach(clearTimeout); this.T = [];
+    const fail = net === 'fail' && v !== 'failed';
+    if (this.rm()) {
+      this.go({ screen: 'thanks', env: 'sealed', dev: 1, sent: false });
+    } else {
+      this.go({ screen: 'thanks', env: 'out', dev: 0, sent: false });
+      [[30, { env: 'returned' }], [450, { dev: 1 }], [520, { env: 'shut' }], [980, { env: 'sealed' }]].forEach(([t, st]) => this.later(t, () => this.setState(st)));
+    }
+    this.later(1100, () => {
+      if (fail) { this.go({ screen: 'compose', compV: 'failed' }); return; }
+      this.setState(s => ({ sent: true, posted: true, left: s.posted ? s.left : s.left - 1, now: Date.now() }));
+    });
+  };
+  toWall = () => { this.tap(); this.go({ screen: 'wall' }); };
+  restart = () => { this.T.forEach(clearTimeout); this.T = []; this.go({ screen: 'landing', landV: this.props.welcome === false ? 'landing' : 'welcome', landEnv: 'closed', taps: 0, t0: null, posted: false, sent: false, left: 7 }); };
+  renderVals() {
+    const st = this.state, p = this.props, sc = st.screen;
+    const mod = !!p.moderation;
+    const secs = st.t0 ? ((st.now - st.t0) / 1000).toFixed(1) : '0.0';
+    const names = { landing: st.landV === 'landing' ? '3b · Halaman majlis' : '3a · Warkah', choose: '3c · Pilih cara', cam: '4b · Kamera', compose: '4d · Hias & hantar', thanks: '4f · Terima kasih', wall: '4g · Dinding' };
+    const hints = {
+      landing: st.landV === 'landing' ? 'Ketik "Cipta kenangan".' : 'Ketik "Buka warkah". Tweaks: matikan sambutan untuk tetamu kembali.',
+      choose: '"Ambil swafoto" ambil gambar terus. Cuba juga "Jalur gambar" atau "Muat naik gambar".',
+      cam: st.camV === 'strip' ? 'Ketik "Mula" untuk jalur 2 gambar.' : 'Ketik butang pengatup.',
+      compose: st.compV === 'failed' || st.compV === 'offline' ? 'Ketik "Hantar" / "Hantar sekarang" untuk cuba lagi. Tidak akan dihantar dua kali.' : 'Ketik "Hantar". Permintaan bermula serta-merta; upacara berjalan serentak.',
+      thanks: st.posted ? 'Siap. "Hantar satu lagi" atau buka dinding.' : 'Skrin ini boleh digunakan serta-merta.',
+      wall: 'Kenangan anda di atas, bertanda.',
+    };
+    const fitS = st.fit;
+    return {
+      fw: 390 * fitS + 'px', fh: 844 * fitS + 'px', fit: 'scale(' + fitS + ')', scroller: this.scroller,
+      isLanding: sc === 'landing', isChoose: sc === 'choose', isCam: sc === 'cam', isCompose: sc === 'compose', isThanks: sc === 'thanks', isWall: sc === 'wall',
+      landV: st.landV, landEnv: st.landEnv, camV: st.camV, compV: st.compV, env: st.env, dev: st.dev, sent: st.sent,
+      rm: this.rm(), pkg: p.pkg ?? 'free', leftTxt: 'Baki ' + st.left + ' gambar',
+      thanksV: mod ? 'pending' : 'live',
+      mine: mod ? 'Menunggu kelulusan · hanya anda nampak' : 'Baru · anda',
+      wallCount: (st.posted && !mod ? 28 : 27) + ' kenangan',
+      open: this.open, toChoose: this.toChoose, shoot: this.shoot, row: this.row, shutter: this.shutter, send: this.send, toWall: this.toWall, restart: this.restart,
+      stepName: names[sc], hint: hints[sc], taps: st.taps, secs,
+      netName: { ok: 'Baik', offline: 'Luar talian', fail: 'Gagal sekali' }[p.network ?? 'ok'],
+      modName: mod ? 'Hidup' : 'Mati', pkgName: { free: 'Percuma', mid: 'Pertengahan', full: 'Penuh' }[p.pkg ?? 'free'],
+    };
+  }
+}
+</script>
+</body>
+</html>

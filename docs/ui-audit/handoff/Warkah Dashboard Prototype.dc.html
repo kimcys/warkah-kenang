@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E9E0D2;font-family:'Jost',sans-serif;color:#2B1B18}a{color:#6B2119}a:hover{color:#2B1B18}*{box-sizing:border-box}@keyframes dpIn{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;justify-content:center;align-items:center;gap:40px;padding:24px;flex-wrap:wrap">
+  <div style="width:{{ fw }};height:{{ fh }};position:relative;flex:0 0 auto">
+    <div style="position:absolute;left:0;top:0;width:390px;height:844px;transform:{{ fit }};transform-origin:0 0;border-radius:28px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.5),0 0 0 1px rgba(43,27,24,.1);display:flex;flex-direction:column">
+      <div style="height:44px;flex:0 0 44px;background:#EADFCF;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5C4A3E">warkah.web.app/aiman-alyana-resepsi/admin</div>
+      <div style="height:58px;flex:0 0 58px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid rgba(107,33,25,.13)">
+        <sc-if value="{{ selecting }}"><span onClick="{{ exitSelect }}" style="cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#6B2119">✕</span><span style="flex:1;font-size:16px;font-weight:500">{{ selCount }} dipilih</span><span onClick="{{ askAll }}" style="cursor:pointer;height:40px;padding:0 12px;border-radius:9px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;font-size:13.5px;color:#6B2119">Pilih semua {{ waitingN }}</span></sc-if>
+        <sc-if value="{{ notSelecting }}"><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font:500 20px/1.1 'Cormorant Garamond',serif">Majlis Resepsi</span><span style="font-size:12px;color:#5C4A3E">{{ headSub }}</span></span><span style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;font-size:13px;color:#6B2119">AA</span></sc-if>
+      </div>
+      <div style="display:flex;gap:2px;padding:0 6px;border-bottom:1px solid rgba(107,33,25,.13);overflow:hidden;flex:0 0 auto">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><span onClick="{{ t.go }}" style="cursor:pointer;flex:0 0 auto;height:46px;padding:0 10px;display:flex;align-items:center;gap:5px;font-size:14px;white-space:nowrap;color:{{ t.fg }};border-bottom:2px solid {{ t.bd }}">{{ t.t }}<sc-if value="{{ t.badge }}"><span style="font-size:11.5px;padding:1px 7px;border-radius:999px;background:#6B2119;color:#F5EDE0">{{ t.badge }}</span></sc-if></span></sc-for>
+      </div>
+      <div style="flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;position:relative">
+
+        <sc-if value="{{ isSummary }}">
+          <sc-if value="{{ uploadsClosed }}"><div style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#FBF7F0;border:1px solid rgba(107,33,25,.25);font-size:13.5px;line-height:1.45"><span style="display:flex;font-size:18px;color:#5C4A3E">{{ i.lock }}</span><span><span style="font-weight:500">Muat naik ditutup.</span> Tetamu masih boleh melihat dinding dan memberi reaksi.</span></div></sc-if>
+          <div style="background:#FBF7F0;border:1.5px solid #6B2119;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px"><span style="font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:#5C4A3E">Seterusnya</span><span style="font:500 24px/1.15 'Cormorant Garamond',serif">{{ nextTitle }}</span><span onClick="{{ nextGo }}" style="cursor:pointer;height:48px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font:500 15px Jost">{{ nextBtn }}</span></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><sc-for list="{{ counts }}" as="c" hint-placeholder-count="3"><div onClick="{{ c.go }}" style="cursor:pointer;border-top:1px solid rgba(107,33,25,.2);padding-top:8px;display:flex;flex-direction:column;min-height:64px"><span style="font:500 32px/1 'Cormorant Garamond',serif;font-variant-numeric:tabular-nums">{{ c.n }}</span><span style="font-size:13px">{{ c.k }}</span></div></sc-for></div>
+          <span onClick="{{ addBurst }}" style="cursor:pointer;align-self:flex-start;height:44px;padding:0 14px;border-radius:10px;border:1px dashed rgba(107,33,25,.4);display:flex;align-items:center;font-size:13.5px;color:#6B2119">Simulasi: 8 kenangan tiba</span>
+        </sc-if>
+
+        <sc-if value="{{ isQueue }}">
+          <sc-if value="{{ newChip }}"><div style="display:flex;justify-content:center"><span onClick="{{ mergeNew }}" style="cursor:pointer;height:40px;padding:0 16px;border-radius:999px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;font-size:13.5px">↓ {{ newN }} baru di hujung baris</span></div></sc-if>
+          <sc-if value="{{ queueEmpty }}"><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:40px 20px"><span style="width:72px;height:72px;border-radius:50%;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;font-size:30px;color:#4F5D2A">{{ i.check }}</span><span style="font:500 30px/1.1 'Cormorant Garamond',serif">Semua sudah disemak</span><span style="font-size:15px;line-height:1.55;color:#3E2E28">Kenangan baru akan muncul di sini. Kami tidak akan memaparkan apa-apa tanpa kelulusan anda.</span></div></sc-if>
+          <sc-for list="{{ queue }}" as="r" hint-placeholder-count="5">
+            <div style="position:relative;border-radius:14px;overflow:hidden;min-height:96px;background:{{ r.under }};flex:0 0 auto;animation:dpIn 200ms ease-out both">
+              <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:{{ r.align }};padding:0 22px;color:#FFFFFF;gap:8px;font:500 16px Jost"><span style="display:flex;font-size:20px">{{ r.uIcon }}</span>{{ r.uText }}</div>
+              <div onPointerDown="{{ r.down }}" onPointerMove="{{ r.move }}" onPointerUp="{{ r.up }}" onPointerCancel="{{ r.cancel }}" onContextMenu="{{ r.ctx }}" style="cursor:pointer;touch-action:pan-y;user-select:none;position:relative;min-height:96px;background:#FBF7F0;border:{{ r.bd }};border-radius:14px;padding:10px;display:flex;gap:12px;align-items:center;transform:{{ r.tf }};transition:{{ r.tr }}">
+                <sc-if value="{{ selecting }}"><span style="width:26px;height:26px;flex:0 0 26px;border-radius:7px;border:{{ r.cbd }};background:{{ r.cbg }};color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:16px">{{ r.cIcon }}</span></sc-if>
+                <span style="width:76px;height:76px;flex:0 0 76px;background:{{ r.thumb }};display:flex;align-items:center;justify-content:center;font:italic 500 12px/1.25 'Cormorant Garamond',serif;color:#F5EDE0;padding:6px;text-align:center;overflow:hidden">{{ r.thumbText }}</span>
+                <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500">{{ r.name }}</span><span style="font-size:13px;color:#5C4A3E;line-height:1.4">{{ r.sub }}</span><span style="font-size:12px;color:#5C4A3E">{{ r.age }}</span></span>
+              </div>
+            </div>
+          </sc-for>
+          <span onClick="{{ toHidden }}" style="cursor:pointer;align-self:center;min-height:44px;display:flex;align-items:center;font-size:14px;color:#6B2119"><span style="border-bottom:1px solid #B98A3E">Disembunyikan · {{ hiddenN }}</span></span>
+        </sc-if>
+
+        <sc-if value="{{ isHidden }}">
+          <div style="display:flex;align-items:center;gap:8px"><span onClick="{{ toQueue }}" style="cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#6B2119;font-size:20px">‹</span><span style="font:500 22px 'Cormorant Garamond',serif">Disembunyikan · {{ hiddenN }}</span></div>
+          <span style="font-size:13.5px;color:#5C4A3E;line-height:1.45;padding:0 4px">Kenangan yang ditolak atau disembunyikan disimpan di sini.</span>
+          <sc-for list="{{ hiddenList }}" as="r" hint-placeholder-count="2"><div style="min-height:88px;background:#FBF7F0;border:1px dashed rgba(92,74,62,.45);border-radius:14px;padding:10px;display:flex;gap:12px;align-items:center"><span style="width:64px;height:64px;flex:0 0 64px;background:{{ r.thumb }};opacity:.75"></span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:15px;font-weight:500">{{ r.name }}</span><span style="font-size:12.5px;color:#5C4A3E">{{ r.how }}</span></span><span onClick="{{ r.restore }}" style="cursor:pointer;height:44px;padding:0 12px;border-radius:10px;border:1px solid #6B2119;color:#6B2119;display:flex;align-items:center;font-size:13.5px">Paparkan semula</span></div></sc-for>
+        </sc-if>
+
+        <sc-if value="{{ isSettings }}">
+          <div style="background:#FBF7F0;border-radius:16px;border:1px solid rgba(107,33,25,.12);padding:14px 16px;display:flex;flex-direction:column">
+            <span style="font:500 22px 'Cormorant Garamond',serif">Kelulusan</span>
+            <div onClick="{{ toggleApproval }}" style="cursor:pointer;min-height:60px;display:flex;align-items:center;gap:12px;border-top:1px solid rgba(107,33,25,.1);margin-top:6px"><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:14.5px">Semak sebelum dipaparkan</span><span style="font-size:12.5px;color:#5C4A3E">Komen sentiasa dipaparkan terus.</span></span><span style="width:52px;height:30px;border-radius:999px;background:{{ apBg }};position:relative"><span style="position:absolute;top:4px;left:{{ apX }};width:22px;height:22px;border-radius:50%;background:#FBF7F0;transition:left 150ms"></span></span></div>
+          </div>
+          <div style="background:#FBF7F0;border-radius:16px;border:1px solid rgba(107,33,25,.12);padding:14px 16px;display:flex;flex-direction:column">
+            <span style="font:500 22px 'Cormorant Garamond',serif">Muat naik</span>
+            <div onClick="{{ askUploads }}" style="cursor:pointer;min-height:60px;display:flex;align-items:center;gap:12px;border-top:1px solid rgba(107,33,25,.1);margin-top:6px"><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:14.5px">Muat naik · {{ upLabel }}</span><span style="font-size:12.5px;color:#5C4A3E">Dinding kekal dibuka.</span></span><span style="width:52px;height:30px;border-radius:999px;background:{{ upBg }};position:relative"><span style="position:absolute;top:4px;left:{{ upX }};width:22px;height:22px;border-radius:50%;background:#FBF7F0;transition:left 150ms"></span></span></div>
+          </div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ selectBar }}"><div style="padding:10px 14px 16px;border-top:1px solid rgba(107,33,25,.13);display:flex;gap:8px"><span onClick="{{ approveSel }}" style="cursor:pointer;flex:1;height:52px;border-radius:12px;background:#4F5D2A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px Jost;opacity:{{ selOp }}">Luluskan {{ selCount }} <span style="font-size:11.5px;border:1px solid rgba(255,255,255,.5);border-radius:5px;padding:0 5px">A</span></span><span onClick="{{ rejectSel }}" style="cursor:pointer;flex:1;height:52px;border-radius:12px;border:1px solid #5C4A3E;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px Jost;opacity:{{ selOp }}">Tolak {{ selCount }} <span style="font-size:11.5px;border:1px solid rgba(43,27,24,.35);border-radius:5px;padding:0 5px">H</span></span></div></sc-if>
+      <sc-if value="{{ toast }}"><div style="margin:0 12px 14px;min-height:50px;padding:6px 6px 6px 16px;border-radius:12px;background:#2B1B18;color:#F5EDE0;display:flex;align-items:center;gap:10px;font-size:14px;flex:0 0 auto"><span style="flex:1">{{ toast }}</span><sc-if value="{{ canUndo }}"><span onClick="{{ undo }}" style="cursor:pointer;height:38px;padding:0 12px;border-radius:9px;border:1px solid rgba(245,237,224,.4);display:flex;align-items:center;gap:6px">Buat asal <span style="font-size:11px;color:#E4D8CC">Z</span></span></sc-if></div></sc-if>
+
+      <sc-if value="{{ sheet }}">
+        <div onClick="{{ closeSheet }}" style="position:absolute;inset:0;background:rgba(15,10,9,.42)"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;background:#FBF7F0;border-radius:20px 20px 0 0;padding:14px 18px 20px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="height:26px;padding:0 10px;border-radius:999px;display:flex;align-items:center;font-size:12.5px;background:#F6EBD6;color:#6A4A12">Menunggu</span><span onClick="{{ closeSheet }}" style="cursor:pointer;height:44px;padding:0 8px;display:flex;align-items:center;font-size:14px;color:#6B2119">✕ Tutup</span></div>
+          <div style="align-self:center;width:190px;height:190px;background:{{ sheetThumb }};display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font:italic 500 18px/1.35 'Cormorant Garamond',serif;color:#F5EDE0">{{ sheetText }}</div>
+          <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:500">{{ sheetName }}</span><span style="font-size:14px;color:#3E2E28">{{ sheetSub }}</span></div>
+          <div style="display:flex;gap:8px"><span onClick="{{ sheetApprove }}" style="cursor:pointer;flex:1;height:52px;border-radius:12px;background:#4F5D2A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px Jost">Luluskan <span style="font-size:11.5px;border:1px solid rgba(255,255,255,.5);border-radius:5px;padding:0 5px">A</span></span><span onClick="{{ sheetReject }}" style="cursor:pointer;flex:1;height:52px;border-radius:12px;border:1px solid #5C4A3E;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px Jost">Tolak <span style="font-size:11.5px;border:1px solid rgba(43,27,24,.35);border-radius:5px;padding:0 5px">H</span></span></div>
+          <span onClick="{{ askDelete }}" style="cursor:pointer;align-self:center;min-height:44px;display:flex;align-items:center;gap:6px;font-size:14px;color:#8A2A1C"><span style="border-bottom:1px solid rgba(138,42,28,.4)">Padam kenangan</span></span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ dialog }}">
+        <div style="position:absolute;inset:0;background:rgba(15,10,9,.5)"></div>
+        <div style="position:absolute;left:16px;right:16px;bottom:24px;background:#FBF7F0;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 36px -12px rgba(15,10,9,.6)">
+          <span style="font:500 26px/1.15 'Cormorant Garamond',serif">{{ dTitle }}</span>
+          <span style="font-size:14.5px;line-height:1.55;color:#3E2E28">{{ dBody }}</span>
+          <div style="display:flex;gap:10px"><span onClick="{{ dCancel }}" style="cursor:pointer;flex:1;height:50px;border-radius:12px;border:1px solid rgba(107,33,25,.3);color:#6B2119;display:flex;align-items:center;justify-content:center;font-size:15px">Batal</span><span onClick="{{ dOk }}" style="cursor:pointer;flex:1;height:50px;border-radius:12px;background:{{ dBg }};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font:500 15px Jost">{{ dOkLabel }}</span></div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  <div style="width:300px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#5C4A3E">Prototaip · papan pemuka</span><span style="font:500 30px/1.1 'Cormorant Garamond',serif">{{ stepName }}</span></div>
+    <span style="font-size:13.5px;line-height:1.55;color:#3E2E28">{{ hint }}</span>
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#3E2E28;border-top:1px solid rgba(107,33,25,.15);padding-top:12px"><span>Kekunci (komputer): J/K gerak · A Luluskan · H Tolak · X pilih · Z buat asal</span><span>Fokus: <b style="font-weight:500">{{ focusName }}</b></span><span>Tindakan dibuat: <b style="font-weight:500">{{ actions }}</b></span></div>
+    <span onClick="{{ restart }}" style="cursor:pointer;align-self:flex-start;height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(107,33,25,.3);color:#6B2119;display:flex;align-items:center;font-size:14px">Mula semula</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  POOL = [['Hazig', 'Jalur 3 gambar', 'photo', ''], ['Kak Ain', 'Ucapan', 'wish', 'Selamat pengantin baru'], ['Syafiqah', 'Gambar · "Meja 7 paling ceria"', 'photo', ''], ['Tok Wan', 'Nota suara · 0:12', 'voice', '▶ 0:12'], ['Amir', 'Video · 0:15', 'photo', ''], ['Farah', 'Gambar', 'photo', ''], ['Mak Long', 'Ucapan', 'wish', 'Bahagia selalu'], ['Izzat', 'Gambar', 'photo', ''], ['Nurul', 'Boomerang', 'photo', ''], ['Pak Ngah', 'Ucapan', 'wish', 'Moga berkekalan'], ['Mira', 'Gambar', 'photo', ''], ['Zul', 'Jalur 2 gambar', 'photo', '']];
+  seq = 0;
+  mk = (k) => { const p = this.POOL[k % this.POOL.length]; return { id: ++this.seq, name: p[0], sub: p[1], type: p[2], text: p[3], age: (12 - (k % 12)) + ' min' }; };
+  init = () => ({ tab: 'Semakan', queue: Array.from({ length: 6 }, (_, k) => this.mk(k)), incoming: [], hidden: [{ id: 900, name: 'Danial', sub: 'Video', type: 'photo', text: '', how: 'Ditolak · 8.47 mlm' }], live: 186, selecting: false, sel: {}, toast: '', undoFn: null, drag: null, sheetId: null, dialog: null, uploads: true, approval: true, focus: 0, actions: 0 });
+  state = { ...this.init(), fit: 1 };
+  componentDidMount() {
+    this.onResize = () => { const h = window.innerHeight; this.setState({ fit: h > 0 ? Math.max(.4, Math.min(1, (h - 48) / 844)) : 1 }); };
+    this.onResize(); window.addEventListener('resize', this.onResize); setTimeout(this.onResize, 300);
+    this.onKey = (e) => {
+      if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+      const st = this.state, q = st.queue, k = e.key.toLowerCase();
+      if (st.dialog) { if (k === 'escape') this.setState({ dialog: null }); return; }
+      if (st.tab !== 'Semakan') return;
+      if (k === 'j') this.setState({ focus: Math.min(q.length - 1, st.focus + 1) });
+      else if (k === 'k') this.setState({ focus: Math.max(0, st.focus - 1) });
+      else if (k === 'a') { if (st.selecting) this.approveSel(); else if (q[st.focus]) this.decide(q[st.focus].id, 'approve'); }
+      else if (k === 'h') { if (st.selecting) this.rejectSel(); else if (q[st.focus]) this.decide(q[st.focus].id, 'reject'); }
+      else if (k === 'x' && q[st.focus]) this.toggleSel(q[st.focus].id, true);
+      else if (k === 'z') this.undo();
+    };
+    window.addEventListener('keydown', this.onKey);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); window.removeEventListener('keydown', this.onKey); clearTimeout(this.tt); clearTimeout(this.lp); }
+  showToast(msg, undoFn) { clearTimeout(this.tt); this.setState({ toast: msg, undoFn }); this.tt = setTimeout(() => this.setState({ toast: '', undoFn: null }), 6000); }
+  snapshot() { const s = this.state; return { queue: s.queue, hidden: s.hidden, live: s.live, sel: s.sel, selecting: s.selecting }; }
+  decide(id, kind) {
+    const st = this.state, m = st.queue.find(x => x.id === id); if (!m) return;
+    const snap = this.snapshot();
+    const queue = st.queue.filter(x => x.id !== id);
+    const patch = kind === 'approve' ? { live: st.live + 1 } : { hidden: [{ ...m, how: 'Ditolak · baru sahaja' }, ...st.hidden] };
+    this.setState({ queue, ...patch, focus: Math.min(st.focus, Math.max(0, queue.length - 1)), sheetId: null, actions: st.actions + 1 });
+    this.showToast('Kenangan ' + m.name + (kind === 'approve' ? ' diluluskan.' : ' ditolak.'), () => this.setState(snap));
+  }
+  bulk(kind) {
+    const st = this.state, ids = Object.keys(st.sel).filter(k => st.sel[k]).map(Number); if (!ids.length) return;
+    const snap = this.snapshot(), picked = st.queue.filter(x => ids.includes(x.id));
+    const queue = st.queue.filter(x => !ids.includes(x.id));
+    const patch = kind === 'approve' ? { live: st.live + picked.length } : { hidden: [...picked.map(m => ({ ...m, how: 'Ditolak · baru sahaja' })), ...st.hidden] };
+    this.setState({ queue, ...patch, sel: {}, selecting: false, dialog: null, focus: 0, actions: st.actions + 1 });
+    this.showToast(picked.length + ' kenangan ' + (kind === 'approve' ? 'diluluskan.' : 'ditolak.'), () => this.setState(snap));
+  }
+  approveSel = () => this.bulk('approve');
+  rejectSel = () => this.bulk('reject');
+  toggleSel = (id, enter) => this.setState(s => ({ selecting: s.selecting || !!enter, sel: { ...s.sel, [id]: !s.sel[id] } }));
+  undo = () => { const f = this.state.undoFn; if (f) { f(); clearTimeout(this.tt); this.setState({ toast: 'Dibuat asal.', undoFn: null }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2000); } };
+  rowHandlers(m) {
+    return {
+      down: (e) => { this.sx = e.clientX; this.moved = false; this.lpFired = false; clearTimeout(this.lp); this.lp = setTimeout(() => { if (!this.moved) { this.lpFired = true; this.toggleSel(m.id, true); } }, 450); this.setState({ drag: { id: m.id, dx: 0 } }); },
+      move: (e) => { const d = this.state.drag; if (!d || d.id !== m.id || this.state.selecting) return; const dx = (e.clientX - this.sx) / this.state.fit; if (Math.abs(dx) > 8) { this.moved = true; clearTimeout(this.lp); } this.setState({ drag: { id: m.id, dx } }); },
+      up: () => {
+        clearTimeout(this.lp); const d = this.state.drag; this.setState({ drag: null });
+        if (this.lpFired) return;
+        if (this.state.selecting) { this.toggleSel(m.id); return; }
+        if (d && d.dx > 120) { this.decide(m.id, 'approve'); return; }
+        if (d && d.dx < -120) { this.decide(m.id, 'reject'); return; }
+        if (!this.moved) this.setState({ sheetId: m.id });
+      },
+      cancel: () => { clearTimeout(this.lp); this.setState({ drag: null }); },
+      ctx: (e) => e.preventDefault(),
+    };
+  }
+  addBurst = () => { const n = 8, add = Array.from({ length: n }, (_, k) => this.mk(this.seq + k + 3)); if (this.state.tab === 'Semakan') this.setState(s => ({ incoming: [...s.incoming, ...add] })); else this.setState(s => ({ queue: [...s.queue, ...add] })); };
+  mergeNew = () => this.setState(s => ({ queue: [...s.queue, ...s.incoming], incoming: [] }));
+  restart = () => { clearTimeout(this.tt); this.seq = 0; this.setState(this.init()); };
+  renderVals() {
+    const st = this.state, h = React.createElement, INK = '#6B2119';
+    const ic = (d) => h('svg', { viewBox: '0 0 24 24', width: '1em', height: '1em', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }, ...d.map(([t, a], j) => h(t, { key: j, ...a })));
+    const i = { check: ic([['path', { d: 'M5 12l5 5 9-10' }]]), x: ic([['path', { d: 'M6 6l12 12M18 6L6 18' }]]), lock: ic([['rect', { x: 5, y: 11, width: 14, height: 9, rx: 2 }], ['path', { d: 'M8 11V8a4 4 0 018 0v3' }]]) };
+    const T = (c) => c === 'wish' ? INK : (c === 'voice' ? '#B88F86' : 'repeating-linear-gradient(135deg,#C9B79F 0 6px,#D6C6B0 6px 12px)');
+    const selN = Object.values(st.sel).filter(Boolean).length;
+    const waitingN = st.queue.length;
+    const queue = st.queue.map((m, n) => {
+      const d = st.drag && st.drag.id === m.id ? st.drag.dx : 0, on = !!st.sel[m.id], foc = n === st.focus;
+      return { ...m, ...this.rowHandlers(m), thumb: T(m.type), thumbText: m.text,
+        under: d > 0 ? '#4F5D2A' : (d < 0 ? '#5C4A3E' : 'transparent'), align: d >= 0 ? 'flex-start' : 'flex-end', uText: d > 0 ? 'Luluskan' : (d < 0 ? 'Tolak' : ''), uIcon: d > 0 ? i.check : (d < 0 ? i.x : ''),
+        tf: 'translateX(' + d + 'px)', tr: d ? 'none' : 'transform 180ms ease-out',
+        bd: on ? '1.5px solid ' + INK : (foc ? '1.5px solid #B98A3E' : '1px solid rgba(107,33,25,.13)'),
+        cbd: on ? '1.5px solid ' + INK : '1.5px solid rgba(107,33,25,.4)', cbg: on ? INK : 'transparent', cIcon: on ? i.check : '' };
+    });
+    const sm = st.queue.find(x => x.id === st.sheetId);
+    const dlg = st.dialog;
+    const dialogs = {
+      all: { t: 'Luluskan semua ' + waitingN + ' kenangan?', b: waitingN + ' kenangan yang menunggu sekarang akan dipaparkan di dinding untuk semua tetamu. Kenangan yang tiba selepas ini tidak termasuk. Anda boleh membuat asal selama 6 saat.', ok: 'Luluskan ' + waitingN, bg: '#4F5D2A', fn: () => { const sel = {}; st.queue.forEach(m => sel[m.id] = true); this.setState({ sel }, () => this.bulk('approve')); } },
+      del: { t: 'Padam kenangan ini?', b: (sm ? sm.name : 'Kenangan ini') + ' dan semua reaksi serta komennya akan dipadam untuk selamanya. Ini tidak boleh dibuat asal. Mahu sorok sahaja? Tolak boleh dibuat asal.', ok: 'Padam', bg: '#8A2A1C', fn: () => { this.setState(s => ({ queue: s.queue.filter(x => x.id !== s.sheetId), sheetId: null, dialog: null, actions: s.actions + 1 })); this.showToast('Kenangan dipadam.', null); } },
+      uploads: { t: 'Tutup muat naik?', b: 'Tetamu tidak boleh menghantar kenangan baru. Mereka masih boleh melihat dinding, memberi reaksi dan menulis komen. Anda boleh membukanya semula bila-bila masa.', ok: 'Tutup muat naik', bg: INK, fn: () => { this.setState({ uploads: false, dialog: null }); this.showToast('Muat naik ditutup.', () => this.setState({ uploads: true })); } },
+    }[dlg] || null;
+    const tab = st.tab;
+    const tabs = [['Ringkasan', ''], ['Semakan', waitingN ? String(waitingN) : ''], ['Muat turun', ''], ['Tetapan', '']].map(([t, badge]) => ({ t, badge, fg: (t === tab || (t === 'Semakan' && tab === 'Disembunyikan')) ? INK : '#5C4A3E', bd: (t === tab || (t === 'Semakan' && tab === 'Disembunyikan')) ? '#B98A3E' : 'transparent', go: () => this.setState({ tab: t, selecting: false, sel: {} }) }));
+    const hints = {
+      Ringkasan: 'Ketik "Mula semak", atau simulasikan 8 kenangan tiba.',
+      Semakan: st.selecting ? 'Ketik untuk pilih atau nyahpilih. Luluskan / Tolak dengan kiraan, atau "Pilih semua".' : 'Leret ke kanan untuk Luluskan, ke kiri untuk Tolak. Ketik untuk buka helaian. Tekan lama untuk pilih berbilang. Kekunci A / H / J / K / Z.',
+      Disembunyikan: 'Kenangan yang ditolak kekal di sini dan boleh dipaparkan semula.',
+      Tetapan: 'Muat naik menggunakan sahkan yang tenang; kelulusan tukar terus.',
+      'Muat turun': 'Di luar skop prototaip ini.',
+    };
+    return {
+      i, fw: 390 * st.fit + 'px', fh: 844 * st.fit + 'px', fit: 'scale(' + st.fit + ')',
+      tabs, isSummary: tab === 'Ringkasan', isQueue: tab === 'Semakan', isHidden: tab === 'Disembunyikan', isSettings: tab === 'Tetapan' || tab === 'Muat turun',
+      selecting: st.selecting && tab === 'Semakan', notSelecting: !(st.selecting && tab === 'Semakan'), selCount: selN, waitingN,
+      headSub: st.uploads ? 'Hari ini · muat naik dibuka' : 'Muat naik ditutup · dinding dibuka',
+      exitSelect: () => this.setState({ selecting: false, sel: {} }), askAll: () => this.setState({ dialog: 'all' }),
+      selectBar: st.selecting && tab === 'Semakan', selOp: selN ? 1 : .5, approveSel: this.approveSel, rejectSel: this.rejectSel,
+      uploadsClosed: !st.uploads,
+      nextTitle: waitingN ? waitingN + ' kenangan menunggu semakan' : 'Semua sudah disemak', nextBtn: waitingN ? 'Mula semak' : 'Lihat dinding', nextGo: () => this.setState({ tab: 'Semakan' }),
+      counts: [{ n: st.live, k: 'Langsung', go: () => {} }, { n: waitingN, k: 'Menunggu', go: () => this.setState({ tab: 'Semakan' }) }, { n: st.hidden.length, k: 'Disembunyikan', go: () => this.setState({ tab: 'Disembunyikan' }) }],
+      addBurst: this.addBurst, queue, queueEmpty: waitingN === 0, newChip: st.incoming.length > 0, newN: st.incoming.length, mergeNew: this.mergeNew,
+      hiddenN: st.hidden.length, toHidden: () => this.setState({ tab: 'Disembunyikan' }), toQueue: () => this.setState({ tab: 'Semakan' }),
+      hiddenList: st.hidden.map(m => ({ ...m, thumb: T(m.type), restore: () => { const snap = this.snapshot(); this.setState(s => ({ hidden: s.hidden.filter(x => x.id !== m.id), live: s.live + 1 })); this.showToast('Kenangan ' + m.name + ' dipaparkan semula.', () => this.setState(snap)); } })),
+      toggleApproval: () => this.setState(s => ({ approval: !s.approval })), apBg: st.approval ? '#4F5D2A' : '#B9AA98', apX: st.approval ? '26px' : '4px',
+      askUploads: () => { if (st.uploads) this.setState({ dialog: 'uploads' }); else { this.setState({ uploads: true }); this.showToast('Muat naik dibuka.', () => this.setState({ uploads: false })); } },
+      upLabel: st.uploads ? 'Dibuka' : 'Ditutup', upBg: st.uploads ? '#4F5D2A' : '#B9AA98', upX: st.uploads ? '26px' : '4px',
+      toast: st.toast, canUndo: !!st.undoFn, undo: this.undo,
+      sheet: !!sm, closeSheet: () => this.setState({ sheetId: null }), sheetThumb: sm ? T(sm.type) : '', sheetText: sm ? sm.text : '', sheetName: sm ? sm.name : '', sheetSub: sm ? sm.sub : '',
+      sheetApprove: () => sm && this.decide(sm.id, 'approve'), sheetReject: () => sm && this.decide(sm.id, 'reject'), askDelete: () => this.setState({ dialog: 'del' }),
+      dialog: !!dialogs, dTitle: dialogs ? dialogs.t : '', dBody: dialogs ? dialogs.b : '', dOkLabel: dialogs ? dialogs.ok : '', dBg: dialogs ? dialogs.bg : INK, dOk: dialogs ? dialogs.fn : () => {}, dCancel: () => this.setState({ dialog: null }),
+      stepName: tab, hint: hints[tab], focusName: st.queue[st.focus] ? st.queue[st.focus].name : '—', actions: st.actions, restart: this.restart,
+    };
+  }
+}
+</script>
+</body>
+</html>

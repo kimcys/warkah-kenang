@@ -5,3 +5,9 @@ dist
 .env*
 .wrangler
 .dev.vars
+
+# large source archives and the loose handoff bundle (the design files themselves are in docs/ui-audit/handoff)
+docs/ui-audit.zip
+docs/Logo.zip
+Warkah Kenang-handoff.zip
+Warkah Handoff - Step 12 Final Checks.html

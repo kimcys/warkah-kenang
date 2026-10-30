@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E9E0D2;font-family:'Jost',sans-serif;color:#2B1B18}a{color:#6B2119}a:hover{color:#2B1B18}*{box-sizing:border-box}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;justify-content:center;align-items:center;gap:40px;padding:24px;flex-wrap:wrap">
+  <div style="width:{{ fw }};height:{{ fh }};position:relative;flex:0 0 auto">
+    <div ref="{{ boxRef }}" style="position:absolute;left:0;top:0;transform:{{ fit }};transform-origin:0 0">
+      <dc-import name="GuestWall" variant="{{ variant }}" tab="{{ tab }}" quiz="{{ quiz }}" quizPick="{{ quizPick }}" scrollable="{{ true }}" arrivals="{{ arrivals }}" chip="{{ chip }}" chipText="{{ chipText }}" myRx="{{ myRx }}" fanIdx="{{ fanIdx }}" openIdx="{{ openIdx }}" comments="{{ comments }}" draft="{{ draft }}" cErr="{{ cErr }}" pendingComment="{{ pendingComment }}" rm="{{ rm }}" hall="{{ hall }}" aplus="{{ aplus }}" onTab="{{ onTab }}" onOpen="{{ onOpen }}" onReact="{{ onReact }}" onPick="{{ onPick }}" onClose="{{ onClose }}" onScroll="{{ onScroll }}" onChip="{{ onChip }}" onChallenges="{{ onChallenges }}" onBack="{{ onBack }}" onQuiz="{{ onQuiz }}" onAnswer="{{ onAnswer }}" onNext="{{ onNext }}" onReplay="{{ onQuiz }}" onJoin="{{ onJoin }}" onDraft="{{ onDraft }}" onSend="{{ onSend }}" onRetry="{{ onRetry }}" hint-size="390px,844px"></dc-import>
+    </div>
+  </div>
+  <div style="width:300px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#5C4A3E">Prototaip · dinding tetamu</span><span style="font:500 30px/1.1 'Cormorant Garamond',serif">{{ stepName }}</span></div>
+    <span style="font-size:13.5px;line-height:1.55;color:#3E2E28">{{ hint }}</span>
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#3E2E28;border-top:1px solid rgba(107,33,25,.15);padding-top:12px">
+      <span>Kedudukan tatal disimpan: <b style="font-weight:500">{{ savedScroll }} px</b></span>
+      <span>Kenangan baru dalam simpanan: <b style="font-weight:500">{{ buffered }}</b></span>
+      <span style="color:#5C4A3E">Kenangan baru tiba setiap 8 saat (hingga 3). Tweaks: rangkaian komen, gerakan dikurangkan, dewan gelap, A+.</span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><span onClick="{{ arriveNow }}" style="cursor:pointer;height:44px;padding:0 16px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;font-size:14px">Kenangan tiba sekarang</span><span onClick="{{ restart }}" style="cursor:pointer;height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(107,33,25,.3);color:#6B2119;display:flex;align-items:center;font-size:14px">Mula semula</span></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;commentNet&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ok&quot;,&quot;fail&quot;],&quot;default&quot;:&quot;ok&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Simulasi&quot;},&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Simulasi&quot;},&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Simulasi&quot;},&quot;aplus&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Simulasi&quot;}}">
+class Component extends DCLogic {
+  init = () => ({ view: 'wall', tab: 'Semua', quiz: 'q', quizPick: null, arrivals: 0, buffered: 0, myRx: {}, fanIdx: 0, openIdx: 0, comments: [], draft: '', cErr: false, pendingComment: '', scrollTop: 0, savedScroll: 0, failedOnce: false });
+  state = { ...this.init(), fit: 1 };
+  boxRef = React.createRef();
+  get gridRef() { return { current: this.boxRef.current ? this.boxRef.current.querySelector('[data-grid]') : null }; }
+  componentDidMount() {
+    this.onResize = () => { const h = window.innerHeight; this.setState({ fit: h > 0 ? Math.max(0.4, Math.min(1, (h - 48) / 844)) : 1 }); };
+    this.onResize(); window.addEventListener('resize', this.onResize);
+    requestAnimationFrame(this.onResize); setTimeout(this.onResize, 300);
+    this.iv = setInterval(() => this.arriveNow(), 8000);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); clearInterval(this.iv); }
+  componentDidUpdate() {
+    const cur = this.state && this.state.view; const was = this.lastView; this.lastView = cur;
+    if (was && was !== 'wall' && cur === 'wall' && this.restoreTo != null) { const el = this.gridRef.current; if (el) { el.scrollTop = this.restoreTo; this.restoreTo = null; } }
+  }
+  total() { return this.state.arrivals + this.state.buffered; }
+  arriveNow = () => {
+    if (this.total() >= 3) return;
+    const st = this.state;
+    if (st.view === 'wall' && st.tab === 'Semua' && st.scrollTop < 120) this.setState({ arrivals: st.arrivals + 1 });
+    else this.setState({ buffered: st.buffered + 1 });
+  };
+  onScroll = (e) => this.setState({ scrollTop: e.currentTarget.scrollTop });
+  onChip = () => {
+    const el = this.gridRef.current;
+    if (el) el.scrollTo({ top: 0, behavior: this.props.reducedMotion ? 'auto' : 'smooth' });
+    setTimeout(() => this.setState(s => ({ arrivals: s.arrivals + s.buffered, buffered: 0, scrollTop: 0 })), this.props.reducedMotion ? 0 : 400);
+  };
+  onTab = (t) => {
+    if (t === 'Cabaran') { this.restoreTo = this.state.scrollTop; this.keep(); this.setState({ view: 'challenges' }); return; }
+    if (t === 'Imbas kembali') { this.restoreTo = this.state.scrollTop; this.keep(); this.setState({ view: 'throwback' }); return; }
+    if (this.state.view === 'challenges' || this.state.view === 'throwback') { this.setState({ view: 'wall', tab: t, scrollTop: 0 }); return; }
+    if (t === this.state.tab) { const el = this.gridRef.current; if (el) el.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    this.setState({ tab: t, scrollTop: 0 }); if (this.gridRef.current) this.gridRef.current.scrollTop = 0;
+  };
+  keep() { this.setState({ savedScroll: Math.round(this.state.scrollTop) }); }
+  onOpen = (n) => { this.keep(); this.setState({ view: 'sheet', openIdx: n, draft: '', cErr: false }); };
+  onReact = (n) => { this.keep(); this.setState(s => ({ view: s.view === 'sheet' ? 'sheetFan' : 'fan', fanIdx: n })); };
+  onPick = (idx, k) => this.setState(s => {
+    const my = { ...s.myRx }; if (my[idx] === k) delete my[idx]; else my[idx] = k;
+    return { myRx: my, view: s.view === 'sheetFan' ? 'sheet' : (s.view === 'fan' ? 'wall' : s.view) };
+  });
+  onClose = () => this.setState(s => ({ view: s.view === 'sheetFan' ? 'sheet' : 'wall' }));
+  onChallenges = () => { this.restoreTo = this.state.scrollTop; this.keep(); this.setState({ view: 'challenges' }); };
+  onBack = () => {
+    const v = this.state.view;
+    if (v === 'quiz') this.setState({ view: 'challenges' });
+    else if (v === 'challenges') { this.restoreTo = this.state.savedScroll; this.setState({ view: 'wall' }); }
+    else this.setState({ view: 'wall' });
+  };
+  onQuiz = () => this.setState({ view: 'quiz', quiz: 'q', quizPick: null });
+  onAnswer = (n) => this.setState({ quiz: n === 0 ? 'right' : 'wrong', quizPick: n });
+  onNext = () => this.setState({ quiz: 'result' });
+  onJoin = () => this.setState({ view: 'joined' });
+  onDraft = (e) => this.setState({ draft: e.target.value });
+  onSend = () => {
+    const st = this.state, text = (st.cErr ? st.pendingComment : st.draft).trim();
+    if (!text) return;
+    const net = this.props.commentNet ?? 'ok';
+    if (net === 'fail' && !st.failedOnce) { this.setState({ cErr: true, pendingComment: text, draft: '', failedOnce: true }); return; }
+    this.setState({ comments: [...st.comments, text], draft: '', cErr: false, pendingComment: '' });
+  };
+  onRetry = () => {};
+  restart = () => { this.setState(this.init()); if (this.gridRef.current) this.gridRef.current.scrollTop = 0; };
+  renderVals() {
+    const st = this.state, v = st.view;
+    const variant = { wall: 'wall', fan: 'fan', sheet: 'sheet', sheetFan: 'sheet', challenges: 'challenges', throwback: 'throwback', quiz: 'quiz', joined: 'challenges' }[v];
+    const names = { throwback: 'Tab Imbas kembali', wall: '5b · Dinding', fan: 'Kipas reaksi', sheet: 'Helaian kenangan', sheetFan: 'Helaian · reaksi', challenges: 'Cabaran pengantin', quiz: 'Teka Pengantin', joined: 'Kamera dengan cabaran' };
+    const hints = {
+      wall: 'Ketik jubin untuk buka. Tekan lama (atau ketik ringkasan reaksi) untuk kipas. Tatal ke bawah, kemudian tunggu: cip "kenangan baru" muncul tanpa menggerakkan halaman.',
+      fan: 'Pilih satu emoji. Pilih yang sama sekali lagi untuk buang.',
+      sheet: 'Tulis komen dan Hantar. Tutup: dinding kembali ke kedudukan yang sama.',
+      sheetFan: 'Pilih reaksi.',
+      challenges: 'Tab Cabaran: "Sertai cabaran" buka kamera dengan cabaran. "Main" buka kuiz. Ketik tab lain untuk kembali.',
+      throwback: 'Gambar lama pengantin dengan kapsyen. Ketik tab lain untuk kembali.',
+      quiz: 'Ketik satu jawapan.',
+      joined: 'Dalam prototaip penuh, ini buka kamera Langkah 4 dengan nota cabaran. Ketik kembali.',
+    };
+    const chipN = st.buffered;
+    return {
+      fw: 390 * st.fit + 'px', fh: 844 * st.fit + 'px', fit: 'scale(' + st.fit + ')', boxRef: this.boxRef,
+      variant, tab: st.tab, quiz: st.quiz, quizPick: st.quizPick, arrivals: st.arrivals,
+      chip: chipN > 0 && variant === 'wall', chipText: chipN + ' kenangan baru',
+      myRx: st.myRx, fanIdx: st.fanIdx, openIdx: st.openIdx, comments: st.comments, draft: st.draft, cErr: st.cErr, pendingComment: st.pendingComment,
+      rm: !!this.props.reducedMotion, hall: this.props.dark ? 'dark' : 'light', aplus: !!this.props.aplus,
+      onTab: this.onTab, onOpen: this.onOpen, onReact: this.onReact, onPick: this.onPick, onClose: this.onClose, onScroll: this.onScroll, onChip: this.onChip,
+      onChallenges: this.onChallenges, onBack: this.onBack, onQuiz: this.onQuiz, onAnswer: this.onAnswer, onNext: this.onNext, onJoin: this.onJoin,
+      onDraft: this.onDraft, onSend: this.onSend, onRetry: this.onRetry, arriveNow: this.arriveNow, restart: this.restart,
+      stepName: names[v], hint: hints[v], savedScroll: st.savedScroll, buffered: st.buffered,
+    };
+  }
+}
+</script>
+</body>
+</html>

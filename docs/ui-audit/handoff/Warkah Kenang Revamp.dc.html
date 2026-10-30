@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E2D7C6;font-family:'Jost',sans-serif;color:#2B1B18;-webkit-font-smoothing:antialiased}
+a{color:#6B2119;text-decoration:none}a:hover{color:#4E1610;text-decoration:underline}
+*{box-sizing:border-box}
+</style>
+</helmet>
+
+<div style="padding:64px 72px 120px;display:flex;flex-direction:column;gap:96px">
+
+<header style="display:flex;align-items:flex-end;justify-content:space-between;gap:40px;flex-wrap:wrap;max-width:1900px">
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <img src="assets/primary.png" alt="warkah" style="height:72px;width:auto;align-self:flex-start">
+    <div style="font:600 56px/1 'Cormorant Garamond',serif;color:#2B1B18">Warkah Kenang · UI revamp</div>
+    <div style="font-size:17px;line-height:1.55;color:#5E4A40;max-width:720px;text-wrap:pretty">Every guest, couple and staff screen redrawn in the Warkah identity: wax-seal maroon, cream paper, gold hairlines, Cormorant Garamond and Jost. Mobile-browser layouts at 390 px; slideshow at 16:9.</div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:center"><div style="width:64px;height:64px;border-radius:12px;background:#6B2119"></div><span style="font-size:12px;color:#5E4A40">Marun #6B2119</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:center"><div style="width:64px;height:64px;border-radius:12px;background:#B98A3E"></div><span style="font-size:12px;color:#5E4A40">Emas #B98A3E</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:center"><div style="width:64px;height:64px;border-radius:12px;background:#F5EDE0;border:1px solid rgba(43,27,24,.12)"></div><span style="font-size:12px;color:#5E4A40">Krim #F5EDE0</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:center"><div style="width:64px;height:64px;border-radius:12px;background:#A88D72"></div><span style="font-size:12px;color:#5E4A40">Taupe #A88D72</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:center"><div style="width:64px;height:64px;border-radius:12px;background:#2B1B18"></div><span style="font-size:12px;color:#5E4A40">Dakwat #2B1B18</span></div>
+  </div>
+</header>
+
+<!-- ===================== GUEST: ENTRY ===================== -->
+<section style="display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;align-items:baseline;gap:16px;border-bottom:1px solid #B98A3E;padding-bottom:12px;max-width:1900px"><span style="font:600 34px 'Cormorant Garamond',serif">Tetamu · masuk &amp; cipta</span><span style="font-size:14px;color:#5E4A40">Join, landing, choose, camera, frame</span></div>
+  <div style="display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start">
+
+    <!-- G1 JOIN -->
+    <div id="g1" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#6B2119;color:#F5EDE0;padding:3px 8px;border-radius:6px">G1</span>Masuk ke kenangan</div>
+      <div data-screen-label="G1 Join" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/join</div></div></sc-if>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 28px;gap:22px;text-align:center">
+          <img src="assets/seal.png" alt="" style="width:120px;height:120px">
+          <div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#7A6450">Warkah Kenang</div><div style="font:600 38px/1.05 'Cormorant Garamond',serif;color:#6B2119">Masuk ke kenangan</div></div>
+          <div style="font-size:15px;line-height:1.5;color:#5E4A40;max-width:280px">Taip kod majlis atau hashtag yang tertera pada standee di majlis.</div>
+          <div style="width:100%;display:flex;flex-direction:column;gap:10px">
+            <div style="height:56px;border-radius:12px;background:#FFFCF7;border:1.5px solid #6B2119;display:flex;align-items:center;justify-content:center;font:500 20px Jost;letter-spacing:.18em;color:#2B1B18">AIMANALYANA</div>
+            <div style="height:54px;border-radius:12px;background:#6B2119;color:#FBF6EE;display:flex;align-items:center;justify-content:center;font:500 16px Jost;letter-spacing:.02em">Teruskan</div>
+            <div style="font-size:13px;color:#8A2A1C;display:flex;gap:6px;justify-content:center;align-items:center;padding-top:4px">Kod tidak dijumpai. Semak semula ejaan pada standee.</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;padding:20px"><div style="display:flex;border:1px solid rgba(107,33,25,.22);border-radius:999px;padding:3px;font:500 12px Jost"><span style="padding:6px 12px;border-radius:999px;background:#6B2119;color:#F5EDE0">BM</span><span style="padding:6px 12px;color:#6B2119">EN</span><span style="padding:6px 12px;color:#6B2119;border-left:1px solid rgba(107,33,25,.2)">A+</span></div></div>
+      </div>
+    </div>
+
+    <!-- G2 LANDING -->
+    <div id="g2" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#6B2119;color:#F5EDE0;padding:3px 8px;border-radius:6px">G2</span>Landing</div>
+      <div data-screen-label="G2 Landing" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana</div></div></sc-if>
+        <div style="background:#6B2119;color:#F5EDE0;padding:18px 22px 34px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;position:relative">
+          <div style="align-self:flex-end;display:flex;border:1px solid rgba(245,237,224,.3);border-radius:999px;padding:3px;font:500 11px Jost"><span style="padding:5px 10px;border-radius:999px;background:#F5EDE0;color:#6B2119">BM</span><span style="padding:5px 10px">EN</span><span style="padding:5px 10px;border-left:1px solid rgba(245,237,224,.3)">A+</span></div>
+          <div style="width:96px;height:96px;border-radius:50%;border:1.5px solid #B98A3E;display:flex;align-items:center;justify-content:center"><div style="width:82px;height:82px;border-radius:50%;border:1px solid rgba(185,138,62,.6);display:flex;align-items:center;justify-content:center;font:italic 600 30px 'Cormorant Garamond',serif;color:#F5EDE0">A&amp;A</div></div>
+          <div style="font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#E0C9A0">Majlis Perkahwinan · 16.10.2026</div>
+          <div style="font:600 54px/1 'Cormorant Garamond',serif">Aiman <span style="font-style:italic;font-weight:500;color:#E0C9A0">&amp;</span> Alyana</div>
+          <div style="width:64px;height:1px;background:#B98A3E"></div>
+          <div style="font:italic 500 20px/1.35 'Cormorant Garamond',serif;color:#F2E6D3">Tinggalkan sedikit kenangan bersama kami</div>
+          <div style="font-size:14px;letter-spacing:.06em;color:#E0C9A0">#AimanAlyana2026</div>
+        </div>
+        <div style="padding:0 22px;margin-top:-22px;display:flex;flex-direction:column;gap:10px">
+          <div style="height:56px;border-radius:14px;background:#FBF6EE;color:#6B2119;display:flex;align-items:center;justify-content:center;gap:10px;font:500 16px Jost;box-shadow:0 14px 30px -12px rgba(43,27,24,.45);border:1px solid #B98A3E"><span style="font-size:20px;display:flex">{{ i.camera }}</span>Cipta Kenangan</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div style="height:50px;border-radius:12px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;gap:8px;font:500 14px Jost;color:#6B2119;background:#FBF8F2"><span style="font-size:18px;display:flex">{{ i.image }}</span>Lihat · 14</div>
+            <div style="height:50px;border-radius:12px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;gap:8px;font:500 14px Jost;color:#6B2119;background:#FBF8F2"><span style="font-size:18px;display:flex">{{ i.quiz }}</span>Teka Pengantin</div>
+          </div>
+        </div>
+        <div style="padding:30px 0 10px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 22px"><span style="font:600 24px 'Cormorant Garamond',serif">Kenangan setakat ini</span><a href="#g10" style="font-size:13px">Lihat semua</a></div>
+          <div style="display:flex;gap:10px;overflow:hidden;padding:0 22px">
+            <div style="flex:0 0 120px;height:160px;border-radius:10px;background:#FFFCF7;padding:7px 7px 0;box-shadow:0 6px 16px -8px rgba(43,27,24,.3);display:flex;flex-direction:column;gap:6px"><div style="flex:1;background:repeating-linear-gradient(135deg,#E6D9C6 0 7px,#EFE5D6 7px 14px);border-radius:3px"></div><div style="font:italic 500 13px 'Cormorant Garamond',serif;text-align:center;padding-bottom:6px;color:#6B2119">Hakim</div></div>
+            <div style="flex:0 0 120px;height:160px;border-radius:10px;background:#2B1B18;position:relative;display:flex;align-items:center;justify-content:center;color:#F5EDE0"><div style="width:38px;height:38px;border-radius:50%;border:1px solid rgba(245,237,224,.5);display:flex;align-items:center;justify-content:center;font-size:14px">{{ i.play }}</div><div style="position:absolute;left:8px;bottom:8px;font-size:11px;color:#E0C9A0">Video · 0:12</div></div>
+            <div style="flex:0 0 120px;height:160px;border-radius:10px;background:#6B2119;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:6px;color:#F5EDE0;border:1px solid #B98A3E"><div style="font:italic 500 15px/1.25 'Cormorant Garamond',serif">“Jangan lupa jemput makan nasi minyak!”</div><div style="font-size:11px;color:#E0C9A0">Kak Ngah</div></div>
+            <div style="flex:0 0 120px;height:160px;border-radius:10px;background:#FBF3E4;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:6px;border:1px solid #CDB88A"><div style="font:italic 500 15px/1.25 'Cormorant Garamond',serif;color:#4A3524">“Doa kami sentiasa mengiringi…”</div></div>
+          </div>
+        </div>
+        <div style="margin-top:auto;padding:26px 0 24px;display:flex;justify-content:center"><img src="assets/credit-light.png" alt="Kad oleh warkah · warkah.web.app" style="height:22px;width:auto;opacity:.85"></div>
+      </div>
+    </div>
+
+    <!-- G3 CHOOSE -->
+    <div id="g3" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#6B2119;color:#F5EDE0;padding:3px 8px;border-radius:6px">G3</span>Cipta · pilih jenis</div>
+      <div data-screen-label="G3 Create choose" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/create</div></div></sc-if>
+        <div style="display:flex;align-items:center;gap:12px;padding:14px 20px"><div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;color:#6B2119;font-size:20px">{{ i.back }}</div><div style="flex:1;font:600 26px 'Cormorant Garamond',serif">Cipta Kenangan</div><div style="display:flex;border:1px solid rgba(107,33,25,.22);border-radius:999px;padding:2px;font:500 11px Jost"><span style="padding:5px 9px;border-radius:999px;background:#6B2119;color:#F5EDE0">BM</span><span style="padding:5px 9px;color:#6B2119">EN</span><span style="padding:5px 9px;color:#6B2119;border-left:1px solid rgba(107,33,25,.2)">A+</span></div></div>
+        <div style="margin:4px 20px 0;padding:16px;border-radius:16px;background:#FBF8F2;border:1px solid rgba(107,33,25,.12);display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#7A6450">Cabaran pengantin</span><span style="font:600 20px 'Cormorant Garamond',serif">2 daripada 3 siap</span></div><div style="display:flex;gap:6px"><div style="width:26px;height:26px;border-radius:50%;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:14px">{{ i.check }}</div><div style="width:26px;height:26px;border-radius:50%;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:14px">{{ i.check }}</div><div style="width:26px;height:26px;border-radius:50%;border:1.5px dashed #B98A3E"></div></div></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#F2E9DB;color:#7A6450;font-size:14px;text-decoration:line-through">Nasihat untuk pengantin</div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#F2E9DB;color:#7A6450;font-size:14px;text-decoration:line-through">Gambar bersama keluarga pengantin</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;border:1.5px solid #6B2119;background:#FFFCF7;font-size:14px;font-weight:500;color:#6B2119">Kenangan paling indah bersama pengantin<span style="font-size:11px;letter-spacing:.1em;text-transform:uppercase">Dipilih</span></div>
+          </div>
+        </div>
+        <div style="padding:22px 20px 8px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#7A6450">Pilih cara</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px 28px">
+          <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="6">
+            <div style="min-height:118px;border-radius:16px;background:#FBF8F2;border:1px solid rgba(107,33,25,.12);padding:14px;display:flex;flex-direction:column;gap:8px">
+              <div style="width:40px;height:40px;border-radius:10px;background:#EFE2D0;color:#6B2119;display:flex;align-items:center;justify-content:center;font-size:20px">{{ t.icon }}</div>
+              <div style="font:600 16px Jost;color:#2B1B18">{{ t.title }}</div>
+              <div style="font-size:13px;line-height:1.35;color:#6E5A50">{{ t.sub }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <!-- G4 CAMERA -->
+    <div id="g4" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#6B2119;color:#F5EDE0;padding:3px 8px;border-radius:6px">G4</span>Swafoto · kamera</div>
+      <div data-screen-label="G4 Camera" style="width:390px;height:844px;background:#1E1311;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4);display:flex;flex-direction:column;color:#F5EDE0">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#2B1B18;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/create</div></div></sc-if>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px"><div style="width:40px;height:40px;border-radius:50%;background:rgba(245,237,224,.1);display:flex;align-items:center;justify-content:center;font-size:20px">{{ i.back }}</div><div style="display:flex;gap:8px"><div style="height:36px;padding:0 12px;border-radius:999px;background:rgba(245,237,224,.1);display:flex;align-items:center;gap:6px;font-size:13px"><span style="display:flex;font-size:16px">{{ i.timer }}</span>3s</div><div style="height:36px;padding:0 12px;border-radius:999px;background:#F5EDE0;color:#6B2119;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500"><span style="display:flex;font-size:16px">{{ i.users }}</span>Kumpulan · 10s</div></div></div>
+        <div style="margin:0 16px;flex:1;border-radius:18px;position:relative;overflow:hidden;background:repeating-linear-gradient(135deg,#3A2A25 0 10px,#33241F 10px 20px)">
+          <div style="position:absolute;inset:14px 14px 64px;border:1.5px solid #B98A3E;border-radius:4px"></div>
+          <div style="position:absolute;left:0;right:0;bottom:16px;text-align:center;display:flex;flex-direction:column;gap:2px"><span style="font:italic 600 22px 'Cormorant Garamond',serif">Aiman &amp; Alyana</span><span style="font-size:11px;letter-spacing:.2em;color:#E0C9A0">16 · 10 · 2026</span></div>
+          <div style="position:absolute;top:24px;left:24px;right:24px;padding:8px 12px;border-radius:10px;background:rgba(30,19,17,.7);font-size:13px;text-align:center">Rapatkan semua dalam bingkai. Pemasa 10 saat untuk kumpulan.</div>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 140px 'Cormorant Garamond',serif;color:rgba(245,237,224,.92)">3</div>
+          <div style="position:absolute;bottom:68px;left:0;right:0;text-align:center;font-family:ui-monospace,monospace;font-size:11px;color:rgba(245,237,224,.5)">paparan kamera</div>
+        </div>
+        <div style="padding:14px 0 6px;display:flex;gap:10px;overflow:hidden;justify-content:center">
+          <sc-for list="{{ frames }}" as="f" hint-placeholder-count="5">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:62px"><div style="width:48px;height:60px;border-radius:8px;border:{{ f.border }};background:{{ f.bg }}"></div><span style="font-size:11px;color:{{ f.color }}">{{ f.name }}</span></div>
+          </sc-for>
+        </div>
+        <div style="padding:10px 28px 24px;display:flex;align-items:center;justify-content:space-between">
+          <div style="width:48px;height:48px;border-radius:12px;background:repeating-linear-gradient(135deg,#5A463E 0 5px,#4A3832 5px 10px);border:1px solid rgba(245,237,224,.3)"></div>
+          <div style="width:80px;height:80px;border-radius:50%;border:3px solid #F5EDE0;display:flex;align-items:center;justify-content:center"><div style="width:64px;height:64px;border-radius:50%;background:#F5EDE0"></div></div>
+          <div style="width:48px;height:48px;border-radius:50%;background:rgba(245,237,224,.1);display:flex;align-items:center;justify-content:center;font-size:22px">{{ i.flip }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- G5 FRAME STEP -->
+    <div id="g5" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#6B2119;color:#F5EDE0;padding:3px 8px;border-radius:6px">G5</span>Pilih bingkai</div>
+      <div data-screen-label="G5 Frame step" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/create</div></div></sc-if>
+        <div style="display:flex;align-items:center;gap:12px;padding:14px 20px"><div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;color:#6B2119;font-size:20px">{{ i.back }}</div><div style="flex:1;font:600 26px 'Cormorant Garamond',serif">Pilih bingkai</div><span style="font-size:13px;color:#7A6450">1 / 2</span></div>
+        <div style="display:flex;justify-content:center;padding:6px 0 18px"><div style="width:250px;background:#FBF3E4;padding:14px 14px 0;box-shadow:0 20px 40px -18px rgba(43,27,24,.5);border:1px solid #CDB88A;display:flex;flex-direction:column"><div style="border:1px solid #B98A3E;padding:5px"><div style="height:250px;background:repeating-linear-gradient(135deg,#E6D9C6 0 8px,#EFE5D6 8px 16px);display:flex;align-items:flex-end;justify-content:center;padding:10px;font-family:ui-monospace,monospace;font-size:11px;color:#7A6450">foto tetamu</div></div><div style="text-align:center;padding:12px 0 14px;display:flex;flex-direction:column;gap:2px"><span style="font:italic 600 24px 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</span><span style="font-size:10px;letter-spacing:.24em;color:#7A6450">16.10.2026 · #AIMANALYANA2026</span></div></div></div>
+        <div style="padding:0 20px;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#7A6450">Rupa</span><div style="display:flex;gap:8px;flex-wrap:wrap"><span style="height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;font-size:14px">Asal</span><span style="height:36px;padding:0 14px;border-radius:999px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;font-size:14px">Hangat</span><span style="height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;font-size:14px">Hitam putih</span><span style="height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;font-size:14px">Filem</span></div></div>
+          <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#7A6450">Pelekat</span><div style="display:flex;gap:8px;flex-wrap:wrap"><span style="height:36px;padding:0 14px;border-radius:999px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;font-size:14px">Tarikh</span><span style="height:36px;padding:0 14px;border-radius:999px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;font-size:14px">#Hashtag</span><span style="height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;font-size:14px">A&amp;A</span><span style="height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;font-size:14px">♥</span></div></div>
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:#FBF8F2;border:1px solid rgba(107,33,25,.12)"><div style="width:22px;height:22px;border-radius:6px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:14px">{{ i.check }}</div><span style="font-size:14px;flex:1">Letak nama saya pada gambar</span><span style="font-size:14px;color:#6B2119;font-weight:500">Hakim</span></div>
+        </div>
+        <div style="margin-top:auto;padding:20px"><div style="height:54px;border-radius:12px;background:#6B2119;color:#FBF6EE;display:flex;align-items:center;justify-content:center;font:500 16px Jost">Seterusnya</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================== GUEST: SEND ===================== -->
+<section style="display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;align-items:baseline;gap:16px;border-bottom:1px solid #B98A3E;padding-bottom:12px;max-width:1900px"><span style="font:600 34px 'Cormorant Garamond',serif">Tetamu · hantar</span><span style="font-size:14px;color:#5E4A40">Wish card, photo send, voice note, video preview, sent</span></div>
+  <div style="display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start">
+
+    <!-- G6 WISH -->
+    <div id="g6" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#6B2119;color:#F5EDE0;padding:3px 8px;border-radius:6px">G6</span>Ucapan · kad</div>
+      <div data-screen-label="G6 Compose wish" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/create</div></div></sc-if>
+        <div style="display:flex;align-items:center;gap:12px;padding:14px 20px"><div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;color:#6B2119;font-size:20px">{{ i.back }}</div><div style="flex:1;font:600 26px 'Cormorant Garamond',serif">Tulis ucapan</div></div>
+        <div style="margin:4px 20px 0;padding:8px;background:#6B2119;border-radius:6px;box-shadow:0 18px 36px -18px rgba(43,27,24,.55)"><div style="border:1px solid #B98A3E;padding:28px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:#F5EDE0"><span style="font:600 36px/0.6 'Cormorant Garamond',serif;color:#B98A3E;height:18px">“</span><div style="font:italic 500 24px/1.3 'Cormorant Garamond',serif">Hari paling bahagia melihat kamu berdua bersama.</div><div style="width:40px;height:1px;background:#B98A3E"></div><div style="font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#E0C9A0">Aiman</div></div></div>
+        <div style="padding:16px 20px 0;display:flex;justify-content:center;gap:14px">
+          <sc-for list="{{ tones }}" as="t" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:40px;height:40px;border-radius:50%;background:{{ t.bg }};border:{{ t.ring }};box-shadow:0 0 0 3px #F5EDE0,0 0 0 {{ t.sel }} #6B2119"></div><span style="font-size:12px;color:#5E4A40">{{ t.name }}</span></div></sc-for>
+        </div>
+        <div style="padding:18px 20px 0;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:#EFE2D0;font-size:13px;color:#6B2119"><span style="font-weight:600">Cabaran</span>Kenangan paling indah bersama pengantin</div>
+          <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:#5E4A40">Nama</span><div style="height:50px;border-radius:12px;background:#FFFCF7;border:1px solid rgba(107,33,25,.2);display:flex;align-items:center;padding:0 14px;font-size:16px">Aiman</div></div>
+          <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:#5E4A40;display:flex;justify-content:space-between">Ucapan<span>47 / 200</span></span><div style="min-height:84px;border-radius:12px;background:#FFFCF7;border:1.5px solid #6B2119;padding:12px 14px;font-size:16px;line-height:1.4">Hari paling bahagia melihat kamu berdua bersama.</div></div>
+          <div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:0 0 22px;height:22px;border-radius:6px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:14px">{{ i.check }}</div><span style="font-size:14px;line-height:1.45;color:#3E2C26">Kenangan ini boleh dipaparkan di dinding. Saya tidak memuat naik kandungan yang tidak sesuai.</span></div>
+        </div>
+        <div style="margin-top:auto;padding:20px"><div style="height:54px;border-radius:12px;background:#6B2119;color:#FBF6EE;display:flex;align-items:center;justify-content:center;font:500 16px Jost">Hantar ucapan</div></div>
+      </div>
+    </div>
+
+    <!-- G7 PHOTO SEND -->
+    <div id="g7" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#6B2119;color:#F5EDE0;padding:3px 8px;border-radius:6px">G7</span>Hantar gambar</div>
+      <div data-screen-label="G7 Compose photo" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/create</div></div></sc-if>
+        <div style="display:flex;align-items:center;gap:12px;padding:14px 20px"><div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;color:#6B2119;font-size:20px">{{ i.back }}</div><div style="flex:1;font:600 26px 'Cormorant Garamond',serif">Hantar kenangan</div><span style="font-size:13px;color:#7A6450">2 / 2</span></div>
+        <div style="display:flex;gap:16px;padding:4px 20px 0;align-items:flex-start">
+          <div style="flex:0 0 150px;background:#FBF3E4;padding:8px 8px 0;border:1px solid #CDB88A;box-shadow:0 14px 28px -14px rgba(43,27,24,.5);transform:rotate(-2deg)"><div style="height:160px;background:repeating-linear-gradient(135deg,#E6D9C6 0 7px,#EFE5D6 7px 14px)"></div><div style="text-align:center;padding:8px 0;font:italic 600 15px 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</div></div>
+          <div style="display:flex;flex-direction:column;gap:8px;padding-top:8px"><span style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#7A6450">Bingkai</span><span style="font:600 20px/1.1 'Cormorant Garamond',serif">Tema majlis · Emas</span><span style="font-size:13px;color:#6E5A50">Hangat · Tarikh · #Hashtag</span><a href="#g5" style="font-size:13px;font-weight:500">Tukar bingkai</a></div>
+        </div>
+        <div style="padding:24px 20px 0;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:#5E4A40">Nama</span><div style="height:50px;border-radius:12px;background:#FFFCF7;border:1px solid rgba(107,33,25,.2);display:flex;align-items:center;padding:0 14px;font-size:16px">Hakim</div></div>
+          <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:#5E4A40">Pesanan ringkas <span style="color:#7A6450">(pilihan)</span></span><div style="min-height:84px;border-radius:12px;background:#FFFCF7;border:1px solid rgba(107,33,25,.2);padding:12px 14px;font-size:16px;color:#A88D72">Tulis sesuatu untuk Aiman &amp; Alyana</div></div>
+          <div style="display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:12px;background:#FBF8F2;border:1px solid rgba(107,33,25,.12)"><div style="flex:0 0 22px;height:22px;border-radius:6px;border:1.5px solid #6B2119"></div><span style="font-size:14px;line-height:1.45;color:#3E2C26">Gambar ini akan muncul di dinding <b style="font-weight:600">selepas diluluskan</b> oleh pengantin. Saya tidak memuat naik kandungan yang tidak sesuai.</span></div>
+        </div>
+        <div style="margin-top:auto;padding:20px;display:flex;flex-direction:column;gap:8px"><div style="height:54px;border-radius:12px;background:#C9A99F;color:#FBF6EE;display:flex;align-items:center;justify-content:center;font:500 16px Jost">Hantar</div><span style="font-size:13px;color:#6E5A50;text-align:center">Tandakan persetujuan untuk menghantar</span></div>
+      </div>
+    </div>
+
+    <!-- G8 VOICE -->
+    <div id="g8" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#6B2119;color:#F5EDE0;padding:3px 8px;border-radius:6px">G8</span>Nota suara</div>
+      <div data-screen-label="G8 Voice note" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/create</div></div></sc-if>
+        <div style="display:flex;align-items:center;gap:12px;padding:14px 20px"><div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;color:#6B2119;font-size:20px">{{ i.back }}</div><div style="flex:1;font:600 26px 'Cormorant Garamond',serif">Nota suara</div></div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:20px">
+          <div style="font-size:15px;color:#5E4A40;text-align:center;max-width:260px;line-height:1.5">Ucapkan doa atau pesanan anda. Maksimum satu minit.</div>
+          <div style="display:flex;align-items:center;gap:4px;height:70px">
+            <sc-for list="{{ wave }}" as="w" hint-placeholder-count="28"><div style="width:4px;border-radius:2px;height:{{ w.h }};background:{{ w.c }}"></div></sc-for>
+          </div>
+          <div style="font:600 56px 'Cormorant Garamond',serif;color:#6B2119;font-variant-numeric:tabular-nums">0:24 <span style="font-size:24px;color:#A88D72">/ 1:00</span></div>
+          <div style="width:110px;height:110px;border-radius:50%;border:2px solid #B98A3E;display:flex;align-items:center;justify-content:center"><div style="width:92px;height:92px;border-radius:50%;background:#6B2119;display:flex;align-items:center;justify-content:center"><div style="width:28px;height:28px;border-radius:6px;background:#F5EDE0"></div></div></div>
+          <span style="font-size:14px;font-weight:500;color:#6B2119">Ketik untuk berhenti</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- G9 SENT -->
+    <div id="g9" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#6B2119;color:#F5EDE0;padding:3px 8px;border-radius:6px">G9</span>Terima kasih</div>
+      <div data-screen-label="G9 Sent" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/create</div></div></sc-if>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:28px 24px 20px;gap:18px;text-align:center">
+          <div style="position:relative;padding-top:10px">
+            <div style="width:220px;background:#FBF3E4;padding:10px 10px 0;border:1px solid #CDB88A;box-shadow:0 24px 44px -18px rgba(43,27,24,.55);transform:rotate(2deg)"><div style="border:1px solid #B98A3E;padding:4px"><div style="height:200px;background:repeating-linear-gradient(135deg,#E6D9C6 0 8px,#EFE5D6 8px 16px)"></div></div><div style="padding:10px 0 12px;font:italic 600 20px 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</div></div>
+            <img src="assets/seal-w.png" alt="" style="position:absolute;right:-26px;bottom:-18px;width:78px;height:78px;transform:rotate(-10deg)">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;padding-top:6px"><div style="font:600 38px/1 'Cormorant Garamond',serif;color:#6B2119">Terima kasih, Hakim</div><div style="font-size:15px;color:#5E4A40">Kenangan anda kini di dinding.</div></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;border:1px solid #B98A3E;background:#FBF3E4;font-size:14px;color:#5A3F12"><span style="font:600 14px Jost;color:#6B2119">3 / 3</span>Juara Cabaran · lencana anda sudah dimeterai</div>
+          <div style="font:italic 500 18px/1.4 'Cormorant Garamond',serif;color:#3E2C26;max-width:300px">“Terima kasih kerana hadir dan meraikan hari bahagia kami.” <span style="font-style:normal;font-size:13px;color:#7A6450;font-family:Jost">· Aiman &amp; Alyana</span></div>
+        </div>
+        <div style="padding:0 20px 22px;display:flex;flex-direction:column;gap:10px">
+          <div style="height:54px;border-radius:12px;background:#6B2119;color:#FBF6EE;display:flex;align-items:center;justify-content:center;gap:10px;font:500 16px Jost"><span style="display:flex;font-size:18px">{{ i.share }}</span>Kongsi ke Story</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="height:48px;border-radius:12px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;gap:8px;font:500 14px Jost;color:#6B2119"><span style="display:flex;font-size:16px">{{ i.download }}</span>Simpan</div><div style="height:48px;border-radius:12px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;gap:8px;font:500 14px Jost;color:#6B2119"><span style="display:flex;font-size:16px">{{ i.plus }}</span>Tambah lagi</div></div>
+          <a href="#g10" style="text-align:center;font-size:14px;padding:6px">Lihat dinding kenangan</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================== GUEST: WALL & QUIZ ===================== -->
+<section style="display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;align-items:baseline;gap:16px;border-bottom:1px solid #B98A3E;padding-bottom:12px;max-width:1900px"><span style="font:600 34px 'Cormorant Garamond',serif">Tetamu · dinding &amp; kuiz</span><span style="font-size:14px;color:#5E4A40">Wall, challenge board, comments, quiz, end states</span></div>
+  <div style="display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start">
+
+    <!-- G10 WALL -->
+    <div id="g10" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#6B2119;color:#F5EDE0;padding:3px 8px;border-radius:6px">G10</span>Dinding kenangan</div>
+      <div data-screen-label="G10 Wall" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column;position:relative">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/wall</div></div></sc-if>
+        <div style="display:flex;align-items:center;gap:12px;padding:14px 20px 4px"><div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;color:#6B2119;font-size:20px">{{ i.back }}</div><div style="flex:1;display:flex;flex-direction:column"><span style="font:600 24px/1.05 'Cormorant Garamond',serif">Dinding Kenangan</span><span style="font-size:12px;color:#7A6450">Aiman &amp; Alyana · 14 kenangan</span></div><div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;color:#6B2119;font-size:16px">{{ i.play }}</div></div>
+        <div style="display:flex;gap:6px;padding:12px 20px;overflow:hidden;position:relative">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6"><span style="flex:0 0 auto;height:34px;padding:0 13px;border-radius:999px;display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;background:{{ t.bg }};color:{{ t.fg }};border:{{ t.bd }}">{{ t.label }}<span style="font-size:11px;opacity:.7">{{ t.n }}</span></span></sc-for>
+          <div style="position:absolute;right:0;top:0;bottom:0;width:48px;background:linear-gradient(90deg,rgba(245,237,224,0),#F5EDE0)"></div>
+        </div>
+        <div style="display:flex;gap:10px;padding:4px 14px 110px;align-items:flex-start">
+          <sc-for list="{{ wallCols }}" as="col" hint-placeholder-count="2">
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px">
+              <sc-for list="{{ col.items }}" as="c" hint-placeholder-count="3">
+                <div style="border-radius:12px;overflow:hidden;background:#FBF8F2;border:1px solid rgba(107,33,25,.12);display:flex;flex-direction:column">
+                  <sc-if value="{{ c.isPhoto }}"><div style="padding:7px 7px 0;background:#FBF3E4"><div style="height:{{ c.h }};background:repeating-linear-gradient(135deg,#E6D9C6 0 7px,#EFE5D6 7px 14px);display:flex;align-items:flex-end;padding:6px;font-family:ui-monospace,monospace;font-size:10px;color:#7A6450">{{ c.kind }}</div><div style="text-align:center;padding:6px 0 8px;font:italic 600 14px 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</div></div></sc-if>
+                  <sc-if value="{{ c.isVideo }}"><div style="height:{{ c.h }};background:#2B1B18;position:relative;display:flex;align-items:center;justify-content:center;color:#F5EDE0"><div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(245,237,224,.5);display:flex;align-items:center;justify-content:center;font-size:14px">{{ i.play }}</div><span style="position:absolute;right:8px;top:8px;font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(245,237,224,.15)">{{ c.dur }}</span></div></sc-if>
+                  <sc-if value="{{ c.isWish }}"><div style="margin:6px;padding:16px 12px;border:1px solid {{ c.line }};background:{{ c.bg }};color:{{ c.fg }};display:flex;flex-direction:column;gap:8px;text-align:center;border-radius:4px"><span style="font:600 28px/0.6 'Cormorant Garamond',serif;color:{{ c.line }};height:12px">“</span><div style="font:italic 500 17px/1.3 'Cormorant Garamond',serif">{{ c.text }}</div></div></sc-if>
+                  <sc-if value="{{ c.isVoice }}"><div style="padding:14px 12px 6px;display:flex;align-items:center;gap:10px"><div style="flex:0 0 34px;height:34px;border-radius:50%;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:12px">{{ i.play }}</div><div style="flex:1;display:flex;gap:2px;align-items:center;height:26px"><sc-for list="{{ miniWave }}" as="w" hint-placeholder-count="16"><div style="flex:1;border-radius:1px;height:{{ w.h }};background:#C9A99F"></div></sc-for></div><span style="font-size:11px;color:#6E5A50">{{ c.dur }}</span></div></sc-if>
+                  <div style="padding:8px 10px 10px;display:flex;flex-direction:column;gap:8px">
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><span style="font:600 13px Jost">{{ c.name }}</span><span style="font-size:11px;color:#7A6450">{{ c.ago }}</span></div>
+                    <sc-if value="{{ c.tag }}"><span style="align-self:flex-start;font-size:11px;padding:3px 8px;border-radius:6px;background:#EFE2D0;color:#6B2119;line-height:1.3">{{ c.tag }}</span></sc-if>
+                    <div style="display:flex;align-items:center;gap:6px">
+                      <span style="height:28px;padding:0 8px;border-radius:999px;border:1px solid {{ c.rbd }};background:{{ c.rbg }};display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap;flex-shrink:0">{{ c.react }}</span>
+                      <span style="height:28px;padding:0 8px;white-space:nowrap;flex-shrink:0;border-radius:999px;border:1px solid rgba(107,33,25,.18);display:flex;align-items:center;gap:4px;font-size:12px;color:#6B2119"><span style="display:flex;font-size:13px">{{ i.chat }}</span>{{ c.comments }}</span>
+                      <span style="margin-left:auto;color:#6B2119;font-size:15px;display:flex">{{ i.share }}</span>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:0;padding:16px 20px 22px;background:linear-gradient(180deg,rgba(245,237,224,0),#F5EDE0 40%)"><div style="height:54px;border-radius:12px;background:#6B2119;color:#FBF6EE;display:flex;align-items:center;justify-content:center;gap:10px;font:500 16px Jost;box-shadow:0 14px 30px -12px rgba(107,33,25,.6)"><span style="display:flex;font-size:20px">{{ i.camera }}</span>Tambah kenangan</div></div>
+      </div>
+    </div>
+
+    <!-- G11 CHALLENGE BOARD + REACTION SHEET -->
+    <div id="g11" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#6B2119;color:#F5EDE0;padding:3px 8px;border-radius:6px">G11</span>Papan cabaran + reaksi</div>
+      <div data-screen-label="G11 Challenge board" style="width:390px;height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column;position:relative">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/wall</div></div></sc-if>
+        <div style="padding:16px 20px 6px;display:flex;flex-direction:column;gap:4px"><span style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#7A6450">Tab Cabaran</span><span style="font:600 28px 'Cormorant Garamond',serif">Papan Cabaran</span><span style="font-size:14px;color:#5E4A40">Siapkan ketiga-tiga cabaran untuk dapat lencana meterai.</span></div>
+        <div style="margin:10px 20px;border-radius:16px;background:#FBF8F2;border:1px solid rgba(107,33,25,.12);overflow:hidden">
+          <sc-for list="{{ board }}" as="b" hint-placeholder-count="5">
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid rgba(107,33,25,.08);background:{{ b.bg }}">
+              <span style="width:26px;font:600 20px 'Cormorant Garamond',serif;color:#6B2119;text-align:center">{{ b.rank }}</span>
+              <span style="flex:1;font-size:15px;font-weight:500">{{ b.name }}</span>
+              <div style="display:flex;gap:4px"><sc-for list="{{ b.dots }}" as="d" hint-placeholder-count="3"><div style="width:10px;height:10px;border-radius:50%;background:{{ d.c }};border:1px solid #B98A3E"></div></sc-for></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="position:absolute;inset:0;background:rgba(43,27,24,.45)"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;background:#FBF8F2;border-radius:22px 22px 0 0;padding:10px 20px 24px;display:flex;flex-direction:column;gap:16px">
+          <div style="width:40px;height:4px;border-radius:2px;background:rgba(107,33,25,.2);align-self:center"></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 22px 'Cormorant Garamond',serif">Ucapan Kak Ngah</span><span style="font-size:13px;color:#7A6450">6 reaksi</span></div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
+            <sc-for list="{{ emojis }}" as="e" hint-placeholder-count="5"><div style="height:56px;border-radius:14px;border:{{ e.bd }};background:{{ e.bg }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:22px">{{ e.e }}</span><span style="font-size:11px;color:#5E4A40">{{ e.n }}</span></div></sc-for>
+          </div>
+          <div style="height:1px;background:rgba(107,33,25,.1)"></div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;gap:10px"><div style="flex:0 0 32px;height:32px;border-radius:50%;background:#EFE2D0;color:#6B2119;display:flex;align-items:center;justify-content:center;font:600 13px Jost">MA</div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;font-weight:600">Mak Long <span style="font-weight:400;color:#7A6450">· 3 min</span></span><span style="font-size:14px;color:#3E2C26">Betul tu, jangan lupa kami!</span></div></div>
+          </div>
+          <div style="display:flex;gap:8px"><div style="flex:1;height:46px;border-radius:12px;background:#FFFCF7;border:1px solid rgba(107,33,25,.2);display:flex;align-items:center;padding:0 14px;font-size:15px;color:#A88D72">Tulis komen…</div><div style="width:46px;height:46px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:18px">{{ i.send }}</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- G12 QUIZ -->
+    <div id="g12" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#6B2119;color:#F5EDE0;padding:3px 8px;border-radius:6px">G12</span>Teka Pengantin</div>
+      <div data-screen-label="G12 Quiz" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/quiz</div></div></sc-if>
+        <div style="display:flex;align-items:center;gap:12px;padding:14px 20px"><div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;color:#6B2119;font-size:20px">{{ i.back }}</div><div style="flex:1;font:600 26px 'Cormorant Garamond',serif">Teka Pengantin</div><div style="display:flex;border:1px solid rgba(107,33,25,.22);border-radius:999px;padding:2px;font:500 11px Jost"><span style="padding:5px 9px;border-radius:999px;background:#6B2119;color:#F5EDE0">BM</span><span style="padding:5px 9px;color:#6B2119">EN</span><span style="padding:5px 9px;color:#6B2119;border-left:1px solid rgba(107,33,25,.2)">A+</span></div></div>
+        <div style="padding:6px 20px 0;display:flex;gap:6px"><div style="flex:1;height:4px;border-radius:2px;background:#6B2119"></div><div style="flex:1;height:4px;border-radius:2px;background:rgba(107,33,25,.15)"></div><div style="flex:1;height:4px;border-radius:2px;background:rgba(107,33,25,.15)"></div></div>
+        <div style="padding:28px 24px 0;display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#7A6450">Soalan 1 daripada 3</span><span style="font:600 32px/1.15 'Cormorant Garamond',serif;color:#2B1B18;text-wrap:pretty">Di mana Aiman dan Alyana pertama kali berjumpa?</span></div>
+        <div style="padding:24px 20px 0;display:flex;flex-direction:column;gap:10px">
+          <div style="min-height:56px;border-radius:12px;background:#FBF8F2;border:1px solid rgba(107,33,25,.15);display:flex;align-items:center;padding:0 16px;font-size:16px;color:#6E5A50">Kolej</div>
+          <div style="min-height:56px;border-radius:12px;background:#F3E0DA;border:1.5px solid #6B2119;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:16px;color:#6B2119">Pejabat<span style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">Pilihan anda</span></div>
+          <div style="min-height:56px;border-radius:12px;background:#EEEBD9;border:1.5px solid #5E6B32;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:16px;color:#3F4A1E">Kenduri kahwin kawan<span style="display:flex;font-size:18px">{{ i.check }}</span></div>
+        </div>
+        <div style="margin:18px 20px 0;padding:14px 16px;border-radius:12px;border-left:0;background:#FBF8F2;font:italic 500 18px/1.4 'Cormorant Garamond',serif;color:#3E2C26;text-align:center">Alamak, bukan itu. Mereka bertemu di kenduri kahwin kawan baik Alyana.</div>
+        <div style="margin-top:auto;padding:20px"><div style="height:54px;border-radius:12px;background:#6B2119;color:#FBF6EE;display:flex;align-items:center;justify-content:center;font:500 16px Jost">Soalan seterusnya</div></div>
+      </div>
+    </div>
+
+    <!-- G13 QUIZ RESULT -->
+    <div id="g13" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#6B2119;color:#F5EDE0;padding:3px 8px;border-radius:6px">G13</span>Keputusan kuiz</div>
+      <div data-screen-label="G13 Quiz result" style="width:390px;min-height:844px;background:#6B2119;color:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#5A1B14;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/quiz</div></div></sc-if>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px 28px;text-align:center">
+          <span style="font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#E0C9A0">Skor anda</span>
+          <div style="width:180px;height:180px;border-radius:50%;border:1.5px solid #B98A3E;display:flex;align-items:center;justify-content:center"><div style="width:160px;height:160px;border-radius:50%;border:1px solid rgba(185,138,62,.5);display:flex;align-items:center;justify-content:center;font:600 76px 'Cormorant Garamond',serif">3<span style="font-size:36px;color:#E0C9A0">/3</span></div></div>
+          <div style="font:600 34px/1.1 'Cormorant Garamond',serif">Kawan baik sejati!</div>
+          <div style="font-size:15px;line-height:1.5;color:#E8D8C2;max-width:280px">Anda kenal Aiman &amp; Alyana lebih daripada 92% tetamu.</div>
+          <span style="padding:6px 14px;border-radius:999px;border:1px solid #B98A3E;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#E0C9A0">Rekod baharu</span>
+        </div>
+        <div style="padding:0 20px 24px;display:flex;flex-direction:column;gap:10px">
+          <div style="height:54px;border-radius:12px;background:#F5EDE0;color:#6B2119;display:flex;align-items:center;justify-content:center;font:500 16px Jost">Cipta Kenangan</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="height:48px;border-radius:12px;border:1px solid rgba(245,237,224,.35);display:flex;align-items:center;justify-content:center;font-size:14px">Main semula</div><div style="height:48px;border-radius:12px;border:1px solid rgba(245,237,224,.35);display:flex;align-items:center;justify-content:center;font-size:14px">Kembali</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- G14 EXPIRED -->
+    <div id="g14" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#6B2119;color:#F5EDE0;padding:3px 8px;border-radius:6px">G14</span>Tamat / tidak dijumpai</div>
+      <div data-screen-label="G14 Expired" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana</div></div></sc-if>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:30px 32px;text-align:center">
+          <img src="assets/seal-w.png" alt="" style="width:110px;height:110px;opacity:.9">
+          <div style="font:600 38px/1.05 'Cormorant Garamond',serif;color:#6B2119">Warkah ini telah dimeterai</div>
+          <div style="width:48px;height:1px;background:#B98A3E"></div>
+          <div style="font-size:15px;line-height:1.6;color:#5E4A40">Dinding kenangan Aiman &amp; Alyana sudah ditutup dan datanya telah dipadam. Terima kasih kerana meraikan bersama kami.</div>
+        </div>
+        <div style="margin:0 20px 18px;padding:16px;border-radius:14px;border:1px dashed rgba(107,33,25,.3);display:flex;flex-direction:column;gap:4px;text-align:center"><span style="font:600 18px 'Cormorant Garamond',serif">Tidak dijumpai?</span><span style="font-size:13px;color:#5E4A40">Sila imbas semula kod QR di majlis, atau <a href="#g1">masukkan kod majlis</a>.</span></div>
+        <div style="padding:8px 0 24px;display:flex;justify-content:center"><img src="assets/credit-light.png" alt="Kad oleh warkah" style="height:22px;width:auto;opacity:.85"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================== COUPLE DASHBOARD ===================== -->
+<section style="display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;align-items:baseline;gap:16px;border-bottom:1px solid #B98A3E;padding-bottom:12px;max-width:1900px"><span style="font:600 34px 'Cormorant Garamond',serif">Pasangan · dashboard</span><span style="font-size:14px;color:#5E4A40">Sign-in, then tabs instead of one long scroll</span></div>
+  <div style="display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start">
+
+    <!-- C1 SIGN IN -->
+    <div id="c1" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#2B1B18;color:#F5EDE0;padding:3px 8px;border-radius:6px">C1</span>Log masuk pasangan</div>
+      <div data-screen-label="C1 Couple sign-in" style="width:390px;min-height:844px;background:#6B2119;color:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#5A1B14;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/admin</div></div></sc-if>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:30px 28px;text-align:center">
+          <img src="assets/wordmark-cream.png" alt="warkah" style="width:160px;height:auto">
+          <span style="font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#E0C9A0">Dashboard Pasangan</span>
+          <div style="font:600 44px/1 'Cormorant Garamond',serif">Aiman &amp; Alyana</div>
+          <div style="font-size:15px;line-height:1.5;color:#E8D8C2;max-width:280px">Log masuk dengan e-mel Google yang didaftarkan untuk majlis ini.</div>
+        </div>
+        <div style="padding:0 20px 18px;display:flex;flex-direction:column;gap:12px">
+          <div style="height:54px;border-radius:12px;background:#F5EDE0;color:#2B1B18;display:flex;align-items:center;justify-content:center;gap:10px;font:500 16px Jost"><span style="width:20px;height:20px;border-radius:50%;border:2px solid #6B2119;display:flex;align-items:center;justify-content:center;font:700 11px Jost;color:#6B2119">G</span>Log masuk dengan Google</div>
+          <div style="padding:12px 14px;border-radius:12px;background:rgba(245,237,224,.1);border:1px solid rgba(245,237,224,.25);font-size:13px;line-height:1.45;color:#F2E6D3">nama@contoh.com bukan pemilik majlis ini. Cuba e-mel lain atau hubungi Warkah di WhatsApp.</div>
+        </div>
+        <div style="padding:6px 0 24px;display:flex;justify-content:center"><img src="assets/credit-dark.png" alt="Kad oleh warkah" style="height:22px;width:auto"></div>
+      </div>
+    </div>
+
+    <!-- C2 SUMMARY -->
+    <div id="c2" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#2B1B18;color:#F5EDE0;padding:3px 8px;border-radius:6px">C2</span>Ringkasan</div>
+      <div data-screen-label="C2 Dashboard summary" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/admin</div></div></sc-if>
+        <div style="padding:16px 20px 0;display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:2px"><span style="font:600 28px/1 'Cormorant Garamond',serif">Aiman &amp; Alyana</span><span style="font-size:12px;color:#7A6450">nama@contoh.com · <a href="#c1">Log keluar</a></span></div><span style="padding:5px 10px;border-radius:999px;background:#EFE2D0;color:#6B2119;font-size:12px;font-weight:500">Kenang Penuh</span></div>
+        <div style="display:flex;gap:18px;padding:16px 20px 0;border-bottom:1px solid rgba(107,33,25,.12);overflow:hidden">
+          <sc-for list="{{ adminTabs }}" as="t" hint-placeholder-count="5"><span style="padding-bottom:10px;font-size:14px;white-space:nowrap;color:{{ t.fg }};border-bottom:2px solid {{ t.bd }};font-weight:{{ t.w }}">{{ t.label }}</span></sc-for>
+        </div>
+        <div style="padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px">
+          <div style="padding:12px 14px;border-radius:12px;background:#FBF3E4;border:1px solid #CDB88A;font-size:13px;color:#5A3F12;display:flex;justify-content:space-between"><span>Dinding aktif sehingga 30 Okt</span><b style="font-weight:600">5 hari lagi</b></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div style="grid-column:span 2;padding:18px;border-radius:16px;background:#6B2119;color:#F5EDE0;display:flex;justify-content:space-between;align-items:flex-end"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#E0C9A0">Kenangan</span><span style="font:600 56px/1 'Cormorant Garamond',serif">42</span></div><div style="text-align:right;font-size:13px;color:#E8D8C2;line-height:1.5">dari 27 tetamu<br><b style="color:#F5EDE0;font-weight:500">3 menunggu semakan</b></div></div>
+            <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4"><div style="padding:14px;border-radius:14px;background:#FBF8F2;border:1px solid rgba(107,33,25,.12);display:flex;flex-direction:column;gap:2px"><span style="font:600 30px/1 'Cormorant Garamond',serif;color:#6B2119">{{ s.n }}</span><span style="font-size:13px;color:#5E4A40">{{ s.label }}</span></div></sc-for>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#7A6450">Alat majlis</span>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <sc-for list="{{ tools }}" as="t" hint-placeholder-count="4"><div style="height:52px;border-radius:12px;border:1px solid rgba(107,33,25,.2);background:#FBF8F2;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:14px;color:#6B2119"><span style="display:flex;font-size:18px">{{ t.icon }}</span>{{ t.label }}</div></sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C3 MODERATION -->
+    <div id="c3" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#2B1B18;color:#F5EDE0;padding:3px 8px;border-radius:6px">C3</span>Semakan</div>
+      <div data-screen-label="C3 Moderation" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column;position:relative">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/admin</div></div></sc-if>
+        <div style="padding:16px 20px 0;display:flex;flex-direction:column;gap:2px"><span style="font:600 28px/1 'Cormorant Garamond',serif">Aiman &amp; Alyana</span></div>
+        <div style="display:flex;gap:18px;padding:16px 20px 0;border-bottom:1px solid rgba(107,33,25,.12);overflow:hidden">
+          <sc-for list="{{ adminTabs2 }}" as="t" hint-placeholder-count="5"><span style="padding-bottom:10px;font-size:14px;white-space:nowrap;color:{{ t.fg }};border-bottom:2px solid {{ t.bd }};font-weight:{{ t.w }}">{{ t.label }}</span></sc-for>
+        </div>
+        <div style="padding:14px 20px 0;display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;color:#5E4A40">3 menunggu · terbaru dahulu</span><span style="font-size:13px;color:#6B2119;font-weight:500">Pilih semua</span></div>
+        <div style="padding:12px 20px 120px;display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ pending }}" as="p" hint-placeholder-count="3">
+            <div style="display:flex;gap:12px;padding:12px;border-radius:14px;background:#FBF8F2;border:1px solid rgba(107,33,25,.12);align-items:center">
+              <div style="flex:0 0 22px;height:22px;border-radius:6px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:14px">{{ i.check }}</div>
+              <div style="flex:0 0 64px;height:64px;border-radius:8px;background:{{ p.thumb }};display:flex;align-items:center;justify-content:center;color:{{ p.tfg }};font-size:20px">{{ p.icon }}</div>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-size:14px;font-weight:600">{{ p.name }} <span style="font-weight:400;color:#7A6450">· {{ p.type }}</span></span><span style="font:italic 500 16px/1.25 'Cormorant Garamond',serif;color:#3E2C26">{{ p.text }}</span></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:0;padding:14px 20px 22px;background:#FBF8F2;border-top:1px solid rgba(107,33,25,.12);display:grid;grid-template-columns:1fr 2fr;gap:10px">
+          <div style="height:52px;border-radius:12px;border:1px solid rgba(107,33,25,.3);display:flex;align-items:center;justify-content:center;font:500 15px Jost;color:#6B2119">Tolak</div>
+          <div style="height:52px;border-radius:12px;background:#6B2119;color:#FBF6EE;display:flex;align-items:center;justify-content:center;font:500 15px Jost">Luluskan 3</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C4 QUIZ EDITOR -->
+    <div id="c4" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#2B1B18;color:#F5EDE0;padding:3px 8px;border-radius:6px">C4</span>Editor kuiz</div>
+      <div data-screen-label="C4 Quiz editor" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/admin</div></div></sc-if>
+        <div style="padding:16px 20px 0;display:flex;flex-direction:column;gap:2px"><span style="font:600 28px/1 'Cormorant Garamond',serif">Aiman &amp; Alyana</span></div>
+        <div style="display:flex;gap:18px;padding:16px 20px 0;border-bottom:1px solid rgba(107,33,25,.12);overflow:hidden">
+          <sc-for list="{{ adminTabs3 }}" as="t" hint-placeholder-count="5"><span style="padding-bottom:10px;font-size:14px;white-space:nowrap;color:{{ t.fg }};border-bottom:2px solid {{ t.bd }};font-weight:{{ t.w }}">{{ t.label }}</span></sc-for>
+        </div>
+        <div style="padding:16px 20px 24px;display:flex;flex-direction:column;gap:12px">
+          <span style="font-size:14px;color:#5E4A40;line-height:1.45">Tetamu teka jawapan tentang anda berdua. Ketik bulatan untuk tandakan jawapan betul.</span>
+          <div style="padding:16px;border-radius:16px;background:#FBF8F2;border:1.5px solid #6B2119;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between"><span style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#7A6450">Soalan 1</span><span style="font-size:13px;color:#8A2A1C">Padam</span></div>
+            <div style="padding:10px 12px;border-radius:10px;background:#FFFCF7;border:1px solid rgba(107,33,25,.2);font:600 19px/1.25 'Cormorant Garamond',serif">Di mana Aiman dan Alyana pertama kali berjumpa?</div>
+            <sc-for list="{{ qopts }}" as="o" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:10px"><div style="flex:0 0 22px;height:22px;border-radius:50%;border:1.5px solid {{ o.bd }};background:{{ o.bg }};color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:12px">{{ o.mark }}</div><div style="flex:1;height:42px;border-radius:10px;background:#FFFCF7;border:1px solid rgba(107,33,25,.15);display:flex;align-items:center;padding:0 12px;font-size:15px">{{ o.t }}</div></div></sc-for>
+            <span style="font-size:13px;color:#6B2119;font-weight:500;padding-left:32px">+ Tambah pilihan</span>
+          </div>
+          <div style="padding:14px 16px;border-radius:14px;background:#FBF8F2;border:1px solid rgba(107,33,25,.12);display:flex;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#7A6450">Soalan 2</span><span style="font:600 17px 'Cormorant Garamond',serif">Siapa yang lebih kuat merajuk?</span></div><span style="font-size:13px;color:#7A6450">2 pilihan</span></div>
+          <div style="padding:14px 16px;border-radius:14px;background:#FBF8F2;border:1px solid rgba(107,33,25,.12);display:flex;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#7A6450">Soalan 3</span><span style="font:600 17px 'Cormorant Garamond',serif">Makanan kegemaran Alyana?</span></div><span style="font-size:13px;color:#7A6450">4 pilihan</span></div>
+          <div style="height:50px;border-radius:12px;border:1.5px dashed rgba(107,33,25,.35);display:flex;align-items:center;justify-content:center;font:500 15px Jost;color:#6B2119">+ Tambah soalan</div>
+          <div style="height:54px;border-radius:12px;background:#6B2119;color:#FBF6EE;display:flex;align-items:center;justify-content:center;font:500 16px Jost">Simpan kuiz</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================== STUDIO ===================== -->
+<section style="display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;align-items:baseline;gap:16px;border-bottom:1px solid #B98A3E;padding-bottom:12px;max-width:1900px"><span style="font:600 34px 'Cormorant Garamond',serif">Studio Warkah · staf</span><span style="font-size:14px;color:#5E4A40">Event list and grouped event form</span></div>
+  <div style="display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start">
+
+    <!-- S1 LIST -->
+    <div id="s1" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#B98A3E;color:#2B1B18;padding:3px 8px;border-radius:6px">S1</span>Senarai majlis</div>
+      <div data-screen-label="S1 Studio list" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/studio</div></div></sc-if>
+        <div style="padding:16px 20px;display:flex;align-items:center;justify-content:space-between;background:#6B2119;color:#F5EDE0"><div style="display:flex;align-items:center;gap:10px"><img src="assets/seal-w.png" alt="" style="width:38px;height:38px"><div style="display:flex;flex-direction:column"><span style="font:600 22px/1 'Cormorant Garamond',serif">Studio</span><span style="font-size:11px;color:#E0C9A0">nama@contoh.com</span></div></div><div style="height:38px;padding:0 14px;border-radius:10px;background:#F5EDE0;color:#6B2119;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500"><span style="display:flex">{{ i.plus }}</span>Majlis baharu</div></div>
+        <div style="padding:14px 20px 0;display:flex;gap:6px"><span style="height:32px;padding:0 12px;border-radius:999px;background:#2B1B18;color:#F5EDE0;display:flex;align-items:center;font-size:13px">Aktif · 3</span><span style="height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(107,33,25,.2);display:flex;align-items:center;font-size:13px">Akan datang · 2</span><span style="height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(107,33,25,.2);display:flex;align-items:center;font-size:13px">Tamat</span></div>
+        <div style="padding:14px 20px 24px;display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ events }}" as="e" hint-placeholder-count="3">
+            <div style="border-radius:16px;background:#FBF8F2;border:1px solid rgba(107,33,25,.12);overflow:hidden">
+              <div style="display:flex;gap:12px;padding:14px">
+                <div style="flex:0 0 6px;border-radius:3px;background:{{ e.c }}"></div>
+                <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 21px/1 'Cormorant Garamond',serif">{{ e.names }}</span><span style="font-size:12px;color:{{ e.sfg }};font-weight:500">{{ e.state }}</span></div><span style="font-size:13px;color:#5E4A40">/{{ e.slug }} · {{ e.date }}</span><span style="font-size:12px;color:#7A6450">{{ e.pkg }} · {{ e.owners }}</span></div>
+              </div>
+              <div style="display:flex;border-top:1px solid rgba(107,33,25,.1);font-size:13px;color:#6B2119;font-weight:500"><span style="flex:1;text-align:center;padding:11px 0">Buka</span><span style="flex:1;text-align:center;padding:11px 0;border-left:1px solid rgba(107,33,25,.1)">Dashboard</span><span style="flex:1;text-align:center;padding:11px 0;border-left:1px solid rgba(107,33,25,.1)">Sunting</span><span style="flex:0 0 48px;text-align:center;padding:11px 0;border-left:1px solid rgba(107,33,25,.1)">···</span></div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <!-- S2 FORM -->
+    <div id="s2" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#B98A3E;color:#2B1B18;padding:3px 8px;border-radius:6px">S2</span>Borang majlis</div>
+      <div data-screen-label="S2 Studio form" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/studio/new</div></div></sc-if>
+        <div style="display:flex;align-items:center;gap:12px;padding:14px 20px"><div style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;color:#6B2119;font-size:20px">{{ i.back }}</div><div style="flex:1;font:600 26px 'Cormorant Garamond',serif">Majlis baharu</div></div>
+        <div style="padding:0 20px 24px;display:flex;flex-direction:column;gap:14px">
+          <div style="padding:16px;border-radius:16px;background:#FBF8F2;border:1px solid rgba(107,33,25,.12);display:flex;flex-direction:column;gap:12px">
+            <span style="font:600 19px 'Cormorant Garamond',serif">1 · Pasangan</span>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="display:flex;flex-direction:column;gap:5px"><span style="font-size:12px;color:#5E4A40">Panggilan 1</span><div style="height:44px;border-radius:10px;background:#FFFCF7;border:1px solid rgba(107,33,25,.2);display:flex;align-items:center;padding:0 12px;font-size:15px">Aiman</div></div><div style="display:flex;flex-direction:column;gap:5px"><span style="font-size:12px;color:#5E4A40">Panggilan 2</span><div style="height:44px;border-radius:10px;background:#FFFCF7;border:1px solid rgba(107,33,25,.2);display:flex;align-items:center;padding:0 12px;font-size:15px">Alyana</div></div></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="display:flex;flex-direction:column;gap:5px"><span style="font-size:12px;color:#5E4A40">Tarikh</span><div style="height:44px;border-radius:10px;background:#FFFCF7;border:1px solid rgba(107,33,25,.2);display:flex;align-items:center;padding:0 12px;font-size:15px">16 Okt 2026</div></div><div style="display:flex;flex-direction:column;gap:5px"><span style="font-size:12px;color:#5E4A40">Kod majlis</span><div style="height:44px;border-radius:10px;background:#FFFCF7;border:1px solid rgba(107,33,25,.2);display:flex;align-items:center;padding:0 12px;font-size:15px;letter-spacing:.08em">AIMANALYANA</div></div></div>
+          </div>
+          <div style="padding:16px;border-radius:16px;background:#FBF8F2;border:1px solid rgba(107,33,25,.12);display:flex;flex-direction:column;gap:12px">
+            <span style="font:600 19px 'Cormorant Garamond',serif">2 · Pakej</span>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="padding:12px;border-radius:12px;border:1px solid rgba(107,33,25,.2);display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">Kenang Foto</span><span style="font-size:12px;color:#6E5A50">Foto, ucapan, suara</span></div><div style="padding:12px;border-radius:12px;border:1.5px solid #6B2119;background:#FFFCF7;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600;color:#6B2119">Kenang Penuh</span><span style="font-size:12px;color:#6E5A50">+ video, boomerang</span></div></div>
+          </div>
+          <div style="padding:16px;border-radius:16px;background:#FBF8F2;border:1px solid rgba(107,33,25,.12);display:flex;flex-direction:column;gap:12px">
+            <span style="font:600 19px 'Cormorant Garamond',serif">3 · Tema</span>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <sc-for list="{{ themes }}" as="t" hint-placeholder-count="4"><div style="padding:10px;border-radius:12px;border:{{ t.bd }};background:{{ t.paper }};display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:4px"><div style="flex:2;height:22px;border-radius:5px;background:{{ t.ink }}"></div><div style="flex:1;height:22px;border-radius:5px;background:{{ t.accent }}"></div><div style="flex:1;height:22px;border-radius:5px;background:{{ t.soft }}"></div></div><span style="font-size:13px;font-weight:500;color:#2B1B18">{{ t.name }}</span></div></sc-for>
+            </div>
+            <span style="font-size:13px;color:#6B2119;font-weight:500">Laraskan warna (Dakwat · Aksen · Lembut · Kertas)</span>
+          </div>
+          <div style="padding:16px;border-radius:16px;background:#FBF8F2;border:1px solid rgba(107,33,25,.12);display:flex;justify-content:space-between;align-items:center"><span style="font:600 19px 'Cormorant Garamond',serif">4 · Kelulusan &amp; cabaran</span><span style="font-size:20px;color:#6B2119;transform:rotate(180deg);display:flex">{{ i.back }}</span></div>
+          <div style="padding:16px;border-radius:16px;background:#FBF8F2;border:1px solid rgba(107,33,25,.12);display:flex;justify-content:space-between;align-items:center"><span style="font:600 19px 'Cormorant Garamond',serif">5 · Pemilik</span><span style="font-size:20px;color:#6B2119;transform:rotate(180deg);display:flex">{{ i.back }}</span></div>
+          <div style="height:54px;border-radius:12px;background:#6B2119;color:#FBF6EE;display:flex;align-items:center;justify-content:center;font:500 16px Jost">Simpan majlis</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================== DISPLAY & PRINT ===================== -->
+<section style="display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;align-items:baseline;gap:16px;border-bottom:1px solid #B98A3E;padding-bottom:12px;max-width:1900px"><span style="font:600 34px 'Cormorant Garamond',serif">Paparan &amp; cetak</span><span style="font-size:14px;color:#5E4A40">TV slideshow, report, standee</span></div>
+  <div style="display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start">
+
+    <!-- D1 SLIDESHOW -->
+    <div id="d1" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#2B1B18;color:#F5EDE0;padding:3px 8px;border-radius:6px">D1</span>Persembahan · 16:9</div>
+      <div data-screen-label="D1 Slideshow" style="width:1280px;height:720px;background:#1E1311;color:#F5EDE0;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.5);display:grid;grid-template-columns:1fr 1fr;position:relative">
+        <div style="display:flex;align-items:center;justify-content:center;padding:60px"><div style="width:400px;background:#FBF3E4;padding:16px 16px 0;border:1px solid #CDB88A;transform:rotate(-2deg);box-shadow:0 40px 80px -30px rgba(0,0,0,.8)"><div style="border:1px solid #B98A3E;padding:6px"><div style="height:400px;background:repeating-linear-gradient(135deg,#E6D9C6 0 10px,#EFE5D6 10px 20px);display:flex;align-items:flex-end;justify-content:center;padding:14px;font-family:ui-monospace,monospace;font-size:13px;color:#7A6450">foto tetamu</div></div><div style="text-align:center;padding:14px 0 18px;font:italic 600 30px 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</div></div></div>
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:26px;padding:60px 70px 60px 10px">
+          <span style="align-self:flex-start;padding:7px 14px;border-radius:999px;border:1px solid #B98A3E;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#E0C9A0">Baru · 1 min lalu</span>
+          <div style="font:italic 500 52px/1.15 'Cormorant Garamond',serif;text-wrap:pretty">“Kali pertama kami berjumpa, di kenduri yang sama.”</div>
+          <div style="display:flex;align-items:center;gap:14px"><div style="width:44px;height:1px;background:#B98A3E"></div><span style="font-size:24px;font-weight:500">Hakim</span></div>
+          <div style="display:flex;gap:10px"><span style="padding:8px 14px;border-radius:999px;background:rgba(245,237,224,.1);font-size:20px">😂 4</span><span style="padding:8px 14px;border-radius:999px;background:rgba(245,237,224,.1);font-size:20px">❤️ 3</span></div>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:0;padding:22px 34px;display:flex;justify-content:space-between;align-items:flex-end;background:linear-gradient(180deg,rgba(30,19,17,0),rgba(30,19,17,.95))">
+          <div style="display:flex;flex-direction:column;gap:4px"><span style="font:600 30px/1 'Cormorant Garamond',serif">Aiman &amp; Alyana</span><span style="font-size:15px;color:#E0C9A0;letter-spacing:.06em">16.10.2026 · #AimanAlyana2026</span></div>
+          <span style="font-size:17px;color:#E8D8C2">Mak Cik Rahmah merakam nota suara · 2 min lalu</span>
+          <div style="display:flex;align-items:center;gap:14px"><span style="font-size:15px;color:#E8D8C2;text-align:right;line-height:1.35">Imbas untuk<br>tambah kenangan</span><div style="width:96px;height:96px;border-radius:10px;background:#F5EDE0;padding:8px"><div style="width:100%;height:100%;background:repeating-linear-gradient(90deg,#2B1B18 0 6px,#F5EDE0 6px 10px),#2B1B18;opacity:.85;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,monospace;font-size:10px"><span style="background:#F5EDE0;color:#2B1B18;padding:2px 4px">QR</span></div></div></div>
+        </div>
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:rgba(245,237,224,.12)"><div style="width:46%;height:100%;background:#B98A3E"></div></div>
+      </div>
+    </div>
+
+    <!-- D2 REPORT -->
+    <div id="d2" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#2B1B18;color:#F5EDE0;padding:3px 8px;border-radius:6px">D2</span>Laporan</div>
+      <div data-screen-label="D2 Report" style="width:390px;min-height:844px;background:#F5EDE0;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(43,27,24,.4),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <sc-if value="{{ chrome }}" hint-placeholder-val="{{ true }}"><div style="background:#EADFCE;padding:10px 14px;display:flex;flex-direction:column;gap:6px"><div style="font:600 13px Jost;padding:0 8px">9:41</div><div style="height:34px;border-radius:10px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px"><span style="font-size:12px;color:#7A6450;display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana/report</div></div></sc-if>
+        <div style="padding:26px 22px 18px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><span style="font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#7A6450">Laporan Kenangan</span><span style="font:600 40px/1 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</span><span style="font-size:13px;color:#5E4A40">16 Oktober 2026 · 11 pagi – 4 petang</span><div style="display:flex;gap:8px;padding-top:6px"><span style="height:36px;padding:0 14px;border-radius:10px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;gap:6px;font-size:13px;color:#6B2119"><span style="display:flex">{{ i.share }}</span>Kongsi</span><span style="height:36px;padding:0 14px;border-radius:10px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;gap:6px;font-size:13px;color:#6B2119"><span style="display:flex">{{ i.download }}</span>Cetak</span></div></div>
+        <div style="margin:0 20px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #B98A3E;border-bottom:1px solid #B98A3E">
+          <sc-for list="{{ rstats }}" as="s" hint-placeholder-count="4"><div style="padding:14px 4px;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font:600 30px/1 'Cormorant Garamond',serif;color:#6B2119">{{ s.n }}</span><span style="font-size:12px;color:#5E4A40">{{ s.label }}</span></div></sc-for>
+        </div>
+        <div style="padding:22px 20px 0;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 22px 'Cormorant Garamond',serif">Mengikut jam</span><span style="font-size:12px;color:#5E4A40">Paling meriah 1–2 petang</span></div>
+          <div style="height:140px;display:flex;align-items:flex-end;gap:8px">
+            <sc-for list="{{ bars }}" as="b" hint-placeholder-count="6"><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><span style="font-size:11px;color:#5E4A40">{{ b.v }}</span><div style="width:100%;height:{{ b.h }};border-radius:6px 6px 0 0;background:{{ b.c }}"></div><span style="font-size:11px;color:#7A6450">{{ b.l }}</span></div></sc-for>
+          </div>
+        </div>
+        <div style="padding:24px 20px 26px;display:flex;flex-direction:column;gap:10px">
+          <span style="font:600 22px 'Cormorant Garamond',serif">Penyumbang teratas</span>
+          <sc-for list="{{ tops }}" as="t" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(107,33,25,.1)"><span style="width:22px;font:600 20px 'Cormorant Garamond',serif;color:#B98A3E">{{ t.r }}</span><span style="flex:1;font-size:15px;font-weight:500">{{ t.n }}</span><span style="font-size:13px;color:#5E4A40">{{ t.s }}</span></div></sc-for>
+        </div>
+      </div>
+    </div>
+
+    <!-- D3 STANDEE -->
+    <div id="d3" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;gap:8px;align-items:center;font:500 12px Jost;letter-spacing:.14em;text-transform:uppercase;color:#6B2119"><span style="background:#2B1B18;color:#F5EDE0;padding:3px 8px;border-radius:6px">D3</span>Standee QR · A5</div>
+      <div data-screen-label="D3 Standee" style="width:420px;height:595px;background:#FBF6EC;box-shadow:0 30px 60px -24px rgba(43,27,24,.45);padding:18px;display:flex">
+        <div style="flex:1;border:1px solid #B98A3E;padding:5px;display:flex"><div style="flex:1;border:1px solid rgba(185,138,62,.5);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:30px 26px 18px;text-align:center">
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:center"><span style="font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:#7A6450">Walimatul Urus</span><span style="font:italic 600 46px/1 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</span><span style="font-size:11px;letter-spacing:.24em;color:#5E4A40">16 · 10 · 2026</span></div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:center"><span style="font:italic 500 18px 'Cormorant Garamond',serif;color:#3E2C26">Tinggalkan sedikit kenangan bersama kami</span></div>
+          <div style="width:150px;height:150px;padding:10px;border:1px solid #B98A3E"><div style="width:100%;height:100%;background:repeating-linear-gradient(0deg,#6B2119 0 5px,#FBF6EC 5px 9px);display:flex;align-items:center;justify-content:center"><span style="background:#FBF6EC;padding:2px 6px;font-family:ui-monospace,monospace;font-size:10px;color:#6B2119">kod QR</span></div></div>
+          <div style="display:flex;gap:14px;font-size:11px;color:#3E2C26"><span>1 · Imbas</span><span style="color:#B98A3E">·</span><span>2 · Swafoto / ucapan</span><span style="color:#B98A3E">·</span><span>3 · Hantar</span></div>
+          <div style="display:flex;flex-direction:column;gap:4px;align-items:center"><span style="font-size:13px;font-weight:500;color:#6B2119">#AimanAlyana2026</span><span style="font-size:10px;color:#7A6450">atau taip kod AIMANALYANA di warkah.web.app/join</span></div>
+          <img src="assets/credit-light.png" alt="Kad oleh warkah" style="height:14px;width:auto;opacity:.8">
+        </div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showChrome&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Display&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const h = React.createElement;
+    const P = {
+      lock: [['rect',{x:5,y:11,width:14,height:9,rx:2}],['path',{d:'M8 11V8a4 4 0 018 0v3'}]],
+      camera: [['rect',{x:3,y:7,width:18,height:13,rx:2}],['path',{d:'M8 7l1.5-3h5L16 7'}],['circle',{cx:12,cy:13.5,r:3.5}]],
+      image: [['rect',{x:3,y:4,width:18,height:16,rx:2}],['circle',{cx:8.5,cy:9.5,r:1.5}],['path',{d:'M21 16l-5-5-9 9'}]],
+      pen: [['path',{d:'M4 20h4L19 9l-4-4L4 16v4z'}]],
+      mic: [['rect',{x:9,y:3,width:6,height:11,rx:3}],['path',{d:'M5 11a7 7 0 0014 0M12 18v3'}]],
+      video: [['rect',{x:3,y:6,width:13,height:12,rx:2}],['path',{d:'M16 10l5-3v10l-5-3'}]],
+      loop: [['path',{d:'M17 2l3 3-3 3M4 11V9a4 4 0 014-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 01-4 4H4'}]],
+      back: [['path',{d:'M15 18l-6-6 6-6'}]],
+      play: [['path',{d:'M8 5l11 7-11 7z',fill:'currentColor'}]],
+      download: [['path',{d:'M12 4v11M7 10l5 5 5-5M5 20h14'}]],
+      share: [['path',{d:'M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6'}]],
+      check: [['path',{d:'M5 12l5 5 9-10'}]],
+      chat: [['path',{d:'M4 5h16v11H9l-5 4z'}]],
+      flip: [['path',{d:'M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3M18 3v4h-4M6 21v-4h4'}]],
+      users: [['circle',{cx:9,cy:8,r:3}],['path',{d:'M3 20a6 6 0 0112 0'}],['circle',{cx:17,cy:9,r:2.5}],['path',{d:'M15.5 14.2A5 5 0 0121 19'}]],
+      timer: [['circle',{cx:12,cy:13,r:8}],['path',{d:'M12 9v4l2 2M9 2h6'}]],
+      plus: [['path',{d:'M12 5v14M5 12h14'}]],
+      send: [['path',{d:'M4 12l16-8-6 16-2-7z'}]],
+      quiz: [['circle',{cx:12,cy:12,r:9}],['path',{d:'M9.5 9.5a2.5 2.5 0 015 0c0 1.5-2.5 2-2.5 3.5M12 17h.01'}]],
+      grid: [['rect',{x:4,y:4,width:7,height:7,rx:1}],['rect',{x:13,y:4,width:7,height:7,rx:1}],['rect',{x:4,y:13,width:7,height:7,rx:1}],['rect',{x:13,y:13,width:7,height:7,rx:1}]],
+      chart: [['path',{d:'M5 20V10M12 20V4M19 20v-7'}]],
+      book: [['path',{d:'M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2z M4 19V5'}]],
+    };
+    const i = {};
+    for (const k in P) i[k] = h('svg',{viewBox:'0 0 24 24',width:'1em',height:'1em',fill:'none',stroke:'currentColor',strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round'}, ...P[k].map(([t,a],j)=>h(t,{key:j,...a})));
+
+    const tabSel = (labels, sel) => labels.map(l => ({label:l, fg: l===sel?'#6B2119':'#6E5A50', bd: l===sel?'#6B2119':'transparent', w: l===sel?600:400}));
+    const adminLabels = ['Ringkasan','Semakan · 3','Kuiz','Muat turun','Tetapan'];
+    const R = (react, own) => ({react, rbg: own?'#EFE2D0':'transparent', rbd: own?'#B98A3E':'rgba(107,33,25,.18)'});
+    const base = {isPhoto:false,isVideo:false,isWish:false,isVoice:false,tag:''};
+    const wave = [10,22,34,18,46,60,40,28,52,66,44,30,20,38,56,48,26,14,30,42,58,36,22,12,8,6,6,6].map((v,k)=>({h:v+'px',c:k<20?'#6B2119':'#D8C3B0'}));
+
+    return {
+      chrome: this.props.showChrome ?? true,
+      i,
+      tiles: [
+        {icon:i.camera,title:'Swafoto',sub:'Ambil gambar dengan bingkai majlis'},
+        {icon:i.image,title:'Muat naik',sub:'Pilih dari galeri telefon'},
+        {icon:i.pen,title:'Ucapan',sub:'Tulis doa pada kad'},
+        {icon:i.mic,title:'Nota suara',sub:'Rakam sehingga 60 saat'},
+        {icon:i.video,title:'Video',sub:'Mesej video 15 saat'},
+        {icon:i.loop,title:'Boomerang',sub:'Klip pendek ulang-alik'},
+      ],
+      frames: [
+        {name:'Polaroid',bg:'#FFFCF7',border:'1px solid rgba(245,237,224,.3)',color:'#C9B8A8'},
+        {name:'Tema',bg:'#FBF3E4',border:'2px solid #B98A3E',color:'#F5EDE0'},
+        {name:'Strip krim',bg:'repeating-linear-gradient(180deg,#FBF3E4 0 17px,#CDB88A 17px 19px)',border:'1px solid rgba(245,237,224,.3)',color:'#C9B8A8'},
+        {name:'Strip marun',bg:'repeating-linear-gradient(180deg,#6B2119 0 17px,#B98A3E 17px 19px)',border:'1px solid rgba(245,237,224,.3)',color:'#C9B8A8'},
+        {name:'Tiada',bg:'transparent',border:'1px dashed rgba(245,237,224,.35)',color:'#C9B8A8'},
+      ],
+      tones: [
+        {name:'Krim',bg:'#FBF3E4',ring:'1px solid #CDB88A',sel:'3px'},
+        {name:'Marun',bg:'#6B2119',ring:'1px solid #B98A3E',sel:'5px'},
+        {name:'Taupe',bg:'#E9DCCD',ring:'1px solid #A88D72',sel:'3px'},
+        {name:'Malam',bg:'#2B1B18',ring:'1px solid #B98A3E',sel:'3px'},
+      ].map(t=>({...t, sel: t.name==='Marun'?'5px':'3px'})).map(t=>t.name==='Marun'?t:{...t, sel:'3px'}),
+      wave,
+      miniWave: [8,14,20,12,22,16,10,18,24,14,8,12,18,10,6,8].map(v=>({h:v+'px'})),
+      tabs: [
+        {label:'Semua',n:'14',bg:'#6B2119',fg:'#F5EDE0',bd:'1px solid #6B2119'},
+        {label:'Foto',n:'6',bg:'transparent',fg:'#2B1B18',bd:'1px solid rgba(107,33,25,.2)'},
+        {label:'Ucapan',n:'5',bg:'transparent',fg:'#2B1B18',bd:'1px solid rgba(107,33,25,.2)'},
+        {label:'Cabaran',n:'4',bg:'#FBF3E4',fg:'#6B2119',bd:'1px solid #B98A3E'},
+        {label:'Video',n:'2',bg:'transparent',fg:'#2B1B18',bd:'1px solid rgba(107,33,25,.2)'},
+        {label:'Suara',n:'1',bg:'transparent',fg:'#2B1B18',bd:'1px solid rgba(107,33,25,.2)'},
+      ],
+      wallCols: [
+        {items:[
+          {...base,isWish:true,bg:'#6B2119',fg:'#F5EDE0',line:'#B98A3E',text:'Hari paling bahagia melihat kamu berdua bersama.',name:'Aiman',ago:'2 min',tag:'Cabaran · Kenangan paling indah',...R('😂 5',true),comments:'2'},
+          {...base,isVoice:true,dur:'0:24',name:'Pak Ali',ago:'8 min',...R('❤️ 3',false),comments:'0'},
+          {...base,isPhoto:true,h:'150px',kind:'foto tetamu',name:'Hakim',ago:'12 min',tag:'Imbas kembali',...R('🔥 2',false),comments:'1'},
+        ]},
+        {items:[
+          {...base,isPhoto:true,h:'190px',kind:'foto tetamu',name:'Nurul',ago:'1 min',...R('❤️ 7',false),comments:'3'},
+          {...base,isWish:true,bg:'#FBF3E4',fg:'#4A3524',line:'#CDB88A',text:'Semoga rumah tangga yang dibina penuh barakah.',name:'Pn. Hasnah',ago:'5 min',...R('🤲 4',false),comments:'0'},
+          {...base,isVideo:true,h:'130px',dur:'0:12',name:'Zul',ago:'20 min',...R('😂 2',false),comments:'1'},
+        ]},
+      ],
+      board: [
+        {rank:'1',name:'Aiman',n:3},{rank:'2',name:'Farah',n:3},{rank:'3',name:'Hakim',n:2},{rank:'4',name:'Nurul',n:1},{rank:'5',name:'Zul',n:1},
+      ].map(b=>({...b,bg:b.n===3?'#FBF3E4':'transparent',dots:[0,1,2].map(k=>({c:k<b.n?'#6B2119':'transparent'}))})),
+      emojis: [
+        {e:'❤️',n:'3'},{e:'😂',n:'2'},{e:'🤲',n:'1'},{e:'😍',n:'0'},{e:'🔥',n:'0'},
+      ].map((e,k)=>({...e,bg:k===1?'#EFE2D0':'#FFFCF7',bd:k===1?'1.5px solid #6B2119':'1px solid rgba(107,33,25,.15)'})),
+      adminTabs: tabSel(adminLabels,'Ringkasan'),
+      adminTabs2: tabSel(adminLabels,'Semakan · 3'),
+      adminTabs3: tabSel(adminLabels,'Kuiz'),
+      stats: [{n:'18',label:'Gambar'},{n:'12',label:'Ucapan'},{n:'7',label:'Nota suara'},{n:'5',label:'Video'}],
+      tools: [{icon:i.play,label:'Persembahan'},{icon:i.grid,label:'Standee QR'},{icon:i.book,label:'Album'},{icon:i.chart,label:'Laporan'}],
+      pending: [
+        {name:'Cikgu Salmah',type:'Ucapan',text:'“Semoga Allah memberkati perkahwinan ini.”',thumb:'#E9DCCD',tfg:'#6B2119',icon:i.pen},
+        {name:'Hana',type:'Foto',text:'Baru sampai!',thumb:'repeating-linear-gradient(135deg,#E6D9C6 0 6px,#EFE5D6 6px 12px)',tfg:'#7A6450',icon:''},
+        {name:'Atuk',type:'Nota suara · 0:41',text:'Doa untuk cucu',thumb:'#6B2119',tfg:'#F5EDE0',icon:i.mic},
+      ],
+      qopts: [
+        {t:'Kolej',mark:'',bd:'rgba(107,33,25,.35)',bg:'transparent'},
+        {t:'Pejabat',mark:'',bd:'rgba(107,33,25,.35)',bg:'transparent'},
+        {t:'Kenduri kahwin kawan',mark:i.check,bd:'#6B2119',bg:'#6B2119'},
+      ],
+      events: [
+        {names:'Aiman & Alyana',slug:'aiman-alyana',date:'16 Okt 2026',pkg:'Kenang Penuh · 14 hari',owners:'2 pemilik',state:'Aktif · 5 hari',sfg:'#3F4A1E',c:'#6B2119'},
+        {names:'Nur & Aqil',slug:'nur-aqil',date:'2 Nov 2026',pkg:'Kenang Foto · 7 hari',owners:'1 pemilik',state:'Akan datang',sfg:'#5E4A40',c:'#B98A3E'},
+        {names:'Sara & Idris',slug:'sara-idris',date:'9 Okt 2026',pkg:'Kenang Foto · 7 hari',owners:'2 pemilik',state:'Tamat dalam 1 hari',sfg:'#8A2A1C',c:'#A88D72'},
+      ],
+      themes: [
+        {name:'Warkah Marun',ink:'#6B2119',accent:'#B98A3E',soft:'#E0C9A0',paper:'#F5EDE0',bd:'1.5px solid #6B2119'},
+        {name:'Taman',ink:'#2f4a2a',accent:'#B98A3E',soft:'#9dc0a4',paper:'#f4f1ec',bd:'1px solid rgba(107,33,25,.15)'},
+        {name:'Kekasih',ink:'#9c3b66',accent:'#e0568f',soft:'#f4b6cf',paper:'#fff3f7',bd:'1px solid rgba(107,33,25,.15)'},
+        {name:'Rumah Kaca',ink:'#3c5a45',accent:'#c9667a',soft:'#a9c9b4',paper:'#eef4ec',bd:'1px solid rgba(107,33,25,.15)'},
+      ],
+      rstats: [{n:'42',label:'Kenangan'},{n:'27',label:'Tetamu'},{n:'96',label:'Reaksi'},{n:'7',label:'Suara'}],
+      bars: [{l:'11',v:4},{l:'12',v:7},{l:'1',v:13},{l:'2',v:10},{l:'3',v:6},{l:'4',v:2}].map(b=>({...b,h:(b.v/13*100)+'px',c:b.v===13?'#6B2119':'#D8C3B0'})),
+      tops: [{r:'1',n:'Aiman',s:'4 kenangan · 9 reaksi'},{r:'2',n:'Hakim',s:'3 kenangan · 6 reaksi'},{r:'3',n:'Kak Ngah',s:'2 kenangan · 8 reaksi'},{r:'4',n:'Mak Long',s:'2 kenangan · 3 reaksi'}],
+    };
+  }
+}
+</script>
+</body>
+</html>

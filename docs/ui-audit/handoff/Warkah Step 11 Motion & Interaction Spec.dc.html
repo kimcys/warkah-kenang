@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E9E0D2;font-family:'Jost',sans-serif;color:#2B1B18;-webkit-font-smoothing:antialiased}a{color:#6B2119;text-decoration:none;border-bottom:1px solid #B98A3E}a:hover{color:#2B1B18}*{box-sizing:border-box}</style>
+</helmet>
+<div style="padding:64px 72px 160px;display:flex;flex-direction:column;gap:88px;width:2400px">
+
+<header style="display:flex;flex-direction:column;gap:16px;max-width:1240px">
+  <div style="font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:#5C4A3E">Langkah 11 · Spesifikasi gerakan &amp; interaksi</div>
+  <div style="font:500 64px/1 'Cormorant Garamond',serif">Untuk dibina, tepat</div>
+  <div style="font-size:17px;line-height:1.6;color:#3E2E28;text-wrap:pretty">One motion language for the whole product, built from what was approved in Steps 1 to 10. Every animation has a purpose, a trigger, exact timing, an easing and a reduced-motion version; every gesture has a one-tap alternative and a screen-reader announcement. CSS transitions and the Web Animations API only; transform and opacity only.</div>
+  <div style="display:flex;gap:26px;font-size:14px;flex-wrap:wrap"><a href="#lang">Bahasa gerakan</a><a href="#motion">Jadual gerakan</a><a href="#extras">Tambahan</a><a href="#interact">Jadual interaksi</a><a href="#keys">Peta kekunci</a><a href="#focus">Fokus &amp; pengumuman</a><a href="#budget">Bajet</a><a href="#flows">Sembilan aliran</a><a href="#questions">Soalan</a></div>
+</header>
+
+<section id="lang" data-screen-label="Motion language" style="display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Bahasa gerakan · ditakrif sekali</span></div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:40px">
+    <div style="display:flex;flex-direction:column;gap:12px"><span style="font:500 26px 'Cormorant Garamond',serif">Tempoh</span>
+      <sc-for list="{{ durations }}" as="d" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;border-top:1px solid rgba(107,33,25,.12)"><div style="display:flex;flex-direction:column"><span style="font:500 15px ui-monospace,monospace">{{ d.token }}</span><span style="font:500 26px 'Cormorant Garamond',serif;color:#6B2119">{{ d.ms }}</span></div><div style="display:flex;flex-direction:column;gap:6px"><div style="height:6px;border-radius:3px;background:rgba(107,33,25,.08)"><div style="height:100%;border-radius:3px;background:#6B2119;width:{{ d.w }}"></div></div><span style="font-size:13.5px;line-height:1.5;color:#3E2E28">{{ d.use }}</span></div></div></sc-for>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px"><span style="font:500 26px 'Cormorant Garamond',serif">Easing</span>
+      <sc-for list="{{ easings }}" as="e" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;border-top:1px solid rgba(107,33,25,.12)"><svg viewBox="0 0 100 100" width="110" height="110" style="background:#FBF7F0;border-radius:10px"><path d="{{ e.path }}" fill="none" stroke="#6B2119" stroke-width="2.5"></path><path d="M10 90 L90 10" fill="none" stroke="rgba(107,33,25,.15)" stroke-dasharray="3 3"></path></svg><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 15px ui-monospace,monospace">{{ e.token }}</span><span style="font:13px ui-monospace,monospace;color:#6B2119">{{ e.css }}</span><span style="font-size:13.5px;line-height:1.5;color:#3E2E28">{{ e.use }}</span></div></div></sc-for>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px"><span style="font:500 26px 'Cormorant Garamond',serif">Peraturan</span>
+      <sc-for list="{{ rules }}" as="r" hint-placeholder-count="8"><div style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid rgba(107,33,25,.12);font-size:14px;line-height:1.55"><span style="font:500 18px 'Cormorant Garamond',serif;color:#6B2119">{{ r.n }}</span><span>{{ r.t }}</span></div></sc-for>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px">
+    <sc-for list="{{ ceremonies }}" as="c" hint-placeholder-count="4"><div style="background:#FBF7F0;border:1px solid rgba(107,33,25,.15);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px">
+      <div style="height:170px;border-radius:10px;background:{{ c.bg }};display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px"><dc-import name="SampulEnvelope" state="{{ c.env }}" letter="photo" rm="{{ true }}" scale="{{ 0.55 }}" hint-size="132px,165px"></dc-import></div>
+      <span style="font:500 22px 'Cormorant Garamond',serif">{{ c.k }}</span><span style="font:500 13px ui-monospace,monospace;color:#6B2119">{{ c.time }}</span>
+      <span style="font-size:13px;line-height:1.5;color:#3E2E28">{{ c.v }}</span>
+      <span style="font-size:12.5px;color:#5C4A3E;line-height:1.45">{{ c.rm }}</span>
+    </div></sc-for>
+  </div>
+</section>
+
+<section id="motion" data-screen-label="Motion table" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Jadual gerakan</span><span style="font-size:14px;color:#5C4A3E">Property is always transform and/or opacity. "Gugur" is the drop-first order when a device is slow (1 drops first); a dash means it is never dropped.</span></div>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="8">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <span style="font:500 26px 'Cormorant Garamond',serif;padding-top:10px">{{ g.k }}</span>
+      <div style="display:grid;grid-template-columns:190px 210px 150px 90px 150px 80px 200px 260px 230px 60px;font-size:12.5px;line-height:1.45">
+        <sc-for list="{{ mHead }}" as="hd" hint-placeholder-count="10"><div style="padding:6px 10px 6px 0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#5C4A3E">{{ hd }}</div></sc-for>
+        <sc-for list="{{ g.cells }}" as="c" hint-placeholder-count="40"><div style="padding:8px 10px 8px 0;border-top:1px solid rgba(107,33,25,.1);font-weight:{{ c.fw }};color:{{ c.fg }};font-family:{{ c.ff }}">{{ c.t }}</div></sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
+
+<section id="extras" data-screen-label="Delightful extras" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Tambahan yang tenang</span><span style="font-size:14px;color:#5C4A3E">Only the four tied to an action. Each is the first thing dropped on a slow device.</span></div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px">
+    <sc-for list="{{ extras }}" as="x" hint-placeholder-count="8"><div style="border-top:1px solid rgba(107,33,25,.2);padding-top:12px;display:flex;flex-direction:column;gap:6px"><span style="font:500 21px 'Cormorant Garamond',serif">{{ x.k }}</span><span style="font:500 12.5px ui-monospace,monospace;color:#6B2119">{{ x.spec }}</span><span style="font-size:13.5px;line-height:1.55;color:#3E2E28">{{ x.why }}</span><span style="font-size:12.5px;color:#5C4A3E">{{ x.rm }}</span></div></sc-for>
+  </div>
+</section>
+
+<section id="interact" data-screen-label="Interaction table" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Jadual interaksi</span><span style="font-size:14px;color:#5C4A3E">Haptics are an Android-only bonus (navigator.vibrate, Chrome): three short buzzes, never the only feedback, and none when reduced motion is on. iOS Safari gets none.</span></div>
+  <div style="display:grid;grid-template-columns:170px 190px 230px 220px 110px 230px 160px 240px;font-size:12.5px;line-height:1.45">
+    <sc-for list="{{ iHead }}" as="hd" hint-placeholder-count="8"><div style="padding:6px 10px 6px 0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#5C4A3E">{{ hd }}</div></sc-for>
+    <sc-for list="{{ iCells }}" as="c" hint-placeholder-count="120"><div style="padding:8px 10px 8px 0;border-top:1px solid rgba(107,33,25,.1);font-weight:{{ c.fw }};background:{{ c.bg }}">{{ c.t }}</div></sc-for>
+  </div>
+</section>
+
+<section id="keys" data-screen-label="Keyboard map" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Peta kekunci</span><span style="font-size:14px;color:#5C4A3E">Single-letter keys work only when focus is not in a text field, and only on the screen named.</span></div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px">
+    <sc-for list="{{ keymap }}" as="k" hint-placeholder-count="12"><div style="display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid rgba(107,33,25,.12)"><span style="min-width:56px;height:44px;padding:0 10px;border-radius:9px;border:1px solid rgba(43,27,24,.3);background:#FBF7F0;box-shadow:0 2px 0 rgba(43,27,24,.2);display:flex;align-items:center;justify-content:center;font:500 15px Jost">{{ k.k }}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14.5px;font-weight:500">{{ k.v }}</span><span style="font-size:12.5px;color:#5C4A3E;line-height:1.45">{{ k.where }}</span></span></div></sc-for>
+  </div>
+</section>
+
+<section id="focus" data-screen-label="Focus and announcements" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Fokus, sasaran &amp; pengumuman</span></div>
+  <div style="display:grid;grid-template-columns:420px minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <span style="font:500 24px 'Cormorant Garamond',serif">Cincin fokus</span>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;padding:20px;border-radius:14px;background:#F5EDE0">
+        <span style="height:52px;padding:0 22px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;font:500 15px Jost;box-shadow:0 0 0 2px #F5EDE0,0 0 0 4px #2B1B18">Hantar</span>
+        <span style="height:52px;padding:0 22px;border-radius:12px;border:1px solid #6B2119;color:#6B2119;display:flex;align-items:center;font:500 15px Jost;box-shadow:0 0 0 2px #F5EDE0,0 0 0 4px #2B1B18">Batal</span>
+        <span style="width:52px;height:30px;border-radius:999px;background:#4F5D2A;position:relative;box-shadow:0 0 0 2px #F5EDE0,0 0 0 4px #2B1B18"><span style="position:absolute;top:4px;left:26px;width:22px;height:22px;border-radius:50%;background:#FBF7F0"></span></span>
+      </div>
+      <div style="display:flex;gap:18px;padding:20px;border-radius:14px;background:#26110D"><span style="height:52px;padding:0 22px;border-radius:12px;background:#F5EDE0;color:#6B2119;display:flex;align-items:center;font:500 15px Jost;box-shadow:0 0 0 2px #26110D,0 0 0 4px #F5EDE0">Hantar</span></div>
+      <span style="font-size:13.5px;line-height:1.55;color:#3E2E28">Two rings: 2 px of the surface colour, then 2 px of ink (cream on dark). It shows only for keyboard focus (:focus-visible), meets 3 : 1 against both the control and the page, and is never removed.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 24px 'Cormorant Garamond',serif">Susunan fokus</span><sc-for list="{{ focusOrder }}" as="f" hint-placeholder-count="7"><div style="display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid rgba(107,33,25,.12);font-size:13.5px;line-height:1.5"><span style="font-weight:500">{{ f.k }}</span><span style="color:#3E2E28">{{ f.v }}</span></div></sc-for></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 24px 'Cormorant Garamond',serif">Kawasan langsung (aria-live)</span>
+      <div style="display:grid;grid-template-columns:150px 90px minmax(0,1fr) minmax(0,1fr);font-size:12.5px;line-height:1.45"><sc-for list="{{ ariaHead }}" as="hd" hint-placeholder-count="4"><div style="padding:6px 10px 6px 0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#5C4A3E">{{ hd }}</div></sc-for><sc-for list="{{ ariaCells }}" as="c" hint-placeholder-count="48"><div style="padding:8px 10px 8px 0;border-top:1px solid rgba(107,33,25,.1);font-weight:{{ c.fw }}">{{ c.t }}</div></sc-for></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;font-size:13.5px;line-height:1.55;color:#3E2E28">
+    <sc-for list="{{ targets }}" as="n" hint-placeholder-count="4"><div style="border-top:1px solid rgba(107,33,25,.2);padding-top:10px;display:flex;flex-direction:column;gap:4px"><span style="font-weight:500;color:#2B1B18">{{ n.k }}</span><span>{{ n.v }}</span></div></sc-for>
+  </div>
+</section>
+
+<section id="budget" data-screen-label="Motion budget" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Bajet gerakan · kelajuan</span><span style="font-size:14px;color:#5C4A3E">Reference device: a mid-range Android (4 GB RAM, 2021) on 4G.</span></div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:40px">
+    <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 24px 'Cormorant Garamond',serif">Had</span><sc-for list="{{ limits }}" as="l" hint-placeholder-count="7"><div style="display:grid;grid-template-columns:210px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid rgba(107,33,25,.12);font-size:13.5px;line-height:1.5"><span style="font-weight:500">{{ l.k }}</span><span style="color:#3E2E28">{{ l.v }}</span></div></sc-for></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 24px 'Cormorant Garamond',serif">Gugurkan dahulu</span><sc-for list="{{ drop }}" as="d" hint-placeholder-count="8"><div style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid rgba(107,33,25,.12);font-size:13.5px;line-height:1.5"><span style="font:500 18px 'Cormorant Garamond',serif;color:#6B2119">{{ d.n }}</span><span>{{ d.t }}</span></div></sc-for></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 24px 'Cormorant Garamond',serif">Pelaksanaan</span><sc-for list="{{ impl }}" as="d" hint-placeholder-count="6"><span style="padding:9px 0;border-top:1px solid rgba(107,33,25,.12);font-size:13.5px;line-height:1.55;color:#3E2E28">{{ d }}</span></sc-for></div>
+  </div>
+</section>
+
+<section id="flows" data-screen-label="Nine flows plan" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Sembilan prototaip · rancangan</span><span style="font-size:14px;color:#5C4A3E">Built after approval by extending the approved prototypes. Each gets a step counter and Tweaks for package, approval, reduced motion, language and text size.</span></div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
+    <sc-for list="{{ flows }}" as="f" hint-placeholder-count="9"><div style="background:#FBF7F0;border:1px solid rgba(107,33,25,.15);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;gap:10px;align-items:baseline"><span style="font:500 30px/1 'Cormorant Garamond',serif;color:#6B2119">{{ f.n }}</span><span style="font:500 22px 'Cormorant Garamond',serif">{{ f.k }}</span></div>
+      <span style="font-size:13px;line-height:1.5;color:#3E2E28">{{ f.steps }}</span>
+      <span style="font-size:12.5px;color:#5C4A3E">Asas: {{ f.base }}</span>
+      <span style="font-size:12.5px;color:#6B2119">{{ f.add }}</span>
+    </div></sc-for>
+  </div>
+</section>
+
+<section id="questions" data-screen-label="Open questions" style="display:flex;flex-direction:column;gap:14px;max-width:1240px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Soalan terbuka</span></div>
+  <sc-for list="{{ questions }}" as="q" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid rgba(107,33,25,.1);font-size:15px;line-height:1.55"><span style="font:500 22px 'Cormorant Garamond',serif;color:#6B2119">{{ q.n }}</span><span>{{ q.q }}</span></div></sc-for>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const durations = [
+      { token: '--t-tap', ms: '120 ms', w: '6.7%', use: 'Press, toggle click, focus, row highlight, language fade-out.' },
+      { token: '--t-quick', ms: '200 ms', w: '11%', use: 'Toasts, chips, fades, top bar condensing, tab underline.' },
+      { token: '--t-move', ms: '320 ms', w: '18%', use: 'Sheets, list rows moving, arrivals pushing down, undo bar.' },
+      { token: '--t-settle', ms: '520 ms', w: '29%', use: 'Prints settling with tilt, tile changes, scroll reveals.' },
+      { token: '--t-ceremony', ms: '≤ 1800 ms', w: '100%', use: 'The four ceremonies and the developing photo only. Never blocks input.' },
+    ];
+    const easings = [
+      { token: '--ease-standard', css: 'cubic-bezier(.2,.7,.2,1)', path: 'M10 90 C26 20, 26 10, 90 10', use: 'Default for anything entering or moving: fast start, soft landing.' },
+      { token: '--ease-settle', css: 'cubic-bezier(.3,1.3,.5,1)', path: 'M10 90 C34 -10, 50 10, 90 10', use: 'A small overshoot for paper landing: prints, seals, toggles, the FAQ spring.' },
+      { token: '--ease-exit', css: 'cubic-bezier(.4,0,1,1)', path: 'M10 90 C50 90, 90 50, 90 10', use: 'Leaving: rows approved away, sheets closing, toasts out.' },
+    ];
+    const rules = [
+      'Motion never blocks a tap or reading. Every control is live from frame 0; ceremonies play beside the work, not before it.',
+      'The primary action is visible and reachable during every animation.',
+      'Transform and opacity only. No animated width, height, top, filter or box-shadow (shadows are pre-rendered and cross-faded).',
+      'Ambient loops are short (one cycle ≤ 8 s), quiet, and pause when off screen or the tab is hidden.',
+      'Nothing flashes more than three times a second; nothing moves faster than one change per 2 s on the Live Wall.',
+      'Every animation has a reduced-motion version: a 150 ms fade or nothing. Product stays fully usable.',
+      'Network never waits on motion, and motion never waits on the network (Hantar starts the request at the tap).',
+      'One ceremony at a time. If a second would start, the first jumps to its end frame.',
+    ].map((t, n) => ({ n: n + 1, t }));
+    const ceremonies = [
+      { k: 'Sambutan · sampul dibuka', env: 'out', bg: '#F5EDE0', time: '1300 ms · once per visit per event', v: 'Teaches that this page is a letter for the couple. Seal lifts 0–200, flap opens 200–600, letter rises 450–1000, page fades in 800–1300. Skippable; the landing is usable from 600 ms.', rm: 'Gerakan dikurangkan: landing shown at once, 150 ms fade.' },
+      { k: 'Hantar · meterai', env: 'sealed', bg: '#F5EDE0', time: '1300 ms · on Hantar', v: 'Confirms the memory was sent. Letter returns 30–480, flap closes 520–920, seal presses 980–1280. Request starts at 0 ms in parallel; thank-you is interactive at once.', rm: 'Sealed envelope fades in, 150 ms; status line carries the meaning.' },
+      { k: 'TV · mula paparan', env: 'open', bg: '#26110D', time: '1800 ms · on "Mula paparan"', v: 'Marks the start of the wall in the hall. Cover dims 0–400, envelope opens 300–900, first memory settles 900–1800. Fullscreen and music start at the tap.', rm: 'Cut to the first memory with a 400 ms cross-fade.' },
+      { k: 'Dinding ditutup · Dimeterai', env: 'sealed', bg: '#F5EDE0', time: '1200 ms · first visit after closing', v: 'Explains that the wall is closed, kindly. Flap closes 0–500, seal presses 500–800, "Dimeterai" and the plain line fade 700–1200.', rm: 'Sealed state shown at once.' },
+    ];
+    const mHead = ['Unsur', 'Pencetus', 'Sifat', 'Tempoh', 'Easing', 'Lengah', 'Keadaan akhir', 'Tujuan', 'Gerakan dikurangkan', 'Gugur'];
+    const M = {
+      'Sambutan & halaman majlis': [
+        ['Sampul sambutan', 'Page load, once per visit per event', 'transform, opacity', '1300', 'standard', '0', 'Envelope gone, landing visible', 'This is a letter for the couple', 'Landing at once, 150 ms fade', '—'],
+        ['Butang langkau', 'Visible from 0 ms', 'opacity', '200', 'standard', '0', 'Hidden at 1300 ms', 'You can skip', 'Not shown', '—'],
+        ['Halaman: kandungan', 'After welcome or direct load', 'opacity, translateY 8→0', '320', 'standard', '0 / 40 stagger', 'In place', 'Reading order', 'Visible', '6'],
+        ['Cip hashtag: Salin', 'Tap Salin', 'opacity (label swap)', '200', 'standard', '0', '"Disalin" for 1.6 s', 'Copied', 'Same', '—'],
+      ],
+      'Gelung teras': [
+        ['Kamera: tukar bingkai', 'Swipe or arrow tap', 'translateX, opacity', '320', 'standard', '0', 'New frame centred', 'Frames are swappable', 'Cross-fade 150 ms', '—'],
+        ['Kiraan detik', 'Timer or strip', 'scale 1.1→1, opacity', '1000 per digit', 'exit', '0', 'Digit gone', 'Time left', 'Digits change with no scale', '—'],
+        ['Jalur: slot terisi', 'Each shot', 'opacity, scale .9→1', '200', 'settle', '0', 'Slot filled', 'Progress', 'Fade', '5'],
+        ['Hantar · meterai', 'Tap Hantar', 'transform, opacity', '1300', 'standard', '0', 'Sealed envelope', 'It was sent', 'Fade 150 ms', '—'],
+        ['Foto timbul', 'Thank-you opens', 'opacity (cream cover 1→0, warm cast)', '750 + 900', 'standard', '450 / 600', 'Full photo', 'Your photo became a print', 'Shown finished', '3'],
+        ['Status: Menghantar → Dihantar', 'Server reply', 'opacity (text swap)', '200', 'standard', 'on reply', 'Dihantar', 'Done', 'Instant', '—'],
+        ['Sampul retak (ralat)', 'Send fails', 'rotate ±1.5°, once', '320', 'settle', '0', 'Cracked envelope at rest', 'It did not go', 'Static icon', '—'],
+      ],
+      'Dinding': [
+        ['Kenangan baru di atas', '5 s check, wall at top', 'translateY, rotate −3→−0.5°, opacity', '420', 'settle', '240 (+80 stagger, max 3)', 'Settled print', 'A new memory arrived', 'Fade 150 ms', '2'],
+        ['Tolak ke bawah', 'Same', 'translateY', '320', 'standard', '0', 'Prints below in place', 'Room is made', 'Instant', '2'],
+        ['Cip "n kenangan baru"', 'Arrival while scrolled', 'opacity, translateY −8→0', '200', 'standard', '0', 'Chip under tabs', 'New ones are waiting', 'Fade', '—'],
+        ['Kipas reaksi', 'Long-press 400 ms or tap summary', 'scale .9→1, opacity, 40 ms stagger', '200', 'settle', '0', 'Fan open', 'Choose a reaction', 'Fade 120 ms', '4'],
+        ['Reaksi dipilih', 'Pick', 'scale 1.25→1', '200', 'settle', '0', 'Ringed chip, count +1', 'Your reaction counted', 'Ring only', '4'],
+        ['Helaian kenangan', 'Tap a print', 'translateY 100%→0', '320', 'standard', '0', 'Sheet open; wall keeps position', 'Detail without leaving', 'Fade', '—'],
+        ['Garis bawah tab', 'Tab change', 'translateX, scaleX', '200', 'standard', '0', 'Under active tab', 'Where you are', 'Instant', '—'],
+        ['Dimeterai', 'Wall closed', 'transform, opacity', '1200', 'standard', '0', 'Sealed state', 'The wall is closed', 'Static', '—'],
+      ],
+      'Papan pemuka pengantin': [
+        ['Baris diluluskan', 'Swipe right / A / button', 'translateX 100%, opacity', '320', 'exit', '0', 'Row gone, list closes up', 'Approved and gone', 'Fade 150 ms', '—'],
+        ['Baris ditolak', 'Swipe left / H', 'translateX −100%, opacity', '320', 'exit', '0', 'Row gone', 'Taken away (reversible)', 'Fade 150 ms', '—'],
+        ['Bar buat asal', 'After Luluskan, Tolak, Sembunyikan', 'translateY 16→0, opacity', '200 in / 200 out', 'standard / exit', '0', 'Visible 6 s', 'You can undo', 'Fade', '—'],
+        ['Mod pilih', 'Long-press / Pilih', 'opacity (checkboxes), header swap', '200', 'standard', '0', 'Checkboxes visible', 'Now selecting', 'Instant', '—'],
+        ['Simpan: Disimpan', 'Autosave reply', 'opacity', '200', 'standard', '0', '"Disimpan · 8.42"', 'Saved', 'Same', '—'],
+        ['Suis', 'Tap', 'translateX knob', '120', 'settle', '0', 'New state', 'Changed', 'Instant', '—'],
+      ],
+      'Alat & cetak': [
+        ['Pratonton helaian QR', 'Any change', 'opacity cross-fade', '200', 'standard', '0', 'New sheet', 'Preview matches print', 'Instant', '—'],
+        ['Tukar saiz kertas', 'Size pick', 'scale to new aspect', '320', 'standard', '0', 'Sheet at new shape', 'Shape is real', 'Instant', '—'],
+        ['Draf disimpan', 'Autosave', 'seal scale 1.2→1, opacity', '320', 'settle', '0', 'Small seal by "Draf disimpan"', 'Your draft is safe', 'Text only', '1'],
+      ],
+      'Dinding Langsung (TV)': [
+        ['Mula paparan', 'Tap Mula paparan', 'transform, opacity', '1800', 'standard', '0', 'First memory', 'The wall has begun', 'Cross-fade 400 ms', '—'],
+        ['Satu gambar: seterusnya', 'Timer 5/7/10/15 s', 'opacity, translateX 24→0', '900', 'standard', '0', 'Next memory', 'Ambient change', 'Cross-fade 400 ms', '—'],
+        ['Galeri: satu jubin', 'Every beat', 'opacity, scale .95→1', '700 out + 1200 in', 'exit / settle', '0', 'One tile changed', 'Always alive, never all at once', 'Cross-fade 400 ms, half as often', '—'],
+        ['Kenangan baru · mendarat', 'New memory (jumps queue)', 'translateY −40→0, rotate, opacity', '1200', 'settle', '0', 'On the wall', 'Someone just added this', 'Fade 400 ms', '—'],
+        ['Ticker "baru menambah"', 'Same', 'opacity, translateY', '400', 'standard', '0', 'Line for 6 s', 'Who added it', 'Fade', '—'],
+        ['Pilihan jam {jam}', 'Top of the clock hour (UTC+8)', 'opacity, scale 1.04→1, badge seal', '1200', 'settle', '0', 'Slide for 11 s', 'Most-loved this hour', 'Fade 400 ms', '—'],
+        ['Kursor & butang hilang', '3 s idle', 'opacity', '320', 'exit', '3000', 'Hidden', 'Clean wall', 'Same', '—'],
+      ],
+      'Laman awam': [
+        ['Hero: sampul', 'Hero in view, once per visit', 'transform, opacity', '1600', 'standard', '0', 'Print on table', 'What Warkah is', 'End frame, 200 ms fade', '5'],
+        ['Meterai Cuba percuma', 'Press', 'scale, opacity', '300', 'settle', '80', 'Gone', 'Started', 'Darken 120 ms', '6'],
+        ['Langkah cara ia berfungsi', '30% in view', 'opacity, translateY 16→0', '300', 'standard', '0', 'In place', 'Reading order', 'Visible', '4'],
+        ['Cetakan di meja', 'In view', 'opacity, translateY, rotate', '400', 'settle', '0 / 80 / 160', 'Settled', 'What you keep', 'Fade together', '3'],
+        ['Kad harga: angkat', 'Hover / focus', 'translateY −4', '180', 'standard', '0', 'Lifted', 'This is a choice', 'Outline only', '—'],
+        ['Bar atas padat', 'Scroll > 80 px', 'transform scale (logo), opacity (border)', '200', 'standard', '0', 'Compact bar', 'More room to read', 'Instant', '—'],
+        ['Soalan lazim', 'Tap', 'grid rows, rotate +', '260', 'settle', '0', 'Open', 'Answer is here', 'Instant', '—'],
+      ],
+      'Maklum balas sistem': [
+        ['Toast', 'After an action', 'opacity, translateY 16→0', '200 / 200', 'standard / exit', '0', '4–6 s', 'It happened', 'Fade', '—'],
+        ['Sepanduk ralat', 'Error', 'opacity, translateY −8→0', '200', 'standard', '0', 'In place', 'Something needs you', 'Instant', '—'],
+        ['Butang ditekan', 'Pointer down', 'scale .97', '100', 'standard', '0', 'Released', 'Tap registered', 'Darken', '—'],
+        ['BM | EN', 'Switch', 'opacity 1→0→1', '120 + 180', 'standard', '0', 'New language, same layout', 'Language changed', 'Instant swap', '—'],
+        ['Memuatkan', '> 400 ms wait', 'opacity pulse .5↔1', '1600 cycle', 'standard', '400', 'Until loaded', 'Still working', 'Static', '—'],
+      ],
+    };
+    const groups = Object.entries(M).map(([k, rows]) => ({ k, cells: rows.flatMap(r => r.map((t, n) => ({ t: (n === 3 || n === 5) && /^\d+$/.test(t) ? t + ' ms' : ((n === 3 || n === 5) ? t.replace(/(\d)(?=\s*(\/|\+|per|out|in|cycle|stagger|\(|,|$))/g, (m, d, rest, off, str) => /ms/.test(str.slice(off, off + 4)) ? m : d + ' ms').replace(/ms ms/g, 'ms') : t), fw: n === 0 ? 500 : 400, fg: n === 9 ? '#6B2119' : '#2B1B18', ff: n === 4 ? 'ui-monospace,monospace' : 'inherit' }))) }));
+    const extras = [
+      { k: 'Jalur keluar', spec: 'translateY −100%→0 · 600 ms · standard', why: 'After the last strip shot, the strip slides down out of the camera bar: shows it became one print.', rm: 'Shown in place.' },
+      { k: 'Baki berdetik', spec: 'old digit translateY 0→−100%, new 100%→0 · 320 ms', why: 'When "Baki 7 gambar" becomes 6, the digit rolls once: the limit is live and shared.', rm: 'Number swaps.' },
+      { k: 'Meterai pada tetapan', spec: 'scale 1.2→1, opacity · 320 ms · settle', why: 'A tiny seal settles beside "Disimpan" after a setting changes: your choice is kept.', rm: 'Text only.' },
+      { k: 'Reaksi terapung', spec: 'translateY 0→−24, opacity 1→0 · 520 ms', why: 'Your chosen emoji floats up once from the chip: it counted.', rm: 'Ring only.' },
+      { k: 'Kiraan semakan menurun', spec: 'badge scale 1.15→1 · 200 ms', why: 'The Semakan badge pulses once when it goes down: progress.', rm: 'Number changes.' },
+      { k: 'Kad QR tersusun', spec: 'opacity, rotate ±2° · 320 ms', why: 'Choosing A3 lays the sheet down at the new shape on the "table".', rm: 'Instant.' },
+      { k: 'Daun sampul bergoyang', spec: 'rotate 0→2°→0 · 520 ms · once', why: 'On the landing, the empty envelope at the end of the page moves once when it scrolls in: "write something".', rm: 'Static.' },
+      { k: 'Imbas kembali', spec: 'sepia .3→0 equivalent via opacity layer · 900 ms', why: 'A throwback photo on the wall arrives slightly aged and warms up: it is from before.', rm: 'Shown finished.' },
+    ].filter(x => ['Jalur keluar', 'Baki berdetik', 'Meterai pada tetapan', 'Reaksi terapung'].includes(x.k));
+    const iHead = ['Gerak isyarat', 'Di mana', 'Apa berlaku', 'Maklum balas visual', 'Haptik', 'Pembaca skrin', 'Buat asal', 'Satu ketikan sebagai ganti'];
+    const I = [
+      ['Ketik', 'Everywhere', 'Activates', 'Press scale .97, 100 ms', '—', 'Native button role', 'Per action', '—'],
+      ['Tekan lama 400 ms', 'Wall print', 'Opens reaction fan', 'Fan on paper tab, page dims 30%', '10 ms', '"Reaksi untuk {jenis} {nama}" + 6 actions on the print', 'Pick again to remove', 'Tap the reaction summary on the print'],
+      ['Tekan lama 400 ms', 'Review queue (phone)', 'Starts multi-select with that memory', 'Header becomes "1 dipilih", checkboxes appear', '10 ms', '"Mod pilih. 1 dipilih."', 'X closes selection', '"Pilih" button in the header'],
+      ['Leret kiri/kanan', 'Camera viewfinder', 'Changes frame', 'Frame slides, dots update', '—', '"Bingkai {nama}, 2 daripada 5"', 'Swipe back', 'Arrow buttons beside the frame name'],
+      ['Leret kanan > 33%', 'Review queue', 'Luluskan', 'Green layer with icon and word, row leaves', '15 ms at threshold', '"Diluluskan. Buat asal tersedia."', 'Undo bar 6 s, Z', 'Luluskan button in the sheet; A key'],
+      ['Leret kiri > 33%', 'Review queue', 'Tolak (kept as hidden, reversible)', 'Warm-grey layer, row leaves', '15 ms at threshold', '"Ditolak. Buat asal tersedia."', 'Undo bar 6 s; Disembunyikan list', 'Tolak button; H key'],
+      ['Leret ke bawah', 'Any sheet', 'Closes the sheet', 'Sheet follows finger, snaps', '—', 'Focus returns to the opener', '—', 'Tutup button, Escape'],
+      ['Seret', 'Cover crop, photo in frame', 'Positions the image', 'Image follows, grid lines', '—', '"Gambar diletakkan"', 'Reset button', 'Arrow buttons: 10 px steps'],
+      ['Cubit / ketik dua kali', 'Cover crop, frame photo, sheet image', 'Zoom 1–3×', 'Scale follows', '—', '"Zum {n} kali"', 'Double-tap resets', '+ / − buttons'],
+      ['Seret pemegang', 'Quiz list, frame library', 'Reorders', 'Lifted row, gap opens', '10 ms on lift', '"Dipindahkan ke kedudukan {n}"', 'Toast undo', 'Naik / Turun in ⋯ menu'],
+      ['Tarik untuk muat semula', 'Not used', 'The wall updates itself every 5 s', '—', '—', '—', '—', '—'],
+      ['Hover', 'Laptop only', 'Lift, highlight', '180 ms lift', '—', 'Same as focus', '—', 'Never required'],
+    ];
+    const iCells = I.flatMap((r, ri) => r.map((t, n) => ({ t, fw: n === 0 ? 500 : 400, bg: ri === 10 ? 'rgba(107,33,25,.04)' : 'transparent' })));
+    const keymap = [
+      { k: 'J', v: 'Kenangan seterusnya', where: 'Semakan, wall sheet' }, { k: 'K', v: 'Kenangan sebelumnya', where: 'Semakan, wall sheet' },
+      { k: 'A', v: 'Luluskan', where: 'Semakan (waiting)' }, { k: 'H', v: 'Tolak / Sembunyikan', where: 'Semakan (waiting) / live memory: same hidden status' },
+      { k: 'X', v: 'Pilih / nyahpilih', where: 'Semakan' }, { k: '⇧ A', v: 'Luluskan pilihan', where: 'Semakan, with a selection' },
+      { k: 'Z', v: 'Buat asal', where: 'While an undo bar is shown' }, { k: '?', v: 'Semua kekunci', where: 'Dashboard' },
+      { k: 'F', v: 'Skrin penuh', where: 'Live Wall' }, { k: 'Space', v: 'Jeda / sambung', where: 'Live Wall, voice player' },
+      { k: 'Esc', v: 'Tutup helaian, dialog, kipas', where: 'Everywhere; focus returns to the opener' }, { k: 'Tab / ⇧ Tab', v: 'Gerak fokus', where: 'Everywhere, in the order below' },
+    ];
+    const focusOrder = [
+      { k: 'Halaman tetamu', v: 'Skip link → BM | EN → main action → hashtag chip → recent memories → footer credit.' },
+      { k: 'Hias & hantar', v: 'Back → preview (arrow keys move the photo) → tabs → chips → Nama → Kapsyen → Hantar → Privasi.' },
+      { k: 'Dinding', v: 'Back → tabs → "Cabaran & kuiz" → prints in reading order (each: open, then reaction summary) → Cipta kenangan.' },
+      { k: 'Helaian / dialog', v: 'Focus moves to the title on open; trapped inside; Batal first in destructive dialogs; Escape returns focus to the opener.' },
+      { k: 'Semakan', v: 'Section nav → queue list (roving tab index, J/K) → detail → Luluskan → Tolak → Padam last.' },
+      { k: 'Penyunting', v: 'Section nav → form fields in visual order → preview switch (Halaman / Pilih cara / Dinding) → Buat asal.' },
+      { k: 'Dinding Langsung', v: 'Mula paparan only, then F / Space / Escape. Hidden controls reappear on any key or mouse move.' },
+    ];
+    const ariaHead = ['Acara', 'Tahap', 'BM', 'EN'];
+    const A = [
+      ['Hantar dihantar', 'polite', 'Kenangan anda telah dihantar.', 'Your memory has been sent.'],
+      ['Menunggu kelulusan', 'polite', 'Dihantar. Akan dipaparkan selepas diluluskan pengantin.', 'Sent. It will appear once the couple approves it.'],
+      ['Hantar gagal', 'assertive', 'Belum dihantar. Ketik Hantar untuk cuba lagi.', 'Not sent yet. Tap Send to try again.'],
+      ['Luar talian', 'polite', 'Luar talian. Kenangan disimpan dan akan dihantar sendiri.', 'Offline. Your memory is saved and will send by itself.'],
+      ['Kenangan baru (di atas)', 'polite, wall tab only, max 1 per 10 s', '1 kenangan baru di dinding.', '1 new memory on the wall.'],
+      ['Kenangan baru (ditatal)', 'polite, wall tab only, max 1 per 10 s', '3 kenangan baru. Butang di atas untuk melihat.', '3 new memories. Use the button at the top to see them.'],
+      ['Reaksi', 'polite', 'Sayang dipilih. 13 reaksi.', 'Love selected. 13 reactions.'],
+      ['Komen gagal', 'assertive', 'Komen belum dihantar. Teks anda masih di sini.', 'Comment not sent. Your text is still here.'],
+      ['Luluskan / Tolak', 'polite', 'Kenangan {nama} diluluskan. Buat asal tersedia.', '{name}\u2019s memory approved. Undo available.'],
+      ['Simpan', 'polite, debounced 2 s', 'Disimpan.', 'Saved.'],
+      ['Sesi tamat', 'assertive', 'Sesi tamat. Sila log masuk semula.', 'Your session ended. Please sign in again.'],
+      ['Baki berubah', 'polite', 'Baki 6 gambar.', '6 photos left.'],
+    ];
+    const ariaCells = A.flatMap(r => r.map((t, n) => ({ t, fw: n === 0 ? 500 : 400 })));
+    const targets = [
+      { k: 'Sasaran 44 px', v: 'Every control is at least 44 × 44 CSS px, including chips, checkboxes (44 px hit area around a 24 px box), the hashtag copy and the TV ♪ button.' },
+      { k: 'Jarak', v: 'At least 8 px between adjacent targets; destructive actions (Padam) are separated from primary ones by position, not only colour.' },
+      { k: 'A+ 125%', v: 'All motion distances are in rem-independent px so text growth never lengthens animations; layouts wrap, never clip.' },
+      { k: 'Tiada pergantungan masa', v: 'Undo bars stay while focused or hovered; nothing a user must read disappears in under 4 s.' },
+    ];
+    const limits = [
+      { k: 'Halaman tetamu boleh digunakan', v: '< 2.5 s on 4G (LCP < 2.5 s, INP < 200 ms).' },
+      { k: 'Bingkai', v: 'No frame over 16 ms during ceremonies; max 3 animated elements at once.' },
+      { k: 'JS gerakan', v: '0 libraries. One 1 KB helper (motion.js) wraps the Web Animations API for sequences and reduced-motion checks.' },
+      { k: 'Aset', v: 'Envelope: 4 SVG layers < 8 KB. Seal: 3D PNG 40 KB on screen, flat SVG for print.' },
+      { k: 'Gelung', v: 'Pause off-screen (IntersectionObserver) and on visibilitychange.' },
+      { k: 'will-change', v: 'Set just before a ceremony, removed at its end; never on lists.' },
+      { k: 'Dinding Langsung', v: 'Max 1 tile in motion; images decoded before they enter (img.decode()).' },
+    ];
+    const drop = ['Quiet extras (strip slide, ticking digit, seal on save, floating reaction).', 'Arrival push-down on the wall (new print fades in place).', 'Developing photo (shown finished).', 'Scroll reveals on the public site (visible from start).', 'Public hero envelope (end frame).', 'Reaction fan stagger (opens at once).', 'Welcome opening (landing at once). Hantar seal is never dropped; it shortens to a 150 ms fade.', 'TV start ceremony (400 ms cross-fade).'].map((t, n) => ({ n: n + 1, t }));
+    const impl = [
+      'Reduced motion = prefers-reduced-motion OR the "Kurangkan gerakan" setting, stored on the device only.',
+      'Cadangan (not in the app today): slow device = deviceMemory ≤ 2, or two frames over 50 ms during the first ceremony; then drop levels 1–4 for the session, silently.',
+      'CSS custom properties hold the tokens (--t-*, --ease-*); components never hard-code timings.',
+      'Sequences (welcome, seal, TV start) use element.animate() with fill: "forwards" and finish() on skip.',
+      'Swipe and drag use pointer events with touch-action set per element; no gesture library.',
+      'Live regions: one polite and one assertive region per page, mounted at load.',
+    ];
+    const flows = [
+      { n: 1, k: 'Pelawat ke acara pertama', steps: 'Home → Harga → Cuba percuma → e-mel → kod → Cipta majlis → Majlis anda sudah siap.', base: 'Public Site + Couple prototypes', add: 'Joined into one flow, BM and English; adds the seal on Cuba percuma into sign-in.' },
+      { n: 2, k: 'Pengantin mereka acara', steps: 'Penyunting: set warna, hiasan, gambar muka (seret, cubit), sambutan, pratonton Halaman / Pilih cara / Dinding.', base: 'Couple prototype', add: 'Adds cover crop with 6:5 previews and the seal on save.' },
+      { n: 3, k: 'Tetamu menghantar gambar', steps: 'Sambutan → Cipta kenangan → Ambil swafoto → Hantar → Terima kasih. 4 ketikan.', base: 'Guest Loop prototype', add: 'Adds the ticking Baki and live-region announcements.' },
+      { n: 4, k: 'Ucapan, suara, video', steps: 'Tulis ucapan · nota suara 15/60 s · video 15 s (dikunci pada percuma).', base: 'Guest Loop prototype', add: 'New: wish card typing, voice recorder, video ring. Labelled "Simulasi: tiada kamera atau mikrofon digunakan".' },
+      { n: 5, k: 'Tetamu tidak dapat menghantar', steps: 'Muat naik ditutup · had gambar · luar talian · gagal · tamat 24 jam · kod salah.', base: 'Guest Loop + Step 3 states', add: 'Tweaks switch each state.' },
+      { n: 6, k: 'Tetamu melayari', steps: 'Dinding, tab, reaksi, helaian, komen, cabaran, kuiz.', base: 'Wall prototype', add: 'Adds floating reaction and screen-reader actions.' },
+      { n: 7, k: 'Hari majlis', steps: 'Semakan (leret, pilih, kekunci) → Dinding Langsung di TV → tutup muat naik.', base: 'Dashboard + Live Wall prototypes', add: 'Linked side by side: an approval reaches the TV on its next check, up to about 5 s (the public list is also cached about 3 s).' },
+      { n: 8, k: 'Cetak & simpan', steps: 'Pereka QR (3 langkah) → laporan → album → ZIP (Penuh).', base: 'QR Designer prototype', add: 'Adds report and album pages, length note before printing.' },
+      { n: 9, k: 'Naik taraf & pengaktifan', steps: 'Halaman naik taraf → WhatsApp → Menunggu pengaktifan → staf mengaktifkan → e-mel.', base: 'Couple + Public Site (staff) prototypes', add: 'Joined: grant in staff view clears the couple\u2019s note.' },
+    ];
+    const questions = [
+      { n: '1', q: 'Haptics: navigator.vibrate works only on Android Chrome. Keep the three short buzzes (long-press, swipe threshold, reorder lift), or no haptics at all for consistency?' },
+      { n: '2', q: '"Daun sampul bergoyang" and "Imbas kembali" warming are the most decorative extras. Keep both, or only the ones tied to an action (strip, Baki, seal on save, reaction)?' },
+      { n: '3', q: 'Slow-device detection drops motion levels 1–4 automatically. Should it also tell the user ("Gerakan dikurangkan untuk peranti ini"), or stay silent?' },
+      { n: '4', q: 'Live Wall: an approval in Semakan reaches the TV on its next 5 s check. Is up to 5 s acceptable for flow 7, or should approving trigger an immediate re-check on that device?' },
+      { n: '5', q: 'Prototype 4 needs real recording? The prototypes will simulate the recorder and video with timers (no microphone or camera access). Confirm.' },
+      { n: '6', q: 'Live-region rate: new-memory announcements are capped at one per 10 s. Right, or quieter (only when the guest is on the wall tab)?' },
+    ];
+    return { durations, easings, rules, ceremonies, mHead, groups, extras, iHead, iCells, keymap, focusOrder, ariaHead, ariaCells, targets, limits, drop, impl, flows, questions: [{ n: '—', q: 'All six questions answered and applied: haptics Android-only and off with reduced motion; only action-tied extras; slow-device detection silent and a proposal; up to ~5 s to the TV; simulated recording labelled; new-memory announcements on the wall tab only, once per 10 s, errors and send results at once.' }] };
+  }
+}
+</script>
+</body>
+</html>

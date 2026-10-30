@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>@keyframes gcBreathe{0%,100%{opacity:.45}50%{opacity:1}}</style>
+</helmet>
+<div style="position:relative;width:{{ W }};height:{{ H }}">
+<div style="position:absolute;left:0;top:0;width:390px;height:{{ PH }};transform:{{ sc }};transform-origin:0 0;border-radius:28px;overflow:hidden;background:{{ page }};box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column;font-family:'Jost',sans-serif;color:{{ text }}">
+  <div style="height:44px;flex:0 0 44px;background:{{ barBg }};display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:{{ text2 }}"><span style="display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana-resepsi/cipta</div>
+  <div style="flex:1;display:flex;flex-direction:column;zoom:{{ zoom }}">
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 16px 4px">
+      <span onClick="{{ onBack }}" style="cursor:pointer;width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1px solid {{ hair }};display:flex;align-items:center;justify-content:center;color:{{ link }};font-size:20px">{{ i.back }}</span>
+      <span style="flex:1;font:500 26px/1.1 'Cormorant Garamond',serif">Hias &amp; hantar</span>
+      <span style="font-size:13px;color:{{ text2 }};text-align:right">{{ left }}</span>
+    </div>
+    <div style="height:282px;flex:0 0 282px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">
+      <sc-if value="{{ isPhoto }}"><div style="width:196px;background:{{ card }};padding:8px 8px 0;box-shadow:0 1px 0 rgba(43,27,24,.08),0 14px 26px -16px rgba(43,27,24,.55)"><div style="height:200px;background:repeating-linear-gradient(135deg,#C9B79F 0 8px,#D6C6B0 8px 16px);outline:1px solid {{ accent }};outline-offset:-5px;filter:{{ look }}"></div><div style="padding:8px 0 10px;text-align:center;font:italic 500 16px 'Cormorant Garamond',serif;color:{{ ink }}">Aiman &amp; Alyana</div></div></sc-if>
+      <sc-if value="{{ isStrip }}"><div style="width:{{ stripW }};background:{{ card }};padding:6px;display:grid;grid-template-columns:{{ stripCols }};gap:5px;box-shadow:0 1px 0 rgba(43,27,24,.08),0 14px 26px -16px rgba(43,27,24,.55)"><sc-for list="{{ stripCells }}" as="c" hint-placeholder-count="2"><div style="height:{{ c.h }};background:repeating-linear-gradient(135deg,#C9B79F 0 6px,#D6C6B0 6px 12px);display:flex;align-items:flex-end;justify-content:flex-end;padding:3px 5px;font-size:10px;color:#5C4A3E">{{ c.n }}</div></sc-for><div style="grid-column:1 / -1;text-align:center;font:italic 500 12px 'Cormorant Garamond',serif;color:{{ ink }};padding:2px 0 3px">Aiman &amp; Alyana</div></div></sc-if>
+      <span style="font-size:12.5px;color:{{ text2 }}">{{ hint }}</span>
+    </div>
+    <div style="display:flex;gap:22px;padding:0 20px;border-bottom:1px solid {{ hairSoft }}">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><span style="height:44px;display:flex;align-items:center;font-size:15px;color:{{ t.fg }};border-bottom:1px solid {{ t.bd }}">{{ t.label }}</span></sc-for>
+    </div>
+    <div style="display:flex;gap:8px;padding:10px 20px 0;overflow:hidden">
+      <sc-for list="{{ chips }}" as="c" hint-placeholder-count="5"><span style="flex:0 0 auto;height:44px;padding:0 16px;border-radius:999px;display:flex;align-items:center;font-size:14px;white-space:nowrap;background:{{ c.bg }};color:{{ c.fg }};border:1px solid {{ c.bd }}">{{ c.label }}</span></sc-for>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;padding:14px 20px 0">
+      <div style="display:flex;flex-direction:column;gap:5px"><span style="font-size:13px">Nama</span><div style="height:48px;border-radius:12px;background:{{ card }};border:1px solid {{ hair }};display:flex;align-items:center;padding:0 12px;font-size:16px">Hakim</div></div>
+      <div style="display:flex;flex-direction:column;gap:5px"><span style="font-size:13px">Kapsyen <span style="color:{{ text2 }}">(pilihan)</span></span><div style="height:48px;border-radius:12px;background:{{ card }};border:1px solid {{ hair }};display:flex;align-items:center;padding:0 12px;font-size:15px;color:#7C6A5D;white-space:nowrap;overflow:hidden">Untuk pengantin…</div></div>
+    </div>
+    <sc-if value="{{ banner }}">
+      <div style="margin:14px 20px 0;padding:12px 14px;border-radius:12px;display:flex;gap:12px;align-items:flex-start;background:{{ bBg }};border:{{ bBd }};box-shadow:{{ bRule }}">
+        <sc-if value="{{ showCrack }}"><div style="flex:0 0 46px;margin-top:-4px"><dc-import name="SampulEnvelope" state="error" letter="photo" ink="{{ ink }}" accent="{{ accent }}" paper="{{ paper }}" rm="{{ true }}" scale="{{ 0.19 }}" hint-size="46px,57px"></dc-import></div></sc-if>
+        <sc-if value="{{ showIcon }}"><span style="display:flex;font-size:19px;padding-top:2px;color:{{ bIconC }}">{{ bIcon }}</span></sc-if>
+        <span style="display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.45"><span style="font-weight:500;color:{{ bTitleC }}">{{ bTitle }}</span><span>{{ bBody }}</span><sc-if value="{{ bMeta }}"><span style="font-size:13px;color:{{ text2 }};display:flex;align-items:center;gap:6px">{{ bMeta }}</span></sc-if></span>
+      </div>
+    </sc-if>
+    <div style="margin-top:auto;padding:12px 20px 16px;display:flex;flex-direction:column;gap:6px;align-items:center">
+      <sc-if value="{{ tick }}"><div style="width:100%;display:flex;gap:2px;align-items:flex-start;padding:0 0 6px"><span style="width:44px;height:44px;flex:0 0 44px;margin:-10px 0 0 -10px;display:flex;align-items:center;justify-content:center"><span style="width:24px;height:24px;border-radius:6px;background:{{ btnBg }};color:{{ btnFg }};display:flex;align-items:center;justify-content:center;font-size:16px">{{ i.check }}</span></span><span style="font-size:13.5px;line-height:1.45">Saya bersetuju kenangan ini dipaparkan dan ia tiada kandungan yang tidak sesuai. <span style="color:{{ link }};border-bottom:1px solid {{ accent }}">Privasi</span><span style="display:block;font-size:12.5px;color:{{ text2 }};margin-top:2px">Ditanya sekali sahaja untuk lawatan ini.</span></span></div></sc-if>
+      <span onClick="{{ onPrimary }}" style="cursor:pointer;width:100%;height:54px;border-radius:12px;background:{{ btnBg }};color:{{ btnFg }};display:flex;align-items:center;justify-content:center;gap:10px;font:500 16px Jost"><span style="display:flex;font-size:19px">{{ primaryIcon }}</span>{{ primary }}</span>
+      <sc-if value="{{ secondary }}"><span style="min-height:44px;display:flex;align-items:center;font-size:15px;color:{{ link }}"><span style="border-bottom:1px solid {{ accent }};padding-bottom:2px">{{ secondary }}</span></span></sc-if>
+      <sc-if value="{{ consent }}"><span style="font-size:12.5px;line-height:1.45;color:{{ text2 }};text-align:center;text-wrap:pretty">Dengan menekan Hantar, anda bersetuju kenangan ini dipaparkan dan ia tiada kandungan yang tidak sesuai. <span style="color:{{ link }};border-bottom:1px solid {{ accent }}">Privasi</span></span></sc-if>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;photo&quot;,&quot;strip&quot;,&quot;firstpost&quot;,&quot;offline&quot;,&quot;expired&quot;,&quot;failed&quot;,&quot;closed&quot;,&quot;limit&quot;,&quot;duplicate&quot;],&quot;default&quot;:&quot;photo&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;count&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:2,&quot;min&quot;:1,&quot;max&quot;:6,&quot;tsType&quot;:&quot;number&quot;},&quot;hall&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;left&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Baki 7 gambar&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;ink&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#6B2119&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#B98A3E&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;paper&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#F5EDE0&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;aplus&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;scale&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:1,&quot;min&quot;:0.2,&quot;max&quot;:2,&quot;step&quot;:0.05,&quot;tsType&quot;:&quot;number&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, h = React.createElement;
+    const hex = (x) => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+    const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join(''); };
+    const ic = (d) => h('svg', { viewBox: '0 0 24 24', width: '1em', height: '1em', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }, ...d.map(([t, a], j) => h(t, { key: j, ...a })));
+    const i = {
+      lock: ic([['rect', { x: 5, y: 11, width: 14, height: 9, rx: 2 }], ['path', { d: 'M8 11V8a4 4 0 018 0v3' }]]),
+      back: ic([['path', { d: 'M15 18l-6-6 6-6' }]]),
+      send: ic([['path', { d: 'M4 12l16-8-6 16-2-7z' }]]),
+      alert: ic([['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M12 7.5v5.5M12 16.5v.01' }]]),
+      check: ic([['path', { d: 'M5 12l5 5 9-10' }]]),
+      image: ic([['rect', { x: 3, y: 4, width: 18, height: 16, rx: 2 }], ['circle', { cx: 8.5, cy: 9.5, r: 1.5 }], ['path', { d: 'M21 16l-5-5-9 9' }]]),
+      download: ic([['path', { d: 'M12 4v11M7 10l5 5 5-5M5 20h14' }]]),
+      pen: ic([['path', { d: 'M4 20h4L19 9l-4-4L4 16v4z' }]]),
+      eye: ic([['path', { d: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z' }], ['circle', { cx: 12, cy: 12, r: 3 }]]),
+      retry: ic([['path', { d: 'M20 12a8 8 0 11-2.3-5.6M20 4v5h-5' }]]),
+    };
+    const CREAM = '#F5EDE0', TEXT = '#2B1B18', TEXT2 = '#5C4A3E', ERR = '#8A2A1C';
+    const ink = p.ink ?? '#6B2119', accent = p.accent ?? '#B98A3E', paper = p.paper ?? '#F5EDE0';
+    const dark = (p.hall ?? 'light') === 'dark', aplus = !!p.aplus, s = p.scale ?? 1;
+    const night = mix(ink, '#0B0706', .62);
+    const v = p.variant ?? 'photo';
+    const strip = v === 'strip' || !!p.strip;
+    const count = p.count ?? 2, cols = count >= 4 ? 2 : 1, rows = Math.ceil(count / cols);
+    const cellH = Math.floor((228 - (rows - 1) * 5) / rows);
+    const B = {
+      offline: { kind: 'err', crack: 1, title: 'Belum dihantar · tiada sambungan', body: 'Kenangan anda disimpan pada telefon ini hingga 24 jam, walaupun tab ditutup. Kami akan menghantarnya sendiri sebaik talian pulih.', meta: 'Mencuba semula dalam 8 saat', primary: 'Hantar sekarang', pIcon: i.retry, secondary: '' },
+      failed: { kind: 'err', crack: 1, title: 'Belum dihantar', body: 'Muat naik terputus. Ketik Hantar untuk cuba lagi; kenangan ini tidak akan dihantar dua kali.', meta: '', primary: 'Hantar', pIcon: i.send, secondary: '' },
+      expired: { kind: 'err', crack: 1, title: 'Tidak dihantar dalam 24 jam', body: 'Kenangan ini menunggu terlalu lama dan tidak lagi akan dihantar. Simpan ke galeri supaya ia tidak hilang.', meta: '', primary: 'Simpan ke galeri', pIcon: i.download, secondary: 'Hantar semula sekarang' },
+      closed: { kind: 'info', icon: i.lock, title: 'Muat naik telah ditutup', body: 'Pengantin menutup muat naik semasa anda menyediakan kenangan ini. Anda boleh menyimpannya ke telefon.', meta: '', primary: 'Simpan ke galeri', pIcon: i.download, secondary: 'Lihat dinding kenangan' },
+      limit: { kind: 'info', icon: i.image, title: 'Had gambar untuk majlis ini telah dicapai', body: 'Tetamu lain sempat menghantar dahulu. Gambar anda masih di sini, dan ucapan tiada had.', meta: '', primary: 'Tulis ucapan', pIcon: i.pen, secondary: 'Simpan ke galeri' },
+      duplicate: { kind: 'ok', icon: i.check, title: 'Sudah dihantar', body: 'Kenangan ini telah sampai sekali. Ketikan kedua tidak menghantarnya semula.', meta: '', primary: 'Lihat kenangan anda', pIcon: i.eye, secondary: '' },
+    }[v];
+    const kinds = {
+      err: { bBg: '#F6E4DE', bBd: '1px solid transparent', bRule: 'inset 3px 0 0 ' + ERR, bIconC: ERR, bTitleC: ERR },
+      info: { bBg: dark ? 'rgba(245,237,224,.06)' : mix(paper, '#FFFFFF', .45), bBd: '1px solid ' + (dark ? 'rgba(245,237,224,.3)' : 'rgba(107,33,25,.25)'), bRule: 'none', bIconC: dark ? CREAM : TEXT2, bTitleC: dark ? CREAM : TEXT },
+      ok: { bBg: dark ? 'rgba(245,237,224,.06)' : mix(paper, '#FFFFFF', .45), bBd: '1px solid rgba(79,93,42,.45)', bRule: 'none', bIconC: '#4F5D2A', bTitleC: '#3F4A1E' },
+    };
+    const k = B ? kinds[B.kind] : {};
+    const sel = (on) => on ? { bg: dark ? CREAM : ink, fg: dark ? ink : CREAM, bd: dark ? CREAM : ink } : { bg: 'transparent', fg: dark ? CREAM : TEXT, bd: dark ? 'rgba(245,237,224,.3)' : 'rgba(107,33,25,.28)' };
+    const tabNames = strip ? ['Bingkai', 'Rupa', 'Pelekat', 'Susun'] : ['Bingkai', 'Rupa', 'Pelekat'];
+    const PH = (aplus ? 1180 : 844) + (B ? 96 : 0);
+    return {
+      i, ink, accent, paper,
+      W: 390 * s + 'px', H: PH * s + 'px', PH: PH + 'px', sc: 'scale(' + s + ')', zoom: aplus ? 1.25 : 1,
+      page: dark ? night : paper, text: dark ? CREAM : TEXT, text2: dark ? mix(CREAM, night, .26) : TEXT2,
+      link: dark ? CREAM : ink, card: mix(paper, '#FFFFFF', .6),
+      hair: dark ? 'rgba(245,237,224,.3)' : 'rgba(107,33,25,.25)', hairSoft: dark ? 'rgba(245,237,224,.18)' : 'rgba(107,33,25,.13)',
+      barBg: dark ? mix(night, '#000000', .3) : mix(paper, ink, .07),
+      btnBg: dark ? CREAM : ink, btnFg: dark ? ink : CREAM,
+      isPhoto: !strip, isStrip: strip,
+      stripW: (cols === 2 ? 176 : 112) + 'px', stripCols: cols === 2 ? '1fr 1fr' : '1fr', stripCells: Array.from({ length: count }, (_, n) => ({ n: n + 1, h: Math.min(cellH, cols === 2 ? 80 : 100) + 'px' })),
+      tick: v === 'firstpost', onPrimary: p.onPrimary, onBack: p.onBack,
+      hint: strip ? (count === 6 ? '6 grid' : count + ' tegak') + ' · ketik satu gambar untuk ambil semula' : 'Seret untuk susun · cubit untuk zum',
+      look: 'sepia(.18) saturate(1.1)',
+      left: p.left ?? 'Baki 7 gambar',
+      tabs: tabNames.map((t, n) => ({ label: t, fg: n === 1 ? (dark ? CREAM : ink) : (dark ? mix(CREAM, night, .26) : TEXT2), bd: n === 1 ? accent : 'transparent' })),
+      chips: ['Asal', 'Hangat', 'Hitam putih', 'Filem', 'Lembut'].map((l, n) => ({ label: l, ...sel(n === 1) })),
+      banner: !!B, showCrack: !!(B && B.crack), showIcon: !!(B && !B.crack),
+      bIcon: B ? B.icon : '', bTitle: B ? B.title : '', bBody: B ? B.body : '', bMeta: B ? B.meta : '', ...k,
+      primary: B ? B.primary : 'Hantar', primaryIcon: B ? B.pIcon : i.send, secondary: B ? B.secondary : '',
+      consent: (!B && v !== 'firstpost') || v === 'failed' || v === 'offline',
+    };
+  }
+}
+</script>
+</body>
+</html>

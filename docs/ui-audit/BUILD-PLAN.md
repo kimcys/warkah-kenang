@@ -1,0 +1,101 @@
+# Build plan: turning the Sampul redesign into the app
+
+Written 30 Oct 2026 from the Claude Design handoff (`Warkah Kenang-handoff.zip`, 542 files) and its Step 12 final-checks page, checked against the app as it stands at commit `6c3e4f8` plus staging version `18151cd0`.
+
+## What the handoff is
+
+- The zip holds 32 design files (`*.dc.html`: boards and prototypes), the brand assets, and a copy of the audit. They are prototypes with inline styles, so they are a **reference to rebuild from**, not code to copy.
+- The loose `Warkah Handoff - Step 12 Final Checks.html` is the same page as `Warkah Step 12 Final Checks.dc.html`, packed into one file. Read the `.dc.html` (the zip copy); its data sits in the script at the bottom.
+- The bundle's README tells coding agents to start from `Step 1 Directions`. That is generic. The chosen direction is "1a Sampul" and the source of truth is Step 2 (system), Steps 3 to 10 (boards) and Step 11 (motion and interaction), with Step 12 as the index.
+- **The redesign is front end only.** No migration, no new endpoint, no change to prices, packages or legal text. The one piece of new logic is the offline queue (phase 2d), and it is on the phone.
+
+## Corrections: where the handoff disagrees with the app
+
+These were found by reading the code. Build to the right-hand column.
+
+| # | The handoff says | The app actually | Build |
+|---|---|---|---|
+| 1 | Routes such as `/<event>/cipta`, `/kamera`, `/ucapan`, `/terima-kasih`, `/app/masuk`, `/app/siap`, `/<event>/semakan`, `/muat-turun`, `/tetapan` | The guest flow is **one route** (`/<event>/create`) with internal steps. The dashboard is one route (`/<event>/admin`) with tabs. `/app/*` is `edit`, `upgrade`, `billing`, `admin` | **Keep every route.** QR codes already point at `/<event>`. The board's paths are labels only |
+| 2 | Reaction fan has 6 cells: Sayang, Gelak, Terharu, Tepuk, Doa, Tahniah | **7 reactions** (❤️ 😂 🤲 😍 🔥 🥹 👏), stored per emoji | Keep all 7. Names are only for screen readers; I will choose them |
+| 3 | "Approved-memories list in Semakan" is missing (coverage row 6, proposal 8) | It **exists**: the "Diluluskan · n" view with a Sembunyi button (`admin.js:119`) | Restyle it. The **Disembunyikan list is the new part**, over the existing status API |
+| 4 | Offline queue across tab close: "perlu disahkan dengan kod" | **Not built.** `store.js` IndexedDB is only the demo store. The send has a `clientId` (server-side duplicate safety) but it is made per compose and lost on reload | New work, size **L** (phase 2d). Persist the blob and its `clientId` together |
+| 5 | Dashboard sign-in and "wedding limit reached" are not designed | Both exist (`wedding_limit` message in `account-form.js`; the dashboard shows the sign-in) | Restyle the existing ones |
+| 6 | Keyboard shortcuts, undo bar, swipe, new-memory announcements | None exist. Only a few `role=alert` / `aria-live` spots | New code, as the board's proposals say |
+| 7 | Fonts: Cormorant Garamond 500 + Jost | Montserrat everywhere (`index.html:18`; `--serif` and `--body` in `style.css`); `.serif` is weight 600 | Swap the two variables and the font link; `.serif` must become 500 |
+| 8 | Tokens named `--c-*`, `--t-*`, `--sp-*`, `--r-*` | `--text`, `--text2`, `--text3`, `--card`, `--field`, `--on-ink`, `--ok`, `--bad`, `--radius`, `--shadow`; set tokens `--ink --accent --soft --paper` | Add the new tokens and **alias the old names** to them, so the 1,148-line stylesheet is not renamed. The set tokens keep their names |
+| 9 | Focus ring: two rings in ink | `:focus-visible` is a 2 px **accent** outline. Accent on paper is 2.2 to 3.9 : 1 across the six sets | Replace in phase 0 |
+| 10 | Gold is never text | Two places: `.toprow .rank` (`style.css:623`) and `.qrs-steps i` (`:671`) | Move to ink with a gold line |
+| 11 | Choose screen: the live camera is the preview; "Hias & hantar" merges frame and send | Today: tiles, then a separate camera, then a frame step, then the send step (`create.js` choose / camera / pick / frameStep / compose / sent) | Biggest restructure. Split into 2a, 2b, 2e below |
+| 12 | Boomerang and video shown locked ("Dalam pakej Penuh") | The tiles are **hidden** when the package lacks them (`feature()`) | Show them locked with the plain line |
+| 13 | Challenge board only in the wall tab | The choose screen also has a prompt picker (`chcard`) that sets `state.prompt` | Keep it; "Sertai cabaran" just sets the same prompt and opens the camera |
+| 14 | Wall tabs "Semua, Gambar, Ucapan, Suara, Video" | "Semua, **Foto**, Ucapan, Cabaran, Video, Suara, Imbas kembali" | Use the app's words |
+| 15 | Dark hall variants for every set | **No dark mode exists.** The board never says what switches it | **Decision 1 below** |
+| 16 | Three sets (Rumah kaca, Taman permai, Terakota) drawn only as swatches | All six exist in `themes.js` | I computed them: cream on ink is 6.6 to 12.2 : 1 and `#5C4A3E` on paper is 7.2 to 7.7 : 1, so text passes in all six. But **accent on paper is only 2.2 to 3.9 : 1**, so the accent may colour lines and borders, never the only sign of a selected or active state |
+
+What matches and needs no change: the 12 strip layouts, the photo-limit rules (strip counts as one, video does not), `Baki n gambar`, welcome once per visit (`sessionStorage`), 6:5 cover (1200 × 1000), the six QR looks and four sizes, the 5 s wall poll, the hourly highlight on Malaysian clock hours, 3 weddings per account, wish length 400, and all package names and prices.
+
+## Decisions I need from you
+
+1. **What makes a hall "dark"?** Suggestion: follow the guest's phone setting (`prefers-color-scheme: dark`) on guest pages, always dark on the Live Wall, never on couple pages. Nothing in the boards says how it is chosen.
+2. **Consent.** Build the board's fallback first: one tick on a guest's first post, remembered for the visit. It is lighter than today's tick on every post and is safe whichever way a lawyer rules. Switch to the line-only version if `docs/LEGAL-REVIEW.md` is cleared.
+3. **Live camera on the choose screen.** Build it last, behind a switch, and decide after a real-phone test whether it ships. It is the board's own number-one risk.
+4. **Sign off the taupe exception.** `#A88D72` is 2.7 : 1 on cream, so the brand's taupe is used for decoration only and `#5C4A3E` carries small text.
+5. **Where the design files live.** The zip is 47 MB. I suggest keeping the zip outside git and committing only the 32 `.dc.html` files (about 1.4 MB) to `docs/ui-audit/handoff/`. Say yes and I will do it.
+
+## Phases
+
+Each phase is its own commit series, tested, and deployed to staging only when you ask. Nothing is launched yet, so there is no need for per-event switches except where marked.
+
+Test rules for every phase: `npm test` and `tsc` stay green (452 tests today); new logic goes in `src/lib/` with a test; every new `t()` string gets an English line (`couple-i18n.test.ts` fails otherwise); re-run `scripts/ui-audit` on the touched screens for before-and-after shots; tap targets 44 px, small text 4.5 : 1, A+ 125%, reduced motion.
+
+### Phase 0. Foundation (size S to M)
+- `index.html`: load Cormorant Garamond 500 / italic and Jost 400 / 500 (Latin subset, `font-display: swap`, preload two weights); keep Montserrat as fallback for one release.
+- `style.css` `:root`: add the board's two token blocks, alias the old names, set `.serif` to 500, replace the focus ring, fix the two gold-text spots, add the reduced-motion duration overrides.
+- Copy `seal-flat.png`, `mark-small.png`, `mark-onecolour-ink.png` to `public/brand/` (the other assets already match).
+- New `src/lib/motion.js` (about 1 KB: run a sequence, check reduced motion).
+- Restyle the base parts: button, field, chip, switch, banner, toast. No layout change.
+- Ship check: every existing screen still works; fonts load fast on 4G.
+
+### Phase 1. Guest entry (size M). Boards: Step 2, Step 3 v2
+- New `src/lib/envelope.js` (the Sampul in its states), used by the welcome opening and the closed-wall page.
+- `landing.js`: one voice (names, one line, one action), the quiet hashtag chip with Salin, "Kenangan terbaru" row, welcome opening with Langkau, states for uploads closed / empty / Dimeterai / not found.
+- `join.js`, `hub.js`, `status.js`: wrong code, hub cards (shared colours, own cover), closed and not-found pages.
+- Colour sets and decorations keep working through the same four tokens.
+
+### Phase 2. Guest loop (size L, in five commits). Boards: Step 4; prototypes 3, 4, 5
+- **2a** Restyle choose, camera, strip picker, voice, video, wish card in place. Live `Baki` counter (refresh on open and about every 10 s), limit state with "Tulis ucapan" as the main button, locked video / boomerang tiles.
+- **2b** Merge frame and send into "Hias & hantar"; the Hantar seal (request starts at the tap, ceremony 1.3 s); thank-you with the developing photo and pending-approval wording.
+- **2c** Consent per decision 2.
+- **2d** Offline queue in a new `src/lib/outbox.js`: IndexedDB, the blob and its `clientId` kept together, auto-retry on `online`, 24 hours, then "Simpan ke galeri". Needs a unit-tested core and a real-phone test (Safari private tab, low storage, a 6-photo strip).
+- **2e** Live camera on the choose screen, behind a switch, last (decision 3).
+
+### Phase 3. Guest wall (size M to L). Boards: Step 5; prototype 6
+- Print tiles with fixed tilts, tabs (seven, Cabaran and Imbas kembali only with content), the arrival chip that never moves the page, the reaction fan with a one-tap button (7 reactions), memory sheet and comments (a plain failure line), challenge board inside the Cabaran tab, quiz states including no questions.
+- Keep the 5 s poll and the paged loading; keep scroll position when a sheet closes.
+
+### Phase 4. Couple account and editor (size M). Boards: Step 6; prototypes 1, 2
+- Sign-in states (including "Kod baharu diperlukan" and the hourly limit), first run with only the short names, My weddings with "Menunggu pengaktifan", upgrade page (WhatsApp only), editor with the real preview, autosave status and undo, event cards, cover crop at 6:5 with the hero, card and wall previews.
+
+### Phase 5. Event dashboard (size L). Boards: Step 7; prototype 7
+- Swipe, multi-select and keyboard (J K A H X Z), nothing pre-selected, undo bar (the API already accepts any status, so undo is a second status call), the new Disembunyikan list with Paparkan semula, Padam keeps its plain confirm, settings grouped by purpose, expired session returns to the same place.
+- Replace remaining native-style confirms last, once undo is proven on a real phone.
+
+### Phase 6. Tools, print and the TV (size M to L). Boards: Steps 8, 9; prototypes 8, QR, Live Wall
+- QR sheet looks and sizes (flat seal, black-and-white proof); **print each look at A6 and scan with three phones before release**. Report and album layouts. The ten frames as a family. Live Wall: 5% safe area, 64 px names, arrival, highlight, empty, offline.
+
+### Phase 7. Public site, staff, English, motion polish (size M). Boards: Steps 10, 11; prototypes 1, 9
+- Home with the hero moment (once per visit, skippable), pricing, privacy and terms reading layouts (text unchanged), staff page with the grant confirm, English check of every couple screen, "Kurangkan gerakan" link (stored on the device only), the four action-tied extras.
+- The real couple photo slots and the credit line, once you have the photos and their written permission.
+
+## Risks to test on a real phone, in order
+1. Live camera preview speed and permission timing (2e).
+2. Offline queue across tab close and in private mode (2d).
+3. Hantar seal on a 2 to 3 GB phone: confirm the request starts at the tap.
+4. Fonts on mobile data: first paint.
+5. Swipe-to-approve while scrolling one-handed; VoiceOver and TalkBack alternatives.
+6. QR at A6 in dim light.
+7. Live Wall on a projector in a lit room.
+8. "Warna sendiri" with extreme colours: the contrast guard must block them.
+
+## Still open outside the build
+Rotate the Resend key; add the DMARC record; turn on Always Use HTTPS; run `docs/PHONE-TEST.md`; decide the items in `docs/LEGAL-REVIEW.md`. The boards also leave the guest page on a laptop, cover-crop interaction, and the report, album and ZIP pages as board-only ("belum" in the handoff's own table).

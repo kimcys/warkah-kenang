@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+</helmet>
+<div style="position:relative;width:{{ W }};height:{{ H }}">
+<div style="position:absolute;left:0;top:0;width:390px;height:{{ PH }};transform:{{ sc }};transform-origin:0 0;border-radius:28px;overflow:hidden;background:{{ page }};box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column;font-family:'Jost',sans-serif;color:{{ text }}">
+  <div style="height:44px;flex:0 0 44px;background:{{ barBg }};display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:{{ text2 }}"><span style="display:flex;font-size:12px">{{ i.lock }}</span>warkah.web.app/aiman-alyana-resepsi</div>
+  <div style="flex:1;display:flex;flex-direction:column;zoom:{{ zoom }}">
+    <div style="height:60px;flex:0 0 60px;display:flex;align-items:center;justify-content:space-between;padding:0 14px">
+      <span style="min-height:44px;padding:0 8px;display:flex;align-items:center;font-size:14px;color:{{ link }};opacity:{{ wbO }};transition:{{ tFade }};pointer-events:{{ wbPE }}">Langkau</span>
+      <div style="display:flex;border:1px solid {{ hair }};border-radius:999px;padding:2px;font-size:13px"><span style="min-width:44px;height:40px;padding:0 10px;border-radius:999px;background:{{ btnBg }};color:{{ btnFg }};display:flex;align-items:center;justify-content:center">BM</span><span style="min-width:44px;height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center">EN</span><span style="min-width:44px;height:40px;padding:0 10px;display:flex;align-items:center;justify-content:center;border-left:1px solid {{ hair }}">A+</span></div>
+    </div>
+    <div style="position:relative;height:{{ envH }};flex:0 0 {{ envH }};display:flex;justify-content:center">
+      <div style="position:absolute;left:24px;right:24px;top:4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:{{ wO }};transition:{{ tFade }}">
+        <span style="font:500 11px Jost;letter-spacing:.26em;text-transform:uppercase;color:{{ text2 }}">Majlis Resepsi · 28.10.2026</span>
+        <span style="font:italic 500 22px 'Cormorant Garamond',serif">Sepucuk warkah daripada</span>
+        <span style="font:500 46px/1 'Cormorant Garamond',serif;color:{{ nameC }}">Aiman <span style="font-style:italic">&amp;</span> Alyana</span>
+      </div>
+      <div style="position:absolute;left:24px;right:24px;top:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:{{ sO }};transition:{{ tFade }}">
+        <span style="font:500 50px/1 'Cormorant Garamond',serif;color:{{ nameC }}">Dimeterai</span>
+        <span style="width:48px;height:1px;background:{{ accent }}"></span>
+        <span style="font-size:17px">Dinding ini sudah ditutup.</span>
+      </div>
+      <dc-import name="SampulEnvelope" state="{{ env }}" ink="{{ ink }}" accent="{{ accent }}" soft="{{ soft }}" paper="{{ paper }}" liner="{{ liner }}" rm="{{ rm }}" scale="{{ envS }}" hint-size="324px,405px"></dc-import>
+    </div>
+    <div style="position:relative;flex:1;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;padding:16px 22px 18px;gap:12px;opacity:{{ lO }};transition:{{ tLand }}">
+        <span style="text-align:center;font-size:13px;color:{{ text2 }}">Rabu, 28 Oktober · 7.30 malam · Dewan Seri Endon</span>
+        <span onClick="{{ onPrimary }}" style="cursor:pointer;height:54px;flex:0 0 54px;border-radius:12px;background:{{ btnBg }};color:{{ btnFg }};display:flex;align-items:center;justify-content:center;gap:10px;font:500 16px Jost"><span style="display:flex;font-size:20px">{{ primaryIcon }}</span>{{ primary }}</span>
+        <sc-if value="{{ note }}"><div style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1px solid {{ hair }};font-size:14px;line-height:1.5"><span style="display:flex;font-size:17px;padding-top:2px;color:{{ text2 }}">{{ i.lock }}</span><span>{{ note }}</span></div></sc-if>
+        <div style="display:flex;flex-direction:column;gap:10px;padding-top:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Kenangan terbaru</span><sc-if value="{{ hasRecent }}"><span style="font-size:14px;color:{{ link }};border-bottom:1px solid {{ accent }};padding-bottom:2px">Lihat semua · 26</span></sc-if></div>
+          <sc-if value="{{ hasRecent }}"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+            <div style="background:{{ card }};padding:4px 4px 0;box-shadow:0 1px 0 rgba(43,27,24,.08),0 8px 18px -12px rgba(43,27,24,.45)"><div style="height:112px;background:repeating-linear-gradient(135deg,#E2D6C2 0 6px,#EBE1D1 6px 12px)"></div><div style="padding:5px 2px 6px;font-size:11.5px;color:#2B1B18">Syafiqah</div></div>
+            <div style="background:{{ card }};padding:4px;box-shadow:0 1px 0 rgba(43,27,24,.08),0 8px 18px -12px rgba(43,27,24,.45)"><div style="height:112px;background:{{ ink }};outline:1px solid {{ accent }};outline-offset:-4px;padding:10px 8px;display:flex;align-items:center;justify-content:center;text-align:center;font:italic 500 13px/1.3 'Cormorant Garamond',serif;color:#F5EDE0">Semoga bahagia hingga ke syurga.</div><div style="padding:5px 2px 2px;font-size:11.5px;color:#2B1B18">Kak Ain</div></div>
+            <div style="background:{{ card }};padding:4px 4px 0;box-shadow:0 1px 0 rgba(43,27,24,.08),0 8px 18px -12px rgba(43,27,24,.45)"><div style="height:112px;background:repeating-linear-gradient(135deg,#E2D6C2 0 6px,#EBE1D1 6px 12px)"></div><div style="padding:5px 2px 6px;font-size:11.5px;color:#2B1B18">Hazig</div></div>
+          </div></sc-if>
+          <sc-if value="{{ isEmpty }}"><div style="border:1px dashed {{ hair }};border-radius:12px;padding:18px 16px;text-align:center;display:flex;flex-direction:column;gap:4px"><span style="font:italic 500 18px 'Cormorant Garamond',serif">Belum ada kenangan di dinding.</span><span style="font-size:13px;color:{{ text2 }}">Jadilah tetamu pertama.</span></div></sc-if>
+          <sc-if value="{{ showTag }}"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="min-height:44px;padding:4px 5px 4px 16px;border-radius:999px;border:1px solid {{ hair }};display:flex;align-items:center;gap:10px;font-size:14px">{{ tagText }}<span style="height:34px;padding:0 12px;border-radius:999px;background:{{ tint }};display:flex;align-items:center;gap:6px;font-size:13px;color:{{ link }}"><span style="display:flex;font-size:14px">{{ i.copy }}</span>Salin</span></span></div></sc-if>
+        </div>
+        <div style="display:flex;flex-direction:column;border-bottom:1px solid {{ accent }};margin-top:4px">
+          <div style="min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid {{ accent }};font-size:15px"><span>Teka Pengantin</span><span style="color:{{ text2 }};font-size:13px">3 soalan ›</span></div>
+        </div>
+        <img src="{{ credit }}" alt="Kad oleh warkah" style="margin-top:auto;align-self:center;height:18px;width:auto">
+      </div>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:20px 22px 18px;gap:12px;background:{{ page }};opacity:{{ wbO }};transition:{{ tFade }};pointer-events:{{ wbPE }}">
+        <span onClick="{{ onOpen }}" style="cursor:pointer;width:100%;height:54px;border-radius:12px;background:{{ btnBg }};color:{{ btnFg }};display:flex;align-items:center;justify-content:center;font:500 16px Jost">Buka warkah</span>
+        <span style="font-size:14px;color:{{ text2 }}">atau ketik meterai pada sampul</span>
+        <img src="{{ credit }}" alt="Kad oleh warkah" style="margin-top:auto;height:18px;width:auto">
+      </div>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:20px 30px 18px;gap:14px;text-align:center;background:{{ page }};opacity:{{ sO }};transition:{{ tFade }};pointer-events:{{ sPE }}">
+        <span style="font:italic 500 19px/1.45 'Cormorant Garamond',serif">Terima kasih kerana meraikan kami. Semua kenangan telah diserahkan kepada Aiman &amp; Alyana.</span>
+        <span style="font-size:15px;color:{{ link }};border-bottom:1px solid {{ accent }};padding-bottom:3px;min-height:44px;display:flex;align-items:center">Halaman majlis Aiman &amp; Alyana</span>
+        <img src="{{ credit }}" alt="Kad oleh warkah" style="margin-top:auto;height:18px;width:auto">
+      </div>
+    </div>
+  </div>
+  <sc-if value="{{ fold }}"><div style="position:absolute;left:0;right:0;top:844px;border-top:1px dashed rgba(138,42,28,.7);z-index:9"><span style="position:absolute;right:10px;top:-22px;font-size:10.5px;color:#8A2A1C;background:{{ page }};padding:2px 6px;border-radius:4px">lipatan skrin · 844 px</span></div></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:990},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;welcome&quot;,&quot;opening&quot;,&quot;landing&quot;,&quot;closed&quot;,&quot;empty&quot;,&quot;sealed&quot;],&quot;default&quot;:&quot;landing&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;env&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;closed&quot;,&quot;lifting&quot;,&quot;open&quot;,&quot;half&quot;,&quot;out&quot;],&quot;default&quot;:&quot;open&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;hall&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;liner&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;plain&quot;,&quot;kertas&quot;,&quot;songket&quot;,&quot;botani&quot;],&quot;default&quot;:&quot;songket&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;ink&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#6B2119&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#B98A3E&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;soft&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#E0C9A0&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;paper&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#F5EDE0&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;hashtag&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;fold&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;aplus&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;rm&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;scale&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:1,&quot;min&quot;:0.2,&quot;max&quot;:2,&quot;step&quot;:0.05,&quot;tsType&quot;:&quot;number&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, h = React.createElement;
+    const hex = (x) => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+    const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join(''); };
+    const ic = (d) => h('svg', { viewBox: '0 0 24 24', width: '1em', height: '1em', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }, ...d.map(([t, a], j) => h(t, { key: j, ...a })));
+    const i = {
+      lock: ic([['rect', { x: 5, y: 11, width: 14, height: 9, rx: 2 }], ['path', { d: 'M8 11V8a4 4 0 018 0v3' }]]),
+      camera: ic([['rect', { x: 3, y: 7, width: 18, height: 13, rx: 2 }], ['path', { d: 'M8 7l1.5-3h5L16 7' }], ['circle', { cx: 12, cy: 13.5, r: 3.5 }]]),
+      wall: ic([['rect', { x: 4, y: 4, width: 7, height: 9 }], ['rect', { x: 13, y: 4, width: 7, height: 6 }], ['rect', { x: 4, y: 15, width: 7, height: 5 }], ['rect', { x: 13, y: 12, width: 7, height: 8 }]]),
+      copy: ic([['rect', { x: 8, y: 8, width: 12, height: 12, rx: 2 }], ['path', { d: 'M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3' }]]),
+    };
+    const CREAM = '#F5EDE0', TEXT = '#2B1B18', TEXT2 = '#5C4A3E';
+    const ink = p.ink ?? '#6B2119', accent = p.accent ?? '#B98A3E', soft = p.soft ?? '#E0C9A0', paper = p.paper ?? '#F5EDE0';
+    const dark = (p.hall ?? 'light') === 'dark', aplus = !!p.aplus, rm = !!p.rm, s = p.scale ?? 1;
+    const night = mix(ink, '#0B0706', .62);
+    const v = p.variant ?? 'landing';
+    const PH = (aplus ? 1300 : 1004) + (v === 'closed' ? 80 : 0);
+    let env = 'out', wO = 0, lO = 1, wbO = 0, sO = 0;
+    if (v === 'welcome') { env = 'closed'; wO = 1; lO = 0; wbO = 1; }
+    if (v === 'opening') { env = p.env ?? 'open'; lO = env === 'out' ? 1 : 0; }
+    if (v === 'sealed') { env = 'sealed'; lO = 0; sO = 1; }
+    return {
+      i, ink, accent, soft, paper, liner: p.liner ?? 'songket', rm,
+      W: 390 * s + 'px', H: PH * s + 'px', PH: PH + 'px', sc: 'scale(' + s + ')', zoom: aplus ? 1.25 : 1,
+      envS: aplus ? 1.15 : 1.35, envH: (aplus ? 345 : 405) + 'px',
+      page: dark ? night : paper, text: dark ? CREAM : TEXT, text2: dark ? mix(CREAM, night, .26) : TEXT2,
+      nameC: dark ? CREAM : ink, link: dark ? CREAM : ink, card: mix(paper, '#FFFFFF', .6),
+      tint: dark ? 'rgba(245,237,224,.12)' : mix(paper, ink, .08),
+      barBg: dark ? mix(night, '#000000', .3) : mix(paper, ink, .07), hair: dark ? 'rgba(245,237,224,.3)' : 'rgba(107,33,25,.25)',
+      btnBg: dark ? CREAM : ink, btnFg: dark ? ink : CREAM,
+      credit: dark ? 'assets/credit-dark.png' : 'assets/credit-light.png',
+      env, wO, lO, wbO, sO, wbPE: wbO ? 'auto' : 'none', sPE: sO ? 'auto' : 'none',
+      tFade: rm ? 'opacity 150ms linear' : 'opacity 320ms cubic-bezier(.2,.8,.2,1)',
+      tLand: rm ? 'opacity 150ms linear' : 'opacity 320ms cubic-bezier(.2,.8,.2,1) 300ms',
+      primary: v === 'closed' ? 'Lihat dinding kenangan' : 'Cipta kenangan', primaryIcon: v === 'closed' ? i.wall : i.camera,
+      note: v === 'closed' ? 'Pengantin telah menutup muat naik. Anda masih boleh melihat dinding dan memberi reaksi.' : '',
+      hasRecent: v !== 'empty', isEmpty: v === 'empty',
+      showTag: p.hashtag ?? true, tagText: '#AimanAlyana2026',
+      fold: !!p.fold, onPrimary: p.onPrimary, onOpen: p.onOpen,
+    };
+  }
+}
+</script>
+</body>
+</html>

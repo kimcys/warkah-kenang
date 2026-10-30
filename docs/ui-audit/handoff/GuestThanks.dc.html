@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+</helmet>
+<div style="position:relative;width:{{ W }};height:{{ H }}">
+<div style="position:absolute;left:0;top:0;width:390px;height:{{ PH }};transform:{{ sc }};transform-origin:0 0;border-radius:28px;overflow:hidden;background:{{ page }};box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column;font-family:'Jost',sans-serif;color:{{ text }}">
+  <div style="height:44px;flex:0 0 44px;background:{{ barBg }};display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:{{ text2 }}"><span style="display:flex">{{ i.lock }}</span>warkah.web.app/aiman-alyana-resepsi</div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 22px 16px;zoom:{{ zoom }}">
+    <div style="height:113px;display:flex;align-items:flex-end;justify-content:center"><dc-import name="SampulEnvelope" state="{{ env }}" letter="photo" ink="{{ ink }}" accent="{{ accent }}" soft="{{ soft }}" paper="{{ paper }}" liner="{{ liner }}" rm="{{ rm }}" scale="{{ 0.38 }}" hint-size="91px,114px"></dc-import></div>
+    <span style="margin-top:8px;font:500 30px/1.1 'Cormorant Garamond',serif;color:{{ nameC }};text-align:center">Kenangan anda telah dimeterai</span>
+    <span style="margin-top:6px;min-height:22px;display:flex;align-items:center;gap:7px;font-size:14px;color:{{ statusC }};text-align:center"><span style="display:flex;font-size:16px">{{ statusIcon }}</span>{{ status }}</span>
+    <div style="margin-top:16px;width:256px;background:{{ card }};padding:11px 11px 0;transform:rotate(-2deg);box-shadow:0 1px 0 rgba(43,27,24,.08),0 18px 34px -18px rgba(43,27,24,.6)">
+      <div style="height:250px;position:relative;background:repeating-linear-gradient(135deg,#C9B79F 0 9px,#D6C6B0 9px 18px);outline:1px solid {{ accent }};outline-offset:-6px">
+        <div style="position:absolute;inset:0;background:{{ card }};opacity:{{ coverO }};transition:{{ tDev }}"></div>
+        <div style="position:absolute;inset:0;background:#B8925A;opacity:{{ warmO }};transition:{{ tWarm }}"></div>
+        <span style="position:absolute;left:10px;bottom:8px;font-family:ui-monospace,monospace;font-size:10px;color:rgba(43,27,24,.55)">gambar tetamu</span>
+      </div>
+      <div style="padding:10px 0 12px;text-align:center;display:flex;flex-direction:column;gap:2px"><span style="font:italic 500 19px 'Cormorant Garamond',serif;color:{{ ink }}">Aiman &amp; Alyana</span><span style="font-size:10.5px;letter-spacing:.18em;color:#5C4A3E">HAKIM · 28.10.2026</span></div>
+    </div>
+    <sc-if value="{{ showTag }}"><span style="margin-top:16px;min-height:44px;padding:4px 5px 4px 16px;border-radius:999px;border:1px solid {{ hair }};display:flex;align-items:center;gap:10px;font-size:14px">#AimanAlyana2026<span style="height:34px;padding:0 12px;border-radius:999px;background:{{ tint }};display:flex;align-items:center;gap:6px;font-size:13px;color:{{ link }}"><span style="display:flex;font-size:14px">{{ i.copy }}</span>Salin</span></span></sc-if>
+    <span onClick="{{ onPrimary }}" style="cursor:pointer;margin-top:auto;width:100%;height:54px;flex:0 0 54px;border-radius:12px;background:{{ btnBg }};color:{{ btnFg }};display:flex;align-items:center;justify-content:center;gap:10px;font:500 16px Jost"><span style="display:flex;font-size:19px">{{ i.camera }}</span>Hantar satu lagi</span>
+    <span onClick="{{ onWall }}" style="cursor:pointer;margin-top:4px;min-height:44px;display:flex;align-items:center;gap:10px;font-size:15px;color:{{ link }}"><span style="border-bottom:1px solid {{ accent }};padding-bottom:2px">Lihat dinding kenangan</span><span style="font-size:13px;color:{{ text2 }}">{{ left }}</span></span>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;live&quot;,&quot;pending&quot;],&quot;default&quot;:&quot;live&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;env&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;out&quot;,&quot;returned&quot;,&quot;shut&quot;,&quot;sealed&quot;,&quot;error&quot;],&quot;default&quot;:&quot;sealed&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;dev&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:1,&quot;step&quot;:0.05,&quot;default&quot;:1,&quot;tsType&quot;:&quot;number&quot;},&quot;sent&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;hall&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;hashtag&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;left&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Baki 6 gambar&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;liner&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;plain&quot;,&quot;kertas&quot;,&quot;songket&quot;,&quot;botani&quot;],&quot;default&quot;:&quot;songket&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;ink&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#6B2119&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#B98A3E&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;soft&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#E0C9A0&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;paper&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#F5EDE0&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;aplus&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;rm&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;scale&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:1,&quot;min&quot;:0.2,&quot;max&quot;:2,&quot;step&quot;:0.05,&quot;tsType&quot;:&quot;number&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, h = React.createElement;
+    const hex = (x) => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+    const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join(''); };
+    const ic = (d) => h('svg', { viewBox: '0 0 24 24', width: '1em', height: '1em', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }, ...d.map(([t, a], j) => h(t, { key: j, ...a })));
+    const i = {
+      lock: ic([['rect', { x: 5, y: 11, width: 14, height: 9, rx: 2 }], ['path', { d: 'M8 11V8a4 4 0 018 0v3' }]]),
+      camera: ic([['rect', { x: 3, y: 7, width: 18, height: 13, rx: 2 }], ['path', { d: 'M8 7l1.5-3h5L16 7' }], ['circle', { cx: 12, cy: 13.5, r: 3.5 }]]),
+      copy: ic([['rect', { x: 8, y: 8, width: 12, height: 12, rx: 2 }], ['path', { d: 'M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3' }]]),
+      check: ic([['path', { d: 'M5 12l5 5 9-10' }]]),
+      clock: ic([['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M12 7v5l3 2' }]]),
+      dots: ic([['circle', { cx: 6, cy: 12, r: 1, fill: 'currentColor' }], ['circle', { cx: 12, cy: 12, r: 1, fill: 'currentColor' }], ['circle', { cx: 18, cy: 12, r: 1, fill: 'currentColor' }]]),
+    };
+    const CREAM = '#F5EDE0', TEXT = '#2B1B18', TEXT2 = '#5C4A3E';
+    const ink = p.ink ?? '#6B2119', accent = p.accent ?? '#B98A3E', soft = p.soft ?? '#E0C9A0', paper = p.paper ?? '#F5EDE0';
+    const dark = (p.hall ?? 'light') === 'dark', aplus = !!p.aplus, rm = !!p.rm, s = p.scale ?? 1;
+    const night = mix(ink, '#0B0706', .62);
+    const dev = Math.max(0, Math.min(1, p.dev ?? 1));
+    const sent = p.sent ?? true, pending = (p.variant ?? 'live') === 'pending';
+    const PH = aplus ? 1080 : 844;
+    const okC = dark ? '#C9D6A4' : '#3F4A1E';
+    return {
+      i, ink, accent, soft, paper, liner: p.liner ?? 'songket', rm, env: p.env ?? 'sealed',
+      W: 390 * s + 'px', H: PH * s + 'px', PH: PH + 'px', sc: 'scale(' + s + ')', zoom: aplus ? 1.25 : 1,
+      page: dark ? night : paper, text: dark ? CREAM : TEXT, text2: dark ? mix(CREAM, night, .26) : TEXT2,
+      nameC: dark ? CREAM : ink, link: dark ? CREAM : ink, card: mix(paper, '#FFFFFF', .6),
+      tint: dark ? 'rgba(245,237,224,.12)' : mix(paper, ink, .08), hair: dark ? 'rgba(245,237,224,.3)' : 'rgba(107,33,25,.25)',
+      barBg: dark ? mix(night, '#000000', .3) : mix(paper, ink, .07),
+      btnBg: dark ? CREAM : ink, btnFg: dark ? ink : CREAM,
+      coverO: 1 - dev, warmO: dev < 1 ? .28 * (1 - dev) + .06 : 0,
+      tDev: rm ? 'opacity 150ms linear' : 'opacity 750ms cubic-bezier(.4,0,.2,1)',
+      tWarm: rm ? 'opacity 150ms linear' : 'opacity 900ms cubic-bezier(.4,0,.2,1) 150ms',
+      status: !sent ? 'Menghantar…' : (pending ? 'Dihantar · akan dipaparkan selepas diluluskan pengantin' : 'Dihantar · kini di dinding kenangan'),
+      statusIcon: !sent ? i.dots : (pending ? i.clock : i.check),
+      statusC: !sent ? (dark ? mix(CREAM, night, .26) : TEXT2) : (pending ? (dark ? CREAM : TEXT) : okC),
+      showTag: p.hashtag ?? true, onPrimary: p.onPrimary, onWall: p.onWall, left: p.left ?? 'Baki 6 gambar',
+    };
+  }
+}
+</script>
+</body>
+</html>

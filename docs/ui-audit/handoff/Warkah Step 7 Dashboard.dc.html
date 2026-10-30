@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E9E0D2;font-family:'Jost',sans-serif;color:#2B1B18;-webkit-font-smoothing:antialiased}a{color:#6B2119;text-decoration:none;border-bottom:1px solid #B98A3E}a:hover{color:#2B1B18}*{box-sizing:border-box}</style>
+</helmet>
+<div style="padding:64px 72px 160px;display:flex;flex-direction:column;gap:96px;width:2560px">
+
+<header style="display:flex;flex-direction:column;gap:16px;max-width:1200px">
+  <div style="font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:#5C4A3E">Langkah 7 · Papan pemuka acara · /&lt;acara&gt;/admin</div>
+  <div style="font:500 64px/1 'Cormorant Garamond',serif">Hari majlis, dengan tenang</div>
+  <div style="font-size:17px;line-height:1.6;color:#3E2E28;text-wrap:pretty">The couple's working room for the day: what is waiting, what to do next, and quick ways to clear the queue. Warkah's fixed chrome throughout; the couple's colours show only in previews. Reversible actions (Luluskan, Tolak, Sembunyikan, closing uploads) use undo or a calm confirm. Padam is the only action with a plain warning, because it cannot be undone.</div>
+  <div style="display:flex;gap:26px;font-size:14px;flex-wrap:wrap"><a href="#flow">Aliran</a><a href="#ringkasan">Ringkasan</a><a href="#semakan">Semakan</a><a href="#busy">Waktu sibuk</a><a href="#sheet">Helaian</a><a href="#kuiz">Kuiz</a><a href="#muat">Muat turun</a><a href="#tetapan">Tetapan</a><a href="#errors">Ralat</a><a href="#packages">Pakej</a><a href="#checks">Semakan akses</a><a href="#copy">Dek teks</a><a href="#questions">Soalan</a></div>
+</header>
+
+<section id="flow" data-screen-label="Flow" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Tugas hari majlis · bilangan ketikan</span><span style="font-size:14px;color:#5C4A3E">Counted from the dashboard already open. Phone taps / laptop keys.</span></div>
+  <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px">
+    <sc-for list="{{ tasks }}" as="t" hint-placeholder-count="6">
+      <div style="background:#FBF7F0;border:1px solid rgba(107,33,25,.13);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px">
+        <span style="font:500 24px/1.15 'Cormorant Garamond',serif">{{ t.k }}</span>
+        <div style="display:flex;gap:18px"><div style="display:flex;flex-direction:column"><span style="font:500 40px/1 'Cormorant Garamond',serif;color:#6B2119">{{ t.phone }}</span><span style="font-size:12px;color:#5C4A3E">telefon</span></div><div style="display:flex;flex-direction:column"><span style="font:500 40px/1 'Cormorant Garamond',serif;color:#6B2119">{{ t.laptop }}</span><span style="font-size:12px;color:#5C4A3E">komputer</span></div></div>
+        <div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid rgba(107,33,25,.1);padding-top:10px"><sc-for list="{{ t.steps }}" as="s" hint-placeholder-count="3"><span style="display:flex;gap:8px;font-size:13px;line-height:1.45"><span style="width:20px;height:20px;flex:0 0 20px;border-radius:50%;border:1px solid rgba(107,33,25,.3);display:flex;align-items:center;justify-content:center;font-size:11px;color:#6B2119">{{ s.n }}</span>{{ s.t }}</span></sc-for></div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section id="ringkasan" data-screen-label="Summary" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Ringkasan</span><span style="font-size:14px;color:#5C4A3E">One thing to do next, then the numbers. Compact header with the event switch.</span></div>
+  <div style="display:flex;gap:30px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Komputer riba · Kenang Warkah Penuh</span>
+      <div style="position:relative;width:1088px;height:680px"><div style="position:absolute;left:0;top:0;width:1280px;height:800px;transform:scale(.85);transform-origin:0 0;border-radius:14px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.1);display:flex;flex-direction:column">
+        <div style="height:40px;background:#EADFCF;display:flex;align-items:center;gap:8px;padding:0 16px"><span style="width:11px;height:11px;border-radius:50%;background:#D6C6B0"></span><span style="width:11px;height:11px;border-radius:50%;background:#D6C6B0"></span><span style="width:11px;height:11px;border-radius:50%;background:#D6C6B0"></span><span style="margin-left:16px;font-size:12px;color:#5C4A3E">warkah.web.app/aiman-alyana-resepsi/admin</span></div>
+        <div style="height:60px;display:flex;align-items:center;gap:18px;padding:0 28px;border-bottom:1px solid rgba(107,33,25,.13)"><img src="assets/mark-small.png" alt="warkah" style="height:28px;width:auto"><span style="height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;gap:10px;font-size:15px"><span style="font:500 19px 'Cormorant Garamond',serif">Majlis Resepsi</span><span style="color:#5C4A3E;font-size:13px">Aiman &amp; Alyana · 1 daripada 2</span>▾</span><span style="height:26px;padding:0 10px;border-radius:999px;background:#EEF0E2;color:#3F4A1E;display:flex;align-items:center;gap:6px;font-size:12.5px"><span style="width:7px;height:7px;border-radius:50%;background:#4F5D2A"></span>Hari ini · muat naik dibuka</span><span style="margin-left:auto;font-size:13.5px;color:#5C4A3E">BM | EN</span><span style="width:40px;height:40px;border-radius:50%;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;font-size:13px;color:#6B2119">AA</span></div>
+        <div style="flex:1;min-height:0;display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:minmax(0,1fr)">
+          <div style="border-right:1px solid rgba(107,33,25,.13);padding:18px 12px;display:flex;flex-direction:column;gap:2px"><sc-for list="{{ navLaptop }}" as="n" hint-placeholder-count="6"><span style="min-height:44px;padding:0 12px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;font-size:15px;background:{{ n.bg }};color:{{ n.fg }}">{{ n.t }}<span style="font-size:12.5px;padding:2px 8px;border-radius:999px;background:{{ n.bBg }};color:{{ n.bFg }}">{{ n.badge }}</span></span></sc-for></div>
+          <div style="padding:26px 32px;display:flex;flex-direction:column;gap:20px;overflow:hidden">
+            <div style="background:#FBF7F0;border:1.5px solid #6B2119;border-radius:16px;padding:18px 20px;display:flex;align-items:center;gap:18px"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#5C4A3E">Seterusnya</span><span style="font:500 28px 'Cormorant Garamond',serif">12 kenangan menunggu semakan</span><span style="font-size:13.5px;color:#5C4A3E">Yang paling lama menunggu: 6 minit</span></span><span style="height:50px;padding:0 22px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;font:500 15px Jost">Mula semak</span></div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px"><sc-for list="{{ statusCounts }}" as="c" hint-placeholder-count="3"><div style="border-top:1px solid rgba(107,33,25,.2);padding-top:10px;display:flex;flex-direction:column"><span style="font:500 44px/1 'Cormorant Garamond',serif;font-variant-numeric:tabular-nums">{{ c.n }}</span><span style="font-size:14px">{{ c.k }}</span><span style="font-size:12.5px;color:#5C4A3E">{{ c.s }}</span></div></sc-for></div>
+            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px"><sc-for list="{{ typeCounts }}" as="c" hint-placeholder-count="4"><div style="display:flex;align-items:baseline;gap:8px;padding:10px 0;border-top:1px solid rgba(107,33,25,.1)"><span style="font:500 26px 'Cormorant Garamond',serif;font-variant-numeric:tabular-nums">{{ c.n }}</span><span style="font-size:14px;color:#3E2E28">{{ c.k }}</span></div></sc-for></div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:20px;align-items:center;background:#FBF7F0;border:1px solid rgba(107,33,25,.13);border-radius:16px;padding:18px 20px">
+              <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:14px;font-weight:500">Pautan tetamu</span><div style="min-height:46px;border-radius:10px;background:#FFFFFF;border:1px solid rgba(107,33,25,.22);display:flex;align-items:center;gap:8px;padding:3px 3px 3px 14px;font-size:14px"><span style="flex:1">warkah.web.app/aiman-alyana-resepsi</span><span style="height:40px;padding:0 14px;border-radius:8px;background:#F1E6DA;color:#6B2119;display:flex;align-items:center">Salin</span></div><span style="font-size:13px;color:#5C4A3E">Pakej tamat dalam 13 hari · Kenang Warkah Penuh</span></div>
+              <div style="width:150px;height:150px;justify-self:end;background:#FFFFFF;border:1px solid rgba(107,33,25,.2);display:flex;align-items:center;justify-content:center;font-family:ui-monospace,monospace;font-size:11px;color:#5C4A3E">kod QR</div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <sc-for list="{{ summaryPhones }}" as="p" hint-placeholder-count="2">
+      <div style="display:flex;flex-direction:column;gap:10px;width:312px"><span style="font:500 21px 'Cormorant Garamond',serif">{{ p.label }}</span>
+        <div style="position:relative;width:312px;height:675px"><div style="position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(.8);transform-origin:0 0;border-radius:28px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+          <div style="height:44px;flex:0 0 44px;background:#EADFCF;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5C4A3E">warkah.web.app/aiman-alyana-resepsi/admin</div>
+          <div style="height:58px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid rgba(107,33,25,.13)"><span style="flex:1;min-width:0;height:44px;display:flex;flex-direction:column;justify-content:center"><span style="font:500 20px/1.1 'Cormorant Garamond',serif">Majlis Resepsi ▾</span><span style="font-size:12px;color:#5C4A3E">{{ p.sub }}</span></span><span style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;font-size:13px;color:#6B2119">AA</span></div>
+          <div style="display:flex;gap:2px;padding:0 6px;border-bottom:1px solid rgba(107,33,25,.13);overflow:hidden"><sc-for list="{{ navPhone }}" as="n" hint-placeholder-count="6"><span style="flex:0 0 auto;height:46px;padding:0 10px;display:flex;align-items:center;gap:5px;font-size:14px;white-space:nowrap;color:{{ n.fg }};border-bottom:2px solid {{ n.bd }}">{{ n.t }}<span style="font-size:11.5px;padding:1px 6px;border-radius:999px;background:{{ n.bBg }};color:{{ n.bFg }}">{{ n.badge }}</span></span></sc-for></div>
+          <div style="flex:1;padding:16px;display:flex;flex-direction:column;gap:14px;overflow:hidden">
+            <sc-if value="{{ p.banner }}"><div style="display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#FBF7F0;border:1px solid rgba(107,33,25,.25);font-size:13.5px;line-height:1.45"><span style="display:flex;font-size:18px;color:#5C4A3E">{{ i.lock }}</span><span><span style="font-weight:500">Muat naik ditutup.</span> Tetamu masih boleh melihat dinding dan memberi reaksi. <span style="color:#6B2119;border-bottom:1px solid #B98A3E">Buka semula</span></span></div></sc-if>
+            <div style="background:#FBF7F0;border:1.5px solid #6B2119;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px"><span style="font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:#5C4A3E">Seterusnya</span><span style="font:500 24px/1.15 'Cormorant Garamond',serif">{{ p.next }}</span><span style="font-size:13px;color:#5C4A3E">{{ p.nextSub }}</span><span style="height:48px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font:500 15px Jost">{{ p.nextBtn }}</span></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><sc-for list="{{ p.counts }}" as="c" hint-placeholder-count="3"><div style="border-top:1px solid rgba(107,33,25,.2);padding-top:8px;display:flex;flex-direction:column"><span style="font:500 32px/1 'Cormorant Garamond',serif">{{ c.n }}</span><span style="font-size:13px">{{ c.k }}</span></div></sc-for></div>
+            <sc-if value="{{ p.limit }}"><div style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;border:1px solid rgba(107,33,25,.22)"><div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:500">Baki 2 gambar</span><span style="color:#5C4A3E">8 daripada 10</span></div><div style="height:6px;border-radius:3px;background:rgba(107,33,25,.12)"><div style="width:80%;height:100%;border-radius:3px;background:#6B2119"></div></div><span style="font-size:12.5px;color:#5C4A3E;line-height:1.45">Ucapan dan nota suara tiada had. Tamat dalam 2 hari.</span></div></sc-if>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:14px"><sc-for list="{{ typeCounts }}" as="c" hint-placeholder-count="4"><span style="display:flex;gap:6px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(107,33,25,.1)"><b style="font:500 20px 'Cormorant Garamond',serif">{{ c.n }}</b>{{ c.k }}</span></sc-for></div>
+            <div style="display:flex;gap:8px;margin-top:auto"><span style="flex:1;height:46px;border-radius:12px;border:1px solid rgba(107,33,25,.28);color:#6B2119;display:flex;align-items:center;justify-content:center;font-size:14px">Salin pautan</span><span style="flex:1;height:46px;border-radius:12px;border:1px solid rgba(107,33,25,.28);color:#6B2119;display:flex;align-items:center;justify-content:center;font-size:14px">Kod QR</span></div>
+          </div>
+        </div></div>
+        <span style="font-size:13px;line-height:1.55;color:#3E2E28">{{ p.note }}</span>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section id="semakan" data-screen-label="Review queue" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Semakan · baris gilir</span><span style="font-size:14px;color:#5C4A3E">Oldest first. Nothing is ever pre-selected. Every Luluskan and Tolak shows an undo bar for 6 s.</span></div>
+  <div style="display:flex;gap:30px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Komputer riba · papan kekunci</span>
+      <div style="position:relative;width:1088px;height:680px"><div style="position:absolute;left:0;top:0;width:1280px;height:800px;transform:scale(.85);transform-origin:0 0;border-radius:14px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.1);display:flex;flex-direction:column">
+        <div style="height:40px;background:#EADFCF;display:flex;align-items:center;gap:8px;padding:0 16px"><span style="width:11px;height:11px;border-radius:50%;background:#D6C6B0"></span><span style="width:11px;height:11px;border-radius:50%;background:#D6C6B0"></span><span style="width:11px;height:11px;border-radius:50%;background:#D6C6B0"></span><span style="margin-left:16px;font-size:12px;color:#5C4A3E">warkah.web.app/aiman-alyana-resepsi/admin/semakan</span></div>
+        <div style="height:60px;display:flex;align-items:center;gap:18px;padding:0 28px;border-bottom:1px solid rgba(107,33,25,.13)"><img src="assets/mark-small.png" alt="warkah" style="height:28px;width:auto"><span style="font:500 19px 'Cormorant Garamond',serif">Majlis Resepsi ▾</span><span style="margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;font-size:13px;color:#6B2119">AA</span></div>
+        <div style="flex:1;min-height:0;display:grid;grid-template-columns:220px 420px minmax(0,1fr);grid-template-rows:minmax(0,1fr)">
+          <div style="border-right:1px solid rgba(107,33,25,.13);padding:18px 12px;display:flex;flex-direction:column;gap:2px"><sc-for list="{{ navLaptopQ }}" as="n" hint-placeholder-count="6"><span style="min-height:44px;padding:0 12px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;font-size:15px;background:{{ n.bg }};color:{{ n.fg }}">{{ n.t }}<span style="font-size:12.5px;padding:2px 8px;border-radius:999px;background:{{ n.bBg }};color:{{ n.bFg }}">{{ n.badge }}</span></span></sc-for></div>
+          <div style="border-right:1px solid rgba(107,33,25,.13);display:flex;flex-direction:column;min-height:0">
+            <div style="padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(107,33,25,.1)"><span style="flex:1;font:500 22px 'Cormorant Garamond',serif">12 menunggu</span><span style="height:36px;padding:0 12px;border-radius:9px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;font-size:13px;color:#6B2119">Pilih…</span></div>
+            <div style="flex:1;overflow:hidden;display:flex;flex-direction:column">
+              <sc-for list="{{ queueLaptop }}" as="q" hint-placeholder-count="7"><div style="min-height:72px;padding:10px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(107,33,25,.08);background:{{ q.bg }};box-shadow:{{ q.ring }}"><span style="width:52px;height:52px;flex:0 0 52px;background:{{ q.thumb }};display:flex;align-items:center;justify-content:center;font:italic 500 11px 'Cormorant Garamond',serif;color:#F5EDE0;padding:4px;text-align:center;overflow:hidden">{{ q.thumbText }}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-size:14.5px;font-weight:500">{{ q.name }}</span><span style="font-size:12.5px;color:#5C4A3E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ q.sub }}</span></span><span style="font-size:12px;color:#5C4A3E">{{ q.age }}</span></div></sc-for>
+            </div>
+          </div>
+          <div style="padding:20px 28px;display:flex;flex-direction:column;gap:14px;min-height:0">
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;color:#5C4A3E">3 daripada 12 · menunggu 6 minit</span><span style="font-size:13px;color:#5C4A3E">Gambar · Bingkai "Tema"</span></div>
+            <div style="align-self:center;background:#FFFFFF;padding:10px 10px 0;box-shadow:0 18px 34px -18px rgba(43,27,24,.6);width:340px"><div style="height:300px;background:repeating-linear-gradient(135deg,#C9B79F 0 9px,#D6C6B0 9px 18px);outline:1px solid #B98A3E;outline-offset:-6px"></div><div style="padding:10px 0 12px;text-align:center;font:italic 500 18px 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</div></div>
+            <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:500">Syafiqah</span><span style="font-size:14.5px;line-height:1.5">Meja 7 paling ceria malam ni!</span></div>
+            <div style="display:flex;gap:10px;margin-top:auto"><span style="flex:1;height:52px;border-radius:12px;background:#4F5D2A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:10px;font:500 15px Jost"><span style="display:flex">{{ i.check }}</span>Luluskan<span style="height:24px;min-width:24px;padding:0 6px;border-radius:6px;border:1px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:12px">A</span></span><span style="flex:1;height:52px;border-radius:12px;border:1px solid #5C4A3E;color:#2B1B18;display:flex;align-items:center;justify-content:center;gap:10px;font:500 15px Jost"><span style="display:flex">{{ i.x }}</span>Tolak<span style="height:24px;min-width:24px;padding:0 6px;border-radius:6px;border:1px solid rgba(43,27,24,.35);display:flex;align-items:center;justify-content:center;font-size:12px">H</span></span></div>
+            <div style="display:flex;gap:16px;font-size:12.5px;color:#5C4A3E;flex-wrap:wrap"><sc-for list="{{ keys }}" as="k" hint-placeholder-count="5"><span style="display:flex;align-items:center;gap:6px"><span style="height:22px;min-width:22px;padding:0 6px;border-radius:5px;border:1px solid rgba(43,27,24,.3);background:#FBF7F0;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:#2B1B18">{{ k.k }}</span>{{ k.v }}</span></sc-for></div>
+          </div>
+        </div>
+        <div style="position:absolute;left:236px;bottom:20px;min-height:50px;padding:6px 6px 6px 18px;border-radius:12px;background:#2B1B18;color:#F5EDE0;display:flex;align-items:center;gap:14px;font-size:14px;box-shadow:0 12px 24px -10px rgba(15,10,9,.6)">Kenangan Hazig diluluskan.<span style="height:38px;padding:0 14px;border-radius:9px;border:1px solid rgba(245,237,224,.4);display:flex;align-items:center;gap:8px">Buat asal<span style="font-size:11.5px;color:#E4D8CC">Z</span></span></div>
+      </div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:520px;padding-top:34px;font-size:14px;line-height:1.6;color:#3E2E28">
+      <span style="font:500 24px 'Cormorant Garamond',serif;color:#2B1B18">Papan kekunci</span>
+      <sc-for list="{{ keyNotes }}" as="n" hint-placeholder-count="5"><span style="padding:8px 0;border-top:1px solid rgba(107,33,25,.12)">{{ n }}</span></sc-for>
+    </div>
+  </div>
+  <div style="display:flex;gap:22px;align-items:flex-start">
+    <sc-for list="{{ queuePhones }}" as="p" hint-placeholder-count="6">
+      <div style="display:flex;flex-direction:column;gap:10px;width:273px"><span style="font:500 20px/1.2 'Cormorant Garamond',serif;min-height:48px">{{ p.label }}</span>
+        <div style="position:relative;width:273px;height:591px"><div style="position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(.7);transform-origin:0 0;border-radius:28px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+          <div style="height:44px;flex:0 0 44px;background:#EADFCF;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5C4A3E">warkah.web.app/…/admin/semakan</div>
+          <sc-if value="{{ p.normalHead }}"><div style="height:58px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid rgba(107,33,25,.13)"><span style="flex:1;font:500 22px 'Cormorant Garamond',serif">Semakan</span><span style="font-size:13px;color:#5C4A3E">{{ p.count }}</span><span style="height:40px;padding:0 12px;border-radius:9px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;font-size:13.5px;color:#6B2119">Pilih</span></div></sc-if>
+          <sc-if value="{{ p.selectHead }}"><div style="height:58px;display:flex;align-items:center;gap:10px;padding:0 8px 0 14px;border-bottom:1px solid rgba(107,33,25,.13);background:#F1E6DA"><span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#6B2119">{{ i.x }}</span><span style="flex:1;font-size:16px;font-weight:500">{{ p.selCount }}</span><span style="height:40px;padding:0 12px;border-radius:9px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;font-size:13.5px;color:#6B2119">Pilih semua 12</span></div></sc-if>
+          <sc-if value="{{ p.newChip }}"><div style="display:flex;justify-content:center;padding:8px 0 0"><span style="height:40px;padding:0 16px;border-radius:999px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;gap:6px;font-size:13.5px">↓ 6 baru di hujung baris</span></div></sc-if>
+          <div style="flex:1;min-height:0;padding:10px 12px;display:flex;flex-direction:column;gap:10px;overflow:hidden">
+            <sc-if value="{{ p.isEmpty }}"><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:0 20px"><span style="width:72px;height:72px;border-radius:50%;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;justify-content:center;font-size:30px;color:#4F5D2A">{{ p.emptyIcon }}</span><span style="font:500 30px/1.1 'Cormorant Garamond',serif">{{ p.emptyTitle }}</span><span style="font-size:15px;line-height:1.55;color:#3E2E28">{{ p.emptyBody }}</span><sc-if value="{{ p.emptyBtn }}"><span style="margin-top:8px;width:100%;height:50px;border-radius:12px;border:1px solid #6B2119;color:#6B2119;display:flex;align-items:center;justify-content:center;font:500 15px Jost">{{ p.emptyBtn }}</span></sc-if></div></sc-if>
+            <sc-for list="{{ p.rows }}" as="r" hint-placeholder-count="5">
+              <div style="position:relative;border-radius:14px;overflow:hidden;min-height:104px;background:{{ r.under }}">
+                <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:{{ r.underAlign }};padding:0 22px;color:#FFFFFF;gap:8px;font:500 16px Jost"><span style="display:flex;font-size:20px">{{ r.underIcon }}</span>{{ r.underText }}</div>
+                <div style="position:relative;min-height:104px;background:#FBF7F0;border:{{ r.bd }};border-radius:14px;padding:10px;display:flex;gap:12px;align-items:center;transform:{{ r.tf }}">
+                  <sc-if value="{{ r.check }}"><span style="width:26px;height:26px;flex:0 0 26px;border-radius:7px;border:{{ r.cbd }};background:{{ r.cbg }};color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:16px">{{ r.cIcon }}</span></sc-if>
+                  <span style="width:80px;height:80px;flex:0 0 80px;background:{{ r.thumb }};display:flex;align-items:center;justify-content:center;font:italic 500 12px/1.25 'Cormorant Garamond',serif;color:#F5EDE0;padding:6px;text-align:center;overflow:hidden">{{ r.thumbText }}</span>
+                  <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:500">{{ r.name }}</span><span style="font-size:13px;color:#5C4A3E;line-height:1.4">{{ r.sub }}</span><span style="font-size:12px;color:#5C4A3E">{{ r.age }}</span></span>
+                  <sc-if value="{{ r.restore }}"><span style="flex:0 0 auto;height:44px;padding:0 10px;border-radius:10px;border:1px solid #6B2119;color:#6B2119;display:flex;align-items:center;font-size:13px">Paparkan semula</span></sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ p.selectBar }}"><div style="padding:10px 14px 16px;border-top:1px solid rgba(107,33,25,.13);display:flex;gap:8px"><span style="flex:1;height:52px;border-radius:12px;background:#4F5D2A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px Jost"><span style="display:flex">{{ i.check }}</span>{{ p.approveN }}</span><span style="flex:1;height:52px;border-radius:12px;border:1px solid #5C4A3E;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px Jost"><span style="display:flex">{{ i.x }}</span>{{ p.rejectN }}</span></div></sc-if>
+          <sc-if value="{{ p.undo }}"><div style="margin:0 12px 14px;min-height:50px;padding:6px 6px 6px 16px;border-radius:12px;background:#2B1B18;color:#F5EDE0;display:flex;align-items:center;gap:10px;font-size:14px"><span style="flex:1">{{ p.undo }}</span><span style="height:38px;padding:0 12px;border-radius:9px;border:1px solid rgba(245,237,224,.4);display:flex;align-items:center">Buat asal</span></div></sc-if>
+          <sc-if value="{{ p.dialog }}">
+            <div style="position:absolute;inset:0;background:rgba(15,10,9,.45)"></div>
+            <div style="position:absolute;left:0;right:0;bottom:0;background:#FBF7F0;border-radius:20px 20px 0 0;padding:20px 20px 22px;display:flex;flex-direction:column;gap:12px">
+              <span style="font:500 26px/1.15 'Cormorant Garamond',serif">Luluskan semua 12 kenangan?</span>
+              <span style="font-size:14.5px;line-height:1.55;color:#3E2E28">12 kenangan yang menunggu sekarang akan dipaparkan di dinding untuk semua tetamu. Kenangan yang tiba selepas ini tidak termasuk. Anda boleh membuat asal selama 6 saat.</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:#5C4A3E"><span>8 gambar</span>·<span>3 ucapan</span>·<span>1 nota suara</span></div>
+              <span style="height:52px;border-radius:12px;background:#4F5D2A;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font:500 15px Jost">Luluskan 12</span>
+              <span style="height:48px;border-radius:12px;border:1px solid rgba(107,33,25,.3);color:#6B2119;display:flex;align-items:center;justify-content:center;font-size:15px">Batal</span>
+            </div>
+          </sc-if>
+        </div></div>
+        <span style="font-size:12.5px;line-height:1.5;color:#3E2E28">{{ p.note }}</span>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section id="busy" data-screen-label="Busiest moment" style="display:flex;flex-direction:column;gap:20px;max-width:1800px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Waktu paling sibuk · 40 kenangan dalam 10 minit</span><span style="font-size:14px;color:#5C4A3E">After the cake cutting. How one person clears it from a phone in about 3 minutes.</span></div>
+  <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px">
+    <sc-for list="{{ busy }}" as="b" hint-placeholder-count="5"><div style="border-top:1px solid rgba(107,33,25,.2);padding-top:12px;display:flex;flex-direction:column;gap:6px"><span style="font-size:12.5px;color:#6B2119;font-variant-numeric:tabular-nums">{{ b.t }}</span><span style="font:500 20px/1.2 'Cormorant Garamond',serif">{{ b.k }}</span><span style="font-size:13.5px;line-height:1.55;color:#3E2E28">{{ b.v }}</span></div></sc-for>
+  </div>
+</section>
+
+<section id="sheet" data-screen-label="Memory sheet" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Helaian kenangan · setiap jenis &amp; status</span><span style="font-size:14px;color:#5C4A3E">Waiting: Luluskan, Tolak. Live: Sembunyikan. Hidden: Paparkan semula. Any status: Padam, at the bottom, away from the main actions.</span></div>
+  <div style="display:flex;gap:22px;align-items:flex-start">
+    <sc-for list="{{ sheets }}" as="s" hint-placeholder-count="6">
+      <div style="display:flex;flex-direction:column;gap:10px;width:310px"><span style="font:500 20px 'Cormorant Garamond',serif">{{ s.label }}</span>
+        <div style="background:#FBF7F0;border-radius:18px;box-shadow:0 18px 36px -18px rgba(43,27,24,.5),0 0 0 1px rgba(107,33,25,.1);padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="height:26px;padding:0 10px;border-radius:999px;display:flex;align-items:center;gap:6px;font-size:12.5px;background:{{ s.stBg }};color:{{ s.stFg }};border:{{ s.stBd }}"><span style="display:flex;font-size:13px">{{ s.stIcon }}</span>{{ s.status }}</span><span style="height:40px;padding:0 6px;display:flex;align-items:center;gap:5px;font-size:13.5px;color:#6B2119"><span style="display:flex">{{ i.x }}</span>Tutup</span></div>
+          <sc-if value="{{ s.isPhoto }}"><div style="align-self:center;width:200px;background:#FFFFFF;padding:7px 7px 0;box-shadow:0 10px 22px -14px rgba(43,27,24,.5)"><div style="height:200px;background:repeating-linear-gradient(135deg,#C9B79F 0 8px,#D6C6B0 8px 16px);outline:1px solid #B98A3E;outline-offset:-5px"></div><div style="padding:7px 0 8px;text-align:center;font:italic 500 14px 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</div></div></sc-if>
+          <sc-if value="{{ s.isStrip }}"><div style="align-self:center;width:104px;background:#FFFFFF;padding:5px;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 22px -14px rgba(43,27,24,.5)"><span style="height:70px;background:repeating-linear-gradient(135deg,#C9B79F 0 5px,#D6C6B0 5px 10px)"></span><span style="height:70px;background:repeating-linear-gradient(135deg,#C9B79F 0 5px,#D6C6B0 5px 10px)"></span><span style="height:70px;background:repeating-linear-gradient(135deg,#C9B79F 0 5px,#D6C6B0 5px 10px)"></span><span style="text-align:center;font:italic 500 11px 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</span></div></sc-if>
+          <sc-if value="{{ s.isWish }}"><div style="background:#6B2119;outline:1px solid #B98A3E;outline-offset:-6px;padding:28px 18px;text-align:center;font:italic 500 19px/1.4 'Cormorant Garamond',serif;color:#F5EDE0">Semoga bahagia hingga ke Jannah. Doa kami sentiasa.</div></sc-if>
+          <sc-if value="{{ s.isVoice }}"><div style="display:flex;align-items:center;gap:12px;padding:14px 10px;border-radius:12px;border:1px solid rgba(107,33,25,.15)"><span style="width:52px;height:52px;flex:0 0 52px;border-radius:50%;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:20px">{{ i.play }}</span><div style="flex:1;display:flex;align-items:center;gap:2px;height:36px;overflow:hidden"><sc-for list="{{ wave }}" as="w" hint-placeholder-count="26"><span style="flex:0 0 3px;border-radius:2px;height:{{ w }};background:#B88F86"></span></sc-for></div><span style="font-size:13px;color:#5C4A3E">0:12</span></div></sc-if>
+          <sc-if value="{{ s.isVideo }}"><div style="height:160px;background:repeating-linear-gradient(135deg,#3A2B26 0 10px,#33251F 10px 20px);display:flex;align-items:center;justify-content:center;position:relative"><span style="width:56px;height:56px;border-radius:50%;background:rgba(245,237,224,.9);color:#2B1B18;display:flex;align-items:center;justify-content:center;font-size:22px">{{ i.play }}</span><span style="position:absolute;left:8px;bottom:8px;height:24px;padding:0 9px;border-radius:999px;background:rgba(15,10,9,.7);color:#F5EDE0;font-size:12px;display:flex;align-items:center">0:15 · bunyi dimatikan</span></div></sc-if>
+          <div style="display:flex;flex-direction:column;gap:3px"><div style="display:flex;justify-content:space-between;font-size:15px"><span style="font-weight:500">{{ s.name }}</span><span style="font-size:12.5px;color:#5C4A3E">{{ s.time }}</span></div><span style="font-size:14px;line-height:1.5">{{ s.msg }}</span></div>
+          <div style="display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#5C4A3E"><sc-for list="{{ s.meta }}" as="m" hint-placeholder-count="2"><span>{{ m }}</span></sc-for></div>
+          <sc-if value="{{ s.comments }}"><div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(107,33,25,.12);padding-top:10px"><span style="font-size:13.5px;font-weight:500">Komen · 2</span><sc-for list="{{ commentsList }}" as="c" hint-placeholder-count="2"><div style="display:flex;align-items:flex-start;gap:8px"><span style="flex:1;font-size:13.5px;line-height:1.45"><b style="font-weight:500">{{ c.n }}</b> {{ c.t }}</span><span style="height:36px;padding:0 10px;border-radius:8px;border:1px solid rgba(107,33,25,.2);display:flex;align-items:center;gap:5px;font-size:12.5px;color:#5C4A3E;white-space:nowrap"><span style="display:flex">{{ i.trash }}</span>Padam komen</span></div></sc-for></div></sc-if>
+          <div style="display:flex;gap:8px;border-top:1px solid rgba(107,33,25,.12);padding-top:12px"><sc-for list="{{ s.actions }}" as="a" hint-placeholder-count="2"><span style="flex:1;height:50px;border-radius:12px;background:{{ a.bg }};color:{{ a.fg }};border:{{ a.bd }};display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px Jost"><span style="display:flex">{{ a.icon }}</span>{{ a.t }}</span></sc-for></div>
+          <span style="align-self:center;min-height:44px;display:flex;align-items:center;gap:6px;font-size:14px;color:#8A2A1C"><span style="display:flex">{{ i.trash }}</span><span style="border-bottom:1px solid rgba(138,42,28,.4)">Padam kenangan</span></span>
+        </div>
+      </div>
+    </sc-for>
+    <div style="display:flex;flex-direction:column;gap:10px;width:330px"><span style="font:500 20px 'Cormorant Garamond',serif">Padam · sahkan</span>
+      <div style="background:#FBF7F0;border-radius:18px;padding:22px;box-shadow:0 18px 36px -16px rgba(43,27,24,.5),0 0 0 1px rgba(107,33,25,.12);display:flex;flex-direction:column;gap:12px">
+        <span style="display:flex;font-size:26px;color:#8A2A1C">{{ i.alert }}</span>
+        <span style="font:500 26px/1.15 'Cormorant Garamond',serif">Padam kenangan ini?</span>
+        <span style="font-size:14.5px;line-height:1.55">Gambar Syafiqah, 14 reaksi dan 2 komen akan dipadam untuk selamanya. Ini tidak boleh dibuat asal.</span>
+        <span style="font-size:13px;color:#5C4A3E;line-height:1.5">Mahu sorok sahaja? Sembunyikan boleh dibuat asal.</span>
+        <div style="display:flex;gap:10px;margin-top:4px"><span style="flex:1;height:50px;border-radius:12px;border:1px solid rgba(107,33,25,.3);color:#6B2119;display:flex;align-items:center;justify-content:center;font-size:15px">Batal</span><span style="flex:1;height:50px;border-radius:12px;background:#8A2A1C;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font:500 15px Jost">Padam</span></div>
+      </div>
+      <span style="font-size:12.5px;line-height:1.5;color:#3E2E28">Focus starts on Batal. The dialog says exactly what goes and offers the reversible alternative. Deleting a comment uses the same pattern, shorter.</span>
+    </div>
+  </div>
+</section>
+
+<section id="kuiz" data-screen-label="Quiz editor" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Kuiz · Teka Pengantin</span><span style="font-size:14px;color:#5C4A3E">Add, edit, reorder and delete questions, with the guest view beside them.</span></div>
+  <div style="display:flex;gap:30px;align-items:flex-start">
+    <div style="display:grid;grid-template-columns:420px 360px;gap:20px;background:#F5EDE0;border-radius:14px;padding:24px;box-shadow:0 0 0 1px rgba(107,33,25,.12)">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:500 26px 'Cormorant Garamond',serif">Soalan · 4</span><span style="height:40px;padding:0 14px;border-radius:10px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;font-size:14px">+ Tambah soalan</span></div>
+        <sc-for list="{{ quizList }}" as="q" hint-placeholder-count="4"><div style="min-height:60px;border-radius:12px;background:{{ q.bg }};border:{{ q.bd }};display:flex;align-items:center;gap:8px;padding:0 6px 0 4px"><span style="width:36px;height:44px;display:flex;align-items:center;justify-content:center;color:#5C4A3E;font-size:16px;cursor:grab" aria-label="Seret untuk susun">⋮⋮</span><span style="font:500 18px 'Cormorant Garamond',serif;color:#6B2119;width:22px">{{ q.n }}</span><span style="flex:1;font-size:14px;line-height:1.4">{{ q.t }}</span><span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#5C4A3E">{{ i.dotsV }}</span></div></sc-for>
+        <span style="font-size:12.5px;color:#5C4A3E;line-height:1.5">Drag the handle, or use the ⋯ menu: Naik, Turun, Padam. Deleting a question shows an undo toast.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;background:#FBF7F0;border-radius:14px;padding:16px;border:1px solid rgba(107,33,25,.13)">
+        <span style="font-size:13px;color:#5C4A3E">Sunting soalan 2</span>
+        <div style="min-height:72px;border-radius:10px;background:#FFFFFF;border:1.5px solid #6B2119;padding:10px 12px;font-size:15px;line-height:1.45">Di manakah Aiman dan Alyana mula-mula bertemu?</div>
+        <sc-for list="{{ quizOpts }}" as="o" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:8px"><span style="width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center"><span style="width:22px;height:22px;border-radius:50%;border:{{ o.rbd }};display:flex;align-items:center;justify-content:center"><span style="width:10px;height:10px;border-radius:50%;background:{{ o.dot }}"></span></span></span><div style="flex:1;min-height:44px;border-radius:10px;background:#FFFFFF;border:1px solid rgba(107,33,25,.22);display:flex;align-items:center;padding:0 12px;font-size:14.5px">{{ o.t }}</div></div></sc-for>
+        <span style="font-size:12.5px;color:#5C4A3E">Pilih jawapan betul · 2 hingga 4 pilihan</span>
+        <div style="min-height:60px;border-radius:10px;background:#FFFFFF;border:1px solid rgba(107,33,25,.22);padding:10px 12px;font-size:14px;line-height:1.45;color:#3E2E28">Mereka duduk semeja dalam kelas Kimia.</div>
+        <span style="font-size:12.5px;color:#5C4A3E">Penerangan selepas menjawab (pilihan)</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 20px 'Cormorant Garamond',serif">Pratonton tetamu</span><div style="border-radius:22px;overflow:hidden;box-shadow:0 0 0 7px #2B1B18"><dc-import name="GuestWall" variant="quiz" quiz="q" scale="{{ 0.62 }}" hint-size="242px,523px"></dc-import></div></div>
+    <div style="display:flex;flex-direction:column;gap:10px;width:273px"><span style="font:500 20px 'Cormorant Garamond',serif">Kosong</span>
+      <div style="background:#F5EDE0;border-radius:18px;box-shadow:0 0 0 1px rgba(107,33,25,.12);padding:28px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center"><span style="font:500 28px/1.1 'Cormorant Garamond',serif">Belum ada soalan</span><span style="font-size:14.5px;line-height:1.55;color:#3E2E28">Tulis beberapa soalan tentang kisah anda berdua. Kuiz hanya muncul kepada tetamu apabila ada sekurang-kurangnya satu soalan.</span><span style="width:100%;height:50px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font:500 15px Jost">Tambah soalan pertama</span><span style="font-size:13px;color:#6B2119;border-bottom:1px solid #B98A3E">Lihat contoh soalan</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="muat" data-screen-label="Downloads" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Muat turun</span><span style="font-size:14px;color:#5C4A3E">What each package includes is said in words. Locked rows name the package and link nowhere but the upgrade page.</span></div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px">
+    <sc-for list="{{ downloads }}" as="d" hint-placeholder-count="3">
+      <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">{{ d.pkg }}</span>
+        <div style="background:#F5EDE0;border-radius:16px;box-shadow:0 0 0 1px rgba(107,33,25,.12);padding:6px 18px">
+          <sc-for list="{{ d.rows }}" as="r" hint-placeholder-count="6"><div style="min-height:64px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(107,33,25,.1);padding:8px 0"><span style="display:flex;font-size:20px;color:{{ r.ic }}">{{ r.icon }}</span><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:15px;color:{{ r.fg }}">{{ r.t }}</span><span style="font-size:12.5px;color:#5C4A3E">{{ r.s }}</span></span><sc-if value="{{ r.btn }}"><span style="height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(107,33,25,.3);color:#6B2119;display:flex;align-items:center;font-size:14px;white-space:nowrap">{{ r.btn }}</span></sc-if></div></sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section id="tetapan" data-screen-label="Settings" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Tetapan · mengikut tujuan</span></div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start">
+    <sc-for list="{{ settings }}" as="g" hint-placeholder-count="5">
+      <div style="background:#F5EDE0;border-radius:16px;box-shadow:0 0 0 1px rgba(107,33,25,.12);padding:16px 18px;display:flex;flex-direction:column;gap:4px">
+        <span style="font:500 24px 'Cormorant Garamond',serif">{{ g.k }}</span><span style="font-size:13px;color:#5C4A3E;padding-bottom:4px">{{ g.s }}</span>
+        <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3"><div style="min-height:58px;display:flex;align-items:center;gap:12px;border-top:1px solid rgba(107,33,25,.1);padding:8px 0"><span style="flex:1;display:flex;flex-direction:column"><span style="font-size:14.5px">{{ r.t }}</span><span style="font-size:12.5px;color:#5C4A3E;line-height:1.4">{{ r.s }}</span></span><sc-if value="{{ r.sw }}"><span style="font-size:12.5px;color:#5C4A3E">{{ r.state }}</span><span style="width:52px;height:30px;flex:0 0 52px;border-radius:999px;background:{{ r.bg }};position:relative"><span style="position:absolute;top:4px;left:{{ r.x }};width:22px;height:22px;border-radius:50%;background:#FBF7F0"></span></span></sc-if><sc-if value="{{ r.val }}"><span style="height:40px;padding:0 12px;border-radius:10px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;font-size:13.5px;color:#6B2119;white-space:nowrap">{{ r.val }}</span></sc-if></div></sc-for>
+        <sc-if value="{{ g.frames }}"><div style="display:flex;gap:8px;padding-top:8px;flex-wrap:wrap"><sc-for list="{{ frames }}" as="f" hint-placeholder-count="4"><div style="width:72px;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:72px;height:88px;background:#FFFFFF;padding:5px 5px 14px;box-shadow:0 0 0 {{ f.ring }} #6B2119,0 6px 14px -8px rgba(43,27,24,.5);opacity:{{ f.op }}"><div style="height:100%;background:repeating-linear-gradient(135deg,#E2D6C2 0 5px,#EBE1D1 5px 10px);outline:1px solid {{ f.c }};outline-offset:-3px"></div></div><span style="font-size:11.5px;text-align:center;color:{{ f.fg }}">{{ f.t }}</span></div></sc-for><div style="width:72px;height:88px;border-radius:6px;border:1px dashed rgba(107,33,25,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;color:#6B2119;text-align:center">+<span>Bingkai sendiri</span></div></div></sc-if>
+      </div>
+    </sc-for>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 20px 'Cormorant Garamond',serif">Tutup muat naik · sahkan dengan tenang</span>
+      <div style="background:#FBF7F0;border-radius:18px;padding:22px;box-shadow:0 18px 36px -16px rgba(43,27,24,.5),0 0 0 1px rgba(107,33,25,.12);display:flex;flex-direction:column;gap:12px">
+        <span style="font:500 26px/1.15 'Cormorant Garamond',serif">Tutup muat naik?</span>
+        <span style="font-size:14.5px;line-height:1.55">Tetamu tidak boleh menghantar kenangan baru. Mereka masih boleh melihat dinding, memberi reaksi dan menulis komen. Anda boleh membukanya semula bila-bila masa.</span>
+        <div style="display:flex;gap:10px;margin-top:4px"><span style="flex:1;height:50px;border-radius:12px;border:1px solid rgba(107,33,25,.3);color:#6B2119;display:flex;align-items:center;justify-content:center;font-size:15px">Batal</span><span style="flex:1;height:50px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font:500 15px Jost">Tutup muat naik</span></div>
+      </div>
+      <span style="font-size:12.5px;line-height:1.5;color:#3E2E28">Maroon, not error red: the action is reversible. Kenangan menunggu stay in Semakan.</span>
+    </div>
+  </div>
+</section>
+
+<section id="errors" data-screen-label="Errors" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Ralat &amp; rangkaian</span><span style="font-size:14px;color:#5C4A3E">Actions are optimistic and roll back with words if the server refuses.</span></div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px">
+    <sc-for list="{{ errors }}" as="e" hint-placeholder-count="4">
+      <div style="display:flex;flex-direction:column;gap:12px"><span style="font:500 21px 'Cormorant Garamond',serif">{{ e.k }}</span>
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:{{ e.bg }};box-shadow:{{ e.rule }};border:{{ e.bd }}"><span style="display:flex;font-size:20px;color:{{ e.c }};padding-top:1px">{{ e.icon }}</span><span style="flex:1;display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.5"><span style="font-weight:500;color:{{ e.c }}">{{ e.title }}</span><span>{{ e.body }}</span></span><sc-if value="{{ e.btn }}"><span style="align-self:center;height:42px;padding:0 12px;border-radius:10px;border:1px solid {{ e.c }};color:{{ e.c }};display:flex;align-items:center;font-size:14px;white-space:nowrap">{{ e.btn }}</span></sc-if></div>
+        <span style="font-size:13.5px;line-height:1.55;color:#3E2E28">{{ e.note }}</span>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display:flex;gap:30px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:10px;width:312px"><span style="font:500 21px 'Cormorant Garamond',serif">Sesi tamat semasa menyemak</span>
+      <div style="position:relative;width:312px;height:675px"><div style="position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(.8);transform-origin:0 0;border-radius:28px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.45),0 0 0 1px rgba(43,27,24,.08);display:flex;flex-direction:column">
+        <div style="height:44px;flex:0 0 44px;background:#EADFCF;display:flex;align-items:center;justify-content:center;font-size:12px;color:#5C4A3E">warkah.web.app/…/admin/semakan</div>
+        <div style="flex:1;background:rgba(15,10,9,.35)"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;background:#FBF7F0;border-radius:20px 20px 0 0;padding:22px 22px 24px;display:flex;flex-direction:column;gap:12px">
+          <span style="display:flex;font-size:24px;color:#5C4A3E">{{ i.lock }}</span>
+          <span style="font:500 28px/1.1 'Cormorant Garamond',serif">Sila log masuk semula</span>
+          <span style="font-size:14.5px;line-height:1.55;color:#3E2E28">Sesi anda telah tamat. Anda akan kembali ke kenangan 7 daripada 12, dan tindakan yang belum dihantar masih disimpan.</span>
+          <div style="min-height:50px;border-radius:12px;background:#FFFFFF;border:1px solid rgba(107,33,25,.28);display:flex;align-items:center;padding:0 14px;font-size:15.5px">aiman.alyana@gmail.com</div>
+          <span style="height:52px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font:500 15px Jost">Hantar kod</span>
+        </div>
+      </div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6;color:#3E2E28;padding-top:34px;max-width:620px">
+      <sc-for list="{{ errNotes }}" as="n" hint-placeholder-count="4"><span style="padding:8px 0;border-top:1px solid rgba(107,33,25,.12)">{{ n }}</span></sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="packages" data-screen-label="Package states" style="display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Keadaan pakej</span></div>
+  <div style="display:grid;grid-template-columns:220px repeat(4,minmax(0,1fr));font-size:14px;line-height:1.5;max-width:1900px">
+    <sc-for list="{{ pkgHead }}" as="h" hint-placeholder-count="5"><div style="padding:8px 12px 8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">{{ h }}</div></sc-for>
+    <sc-for list="{{ pkgCells }}" as="c" hint-placeholder-count="30"><div style="padding:10px 14px 10px 0;border-top:1px solid rgba(107,33,25,.1);color:{{ c.fg }};font-weight:{{ c.fw }}">{{ c.t }}</div></sc-for>
+  </div>
+</section>
+
+<section id="checks" data-screen-label="Accessibility" style="display:flex;flex-direction:column;gap:14px;max-width:1300px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Teks besar, gerakan &amp; kontras</span></div>
+  <sc-for list="{{ checks }}" as="c" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;padding:10px 0;border-top:1px solid rgba(107,33,25,.12);font-size:14.5px;line-height:1.55"><span style="font-weight:500">{{ c.k }}</span><span style="color:#3E2E28">{{ c.v }}</span></div></sc-for>
+</section>
+
+<section id="copy" data-screen-label="Copy deck" style="display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Dek teks · BM &amp; EN</span></div>
+  <div style="display:grid;grid-template-columns:170px 200px minmax(0,1fr) minmax(0,1fr);font-size:14px;line-height:1.5;max-width:1800px">
+    <div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Skrin</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Unsur</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">BM</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">EN</div>
+    <sc-for list="{{ copy }}" as="c" hint-placeholder-count="40">
+      <div style="padding:10px 12px 10px 0;border-top:1px solid rgba(107,33,25,.1);font-size:13px;color:#6B2119">{{ c.s }}</div>
+      <div style="padding:10px 12px 10px 0;border-top:1px solid rgba(107,33,25,.1);font-size:13px;color:#5C4A3E">{{ c.k }}</div>
+      <div style="padding:10px 16px 10px 0;border-top:1px solid rgba(107,33,25,.1)">{{ c.bm }}</div>
+      <div style="padding:10px 0;border-top:1px solid rgba(107,33,25,.1);color:#3E2E28">{{ c.en }}</div>
+    </sc-for>
+  </div>
+</section>
+
+<section id="questions" data-screen-label="Open questions" style="display:flex;flex-direction:column;gap:14px;max-width:1200px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Soalan terbuka</span></div>
+  <sc-for list="{{ questions }}" as="q" hint-placeholder-count="7"><div style="display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid rgba(107,33,25,.1);font-size:15px;line-height:1.55"><span style="font:500 22px 'Cormorant Garamond',serif;color:#6B2119">{{ q.n }}</span><span>{{ q.q }}</span></div></sc-for>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const h = React.createElement;
+    const ic = (d) => h('svg', { viewBox: '0 0 24 24', width: '1em', height: '1em', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }, ...d.map(([t, a], j) => h(t, { key: j, ...a })));
+    const i = {
+      check: ic([['path', { d: 'M5 12l5 5 9-10' }]]), x: ic([['path', { d: 'M6 6l12 12M18 6L6 18' }]]),
+      alert: ic([['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M12 7.5v5.5M12 16.5v.01' }]]),
+      lock: ic([['rect', { x: 5, y: 11, width: 14, height: 9, rx: 2 }], ['path', { d: 'M8 11V8a4 4 0 018 0v3' }]]),
+      clock: ic([['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M12 7v5l3 2' }]]),
+      eyeOff: ic([['path', { d: 'M3 3l18 18M10.6 6.1A10 10 0 0112 6c6.5 0 10 6 10 6a17 17 0 01-3.2 3.9M6.6 7.6A17 17 0 002 12s3.5 6 10 6a9.6 9.6 0 004.4-1' }]]),
+      eye: ic([['path', { d: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z' }], ['circle', { cx: 12, cy: 12, r: 3 }]]),
+      trash: ic([['path', { d: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13' }]]),
+      play: ic([['path', { d: 'M8 5.5v13l11-6.5z', fill: 'currentColor' }]]),
+      offline: ic([['path', { d: 'M3 3l18 18M8.5 16.5a5 5 0 017 0M5 12.5a10 10 0 015-2.6M14.5 10a10 10 0 014.5 2.5M12 20h.01' }]]),
+      slow: ic([['path', { d: 'M12 4a8 8 0 108 8' }], ['path', { d: 'M12 8v4l2 2' }]]),
+      download: ic([['path', { d: 'M12 4v11M7 10l5 5 5-5M5 20h14' }]]),
+      dotsV: ic([['circle', { cx: 6, cy: 12, r: 1, fill: 'currentColor' }], ['circle', { cx: 12, cy: 12, r: 1, fill: 'currentColor' }], ['circle', { cx: 18, cy: 12, r: 1, fill: 'currentColor' }]]),
+    };
+    const INK = '#6B2119', OK = '#4F5D2A', ERR = '#8A2A1C';
+    const S = (arr) => arr.map((t, n) => ({ n: n + 1, t }));
+    const tasks = [
+      { k: 'Luluskan satu', phone: '1', laptop: '1', steps: S(['Leret ke kanan pada kenangan (atau ketik, kemudian Luluskan)']) },
+      { k: 'Luluskan beberapa', phone: '2+n', laptop: '2', steps: S(['Tekan lama satu kenangan', 'Ketik yang lain', 'Luluskan n']) },
+      { k: 'Luluskan semua yang menunggu', phone: '3', laptop: '3', steps: S(['Pilih', 'Pilih semua 12', 'Luluskan 12 (sahkan dengan kiraan)']) },
+      { k: 'Sembunyikan satu', phone: '2', laptop: '2', steps: S(['Ketik kenangan di dinding atau Ringkasan', 'Sembunyikan (buat asal 6 saat)']) },
+      { k: 'Tutup muat naik', phone: '3', laptop: '3', steps: S(['Tetapan', 'Suis Muat naik', 'Tutup muat naik (sahkan)']) },
+      { k: 'Muat turun ZIP', phone: '2', laptop: '2', steps: S(['Muat turun', 'Muat turun ZIP']) },
+    ];
+    const navItems = [['Ringkasan', ''], ['Semakan', '12'], ['Kuiz', ''], ['Muat turun', ''], ['Tetapan', '']];
+    const nav = (on) => navItems.map(([t, badge]) => ({ t, badge, bg: t === on ? '#F1E6DA' : 'transparent', fg: t === on ? INK : '#2B1B18', bd: t === on ? '#B98A3E' : 'transparent', bBg: badge ? INK : 'transparent', bFg: '#F5EDE0' }));
+    const navPhone = nav('Ringkasan').map(n => ({ ...n, fg: n.t === 'Ringkasan' ? INK : '#5C4A3E' }));
+    const statusCounts = [{ n: 186, k: 'Langsung', s: 'di dinding' }, { n: 12, k: 'Menunggu', s: 'perlu semakan' }, { n: 3, k: 'Disembunyikan', s: 'tidak dipaparkan' }];
+    const typeCounts = [{ n: 128, k: 'gambar' }, { n: 41, k: 'ucapan' }, { n: 19, k: 'nota suara' }, { n: 13, k: 'video' }];
+    const summaryPhones = [
+      { label: 'Telefon · Kenang Percuma', sub: 'Hari ini · tamat dalam 2 hari', next: '3 kenangan menunggu semakan', nextSub: 'Yang paling lama: 4 minit', nextBtn: 'Mula semak', limit: true, banner: false, counts: [{ n: 8, k: 'Langsung' }, { n: 3, k: 'Menunggu' }, { n: 0, k: 'Disembunyikan' }], note: 'Free: "Baki 2 gambar" with the bar, and a line that wishes and voice are never capped. Days left in the header.' },
+      { label: 'Telefon · muat naik ditutup', sub: 'Muat naik ditutup · dinding dibuka', next: 'Muat turun kenangan anda', nextSub: '201 kenangan · Kenang Warkah Penuh', nextBtn: 'Pergi ke Muat turun', limit: false, banner: true, counts: [{ n: 186, k: 'Langsung' }, { n: 0, k: 'Menunggu' }, { n: 3, k: 'Disembunyikan' }], note: 'With uploads closed and nothing waiting, the next thing becomes downloading. The banner offers "Buka semula".' },
+    ];
+    const T = (c) => c === 'wish' ? '#6B2119' : (c === 'voice' ? '#B88F86' : 'repeating-linear-gradient(135deg,#C9B79F 0 6px,#D6C6B0 6px 12px)');
+    const Q = [
+      ['Hazig', 'Jalur 3 gambar', '7 min', 'photo', ''], ['Kak Ain', 'Ucapan · "Selamat pengantin baru…"', '6 min', 'wish', 'Selamat pengantin baru'], ['Syafiqah', 'Gambar · "Meja 7 paling ceria…"', '6 min', 'photo', ''],
+      ['Tok Wan', 'Nota suara · 0:12', '5 min', 'voice', '▶ 0:12'], ['Amir', 'Video · 0:15', '4 min', 'photo', ''], ['Farah', 'Gambar', '3 min', 'photo', ''], ['Mak Long', 'Ucapan · "Bahagia selalu…"', '2 min', 'wish', 'Bahagia selalu'],
+    ];
+    const queueLaptop = Q.map(([name, sub, age, type, text], n) => ({ name, sub, age, thumb: T(type), thumbText: text, bg: n === 2 ? '#F1E6DA' : (n === 0 ? 'rgba(79,93,42,.08)' : 'transparent'), ring: n === 2 ? 'inset 3px 0 0 ' + INK : 'none' }));
+    const keys = [{ k: 'J', v: 'seterusnya' }, { k: 'K', v: 'sebelumnya' }, { k: 'A', v: 'Luluskan' }, { k: 'H', v: 'Tolak / Sembunyikan' }, { k: 'X', v: 'pilih' }, { k: 'Z', v: 'buat asal' }, { k: '?', v: 'semua kekunci' }];
+    const keyNotes = [
+      'J/K move the focus ring; the selected memory shows large on the right. A approves; H is Tolak on a waiting memory and Sembunyikan on a live one (the same hidden status). Focus then moves to the next one.',
+      'Shortcuts are printed on the buttons and in a row under them, so nobody has to remember them. "?" opens the full list.',
+      'X toggles the focused memory into a selection; Shift+A approves the selection. Nothing is ever pre-selected, including after a refresh.',
+      'Z or the toast\u2019s "Buat asal" reverses the last action. Each action has its own toast; a new one replaces the old, and older actions stay undoable from the memory\u2019s sheet.',
+      'Shortcuts are off while typing in a field, and never act on a memory that is not visible.',
+    ];
+    const row = (q, o = {}) => ({ restore: false, name: q[0], sub: q[1], age: q[2], thumb: T(q[3]), thumbText: q[4], under: 'transparent', underText: '', underIcon: '', underAlign: 'flex-start', tf: 'none', bd: '1px solid rgba(107,33,25,.13)', check: false, cbd: '', cbg: '', cIcon: '', ...o });
+    const sel = (on) => ({ check: true, cbd: on ? '1.5px solid ' + INK : '1.5px solid rgba(107,33,25,.4)', cbg: on ? INK : 'transparent', cIcon: on ? i.check : '', bd: on ? '1.5px solid ' + INK : '1px solid rgba(107,33,25,.13)' });
+    const P = (o) => ({ normalHead: true, selectHead: false, newChip: false, isEmpty: false, rows: [], selectBar: false, undo: '', dialog: false, count: '12 menunggu', emptyIcon: i.check, emptyTitle: '', emptyBody: '', emptyBtn: '', ...o });
+    const queuePhones = [
+      P({ label: 'Leret ke kanan · Luluskan', rows: [row(Q[0], { under: OK, underText: 'Luluskan', underIcon: i.check, underAlign: 'flex-start', tf: 'translateX(120px)' }), row(Q[1]), row(Q[2]), row(Q[3]), row(Q[4])], note: 'Past a third of the width, the row commits on release. The green layer carries the icon and the word. Short swipes snap back.' }),
+      P({ label: 'Leret ke kiri · Tolak, dengan buat asal', rows: [row(Q[1], { under: '#5C4A3E', underText: 'Tolak', underIcon: i.x, underAlign: 'flex-end', tf: 'translateX(-120px)' }), row(Q[2]), row(Q[3]), row(Q[4])], undo: 'Kenangan Hazig diluluskan.', note: 'Tolak is warm grey, not error red: it is reversible. The undo bar from the previous swipe is still showing.' }),
+      P({ label: 'Pilih berbilang · tekan lama', normalHead: false, selectHead: true, selCount: '3 dipilih', rows: [row(Q[0], sel(true)), row(Q[1], sel(false)), row(Q[2], sel(true)), row(Q[3], sel(true)), row(Q[4], sel(false))], selectBar: true, approveN: 'Luluskan 3', rejectN: 'Tolak 3', note: 'A long-press starts selection with that memory. Taps then toggle. The buttons say the number.' }),
+      P({ label: '"Pilih semua" bertanya dengan jelas', normalHead: false, selectHead: true, selCount: '0 dipilih', rows: [row(Q[0], sel(false)), row(Q[1], sel(false)), row(Q[2], sel(false))], dialog: true, note: 'Says how many, which kinds, that new arrivals are not included, and that undo exists. The counts are frozen when the sheet opens.' }),
+      P({ label: 'Baris gilir kosong', isEmpty: true, emptyTitle: 'Semua sudah disemak', emptyBody: 'Kenangan baru akan muncul di sini. Anda boleh tutup halaman ini; kami tidak akan memaparkan apa-apa tanpa kelulusan anda.', emptyBtn: 'Lihat dinding', count: '0 menunggu', note: 'Calm and specific: nothing will go live without them.' }),
+      P({ label: 'Disembunyikan · 3', count: 'ditolak & disembunyikan', rows: [row(['Pak Cik Lan', 'Ditolak · 9.31 mlm', 'Gambar kabur', 'photo', ''], { restore: true }), row(['Kak Ain', 'Disembunyikan · 9.20 mlm', 'Ucapan', 'wish', 'Selamat'], { restore: true }), row(['Danial', 'Ditolak · 8.47 mlm', 'Video', 'photo', ''], { restore: true })], note: 'Tolak and Sembunyikan both land here and stay reversible. Reached from "Disembunyikan · 3" under the queue and on Ringkasan. Padam is the only final action.' }),
+      P({ label: 'Kelulusan dimatikan', isEmpty: true, emptyIcon: i.eye, emptyTitle: 'Kelulusan dimatikan', emptyBody: 'Kenangan tetamu dipaparkan terus di dinding. Anda masih boleh menyembunyikan atau memadam mana-mana kenangan.', emptyBtn: 'Hidupkan kelulusan', count: '', note: 'Says what happens instead and links to the setting. The Semakan tab keeps no badge.' }),
+    ];
+    const busy = [
+      { t: '9.40 mlm', k: '40 kenangan tiba', v: 'The Semakan badge counts up; the queue does not reorder under the finger. New arrivals join the end with a "6 baru di hujung baris" chip.' },
+      { t: '9.41', k: 'Leret, leret, leret', v: 'Oldest first, one swipe each: about 3 s per memory including a glance. Undo bars stack into the latest one.' },
+      { t: '9.43', k: 'Tapis jenis', v: 'Optional chips "Gambar · Ucapan · Suara · Video" let the couple clear all wishes (quick to read) in one select-all, then photos.' },
+      { t: '9.44', k: 'Pilih semua yang dilihat', v: 'For a trusted crowd: Pilih → Pilih semua → Luluskan n. The count is frozen at the moment of asking.' },
+      { t: '9.45', k: 'Selesai', v: '40 cleared in about 3–4 minutes by one person. If the other spouse reviews on a second device with the same login, the queue quietly refreshes and skips what was already decided.' },
+    ];
+    const st = {
+      waiting: { status: 'Menunggu', stIcon: i.clock, stBg: '#F6EBD6', stFg: '#6A4A12', stBd: '1px solid transparent', actions: [{ t: 'Luluskan', icon: i.check, bg: OK, fg: '#FFFFFF', bd: '1px solid ' + OK }, { t: 'Tolak', icon: i.x, bg: 'transparent', fg: '#2B1B18', bd: '1px solid #5C4A3E' }] },
+      live: { status: 'Langsung', stIcon: i.check, stBg: '#EEF0E2', stFg: '#3F4A1E', stBd: '1px solid transparent', actions: [{ t: 'Sembunyikan', icon: i.eyeOff, bg: 'transparent', fg: '#2B1B18', bd: '1px solid #5C4A3E' }] },
+      hidden: { status: 'Disembunyikan', stIcon: i.eyeOff, stBg: 'transparent', stFg: '#5C4A3E', stBd: '1px dashed rgba(92,74,62,.6)', actions: [{ t: 'Paparkan semula', icon: i.eye, bg: 'transparent', fg: INK, bd: '1px solid ' + INK }] },
+    };
+    const SH = (label, type, status, o) => ({ label, ...st[status], isPhoto: type === 'photo', isStrip: type === 'strip', isWish: type === 'wish', isVoice: type === 'voice', isVideo: type === 'video', comments: false, ...o });
+    const sheets = [
+      SH('Gambar · menunggu', 'photo', 'waiting', { name: 'Syafiqah', time: '9.34 mlm', msg: 'Meja 7 paling ceria malam ni!', meta: ['Bingkai: Tema · Aiman & Alyana', 'Cabaran: Tangkap meja paling meriah'] }),
+      SH('Jalur · langsung', 'strip', 'live', { name: 'Hazig', time: '9.12 mlm', msg: 'Geng sekolah!', meta: ['Jalur 3 tegak · 3 gambar', '❤️ 12  😂 5 · 17 reaksi'], comments: true }),
+      SH('Ucapan · disembunyikan', 'wish', 'hidden', { name: 'Kak Ain', time: '8.55 mlm', msg: '', meta: ['Disembunyikan oleh Alyana, 9.20 mlm', 'Tidak kelihatan kepada tetamu'] }),
+      SH('Nota suara · menunggu', 'voice', 'waiting', { name: 'Tok Wan', time: '9.36 mlm', msg: 'Doa untuk cucu.', meta: ['0:12 · main dalam helaian'] }),
+      SH('Video · langsung', 'video', 'live', { name: 'Amir', time: '9.02 mlm', msg: 'Tarian pertama 💃', meta: ['Video 15 saat', '🎉 4 · 4 reaksi'] }),
+    ];
+    const wave = Array.from({ length: 26 }, (_, k) => (8 + Math.round(Math.abs(Math.sin(k * 1.7)) * 26)) + 'px');
+    const commentsList = [{ n: 'Amir', t: 'Rindu zaman sekolah!' }, { n: 'Farah', t: 'Comel semua.' }];
+    const quizList = ['Siapa yang lebih dahulu berkata "saya sayang awak"?', 'Di manakah Aiman dan Alyana mula-mula bertemu?', 'Apakah makanan kegemaran Alyana?', 'Berapa lama mereka berkawan sebelum bertunang?'].map((t, n) => ({ n: n + 1, t, bg: n === 1 ? '#F1E6DA' : '#FBF7F0', bd: n === 1 ? '1.5px solid ' + INK : '1px solid rgba(107,33,25,.15)' }));
+    const quizOpts = ['Kelas Kimia, tingkatan 4', 'Majlis kahwin sepupu', 'Kafe di Bangsar', 'Perpustakaan universiti'].map((t, n) => ({ t, rbd: n === 0 ? '1.5px solid ' + OK : '1.5px solid rgba(107,33,25,.4)', dot: n === 0 ? OK : 'transparent' }));
+    const D = (t, s, btn, locked, lockLine) => locked ? { t, s: lockLine, btn: '', icon: i.lock, ic: '#5C4A3E', fg: '#5C4A3E' } : { t, s, btn, icon: i.download, ic: INK, fg: '#2B1B18' };
+    const dlRows = (pkg) => [
+      D('Semua kenangan (ZIP)', '201 fail · kira-kira 640 MB', 'Muat turun ZIP', pkg !== 'penuh', 'Dalam pakej Kenang Warkah Penuh'),
+      D('Gambar satu demi satu', 'Simpan gambar dari helaian kenangan', 'Buka', false),
+      D('Laporan kenangan', 'Pautan untuk dikongsi dengan keluarga', 'Salin pautan', false),
+      D('Album bercetak', 'PDF A4 · gambar dan ucapan', 'Sediakan PDF', false),
+      D('Pereka kod QR', 'Kad meja, poster dan pelekat', 'Buka', false),
+      D('Dinding Langsung', 'Untuk TV atau projektor di dewan', 'Buka', false),
+      D('Video sorotan', 'Disediakan selepas majlis tamat', 'Lihat status', pkg !== 'penuh', 'Dalam pakej Kenang Warkah Penuh'),
+    ];
+    const downloads = [{ pkg: 'Kenang Percuma', rows: dlRows('free') }, { pkg: 'Kenang Warkah', rows: dlRows('warkah') }, { pkg: 'Kenang Warkah Penuh', rows: dlRows('penuh') }];
+    const SW = (t, s, on) => ({ t, s, sw: true, val: '', state: on ? 'Hidup' : 'Mati', bg: on ? OK : '#B9AA98', x: on ? '26px' : '4px' });
+    const V = (t, s, val) => ({ t, s, sw: false, val });
+    const settings = [
+      { k: 'Kelulusan', s: 'Siapa yang menentukan apa yang dipaparkan', rows: [SW('Semak sebelum dipaparkan', 'Kenangan menunggu kelulusan anda. Komen sentiasa dipaparkan terus; anda boleh memadamnya.', true)] },
+      { k: 'Muat naik', s: 'Dinding kekal dibuka walaupun muat naik ditutup', rows: [SW('Muat naik', 'Tetamu boleh menghantar kenangan baru', true)] },
+      { k: 'Dinding Langsung', s: 'Paparan untuk TV di dewan', rows: [V('Susun atur', 'Galeri, satu demi satu, atau jalur', 'Galeri'), V('Muzik', 'Dimainkan dari peranti TV', 'Tiada'), SW('Tunjuk kod QR di sudut', 'Supaya tetamu boleh menyertai', true)] },
+      { k: 'Bingkai', s: 'Susun dengan menyeret. Kenang Percuma: satu bingkai.', rows: [], frames: true },
+      { k: 'Imbas kembali', s: 'Gambar lama anda berdua, ditambah sebelum majlis', rows: [V('Gambar lama', 'Tambah dengan kapsyen. Ia terus ke dinding. 14 ditambah.', 'Tambah')] },
+    ].map(g => ({ frames: false, ...g }));
+    const frames = [['Tema', '#B98A3E', 1], ['Polos', '#6B2119', 0], ['Bunga', '#C2576F', 0], ['Malam', '#C8A24A', 0]].map(([t, c, on]) => ({ t, c, ring: on ? '2px' : '0px', op: 1, fg: on ? INK : '#5C4A3E' }));
+    const E = (k, kind, icon, title, body, btn, note) => ({ k, icon, title, body, btn, note, ...(kind === 'err' ? { bg: '#F6E4DE', rule: 'inset 3px 0 0 ' + ERR, bd: '1px solid transparent', c: ERR } : { bg: '#FBF7F0', rule: 'none', bd: '1px solid rgba(107,33,25,.25)', c: '#2B1B18' }) });
+    const errors = [
+      E('Kelulusan gagal', 'err', i.alert, 'Kenangan Syafiqah tidak diluluskan.', 'Ia dikembalikan ke baris gilir. Cuba sekali lagi.', 'Cuba lagi', 'The row slides back into place in the queue, so the couple sees exactly which one.'),
+      E('Luar talian', 'info', i.offline, 'Luar talian · 4 tindakan menunggu', 'Tindakan anda disimpan pada peranti ini dan akan dihantar sebaik talian pulih.', '', 'The queue keeps working offline; each queued row shows a small clock. Nothing goes live until the server confirms.'),
+      E('Rangkaian perlahan atau 429', 'info', i.slow, 'Sedang perlahan', 'Terlalu banyak permintaan dalam masa singkat. Kami cuba semula sendiri dalam 10 saat.', '', 'Rate-limited actions retry with back-off; the couple keeps swiping and actions queue. No retry button is needed.'),
+      E('Dikemas kini', 'info', i.check, 'Senarai dikemas kini', '2 kenangan sudah disemak di peranti lain dan dikeluarkan dari baris gilir.', '', 'One owner login, maybe on two phones, no live sync. On the next refresh, already-decided memories drop out quietly. Not an error.'),
+    ];
+    const errNotes = [
+      'Every action is optimistic: the row leaves at once, and comes back with an icon and words if the server refuses.',
+      'A session can expire mid-review. The sign-in sheet opens over the queue; after the code, the couple lands on the same memory with queued actions intact.',
+      'Offline and 429 are not errors to the couple: they use the information style (hairline, icon) and retry on their own.',
+      'Only real failures use the error style (left rule, error colour, icon and words).',
+    ];
+    const pkgHead = ['', 'Kenang Percuma', 'Kenang Warkah', 'Kenang Warkah Penuh', 'Muat naik ditutup'];
+    const rowsP = [
+      ['Ringkasan', 'Baki gambar dengan bar · tamat dalam 3 hari', 'Tiada had · tamat dalam 14 hari', 'Tiada had · 2 acara dalam penukar', 'Seterusnya: Muat turun'],
+      ['Semakan', 'Sama', 'Sama', 'Sama', 'Kenangan menunggu kekal'],
+      ['Muat turun', 'ZIP dan sorotan dikunci dengan nama pakej', 'ZIP dan sorotan dikunci', 'Semua dibuka', 'Tidak berubah'],
+      ['Tetapan · Bingkai', 'Satu bingkai', 'Semua bingkai', 'Semua bingkai', 'Tidak berubah'],
+      ['Penukar acara', 'Satu acara', 'Satu acara', 'Dua acara', 'Tidak berubah'],
+    ];
+    const pkgCells = rowsP.flatMap(r => r.map((t, n) => ({ t, fg: n === 0 ? '#2B1B18' : '#3E2E28', fw: n === 0 ? 500 : 400 })));
+    const checks = [
+      { k: 'Leret ada pilihan lain', v: 'Every swipe action is also a button in the memory sheet and a screen-reader action on the row ("Luluskan", "Tolak"). Swipes never need precision.' },
+      { k: 'Sasaran ketik', v: 'Queue rows are 104 px tall on a phone; checkboxes sit in a 44 px area; action buttons 50–52 px.' },
+      { k: 'Kontras', v: 'White on olive #4F5D2A is 7.1 : 1; #5C4A3E on cream 6.7 : 1; error #8A2A1C on #F6E4DE passes 4.5 : 1. Status is never colour alone; each has an icon and a word.' },
+      { k: 'A+ 125%', v: 'Queue rows grow to two lines of text; the laptop drops the detail pane under the list below 1100 px. The phone sub-navigation scrolls sideways.' },
+      { k: 'Gerakan dikurangkan', v: 'Rows leave with a 150 ms fade instead of sliding; swipe still follows the finger, because that is direct manipulation, not decoration.' },
+      { k: 'Fokus', v: 'After an action focus moves to the next memory. Dialogs open with focus on Batal; Escape closes.' },
+    ];
+    const copy = [
+      ['Pengepala', 'Penukar', 'Majlis Resepsi ▾ · 1 daripada 2', 'Majlis Resepsi ▾ · 1 of 2'],
+      ['Pengepala', 'Status', 'Hari ini · muat naik dibuka · Muat naik ditutup · dinding dibuka', 'Today · uploads open · Uploads closed · wall open'],
+      ['Navigasi', 'Bahagian', 'Ringkasan · Semakan · Kuiz · Muat turun · Tetapan', 'Summary · Review · Quiz · Downloads · Settings'],
+      ['Ringkasan', 'Seterusnya', '{n} kenangan menunggu semakan · Yang paling lama menunggu: {n} minit · Mula semak', '{n} memories waiting for review · Longest wait: {n} minutes · Start reviewing'],
+      ['Ringkasan', 'Kiraan', 'Langsung · Menunggu · Disembunyikan · gambar · ucapan · nota suara · video', 'Live · Waiting · Hidden · photos · wishes · voice notes · videos'],
+      ['Ringkasan', 'Had', 'Baki {n} gambar · {n} daripada 10 · Ucapan dan nota suara tiada had.', '{n} photos left · {n} of 10 · Wishes and voice notes have no limit.'],
+      ['Semakan', 'Tindakan', 'Luluskan · Tolak · Pilih · Pilih semua {n} · Luluskan {n} · Tolak {n}', 'Approve · Reject · Select · Select all {n} · Approve {n} · Reject {n}'],
+      ['Semakan', 'Toast', 'Kenangan {nama} diluluskan. · Kenangan {nama} ditolak. · Buat asal', '{name}\u2019s memory approved. · {name}\u2019s memory rejected. · Undo'],
+      ['Semakan', 'Pilih semua', 'Luluskan semua {n} kenangan? · {n} kenangan yang menunggu sekarang akan dipaparkan di dinding untuk semua tetamu. Kenangan yang tiba selepas ini tidak termasuk. Anda boleh membuat asal selama 6 saat.', 'Approve all {n} memories? · The {n} memories waiting now will be shown on the wall to every guest. Memories that arrive after this are not included. You can undo for 6 seconds.'],
+      ['Semakan', 'Baru', '{n} baru di hujung baris', '{n} new at the end of the queue'],
+      ['Semakan', 'Kosong', 'Semua sudah disemak · Kenangan baru akan muncul di sini. Anda boleh tutup halaman ini; kami tidak akan memaparkan apa-apa tanpa kelulusan anda.', 'All reviewed · New memories will appear here. You can close this page; nothing will be shown without your approval.'],
+      ['Semakan', 'Kelulusan mati', 'Kelulusan dimatikan · Kenangan tetamu dipaparkan terus di dinding. Anda masih boleh menyembunyikan atau memadam mana-mana kenangan. · Hidupkan kelulusan', 'Approval is off · Guest memories go straight to the wall. You can still hide or delete any memory. · Turn on approval'],
+      ['Semakan', 'Kekunci', 'seterusnya · sebelumnya · Luluskan · Tolak · pilih · buat asal · semua kekunci', 'next · previous · Approve · Reject · select · undo · all shortcuts'],
+      ['Helaian', 'Status', 'Menunggu · Langsung · Disembunyikan', 'Waiting · Live · Hidden'],
+      ['Helaian', 'Tindakan', 'Luluskan · Tolak · Sembunyikan · Paparkan semula · Padam kenangan · Padam komen', 'Approve · Reject · Hide · Show again · Delete memory · Delete comment'],
+      ['Helaian', 'Meta', 'Bingkai: {nama} · Cabaran: {teks} · Disembunyikan oleh {nama}, {masa} · Tidak kelihatan kepada tetamu', 'Frame: {name} · Challenge: {text} · Hidden by {name}, {time} · Not visible to guests'],
+      ['Padam', 'Dialog', 'Padam kenangan ini? · Gambar {nama}, {n} reaksi dan {n} komen akan dipadam untuk selamanya. Ini tidak boleh dibuat asal. · Mahu sorok sahaja? Sembunyikan boleh dibuat asal. · Batal · Padam', 'Delete this memory? · {name}\u2019s photo, {n} reactions and {n} comments will be deleted for good. This cannot be undone. · Just want to hide it? Hiding can be undone. · Cancel · Delete'],
+      ['Kuiz', 'Senarai', 'Soalan · {n} · + Tambah soalan · Naik · Turun · Padam', 'Questions · {n} · + Add question · Move up · Move down · Delete'],
+      ['Kuiz', 'Borang', 'Pilih jawapan betul · 2 hingga 4 pilihan · Penerangan selepas menjawab (pilihan)', 'Choose the right answer · 2 to 4 options · Explanation after answering (optional)'],
+      ['Kuiz', 'Kosong', 'Belum ada soalan · Tulis beberapa soalan tentang kisah anda berdua. Kuiz hanya muncul kepada tetamu apabila ada sekurang-kurangnya satu soalan. · Tambah soalan pertama · Lihat contoh soalan', 'No questions yet · Write a few questions about your story. The quiz only appears to guests once there is at least one question. · Add the first question · See example questions'],
+      ['Muat turun', 'Baris', 'Semua kenangan (ZIP) · Gambar satu demi satu · Laporan kenangan · Album bercetak · Pereka kod QR · Dinding Langsung · Video sorotan', 'All memories (ZIP) · Photos one by one · Memory report · Printed album · QR designer · Live Wall · Highlight reel'],
+      ['Muat turun', 'Dikunci', 'Dalam pakej Kenang Warkah Penuh · Dalam pakej Kenang Warkah dan ke atas', 'In the Kenang Warkah Penuh package · In Kenang Warkah and above'],
+      ['Tetapan', 'Kumpulan', 'Kelulusan · Muat naik · Dinding Langsung · Bingkai · Imbas kembali', 'Approval · Uploads · Live Wall · Frames · Throwback'],
+      ['Tetapan', 'Kelulusan', 'Semak sebelum dipaparkan · Komen sentiasa dipaparkan terus; anda boleh memadamnya.', 'Review before showing · Comments always post at once; you can delete them.'],
+      ['Tetapan', 'Muat naik', 'Muat naik · Tetamu boleh menghantar kenangan baru', 'Uploads · Guests can send new memories'],
+      ['Tetapan', 'Imbas kembali', 'Imbas kembali · Gambar lama anda berdua, ditambah sebelum majlis · Tambah dengan kapsyen. Ia terus ke dinding.', 'Throwback · Old photos of you both, added before the wedding · Add with a caption. They go straight to the wall.'],
+      ['Tetapan', 'Tutup', 'Tutup muat naik? · Tetamu tidak boleh menghantar kenangan baru. Mereka masih boleh melihat dinding, memberi reaksi dan menulis komen. Anda boleh membukanya semula bila-bila masa.', 'Close uploads? · Guests cannot send new memories. They can still view the wall, react and comment. You can reopen at any time.'],
+      ['Tetapan', 'Bingkai', 'Bingkai sendiri · Kenang Percuma: satu bingkai.', 'Your own frame · Kenang Percuma: one frame.'],
+      ['Ralat', 'Gagal', 'Kenangan {nama} tidak diluluskan. Ia dikembalikan ke baris gilir. · Cuba lagi', '{name}\u2019s memory was not approved. It is back in the queue. · Try again'],
+      ['Ralat', 'Luar talian', 'Luar talian · {n} tindakan menunggu · Tindakan anda disimpan pada peranti ini dan akan dihantar sebaik talian pulih.', 'Offline · {n} actions waiting · Your actions are saved on this device and will be sent once you are back online.'],
+      ['Ralat', 'Perlahan', 'Sedang perlahan · Terlalu banyak permintaan dalam masa singkat. Kami cuba semula sendiri dalam 10 saat.', 'Running slowly · Too many requests in a short time. We will retry by ourselves in 10 seconds.'],
+      ['Semakan', 'Dikemas kini', 'Senarai dikemas kini · {n} kenangan sudah disemak di peranti lain dan dikeluarkan dari baris gilir.', 'List updated · {n} memories were already reviewed on another device and left the queue.'],
+      ['Semakan', 'Disembunyikan', 'Disembunyikan · {n} · Paparkan semula · Kenangan yang ditolak atau disembunyikan disimpan di sini.', 'Hidden · {n} · Show again · Rejected or hidden memories are kept here.'],
+      ['Sesi', 'Tamat', 'Sila log masuk semula · Sesi anda telah tamat. Anda akan kembali ke kenangan {n} daripada {n}, dan tindakan yang belum dihantar masih disimpan.', 'Please sign in again · Your session has ended. You will return to memory {n} of {n}, and unsent actions are kept.'],
+    ].map(([s, k, bm, en]) => ({ s, k, bm, en }));
+    const questions = [
+      { n: '1', q: 'Staff accounts: can staff approve and hide, or only view? The board assumes they have the same review actions as the owner, but not Padam.' },
+      { n: '2', q: 'Refresh interval for the queue without live sync: 10 s while the page is open (assumed)?' },
+      { n: '3', q: 'Should "Paparkan semula" on a rejected memory make it live at once, or return it to the waiting queue? Assumed: live at once.' },
+    ];
+    return { i, tasks, navLaptop: nav('Ringkasan'), navLaptopQ: nav('Semakan'), navPhone, statusCounts, typeCounts, summaryPhones, queueLaptop, keys, keyNotes, queuePhones, busy, sheets, wave, commentsList, quizList, quizOpts, downloads, settings, frames, errors, errNotes, pkgHead, pkgCells, checks, copy, questions };
+  }
+}
+</script>
+</body>
+</html>

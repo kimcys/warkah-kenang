@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E9E0D2;font-family:'Jost',sans-serif;color:#2B1B18;-webkit-font-smoothing:antialiased}a{color:#6B2119;text-decoration:none;border-bottom:1px solid #B98A3E}a:hover{color:#2B1B18}*{box-sizing:border-box}</style>
+</helmet>
+<div style="padding:64px 72px 160px;display:flex;flex-direction:column;gap:96px;width:2360px">
+
+<header style="display:flex;flex-direction:column;gap:16px;max-width:1160px">
+  <div style="font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:#5C4A3E">Langkah 5 · Dinding tetamu · papan</div>
+  <div style="font:500 64px/1 'Cormorant Garamond',serif">Meja cetakan &amp; warkah</div>
+  <div style="font-size:17px;line-height:1.6;color:#3E2E28;text-wrap:pretty">The wall is a table of prints and notes. Every memory is a print on paper, with a slight tilt and one of two widths. A fixed rhythm (one wide print, then two halves) keeps it scannable. The wall is a working screen, so it stays plain paper; the envelope appears only when the wall is closed.</div>
+  <div style="display:flex;gap:26px;font-size:14px;flex-wrap:wrap"><a href="#walls">Dinding</a><a href="#tiles">Jubin</a><a href="#tabs">Tab</a><a href="#reactions">Reaksi</a><a href="#sheet">Helaian</a><a href="#challenge">Cabaran</a><a href="#throwback">Imbas kembali</a><a href="#quiz">Kuiz</a><a href="#states">Keadaan</a><a href="#motion">Gerakan</a><a href="#sets">Set warna</a><a href="#aplus">Teks besar</a><a href="#copy">Dek teks</a><a href="#questions">Soalan</a></div>
+</header>
+
+<section id="walls" data-screen-label="Wall densities" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Dinding · tiga kepadatan</span><span style="font-size:14px;color:#5C4A3E">Emas diraja, bright hall</span></div>
+  <div style="display:grid;grid-template-columns:312px 312px 312px minmax(0,1fr);gap:30px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">5a · Kosong</span><dc-import name="GuestWall" variant="empty" scale="{{ 0.8 }}" hint-size="312px,675px"></dc-import><span style="font-size:13px;line-height:1.55;color:#3E2E28">An open envelope waiting, one line, one button. No tabs, because there is nothing to filter.</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">5b · 12 kenangan</span><dc-import name="GuestWall" variant="wall" scale="{{ 0.8 }}" hint-size="312px,675px"></dc-import><span style="font-size:13px;line-height:1.55;color:#3E2E28">Newest first. The guest's own print is ringed and marked "Baru · anda" for this visit. "Cipta kenangan" stays pinned at the bottom.</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">5c · Dinding panjang, ditatal</span><dc-import name="GuestWall" variant="long" scale="{{ 0.8 }}" hint-size="312px,675px"></dc-import><span style="font-size:13px;line-height:1.55;color:#3E2E28">The header shrinks to one line and the tabs stay pinned. "1 kenangan baru" waits under the tabs; the round button takes the guest back to the top.</span></div>
+    <div style="display:flex;flex-direction:column;gap:14px;font-size:14px;line-height:1.6;color:#3E2E28;padding-top:34px">
+      <span style="font:500 24px 'Cormorant Garamond',serif;color:#2B1B18">Ringan untuk ratusan kenangan</span>
+      <sc-for list="{{ perf }}" as="r" hint-placeholder-count="5"><div style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding-top:10px;border-top:1px solid rgba(107,33,25,.12)"><span style="font-weight:500;color:#2B1B18">{{ r.k }}</span><span>{{ r.v }}</span></div></sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="tiles" data-screen-label="Tile types" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Jubin · enam jenis</span><span style="font-size:14px;color:#5C4A3E">All on one print stock. They differ only in what is printed on them.</span></div>
+  <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px">
+    <sc-for list="{{ tileTypes }}" as="t" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid rgba(107,33,25,.15);padding-top:12px"><span style="font:500 22px 'Cormorant Garamond',serif">{{ t.k }}</span><span style="font-size:13px;line-height:1.55;color:#3E2E28">{{ t.v }}</span></div></sc-for>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;font-size:13.5px;line-height:1.55;color:#3E2E28;max-width:1700px">
+    <div style="display:flex;flex-direction:column;gap:4px"><span style="font-weight:500;color:#2B1B18">Condong</span><span>Fixed per position, never random on reload: half prints −1.6° to +1.6°, wide prints at about half of that. Half prints in the right column sit 10 px lower.</span></div>
+    <div style="display:flex;flex-direction:column;gap:4px"><span style="font-weight:500;color:#2B1B18">Saiz</span><span>Wide for landscape photos, video and voice notes; half for portrait photos, strips, boomerang and wishes. The ratio is kept and crops are never forced.</span></div>
+    <div style="display:flex;flex-direction:column;gap:4px"><span style="font-weight:500;color:#2B1B18">Kaki jubin</span><span>Name, time or type, and the reaction summary as a 44 px button. Tap the print to open it; tap the summary to react.</span></div>
+    <div style="display:flex;flex-direction:column;gap:4px"><span style="font-weight:500;color:#2B1B18">Anda</span><span>"Baru · anda" with a solid ring, for this visit. "Menunggu kelulusan · hanya anda nampak" with a dashed ring when moderated.</span></div>
+  </div>
+</section>
+
+<section id="tabs" data-screen-label="Tabs" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Tab · Semua, Gambar, Ucapan, Suara, Video, Cabaran, Imbas kembali</span></div>
+  <div style="display:grid;grid-template-columns:312px 312px minmax(0,1fr);gap:30px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Gambar</span><dc-import name="GuestWall" variant="wall" tab="Gambar" scale="{{ 0.8 }}" hint-size="312px,675px"></dc-import></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Suara</span><dc-import name="GuestWall" variant="wall" tab="Suara" scale="{{ 0.8 }}" hint-size="312px,675px"></dc-import></div>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6;color:#3E2E28;padding-top:34px;max-width:620px">
+      <sc-for list="{{ tabNotes }}" as="n" hint-placeholder-count="5"><span style="padding:10px 0;border-top:1px solid rgba(107,33,25,.12)">{{ n }}</span></sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="reactions" data-screen-label="Reactions" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Reaksi · kipas &amp; satu ketikan</span><span style="font-size:14px;color:#5C4A3E">❤️ Sayang · 😂 Gelak · 🥹 Terharu · 👏 Tepuk · 🤲 Doa · 🎉 Tahniah</span></div>
+  <div style="display:grid;grid-template-columns:312px minmax(0,1fr);gap:40px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Kipas pada tab kertas</span><dc-import name="GuestWall" variant="fan" scale="{{ 0.8 }}" hint-size="312px,675px"></dc-import></div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px;font-size:14px;line-height:1.6;color:#3E2E28;padding-top:34px;max-width:1100px">
+      <sc-for list="{{ rxNotes }}" as="n" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(107,33,25,.12);padding-top:10px"><span style="font:500 20px 'Cormorant Garamond',serif;color:#2B1B18">{{ n.k }}</span><span>{{ n.v }}</span></div></sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="sheet" data-screen-label="Memory sheet" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Helaian kenangan</span><span style="font-size:14px;color:#5C4A3E">Opens from a tap on any print. Swipe down or "Tutup" closes it and returns to the same scroll position.</span></div>
+  <div style="display:grid;grid-template-columns:312px 312px minmax(0,1fr);gap:30px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Biasa</span><dc-import name="GuestWall" variant="sheet" scale="{{ 0.8 }}" hint-size="312px,675px"></dc-import></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Komen gagal dihantar</span><dc-import name="GuestWall" variant="sheetErr" scale="{{ 0.8 }}" hint-size="312px,675px"></dc-import></div>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6;color:#3E2E28;padding-top:34px;max-width:620px">
+      <sc-for list="{{ sheetNotes }}" as="n" hint-placeholder-count="5"><span style="padding:10px 0;border-top:1px solid rgba(107,33,25,.12)">{{ n }}</span></sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="challenge" data-screen-label="Challenge board" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Tab Cabaran · papan cabaran</span><span style="font-size:14px;color:#5C4A3E">A wall tab, as the app has today, shown only when the couple has set challenge prompts. The board of prompts sits inside it.</span></div>
+  <div style="display:grid;grid-template-columns:312px 312px minmax(0,1fr);gap:30px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Tab Cabaran</span><dc-import name="GuestWall" variant="challenges" scale="{{ 0.8 }}" hint-size="312px,675px"></dc-import></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Kamera dengan cabaran</span>
+      <div style="position:relative;width:312px;height:675px"><dc-import name="GuestCamera" variant="photo" scale="{{ 0.8 }}" hint-size="312px,675px"></dc-import><div style="position:absolute;left:12px;right:12px;top:420px;display:flex;justify-content:center"><span style="min-height:36px;padding:6px 6px 6px 14px;border-radius:12px;background:#FBF7F0;color:#2B1B18;display:flex;align-items:center;gap:8px;font-size:12.5px;line-height:1.3;box-shadow:0 8px 18px -8px rgba(15,10,9,.6)"><span><span style="color:#5C4A3E">Cabaran 1 ·</span> Tangkap senyuman nenek</span><span style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#6B2119;font-size:16px">×</span></span></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6;color:#3E2E28;padding-top:34px;max-width:620px">
+      <sc-for list="{{ chNotes }}" as="n" hint-placeholder-count="4"><span style="padding:10px 0;border-top:1px solid rgba(107,33,25,.12)">{{ n }}</span></sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="throwback" data-screen-label="Imbas kembali tab" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Tab Imbas kembali</span><span style="font-size:14px;color:#5C4A3E">The couple's old photos, added before the wedding with a caption. They go straight to the wall; there is no frequency rule and no cap.</span></div>
+  <div style="display:grid;grid-template-columns:312px 312px minmax(0,1fr);gap:30px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Emas diraja · terang</span><dc-import name="GuestWall" variant="throwback" scale="{{ 0.8 }}" hint-size="312px,675px"></dc-import></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Tengah malam · gelap</span><dc-import name="GuestWall" variant="throwback" hall="dark" ink="#1B2A4A" accent="#C8A24A" soft="#E9DAB7" paper="#F3F4F8" scale="{{ 0.8 }}" hint-size="312px,675px"></dc-import></div>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6;color:#3E2E28;padding-top:34px;max-width:620px">
+      <span style="padding:10px 0;border-top:1px solid rgba(107,33,25,.12)">Shown only when the couple has added old photos. Each print shows the couple's names and exactly the caption they typed when adding it, nothing else: no year or date is added unless the couple wrote one. With no caption, only the names show.</span>
+      <span style="padding:10px 0;border-top:1px solid rgba(107,33,25,.12)">Prints use a warmer placeholder stock to read as older photos; the photo itself is never filtered.</span>
+      <span style="padding:10px 0;border-top:1px solid rgba(107,33,25,.12)">Guests can react and open the sheet as with any memory. They also appear in Semua, in date order of when the couple added them.</span>
+      <span style="padding:10px 0;border-top:1px solid rgba(107,33,25,.12)">The tab bar now has seven tabs; it scrolls sideways and keeps the active tab in view, with a soft fade at the edge.</span>
+    </div>
+  </div>
+</section>
+
+<section id="quiz" data-screen-label="Quiz" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Teka Pengantin</span><span style="font-size:14px;color:#5C4A3E">Tapping an answer answers at once. Right and wrong carry an icon and a word.</span></div>
+  <div style="display:flex;gap:26px;align-items:flex-start">
+    <sc-for list="{{ quizStates }}" as="q" hint-placeholder-count="5"><div style="display:flex;flex-direction:column;gap:10px;width:273px"><span style="font:500 20px 'Cormorant Garamond',serif">{{ q.t }}</span><dc-import name="GuestWall" variant="quiz" quiz="{{ q.v }}" scale="{{ 0.7 }}" hint-size="273px,591px"></dc-import><span style="font-size:12.5px;line-height:1.5;color:#3E2E28">{{ q.n }}</span></div></sc-for>
+  </div>
+</section>
+
+<section id="states" data-screen-label="States" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Keadaan</span></div>
+  <div style="display:flex;gap:22px;align-items:flex-start">
+    <sc-for list="{{ states }}" as="s" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:10px;width:273px"><span style="font:500 20px 'Cormorant Garamond',serif">{{ s.t }}</span><dc-import name="GuestWall" variant="{{ s.v }}" scale="{{ 0.7 }}" hint-size="273px,591px"></dc-import><span style="font-size:12.5px;line-height:1.5;color:#3E2E28">{{ s.n }}</span></div></sc-for>
+  </div>
+</section>
+
+<section id="motion" data-screen-label="Arrival motion" style="display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Gerakan · kenangan baru tiba</span><span style="font-size:14px;color:#5C4A3E">The wall checks every 5 s. Transform and opacity only.</span></div>
+  <sc-for list="{{ boards }}" as="b" hint-placeholder-count="2">
+    <div style="display:grid;grid-template-columns:260px minmax(0,1fr);gap:30px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 26px/1.15 'Cormorant Garamond',serif">{{ b.title }}</span><span style="font-size:13.5px;line-height:1.55;color:#3E2E28">{{ b.note }}</span></div>
+      <div style="display:flex;gap:18px">
+        <sc-for list="{{ b.frames }}" as="f" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;gap:6px;width:190px">
+            <div style="position:relative;width:190px;height:300px;border-radius:14px;background:#F5EDE0;overflow:hidden;box-shadow:0 0 0 1px rgba(107,33,25,.12)">
+              <div style="position:absolute;left:0;right:0;top:0;height:34px;background:#EADFCF;border-bottom:1px solid rgba(107,33,25,.13)"></div>
+              <sc-for list="{{ f.rects }}" as="r" hint-placeholder-count="6"><div style="position:absolute;left:{{ r.l }};top:{{ r.t }};width:{{ r.w }};height:{{ r.h }};background:{{ r.bg }};opacity:{{ r.o }};transform:{{ r.tf }};box-shadow:{{ r.sh }};border-radius:{{ r.br }}"></div></sc-for>
+              <sc-if value="{{ f.chip }}"><span style="position:absolute;left:50%;top:44px;transform:{{ f.chipTf }};opacity:{{ f.chipO }};height:24px;padding:0 10px;border-radius:999px;background:#6B2119;color:#F5EDE0;font-size:10.5px;display:flex;align-items:center;white-space:nowrap">↑ 1 kenangan baru</span></sc-if>
+            </div>
+            <span style="font:500 13px Jost;font-variant-numeric:tabular-nums">{{ f.t }}</span><span style="font-size:12.5px;color:#5C4A3E;line-height:1.4">{{ f.cap }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+  <div style="display:flex;flex-direction:column;gap:7px;max-width:1400px">
+    <sc-for list="{{ bars }}" as="b" hint-placeholder-count="8"><div style="display:grid;grid-template-columns:360px minmax(0,1fr) 220px;gap:14px;align-items:center;font-size:13px"><span>{{ b.what }}</span><div style="height:6px;border-radius:3px;background:rgba(107,33,25,.08);position:relative"><div style="position:absolute;top:0;bottom:0;border-radius:3px;background:#6B2119;left:{{ b.l }};width:{{ b.w }}"></div></div><span style="color:#5C4A3E;font-variant-numeric:tabular-nums;text-align:right">{{ b.ms }}</span></div></sc-for>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:1px solid rgba(107,33,25,.15);padding-top:16px;font-size:14px;line-height:1.6;color:#3E2E28;max-width:1700px">
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 22px 'Cormorant Garamond',serif;color:#2B1B18">Gerakan dikurangkan</span><span>At the top, the new print appears with a 150 ms fade, with no drop, tilt settle or push. When scrolled, the chip fades in over 150 ms and tapping it jumps to the top instantly.</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 22px 'Cormorant Garamond',serif;color:#2B1B18">Tidak menolak halaman</span><span>New memories are never inserted above the viewport. They wait in a buffer and the chip count goes up ("3 kenangan baru"). Prints already on screen never move under a finger.</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 22px 'Cormorant Garamond',serif;color:#2B1B18">Banyak serentak</span><span>Several arrivals at the top land with an 80 ms stagger, up to 3 animated; beyond that they appear together with one fade.</span></div>
+  </div>
+</section>
+
+<section id="sets" data-screen-label="Colour sets" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Set warna · terang &amp; gelap</span><span style="font-size:14px;color:#5C4A3E">In a dark hall the table goes dark; the prints stay light paper, like photos on a dark tablecloth.</span></div>
+  <div style="display:flex;gap:22px">
+    <sc-for list="{{ setPhones }}" as="m" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:8px;width:250px"><span style="font:500 19px 'Cormorant Garamond',serif">{{ m.name }}</span><dc-import name="GuestWall" variant="wall" hall="{{ m.hall }}" ink="{{ m.ink }}" accent="{{ m.accent }}" soft="{{ m.soft }}" paper="{{ m.paper }}" scale="{{ 0.64 }}" hint-size="250px,540px"></dc-import><span style="font-size:11.5px;color:#5C4A3E;line-height:1.45">{{ m.hallName }} · teks halaman {{ m.r1 }} · butang {{ m.r2 }}</span></div></sc-for>
+  </div>
+</section>
+
+<section id="aplus" data-screen-label="Large text" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Teks besar · A+ 125%</span><span style="font-size:14px;color:#5C4A3E">The wall drops to one column, a calm view for grandparents.</span></div>
+  <div style="display:flex;gap:30px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Dinding</span><dc-import name="GuestWall" variant="wall" aplus="{{ true }}" scale="{{ 0.7 }}" hint-size="273px,591px"></dc-import></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Kipas reaksi</span><dc-import name="GuestWall" variant="fan" aplus="{{ true }}" scale="{{ 0.7 }}" hint-size="273px,591px"></dc-import></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Helaian</span><dc-import name="GuestWall" variant="sheet" aplus="{{ true }}" scale="{{ 0.7 }}" hint-size="273px,591px"></dc-import></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 21px 'Cormorant Garamond',serif">Kuiz · salah</span><dc-import name="GuestWall" variant="quiz" quiz="wrong" aplus="{{ true }}" scale="{{ 0.7 }}" hint-size="273px,591px"></dc-import></div>
+    <div style="display:flex;flex-direction:column;gap:10px;max-width:420px;padding-top:34px;font-size:14px;line-height:1.6;color:#3E2E28">
+      <span style="font:500 24px 'Cormorant Garamond',serif;color:#2B1B18">Apa yang disemak</span>
+      <sc-for list="{{ aplusChecks }}" as="c" hint-placeholder-count="5"><span style="padding:8px 0;border-top:1px solid rgba(107,33,25,.12)">{{ c }}</span></sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="copy" data-screen-label="Copy deck" style="display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Dek teks · BM &amp; EN</span></div>
+  <div style="display:grid;grid-template-columns:170px 200px minmax(0,1fr) minmax(0,1fr);font-size:14px;line-height:1.5;max-width:1800px">
+    <div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Skrin</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Unsur</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">BM</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">EN</div>
+    <sc-for list="{{ copy }}" as="c" hint-placeholder-count="30">
+      <div style="padding:10px 12px 10px 0;border-top:1px solid rgba(107,33,25,.1);font-size:13px;color:#6B2119">{{ c.s }}</div>
+      <div style="padding:10px 12px 10px 0;border-top:1px solid rgba(107,33,25,.1);font-size:13px;color:#5C4A3E">{{ c.k }}</div>
+      <div style="padding:10px 16px 10px 0;border-top:1px solid rgba(107,33,25,.1)">{{ c.bm }}</div>
+      <div style="padding:10px 0;border-top:1px solid rgba(107,33,25,.1);color:#3E2E28">{{ c.en }}</div>
+    </sc-for>
+  </div>
+</section>
+
+<section id="questions" data-screen-label="Open questions" style="display:flex;flex-direction:column;gap:14px;max-width:1160px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Soalan terbuka</span></div>
+  <sc-for list="{{ questions }}" as="q" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid rgba(107,33,25,.1);font-size:15px;line-height:1.55"><span style="font:500 22px 'Cormorant Garamond',serif;color:#6B2119">{{ q.n }}</span><span>{{ q.q }}</span></div></sc-for>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const hex = (x) => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+    const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join(''); };
+    const lum = (x) => { const [r, g, b] = hex(x).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+    const cr = (a, b) => { const L1 = lum(a), L2 = lum(b); return ((Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05)).toFixed(1) + ' : 1'; };
+    const CREAM = '#F5EDE0', TEXT2 = '#5C4A3E';
+    const perf = [
+      { k: 'Bermaya', v: 'Virtualised. Only the prints near the screen are in the page, about 3 screens\u2019 worth. Older pages of 30 load as the guest nears the end ("Memuatkan lagi…").' },
+      { k: 'Imej', v: 'Each print loads a 480 px thumbnail; the full image loads only in the sheet. The paper colour shows as a placeholder until the thumbnail arrives, so nothing jumps.' },
+      { k: 'Ke atas', v: 'The round arrow button appears after 2 screens of scrolling. Tapping the active tab again also returns to the top. Both scroll smoothly (instantly with reduced motion).' },
+      { k: 'Kemas kini', v: 'Checks every 5 s while the page is visible and pauses in the background. After a failure it retries at 10, 20 then 30 s, and the old wall stays.' },
+      { k: 'Tenang', v: 'Fixed tilts, no parallax, no autoplay. Video and boomerang play only in the sheet; voice plays inline from the play button.' },
+    ];
+    const tileTypes = [
+      { k: 'Gambar', v: 'A framed print with the couple\u2019s caption. Wide when landscape, half when portrait.' },
+      { k: 'Jalur', v: 'A narrow strip on a half print, in the layout the guest picked. Opens to full size in the sheet.' },
+      { k: 'Ucapan', v: 'A wish card on one of four tones from the colour set, in Cormorant italic. Long wishes are clamped at 5 lines, with the rest in the sheet.' },
+      { k: 'Suara', v: 'A 48 px play button, waveform and duration. Plays in place; tapping elsewhere opens the sheet.' },
+      { k: 'Video', v: 'A still frame with a centred play mark and "▶ 0:15". Plays in the sheet with sound off until tapped.' },
+      { k: 'Boomerang', v: 'A still frame with "∞ Boomerang". Loops in the sheet only.' },
+    ];
+    const tabNotes = [
+      'Seven tabs, as the app has today: Semua, Gambar, Ucapan, Suara, Video, Cabaran and Imbas kembali. Cabaran shows only when the couple has set challenge prompts; Imbas kembali only when they have added old photos.',
+      'Gambar holds photos, strips and boomerang. A tab with nothing in it is hidden, so the bar never offers an empty room.',
+      'The tab bar sticks under the shrunk header while scrolling, so the active tab is always visible.',
+      'At A+ the bar scrolls sideways and keeps the active tab in view, with a soft fade at the edge as a sign there is more.',
+      'Each tab keeps its own scroll position. Tapping the active tab again returns to the top.',
+      'The Suara tab shows every voice note at full width with a longer waveform, easier for older guests to find and tap.',
+    ];
+    const rxNotes = [
+      { k: 'Tekan lama', v: 'A long-press (400 ms) on a print raises the fan on a paper tab above it. Slide to an emoji and lift to choose; lift outside to cancel. The page dims slightly.' },
+      { k: 'Satu ketikan', v: 'The reaction summary on every print ("❤️ 12" or "Beri reaksi") is a 44 px button that opens the same fan. No gesture is needed.' },
+      { k: 'Pembaca skrin · satu ketikan', v: 'Each print offers the six reactions as accessibility actions (VoiceOver rotor, TalkBack actions), so a reaction is one activation. In the sheet each chip is one button: "Sayang, 12 reaksi, dipilih".' },
+      { k: 'Satu setiap orang', v: 'One reaction per guest per memory. Choosing again changes it; choosing the same one removes it. The chosen reaction has an ink ring, not colour alone.' },
+      { k: 'Kiraan besar', v: 'Every emoji has its name and count under it, readable at A+. Counts over 999 show as "1.2k".' },
+      { k: 'Emoji sahaja di sini', v: 'Emoji appear only as reactions, never as decoration.' },
+    ];
+    const sheetNotes = [
+      'The full memory first, then the name, time and message. Reactions as chips with counts; the guest\u2019s own has an ink ring.',
+      '"Lihat siapa · 17 orang" opens a list of names grouped by reaction.',
+      'Comments are newest last, with the field pinned at the bottom above the keyboard. 280 characters, plain text.',
+      'If a comment fails, it stays in place, dimmed, with "belum dihantar", and a banner with an icon, words and "Cuba lagi". The text is never lost.',
+      'Guests can only add comments: no delete, edit or report, not even their own. Only the couple deletes comments, from the dashboard. Up to 200 comments per memory, duplicate-safe.',
+      'Scroll position is kept: the sheet opens over the wall, which stays mounted with its virtual window. Closing (Tutup, swipe down, phone back) returns to the same print.',
+    ];
+    const chNotes = [
+      'Each prompt card shows "Cabaran 1", the prompt starting with "Tangkap…", the count, and up to 4 thumbnails of answers. Tapping a thumbnail opens that memory\u2019s sheet.',
+      '"Sertai cabaran" opens the camera with the prompt attached as a small paper note above the frame. It can be removed with ×.',
+      'A memory sent with a prompt appears both on the wall and under its prompt. A prompt with no answers says "Belum ada jawapan. Jadilah yang pertama."',
+      'The Teka Pengantin card sits at the top of the tab. If the couple wrote no questions, the card is hidden.',
+      'No prompts set: the Cabaran tab is not shown at all, rather than shown empty.',
+    ];
+    const quizStates = [
+      { t: 'Soalan', v: 'q', n: 'Four answers, each at least 56 px. Progress in words and a thin bar.' },
+      { t: 'Betul', v: 'right', n: 'A tick and "Betul" on the answer, a short explanation line, then "Soalan seterusnya".' },
+      { t: 'Salah', v: 'wrong', n: 'A cross and "Bukan itu" on the guest\u2019s pick, and a tick on the right answer marked "Jawapan". A gentle line, never a red screen.' },
+      { t: 'Keputusan', v: 'result', n: 'The score in large numerals, one kind line, back to the wall. Scores stay private.' },
+      { t: 'Tiada soalan', v: 'none', n: 'For a direct link when the couple has not written questions yet.' },
+    ];
+    const states = [
+      { t: 'Memuatkan', v: 'loading', n: 'Paper-coloured shapes in the print rhythm, with words. Shown only on the first load.' },
+      { t: 'Gagal dikemas kini', v: 'error', n: 'The old wall stays. A banner with an icon, words and "Cuba lagi"; it retries on its own and the banner clears once it works.' },
+      { t: 'Muat naik ditutup', v: 'uploadsClosed', n: 'The wall stays open to browse and react. "Cipta kenangan" is removed rather than greyed out.' },
+      { t: 'Dimeterai', v: 'sealed', n: 'The sealed envelope, "Dimeterai", and the plain line "Dinding ini sudah ditutup".' },
+      { t: 'Tidak ditemui', v: 'notfound', n: 'Says what may have happened and leads to the join-by-code page.' },
+      { t: 'Menunggu kelulusan', v: 'pending', n: 'The guest\u2019s own memory shows to them only, with a dashed ring and "Menunggu kelulusan · hanya anda nampak". No reactions until it is live. Hidden memories are never drawn on the guest side.' },
+    ];
+    const W = '#FBF7F0', INK = '#6B2119', PHC = '#D6C6B0';
+    const R = (l, t, w, h, o, tf, bg, sh) => ({ l: l + 'px', t: t + 'px', w: w + 'px', h: h + 'px', o, tf: tf || 'none', bg: bg || PHC, sh: sh || '0 1px 0 rgba(43,27,24,.1),0 6px 12px -8px rgba(43,27,24,.4)', br: '2px' });
+    const restAt = (dy) => [R(12, 44 + dy, 166, 92, 1, 'rotate(-.5deg)'), R(12, 148 + dy, 78, 100, 1, 'rotate(-1deg)'), R(100, 156 + dy, 78, 100, 1, 'rotate(1deg)', '#C9B79F')];
+    const arrive = (o, tf, ring) => R(12, 44, 166, 92, o, tf, '#B9A58A', ring ? '0 0 0 2px #F5EDE0,0 0 0 3px ' + INK : undefined);
+    const boards = [
+      { title: 'Di atas dinding · mendarat', note: 'The guest is at the top. Existing prints move down to make room, then the new print drops in and its tilt settles.', frames: [
+        { t: '0 ms', cap: 'The 5 s check finds a new memory', rects: restAt(0), chip: false },
+        { t: '0–320 ms', cap: 'Prints below slide down by the new height (ease-out)', rects: [...restAt(104), arrive(0, 'translateY(-12px) rotate(-3deg) scale(.96)')], chip: false },
+        { t: '240–660 ms', cap: 'The new print fades in, drops 12 px and its tilt settles from −3° to −0.5°', rects: [...restAt(104), arrive(.7, 'translateY(-4px) rotate(-1.4deg) scale(.985)')], chip: false },
+        { t: '660 ms', cap: 'Settled. Nothing else moves', rects: [...restAt(104), arrive(1, 'rotate(-.5deg)')], chip: false },
+      ] },
+      { title: 'Ditatal ke bawah · cip', note: 'The guest is reading further down. Nothing is inserted above them; a chip offers the new memory.', frames: [
+        { t: '0 ms', cap: 'A memory arrives and is held in a buffer', rects: restAt(0), chip: false },
+        { t: '0–200 ms', cap: 'The chip fades in and drops 8 px under the tabs', rects: restAt(0), chip: true, chipTf: 'translate(-50%,-4px)', chipO: .6 },
+        { t: 'waits', cap: 'The page stays still under the finger. More arrivals raise the count', rects: restAt(0), chip: true, chipTf: 'translate(-50%,0)', chipO: 1 },
+        { t: 'tap → 400 ms', cap: 'Smooth scroll to the top, then the "mendarat" sequence', rects: [...restAt(104), arrive(1, 'rotate(-.5deg)')], chip: false },
+      ] },
+    ].map(b => ({ ...b, frames: b.frames.map(f => ({ chipTf: 'translate(-50%,0)', chipO: 1, ...f })) }));
+    const T = 1200;
+    const bars = [
+      ['Check for new memories', 0, 30, 'every 5 s'],
+      ['Push down existing prints', 0, 320, '320 ms · cubic-bezier(.2,.8,.2,1)'],
+      ['New print: opacity 0 → 1', 240, 300, '300 ms · ease-out'],
+      ['New print: drop 12 px and tilt settle', 240, 420, '420 ms · cubic-bezier(.3,1.3,.5,1)'],
+      ['Stagger for each further arrival', 320, 80, '+80 ms, max 3'],
+      ['Chip in (scrolled down)', 0, 200, '200 ms · ease-out'],
+      ['Tap chip: scroll to top', 200, 400, '400 ms · ease-in-out'],
+      ['Reduced motion: every step above', 0, 150, '150 ms fade, no movement'],
+    ].map(([what, s, d, ms]) => ({ what, ms, l: (s / T * 100) + '%', w: (d / T * 100) + '%' }));
+    const SETS = [
+      { name: 'Emas diraja', ink: '#6B2119', accent: '#B98A3E', soft: '#E0C9A0', paper: '#F5EDE0' },
+      { name: 'Tengah malam', ink: '#1E2B4A', accent: '#C4A052', soft: '#C7CFE0', paper: '#F2F1EC' },
+      { name: 'Warna sendiri', ink: '#2E4A3B', accent: '#B98A3E', soft: mix('#2E4A3B', '#FFFFFF', .72), paper: mix('#2E4A3B', '#FFFFFF', .93) },
+    ];
+    const setPhones = [];
+    SETS.forEach(s => ['light', 'dark'].forEach(hall => { const night = mix(s.ink, '#0B0706', .62); setPhones.push({ ...s, hall, hallName: hall === 'light' ? 'Dewan terang' : 'Dewan gelap', r1: hall === 'light' ? cr(TEXT2, s.paper) : cr(mix(CREAM, night, .26), night), r2: hall === 'light' ? cr(CREAM, s.ink) : cr(s.ink, CREAM) }); }));
+    const aplusChecks = [
+      'The wall becomes one column at full width, with names at 17.5 px and the reaction button at least 55 px.',
+      'The fan keeps 6 choices in one row with names under them; at 125% each cell is still 52 px wide and over 80 px tall.',
+      'The sheet opens higher and the image shrinks to 200 px so the message and reactions show without scrolling.',
+      'The quiz answers wrap to two lines inside their buttons and the "Bukan itu" / "Jawapan" tags stay beside them.',
+      'The tab bar scrolls sideways and keeps the active tab in view; the header shrinks to one line on scroll.',
+    ];
+    const copy = [
+      ['Dinding', 'Tajuk', 'Dinding kenangan', 'Memory wall'],
+      ['Dinding', 'Kiraan', '27 kenangan · dikemas kini sendiri', '27 memories · updates by itself'],
+      ['Dinding', 'Tab', 'Semua · Gambar · Ucapan · Suara · Video · Cabaran · Imbas kembali', 'All · Photos · Wishes · Voice · Video · Challenges · Throwback'],
+      ['Imbas kembali', 'Tajuk', 'Imbas kembali · Gambar lama pilihan {nama}, dari sebelum hari ini.', 'Throwback · Old photos chosen by {names}, from before today.'],
+      ['Imbas kembali', 'Kiraan', '{n} gambar lama daripada pengantin', '{n} old photos from the couple'],
+      ['Dinding', 'Tanda', 'Baru · anda', 'New · you'],
+      ['Dinding', 'Tanda (kelulusan)', 'Menunggu kelulusan · hanya anda nampak', 'Awaiting approval · only you can see this'],
+      ['Dinding', 'Cip', '1 kenangan baru · 3 kenangan baru', '1 new memory · 3 new memories'],
+      ['Dinding', 'Butang', 'Cipta kenangan · Ke atas', 'Create a memory · Back to top'],
+      ['Dinding', 'Muat lagi', 'Memuatkan lagi…', 'Loading more…'],
+      ['Jubin', 'Jenis', 'Jalur · Nota suara · ▶ 0:15 · ∞ Boomerang', 'Strip · Voice note · ▶ 0:15 · ∞ Boomerang'],
+      ['Reaksi', 'Nama', 'Sayang · Gelak · Terharu · Tepuk · Doa · Tahniah', 'Love · Laugh · Touched · Applause · Prayer · Congrats'],
+      ['Reaksi', 'Butang', 'Beri reaksi', 'React'],
+      ['Reaksi', 'Tajuk kipas', 'Reaksi untuk gambar Hakim', 'Reactions for Hakim\u2019s photo'],
+      ['Helaian', 'Tindakan', 'Tutup · Lihat siapa · 17 orang', 'Close · See who · 17 people'],
+      ['Helaian', 'Komen', 'Komen · Tulis komen… · Hantar', 'Comments · Write a comment… · Send'],
+      ['Helaian', 'Ralat komen', 'Komen belum dihantar. Teks anda masih di sini. · Cuba lagi', 'Comment not sent. Your text is still here. · Try again'],
+      ['Helaian', 'Had komen', 'Kenangan ini telah mencapai 200 komen.', 'This memory has reached 200 comments.'],
+      ['Cabaran', 'Kad', 'Cabaran 1 · Tangkap senyuman nenek · 6 kenangan', 'Challenge 1 · Capture grandma\u2019s smile · 6 memories'],
+      ['Cabaran', 'Butang', 'Sertai cabaran', 'Join the challenge'],
+      ['Cabaran', 'Kosong', 'Belum ada jawapan. Jadilah yang pertama.', 'No answers yet. Be the first.'],
+      ['Kuiz', 'Kad', 'Teka Pengantin · 8 soalan · kira-kira 2 minit · Main', 'Guess the Couple · 8 questions · about 2 minutes · Play'],
+      ['Kuiz', 'Kemajuan', 'Soalan 3 daripada 8 · Ketik satu jawapan.', 'Question 3 of 8 · Tap one answer.'],
+      ['Kuiz', 'Jawapan', 'Betul · Bukan itu · Jawapan · Soalan seterusnya', 'Correct · Not that one · Answer · Next question'],
+      ['Kuiz', 'Keputusan', 'Markah anda · Anda kenal mereka dengan baik. · Main semula', 'Your score · You know them well. · Play again'],
+      ['Kuiz', 'Privasi', 'Jawapan anda hanya untuk anda; pengantin tidak melihat markah tetamu.', 'Your answers are yours alone; the couple does not see guest scores.'],
+      ['Kuiz', 'Tiada soalan', 'Belum ada soalan · Pengantin belum menulis soalan untuk kuiz ini. Ia akan muncul di sini apabila sedia.', 'No questions yet · The couple has not written questions for this quiz. It will appear here when ready.'],
+      ['Kosong', 'Tajuk', 'Jadilah yang pertama', 'Be the first'],
+      ['Kosong', 'Penerangan', 'Belum ada kenangan di dinding ini. Gambar, ucapan dan nota suara anda akan muncul di sini.', 'There are no memories on this wall yet. Your photos, wishes and voice notes will appear here.'],
+      ['Memuatkan', 'Status', 'Memuatkan kenangan…', 'Loading memories…'],
+      ['Gagal', 'Sepanduk', 'Dinding tidak dapat dikemas kini · Kenangan di bawah mungkin bukan yang terbaru. · Cuba lagi', 'The wall could not update · The memories below may not be the latest. · Try again'],
+      ['Ditutup', 'Sepanduk', 'Muat naik telah ditutup · Anda masih boleh melihat dinding dan memberi reaksi.', 'Uploads are closed · You can still view the wall and react.'],
+      ['Dimeterai', 'Tajuk + baris', 'Dimeterai · Dinding ini sudah ditutup. Terima kasih kerana meraikan bersama kami.', 'Sealed · This wall is closed. Thank you for celebrating with us.'],
+      ['Tidak ditemui', 'Tajuk + baris', 'Majlis tidak ditemui · Pautan ini mungkin salah atau majlis telah dipadam. Semak kod pada kad jemputan.', 'Event not found · This link may be wrong or the event was deleted. Check the code on your invitation.'],
+      ['Tidak ditemui', 'Butang', 'Masukkan kod majlis', 'Enter event code'],
+    ].map(([s, k, bm, en]) => ({ s, k, bm, en }));
+    const questions = [
+      { n: '1', q: 'Reactions: are these six right (Sayang, Gelak, Terharu, Tepuk, Doa, Tahniah)? "Doa" 🤲 is the one most specific to a Malay wedding.' },
+      { n: '2', q: 'Comments: can guests delete their own comment (assumed yes), and should comments go through the couple\u2019s approval when moderation is on (assumed no)?' },
+      { n: '3', q: 'Report path: the system has no guest "Laporkan" today, so none is designed. Do you want one added in a later step?' },
+      { n: '4', q: '"Lihat siapa": showing who reacted shows guest names to other guests. Is that acceptable, or counts only?' },
+      { n: '5', q: 'Quiz: should scores stay private (assumed), or should there be an optional leaderboard for the couple to show on the TV?' },
+      { n: '6', q: 'Wall order: newest first only, or also a "Paling disukai" sort? Not designed, to keep the wall calm.' },
+    ];
+    return { perf, tileTypes, tabNotes, rxNotes, sheetNotes, chNotes, quizStates, states, boards, bars, setPhones, aplusChecks, copy, questions };
+  }
+}
+</script>
+</body>
+</html>

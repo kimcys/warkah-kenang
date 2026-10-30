@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>@keyframes sampulBreathe{0%,100%{opacity:.55}50%{opacity:1}}</style>
+</helmet>
+<div style="position:relative;width:{{ W }};height:{{ H }}">
+  <div style="position:absolute;left:0;top:0;width:240px;height:300px;transform:{{ sc }};transform-origin:0 0">
+    <div style="position:absolute;left:0;right:0;top:140px;height:160px;border-radius:3px;box-shadow:{{ envShadow }}"></div>
+    <div style="position:absolute;left:0;right:0;top:140px;height:160px;border-radius:3px;background:{{ liner }}"></div>
+    <div style="position:absolute;left:16px;right:16px;top:150px;height:140px;background:{{ card }};border:1px solid {{ accent }};z-index:2;transform:{{ letterT }};transition:{{ tLetter }};display:flex;flex-direction:column;align-items:center;padding:{{ letterPad }};gap:7px;text-align:center">
+      <sc-if value="{{ isPhoto }}"><div style="width:100%;height:104px;background:repeating-linear-gradient(135deg,#E2D6C2 0 6px,#EBE1D1 6px 12px);outline:1px solid {{ accent }};outline-offset:-4px"></div><span style="font:italic 500 13px 'Cormorant Garamond',serif;color:{{ ink }}">Aiman &amp; Alyana</span></sc-if>
+      <sc-if value="{{ isNames }}">
+      <span style="font:500 8px Jost;letter-spacing:.24em;text-transform:uppercase;color:#5C4A3E">Majlis Resepsi · 28.10.2026</span>
+      <span style="font:500 24px/1 'Cormorant Garamond',serif;color:{{ ink }}">Aiman <span style="font-style:italic">&amp;</span> Alyana</span>
+      <span style="width:32px;height:1px;background:{{ accent }}"></span>
+      <span style="font:italic 500 12px/1.35 'Cormorant Garamond',serif;color:#2B1B18">Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.</span>
+      </sc-if>
+    </div>
+    <div style="position:absolute;left:0;right:0;top:140px;height:160px;border-radius:3px;background:{{ stock }};clip-path:polygon(0 0,50% 46%,100% 0,100% 100%,0 100%);z-index:3"></div>
+    <div style="position:absolute;left:78px;right:78px;top:268px;height:1px;background:{{ accent }};z-index:3"></div>
+    <div style="position:absolute;left:0;right:0;top:140px;height:92px;transform-origin:50% 0;transform:{{ flapT }};transition:{{ tFlap }};z-index:{{ flapZ }}">
+      <div style="position:absolute;inset:0;background:{{ stockShade }};clip-path:polygon(0 0,100% 0,50% 100%);opacity:{{ outerO }};transition:{{ tFace }}"></div>
+      <div style="position:absolute;inset:0;background:{{ liner }};clip-path:polygon(0 0,100% 0,50% 100%);opacity:{{ innerO }};transition:{{ tFace }}"></div>
+    </div>
+    <div style="position:absolute;left:94px;top:200px;width:52px;height:52px;z-index:6;transform:{{ sealT }};opacity:{{ sealO }};transition:{{ tSeal }};animation:{{ sealAnim }}">
+      <div style="width:100%;height:100%;border-radius:{{ sealShape }};background:{{ ink }};box-shadow:{{ sealSh }};display:flex;align-items:center;justify-content:center"><span style="width:38px;height:38px;border-radius:50%;border:1px solid {{ sealLine }};display:flex;align-items:center;justify-content:center;font:italic 500 13px 'Cormorant Garamond',serif;color:{{ sealTxt }}">{{ initials }}</span></div>
+      <sc-if value="{{ crack }}"><div style="position:absolute;left:21px;top:-3px;width:10px;height:58px;background:{{ stock }};clip-path:polygon(40% 0,62% 0,48% 20%,74% 38%,46% 56%,68% 74%,44% 90%,56% 100%,36% 100%,30% 88%,52% 72%,30% 54%,58% 38%,32% 20%)"></div></sc-if>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:240,&quot;height&quot;:300},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;closed&quot;,&quot;lifting&quot;,&quot;open&quot;,&quot;half&quot;,&quot;out&quot;,&quot;returned&quot;,&quot;shut&quot;,&quot;sealed&quot;,&quot;error&quot;,&quot;loading&quot;],&quot;default&quot;:&quot;closed&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;liner&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;plain&quot;,&quot;kertas&quot;,&quot;songket&quot;,&quot;botani&quot;],&quot;default&quot;:&quot;plain&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;ink&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#6B2119&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#B98A3E&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;soft&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#E0C9A0&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;paper&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#F5EDE0&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;initials&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;A·A&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;scale&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:1,&quot;min&quot;:0.3,&quot;max&quot;:3,&quot;step&quot;:0.1,&quot;tsType&quot;:&quot;number&quot;},&quot;flat&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;rm&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  static songketSVG(a) {
+    return "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><g fill='none' stroke='" + a + "' stroke-width='.8'><path d='M12 0L24 12L12 24L0 12Z'/><path d='M12 6.5L17.5 12L12 17.5L6.5 12Z'/><path d='M12 0v3M12 21v3M0 12h3M21 12h3'/></g><path d='M12 10l2 2-2 2-2-2z' fill='" + a + "'/></svg>";
+  }
+  static botaniSVG(s, s2, a) {
+    return "<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'>" +
+      "<path d='M8 50C13 40 18 31 29 20' fill='none' stroke='" + s + "' stroke-width='.9' stroke-linecap='round'/>" +
+      "<path d='M14 40c-6-1-9-5-9-10 5 0 8 4 9 10z' fill='" + s + "'/>" +
+      "<path d='M17 34c5-4 10-4 13-1-4 4-9 4-13 1z' fill='" + s2 + "'/>" +
+      "<path d='M21 28c-5-3-7-8-6-12 4 2 6 7 6 12z' fill='" + s + "'/>" +
+      "<path d='M25 23c4-4 9-5 12-3-3 4-8 5-12 3z' fill='" + s2 + "'/>" +
+      "<path d='M29 20c1-5 5-8 9-8 0 4-4 8-9 8z' fill='" + s + "'/>" +
+      "<path d='M40 50c2-4 5-6 8-6' fill='none' stroke='" + s2 + "' stroke-width='.8' stroke-linecap='round'/>" +
+      "<path d='M44 46c-3 0-5-2-5-5 3 0 5 2 5 5z' fill='" + s2 + "'/>" +
+      "<circle cx='45' cy='13' r='1.3' fill='" + a + "'/><circle cx='4' cy='8' r='.9' fill='" + a + "'/></svg>";
+  }
+  renderVals() {
+    const p = this.props;
+    const hex = (x) => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+    const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join(''); };
+    const ink = p.ink ?? '#6B2119', accent = p.accent ?? '#B98A3E', soft = p.soft ?? '#E0C9A0', paper = p.paper ?? '#F5EDE0';
+    const s = p.scale ?? 1, rm = !!p.rm, flat = !!p.flat;
+    const liners = {
+      plain: ink,
+      kertas: 'repeating-linear-gradient(0deg,' + mix(soft, ink, .16) + ' 0 1px,transparent 1px 6px),' + soft,
+      songket: 'url("data:image/svg+xml,' + encodeURIComponent(Component.songketSVG(accent)) + '") 0 0/24px 24px,' + ink,
+      botani: 'url("data:image/svg+xml,' + encodeURIComponent(Component.botaniSVG(soft, mix(soft, ink, .35), accent)) + '") 0 0/56px 56px,' + ink,
+    };
+    const S = {
+      closed: [1, 0, 'on'], lifting: [1, 0, 'lift'], open: [-1, 0, 'off'], half: [-1, -80, 'off'], out: [-1, -150, 'off'],
+      returned: [-1, 0, 'off'], shut: [1, 0, 'pre'], sealed: [1, 0, 'stamp'], error: [-1, -60, 'crack'], loading: [1, 0, 'breathe'],
+    }[p.state ?? 'closed'] || [1, 0, 'on'];
+    const [flap, letter, seal] = S;
+    const sealMap = { on: ['none', 1], lift: ['translateY(-18px) scale(1.06)', 0], off: ['scale(.9)', 0], pre: ['scale(1.3)', 0], stamp: ['rotate(-6deg)', 1], crack: ['rotate(8deg)', 1], breathe: ['none', 1] };
+    const [sealT, sealO] = sealMap[seal];
+    const flapDur = flap === 1 ? 400 : 500;
+    const letterRise = letter !== 0;
+    return {
+      W: 240 * s + 'px', H: 300 * s + 'px', sc: 'scale(' + s + ')',
+      ink, accent, initials: p.initials ?? 'A·A',
+      liner: liners[p.liner ?? 'plain'] || ink,
+      stock: mix(paper, '#FFFFFF', .35), stockShade: mix(paper, ink, .07), card: mix(paper, '#FFFFFF', .6),
+      envShadow: flat ? '0 0 0 1px rgba(43,27,24,.18)' : '0 14px 28px -16px rgba(43,27,24,.55)',
+      letterT: 'translateY(' + letter + 'px)',
+      tLetter: rm ? 'none' : (letterRise ? 'transform 700ms cubic-bezier(.2,1.1,.3,1)' : 'transform 450ms cubic-bezier(.4,0,.2,1)'),
+      flapT: 'scaleY(' + flap + ')', flapZ: flap === 1 ? 4 : 1,
+      tFlap: rm ? 'none' : 'transform ' + flapDur + 'ms cubic-bezier(.5,0,.3,1), z-index 0s ' + flapDur / 2 + 'ms',
+      outerO: flap === 1 ? 1 : 0, innerO: flap === 1 ? 0 : 1,
+      tFace: rm ? 'none' : 'opacity 0s ' + flapDur / 2 + 'ms',
+      sealT: rm ? 'none' : sealT, sealO,
+      tSeal: rm ? 'opacity 150ms linear' : 'transform 300ms cubic-bezier(.3,1.3,.5,1), opacity 300ms linear',
+      sealAnim: seal === 'breathe' && !rm ? 'sampulBreathe 1.6s infinite' : 'none',
+      sealShape: flat ? '50%' : '48% 52% 50% 50%/53% 47% 53% 47%',
+      sealSh: flat ? 'inset 0 0 0 3px ' + ink + ',inset 0 0 0 4px ' + paper : 'inset -5px -6px 11px rgba(0,0,0,.3),inset 4px 5px 9px rgba(255,255,255,.12),0 6px 12px -4px rgba(43,27,24,.5)',
+      sealLine: flat ? paper : accent, sealTxt: '#F5EDE0',
+      crack: seal === 'crack',
+      isPhoto: p.letter === 'photo', isNames: p.letter !== 'photo',
+      letterPad: p.letter === 'photo' ? '8px 8px 0' : '16px 12px 0',
+    };
+  }
+}
+</script>
+</body>
+</html>

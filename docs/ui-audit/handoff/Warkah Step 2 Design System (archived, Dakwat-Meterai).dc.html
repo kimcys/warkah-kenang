@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E0D2;font-family:'Jost',sans-serif;color:#2B1B18;-webkit-font-smoothing:antialiased}
+a{color:#6B2119;text-decoration:none;border-bottom:1px solid #B98A3E}a:hover{color:#2B1B18}
+*{box-sizing:border-box}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+</style>
+</helmet>
+
+<div style="padding:64px 72px 160px;display:flex;flex-direction:column;gap:88px;width:1760px;min-width:1760px">
+
+<header style="display:flex;flex-direction:column;gap:16px;max-width:1100px">
+  <div style="font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:#5C4A3E">Langkah 2 · Diarkibkan · digantikan oleh arah Sampul</div>
+  <div style="font:500 64px/1 'Cormorant Garamond',serif">Dakwat, dengan meterai</div>
+  <div style="font-size:17px;line-height:1.6;color:#3E2E28;text-wrap:pretty">The page is a letter set in ink on paper. The wax seal is the one ceremonial object in each flow: pressing to seal on send, the photo developing on the thank-you, the opening of the welcome screen, and the TV start. Everything else moves only when it is working: swiping frames, cropping, reordering, swiping in review, list entrances, the TV's slow drift. No ceremony ever waits on the guest, and every ceremony has a static equivalent.</div>
+  <div style="display:flex;gap:28px;font-size:14px;color:#6B2119;flex-wrap:wrap"><a href="#brand">Pematuhan jenama</a><a href="#colour">Warna</a><a href="#type">Taip</a><a href="#space">Ruang &amp; bentuk</a><a href="#texture">Ikon &amp; tekstur</a><a href="#logo">Logo</a><a href="#motion">Gerakan</a><a href="#seal">Meterai</a><a href="#components">Komponen</a><a href="#words">Kosa kata</a><a href="#slop">Semakan klise</a></div>
+</header>
+
+<!-- ============ BRAND COMPLIANCE ============ -->
+<section id="brand" data-screen-label="Brand compliance" style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Pematuhan jenama</span><span style="font-size:14px;color:#5C4A3E">Company profile §02 rules and how the system meets them</span></div>
+  <div style="display:grid;grid-template-columns:260px minmax(0,1fr) 150px;font-size:14px;line-height:1.5">
+    <div style="padding:10px 0;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#5C4A3E;border-bottom:1px solid rgba(107,33,25,.15)">Peraturan</div><div style="padding:10px 0;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#5C4A3E;border-bottom:1px solid rgba(107,33,25,.15)">Dalam sistem</div><div style="padding:10px 0;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#5C4A3E;border-bottom:1px solid rgba(107,33,25,.15)">Status</div>
+    <sc-for list="{{ compliance }}" as="r" hint-placeholder-count="9">
+      <div style="padding:14px 16px 14px 0;border-bottom:1px solid rgba(107,33,25,.1);font-weight:500">{{ r.rule }}</div>
+      <div style="padding:14px 16px 14px 0;border-bottom:1px solid rgba(107,33,25,.1);color:#3E2E28">{{ r.how }}</div>
+      <div style="padding:14px 0;border-bottom:1px solid rgba(107,33,25,.1)"><span style="font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid {{ r.bd }};color:{{ r.fg }};background:{{ r.bg }}">{{ r.status }}</span></div>
+    </sc-for>
+  </div>
+</section>
+
+<!-- ============ COLOUR ============ -->
+<section id="colour" data-screen-label="Colour" style="display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Warna</span><span style="font-size:14px;color:#5C4A3E">Five brand colours. Every other value is derived from them.</span></div>
+  <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px">
+    <div style="display:flex;flex-direction:column;gap:10px"><div style="height:120px;border-radius:12px;background:#6B2119;padding:14px;display:flex;align-items:flex-end;color:#F5EDE0;font-size:13px">cream 9.9 : 1</div><span style="font:500 22px 'Cormorant Garamond',serif">Marun lilin</span><span style="font-size:13px;color:#5C4A3E">#6B2119 · --ink · main colour, buttons, headings, names</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><div style="height:120px;border-radius:12px;background:#F5EDE0;border:1px solid rgba(43,27,24,.12);padding:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px"><div style="height:1px;background:#B98A3E"></div><div style="height:1px;background:#B98A3E;width:60%"></div></div><span style="font:500 22px 'Cormorant Garamond',serif">Emas</span><span style="font-size:13px;color:#5C4A3E">#B98A3E · --accent · 1 px rules, rings, underlines. Never a fill, never text.</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><div style="height:120px;border-radius:12px;background:#F5EDE0;border:1px solid rgba(43,27,24,.12);padding:14px;display:flex;align-items:flex-end;font-size:13px">ink 14.6 : 1</div><span style="font:500 22px 'Cormorant Garamond',serif">Krim</span><span style="font-size:13px;color:#5C4A3E">#F5EDE0 · --paper · page background, text on maroon</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><div style="height:120px;border-radius:12px;background:#A88D72;padding:14px;display:flex;align-items:flex-end;font:500 24px 'Cormorant Garamond',serif;color:#2B1B18">Aa 24 px+</div><span style="font:500 22px 'Cormorant Garamond',serif">Taupe</span><span style="font-size:13px;color:#5C4A3E">#A88D72 · large or decorative text only, the cream seal</span></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><div style="height:120px;border-radius:12px;background:#2B1B18;padding:14px;display:flex;align-items:flex-end;color:#F5EDE0;font-size:13px">cream 15.0 : 1</div><span style="font:500 22px 'Cormorant Garamond',serif">Dakwat</span><span style="font-size:13px;color:#5C4A3E">#2B1B18 · --text · body text, one-colour logo</span></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <span style="font:500 24px 'Cormorant Garamond',serif">Derived tokens (shown in Emas diraja)</span>
+      <div style="display:grid;grid-template-columns:44px 120px 150px minmax(0,1fr);font-size:13px;line-height:1.45">
+        <sc-for list="{{ tokens }}" as="t" hint-placeholder-count="14">
+          <div style="padding:8px 0;border-bottom:1px solid rgba(107,33,25,.1)"><span style="display:block;width:30px;height:30px;border-radius:7px;background:{{ t.v }};border:1px solid rgba(43,27,24,.12)"></span></div>
+          <div style="padding:12px 0;border-bottom:1px solid rgba(107,33,25,.1);font-family:ui-monospace,monospace;font-size:12px">{{ t.name }}</div>
+          <div style="padding:12px 0;border-bottom:1px solid rgba(107,33,25,.1);font-family:ui-monospace,monospace;font-size:12px;color:#5C4A3E">{{ t.rule }}</div>
+          <div style="padding:12px 0;border-bottom:1px solid rgba(107,33,25,.1);color:#3E2E28">{{ t.use }}</div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span style="font:500 24px 'Cormorant Garamond',serif">CSS variables</span>
+      <div style="background:#2B1B18;color:#F5EDE0;border-radius:14px;padding:20px 22px;font:12.5px/1.75 ui-monospace,monospace;white-space:pre">{{ cssBlock }}</div>
+      <span style="font-size:13px;line-height:1.5;color:#5C4A3E">A colour set writes only the four inputs. Fonts, sizes, spacing and layout never change. On couple and staff screens the inputs are locked to Emas diraja.</span>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px"><span style="font:500 28px 'Cormorant Garamond',serif">One page, four colour sets, two halls</span><span style="font-size:13px;color:#5C4A3E">Same fonts and the same layout. "Dewan gelap" swaps --paper for a deep tone derived from --ink.</span></div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px">
+      <sc-for list="{{ sets }}" as="s" hint-placeholder-count="4">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:500 22px 'Cormorant Garamond',serif">{{ s.name }}</span><div style="display:flex;gap:4px"><span style="width:16px;height:16px;border-radius:4px;background:{{ s.ink }}"></span><span style="width:16px;height:16px;border-radius:4px;background:{{ s.soft }}"></span><span style="width:16px;height:16px;border-radius:4px;background:{{ s.paper }};border:1px solid rgba(43,27,24,.15)"></span><span style="width:16px;height:2px;margin-top:7px;background:{{ s.accent }}"></span></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <sc-for list="{{ s.modes }}" as="m" hint-placeholder-count="2">
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div style="height:440px;border-radius:16px;overflow:hidden;background:{{ m.paper }};box-shadow:0 0 0 1px rgba(43,27,24,.1);padding:20px 14px 12px;display:flex;flex-direction:column">
+                  <span style="font-size:8px;color:{{ m.text2 }};letter-spacing:.04em">Putrajaya, 28 Oktober 2026</span>
+                  <span style="margin-top:20px;font:italic 500 12px 'Cormorant Garamond',serif;color:{{ m.text }}">Kepada tetamu yang dikasihi,</span>
+                  <span style="margin-top:10px;font:500 34px/.95 'Cormorant Garamond',serif;color:{{ m.name }}">Aiman<br><span style="font-style:italic;padding-left:14px">&amp; Alyana</span></span>
+                  <span style="margin-top:12px;height:1px;background:{{ m.accent }}"></span>
+                  <span style="margin-top:10px;font-size:9.5px;line-height:1.55;color:{{ m.text }}">Terima kasih kerana hadir. Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.</span>
+                  <div style="margin-top:10px;display:flex;justify-content:space-between;font-size:8.5px;padding:6px 0;border-top:1px solid {{ m.accent }};border-bottom:1px solid {{ m.accent }}"><span style="color:{{ m.text2 }}">Tempat</span><span style="color:{{ m.text }}">Dewan Seri Endon</span></div>
+                  <span style="margin-top:auto;height:30px;border-radius:7px;background:{{ m.btnBg }};color:{{ m.btnFg }};display:flex;align-items:center;justify-content:center;font:500 10px Jost">Cipta kenangan</span>
+                  <div style="display:flex;justify-content:center;gap:10px;padding:8px 0 6px;font-size:8.5px;color:{{ m.link }}"><span style="border-bottom:1px solid {{ m.accent }}">Dinding kenangan (26)</span><span style="border-bottom:1px solid {{ m.accent }}">Teka Pengantin</span></div>
+                  <sc-if value="{{ m.credit }}"><img src="{{ m.credit }}" alt="Kad oleh warkah" style="height:9px;width:auto;align-self:center"></sc-if>
+                </div>
+                <span style="font-size:11px;color:#5C4A3E;line-height:1.45">{{ m.label }} · teks {{ m.r1 }} · butang {{ m.r2 }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ s.guard }}"><div style="border:1px solid rgba(107,33,25,.2);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;background:#FBF7F0"><span style="width:34px;height:34px;flex:0 0 34px;border-radius:8px;background:#D7A9B5"></span><span style="font-size:12.5px;line-height:1.45;color:#3E2E28">{{ s.guardText }}</span></div></sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TYPE ============ -->
+<section id="type" data-screen-label="Type" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Taip</span><span style="font-size:14px;color:#5C4A3E">Cormorant Garamond 500 and italic for headings and names. Jost 400 and 500 for body text, buttons and prices. A+ scales everything by 1.25.</span></div>
+  <div style="display:grid;grid-template-columns:200px 220px minmax(0,1fr);align-items:baseline">
+    <div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-family:ui-monospace,monospace;font-size:12px">display</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-size:13px;color:#5C4A3E">Cormorant 500 · 68/0.95 · −0.5%</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font:500 68px/.95 'Cormorant Garamond',serif;color:#6B2119">Aiman <span style="font-style:italic">&amp; Alyana</span></div>
+    <div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-family:ui-monospace,monospace;font-size:12px">h1</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-size:13px;color:#5C4A3E">Cormorant 500 · 46/1.05</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font:500 46px/1.05 'Cormorant Garamond',serif">Dinding kenangan</div>
+    <div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-family:ui-monospace,monospace;font-size:12px">h2</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-size:13px;color:#5C4A3E">Cormorant 500 · 32/1.15</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font:500 32px/1.15 'Cormorant Garamond',serif">Menunggu semakan</div>
+    <div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-family:ui-monospace,monospace;font-size:12px">h3</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-size:13px;color:#5C4A3E">Cormorant 500 · 24/1.2</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font:500 24px/1.2 'Cormorant Garamond',serif">Pilih bingkai</div>
+    <div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-family:ui-monospace,monospace;font-size:12px">quote</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-size:13px;color:#5C4A3E">Cormorant italic 500 · 20/1.4</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font:italic 500 20px/1.4 'Cormorant Garamond',serif">"Semoga rumah tangga yang dibina penuh barakah."</div>
+    <div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-family:ui-monospace,monospace;font-size:12px">body-l</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-size:13px;color:#5C4A3E">Jost 400 · 17/1.6</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-size:17px;line-height:1.6">Terima kasih kerana hadir. Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.</div>
+    <div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-family:ui-monospace,monospace;font-size:12px">body</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-size:13px;color:#5C4A3E">Jost 400 · 15/1.55</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-size:15px;line-height:1.55">Gambar akan muncul di dinding selepas diluluskan oleh pengantin.</div>
+    <div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-family:ui-monospace,monospace;font-size:12px">small</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-size:13px;color:#5C4A3E">Jost 400 · 13/1.5 · #5C4A3E</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-size:13px;line-height:1.5;color:#5C4A3E">Dinding dibuka sehingga 11 November 2026</div>
+    <div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-family:ui-monospace,monospace;font-size:12px">label</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-size:13px;color:#5C4A3E">Jost 500 · 12 · caps +0.24em</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font:500 12px Jost;letter-spacing:.24em;text-transform:uppercase;color:#5C4A3E">Majlis Resepsi · 28.10.2026</div>
+    <div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-family:ui-monospace,monospace;font-size:12px">button · price</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font-size:13px;color:#5C4A3E">Jost 500 · 16 · lining, tabular</div><div style="padding:16px 0;border-bottom:1px solid rgba(107,33,25,.1);font:500 16px Jost;display:flex;gap:40px"><span>Hantar kenangan</span><span style="font-variant-numeric:lining-nums tabular-nums">RM79 · RM149</span></div>
+  </div>
+  <span style="font-size:13px;color:#5C4A3E;max-width:900px;line-height:1.55">Weights are 400 and 500 only; emphasis uses italic or the main colour, never bold. Hero names wrap as "Aiman / & Alyana" with a hanging italic ampersand. Minimum body size is 15 px on guest pages and 13 px for metadata; nothing below 12 px.</span>
+</section>
+
+<!-- ============ SPACE / RADII / ELEVATION ============ -->
+<section id="space" data-screen-label="Space and shape" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Ruang, bucu, kedalaman</span><span style="font-size:14px;color:#5C4A3E">A 4 px base. Paper is flat, and only things that lift off the page cast a shadow.</span></div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:40px">
+    <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 22px 'Cormorant Garamond',serif">Spacing</span>
+      <sc-for list="{{ spacing }}" as="s" hint-placeholder-count="10"><div style="display:flex;align-items:center;gap:12px;font-size:13px"><span style="width:70px;font-family:ui-monospace,monospace;font-size:12px">{{ s.name }}</span><span style="height:10px;background:#6B2119;border-radius:2px;width:{{ s.w }}"></span><span style="color:#5C4A3E">{{ s.use }}</span></div></sc-for>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px"><span style="font:500 22px 'Cormorant Garamond',serif">Radii</span>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+        <div style="display:flex;flex-direction:column;gap:6px"><div style="height:70px;border:1px solid #6B2119;border-radius:2px;background:#FBF7F0"></div><span style="font-size:12px">2 · prints, paper</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><div style="height:70px;border:1px solid #6B2119;border-radius:12px;background:#FBF7F0"></div><span style="font-size:12px">12 · fields, buttons</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><div style="height:70px;border:1px solid #6B2119;border-radius:20px 20px 0 0;background:#FBF7F0"></div><span style="font-size:12px">20 · sheets, dialogs</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><div style="height:44px;border:1px solid #6B2119;border-radius:999px;background:#FBF7F0"></div><span style="font-size:12px">pill · chips</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><div style="height:44px;width:44px;border:1px solid #6B2119;border-radius:50%;background:#FBF7F0"></div><span style="font-size:12px">round · icon buttons</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><div style="height:44px;width:44px;background:#6B2119;border-radius:48% 52% 50% 50%/53% 47% 53% 47%"></div><span style="font-size:12px">wax · seal only</span></div>
+      </div>
+      <span style="font-size:13px;color:#5C4A3E;line-height:1.5">Couple panels use 14 on laptop. Photos are always square-cornered prints inside their paper border.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px"><span style="font:500 22px 'Cormorant Garamond',serif">Elevation</span>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#F5EDE0;padding:18px;border-radius:14px">
+        <div style="height:80px;background:#F5EDE0;border:1px solid rgba(107,33,25,.13);border-radius:12px;padding:10px;font-size:12px">0 · laid<br><span style="color:#5C4A3E">hairline only</span></div>
+        <div style="height:80px;background:#FBF7F0;border-radius:12px;padding:10px;font-size:12px;box-shadow:0 1px 0 rgba(43,27,24,.08),0 10px 24px -16px rgba(43,27,24,.45)">1 · print<br><span style="color:#5C4A3E">photos, wall cards</span></div>
+        <div style="height:80px;background:#FBF7F0;border-radius:12px;padding:10px;font-size:12px;box-shadow:0 18px 40px -18px rgba(43,27,24,.55)">2 · lifted<br><span style="color:#5C4A3E">drag, hover on laptop</span></div>
+        <div style="height:80px;background:#FBF7F0;border-radius:20px 20px 0 0;padding:10px;font-size:12px;box-shadow:0 -12px 40px -16px rgba(43,27,24,.5)">3 · sheet<br><span style="color:#5C4A3E">sheets, dialogs, toast</span></div>
+      </div>
+      <span style="font-size:13px;color:#5C4A3E;line-height:1.5">Focus ring everywhere: 2 px --ink with a 2 px paper gap (cream on dark). It is never gold, because gold is not a state colour.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ICONS & TEXTURE ============ -->
+<section id="texture" data-screen-label="Icons and texture" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Ikon &amp; tekstur</span><span style="font-size:14px;color:#5C4A3E">Line icons drawn like a pen stroke. Three materials, each in its own place.</span></div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:48px">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:16px 10px">
+        <sc-for list="{{ icons }}" as="ic" hint-placeholder-count="18"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="font-size:26px;color:#2B1B18;display:flex;height:30px;align-items:center">{{ ic.svg }}</span><span style="font-size:11px;color:#5C4A3E">{{ ic.name }}</span></div></sc-for>
+      </div>
+      <div style="font-size:13px;line-height:1.6;color:#3E2E28;display:flex;flex-direction:column;gap:4px"><span>24 grid, 1.5 stroke, round caps, no fills except "play". The icon is in --text or --ink and always sits beside a word: 20 px in buttons and 24 px in the camera bar.</span><span>Never in a tinted circle or square tile. The only round icon buttons are back, flip and close, on hairline circles with 44 px targets.</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px">
+      <div style="display:flex;flex-direction:column;gap:10px"><div style="height:200px;background:#F5EDE0;border:1px solid rgba(43,27,24,.1);border-radius:14px;padding:22px;display:flex;align-items:center;justify-content:center"><div style="width:120px;height:150px;background:#FBF7F0;padding:7px 7px 24px;box-shadow:0 10px 24px -14px rgba(43,27,24,.5);clip-path:polygon(0 1%,6% 0,14% .8%,22% 0,31% .6%,40% 0,50% .9%,60% 0,70% .7%,80% 0,90% .8%,100% 0,99.3% 12%,100% 25%,99.2% 38%,100% 50%,99.4% 63%,100% 76%,99.2% 88%,100% 100%,90% 99.2%,80% 100%,70% 99.3%,60% 100%,50% 99.2%,40% 100%,30% 99.4%,20% 100%,10% 99.2%,0 100%,.7% 88%,0 75%,.8% 62%,0 50%,.6% 37%,0 24%,.8% 12%)"><div style="height:100%;background:repeating-linear-gradient(135deg,#E2D6C2 0 6px,#EBE1D1 6px 12px)"></div></div></div><span style="font:500 20px 'Cormorant Garamond',serif">Kertas</span><span style="font-size:13px;color:#5C4A3E;line-height:1.5">Flat cream, no grain overlay on screens. A deckle edge appears only on prints: the thank-you photo, the album and the QR sheet.</span></div>
+      <div style="display:flex;flex-direction:column;gap:10px"><div style="height:200px;background:#F5EDE0;border:1px solid rgba(43,27,24,.1);border-radius:14px;display:flex;align-items:center;justify-content:center"><div style="width:100px;height:100px;border-radius:48% 52% 50% 50%/53% 47% 53% 47%;background:#6B2119;box-shadow:inset -7px -9px 16px rgba(0,0,0,.3),inset 6px 7px 12px rgba(255,255,255,.12),0 8px 18px -6px rgba(43,27,24,.5);display:flex;align-items:center;justify-content:center"><span style="width:72px;height:72px;border-radius:50%;border:1px solid rgba(185,138,62,.9);display:flex;align-items:center;justify-content:center;font:italic 500 26px 'Cormorant Garamond',serif;color:#F5EDE0">A·A</span></div></div><span style="font:500 20px 'Cormorant Garamond',serif">Lilin</span><span style="font-size:13px;color:#5C4A3E;line-height:1.5">Volume through inner light and shade, only on the seal. Coloured by --ink, so it is the couple's seal in their set.</span></div>
+      <div style="display:flex;flex-direction:column;gap:10px"><div style="height:200px;background:#F5EDE0;border:1px solid rgba(43,27,24,.1);border-radius:14px;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:10px"><span style="font:500 40px/.95 'Cormorant Garamond',serif;color:#6B2119">Aiman</span><span style="font:500 40px/.95 'Cormorant Garamond',serif;color:#6B2119;font-style:italic;clip-path:inset(0 38% 0 0)">&amp; Alyana</span><span style="height:1px;background:#B98A3E;width:62%"></span></div><span style="font:500 20px 'Cormorant Garamond',serif">Dakwat</span><span style="font-size:13px;color:#5C4A3E;line-height:1.5">Movement, not texture: a name being "written" left to right, and a rule drawn across. Used for names, the guest's caption and the TV.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOGO ============ -->
+<section id="logo" data-screen-label="Logo placement" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Logo mengikut konteks</span><span style="font-size:14px;color:#5C4A3E">Original files only. The wordmark is never typed.</span></div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px">
+    <sc-for list="{{ logos }}" as="l" hint-placeholder-count="8">
+      <div style="border-radius:14px;overflow:hidden;border:1px solid rgba(107,33,25,.12);background:#FBF7F0;display:flex;flex-direction:column">
+        <div style="height:130px;background:{{ l.bg }};display:flex;align-items:center;justify-content:center;gap:10px"><sc-if value="{{ l.src }}"><img src="{{ l.src }}" alt="{{ l.file }}" style="height:{{ l.h }};max-width:90%;width:auto;object-fit:contain"></sc-if><sc-if value="{{ l.src2 }}"><img src="{{ l.src2 }}" alt="" style="height:{{ l.h2 }};width:auto"></sc-if></div>
+        <div style="padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font:500 19px 'Cormorant Garamond',serif">{{ l.ctx }}</span><span style="font-family:ui-monospace,monospace;font-size:11px;color:#5C4A3E">{{ l.file }}</span><span style="font-size:13px;line-height:1.45;color:#3E2E28">{{ l.rule }}</span></div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<!-- ============ MOTION ============ -->
+<section id="motion" data-screen-label="Motion" style="display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px;flex-wrap:wrap"><span style="font:500 38px 'Cormorant Garamond',serif">Gerakan</span><span style="font-size:14px;color:#5C4A3E">Ceremony is rare and never blocks; work moves quickly.</span><span onClick="{{ playMotion }}" style="margin-left:auto;cursor:pointer;height:44px;padding:0 18px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;font-size:14px">Main token</span></div>
+  <div style="display:grid;grid-template-columns:150px 120px 220px minmax(0,1fr) 240px minmax(0,1fr);font-size:13px;line-height:1.45;align-items:center">
+    <div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E;border-bottom:1px solid rgba(107,33,25,.15)">Token</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E;border-bottom:1px solid rgba(107,33,25,.15)">Masa</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E;border-bottom:1px solid rgba(107,33,25,.15)">Lengkung</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E;border-bottom:1px solid rgba(107,33,25,.15)">Digunakan untuk</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E;border-bottom:1px solid rgba(107,33,25,.15)">Contoh</div><div style="padding:8px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E;border-bottom:1px solid rgba(107,33,25,.15)">Gerakan dikurangkan</div>
+    <sc-for list="{{ motion }}" as="m" hint-placeholder-count="8">
+      <div style="padding:14px 10px 14px 0;border-bottom:1px solid rgba(107,33,25,.1);font-family:ui-monospace,monospace;font-size:12px">{{ m.name }}</div>
+      <div style="padding:14px 10px 14px 0;border-bottom:1px solid rgba(107,33,25,.1);font-variant-numeric:tabular-nums">{{ m.ms }}</div>
+      <div style="padding:14px 10px 14px 0;border-bottom:1px solid rgba(107,33,25,.1);font-family:ui-monospace,monospace;font-size:11px;color:#5C4A3E">{{ m.ease }}</div>
+      <div style="padding:14px 10px 14px 0;border-bottom:1px solid rgba(107,33,25,.1)">{{ m.use }}</div>
+      <div style="padding:14px 16px 14px 0;border-bottom:1px solid rgba(107,33,25,.1);height:100%;display:flex;align-items:center"><div style="flex:1;height:2px;background:rgba(107,33,25,.12);position:relative"><span style="position:absolute;top:-7px;left:0;width:16px;height:16px;border-radius:50%;background:#6B2119;transition:{{ m.tr }};transform:{{ m.tf }}"></span></div></div>
+      <div style="padding:14px 0;border-bottom:1px solid rgba(107,33,25,.1);color:#3E2E28">{{ m.rm }}</div>
+    </sc-for>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font-size:14px;line-height:1.55">
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 20px 'Cormorant Garamond',serif">Stagger</span><span>Lists 40 ms per item, capped at 6 items (240 ms). Hero lines 120 ms. On the TV, one tile per beat (6 s).</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 20px 'Cormorant Garamond',serif">Never blocks</span><span>Ceremonies run alongside the upload or the next screen and can be tapped through. The send ceremony ends when the server confirms, not on a timer.</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 20px 'Cormorant Garamond',serif">Gestures follow the finger</span><span>Swiping frames, cropping, reordering and swipe-to-approve track the finger 1:1, then settle with paper-out (200 ms). Letting go past 40% commits; otherwise the item springs back.</span></div>
+  </div>
+</section>
+
+<!-- ============ SEAL ============ -->
+<section id="seal" data-screen-label="Seal component" style="display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Meterai</span><span style="font-size:14px;color:#5C4A3E">The couple's seal, coloured by --ink, with their initials. The 3D seal is for screens, the flat seal for print.</span></div>
+  <div style="display:grid;grid-template-columns:120px repeat(7,minmax(0,1fr));gap:0;align-items:center">
+    <div></div>
+    <sc-for list="{{ sealStates }}" as="s" hint-placeholder-count="7"><div style="padding:0 6px 14px;display:flex;flex-direction:column;gap:2px;text-align:center"><span style="font:500 18px 'Cormorant Garamond',serif">{{ s.name }}</span><span style="font-size:11.5px;color:#5C4A3E;line-height:1.35">{{ s.note }}</span></div></sc-for>
+    <sc-for list="{{ sealRows }}" as="row" hint-placeholder-count="2">
+      <div style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E;padding:24px 0;border-top:1px solid rgba(107,33,25,.12)">{{ row.label }}</div>
+      <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="7">
+        <div style="height:170px;border-top:1px solid rgba(107,33,25,.12);display:flex;align-items:center;justify-content:center">
+          <div style="position:relative;width:96px;height:96px">
+            <sc-if value="{{ c.imprint }}"><div style="position:absolute;inset:6px;border-radius:50%;border:1px dashed rgba(107,33,25,.4)"></div><div style="position:absolute;inset:18px;border-radius:50%;border:1px solid rgba(185,138,62,.6)"></div></sc-if>
+            <sc-if value="{{ c.ring }}"><div style="position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(185,138,62,.25)"></div><div style="position:absolute;inset:-10px;border-radius:50%;border:2px solid #B98A3E;clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,40% 100%)"></div></sc-if>
+            <sc-if value="{{ c.wax }}">
+              <div style="position:absolute;inset:0;border-radius:{{ c.shape }};background:{{ c.bg }};box-shadow:{{ c.sh }};transform:{{ c.tf }};opacity:{{ c.op }};display:flex;align-items:center;justify-content:center;animation:{{ c.anim }}"><span style="width:70px;height:70px;border-radius:50%;border:1px solid {{ c.line }};box-shadow:{{ c.inner }};display:flex;align-items:center;justify-content:center;font:italic 500 26px 'Cormorant Garamond',serif;color:{{ c.txt }}">A·A</span></div>
+            </sc-if>
+            <sc-if value="{{ c.crack }}"><div style="position:absolute;left:40px;top:-4px;width:16px;height:104px;background:#F5EDE0;clip-path:polygon(45% 0,60% 0,50% 18%,72% 34%,48% 52%,66% 70%,46% 86%,56% 100%,40% 100%,32% 86%,52% 70%,34% 52%,58% 34%,36% 18%)"></div></sc-if>
+            <sc-if value="{{ c.tick }}"><div style="position:absolute;right:-16px;bottom:-6px;height:26px;padding:0 9px;border-radius:999px;background:#F5EDE0;border:1px solid rgba(107,33,25,.3);display:flex;align-items:center;font-size:11px;color:#2B1B18">{{ c.tick }}</div></sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </sc-for>
+  </div>
+  <div style="display:grid;grid-template-columns:360px minmax(0,1fr);gap:40px;align-items:center;background:#F5EDE0;border-radius:18px;padding:28px 32px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+      <div onPointerDown="{{ holdStart }}" onPointerUp="{{ holdEnd }}" onPointerLeave="{{ holdEnd }}" style="position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:none;user-select:none">
+        <svg width="150" height="150" viewBox="0 0 150 150" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="75" cy="75" r="68" fill="none" stroke="rgba(185,138,62,.25)" stroke-width="2"></circle><circle cx="75" cy="75" r="68" fill="none" stroke="#B98A3E" stroke-width="2" stroke-dasharray="427.3" stroke-dashoffset="{{ hold.offset }}" style="transition:{{ hold.ringTr }}"></circle></svg>
+        <div style="width:108px;height:108px;border-radius:48% 52% 50% 50%/53% 47% 53% 47%;background:#6B2119;box-shadow:inset -7px -9px 16px rgba(0,0,0,.3),inset 6px 7px 12px rgba(255,255,255,.12),0 8px 18px -6px rgba(43,27,24,.5);display:flex;align-items:center;justify-content:center;transition:transform .12s cubic-bezier(.3,1.3,.5,1);transform:{{ hold.tf }}"><span style="width:78px;height:78px;border-radius:50%;border:1px solid rgba(185,138,62,.9);display:flex;align-items:center;justify-content:center;font:italic 500 28px 'Cormorant Garamond',serif;color:#F5EDE0">A·A</span></div>
+      </div>
+      <span style="font-size:14px;color:#2B1B18;text-align:center;min-height:21px">{{ hold.label }}</span>
+      <span onClick="{{ holdReset }}" style="font-size:13px;color:#6B2119;border-bottom:1px solid #B98A3E;cursor:pointer">Ulang</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.6">
+      <span style="font:500 24px 'Cormorant Garamond',serif">Try it: press and hold to seal</span>
+      <span>Pressing squashes the seal (0.94, wax-press 120 ms) while a gold ring fills in 600 ms. Letting go early springs it back with no penalty. Completing it stamps (1.08 → 1) and gives a 12 ms vibration where the phone allows it.</span>
+      <span>The send button keeps its words ("Meterai &amp; hantar"), so it reads as a button. Keyboard and screen-reader users press Enter or Space once. A single tap also works for guests who don't hold: it seals after a 600 ms countdown that can be cancelled.</span>
+      <span style="color:#5C4A3E">Reduced motion: no ring or squash. One press seals, and the seal swaps to "sealed" with a 150 ms fade.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPONENTS ============ -->
+<section id="components" data-screen-label="Components" style="display:flex;flex-direction:column;gap:48px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Komponen</span><span style="font-size:14px;color:#5C4A3E">Every state, at guest scale. Touch targets are 44 px or more.</span></div>
+
+  <!-- buttons -->
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <span style="font:500 26px 'Cormorant Garamond',serif">Butang</span>
+    <div style="display:grid;grid-template-columns:130px repeat(6,minmax(0,1fr));gap:14px 16px;align-items:center">
+      <div></div><sc-for list="{{ btnStates }}" as="h" hint-placeholder-count="6"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">{{ h }}</span></sc-for>
+      <sc-for list="{{ buttons }}" as="b" hint-placeholder-count="4">
+        <span style="font-size:13px;color:#2B1B18">{{ b.name }}</span>
+        <sc-for list="{{ b.cells }}" as="c" hint-placeholder-count="6"><span style="height:52px;padding:0 16px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px Jost;white-space:nowrap;background:{{ c.bg }};color:{{ c.fg }};border:1px solid {{ c.bd }};box-shadow:{{ c.ring }};opacity:{{ c.op }};transform:{{ c.tf }};text-decoration:{{ c.ul }};text-decoration-color:#B98A3E;text-underline-offset:5px">{{ c.text }}<span style="display:flex;gap:3px;opacity:{{ c.dots }}"><span style="width:4px;height:4px;border-radius:50%;background:currentColor;animation:breathe 1.2s infinite"></span><span style="width:4px;height:4px;border-radius:50%;background:currentColor;animation:breathe 1.2s .2s infinite"></span><span style="width:4px;height:4px;border-radius:50%;background:currentColor;animation:breathe 1.2s .4s infinite"></span></span></span></sc-for>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- fields -->
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <span style="font:500 26px 'Cormorant Garamond',serif">Medan</span>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:18px">
+      <sc-for list="{{ fields }}" as="f" hint-placeholder-count="7">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">{{ f.state }}</span>
+          <span style="font-size:13px;color:{{ f.labelC }}">{{ f.label }}</span>
+          <div style="height:52px;border-radius:12px;background:{{ f.bg }};border:{{ f.bd }};box-shadow:{{ f.ring }};display:flex;align-items:center;padding:0 14px;font-size:16px;color:{{ f.fg }};animation:{{ f.anim }}">{{ f.value }}</div>
+          <span style="font-size:12.5px;line-height:1.4;color:{{ f.helpC }}">{{ f.help }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:28px;padding-top:10px">
+      <div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>Ucapan</span><span style="color:#5C4A3E;font-variant-numeric:tabular-nums">68 / 400</span></div><div style="min-height:96px;border-radius:12px;background:#FBF7F0;border:1px solid #6B2119;box-shadow:0 0 0 2px #F5EDE0,0 0 0 4px #6B2119;padding:12px 14px;font-size:16px;line-height:1.5">Selamat pengantin baru! Semoga Allah memberkati rumah tangga kalian.</div></div>
+      <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px">Persetujuan (dipendekkan)</span><div style="display:flex;gap:12px;align-items:flex-start;min-height:44px"><span style="flex:0 0 24px;height:24px;border-radius:6px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:14px">{{ i.check }}</span><span style="font-size:14px;line-height:1.5">Saya setuju kenangan ini dipaparkan, dan ia tiada kandungan yang tidak sesuai.</span></div><div style="display:flex;gap:12px;align-items:flex-start;min-height:44px"><span style="flex:0 0 24px;height:24px;border-radius:6px;border:1.5px solid #6B2119"></span><span style="font-size:14px;line-height:1.5;color:#5C4A3E">Unchecked: the button stays active. Tapping it scrolls here and explains why.</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:13px">Pilihan segmen</span><div style="display:flex;border:1px solid rgba(107,33,25,.3);border-radius:12px;padding:3px"><span style="flex:1;height:44px;border-radius:9px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:14px">Semua terus</span><span style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#6B2119">Ucapan sahaja</span><span style="flex:1;height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#6B2119">Semak dahulu</span></div><span style="font-size:12.5px;color:#5C4A3E">Approval mode. Couple screens only.</span></div>
+    </div>
+  </div>
+
+  <!-- chips + tabs -->
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span style="font:500 26px 'Cormorant Garamond',serif">Cip</span>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px">
+        <sc-for list="{{ chips }}" as="c" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">{{ c.state }}</span><span style="align-self:flex-start;height:44px;padding:0 18px;border-radius:999px;display:flex;align-items:center;gap:8px;font-size:14px;background:{{ c.bg }};color:{{ c.fg }};border:1px solid {{ c.bd }};box-shadow:{{ c.ring }};opacity:{{ c.op }}">{{ c.text }}<span style="font-size:12px;opacity:.75">{{ c.n }}</span></span></div></sc-for>
+      </div>
+      <span style="font-size:13px;color:#5C4A3E;line-height:1.5">Used for looks, stickers and filters. One row, scrolls sideways, and the chosen chip scrolls into view.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span style="font:500 26px 'Cormorant Garamond',serif">Tab</span>
+      <div style="position:relative;display:flex;gap:24px;border-bottom:1px solid rgba(107,33,25,.15);overflow:hidden;padding-right:40px">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;gap:6px;flex:0 0 auto"><span style="height:44px;display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap;color:{{ t.fg }};border-bottom:1px solid {{ t.bd }};box-shadow:{{ t.ring }};opacity:{{ t.op }}">{{ t.label }}<span style="font-size:12px;color:#5C4A3E">{{ t.n }}</span></span></div></sc-for>
+        <div style="position:absolute;right:0;top:0;bottom:0;width:56px;background:#E9E0D2;opacity:.85"></div>
+      </div>
+      <div style="display:flex;gap:24px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5C4A3E"><span>Dipilih</span><span>Hover</span><span>Fokus</span><span>Lalai</span><span>Kosong (pudar)</span></div>
+      <div style="display:flex;gap:24px;padding-top:8px"><span style="width:56px;height:14px;border-radius:4px;background:#E3D8C6;animation:breathe 1.6s infinite"></span><span style="width:70px;height:14px;border-radius:4px;background:#E3D8C6;animation:breathe 1.6s .2s infinite"></span><span style="width:60px;height:14px;border-radius:4px;background:#E3D8C6;animation:breathe 1.6s .4s infinite"></span><span style="font-size:12px;color:#5C4A3E">Memuatkan</span></div>
+      <span style="font-size:13px;color:#5C4A3E;line-height:1.5">Text tabs with a gold underline. On a laptop, dashboard tabs become a left list with the same states. The edge fade shows only while more tabs are hidden.</span>
+    </div>
+  </div>
+
+  <!-- cards -->
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <span style="font:500 26px 'Cormorant Garamond',serif">Kad (panel pasangan)</span>
+    <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px">
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Lalai</span><div style="height:170px;border-radius:14px;background:#FBF7F0;border:1px solid rgba(107,33,25,.13);padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font:500 20px 'Cormorant Garamond',serif">Majlis Resepsi</span><span style="font-size:13px;color:#5C4A3E">28.10.2026 · /aiman-alyana-resepsi</span><span style="margin-top:auto;font-size:13px;color:#6B2119">Buka dashboard ›</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Hover</span><div style="height:170px;border-radius:14px;background:#FBF7F0;border:1px solid rgba(107,33,25,.25);padding:16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 18px 40px -22px rgba(43,27,24,.55);transform:translateY(-2px)"><span style="font:500 20px 'Cormorant Garamond',serif">Majlis Resepsi</span><span style="font-size:13px;color:#5C4A3E">28.10.2026 · /aiman-alyana-resepsi</span><span style="margin-top:auto;font-size:13px;color:#6B2119;text-decoration:underline;text-decoration-color:#B98A3E;text-underline-offset:4px">Buka dashboard ›</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Fokus</span><div style="height:170px;border-radius:14px;background:#FBF7F0;border:1px solid rgba(107,33,25,.13);padding:16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 0 0 2px #F5EDE0,0 0 0 4px #6B2119"><span style="font:500 20px 'Cormorant Garamond',serif">Majlis Resepsi</span><span style="font-size:13px;color:#5C4A3E">28.10.2026 · /aiman-alyana-resepsi</span><span style="margin-top:auto;font-size:13px;color:#6B2119">Buka dashboard ›</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Memuatkan</span><div style="height:170px;border-radius:14px;background:#FBF7F0;border:1px solid rgba(107,33,25,.1);padding:16px;display:flex;flex-direction:column;gap:10px"><span style="width:70%;height:18px;border-radius:4px;background:#ECE2D2;animation:breathe 1.6s infinite"></span><span style="width:90%;height:12px;border-radius:4px;background:#ECE2D2;animation:breathe 1.6s .15s infinite"></span><span style="margin-top:auto;width:40%;height:12px;border-radius:4px;background:#ECE2D2;animation:breathe 1.6s .3s infinite"></span></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Kosong</span><div style="height:170px;border-radius:14px;border:1px dashed rgba(107,33,25,.3);padding:16px;display:flex;flex-direction:column;gap:6px;justify-content:center;align-items:flex-start"><span style="font:italic 500 19px/1.3 'Cormorant Garamond',serif">Belum ada majlis kedua.</span><span style="font-size:13px;color:#5C4A3E">Pakej Penuh membenarkan dua majlis.</span><span style="font-size:13px;color:#6B2119;border-bottom:1px solid #B98A3E">Tambah majlis</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Ralat</span><div style="height:170px;border-radius:14px;background:#FBF7F0;border:1px solid rgba(138,42,28,.45);padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font:500 20px 'Cormorant Garamond',serif">Majlis Resepsi</span><span style="font-size:13px;color:#8A2A1C;display:flex;gap:6px;align-items:flex-start"><span style="display:flex;font-size:15px;padding-top:1px">{{ i.alert }}</span>Butiran tidak dapat dimuatkan. Semak sambungan anda.</span><span style="margin-top:auto;font-size:13px;color:#6B2119;border-bottom:1px solid #B98A3E;align-self:flex-start">Cuba lagi</span></div></div>
+    </div>
+  </div>
+
+  <!-- wall card -->
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <span style="font:500 26px 'Cormorant Garamond',serif">Kad dinding</span>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:16px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Gambar</span><div style="background:#FBF7F0;padding:7px 7px 0;box-shadow:0 1px 0 rgba(43,27,24,.08),0 10px 24px -16px rgba(43,27,24,.45)"><div style="aspect-ratio:4/5;background:repeating-linear-gradient(135deg,#E2D6C2 0 7px,#EBE1D1 7px 14px)"></div><div style="padding:10px 4px 10px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:500">Syafiqah</span><span style="color:#5C4A3E">2 j</span></div><div style="display:flex;justify-content:space-between;align-items:center"><span style="height:36px;padding:0 10px;border-radius:999px;border:1px solid rgba(107,33,25,.22);display:flex;align-items:center;gap:5px;font-size:13px">😂 5</span><span style="font-size:13px;color:#5C4A3E">2 komen</span></div></div></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Ucapan</span><div style="background:#FBF7F0;padding:7px;box-shadow:0 1px 0 rgba(43,27,24,.08),0 10px 24px -16px rgba(43,27,24,.45)"><div style="background:#6B2119;padding:22px 14px;display:flex;flex-direction:column;gap:10px;text-align:center;color:#F5EDE0;outline:1px solid #B98A3E;outline-offset:-6px"><span style="font:italic 500 17px/1.35 'Cormorant Garamond',serif">Selamat pengantin baru! Semoga Allah memberkati rumah tangga kalian.</span></div><div style="padding:10px 4px 3px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:500">Kak Ain</span><span style="color:#5C4A3E">baru</span></div><span style="align-self:flex-start;height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(107,33,25,.22);display:flex;align-items:center;font-size:13px;color:#5C4A3E">Beri reaksi</span></div></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Suara · reaksi saya</span><div style="background:#FBF7F0;padding:12px 10px 10px;box-shadow:0 1px 0 rgba(43,27,24,.08),0 10px 24px -16px rgba(43,27,24,.45);display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:8px"><span style="flex:0 0 44px;height:44px;border-radius:50%;border:1px solid #6B2119;color:#6B2119;display:flex;align-items:center;justify-content:center;font-size:16px">{{ i.play }}</span><div style="flex:1;display:flex;gap:2px;align-items:center;height:28px"><sc-for list="{{ wave }}" as="w" hint-placeholder-count="18"><span style="flex:1;border-radius:1px;background:#6B2119;opacity:.55;height:{{ w }}"></span></sc-for></div></div><div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:500">Tok Wan</span><span style="color:#5C4A3E">0:41</span></div><span style="align-self:flex-start;height:36px;padding:0 10px;border-radius:999px;border:1px solid #6B2119;background:#F5EDE0;display:flex;align-items:center;gap:5px;font-size:13px">🤲 4 · anda</span></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Menunggu (milik saya)</span><div style="background:#FBF7F0;padding:7px 7px 0;border:1px dashed rgba(107,33,25,.35)"><div style="aspect-ratio:4/5;background:repeating-linear-gradient(135deg,#E2D6C2 0 7px,#EBE1D1 7px 14px);opacity:.7"></div><div style="padding:10px 4px;display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;font-weight:500">Anda</span><span style="font-size:12.5px;color:#5C4A3E;line-height:1.4">Menunggu kelulusan pengantin. Hanya anda yang nampak.</span></div></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Memuatkan</span><div style="background:#FBF7F0;padding:7px 7px 0"><div style="aspect-ratio:4/5;background:#ECE2D2;animation:breathe 1.6s infinite"></div><div style="padding:12px 4px;display:flex;flex-direction:column;gap:8px"><span style="width:60%;height:12px;border-radius:4px;background:#ECE2D2;animation:breathe 1.6s .15s infinite"></span><span style="width:40%;height:28px;border-radius:999px;background:#ECE2D2;animation:breathe 1.6s .3s infinite"></span></div></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Ralat</span><div style="background:#FBF7F0;padding:7px 7px 0"><div style="aspect-ratio:4/5;background:#F0E7DA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center"><span style="font-size:22px;color:#8A2A1C;display:flex">{{ i.alert }}</span><span style="font-size:12.5px;line-height:1.4;color:#3E2E28">Gambar tidak dapat dimuatkan.</span><span style="font-size:13px;color:#6B2119;border-bottom:1px solid #B98A3E">Cuba lagi</span></div><div style="padding:10px 4px;font-size:13px;font-weight:500">Hazig</div></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Dinding kosong</span><div style="border:1px dashed rgba(107,33,25,.3);padding:22px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;min-height:260px;justify-content:center"><div style="position:relative;width:54px;height:54px"><div style="position:absolute;inset:4px;border-radius:50%;border:1px dashed rgba(107,33,25,.4)"></div><div style="position:absolute;inset:14px;border-radius:50%;border:1px solid rgba(185,138,62,.6)"></div></div><span style="font:italic 500 18px/1.3 'Cormorant Garamond',serif">Warkah ini masih kosong.</span><span style="font-size:13px;color:#5C4A3E">Jadilah yang pertama meninggalkan kenangan.</span></div></div>
+    </div>
+    <span style="font-size:13px;color:#5C4A3E;line-height:1.5;max-width:980px">Two-column grid with fixed 4:5 media, not masonry, so the wall scans in rows. A card shows only its top reaction and a comment count; "♡ 0" never appears. Sharing lives in the opened sheet. The card's own seal appears only on the guest's thank-you.</span>
+  </div>
+
+  <!-- frame thumbnail + reaction fan -->
+  <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span style="font:500 26px 'Cormorant Garamond',serif">Lakaran bingkai</span>
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px">
+        <sc-for list="{{ frameThumbs }}" as="f" hint-placeholder-count="6">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+            <span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5C4A3E">{{ f.state }}</span>
+            <div style="position:relative;width:72px;height:90px;padding:{{ f.pad }};background:{{ f.frame }};box-shadow:{{ f.ring }};opacity:{{ f.op }};animation:{{ f.anim }};transform:{{ f.tf }}"><div style="width:100%;height:100%;background:{{ f.photo }};outline:{{ f.inner }};outline-offset:-4px"></div><sc-if value="{{ f.lock }}"><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:24px;padding:0 8px;border-radius:999px;background:#F5EDE0;font-size:10.5px;color:#2B1B18;display:flex;align-items:center;white-space:nowrap">Penuh</span></sc-if></div>
+            <span style="font-size:13px;color:{{ f.fg }}">{{ f.name }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <span style="font-size:13px;color:#5C4A3E;line-height:1.5">The thumbnail is the frame drawn around a stand-in of the guest's own last shot, not a colour swatch. Swiping on the viewfinder changes frame; the thumbnails follow.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span style="font:500 26px 'Cormorant Garamond',serif">Kipas reaksi</span>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end">
+        <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5C4A3E">Tertutup</span><span style="align-self:flex-start;height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;font-size:14px;color:#5C4A3E">Beri reaksi</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5C4A3E">Ada reaksi</span><span style="align-self:flex-start;height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;gap:6px;font-size:14px">❤️ 7</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5C4A3E">Reaksi saya</span><span style="align-self:flex-start;height:44px;padding:0 14px;border-radius:999px;border:1px solid #6B2119;background:#F5EDE0;display:flex;align-items:center;gap:6px;font-size:14px">🤲 4 · anda</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5C4A3E">Ditutup</span><span style="align-self:flex-start;height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(107,33,25,.15);display:flex;align-items:center;gap:6px;font-size:14px;opacity:.55">❤️ 7</span></div>
+      </div>
+      <div style="position:relative;height:150px;background:#F5EDE0;border-radius:14px;margin-top:6px">
+        <span style="position:absolute;left:24px;bottom:22px;height:44px;padding:0 14px;border-radius:999px;border:1px solid #6B2119;background:#FBF7F0;display:flex;align-items:center;font-size:14px;box-shadow:0 0 0 2px #F5EDE0,0 0 0 4px #6B2119">Beri reaksi</span>
+        <sc-for list="{{ fan }}" as="e" hint-placeholder-count="5"><span style="position:absolute;width:48px;height:48px;border-radius:50%;background:#FBF7F0;box-shadow:0 10px 22px -12px rgba(43,27,24,.55);display:flex;align-items:center;justify-content:center;font-size:22px;left:{{ e.x }};top:{{ e.y }};border:{{ e.bd }}">{{ e.e }}</span></sc-for>
+        <span style="position:absolute;right:20px;top:20px;width:190px;font-size:12.5px;line-height:1.45;color:#5C4A3E">Open: the five reactions fan out in an arc above the pill (40 ms stagger, 200 ms paper-out). The arrow keys move between them. One reaction per phone; tapping again removes it.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- sheet, dialog, toast -->
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span style="font:500 26px 'Cormorant Garamond',serif">Helaian bawah</span>
+      <div style="height:470px;border-radius:24px;overflow:hidden;position:relative;background:#F5EDE0;box-shadow:0 0 0 1px rgba(43,27,24,.1)">
+        <div style="position:absolute;inset:0;background:rgba(43,27,24,.42)"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;background:#FBF7F0;border-radius:20px 20px 0 0;box-shadow:0 -12px 40px -16px rgba(43,27,24,.5);padding:10px 20px 20px;display:flex;flex-direction:column;gap:14px">
+          <span style="width:40px;height:4px;border-radius:2px;background:rgba(107,33,25,.25);align-self:center"></span>
+          <div style="display:flex;gap:12px"><div style="width:84px;height:104px;flex:0 0 84px;background:#F5EDE0;padding:5px"><div style="height:100%;background:repeating-linear-gradient(135deg,#E2D6C2 0 6px,#EBE1D1 6px 12px)"></div></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 22px 'Cormorant Garamond',serif">Syafiqah</span><span style="font-size:13px;color:#5C4A3E">Gambar · 2 jam lalu</span><span style="font:italic 500 17px 'Cormorant Garamond',serif">"Gambar kenangan malam ini"</span></div></div>
+          <div style="display:flex;gap:8px"><span style="height:44px;padding:0 14px;border-radius:999px;border:1px solid #6B2119;background:#F5EDE0;display:flex;align-items:center;font-size:14px">😂 5 · anda</span><span style="height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(107,33,25,.25);display:flex;align-items:center;font-size:14px;color:#6B2119">Kongsi</span></div>
+          <div style="display:flex;gap:10px;font-size:14px"><span style="flex:0 0 32px;height:32px;border-radius:50%;background:#ECE2D2;display:flex;align-items:center;justify-content:center;font-size:12px">ML</span><div style="display:flex;flex-direction:column"><span style="font-weight:500;font-size:13px">Mak Long</span><span>Cantiknya!</span></div></div>
+          <div style="display:flex;gap:8px"><div style="flex:1;height:48px;border-radius:12px;background:#F5EDE0;border:1px solid rgba(107,33,25,.2);display:flex;align-items:center;padding:0 14px;font-size:15px;color:#5C4A3E">Tulis komen</div><span style="height:48px;padding:0 16px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;font-size:14px">Hantar</span></div>
+        </div>
+      </div>
+      <span style="font-size:13px;color:#5C4A3E;line-height:1.5">Drag down past 30% to close, or tap outside, or press Escape. Rises 320 ms paper-out. Loading uses paper skeleton rows; a load failure shows an inline line with "Cuba lagi".</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span style="font:500 26px 'Cormorant Garamond',serif">Dialog pengesahan</span>
+      <div style="height:470px;border-radius:24px;overflow:hidden;position:relative;background:#F5EDE0;box-shadow:0 0 0 1px rgba(43,27,24,.1);display:flex;align-items:center;justify-content:center;padding:22px">
+        <div style="position:absolute;inset:0;background:rgba(43,27,24,.42)"></div>
+        <div style="position:relative;background:#FBF7F0;border-radius:20px;padding:24px 22px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -12px 40px -16px rgba(43,27,24,.5)">
+          <span style="font:500 26px/1.15 'Cormorant Garamond',serif">Tutup muat naik?</span>
+          <span style="font-size:14px;line-height:1.55;color:#3E2E28">Tetamu tidak lagi boleh menghantar kenangan. Dinding kekal boleh dilihat, dan anda boleh membukanya semula bila-bila masa.</span>
+          <div style="display:flex;gap:10px;padding-top:6px"><span style="flex:1;height:50px;border-radius:12px;border:1px solid rgba(107,33,25,.3);display:flex;align-items:center;justify-content:center;font-size:15px;color:#6B2119;box-shadow:0 0 0 2px #FBF7F0,0 0 0 4px #6B2119">Batal</span><span style="flex:1;height:50px;border-radius:12px;background:#8A2A1C;color:#F5EDE0;display:flex;align-items:center;justify-content:center;font-size:15px">Tutup muat naik</span></div>
+        </div>
+      </div>
+      <span style="font-size:13px;color:#5C4A3E;line-height:1.5">Cancel has focus for destructive actions; Escape or a tap outside cancels. Used for closing uploads, deleting an event, deleting a memory and activating a package. While confirming, the button shows its loading state and the dialog cannot be dismissed.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span style="font:500 26px 'Cormorant Garamond',serif">Toast &amp; mesej sebaris</span>
+      <div style="display:flex;flex-direction:column;gap:12px;background:#F5EDE0;border-radius:24px;padding:22px;min-height:470px">
+        <div style="background:#2B1B18;color:#F5EDE0;border-radius:14px;padding:14px 16px;font-size:14px;display:flex;align-items:center;gap:10px"><span style="display:flex;font-size:17px">{{ i.check }}</span>Disimpan</div>
+        <div style="background:#2B1B18;color:#F5EDE0;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.45;display:flex;flex-direction:column;gap:8px"><span>Tiada sambungan internet. Kenangan anda masih di sini.</span><span style="align-self:flex-start;color:#F5EDE0;border-bottom:1px solid #B98A3E">Cuba hantar semula</span></div>
+        <div style="background:#2B1B18;color:#F5EDE0;border-radius:14px;padding:14px 16px;font-size:14px;display:flex;justify-content:space-between;align-items:center"><span>Kenangan disembunyikan</span><span style="border-bottom:1px solid #B98A3E">Buat asal</span></div>
+        <div style="border-top:1px solid rgba(107,33,25,.15);padding-top:14px;display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E">Sebab kekal (bukan toast)</span><div style="border:1px solid rgba(138,42,28,.45);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;display:flex;gap:8px;background:#FBF7F0"><span style="display:flex;font-size:16px;color:#8A2A1C;padding-top:2px">{{ i.alert }}</span><span>Pengantin telah menutup muat naik. Anda masih boleh melihat dinding.</span></div></div>
+      </div>
+      <span style="font-size:13px;color:#5C4A3E;line-height:1.5">Toasts sit above the bottom action, last 4 s (8 s if they have an action), and never carry a permanent reason. Permanent reasons stay inline where the action was.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VOCABULARY ============ -->
+<section id="words" data-screen-label="Vocabulary" style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Kosa kata (untuk kelulusan)</span><span style="font-size:14px;color:#5C4A3E">One name per thing per language. Routes stay as they are.</span></div>
+  <div style="display:grid;grid-template-columns:220px 220px 240px minmax(0,1fr);font-size:14px;line-height:1.5">
+    <div style="padding:10px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E;border-bottom:1px solid rgba(107,33,25,.15)">BM</div><div style="padding:10px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E;border-bottom:1px solid rgba(107,33,25,.15)">EN</div><div style="padding:10px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E;border-bottom:1px solid rgba(107,33,25,.15)">Menggantikan</div><div style="padding:10px 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C4A3E;border-bottom:1px solid rgba(107,33,25,.15)">Nota</div>
+    <sc-for list="{{ vocab }}" as="v" hint-placeholder-count="12">
+      <div style="padding:12px 12px 12px 0;border-bottom:1px solid rgba(107,33,25,.1);font:500 19px 'Cormorant Garamond',serif">{{ v.bm }}</div>
+      <div style="padding:12px 12px 12px 0;border-bottom:1px solid rgba(107,33,25,.1)">{{ v.en }}</div>
+      <div style="padding:12px 12px 12px 0;border-bottom:1px solid rgba(107,33,25,.1);color:#5C4A3E">{{ v.old }}</div>
+      <div style="padding:12px 0;border-bottom:1px solid rgba(107,33,25,.1);color:#3E2E28">{{ v.note }}</div>
+    </sc-for>
+  </div>
+</section>
+
+<!-- ============ SLOP CHECK ============ -->
+<section id="slop" data-screen-label="Slop check" style="display:flex;flex-direction:column;gap:20px">
+  <div style="display:flex;align-items:baseline;gap:18px;border-bottom:1px solid #B98A3E;padding-bottom:12px"><span style="font:500 38px 'Cormorant Garamond',serif">Semakan klise</span><span style="font-size:14px;color:#5C4A3E">Patterns deliberately left out, and what replaces them</span></div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 36px">
+    <sc-for list="{{ slop }}" as="s" hint-placeholder-count="12"><div style="display:flex;flex-direction:column;gap:4px;padding:14px 0;border-top:1px solid rgba(107,33,25,.12)"><span style="font-size:14px;color:#8A2A1C;text-decoration:line-through;text-decoration-color:rgba(138,42,28,.5)">{{ s.no }}</span><span style="font-size:14px;line-height:1.5">{{ s.yes }}</span></div></sc-for>
+  </div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Preview&quot;}}">
+class Component extends DCLogic {
+  state = { play: false, hold: 0, pressing: false, sealed: false };
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  holdStart = () => {
+    if (this.state.sealed) return;
+    if (this.props.reducedMotion) { this.setState({ sealed: true, hold: 1 }); return; }
+    const t0 = performance.now();
+    this.setState({ pressing: true });
+    const tick = (t) => {
+      const p = Math.min(1, (t - t0) / 600);
+      this.setState({ hold: p });
+      if (p < 1) this.raf = requestAnimationFrame(tick);
+      else { this.setState({ sealed: true, pressing: false }); if (navigator.vibrate) navigator.vibrate(12); }
+    };
+    this.raf = requestAnimationFrame(tick);
+  };
+  holdEnd = () => { cancelAnimationFrame(this.raf); if (!this.state.sealed) this.setState({ hold: 0, pressing: false }); };
+  renderVals() {
+    const rm = !!this.props.reducedMotion;
+    const h = React.createElement;
+    const hex = (x) => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+    const toHex = (a) => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+    const mix = (a, b, t) => { const A = hex(a), B = hex(b); return toHex(A.map((v, i) => v * (1 - t) + B[i] * t)); };
+    const lum = (x) => { const [r, g, b] = hex(x).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+    const cr = (a, b) => { const L1 = lum(a), L2 = lum(b); return ((Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05)).toFixed(1) + ' : 1'; };
+    const CREAM = '#F5EDE0', TEXT = '#2B1B18', TEXT2 = '#5C4A3E';
+
+    const P = {
+      camera: [['rect', { x: 3, y: 7, width: 18, height: 13, rx: 2 }], ['path', { d: 'M8 7l1.5-3h5L16 7' }], ['circle', { cx: 12, cy: 13.5, r: 3.5 }]],
+      image: [['rect', { x: 3, y: 4, width: 18, height: 16, rx: 2 }], ['circle', { cx: 8.5, cy: 9.5, r: 1.5 }], ['path', { d: 'M21 16l-5-5-9 9' }]],
+      pen: [['path', { d: 'M4 20h4L19 9l-4-4L4 16v4z' }]],
+      mic: [['rect', { x: 9, y: 3, width: 6, height: 11, rx: 3 }], ['path', { d: 'M5 11a7 7 0 0014 0M12 18v3' }]],
+      video: [['rect', { x: 3, y: 6, width: 13, height: 12, rx: 2 }], ['path', { d: 'M16 10l5-3v10l-5-3' }]],
+      strip: [['rect', { x: 7, y: 2, width: 10, height: 20, rx: 1 }], ['path', { d: 'M7 8.5h10M7 15h10' }]],
+      back: [['path', { d: 'M15 18l-6-6 6-6' }]],
+      close: [['path', { d: 'M6 6l12 12M18 6L6 18' }]],
+      play: [['path', { d: 'M8 5l11 7-11 7z', fill: 'currentColor' }]],
+      flip: [['path', { d: 'M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3M18 3v4h-4M6 21v-4h4' }]],
+      timer: [['circle', { cx: 12, cy: 13, r: 8 }], ['path', { d: 'M12 9v4l2 2M9 2h6' }]],
+      users: [['circle', { cx: 9, cy: 8, r: 3 }], ['path', { d: 'M3 20a6 6 0 0112 0' }], ['circle', { cx: 17, cy: 9, r: 2.5 }], ['path', { d: 'M15.5 14.2A5 5 0 0121 19' }]],
+      share: [['path', { d: 'M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6' }]],
+      download: [['path', { d: 'M12 4v11M7 10l5 5 5-5M5 20h14' }]],
+      check: [['path', { d: 'M5 12l5 5 9-10' }]],
+      alert: [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M12 7.5v5.5M12 16.5v.01' }]],
+      tv: [['rect', { x: 3, y: 5, width: 18, height: 12, rx: 1.5 }], ['path', { d: 'M8 21h8M12 17v4' }]],
+      qr: [['rect', { x: 4, y: 4, width: 6, height: 6 }], ['rect', { x: 14, y: 4, width: 6, height: 6 }], ['rect', { x: 4, y: 14, width: 6, height: 6 }], ['path', { d: 'M14 14h2v2M18 14h2M14 18h2v2M18 18v2h2' }]],
+      eye: [['path', { d: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z' }], ['circle', { cx: 12, cy: 12, r: 3 }]],
+      eyeoff: [['path', { d: 'M3 3l18 18M10.6 5.1A10 10 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1' }]],
+      trash: [['path', { d: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13' }]],
+    };
+    const i = {};
+    for (const k in P) i[k] = h('svg', { viewBox: '0 0 24 24', width: '1em', height: '1em', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }, ...P[k].map(([t, a], j) => h(t, { key: j, ...a })));
+    const iconNames = { camera: 'Kamera', image: 'Galeri', pen: 'Ucapan', mic: 'Suara', video: 'Video', strip: 'Jalur', back: 'Kembali', close: 'Tutup', play: 'Main', flip: 'Tukar', timer: 'Pemasa', users: 'Kumpulan', share: 'Kongsi', download: 'Muat turun', tv: 'Paparan TV', qr: 'Helaian QR', eyeoff: 'Sembunyi', trash: 'Padam' };
+
+    const rawSets = [
+      { name: 'Emas diraja', ink: '#6B2119', accent: '#B98A3E', soft: '#E0C9A0', paper: '#F5EDE0' },
+      { name: 'Tengah malam', ink: '#1E2B4A', accent: '#C4A052', soft: '#C7CFE0', paper: '#F2F1EC' },
+      { name: 'Kasih', ink: '#7A1E43', accent: '#C4607E', soft: '#F0C3D1', paper: '#FBF1F3' },
+      { name: 'Warna sendiri', ink: '#2E4A3B', accent: '#B98A3E', soft: null, paper: null, guard: true },
+    ];
+    const sets = rawSets.map(s => {
+      const soft = s.soft || mix(s.ink, '#FFFFFF', .72);
+      const paper = s.paper || mix(s.ink, '#FFFFFF', .93);
+      const night = mix(s.ink, '#0B0706', .62);
+      const nText2 = mix(CREAM, night, .26);
+      return {
+        ...s, soft, paper,
+        guardText: s.guard ? 'Warna sendiri: picking a pale main colour (#D7A9B5) is refused, because cream text on it is only ' + cr(CREAM, '#D7A9B5') + '. Message: "Warna ini terlalu cerah. Pilih warna yang lebih gelap supaya tulisan mudah dibaca."' : '',
+        modes: [
+          { label: 'Dewan terang', paper, text: TEXT, text2: TEXT2, name: s.ink, accent: s.accent, btnBg: s.ink, btnFg: CREAM, link: s.ink, credit: 'assets/credit-light.png', r1: cr(TEXT2, paper), r2: cr(CREAM, s.ink) },
+          { label: 'Dewan gelap', paper: night, text: CREAM, text2: nText2, name: CREAM, accent: s.accent, btnBg: CREAM, btnFg: s.ink, link: CREAM, credit: 'assets/credit-dark.png', r1: cr(nText2, night), r2: cr(s.ink, CREAM) },
+        ],
+      };
+    });
+
+    const ok = { bd: 'rgba(79,93,42,.5)', fg: '#3F4A1E', bg: 'rgba(79,93,42,.08)' };
+    const ex = { bd: 'rgba(107,33,25,.4)', fg: '#6B2119', bg: '#F5EDE0' };
+    const compliance = [
+      { rule: 'Marun is the main colour', how: '--ink drives primary buttons, headings, names, selected states and the seal. On couple and staff screens it is fixed to #6B2119.', status: 'Patuh', ...ok },
+      { rule: 'Gold only as thin lines', how: '1 px rules, the seal ring, underlines and the TV progress line (2 px). Gold is never a fill, never text and never a state colour, so focus rings are --ink.', status: 'Patuh', ...ok },
+      { rule: 'Cream background', how: '--paper is #F5EDE0 by default. --card mixes it 45% toward white; there are no extra neutrals.', status: 'Patuh', ...ok },
+      { rule: 'Taupe for tagline and small text', how: 'Accessibility exception: taupe on cream is ' + cr('#A88D72', '#F5EDE0') + ', below the 4.5 : 1 needed for small text. Small text uses --text-2 #5C4A3E (' + cr('#5C4A3E', '#F5EDE0') + '). Pure taupe is kept for text 24 px and up (or 18.66 px bold), decorative marks and the cream seal, and never sits on maroon below large size.', status: 'Pengecualian', ...ex },
+      { rule: 'Ink for body text', how: '--text #2B1B18 for all body text on light paper.', status: 'Patuh', ...ok },
+      { rule: 'Cormorant Garamond 500 / italic', how: 'Headings, names, quotes and large numbers. No other weight is loaded.', status: 'Patuh', ...ok },
+      { rule: 'Jost 400 / 500', how: 'Body text, buttons, prices and labels (letter-spaced caps). No 600 or 700.', status: 'Patuh', ...ok },
+      { rule: 'Wordmark from files only', how: 'Only from wordmark and footer-credit images. Never typed; the word "warkah" in running copy is plain body text.', status: 'Patuh', ...ok },
+      { rule: 'Below 64 px: small mark or W seal', how: 'App header 40 px W seal; favicon and tab use the small mark. The full seal with lettering appears only at 64 px and up.', status: 'Patuh', ...ok },
+      { rule: '3D seal on screen, flat for print', how: 'Screens use the 3D seal; the QR sheet, album and photo strips use the flat or one-colour seal. The couple seal follows the same split.', status: 'Patuh', ...ok },
+      { rule: 'Guest pages: credit only', how: 'Guest pages carry only "Kad oleh warkah" in the footer. The seal on guest pages is the couple\u2019s monogram seal, in their colours.', status: 'Patuh', ...ok },
+    ];
+
+    const tokens = [
+      { name: '--ink', v: '#6B2119', rule: 'input', use: 'Main colour: primary button, names, selected, seal' },
+      { name: '--accent', v: '#B98A3E', rule: 'input', use: 'Hairlines, rings, underlines only' },
+      { name: '--soft', v: '#E0C9A0', rule: 'input', use: 'Tints on --ink surfaces (dark hall), wish-card tone' },
+      { name: '--paper', v: '#F5EDE0', rule: 'input', use: 'Page background' },
+      { name: '--card', v: mix('#F5EDE0', '#FFFFFF', .45), rule: 'paper → white 45%', use: 'Prints, wall cards, sheets, fields' },
+      { name: '--tint', v: mix('#6B2119', '#F5EDE0', .92), rule: 'ink → paper 92%', use: 'Selected row, own reaction, skeleton' },
+      { name: '--hair', v: mix('#6B2119', '#F5EDE0', .87), rule: 'ink @ 13%', use: 'Borders, dividers' },
+      { name: '--hair-2', v: mix('#6B2119', '#F5EDE0', .72), rule: 'ink @ 28%', use: 'Secondary button and chip borders' },
+      { name: '--text', v: '#2B1B18', rule: 'dakwat', use: 'Body text · ' + cr('#2B1B18', '#F5EDE0') },
+      { name: '--text-2', v: '#5C4A3E', rule: 'dakwat → taupe 30%', use: 'Small and secondary text · ' + cr('#5C4A3E', '#F5EDE0') },
+      { name: '--taupe', v: '#A88D72', rule: 'brand', use: 'Large or decorative text only · ' + cr('#A88D72', '#F5EDE0') },
+      { name: '--night', v: mix('#6B2119', '#0B0706', .62), rule: 'ink → black 62%', use: 'Dark-hall paper, TV display background' },
+      { name: '--ok', v: '#4F5D2A', rule: 'fixed', use: 'Approved, sent · ' + cr('#4F5D2A', '#F5EDE0') },
+      { name: '--err', v: '#8A2A1C', rule: 'fixed', use: 'Errors, destructive. Always with an icon and words, since it is close to maroon' },
+    ];
+    const cssBlock = [':root {', '  /* inputs: the colour set writes these 4 */', '  --ink: #6B2119;  --accent: #B98A3E;', '  --soft: #E0C9A0; --paper: #F5EDE0;', '  /* derived */', '  --card:  color-mix(in srgb, var(--paper) 55%, #fff);', '  --tint:  color-mix(in srgb, var(--ink) 8%, var(--paper));', '  --hair:  color-mix(in srgb, var(--ink) 13%, transparent);', '  --hair-2:color-mix(in srgb, var(--ink) 28%, transparent);', '  --night: color-mix(in srgb, var(--ink) 38%, #0B0706);', '  /* fixed */', '  --text: #2B1B18; --text-2: #5C4A3E; --taupe: #A88D72;', '  --ok: #4F5D2A;   --err: #8A2A1C;', '  --serif: "Cormorant Garamond", serif;', '  --sans: "Jost", sans-serif;', '}', '[data-hall="dark"] {', '  --paper: var(--night); --text: #F5EDE0;', '  --text-2: color-mix(in srgb, #F5EDE0 74%, var(--night));', '}'].join('\n');
+
+    const spacing = [[4, 'hairline gaps'], [8, 'icon to label'], [12, 'chip gap'], [16, 'card padding'], [20, 'phone gutter'], [24, 'between fields'], [32, 'between groups'], [44, 'min tap target'], [56, 'laptop gutter'], [72, 'section break']].map(([n, use]) => ({ name: 'space-' + n, w: n * 2 + 'px', use: n + ' · ' + use }));
+
+    const logos = [
+      { ctx: 'Halaman tetamu', file: 'warkah-footer-credit-light / dark', src: 'assets/credit-light.png', h: '24px', bg: '#F5EDE0', rule: 'Footer only, centred, 18–24 px tall. Use dark on dark-hall pages. Nothing else of Warkah on guest pages.' },
+      { ctx: 'Kepala aplikasi pasangan', file: 'warkah-seal-w + wordmark-maroon', src: 'assets/seal-w.png', h: '40px', src2: 'assets/wordmark-maroon.png', h2: '28px', bg: '#F5EDE0', rule: 'W seal at 40 px (under 64 px, so the W), wordmark at least 120 px wide beside it.' },
+      { ctx: 'Log masuk & laman umum', file: 'warkah-primary', src: 'assets/primary.png', h: '90px', bg: '#F5EDE0', rule: 'Primary lockup in the hero of sign-in and the home page. Clear space equals the seal\u2019s radius.' },
+      { ctx: 'Latar marun', file: 'warkah-wordmark-cream', src: 'assets/wordmark-cream.png', h: '40px', bg: '#6B2119', rule: 'Cream wordmark on maroon surfaces (TV start, public footer).' },
+      { ctx: 'Skrin · imej', file: 'warkah-seal (3D)', src: 'assets/seal.png', h: '100px', bg: '#F5EDE0', rule: 'Loading screen, empty states on Warkah surfaces, share images. 64 px and up.' },
+      { ctx: 'Cetak', file: 'warkah-seal-flat / onecolour', src: 'assets/seal-flat.png', h: '90px', bg: '#FBF7F0', rule: 'QR sheet, album and photo strips. Never the 3D seal in print.' },
+      { ctx: 'Tab pelayar · ikon', file: 'warkah-mark-small · favicon', src: 'assets/mark-small.png', h: '32px', bg: '#F5EDE0', rule: '16–64 px. Couple pages\u2019 favicon; guest pages use the same favicon.' },
+      { ctx: 'Paparan TV', file: 'warkah-footer-credit-dark', src: 'assets/credit-dark.png', h: '22px', bg: '#2A0F0B', rule: 'Bottom corner at 40% of the QR\u2019s size. The couple\u2019s names lead the screen.' },
+    ];
+
+    const play = this.state.play;
+    const motionRows = [
+      ['instant', 120, 'cubic-bezier(.3,1.3,.5,1)', 'wax-press', 'Press feedback: seal squash, button press 0.98', 'No scale; colour change only'],
+      ['quick', 200, 'cubic-bezier(.2,.8,.2,1)', 'paper-out', 'Chips, tabs, reaction fan, gesture settle', 'Instant'],
+      ['base', 320, 'cubic-bezier(.2,.8,.2,1)', 'paper-out', 'Sheets, dialogs, toasts, list entrance', '150 ms fade, no travel'],
+      ['ink', 1100, 'cubic-bezier(.6,0,.3,1)', 'ink', 'Names written in; guest caption written', 'Text shown at once'],
+      ['rule', 500, 'cubic-bezier(.2,.8,.2,1)', 'paper-out', 'Gold rule drawn across', 'Rule shown at once'],
+      ['ceremony', 900, 'cubic-bezier(.3,1.3,.5,1)', 'wax-press', 'Seal lifts on welcome; stamps on send', 'Static sealed seal plus words'],
+      ['develop', 2400, 'cubic-bezier(.4,0,.2,1)', 'develop', 'Thank-you photo develops from cream to full colour', 'Photo shown at once'],
+      ['ambient', 12000, 'linear', 'drift', 'TV: slow drift of 8 px, crossfade between slides 1.2 s', 'No drift; 12 s crossfade only'],
+    ];
+    const motion = motionRows.map(([name, ms, ease, en, use, rmTxt]) => ({ name, ms: ms >= 1000 ? (ms / 1000) + ' s' : ms + ' ms', ease: en + ' · ' + ease, use, rm: rmTxt, tr: rm ? 'none' : 'transform ' + Math.min(ms, 3000) + 'ms ' + ease, tf: play ? 'translateX(200px)' : 'translateX(0)' }));
+
+    const seal3d = { shape: '48% 52% 50% 50%/53% 47% 53% 47%', bg: '#6B2119', sh: 'inset -7px -9px 16px rgba(0,0,0,.3),inset 6px 7px 12px rgba(255,255,255,.12),0 8px 18px -6px rgba(43,27,24,.5)', line: 'rgba(185,138,62,.9)', inner: 'none', txt: '#F5EDE0' };
+    const sealFlat = { shape: '50%', bg: '#6B2119', sh: 'none', line: '#F5EDE0', inner: '0 0 0 4px #6B2119,0 0 0 5px #F5EDE0', txt: '#F5EDE0' };
+    const base = { imprint: false, ring: false, wax: true, crack: false, tick: '', tf: 'none', op: 1, anim: 'none' };
+    const stateDefs = [
+      { name: 'Lalai', note: 'sealed, at rest', c: {} },
+      { name: 'Ditekan', note: 'squash 0.94', c: { tf: 'scale(.94)' } },
+      { name: 'Memeterai', note: 'hold ring filling', c: { ring: true, tf: 'scale(.94)' } },
+      { name: 'Dimeterai', note: 'stamped, success', c: { tick: 'Dihantar', tf: 'rotate(-6deg)' } },
+      { name: 'Dibuka', note: 'unsealed, imprint left', c: { wax: false, imprint: true } },
+      { name: 'Ralat', note: 'cracked, retry offered', c: { crack: true, tick: 'Cuba lagi', tf: 'rotate(4deg)' } },
+      { name: 'Memuatkan', note: 'breathing 1.6 s', c: { op: .7, anim: rm ? 'none' : 'breathe 1.6s infinite' } },
+    ];
+    const sealStates = stateDefs.map(s => ({ name: s.name, note: s.note }));
+    const sealRows = [
+      { label: 'Skrin · 3D', cells: stateDefs.map(s => ({ ...base, ...seal3d, ...s.c })) },
+      { label: 'Cetak · rata', cells: stateDefs.map(s => ({ ...base, ...sealFlat, ...s.c, tf: (s.c.tf || 'none').replace('scale(.94)', 'none') })) },
+    ];
+    const hp = this.state.hold;
+    const hold = { offset: (427.3 * (1 - hp)).toFixed(1), ringTr: this.state.pressing ? 'none' : 'stroke-dashoffset .3s cubic-bezier(.2,.8,.2,1)', tf: this.state.sealed ? 'scale(1) rotate(-6deg)' : (this.state.pressing ? 'scale(.94)' : 'scale(1)'), label: this.state.sealed ? 'Dimeterai. Kenangan anda sedang dihantar.' : (this.state.pressing ? 'Teruskan menekan…' : 'Tekan lama untuk memeterai') };
+
+    const ring = '0 0 0 2px #F5EDE0,0 0 0 4px #6B2119';
+    const btnStates = ['Lalai', 'Hover', 'Fokus', 'Ditekan', 'Tidak aktif', 'Memuatkan'];
+    const mk = (bg, fg, bd, txt, loadTxt) => btnStates.map((s, k) => ({
+      bg: k === 1 ? (bg === '#6B2119' ? '#5A1B14' : (bg === '#8A2A1C' ? '#74231A' : (bg === 'transparent' && bd !== 'transparent' ? '#EFE4D4' : bg))) : (k === 4 ? (bg === 'transparent' ? 'transparent' : '#D9CBBB') : bg),
+      fg: k === 4 ? (bg === 'transparent' ? '#9C8A7C' : '#6E5E52') : fg,
+      bd: k === 4 && bd !== 'transparent' ? 'rgba(107,33,25,.15)' : bd,
+      ring: k === 2 ? ring : 'none', op: 1, tf: k === 3 ? 'scale(.98)' : 'none',
+      ul: (bd === 'transparent' && bg === 'transparent' && (k === 1 || k === 0)) ? 'underline' : 'none',
+      text: k === 5 ? loadTxt : txt, dots: k === 5 ? 1 : 0,
+    }));
+    const buttons = [
+      { name: 'Utama', cells: mk('#6B2119', '#F5EDE0', '#6B2119', 'Hantar kenangan', 'Menghantar') },
+      { name: 'Kedua', cells: mk('transparent', '#6B2119', 'rgba(107,33,25,.3)', 'Tambah lagi', 'Memuatkan') },
+      { name: 'Teks', cells: mk('transparent', '#6B2119', 'transparent', 'Lihat dinding', 'Memuatkan') },
+      { name: 'Bahaya', cells: mk('#8A2A1C', '#F5EDE0', '#8A2A1C', 'Padam majlis', 'Memadam') },
+    ];
+
+    const fields = [
+      { state: 'Lalai', label: 'Nama', value: 'Nama anda', fg: '#7C6A5D', bg: '#FBF7F0', bd: '1px solid rgba(107,33,25,.28)', ring: 'none', help: 'Pilihan. Kosong = "Tetamu".', helpC: '#5C4A3E', labelC: '#2B1B18', anim: 'none' },
+      { state: 'Hover', label: 'Nama', value: 'Nama anda', fg: '#7C6A5D', bg: '#FBF7F0', bd: '1px solid rgba(107,33,25,.5)', ring: 'none', help: '', helpC: '#5C4A3E', labelC: '#2B1B18', anim: 'none' },
+      { state: 'Fokus', label: 'Nama', value: 'Hakim|', fg: '#2B1B18', bg: '#FBF7F0', bd: '1px solid #6B2119', ring, help: '', helpC: '#5C4A3E', labelC: '#6B2119', anim: 'none' },
+      { state: 'Diisi', label: 'Nama', value: 'Hakim', fg: '#2B1B18', bg: '#FBF7F0', bd: '1px solid rgba(107,33,25,.28)', ring: 'none', help: 'Diingati pada telefon ini.', helpC: '#5C4A3E', labelC: '#2B1B18', anim: 'none' },
+      { state: 'Ralat', label: 'Kod majlis', value: 'ZZZZZZ', fg: '#2B1B18', bg: '#FBF7F0', bd: '1.5px solid #8A2A1C', ring: 'none', help: 'Kod ini tidak dijumpai. Semak ejaan pada helaian QR.', helpC: '#8A2A1C', labelC: '#8A2A1C', anim: 'none' },
+      { state: 'Tidak aktif', label: 'Pautan majlis', value: 'aiman-alyana', fg: '#8E7D70', bg: '#EFE6D8', bd: '1px solid rgba(107,33,25,.12)', ring: 'none', help: 'Tetap selepas dicetak pada kod QR.', helpC: '#5C4A3E', labelC: '#5C4A3E', anim: 'none' },
+      { state: 'Memuatkan', label: 'Tempat', value: '', fg: '#2B1B18', bg: '#ECE2D2', bd: '1px solid transparent', ring: 'none', help: '', helpC: '#5C4A3E', labelC: '#5C4A3E', anim: rm ? 'none' : 'breathe 1.6s infinite' },
+    ];
+    const chips = [
+      { state: 'Lalai', text: 'Hangat', n: '', bg: 'transparent', fg: '#2B1B18', bd: 'rgba(107,33,25,.28)', ring: 'none', op: 1 },
+      { state: 'Dipilih', text: 'Hitam putih', n: '', bg: '#6B2119', fg: '#F5EDE0', bd: '#6B2119', ring: 'none', op: 1 },
+      { state: 'Hover', text: 'Filem', n: '', bg: '#EFE4D4', fg: '#2B1B18', bd: 'rgba(107,33,25,.4)', ring: 'none', op: 1 },
+      { state: 'Fokus', text: '#AimanAlyana2026', n: '', bg: 'transparent', fg: '#2B1B18', bd: 'rgba(107,33,25,.28)', ring, op: 1 },
+      { state: 'Dengan kiraan', text: 'Gambar', n: '17', bg: 'transparent', fg: '#2B1B18', bd: 'rgba(107,33,25,.28)', ring: 'none', op: 1 },
+      { state: 'Tidak aktif', text: 'Jalur 3', n: 'Penuh', bg: 'transparent', fg: '#8E7D70', bd: 'rgba(107,33,25,.15)', ring: 'none', op: 1 },
+    ];
+    const tabs = [
+      { label: 'Semua', n: '26', fg: '#6B2119', bd: '#B98A3E', ring: 'none', op: 1 },
+      { label: 'Gambar', n: '17', fg: '#2B1B18', bd: 'rgba(107,33,25,.3)', ring: 'none', op: 1 },
+      { label: 'Ucapan', n: '7', fg: '#2B1B18', bd: 'transparent', ring: ring, op: 1 },
+      { label: 'Cabaran', n: '6', fg: '#5C4A3E', bd: 'transparent', ring: 'none', op: 1 },
+      { label: 'Video', n: '0', fg: '#5C4A3E', bd: 'transparent', ring: 'none', op: .55 },
+      { label: 'Suara', n: '1', fg: '#5C4A3E', bd: 'transparent', ring: 'none', op: 1 },
+    ];
+    const ph = 'repeating-linear-gradient(135deg,#E2D6C2 0 5px,#EBE1D1 5px 10px)';
+    const frameThumbs = [
+      { state: 'Lalai', name: 'Polaroid', frame: '#FBF7F0', pad: '5px 5px 16px', photo: ph, inner: 'none', ring: '0 0 0 1px rgba(43,27,24,.12)', op: 1, fg: '#5C4A3E', anim: 'none', tf: 'none', lock: false },
+      { state: 'Dipilih', name: 'Tema', frame: '#FBF7F0', pad: '6px', photo: ph, inner: '1px solid #B98A3E', ring: '0 0 0 2px #F5EDE0,0 0 0 4px #6B2119', op: 1, fg: '#6B2119', anim: 'none', tf: 'none', lock: false },
+      { state: 'Fokus', name: 'Marun', frame: '#6B2119', pad: '6px 6px 14px', photo: ph, inner: 'none', ring: '0 0 0 2px #F5EDE0,0 0 0 4px #2B1B18', op: 1, fg: '#5C4A3E', anim: 'none', tf: 'none', lock: false },
+      { state: 'Berkunci', name: 'Jalur krim', frame: '#FBF7F0', pad: '4px', photo: 'repeating-linear-gradient(180deg,#E2D6C2 0 24px,#FBF7F0 24px 27px)', inner: 'none', ring: '0 0 0 1px rgba(43,27,24,.12)', op: .8, fg: '#5C4A3E', anim: 'none', tf: 'none', lock: true },
+      { state: 'Ditekan', name: 'Songket', frame: '#FBF7F0', pad: '8px', photo: ph, inner: '1px solid #6B2119', ring: '0 0 0 1px rgba(43,27,24,.12)', op: 1, fg: '#5C4A3E', anim: 'none', tf: 'scale(.95)', lock: false },
+      { state: 'Memuatkan', name: '', frame: '#ECE2D2', pad: '5px', photo: '#E3D8C6', inner: 'none', ring: 'none', op: 1, fg: '#5C4A3E', anim: rm ? 'none' : 'breathe 1.6s infinite', tf: 'none', lock: false },
+    ];
+    const fanE = ['❤️', '😂', '🤲', '😍', '👏'];
+    const fan = fanE.map((e, k) => { const a = (200 - k * 35) * Math.PI / 180; return { e, x: (64 + Math.cos(a) * -88 + 40) + 'px', y: (60 - Math.sin(a) * 60) + 'px', bd: k === 2 ? '1px solid #6B2119' : '1px solid rgba(107,33,25,.15)' }; });
+
+    const vocab = [
+      { bm: 'Dinding kenangan', en: 'Memory wall', old: 'Dinding, Wall, Galeri', note: 'Short form "Dinding" / "Wall" in tabs and buttons.' },
+      { bm: 'Paparan TV', en: 'TV display', old: 'Live Wall, Persembahan, Slideshow', note: 'Route /slideshow unchanged. Button: "Buka Paparan TV".' },
+      { bm: 'Helaian QR', en: 'QR sheet', old: 'Standee, Reka kod QR', note: 'The designer is "Reka helaian QR". "Standee" stays only for the physical stand in help text.' },
+      { bm: 'Semakan', en: 'Review', old: 'Review queue, Moderation', note: 'Empty state: "Tiada yang menunggu semakan."' },
+      { bm: 'Tetapan', en: 'Settings', old: 'Tetapan (grab-bag)', note: 'Regrouped in Step 4: Tetamu, Dinding, Paparan TV, Bingkai.' },
+      { bm: 'Kenangan', en: 'Memory', old: 'Post, Item', note: 'Any photo, strip, wish, voice note, video or boomerang.' },
+      { bm: 'Ucapan', en: 'Wish', old: 'Mesej, Message', note: 'The written card. "Pesanan" stays for the short note under a photo.' },
+      { bm: 'Terbitkan', en: 'Publish', old: 'Luluskan, Approve', note: 'Bulk: "Terbitkan 3".' },
+      { bm: 'Sembunyikan', en: 'Hide', old: 'Tolak, Reject', note: 'Hidden memories can be published later; "Padam" is permanent.' },
+      { bm: 'Meterai & hantar', en: 'Seal & send', old: 'Hantar', note: 'Guest send button. Keyboard and tap still work.' },
+      { bm: 'Dimeterai', en: 'Sealed', old: 'Tamat, Ditutup', note: 'For a wall whose period has ended and whose data is deleted.' },
+      { bm: 'Tutup muat naik', en: 'Close uploads', old: 'Tutup', note: 'The wall stays viewable.' },
+    ];
+    const slop = [
+      { no: 'Gradient hero, glassmorphism, blur panels', yes: 'Flat paper and ink. Depth only where paper lifts.' },
+      { no: 'Icon-in-a-circle feature grids', yes: 'Words carry options. Icons sit beside labels, never in tiles.' },
+      { no: 'Six equal "choose how" tiles', yes: 'One main action ("Swafoto") plus a short list of other ways (Step 3).' },
+      { no: 'Emoji as decoration', yes: 'Emoji appear only as guest reactions, which are content, never in headings or empty states.' },
+      { no: 'Stock illustrations, blobs, confetti', yes: 'Real photos in prints; empty states use the seal imprint.' },
+      { no: 'Gold fills, gold badges, gold text', yes: 'Gold is a 1 px line. Selected state is --ink.' },
+      { no: 'Left-border accent callouts', yes: 'Inline messages use a full hairline border with an icon and words.' },
+      { no: 'Masonry walls with "♡ 0" on every card', yes: '4:5 grid, top reaction only, sharing in the sheet.' },
+      { no: 'Montserrat / Inter / system UI', yes: 'Cormorant Garamond + Jost, two weights each.' },
+      { no: 'Shimmer skeletons', yes: 'Paper blocks that breathe in opacity; static under reduced motion.' },
+      { no: 'Spinners that hold the screen', yes: 'Buttons keep their words with three breathing dots; ceremonies never block.' },
+      { no: '"Unlock premium!" upsell banners', yes: 'Locked items say which package includes them, calmly, where they appear.' },
+    ];
+
+    return {
+      i, cssBlock, compliance, tokens, sets, spacing, logos, motion, sealStates, sealRows, hold, btnStates, buttons, fields, chips, tabs, frameThumbs, fan, vocab, slop,
+      icons: Object.keys(iconNames).map(k => ({ svg: i[k], name: iconNames[k] })),
+      wave: [8, 14, 22, 12, 26, 18, 10, 20, 28, 16, 9, 14, 22, 12, 7, 10, 6, 5].map(v => v + 'px'),
+      playMotion: () => this.setState(s => ({ play: !s.play })),
+      holdStart: this.holdStart, holdEnd: this.holdEnd,
+      holdReset: () => this.setState({ hold: 0, sealed: false, pressing: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>
