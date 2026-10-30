@@ -1,5 +1,7 @@
 // English for the couple-facing screens. Keys are the Malay text used in the code (see i18n.js); values are English.
 export default {
+  "Pratonton potongan. Gunakan anak panah untuk menggerakkan, tambah dan tolak untuk zum.": "Crop preview. Use the arrow keys to move, plus and minus to zoom.",
+  "Pada kad majlis (halaman pilih majlis):": "On the event card (the choose-an-event page):",
   "Dibuat asal": "Undone",
   "Buat asal": "Undo",
   "Belum disimpan": "Not saved yet",

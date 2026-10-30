@@ -98,6 +98,7 @@ export function standee({ event, slug, go }) {
       h("button", { class: "btn light", onclick: downloadQr }, icon("download"), t("Muat turun kod QR sahaja (PNG)"))),
     h("p", { class: "muted" }, t("Pada dialog cetak, pilih saiz kertas yang sama, skala 100% dan tiada pengepala. Untuk kedai cetak, pilih \"Save as PDF\" dan hantar fail itu.")),
     h("p", { class: "muted" }, t("Kod QR membawa tetamu terus ke halaman anda, jadi ia tidak perlu dicetak semula jika anda menukar rekaan.")),
+    h("p", { class: "muted" }, t("Dicetak dari pelayar: tiada tanda potong atau bleed. Setiap helaian muat tepat pada kertas dengan tepi putih kira-kira 5 mm, dan kod QR dicetak hitam di atas putih supaya mudah diimbas. Cuba cetak satu dan imbas dahulu sebelum mencetak banyak.")),
     printForMe()
   ];
   // t("Cetak untuk saya"): a WhatsApp message with the design, size and quantity already written (Warkah quotes; nothing is ordered or paid here)

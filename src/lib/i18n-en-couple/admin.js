@@ -1,5 +1,10 @@
 // English for the couple's event dashboard (src/screens/admin.js). Keys are the Malay text used in the code (see i18n.js); values are English.
 export default {
+  "Disimpan sendiri. Perubahan sampai ke skrin selepas halaman dimuat semula. Tekan F untuk skrin penuh.": "Saved automatically. Changes reach the screen after the page is reloaded. Press F for full screen.",
+  "Disimpan sendiri. Perubahan sampai kepada tetamu dalam masa kira-kira 30 saat.": "Saved automatically. Changes reach guests within about 30 seconds.",
+  "Kelulusan disimpan": "Approval setting saved",
+  "Mesej disimpan": "Message saved",
+  "Dipaparkan kepada tetamu selepas mereka menghantar kenangan. Disimpan sendiri apabila anda selesai menaip.": "Shown to guests after they send a memory. Saved automatically when you finish typing.",
   "Tiada sambungan. Memaparkan kenangan yang sudah dimuatkan.": "No connection. Showing the memories already loaded.",
   "{n} kenangan menunggu semakan": "{n} memories waiting for review",
   "Selesai": "Done",

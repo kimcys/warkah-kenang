@@ -30,3 +30,24 @@ export function dragCentre({ imgW, imgH, aspect = COVER_ASPECT, zoom = 1, cx, cy
   // report the centre of the (clamped) crop so a drag past the edge does not build up hidden slack
   return { cx: (next.sx + next.sw / 2) / imgW, cy: (next.sy + next.sh / 2) / imgH };
 }
+
+const clampZoom = (z) => Math.min(MAX_ZOOM, Math.max(1, z));
+
+/** Two fingers: the zoom grows and shrinks with the distance between them. */
+export const pinchZoom = (startZoom, startDistance, distance) => (startDistance > 0 ? clampZoom(startZoom * (distance / startDistance)) : startZoom);
+
+/** The mouse wheel or a trackpad: a small step per notch, scrolling up zooms in. */
+export const wheelZoom = (zoom, deltaY) => clampZoom(zoom * Math.exp(-deltaY * 0.0015));
+
+/** Arrow keys move the picture a little under the frame; + and - zoom. Returns the new { zoom, cx, cy }, or null for any other key. */
+export function keyCrop({ zoom, cx, cy }, key) {
+  const step = 0.03 / zoom;
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  if (key === "ArrowLeft") return { zoom, cx: clamp01(cx - step), cy };
+  if (key === "ArrowRight") return { zoom, cx: clamp01(cx + step), cy };
+  if (key === "ArrowUp") return { zoom, cx, cy: clamp01(cy - step) };
+  if (key === "ArrowDown") return { zoom, cx, cy: clamp01(cy + step) };
+  if (key === "+" || key === "=") return { zoom: clampZoom(zoom + 0.1), cx, cy };
+  if (key === "-" || key === "_") return { zoom: clampZoom(zoom - 0.1), cx, cy };
+  return null;
+}

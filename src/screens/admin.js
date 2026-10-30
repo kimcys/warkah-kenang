@@ -127,7 +127,7 @@ function adminPage({ event, slug, go, mount }) {
   const offerUndo = (label, run) => {
     clearTimeout(undoTimer);
     lastUndo = async () => { undoBar.hidden = true; clearTimeout(undoTimer); lastUndo = null; try { await run(); toast(t("Dibuat asal")); } catch (err) { console.error(err); toast(t("Tidak dapat membuat asal. Cuba lagi.")); } };
-    undoBar.replaceChildren(h("span", {}, label), h("button", { type: "button", onclick: () => lastUndo?.() }, t("Buat asal"), " ", h("kbd", {}, "Z")));
+    undoBar.replaceChildren(h("span", {}, label), h("button", { type: "button", onclick: () => lastUndo?.() }, t("Buat asal"), tab === "semakan" ? [" ", h("kbd", {}, "Z")] : null));
     undoBar.hidden = false;
     undoTimer = setTimeout(() => { undoBar.hidden = true; lastUndo = null; }, 6000);
   };
@@ -387,8 +387,25 @@ function adminPage({ event, slug, go, mount }) {
     wallDraft ||= normalizeWall(event.wall);
     const body = h("div", { class: "wall-set" });
     const err = h("p", { class: "err center", role: "alert" });
-    const save = h("button", { class: "btn light slim" }, t("Simpan paparan"));
-    const set = (patch) => { wallDraft = { ...wallDraft, ...patch }; draw(); };
+    let savedWall = normalizeWall(event.wall);
+    let saveTimer = 0;
+    // Changes save by themselves half a second after the last one; the music address is only saved once it is valid. Each can be undone.
+    const queueSave = () => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        err.textContent = "";
+        if (!checkMusic()) { err.textContent = t("Betulkan alamat muzik, atau kosongkannya."); return; }
+        const next = normalizeWall(wallDraft), prev = savedWall;
+        if (JSON.stringify(next) === JSON.stringify(prev)) return;
+        try {
+          await store.setSettings(slug, { wall: next });
+          event.wall = next; savedWall = next;
+          toast(t("Paparan disimpan"));
+          offerUndo(t("Paparan disimpan"), async () => { await store.setSettings(slug, { wall: prev }); event.wall = prev; savedWall = prev; wallDraft = prev; draw(); });
+        } catch (e) { console.error(e); err.textContent = t("Tidak dapat menyimpan. Cuba lagi."); }
+      }, 500);
+    };
+    const set = (patch) => { wallDraft = { ...wallDraft, ...patch }; draw(); queueSave(); };
     const musicInput = h("input", { type: "url", inputmode: "url", maxlength: 200, placeholder: "https://www.youtube.com/playlist?list=…", value: wallDraft.musicUrl, autocomplete: "off", spellcheck: "false" });
     const musicNote = h("span", { class: "muted" });
     const checkMusic = () => {
@@ -399,9 +416,9 @@ function adminPage({ event, slug, go, mount }) {
       musicNote.className = p ? "muted" : "err";
       return Boolean(p);
     };
-    musicInput.addEventListener("input", () => { checkMusic(); wallDraft = { ...wallDraft, musicUrl: musicInput.value.trim() }; });
+    musicInput.addEventListener("input", () => { checkMusic(); wallDraft = { ...wallDraft, musicUrl: musicInput.value.trim() }; queueSave(); });
     const toggle = (key, label) => h("label", { class: "consent slim" },
-      h("input", { type: "checkbox", checked: wallDraft[key], onchange: (e) => { wallDraft = { ...wallDraft, [key]: e.target.checked }; } }), h("span", {}, label));
+      h("input", { type: "checkbox", checked: wallDraft[key], onchange: (e) => { wallDraft = { ...wallDraft, [key]: e.target.checked }; queueSave(); } }), h("span", {}, label));
     function draw() {
       body.replaceChildren(
         h("p", { class: "eyebrow section-label" }, t("Susun atur")),
@@ -415,25 +432,14 @@ function adminPage({ event, slug, go, mount }) {
       checkMusic();
     }
     draw();
-    save.addEventListener("click", async () => {
-      err.textContent = "";
-      if (!checkMusic()) { err.textContent = t("Betulkan alamat muzik, atau kosongkannya."); return; }
-      save.disabled = true; save.textContent = t("Menyimpan…");
-      try {
-        await store.setSettings(slug, { wall: normalizeWall(wallDraft) });
-        event.wall = normalizeWall(wallDraft);
-        toast(t("Paparan disimpan"));
-      } catch (e) { console.error(e); err.textContent = t("Tidak dapat menyimpan. Cuba lagi."); }
-      save.disabled = false; save.textContent = t("Simpan paparan");
-    });
     const url = `${location.origin}/${slug}/slideshow`;
     return section(t("Live Wall (skrin di majlis)"),
       h("p", { class: "muted" }, t("Buka halaman ini pada TV, projektor atau komputer riba yang disambung ke skrin. Tekan Mula sekali: ia terus skrin penuh, kekal hidup dan memainkan muzik.")),
       body, err,
-      h("div", { class: "btnrow" }, save,
+      h("div", { class: "btnrow" },
         h("button", { class: "btn light slim", onclick: () => window.open(`/${slug}/slideshow`, "_blank", "noopener") }, t("Buka paparan")),
         h("button", { class: "btn light slim", onclick: async () => { try { await navigator.clipboard.writeText(url); toast(t("Pautan disalin")); } catch { toast(t("Tidak dapat menyalin pautan.")); } } }, t("Salin pautan"))),
-      h("p", { class: "muted" }, t("Perubahan sampai ke skrin selepas halaman dimuat semula. Tekan F untuk skrin penuh.")));
+      h("p", { class: "muted" }, t("Disimpan sendiri. Perubahan sampai ke skrin selepas halaman dimuat semula. Tekan F untuk skrin penuh.")));
   }
 
   /* ---------- camera frames: which ones guests can use, and in what order ---------- */
@@ -445,13 +451,31 @@ function adminPage({ event, slug, go, mount }) {
     frameDraft ||= effectiveFrames(event.frameIds, null);
     const body = h("div", { class: "frame-grid" });
     const err = h("p", { class: "err center", role: "alert" });
-    const save = h("button", { class: "btn light slim" }, t("Simpan bingkai"));
+    let savedFrames = [...frameDraft];
+    let framesTimer = 0;
+    const queueFrames = () => {
+      clearTimeout(framesTimer);
+      framesTimer = setTimeout(async () => {
+        err.textContent = "";
+        const next = [...frameDraft], prev = [...savedFrames];
+        if (JSON.stringify(next) === JSON.stringify(prev)) return;
+        try {
+          await store.setSettings(slug, { frames: next });
+          event.frameIds = next; savedFrames = next;
+          toast(t("Bingkai disimpan"));
+          offerUndo(t("Bingkai disimpan"), async () => { await store.setSettings(slug, { frames: prev }); event.frameIds = prev; savedFrames = prev; frameDraft = [...prev]; draw(); });
+        } catch (e) {
+          console.error(e);
+          err.textContent = e.code === "frame_limit" ? t("Pakej anda membenarkan bilangan bingkai yang lebih sedikit.") : t("Tidak dapat menyimpan. Cuba lagi.");
+        }
+      }, 500);
+    };
     const singles = () => frameDraft.filter((f) => !isStripFrame(f));
     const move = (id, by) => {
       const i = frameDraft.indexOf(id), j = i + by;
       if (j < 0 || j >= frameDraft.length) return;
       [frameDraft[i], frameDraft[j]] = [frameDraft[j], frameDraft[i]];
-      draw();
+      draw(); queueFrames();
     };
     const thumb = (id) => {
       const img = h("img", { class: "frame-thumb", alt: "", width: 120 });
@@ -505,7 +529,7 @@ function adminPage({ event, slug, go, mount }) {
       const noOverlay = id === "custom" && !event.frameOverlayUrl;
       const toggle = h("button", { class: `btn slim ${on ? "light" : "primary"}`, disabled: on ? lastSingle : (atCap || noOverlay), onclick: () => {
         frameDraft = on ? frameDraft.filter((f) => f !== id) : [...frameDraft, id];
-        draw();
+        draw(); queueFrames();
       } }, on ? t("Berhenti guna") : t("Guna"));
       const pos = frameDraft.indexOf(id);
       return h("article", { class: `frame-card${on ? " on" : ""}` },
@@ -522,23 +546,11 @@ function adminPage({ event, slug, go, mount }) {
       body.replaceChildren(...[...frameDraft, ...FRAME_IDS.filter((f) => !frameDraft.includes(f))].map(card));
     }
     draw();
-    save.addEventListener("click", async () => {
-      err.textContent = ""; save.disabled = true; save.textContent = t("Menyimpan…");
-      try {
-        await store.setSettings(slug, { frames: frameDraft });
-        event.frameIds = [...frameDraft];
-        toast(t("Bingkai disimpan"));
-      } catch (e) {
-        console.error(e);
-        err.textContent = e.code === "frame_limit" ? t("Pakej anda membenarkan bilangan bingkai yang lebih sedikit.") : t("Tidak dapat menyimpan. Cuba lagi.");
-      }
-      save.disabled = false; save.textContent = t("Simpan bingkai");
-    });
     return section(t("Bingkai kamera"),
       h("p", { class: "muted" }, cap === null ? t("Pilih bingkai yang boleh digunakan tetamu. Yang pertama ialah pilihan awal mereka.") : t("Pakej anda membenarkan {n} bingkai. Naik taraf untuk semua bingkai.", { n: cap })),
       body, err,
-      h("div", { class: "btnrow" }, save, h("button", { class: "btn light slim", onclick: () => window.open(`/${slug}/create`, "_blank", "noopener") }, t("Cuba sebagai tetamu"))),
-      h("p", { class: "muted" }, t("Perubahan sampai kepada tetamu dalam masa kira-kira 30 saat.")));
+      h("div", { class: "btnrow" }, h("button", { class: "btn light slim", onclick: () => window.open(`/${slug}/create`, "_blank", "noopener") }, t("Cuba sebagai tetamu"))),
+      h("p", { class: "muted" }, t("Disimpan sendiri. Perubahan sampai kepada tetamu dalam masa kira-kira 30 saat.")));
   }
 
   function uploadsSection() {
@@ -559,9 +571,20 @@ function adminPage({ event, slug, go, mount }) {
 
   function settingsTab() {
     const s = settings();
-    const choice = (value, title, sub) => h("button", { class: `choice${s.autoApprove === value ? " on" : ""}`, role: "radio", "aria-checked": String(s.autoApprove === value), onclick: () => { store.setSettings(slug, { autoApprove: value }); toast(t("Disimpan")); render(); } },
+    const choice = (value, title, sub) => h("button", { class: `choice${s.autoApprove === value ? " on" : ""}`, role: "radio", "aria-checked": String(s.autoApprove === value), onclick: () => { const prev = s.autoApprove; if (prev === value) return; store.setSettings(slug, { autoApprove: value }); toast(t("Disimpan")); offerUndo(t("Kelulusan disimpan"), async () => { await store.setSettings(slug, { autoApprove: prev }); render(); }); render(); } },
       h("span", { class: "radio" + (s.autoApprove === value ? " on" : "") }, s.autoApprove === value ? icon("check") : null), h("div", {}, h("strong", {}, title), h("span", {}, sub)));
     const thanks = h("textarea", { rows: 3, maxlength: 240, placeholder: t("Contoh: Terima kasih kerana hadir dan meraikan hari bahagia kami.") }, s.thanks);
+    let savedThanks = s.thanks || "";
+    thanks.addEventListener("change", async () => {
+      const next = thanks.value.trim(), prev = savedThanks;
+      if (next === prev) return;
+      try {
+        await store.setSettings(slug, { thanks: next });
+        savedThanks = next;
+        toast(t("Mesej terima kasih disimpan"));
+        offerUndo(t("Mesej disimpan"), async () => { await store.setSettings(slug, { thanks: prev }); savedThanks = prev; thanks.value = prev; });
+      } catch (err) { console.error(err); toast(t("Tidak dapat menyimpan. Cuba lagi.")); }
+    });
     const laneCaption = h("input", { type: "text", maxlength: 80, placeholder: t("Kapsyen (pilihan), cth. Kali pertama kami berjumpa") });
     const laneFile = h("input", { type: "file", accept: "image/*", hidden: true });
     laneFile.addEventListener("change", async () => {
@@ -580,8 +603,7 @@ function adminPage({ event, slug, go, mount }) {
           choice("all", t("Semua kenangan terus ke dinding"), t("Disyorkan: anda tidak perlu menjaga telefon pada hari majlis. Anda masih boleh menyembunyikan apa-apa kemudian.")),
           choice("text", t("Ucapan bertulis sahaja"), t("Gambar, suara dan video menunggu semakan anda.")),
           choice("off", t("Saya luluskan satu persatu"), t("Semua kenangan menunggu dalam tab Semakan.")))),
-      section(t("Mesej terima kasih"), h("p", { class: "muted" }, t("Dipaparkan kepada tetamu selepas mereka menghantar kenangan.")), thanks,
-        h("button", { class: "btn light slim", onclick: () => { store.setSettings(slug, { thanks: thanks.value.trim() }); toast(t("Mesej terima kasih disimpan")); } }, t("Simpan mesej"))),
+      section(t("Mesej terima kasih"), h("p", { class: "muted" }, t("Dipaparkan kepada tetamu selepas mereka menghantar kenangan. Disimpan sendiri apabila anda selesai menaip.")), thanks),
       typeof store.setUploadsOpen === "function" ? uploadsSection() : null,
       typeof store.setSettings === "function" && "framesCap" in event ? wallSection() : null,
       typeof store.setSettings === "function" && "framesCap" in event ? framesSection() : null,

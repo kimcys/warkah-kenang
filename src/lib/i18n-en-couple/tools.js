@@ -1,5 +1,6 @@
 // English for the couple-facing screens. Keys are the Malay text used in the code (see i18n.js); values are English.
 export default {
+  "Dicetak dari pelayar: tiada tanda potong atau bleed. Setiap helaian muat tepat pada kertas dengan tepi putih kira-kira 5 mm, dan kod QR dicetak hitam di atas putih supaya mudah diimbas. Cuba cetak satu dan imbas dahulu sebelum mencetak banyak.": "Printed from the browser: no crop marks or bleed. Each sheet fits the paper exactly with a white edge of about 5 mm, and the QR code is printed black on white so it scans easily. Print one and scan it before printing many.",
   // QR designer
   "Reka bentuk": "Design",
   "Ayat": "Wording",

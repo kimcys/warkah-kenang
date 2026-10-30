@@ -123,3 +123,27 @@ describe("page decoration", () => {
     expect((await h.json(await h.call("GET", `/api/e/${event.slug}`))).event.theme.decoration).toBe("minimal");
   });
 });
+
+import { keyCrop, pinchZoom, wheelZoom, MAX_ZOOM } from "../../src/lib/crop.js";
+describe("cover crop gestures", () => {
+  it("pinch zooms with the distance between two fingers, within the limits", () => {
+    expect(pinchZoom(1, 100, 200)).toBe(2);
+    expect(pinchZoom(2, 100, 50)).toBe(1);
+    expect(pinchZoom(2, 100, 900)).toBe(MAX_ZOOM);
+    expect(pinchZoom(1.5, 0, 50)).toBe(1.5);
+  });
+  it("wheel zooms in when scrolling up and out when scrolling down, within the limits", () => {
+    expect(wheelZoom(1.5, -100)).toBeGreaterThan(1.5);
+    expect(wheelZoom(1.5, 100)).toBeLessThan(1.5);
+    expect(wheelZoom(1, 500)).toBe(1);
+    expect(wheelZoom(MAX_ZOOM, -500)).toBe(MAX_ZOOM);
+  });
+  it("moves with the arrow keys and zooms with plus and minus; other keys do nothing", () => {
+    expect(keyCrop({ zoom: 1, cx: 0.5, cy: 0.5 }, "ArrowLeft")!.cx).toBeLessThan(0.5);
+    expect(keyCrop({ zoom: 1, cx: 0.5, cy: 0.5 }, "ArrowDown")!.cy).toBeGreaterThan(0.5);
+    expect(keyCrop({ zoom: 1, cx: 0, cy: 0 }, "ArrowLeft")!.cx).toBe(0);
+    expect(keyCrop({ zoom: 1, cx: 0.5, cy: 0.5 }, "+")!.zoom).toBeCloseTo(1.1);
+    expect(keyCrop({ zoom: 1, cx: 0.5, cy: 0.5 }, "-")!.zoom).toBe(1);
+    expect(keyCrop({ zoom: 1, cx: 0.5, cy: 0.5 }, "x")).toBeNull();
+  });
+});

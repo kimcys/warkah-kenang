@@ -96,12 +96,12 @@ export async function storyVideo({ event, clip, type = "video", from = "", capti
     g.addColorStop(0, ink); g.addColorStop(1, "#14110f");
     b.fillStyle = g; b.fillRect(0, 0, W, H);
     b.textAlign = "center"; b.fillStyle = paper;
-    b.font = "600 22px Montserrat, sans-serif"; b.fillText(t("MAJLIS PERKAHWINAN"), W / 2, 90);
-    b.font = "italic 600 63px Montserrat, sans-serif"; b.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, 180, W - 80);
-    b.fillStyle = "#f4a3b3"; b.font = "500 26px Montserrat, sans-serif"; b.fillText(event.dateLabel, W / 2, 225);
-    b.fillStyle = paper; b.font = "600 32px Montserrat, sans-serif";
+    b.font = "500 22px Jost, sans-serif"; b.fillText(t("MAJLIS PERKAHWINAN"), W / 2, 90);
+    b.font = "italic 500 72px 'Cormorant Garamond', Georgia, serif"; b.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, 180, W - 80);
+    b.fillStyle = "#f4a3b3"; b.font = "500 26px Jost, sans-serif"; b.fillText(event.dateLabel, W / 2, 225);
+    b.fillStyle = paper; b.font = "500 32px Jost, sans-serif";
     if (event.hashtag) b.fillText(event.hashtag, W / 2, 1190, W - 80);
-    if (from) { b.fillStyle = "#b9b2a5"; b.font = "400 24px Montserrat, sans-serif"; b.fillText(t("dari {name}", { name: from }), W / 2, 1236, W - 80); }
+    if (from) { b.fillStyle = "#b9b2a5"; b.font = "400 24px Jost, sans-serif"; b.fillText(t("dari {name}", { name: from }), W / 2, 1236, W - 80); }
   }
 
   const vw = video.videoWidth || 720;
@@ -127,7 +127,7 @@ export async function storyVideo({ event, clip, type = "video", from = "", capti
       ctx.drawImage(video, dx, dy, dw, dh);
       if (parts.length) {
         const now = Math.min(video.currentTime / length, 0.999);
-        ctx.font = "italic 500 31px Montserrat, sans-serif";
+        ctx.font = "italic 500 36px 'Cormorant Garamond', Georgia, serif";
         ctx.textAlign = "center";
         const lines = wrap(ctx, parts[Math.floor(now * parts.length)], W - 140).slice(0, 2);
         const boxH = 22 + lines.length * 40;
