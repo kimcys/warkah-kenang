@@ -2,6 +2,8 @@
 import couple from "./i18n-en-couple/index.js";
 
 const BASE = {
+  "Pratonton kamera depan": "Front camera preview",
+  "Lebih banyak pilihan kamera": "More camera options",
   "Kenangan anda sudah dihantar": "Your memory has been sent",
   "{n} kenangan menunggu untuk dihantar": "{n} memories waiting to be sent",
   "Hantar sekarang": "Send now",

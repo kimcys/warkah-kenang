@@ -162,6 +162,19 @@ Do the smoke test steps 6 to 12 at least once on each of these, and write down a
 
 ## How to report a problem
 
+## The new guest loop (Sampul, phase 2)
+
+Use a real phone, once on iPhone (Safari) and once on Android (Chrome).
+
+1. [ ] Open an event link, tap **Cipta kenangan**. The first thing under the title is **Ambil swafoto**; a free event shows "Baki n gambar".
+2. [ ] Tap **Ambil swafoto**, allow the camera, take a photo. You land on **Hias & hantar** with the photo in its frame.
+3. [ ] Type a name. On your first post a tick appears ("Saya bersetuju..."); tick it and tap **Hantar**. The envelope seals and the print develops in about a second; the status line goes from "Menghantar…" to "Dihantar".
+4. [ ] Send a second memory. This time there is **no tick**, only a line under Hantar.
+5. [ ] Deny the camera permission (iPhone: Settings, Safari, Camera). The camera screen says so and the gallery button still works.
+6. [ ] **Offline**: turn on airplane mode at **Hantar**. You see "Belum dihantar · tiada sambungan" and the photo stays. Turn airplane mode off: it should send by itself, once. Close the tab while offline and reopen the link later: it should still send.
+7. [ ] On a free event at its limit: the main button is **Tulis ucapan**, and photos show "Had dicapai".
+8. [ ] **Live camera (switch, off by default).** Open an event link with `?livecam=1` on the end. The choose screen shows the framed front camera, and **Ambil swafoto** takes the photo straight from it (two taps from the link to Hias & hantar). Then try with the camera permission denied: the preview should disappear and the button should open the normal camera screen. Open with `?livecam=0` to turn it off again. **It ships only if this works on both phones.**
+
 For each `[!]`, send me:
 - **What you did**, step by step, and **what you expected**.
 - **What happened**: a screenshot or screen recording, and the exact words of any message.

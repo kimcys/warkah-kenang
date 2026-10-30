@@ -46,6 +46,7 @@ What matches and needs no change: the 12 strip layouts, the photo-limit rules (s
 
 - **Phase 0 (foundation): done.** Tokens and aliases, Cormorant Garamond and Jost (Montserrat stays loaded because the photo frames, reel and story video draw their text on a canvas in it; those belong to phase 6), ink focus ring, 150 ms reduced motion, controls outlined at 3 : 1 (`controlBorder`, worked out per colour set), gold-text fixes, flat seal and small marks copied to `public/brand`, `src/lib/motion.js`.
 - **Phase 1 (guest entry): done.** `src/lib/envelope.js` (the Sampul and its ceremonies), landing with the welcome opening, join, hub, sealed and not-found pages, all in light and dark, BM and English. The cover photo appears on the letter. Old landing and hub CSS is left in place for now and can go in a cleanup once phase 3 is done.
+- **Phase 2 (guest loop): built, not yet shipped to staging.** 2a choose screen (camera first, live "Baki n gambar", locked rows), 2b Hias & hantar with the seal and thank-you, 2c consent record (**migration 0011 must be applied remotely before the deploy**), 2d the phone's outbox (24 hours), 2e the live camera behind `?livecam=1`. The live camera ships only after the real-phone checks in `docs/PHONE-TEST.md`.
 
 ## Phases
 

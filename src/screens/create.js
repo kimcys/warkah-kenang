@@ -18,6 +18,16 @@ import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
 import { reducedMotion } from "../lib/motion.js";
 import { outbox, isExpired } from "../lib/outbox.js";
 
+// The live camera on the choose screen is behind a switch until it has been tried on real phones: open any event link with ?livecam=1
+// to turn it on for this phone (and ?livecam=0 to turn it off). The normal camera screen and the photo picker work without it.
+const liveCameraOn = () => {
+  try {
+    const q = new URLSearchParams(location.search).get("livecam");
+    if (q === "1") localStorage.setItem("kenang-livecam", "1"); else if (q === "0") localStorage.removeItem("kenang-livecam");
+    return localStorage.getItem("kenang-livecam") === "1" && Boolean(navigator.mediaDevices?.getUserMedia);
+  } catch { return false; }
+};
+
 // Create flow:  1 choose  2 shoot or pick  3 frame  4 send  5 thank you
 export function create({ event, slug, go, mount, rerender }) {
   const root = h("main", { class: "page flow" });
@@ -73,12 +83,41 @@ export function create({ event, slug, go, mount, rerender }) {
     const single = () => enabled.find((f) => !isStripFrame(f)) || "polaroid";
     const stripFrame = enabled.find(isStripFrame);
     const startCamera = () => { state.frame = single(); camera(); };
-    const startUpload = () => { state.frame = single(); pick(); };
+    const startUpload = () => { stop(); state.frame = single(); pick(); };
     const startStrip = () => { state.frame = stripFrame; camera(); };
-    const startWish = () => { state.type = "message"; compose(); };
+    const startWish = () => { stop(); state.type = "message"; compose(); };
 
     const allowance = h("p", { class: "ch-allow", role: "status", hidden: true });
     const queued = h("div", { class: "ch-queue" });
+    // The live preview: the framed front camera right here, and "Ambil swafoto" takes the photo from it. If the camera cannot be opened
+    // (no permission, no camera) the preview disappears and the button opens the normal camera screen, so nothing depends on it.
+    let live = null;
+    if (liveCameraOn()) {
+      const video = h("video", { class: "cam", autoplay: true, playsinline: true, muted: true });
+      const overlay = h("div", { class: "frame-ov" });
+      const info = h("p", { class: "cam-info", hidden: true });
+      const f = single();
+      overlay.className = `frame-ov ${f}`;
+      if (f === "custom" && event.frameOverlayUrl) overlay.replaceChildren(h("img", { class: "custom-ov", src: event.frameOverlayUrl, alt: "" }));
+      else if (f !== "none") overlay.replaceChildren(h("span", { class: "nm" }, names), h("span", { class: "dt" }, event.dateLabel || ""));
+      live = { el: h("div", { class: "camview ch-cam", "aria-label": t("Pratonton kamera depan") }, video, overlay, info), video, ok: false };
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 } }, audio: false }).then((st) => {
+        if (!live.el.isConnected) { st.getTracks().forEach((tr) => tr.stop()); return; }
+        stream = st; video.srcObject = st; video.style.transform = "scaleX(-1)"; live.ok = true;
+      }).catch(() => { live.el.remove(); live = null; paintLast(); });
+    }
+    let lastView = capacityView(null);
+    const paintLast = () => paint(lastView);
+    const takeLive = () => {
+      const video = live.video;
+      const c = Object.assign(document.createElement("canvas"), { width: video.videoWidth || 1280, height: video.videoHeight || 960 });
+      const ctx = c.getContext("2d");
+      ctx.translate(c.width, 0); ctx.scale(-1, 1); // the front camera is mirrored
+      ctx.drawImage(video, 0, 0, c.width, c.height);
+      state.frame = single(); state.type = "photo"; state.stripCount = 1; state.photos = [c.toDataURL("image/jpeg", 0.9)];
+      stop();
+      frameStep();
+    };
     const paintQueue = async () => {
       const entries = await outbox().list(slug);
       const waiting = entries.filter((e) => !isExpired(e));
@@ -97,7 +136,9 @@ export function create({ event, slug, go, mount, rerender }) {
       icon(ico), h("span", { class: "lbl" }, label), h("span", { class: "sub" }, sub));
     const lock = (label, where) => row("lock", label, where, null, true);
     const paint = (v) => {
-      const blocked = v.photosBlocked; // the limit, or uploads closed
+      lastView = v;
+      const blocked = v.photosBlocked;
+      if (live) live.el.hidden = blocked; // the preview only shows while a photo can still be taken // the limit, or uploads closed
       allowance.hidden = !(v.label && !blocked);
       allowance.replaceChildren(icon("images"), t(v.label || "", v.labelVars));
       if (v.closed) {
@@ -107,16 +148,18 @@ export function create({ event, slug, go, mount, rerender }) {
         main.replaceChildren(h("div", { class: "ch-card", role: "status" }, icon("images"), h("span", {}, h("strong", {}, t("Had gambar untuk majlis ini telah dicapai")), h("span", {}, t("Ucapan dan nota suara tiada had. Anda masih boleh menghantarnya.")))),
           h("button", { class: "btn primary", onclick: startWish }, icon("pen"), t("Tulis ucapan")));
       } else {
-        main.replaceChildren(h("button", { class: "btn primary", onclick: startCamera }, icon("camera"), t("Ambil swafoto")));
+        main.replaceChildren(
+          h("button", { class: "btn primary", onclick: () => (live?.ok ? takeLive() : startCamera()) }, icon("camera"), t("Ambil swafoto")),
+          ...(live ? [h("button", { type: "button", class: "hh-link ch-more", onclick: () => { stop(); startCamera(); } }, t("Lebih banyak pilihan kamera"))] : []));
       }
       listLabel.textContent = blocked && !v.closed ? t("Masih boleh dihantar") : t("Cara lain");
       const photoRow = (ico, label, sub, go) => (blocked ? row(ico, label, v.closed ? "" : t("Had dicapai"), null, true) : row(ico, label, sub, go));
-      const voiceRow = row("mic", t("Nota suara"), t("Hingga {n} saat", { n: event.voiceMaxSeconds }), voice, v.closed);
+      const voiceRow = row("mic", t("Nota suara"), t("Hingga {n} saat", { n: event.voiceMaxSeconds }), () => { stop(); voice(); }, v.closed);
       const videoRow = feature(event, "video")
-        ? row("video", t("Video ringkas"), t("Hingga {n} saat", { n: event.videoMaxSeconds || 15 }), () => clipCamera("video"), v.closed)
+        ? row("video", t("Video ringkas"), t("Hingga {n} saat", { n: event.videoMaxSeconds || 15 }), () => { stop(); clipCamera("video"); }, v.closed)
         : lock(t("Video ringkas"), t("Dalam pakej Kenang Warkah"));
       const boomRow = feature(event, "boomerang")
-        ? row("loop", t("Boomerang"), t("Klip pendek ulang-alik"), () => clipCamera("boomerang"), v.closed)
+        ? row("loop", t("Boomerang"), t("Klip pendek ulang-alik"), () => { stop(); clipCamera("boomerang"); }, v.closed)
         : lock(t("Boomerang"), t("Dalam pakej Penuh"));
       const stripRow = stripFrame ? photoRow("strip", t("Jalur gambar"), maxStrip > 2 ? t("1 hingga 6 gambar") : t("2 gambar"), startStrip) : null;
       const wishRow = row("pen", t("Tulis ucapan"), t("Pada kad"), startWish, v.closed);
@@ -132,17 +175,18 @@ export function create({ event, slug, go, mount, rerender }) {
       return h("button", { class: `chitem${isDone ? " done" : ""}${sel ? " sel" : ""}`, "aria-pressed": String(sel), onclick: () => { state.prompt = sel ? "" : p; drawList(); } }, h("span", {}, p), sel ? h("em", {}, t("Dipilih")) : null);
     }));
     drawList();
-    paint(capacityView(null));
+    paint(lastView);
     paintQueue();
     set(
       header(t("Cipta kenangan"), () => go(`/${slug}`), langSwitch(rerender)),
-      allowance, queued,
+      allowance, queued, live?.el || null,
+      main,
       prompts.length ? h("section", { class: "chcard" },
         h("div", { class: "chhead" },
           h("div", {}, h("p", { class: "eyebrow" }, t("Cabaran pengantin")), h("strong", { class: "serif" }, t("{done} daripada {n} siap", { done: doneCount, n: prompts.length }))),
           h("div", { class: "dots" }, prompts.map((p) => h("span", { class: done.includes(p) ? "dot on" : "dot" }, done.includes(p) ? icon("check") : null)))),
         list) : null,
-      main, listLabel, rowsEl);
+      listLabel, rowsEl);
     // Ask how much room is left, and again every 10 seconds while the guest stays here (another guest may take the last place).
     const refresh = () => getStore().capacity?.(slug)?.then((cap) => { if (rowsEl.isConnected) paint(capacityView(cap)); }).catch(() => {});
     refresh();

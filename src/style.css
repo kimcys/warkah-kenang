@@ -1427,3 +1427,5 @@ button.env-seal { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ch-queue { display: grid; gap: 10px; }
 .ch-queue .hh-banner { margin: 4px 20px 0; }
 .hh-banner .acts { display: flex; gap: 18px; flex-wrap: wrap; }
+.ch-cam { flex: none; min-height: 0; height: 300px; margin: 4px 20px 12px; }
+.ch-more { align-self: center; }
