@@ -2,6 +2,22 @@
 import couple from "./i18n-en-couple/index.js";
 
 const BASE = {
+  "Ambil swafoto": "Take a selfie",
+  "Cara lain": "Other ways",
+  "Masih boleh dihantar": "You can still send",
+  "Had gambar untuk majlis ini telah dicapai": "This event has reached its photo limit",
+  "Ucapan dan nota suara tiada had. Anda masih boleh menghantarnya.": "Wishes and voice notes have no limit. You can still send them.",
+  "Hingga {n} saat": "Up to {n} seconds",
+  "Video ringkas": "Short video",
+  "Jalur gambar": "Photo strip",
+  "1 hingga 6 gambar": "1 to 6 photos",
+  "2 gambar": "2 photos",
+  "Dalam pakej Kenang Warkah": "In the Kenang Warkah package",
+  "Dalam pakej Penuh": "In the Penuh package",
+  "Pada kad": "On a card",
+  "Dari galeri": "From your gallery",
+  "Had dicapai": "Limit reached",
+  "Muat naik gambar": "Upload a photo",
   "Gambar {names}": "Photo of {names}",
   "Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.": "Leave us a prayer or a photo to keep.",
   "Buka warkah": "Open the letter",

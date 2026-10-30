@@ -53,6 +53,7 @@ const ICONS = {
   chart: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
   book: '<path d="M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2z M4 19V5"/>',
   trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+  strip: '<rect x="7" y="2" width="10" height="20" rx="1"/><path d="M7 8.5h10M7 15h10"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>',
   alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>'
 };

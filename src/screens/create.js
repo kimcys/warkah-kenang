@@ -47,22 +47,56 @@ export function create({ event, slug, go, mount, rerender }) {
   const bottom = (...nodes) => h("div", { class: "bottom" }, ...nodes.flat().filter(Boolean));
 
   /* ---------- 1. choose ---------- */
+  // One obvious action (the selfie camera) and the other ways as one list. Room left for photos is told before any work and kept fresh
+  // while the guest stays here; the server still decides, and the send screen explains a refusal.
   function choose() {
     stop(); state.photos = []; state.captions = "";
     const done = doneHere(slug);
     const prompts = feature(event, "prompts") && event.prompts?.length ? event.prompts : [];
     const doneCount = prompts.filter((p) => done.includes(p)).length;
-    const tile = (ico, title, sub, fn) => h("button", { class: "tile", onclick: fn }, h("span", { class: "tile-ico" }, icon(ico)), h("strong", {}, title), h("span", { class: "sub" }, sub));
-    // The ways to share. The two photo ways are kept by name: when the package caps photos they show how many are left, or switch off.
-    const camTile = tile("camera", t("Swafoto"), t("Ambil gambar dengan bingkai majlis"), () => camera());
-    const pickTile = tile("images", t("Muat naik"), t("Pilih dari galeri telefon"), () => pick());
-    const tilesEl = h("div", { class: "tiles" },
-      camTile, pickTile,
-      tile("pen", t("Ucapan"), t("Tulis doa pada kad"), () => { state.type = "message"; compose(); }),
-      tile("mic", t("Nota suara"), t("Rakam sehingga {n} saat", { n: event.voiceMaxSeconds }), () => voice()),
-      ...(feature(event, "video") ? [tile("video", t("Video"), t("Mesej video {n} saat", { n: event.videoMaxSeconds || 15 }), () => clipCamera("video"))] : []),
-      ...(feature(event, "boomerang") ? [tile("loop", t("Boomerang"), t("Klip pendek ulang-alik"), () => clipCamera("boomerang"))] : []));
-    const capNote = h("p", { class: "capnote", hidden: true, role: "status" });
+    const single = () => enabled.find((f) => !isStripFrame(f)) || "polaroid";
+    const stripFrame = enabled.find(isStripFrame);
+    const startCamera = () => { state.frame = single(); camera(); };
+    const startUpload = () => { state.frame = single(); pick(); };
+    const startStrip = () => { state.frame = stripFrame; camera(); };
+    const startWish = () => { state.type = "message"; compose(); };
+
+    const allowance = h("p", { class: "ch-allow", role: "status", hidden: true });
+    const main = h("div", { class: "ch-main" });
+    const listLabel = h("p", { class: "ch-label" });
+    const rowsEl = h("div", { class: "ch-rows" });
+    const row = (ico, label, sub, go, off) => h("button", { type: "button", class: `ch-row${off ? " off" : ""}`, "aria-disabled": off ? "true" : null, onclick: off ? null : go },
+      icon(ico), h("span", { class: "lbl" }, label), h("span", { class: "sub" }, sub));
+    const lock = (label, where) => row("lock", label, where, null, true);
+    const paint = (v) => {
+      const blocked = v.photosBlocked; // the limit, or uploads closed
+      allowance.hidden = !(v.label && !blocked);
+      allowance.replaceChildren(icon("images"), t(v.label || "", v.labelVars));
+      if (v.closed) {
+        main.replaceChildren(h("div", { class: "ch-card" }, icon("lock"), h("span", {}, h("strong", {}, t("Muat naik ditutup")), h("span", {}, t(v.note)))),
+          h("button", { class: "btn primary", onclick: () => go(`/${slug}/wall`) }, icon("images"), t("Lihat dinding kenangan")));
+      } else if (blocked) {
+        main.replaceChildren(h("div", { class: "ch-card", role: "status" }, icon("images"), h("span", {}, h("strong", {}, t("Had gambar untuk majlis ini telah dicapai")), h("span", {}, t("Ucapan dan nota suara tiada had. Anda masih boleh menghantarnya.")))),
+          h("button", { class: "btn primary", onclick: startWish }, icon("pen"), t("Tulis ucapan")));
+      } else {
+        main.replaceChildren(h("button", { class: "btn primary", onclick: startCamera }, icon("camera"), t("Ambil swafoto")));
+      }
+      listLabel.textContent = blocked && !v.closed ? t("Masih boleh dihantar") : t("Cara lain");
+      const photoRow = (ico, label, sub, go) => (blocked ? row(ico, label, v.closed ? "" : t("Had dicapai"), null, true) : row(ico, label, sub, go));
+      const voiceRow = row("mic", t("Nota suara"), t("Hingga {n} saat", { n: event.voiceMaxSeconds }), voice, v.closed);
+      const videoRow = feature(event, "video")
+        ? row("video", t("Video ringkas"), t("Hingga {n} saat", { n: event.videoMaxSeconds || 15 }), () => clipCamera("video"), v.closed)
+        : lock(t("Video ringkas"), t("Dalam pakej Kenang Warkah"));
+      const boomRow = feature(event, "boomerang")
+        ? row("loop", t("Boomerang"), t("Klip pendek ulang-alik"), () => clipCamera("boomerang"), v.closed)
+        : lock(t("Boomerang"), t("Dalam pakej Penuh"));
+      const stripRow = stripFrame ? photoRow("strip", t("Jalur gambar"), maxStrip > 2 ? t("1 hingga 6 gambar") : t("2 gambar"), startStrip) : null;
+      const wishRow = row("pen", t("Tulis ucapan"), t("Pada kad"), startWish, v.closed);
+      rowsEl.replaceChildren(...(blocked && !v.closed
+        ? [voiceRow, videoRow, boomRow, photoRow("camera", t("Swafoto"), "", null), photoRow("images", t("Muat naik gambar"), "", null), stripRow]
+        : [photoRow("images", t("Muat naik gambar"), t("Dari galeri"), startUpload), stripRow, wishRow, voiceRow, videoRow, boomRow]).filter(Boolean));
+    };
+
     const list = h("div", { class: "chlist" });
     const drawList = () => list.replaceChildren(...prompts.map((p) => {
       const isDone = done.includes(p);
@@ -70,27 +104,20 @@ export function create({ event, slug, go, mount, rerender }) {
       return h("button", { class: `chitem${isDone ? " done" : ""}${sel ? " sel" : ""}`, "aria-pressed": String(sel), onclick: () => { state.prompt = sel ? "" : p; drawList(); } }, h("span", {}, p), sel ? h("em", {}, t("Dipilih")) : null);
     }));
     drawList();
+    paint(capacityView(null));
     set(
-      header(t("Cipta Kenangan"), () => go(`/${slug}`), langSwitch(rerender)),
+      header(t("Cipta kenangan"), () => go(`/${slug}`), langSwitch(rerender)),
+      allowance,
       prompts.length ? h("section", { class: "chcard" },
         h("div", { class: "chhead" },
           h("div", {}, h("p", { class: "eyebrow" }, t("Cabaran pengantin")), h("strong", { class: "serif" }, t("{done} daripada {n} siap", { done: doneCount, n: prompts.length }))),
           h("div", { class: "dots" }, prompts.map((p) => h("span", { class: done.includes(p) ? "dot on" : "dot" }, done.includes(p) ? icon("check") : null)))),
         list) : null,
-      h("p", { class: "eyebrow section-label" }, t("Pilih cara")),
-      capNote,
-      tilesEl
-    );
-    // Ask how much room is left and say so. A failure changes nothing: the server still decides, and the send screen explains a refusal.
-    getStore().capacity?.(slug)?.then((cap) => {
-      if (!tilesEl.isConnected) return; // the guest has already moved on
-      const v = capacityView(cap);
-      const off = (el, reason) => { el.disabled = true; el.classList.add("off"); if (reason) el.querySelector(".sub").textContent = reason; };
-      if (v.closed) [...tilesEl.children].forEach((el) => off(el, ""));
-      else if (v.photosBlocked) [camTile, pickTile].forEach((el) => off(el, t(v.label)));
-      else if (v.label) [camTile, pickTile].forEach((el) => { el.querySelector(".sub").textContent += ` · ${t(v.label, v.labelVars)}`; });
-      if (v.note) { capNote.textContent = t(v.note); capNote.hidden = false; }
-    }).catch(() => {});
+      main, listLabel, rowsEl);
+    // Ask how much room is left, and again every 10 seconds while the guest stays here (another guest may take the last place).
+    const refresh = () => getStore().capacity?.(slug)?.then((cap) => { if (rowsEl.isConnected) paint(capacityView(cap)); }).catch(() => {});
+    refresh();
+    const timer = setInterval(() => { if (!rowsEl.isConnected) clearInterval(timer); else refresh(); }, 10000);
   }
 
   /* ---------- shared dark camera layout ---------- */

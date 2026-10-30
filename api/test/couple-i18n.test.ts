@@ -11,6 +11,7 @@ import landingScreen from "../../src/screens/landing.js?raw";
 import joinScreen from "../../src/screens/join.js?raw";
 import hubScreen from "../../src/screens/hub.js?raw";
 import statusScreen from "../../src/screens/status.js?raw";
+import createScreen from "../../src/screens/create.js?raw";
 import coverCrop from "../../src/screens/cover-crop.js?raw";
 import editForm from "../../src/lib/edit-form.js?raw";
 import editScreen from "../../src/screens/edit.js?raw";
@@ -30,7 +31,7 @@ const FILES: Record<string, string> = {
   "screens/edit.js": editScreen, "screens/keepsake.js": keepsakeScreen, "screens/report.js": reportScreen, "screens/signin.js": signinScreen,
   "screens/standee.js": standeeScreen, "screens/staff.js": staffScreen, "lib/account-form.js": accountForm, "lib/billing-view.js": billingView,
   "lib/edit-form.js": editForm, "lib/export.js": exportLib, "lib/reel.js": reelLib, "lib/themes.js": themesLib, "lib/voice-merge.js": voiceMerge, "lib/confirm.js": confirmLib, "screens/wall.js": wallScreen,
-  "screens/landing.js": landingScreen, "screens/join.js": joinScreen, "screens/hub.js": hubScreen, "screens/status.js": statusScreen
+  "screens/landing.js": landingScreen, "screens/join.js": joinScreen, "screens/hub.js": hubScreen, "screens/status.js": statusScreen, "screens/create.js": createScreen
 };
 const KEY = /\bt\(\s*(["'`])((?:\\.|(?!\1)[^\\\n])*)\1/g;
 /** Source without its comments (a comment that mentions t("...") must not count as a translated string). */
