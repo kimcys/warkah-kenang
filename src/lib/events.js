@@ -1,6 +1,7 @@
 // Event configs. The demo ships inside the app (events/*.json); every real client lives in Firestore at
 // events/<slug>/settings/event, created from the /studio page, so a new couple needs no deploy.
 import { getStore } from "./store.js";
+import { controlBorder } from "./themes.js";
 
 const files = import.meta.glob("../../events/*.json", { eager: true, import: "default" });
 const events = Object.fromEntries(Object.values(files).map((e) => [e.slug, e]));
@@ -32,6 +33,7 @@ export function applyTheme(event) {
   r.setProperty("--accent", t.accent);
   r.setProperty("--soft", t.soft);
   r.setProperty("--paper", t.paper);
+  r.setProperty("--ctl-border", controlBorder(t.ink, t.paper));
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.ink);
   document.title = `${event.couple.first} & ${event.couple.second} · Kenangan`;
 }

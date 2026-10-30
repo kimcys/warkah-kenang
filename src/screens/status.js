@@ -1,17 +1,29 @@
 import { h } from "../lib/dom.js";
-import { t } from "../lib/i18n.js";
+import { t, langSwitch } from "../lib/i18n.js";
+import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
+import { creditNode } from "../lib/credit.js";
 
-// Full-page message in the Warkah style (a wax seal, a gold rule): expired event, unknown event.
-export function statusPage({ title, text, go }) {
-  return h("main", { class: "page status" },
-    h("div", { class: "body" },
-      h("img", { class: "seal", src: "/brand/seal-w.png", alt: "" }),
-      h("h1", {}, title),
-      h("div", { class: "rule short" }),
-      h("p", { class: "lead" }, text)),
-    h("div", { class: "help" },
-      h("strong", { class: "serif" }, t("Tidak dijumpai?")),
-      h("span", {}, t("Sila imbas semula kod QR di majlis, atau "), h("a", { href: "/join", onclick: (e) => { e.preventDefault(); go("/join"); } }, t("masukkan kod majlis")), ".")),
-    h("img", { class: "credit", src: "/brand/credit-light.png", alt: t("Kad oleh warkah") })
-  );
+// Full-page messages for a guest: "sealed" (the wall is closed and its memories handed over) and "notfound" (no such link).
+export function statusPage({ kind = "notfound", event, go, rerender }) {
+  const bar = h("div", { class: "gl-bar" }, h("span", {}), langSwitch(rerender || (() => location.reload())));
+  if (kind === "sealed") {
+    const names = `${event.couple.first} & ${event.couple.second}`;
+    const env = envelope({ initials: initialsOf(event.couple.first, event.couple.second), liner: linerFor(event.theme?.decoration), state: "returned", letter: { eyebrow: event.name, names: [event.couple.first, event.couple.second], line: "" } });
+    env.play("close"); // the words are on the page from the start; the envelope seals beside them
+    return h("main", { class: "st" }, bar,
+      h("div", { class: "st-body st-sealed" },
+        env.el,
+        h("h1", {}, t("Dimeterai")),
+        h("span", { class: "rl" }),
+        h("p", { class: "plain" }, t("Dinding ini sudah ditutup.")),
+        h("p", { class: "thanks" }, t("Terima kasih kerana meraikan kami. Semua kenangan telah diserahkan kepada {names}.", { names })),
+        creditNode(t("Kad oleh warkah"))));
+  }
+  return h("main", { class: "st" }, bar,
+    h("div", { class: "st-body" },
+      h("div", { class: "st-ring", "aria-hidden": "true" }),
+      h("h1", {}, t("Warkah ini tidak dijumpai")),
+      h("p", { class: "lead" }, t("Pautan mungkin tersalah eja, atau majlis ini belum dibuka.")),
+      h("button", { class: "btn primary", onclick: () => go("/join") }, t("Masukkan kod majlis")),
+      creditNode(t("Kad oleh warkah"))));
 }

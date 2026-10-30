@@ -40,14 +40,15 @@ async function render() {
   current = { cleanup: null };
   const [slug = "demo", screen = ""] = path.split("/").filter(Boolean);
   app.replaceChildren();
+  document.body.dataset.hall = ""; // guest screens that have been restyled turn this on, so they follow the phone's dark setting
   document.title = "Warkah Kenang";
   document.body.classList.toggle("site", marketingOn && (path === "/" || ["harga", "privasi", "terma"].includes(slug)));
   if (marketingOn && path === "/") { app.append(home({ go, rerender: render })); return; }
   if (marketingOn && slug === "privasi") { app.append(privacyPage({ go, rerender: render })); return; }
   if (marketingOn && slug === "terma") { app.append(termsPage({ go, rerender: render })); return; }
   if (marketingOn && slug === "harga") { app.append(pricing({ go, rerender: render })); return; }
-  if (marketingOn && slug === "w" && screen) { app.append(hub({ go, slug: screen, rerender: render })); return; }
-  if (slug === "join") { app.append(join({ go, rerender: render })); return; }
+  if (marketingOn && slug === "w" && screen) { document.body.dataset.hall = "auto"; app.append(hub({ go, slug: screen, rerender: render })); return; }
+  if (slug === "join") { document.body.dataset.hall = "auto"; app.append(join({ go, rerender: render })); return; }
   if (slug === "studio") { app.append(studio({ go })); return; }
   if (slug === "app") { app.append(account({ go, path: path.split("/").filter(Boolean).slice(1) })); return; }
   app.append(h("main", { class: "page center loading", "aria-label": t("Memuatkan…") }, h("img", { class: "seal", src: "/brand/seal.png", alt: "" })));
@@ -55,14 +56,17 @@ async function render() {
   if (token !== renderToken) return;   // the guest already moved on
   app.replaceChildren();
   if (!event) {
-    app.append(statusPage({ go, title: t("Kenangan tidak dijumpai"), text: t("Tiada majlis dengan pautan ini. Semak semula pautan atau kod pada standee.") }));
+    document.body.dataset.hall = "auto";
+    app.append(statusPage({ kind: "notfound", go, rerender: render }));
     return;
   }
   applyTheme(event);
   if (isExpired(event)) {
-    app.append(statusPage({ go, title: t("Warkah ini telah dimeterai"), text: t("Dinding kenangan {names} sudah ditutup dan datanya telah dipadam. Terima kasih kerana meraikan bersama kami.", { names: `${event.couple.first} & ${event.couple.second}` }) }));
+    document.body.dataset.hall = "auto";
+    app.append(statusPage({ kind: "sealed", event, go, rerender: render }));
     return;
   }
+  document.body.dataset.hall = screen === "" ? "auto" : ""; // only the landing is restyled so far
   const ctx = { event, slug, go, rerender: render, mount: (cleanup) => (current.cleanup = cleanup) };
   const screens = { "": landing, create, wall, admin, slideshow, standee, keepsake, report, quiz };
   // settings (thank-you note, auto-approve mode) come from Firestore when the real store is on; do not wait long for them

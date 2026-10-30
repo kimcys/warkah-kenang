@@ -1,86 +1,113 @@
-import { h, icon } from "../lib/dom.js";
+import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { t, langSwitch, getLang } from "../lib/i18n.js";
-import { timeLabel } from "../lib/when.js";
+import { timeLabel, longDate } from "../lib/when.js";
 import { quizFor } from "../lib/quiz.js";
 import { toneOf } from "../lib/frames.js";
+import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
+import { reducedMotion } from "../lib/motion.js";
+import { creditNode } from "../lib/credit.js";
 
-// Landing (what a guest sees after scanning the QR): a maroon seal-style header with the couple, the main action
-// lifted over its edge, and the latest memories as small tiles.
+// Landing (what a guest sees after scanning the QR): the couple's letter on its envelope, one action under it, and the latest
+// memories as small prints. When the couple has turned the welcome on, the envelope is closed first and opens once per visit.
 export function landing({ event, slug, go, rerender }) {
   const { couple } = event;
-  const strip = h("div", { class: "strip", "aria-live": "polite" });
-  const count = h("span", {}, "0");
+  const lang = getLang();
+  const reduced = reducedMotion();
+  const initials = initialsOf(couple.first, couple.second);
+  const eyebrow = [event.name, event.dateLabel].filter(Boolean); // two short lines, so a long event name never leaves a stray dot
+  const when = [longDate(event.date, lang), timeLabel(event.time, lang), event.venue].filter(Boolean).join(" · ");
+  const hasQuiz = quizFor(event, getStore().getSettings?.(slug)).length;
+  const closed = event.uploadsOpen === false; // legacy events do not send this, so only an explicit false counts
 
-  getStore().listMemories(slug, { status: "approved" }).then((items) => {
-    count.textContent = String(items.length);
-    strip.replaceChildren(
-      ...(items.length ? items.slice(0, 8).map(miniTile) : [h("p", { class: "muted pad" }, t("Jadilah yang pertama meninggalkan kenangan."))])
-    );
-  });
-
-  const hasQuiz = quizFor(event, getStore().getSettings?.(slug)).length > 0;
-  const deco = event.theme?.decoration || "minimal";
-  const when = [timeLabel(event.time, getLang()), event.venue].filter(Boolean).join(" · ");
-  const hero = h("section", { class: `hero${event.coverUrl ? " has-cover" : ""}` },
-      h("div", { class: "hero-lang" }, langSwitch(rerender, { dark: true })),
-      h("div", { class: "monogram", "aria-hidden": "true" }, h("div", {}, `${couple.first[0]}&${couple.second[0]}`)),
-      h("p", { class: "hero-eyebrow" }, `${t("Majlis Perkahwinan")} · ${event.dateLabel}`),
-      h("h1", { class: "names" }, couple.first, " ", h("i", {}, "&"), " ", couple.second),
-      h("div", { class: "rule" }),
-      when ? h("p", { class: "hero-when" }, when) : null,
-      h("p", { class: "tagline" }, t("Tinggalkan sedikit kenangan bersama kami")),
-      event.welcome ? h("p", { class: "welcome" }, event.welcome) : null,
-      event.hashtag ? h("p", { class: "hashtag" }, event.hashtag) : null
-  );
-  if (event.coverUrl) hero.style.setProperty("--cover", `url(${JSON.stringify(event.coverUrl)})`);
-  const main = h("main", { class: `page landing deco-${deco}` },
-    hero,
-    h("div", { class: "cta" },
-      // The API says when the couple has closed uploads (legacy events do not send this, so only an explicit false counts).
-      event.uploadsOpen === false
-        ? h("p", { class: "closed-note" }, t("Muat naik ditutup. Anda masih boleh melihat dinding kenangan."))
-        : h("button", { class: "btn cream big", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Cipta Kenangan")),
-      h("div", { class: `cta-row${hasQuiz ? "" : " one"}` },
-        h("button", { class: "btn light", onclick: () => go(`/${slug}/wall`) }, icon("images"), t("Lihat"), " · ", count),
-        hasQuiz ? h("button", { class: "btn light", onclick: () => go(`/${slug}/quiz`) }, icon("quiz"), t("Teka Pengantin")) : null)
-    ),
-    h("section", { class: "recent" },
-      h("div", { class: "row" }, h("h2", {}, t("Kenangan setakat ini")), h("a", { class: "link", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, t("Lihat semua"))),
-      strip
-    ),
-    h("img", { class: "credit", src: "/brand/credit-light.png", alt: t("Kad oleh warkah · warkah.web.app") })
-  );
-  // An optional welcome screen before the page (the couple turns it on in the dashboard). Shown once per visit; the preview forces it.
+  // The welcome opening: shown once per visit (the preview forces it).
   const forced = new URLSearchParams(location.search).has("welcome");
   const seenKey = `kenang-welcome-${slug}`;
   let seen = false;
   try { seen = sessionStorage.getItem(seenKey) === "1"; } catch { /* private mode */ }
-  if (event.welcomeScreen && (forced || !seen)) {
-    const enter = () => {
-      try { sessionStorage.setItem(seenKey, "1"); } catch { /* private mode */ }
-      screen.classList.add("leaving");
-      setTimeout(() => screen.remove(), 500);
-    };
-    const screen = h("div", { class: "welcome-screen", role: "dialog", "aria-label": t("Selamat datang") },
-      h("div", { class: "hero-lang" }, langSwitch(rerender, { dark: true })),
-      h("div", { class: "monogram", "aria-hidden": "true" }, h("div", {}, `${couple.first[0]}&${couple.second[0]}`)),
-      h("p", { class: "hero-eyebrow" }, `${t("Majlis Perkahwinan")} · ${event.dateLabel}`),
-      h("h1", { class: "names" }, couple.first, " ", h("i", {}, "&"), " ", couple.second),
-      h("div", { class: "rule" }),
-      h("p", { class: "tagline" }, event.welcome || t("Tinggalkan sedikit kenangan bersama kami")),
-      when ? h("p", { class: "hero-when" }, when) : null,
-      h("button", { class: "btn cream big", onclick: enter }, t("Masuk")));
-    if (event.coverUrl) screen.style.setProperty("--cover", `url(${JSON.stringify(event.coverUrl)})`);
-    main.append(screen);
+  const welcome = Boolean(event.welcomeScreen) && (forced || !seen);
+
+  const env = envelope({
+    initials, liner: linerFor(event.theme?.decoration),
+    state: welcome ? "closed" : "out",
+    letter: event.coverUrl
+      ? { photo: event.coverUrl, photoAlt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }), names: [couple.first, couple.second] }
+      : { eyebrow, names: [couple.first, couple.second], line: event.welcome || t("Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.") },
+    label: t("Buka warkah"), onSeal: welcome ? () => open() : null
+  });
+
+  // ---- the page under the letter ----
+  const strip = h("div", { class: "gl-prints", "aria-live": "polite" });
+  const seeAll = h("a", { href: `/${slug}/wall`, hidden: true, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } });
+  const recent = h("div", { class: "gl-sec" },
+    h("div", { class: "gl-sec-head" }, h("h2", {}, t("Kenangan terbaru")), seeAll), strip);
+  getStore().listMemories(slug, { status: "approved" }).then((items) => {
+    if (!items.length) {
+      strip.replaceWith(h("div", { class: "gl-empty" }, h("strong", {}, t("Belum ada kenangan di dinding.")), h("span", {}, t("Jadilah tetamu pertama."))));
+      return;
+    }
+    seeAll.textContent = t("Lihat semua · {n}", { n: items.length });
+    seeAll.hidden = false;
+    strip.replaceChildren(...items.slice(0, 3).map((m) => print(m, () => go(`/${slug}/wall`))));
+  }).catch(() => {});
+
+  const copy = h("button", { type: "button", onclick: async () => {
+    try { await navigator.clipboard.writeText(event.hashtag); } catch { /* the chip text can still be selected by hand */ }
+    copy.lastChild.textContent = t("Disalin");
+    setTimeout(() => (copy.lastChild.textContent = t("Salin")), 2000);
+  } }, icon("copy"), h("span", {}, t("Salin")));
+  const tag = event.hashtag ? h("div", { class: "gl-tag" }, h("span", { class: "gl-chip" }, event.hashtag, copy)) : null;
+
+  const primary = closed
+    ? h("button", { class: "btn primary", onclick: () => go(`/${slug}/wall`) }, icon("images"), t("Lihat dinding kenangan"))
+    : h("button", { class: "btn primary", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Cipta kenangan"));
+  const body = h("div", { class: `gl-body${welcome ? " pending" : ""}`, inert: welcome ? true : null },
+    when ? h("p", { class: "gl-when" }, when) : null,
+    primary,
+    closed ? h("div", { class: "gl-note" }, icon("lock"), h("span", {}, t("Pengantin telah menutup muat naik. Anda masih boleh melihat dinding dan memberi reaksi."))) : null,
+    recent, tag,
+    hasQuiz ? h("button", { class: "gl-quiz", onclick: () => go(`/${slug}/quiz`) }, h("span", {}, t("Teka Pengantin")), h("span", {}, t("{n} soalan", { n: hasQuiz }), " ›")) : null,
+    creditNode(t("Kad oleh warkah · warkah.web.app")));
+
+  // ---- the welcome opening ----
+  const intro = welcome ? h("div", { class: "gl-intro" },
+    h("span", { class: "eb" }, eyebrow.map((line) => h("span", {}, line))), h("span", { class: "from" }, t("Sepucuk warkah daripada")),
+    h("span", { class: "nm" }, couple.first, " ", h("i", {}, "&"), " ", couple.second)) : null;
+  const skip = welcome ? h("button", { class: "skip", onclick: () => open(true) }, t("Langkau")) : h("span", {});
+  const openBtn = welcome ? h("button", { class: "btn primary", onclick: () => open() }, t("Buka warkah")) : null;
+  const overlay = welcome ? h("div", { class: "gl-welcome" }, openBtn, h("span", { class: "hint" }, t("atau ketik meterai pada sampul")), creditNode(t("Kad oleh warkah"))) : null;
+
+  let player = null, opened = false;
+  const reveal = () => { body.removeAttribute("inert"); body.classList.remove("pending"); };
+  function open(instant = false) {
+    if (opened) return;
+    opened = true;
+    try { sessionStorage.setItem(seenKey, "1"); } catch { /* private mode */ }
+    intro?.classList.add("gone"); overlay?.classList.add("gone");
+    setTimeout(() => overlay?.remove(), 400);
+    if (instant || reduced) { env.set("out"); reveal(); return; }
+    // the actions are tappable from 600 ms and fade in from 900 ms; a tap anywhere jumps to the end
+    player = env.play("open");
+    setTimeout(() => body.removeAttribute("inert"), 600);
+    setTimeout(() => body.classList.remove("pending"), 900);
+    const jump = () => { player?.finish(); reveal(); main.removeEventListener("pointerdown", jump); };
+    main.addEventListener("pointerdown", jump, { once: true });
   }
+
+  const main = h("main", { class: "gl" },
+    h("div", { class: "gl-bar" }, skip, langSwitch(rerender)),
+    h("div", { class: "gl-stage" }, intro, env.el),
+    h("div", { class: "gl-under" }, body, overlay));
   return main;
 }
 
-// small tile for the "so far" strip: framed photo, dark clip, or a wish on paper / maroon
-function miniTile(m) {
-  if (m.type === "photo" || m.type === "strip") return h("div", { class: "mini photo" }, h("img", { src: m.mediaUrl, alt: "", loading: "lazy" }));
-  if (m.type === "video" || m.type === "boomerang") return h("div", { class: "mini clip" }, h("span", { class: "playdot" }, icon("play")), h("small", {}, m.type === "video" ? t("Video") : t("Boomerang")));
-  if (m.type === "voice") return h("div", { class: "mini wish tone-maroon" }, icon("mic"), h("small", {}, m.name || t("Tetamu")));
-  return h("div", { class: `mini wish tone-${toneOf(m)}` }, h("p", {}, `“${m.message}”`), h("small", {}, m.name || t("Tetamu")));
+// A small print for the "recent" row: a framed photo, a wish on maroon, a clip or a voice note.
+function print(m, onOpen) {
+  const who = h("div", { class: "who" }, m.name || t("Tetamu"));
+  let pic;
+  if (m.type === "photo" || m.type === "strip") pic = h("div", { class: "pic" }, h("img", { src: m.mediaUrl, alt: "", loading: "lazy" }));
+  else if (m.type === "video" || m.type === "boomerang") pic = h("div", { class: "pic clip" }, icon("play"));
+  else if (m.type === "voice") pic = h("div", { class: "pic clip" }, icon("mic"));
+  else pic = h("div", { class: `pic wish tone-${toneOf(m)}` }, `“${(m.message || "").slice(0, 70)}”`);
+  return h("button", { class: "gl-print", onclick: onOpen }, pic, who);
 }

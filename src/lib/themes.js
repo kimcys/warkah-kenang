@@ -27,6 +27,21 @@ export function contrast(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/**
+ * The outline colour for a field, ghost button or chip on this paper: the lightest mix of the main colour that still reaches `min`
+ * (3 : 1 is what accessibility guidance asks of controls; 3.1 leaves a little room). Never lighter than half way to the main colour.
+ */
+export function controlBorder(ink, paper, min = 3.1) {
+  for (let t = 0.5; t < 1; t += 0.02) {
+    const c = mix(paper, ink, t);
+    if (contrast(c, paper) >= min) return c;
+  }
+  return ink.toUpperCase();
+}
+
+/** The dark page for a colour set: its main colour mostly replaced by near-black. Guest pages use it when the phone is in dark mode. */
+export const nightOf = (ink) => mix(ink, "#0B0706", 0.62);
+
 /** The text colour used on top of the main colour, and the least contrast we accept for it. */
 export const ON_INK = "#F5EDE0";
 export const MIN_CONTRAST = 4.5;

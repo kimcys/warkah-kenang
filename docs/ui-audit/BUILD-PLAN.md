@@ -34,13 +34,18 @@ These were found by reading the code. Build to the right-hand column.
 
 What matches and needs no change: the 12 strip layouts, the photo-limit rules (strip counts as one, video does not), `Baki n gambar`, welcome once per visit (`sessionStorage`), 6:5 cover (1200 × 1000), the six QR looks and four sizes, the 5 s wall poll, the hourly highlight on Malaysian clock hours, 3 weddings per account, wish length 400, and all package names and prices.
 
-## Decisions I need from you
+## Decisions (answered 30 Oct 2026)
 
-1. **What makes a hall "dark"?** Suggestion: follow the guest's phone setting (`prefers-color-scheme: dark`) on guest pages, always dark on the Live Wall, never on couple pages. Nothing in the boards says how it is chosen.
-2. **Consent.** Build the board's fallback first: one tick on a guest's first post, remembered for the visit. It is lighter than today's tick on every post and is safe whichever way a lawyer rules. Switch to the line-only version if `docs/LEGAL-REVIEW.md` is cleared.
-3. **Live camera on the choose screen.** Build it last, behind a switch, and decide after a real-phone test whether it ships. It is the board's own number-one risk.
-4. **Sign off the taupe exception.** `#A88D72` is 2.7 : 1 on cream, so the brand's taupe is used for decoration only and `#5C4A3E` carries small text.
-5. **Where the design files live.** The zip is 47 MB. I suggest keeping the zip outside git and committing only the 32 `.dc.html` files (about 1.4 MB) to `docs/ui-audit/handoff/`. Say yes and I will do it.
+1. **Dark halls.** Guest pages follow the phone's setting (`prefers-color-scheme`). The Live Wall is always dark. The dark palette is built from the same tokens (`--night` is the set's main colour mostly replaced by near-black) and checked the same way as the light one (`api/test/sampul-foundation.test.ts`, all six sets and the lightest custom colour). No manual toggle yet. A screen turns dark only once it has been restyled (`body[data-hall="auto"]`, set in `main.js`).
+2. **Consent.** Build the one-time tick on a guest's first post. Store its timestamp and a version of the wording with the memory, so there is proof of what was agreed. **This is the one server change in the whole redesign**: a migration for `consent_at` and `consent_version` on `memories`, accepted by the guest send endpoint. It lands in phase 2c. Photos of identifiable people fall under Malaysia's PDPA, so the wording needs a lawyer before launch (it does not block the build).
+3. **Live camera on the choose screen.** Built last (2e), behind a switch. Ships only if it works on a real iPhone (Safari) and a real Android phone (Chrome), including permission denied. The normal photo picker stays as the fallback and works without the camera.
+4. **Taupe `#A88D72`** (2.7 : 1): decoration only. Never text, never an icon that carries meaning, never an input or button border (controls need 3 : 1).
+5. **Design files** are committed in `docs/ui-audit/handoff/`; the source zips are git-ignored.
+
+## Progress
+
+- **Phase 0 (foundation): done.** Tokens and aliases, Cormorant Garamond and Jost (Montserrat stays loaded because the photo frames, reel and story video draw their text on a canvas in it; those belong to phase 6), ink focus ring, 150 ms reduced motion, controls outlined at 3 : 1 (`controlBorder`, worked out per colour set), gold-text fixes, flat seal and small marks copied to `public/brand`, `src/lib/motion.js`.
+- **Phase 1 (guest entry): done.** `src/lib/envelope.js` (the Sampul and its ceremonies), landing with the welcome opening, join, hub, sealed and not-found pages, all in light and dark, BM and English. The cover photo appears on the letter. Old landing and hub CSS is left in place for now and can go in a cleanup once phase 3 is done.
 
 ## Phases
 
