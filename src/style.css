@@ -458,22 +458,10 @@ body.noscroll { overflow: hidden; }
 .pad2 { padding: 40px 20px; }
 
 /* ---------- couple dashboard ---------- */
-.page.signin { background: var(--ink); color: var(--on-ink); min-height: 100dvh; display: flex; flex-direction: column; padding: 0; }
-.signbody { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 30px 28px; text-align: center; }
 .wordmark { width: 160px; height: auto; }
-.signin h1 { margin: 0; font: 600 2rem/1.1 var(--serif); }
-.signin .lead { color: var(--on-ink2); }
-.signactions { padding: 0 20px 18px; display: grid; gap: 12px; }
 .gmark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--ink); font: 700 0.7rem var(--body); color: var(--ink); }
-.signstep { display: grid; gap: 12px; }
 .signstep[hidden] { display: none; }
-.signinput { width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(245, 237, 224, 0.3); background: rgba(245, 237, 224, 0.1); color: #F5EDE0; font: 1rem var(--body); text-align: center; }
-.signinput::placeholder { color: rgba(245, 237, 224, 0.55); }
-.signinput:focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.signhint { margin: 0; font-size: 0.8rem; line-height: 1.45; color: #F2E6D3; text-align: center; }
 .linkbtn { background: none; border: 0; padding: 6px; color: #F2E6D3; font: 0.8rem var(--body); text-decoration: underline; cursor: pointer; }
-.signerr { margin: 0; padding: 12px 14px; border-radius: 12px; background: rgba(245, 237, 224, 0.1); border: 1px solid rgba(245, 237, 224, 0.25); font-size: 0.8rem; line-height: 1.45; color: #F2E6D3; }
-.signin .credit { margin: 6px auto 24px; }
 .adminhead .pkg { flex: none; padding: 5px 10px; border-radius: 999px; background: var(--tint); color: var(--ink); font-size: 0.75rem; font-weight: 500; }
 .adminhead h1 { font-size: 1.35rem; }
 .atabs { display: flex; gap: 18px; padding: 8px 20px 0; border-bottom: 1px solid var(--hair); overflow-x: auto; scrollbar-width: none; position: sticky; top: 0; z-index: 5; background: var(--paper); }
@@ -495,9 +483,9 @@ body.noscroll { overflow: hidden; }
 .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 20px; }
 .toolbtn { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--hair2); background: var(--card); color: var(--ink); font-size: 0.875rem; }
 .panel { margin: 14px 20px; padding: 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--hair); display: grid; gap: 10px; }
-.panel h2 { margin: 0; font: 600 1.2rem var(--serif); }
+.panel h2 { margin: 0; font: 500 1.375rem var(--serif); }
 .panel .muted { margin: 0; }
-.panel textarea, .panel select, .panel input[type=text] { width: 100%; padding: 12px 14px; border: 1px solid var(--hair2); border-radius: 12px; background: var(--field); font-size: 0.9rem; }
+.panel textarea, .panel select, .panel input[type=text] { width: 100%; padding: 12px 14px; border: 1px solid var(--ctl-border); border-radius: 12px; background: var(--field); font-size: 0.9rem; }
 .panel .btn.slim { justify-self: start; }
 .field.flat { margin: 0; }
 .btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -778,7 +766,7 @@ ul.plain { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.85rem; d
 .offerrow { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--hair); }
 .offerrow .field.flat { margin: 0; }
 .headlinks { display: flex; gap: 14px; align-items: center; }
-.panel input[type=search] { width: 100%; padding: 12px 14px; border: 1px solid var(--hair2); border-radius: 12px; background: var(--card); font: inherit; }
+.panel input[type=search] { width: 100%; padding: 12px 14px; border: 1px solid var(--ctl-border); border-radius: 12px; background: var(--card); font: inherit; }
 .tile.off { opacity: 0.5; pointer-events: none; }
 .capnote { margin: 0 20px 12px; padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--hair2); font-size: 0.85rem; line-height: 1.45; color: var(--bad); }
 .capnote[hidden] { display: none; }
@@ -931,8 +919,6 @@ body.site #app { max-width: none; box-shadow: none; }
 .legal-other { margin-top: 32px !important; }
 .legal-link { margin: 6px 0 0; font-size: 0.78rem; text-align: center; }
 .legal-link a { color: var(--text3); text-decoration: underline; }
-.signlegal { margin: 14px 0 0; font-size: 0.75rem; text-align: center; color: var(--on-ink2, #E8D8C2); line-height: 1.5; }
-.signlegal a { color: inherit; text-decoration: underline; }
 
 /* ---------- the other camera frames: thumbnails in the picker and the border drawn over the live view ---------- */
 .ft.songket { background: #FBF3E4 linear-gradient(var(--ink), var(--ink)) top / 100% 7px no-repeat, linear-gradient(var(--ink), var(--ink)) bottom / 100% 7px no-repeat; }
@@ -1077,12 +1063,6 @@ body.site #app { max-width: none; box-shadow: none; }
 @media (min-width: 980px) {
   .adminpage .actionbar { left: calc(50% + 115px); max-width: 720px; }
 
-  #app:has(.signin) { max-width: none; box-shadow: none; background: var(--ink); }
-  .page.signin { align-items: center; }
-  .page.signin .signbody, .page.signin .signactions { width: 100%; max-width: 460px; }
-  .page.signin .signbody { flex: 0 0 auto; margin-top: 18vh; }
-  .page.signin .signactions { padding: 8px 28px 18px; }
-  .page.signin .credit { margin-top: auto; }
 
   #app:has(.reportpage), #app:has(.keepsake) { max-width: 1100px; }
   .reportpage, .keepsake { padding: 0 40px 56px; }
@@ -1162,10 +1142,8 @@ body.site #app { max-width: none; box-shadow: none; }
 .langlinks button.on { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .langlinks.dark button { color: var(--on-ink2); } .langlinks.dark button.on { color: var(--on-ink); }
 .adminhead .langlinks { vertical-align: baseline; } .adminhead .langlinks button { min-height: 28px; min-width: 28px; padding: 0 4px; font-size: inherit; }
-.page.signin { position: relative; }
-.signlang { position: absolute; top: 10px; right: 12px; z-index: 2; }
 @media (pointer: coarse) { .adminhead .langlinks button { min-height: 36px; } }
-@media print { .langlinks, .signlang { display: none !important; } }
+@media print { .langlinks { display: none !important; } }
 
 /* photo strips of 1 to 6 photos: the count buttons and the layout previews */
 .stripcount { flex-direction: column; align-items: center; gap: 8px; }
@@ -1519,3 +1497,79 @@ button.env-seal { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* Cormorant's numerals are old-style by default (a 1 looks like a small capital I); the font shorthand resets any inherited setting, so this wins by force. */
 *, *::before, *::after { font-variant-numeric: lining-nums !important; }
+
+/* ---------- couple and staff chrome: Warkah's own look, never the couple's colours ---------- */
+.brandbar { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 20px; border-bottom: 1px solid var(--hair); }
+.brandbar img { display: block; height: 26px; width: auto; }
+.page.signin { display: flex; flex-direction: column; min-height: 100dvh; padding: 0; background: var(--c-cream); color: var(--c-ink); }
+.signbody { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 28px 24px 12px; }
+.signin .gold-eyebrow { color: var(--c-text-2); }
+.signin h1 { margin: 0; font: 500 2.125rem/1.1 var(--f-display); color: var(--c-ink); }
+.signin .lead { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--c-text-3); }
+.signstep { display: grid; gap: 12px; margin-top: 6px; }
+.signstep[hidden] { display: none; }
+.signlabel { font-size: 0.875rem; }
+.signinput { width: 100%; box-sizing: border-box; height: 52px; padding: 0 14px; border-radius: var(--r-field); border: 1px solid var(--ctl-border); background: var(--c-card); color: var(--c-ink); font: 400 1rem var(--f-body); }
+.signinput:focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.signinput.code { height: 62px; font: 500 1.875rem var(--f-display); letter-spacing: 0.5em; text-align: center; padding-left: 0.5em; }
+.signinput.code.bad { border: 1.5px solid var(--c-error); }
+.signfield-err { font-size: 0.84rem; color: var(--c-error); }
+.signhint { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--c-text-3); }
+.signalt { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; }
+.signnote { display: flex; gap: 10px; align-items: flex-start; margin-top: 6px; padding: 12px 14px; border-radius: var(--r-field); background: var(--c-error-bg); box-shadow: inset 3px 0 0 var(--c-error); font-size: 0.875rem; line-height: 1.45; }
+.signnote[hidden] { display: none; }
+.signnote .ico { font-size: 1.2rem; color: var(--c-error); padding-top: 1px; }
+.signnote .msg { display: flex; flex-direction: column; gap: 2px; }
+.signnote strong { font-weight: 500; color: var(--c-error); }
+.gmark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 2px solid currentColor; font: 700 0.7rem var(--body); }
+.signlegal { margin: 12px 0 0; font-size: 0.78rem; text-align: center; color: var(--c-text-2); line-height: 1.5; }
+.signlegal a { color: var(--link); border-bottom: 1px solid var(--accent); }
+@media (min-width: 980px) {
+  #app:has(.signin) { max-width: none; box-shadow: none; background: var(--c-cream); }
+  .page.signin .brandbar { padding: 0 32px; }
+  .page.signin .signbody { width: 100%; max-width: 460px; margin: 8vh auto 0; flex: 0 0 auto; }
+}
+
+/* ---------- couple: my weddings ---------- */
+.brandright { display: flex; align-items: center; gap: 10px; }
+.brandright .linkbtn { font-size: 0.8125rem; }
+.wcard { margin: 0 0 16px; border: 1px solid var(--hair); border-radius: var(--r-panel); background: var(--c-card); overflow: hidden; }
+.wc-head { padding: 16px 16px 10px; display: flex; flex-direction: column; gap: 2px; }
+.wc-head h2 { margin: 0; font: 500 1.625rem/1.1 var(--f-display); }
+.wc-meta { font-size: 0.8125rem; color: var(--c-text-2); }
+.wcard .hh-banner { margin: 6px 16px 0; }
+.wc-event { padding: 12px 16px 14px; border-top: 1px solid var(--hair); display: flex; flex-direction: column; gap: 10px; }
+.wc-etitle { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.wc-etitle strong { font: 500 1.25rem var(--f-display); }
+.wc-emeta { font-size: 0.8125rem; color: var(--c-text-2); }
+.wc-emeta code { font-size: 0.78rem; }
+.wc-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--hair2); }
+.wc-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--c-ok); }
+.wc-status.ending { color: #6A4A12; border-color: #C9A24A; }
+.wc-status.ending i { background: #B98A3E; }
+.wc-status.ended { color: var(--c-text-2); }
+.wc-status.ended i { background: var(--c-taupe); }
+.wc-eactions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.wc-eactions .btn { min-height: 44px; }
+.wc-foot { display: flex; gap: 22px; flex-wrap: wrap; padding: 4px 16px; border-top: 1px solid var(--hair); background: color-mix(in srgb, var(--c-bar) 40%, transparent); }
+.ready-seal { display: flex; justify-content: center; padding: 18px 0 0; }
+.ready-seal img { width: 64px; height: 64px; object-fit: contain; }
+
+/* ---------- couple: the editor (tabs, autosave, undo, preview beside the form) ---------- */
+.ed-tabs { display: flex; padding: 0 10px; border-bottom: 1px solid var(--hair); position: sticky; top: 0; z-index: 5; background: var(--paper); }
+.ed-tabs button { flex: 1; min-height: 46px; padding: 0 6px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--c-text-2); font-size: 0.9rem; }
+.ed-tabs button.on { color: var(--c-maroon); font-weight: 500; border-bottom-color: var(--c-gold); }
+.ed-grid { display: block; }
+.ed-aside { display: none; }
+.ed-aside.show { display: block; }
+.ed-status { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--c-text-2); white-space: nowrap; }
+.ed-status.saved .ico { color: var(--c-ok); }
+.ed-status.error { color: var(--c-error); }
+.ed-undo { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 6px 0 16px; border-radius: var(--r-field); background: var(--c-ink); color: var(--c-cream); font-size: 0.875rem; box-shadow: var(--shadow-2); max-width: 92vw; }
+.ed-undo[hidden] { display: none; }
+.ed-undo button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--c-cream); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 980px) {
+  .ed-ptab { display: none; }
+  .ed-grid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; align-items: start; }
+  .ed-aside { display: block; position: sticky; top: 64px; }
+}

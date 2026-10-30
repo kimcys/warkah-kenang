@@ -2,7 +2,7 @@ import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { qrDataUrl } from "../lib/qr.js";
 import { packageName } from "../lib/packages.js";
-import { errorMessage, isSignedOut, readySummary, todayMyt, validateNewEvent, validateNewWedding } from "../lib/account-form.js";
+import { dismissPending, errorMessage, eventStatus, isSignedOut, pendingActivation, readySummary, todayMyt, validateNewEvent, validateNewWedding } from "../lib/account-form.js";
 import { signInView } from "./signin.js";
 import { pendingBanner } from "../lib/billing-view.js";
 import { resultView, upgradeView } from "./billing.js";
@@ -17,12 +17,16 @@ export function account({ go, path = [] }) {
   const api = store.account;
   const view = h("div", { class: "acct" });
   const show = (...nodes) => { view.replaceChildren(...nodes); window.scrollTo(0, 0); };
-  const page = (...nodes) => h("main", { class: "page" }, ...nodes);
+  // Every account page carries Warkah's own bar (the wordmark, the language and the way out), then its own title row.
+  const page = (...nodes) => h("main", { class: "page" },
+    h("div", { class: "brandbar" }, h("img", { src: "/brand/wordmark-maroon.png", alt: "warkah", height: "26" }),
+      h("span", { class: "brandright" }, currentUser ? (currentUser.role === "admin" ? h("button", { class: "linkbtn", onclick: () => go("/app/admin") }, "Admin") : null) : null, currentUser ? signOut : null, langLinks())),
+    ...nodes);
   // On a laptop the account pages use the whole window: "wide" pages fill it, "cols" pages flow into two columns, the rest (forms) stay a readable width.
   const wide = (el, cols = false) => (el.classList.add("wide"), cols && el.classList.add("cols"), el);
   const header = (title, back, right) => h("header", { class: "bar" },
     back ? h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: back }, icon("back")) : null,
-    h("h1", {}, title), right || null, langLinks());
+    h("h1", {}, title), right || null);
   const waiting = (title) => page(header(title), h("p", { class: "muted center pad2" }, t("Memuatkan…")));
 
   if (!api) {
@@ -35,11 +39,6 @@ export function account({ go, path = [] }) {
     try { await navigator.clipboard.writeText(value); toast(t("Pautan disalin")); } catch { toast(t("Tidak dapat menyalin. Salin pautan itu secara manual.")); }
   };
   const signOut = h("button", { class: "linkbtn", onclick: async () => { await api.signOut(); signIn(); } }, t("Log keluar"));
-  /** Sign out, and for an admin the way to the staff tools. An admin may have no wedding of their own, so every first screen needs it. */
-  const accountLinks = () => currentUser?.role === "admin"
-    ? h("span", { class: "headlinks" }, h("button", { class: "linkbtn", onclick: () => go("/app/admin") }, "Admin"), signOut)
-    : signOut;
-
   /** A labelled input with room for its own error message. */
   function field(label, input, hint, { flat = false } = {}) {
     const err = h("span", { class: "err", role: "alert" });
@@ -93,37 +92,48 @@ export function account({ go, path = [] }) {
     // What each wedding could buy and any unfinished payment. A failure here only hides the upgrade button.
     const billing = new Map((await Promise.allSettled(weddings.map((w) => api.getBilling(w.id)))).map((r, i) => [weddings[i].id, r.status === "fulfilled" ? r.value : null]));
 
-    const eventRow = (w, e) => h("div", { class: "evmain" },
-      h("div", {},
-        h("strong", { class: "serif" }, e.name),
-        h("span", {}, e.date ? `${e.date.split("-").reverse().join(".")} · ` : "", h("code", {}, `/${e.slug}`))),
-      h("div", { class: "evactions" },
-        h("button", { onclick: () => ready(w, e) }, t("Pautan & QR")),
-        h("button", { onclick: () => go(`/${e.slug}/admin`) }, "Dashboard"),
-        h("button", { onclick: () => go(`/${e.slug}`) }, t("Halaman tetamu"))));
+    const statusChip = (e) => { const st = eventStatus(e); return h("span", { class: `wc-status ${st.kind}` }, h("i", { "aria-hidden": "true" }), st.label); };
+    const eventRow = (w, e) => h("div", { class: "wc-event" },
+      h("div", { class: "wc-ehead" },
+        h("div", { class: "wc-etitle" }, h("strong", {}, e.name), statusChip(e)),
+        h("span", { class: "wc-emeta" }, e.date ? `${e.date.split("-").reverse().join(".")} \u00b7 ` : "", h("code", {}, `/${e.slug}`))),
+      h("div", { class: "wc-eactions" },
+        h("button", { class: "btn primary slim", onclick: () => go(`/${e.slug}/admin`) }, t("Papan pemuka")),
+        h("button", { class: "hh-link", onclick: () => ready(w, e) }, t("Pautan & QR")),
+        h("button", { class: "hh-link", onclick: () => go(`/${e.slug}`) }, t("Halaman tetamu"))));
 
-    const card = (w) => h("section", { class: "evcard" },
-      h("div", { class: "evmain" }, h("div", {},
-        h("strong", { class: "serif" }, `${w.partner1} & ${w.partner2}`),
-        h("span", {}, [w.weddingDate ? w.weddingDate.split("-").reverse().join(".") : "", packageName(w.entitlement?.package)].filter(Boolean).join(" · ")))),
+    /** A package asked for over WhatsApp and not yet switched on: a small note the couple can close. */
+    const waitingNote = (w) => {
+      const p = pendingActivation(localStorage, w.id, w.entitlement?.package);
+      if (!p) return null;
+      return h("div", { class: "hh-banner info", role: "status" }, icon("timer"),
+        h("span", { class: "msg" }, h("strong", {}, t("Menunggu pengaktifan")), h("span", {}, t("Kami akan mengaktifkan pakej anda selepas pembayaran diterima."))),
+        h("button", { class: "hh-link", onclick: (ev) => { dismissPending(localStorage, w.id); ev.currentTarget.closest(".hh-banner").remove(); } }, t("Tutup")));
+    };
+
+    const card = (w) => h("section", { class: "wcard" },
+      h("div", { class: "wc-head" },
+        h("h2", {}, `${w.partner1} & ${w.partner2}`),
+        h("span", { class: "wc-meta" }, [w.weddingDate ? w.weddingDate.split("-").reverse().join(".") : "", packageName(w.entitlement?.package)].filter(Boolean).join(" \u00b7 "))),
       pendingRow(billing.get(w.id)),
+      waitingNote(w),
       ...(w.events || []).map((e) => eventRow(w, e)),
-      h("div", { class: "evactions" },
-        h("button", { onclick: () => go(`/app/edit/${w.id}`) }, t("Ubah butiran")),
-        w.entitlement && (w.events || []).length < w.entitlement.eventSlots ? h("button", { onclick: () => eventForm(w) }, t("Tambah majlis")) : null,
-        billing.get(w.id)?.offers?.length ? h("button", { onclick: () => go(`/app/upgrade/${w.id}`) }, t("Naik taraf pakej")) : null));
+      h("div", { class: "wc-foot" },
+        h("button", { class: "hh-link", onclick: () => go(`/app/edit/${w.id}`) }, t("Ubah butiran")),
+        w.entitlement && (w.events || []).length < w.entitlement.eventSlots ? h("button", { class: "hh-link", onclick: () => eventForm(w) }, t("Tambah majlis")) : null,
+        billing.get(w.id)?.offers?.length ? h("button", { class: "hh-link", onclick: () => go(`/app/upgrade/${w.id}`) }, t("Naik taraf pakej")) : null));
 
     /** The unfinished-payment banner, shown on the wedding it belongs to. */
     const pendingRow = (b) => {
       const banner = pendingBanner(b?.pendingPayment);
-      return banner ? h("div", { class: "evmain banner" }, h("p", {}, banner.text), h("a", { class: "btn light slim", href: banner.url }, t("Teruskan"))) : null;
+      return banner ? h("div", { class: "hh-banner info" }, icon("alert"), h("span", { class: "msg" }, banner.text), h("a", { class: "hh-link", href: banner.url }, t("Teruskan"))) : null;
     };
 
     show(wide(page(
-      header(t("Majlis saya"), null, accountLinks()),
+      header(t("Majlis saya")),
       notice ? h("p", { class: "muted pad20" }, notice) : null,
       h("div", { class: "fstack cards" }, ...weddings.map(card)),
-      h("div", { class: "page-pad" }, h("button", { class: "btn primary", onclick: () => weddingForm(weddings.length) }, t("Cipta majlis perkahwinan baharu"))))));
+      h("div", { class: "page-pad" }, h("button", { class: "btn light", onclick: () => weddingForm(weddings.length) }, t("Cipta majlis perkahwinan baharu"))))));
   }
 
   /* ---------- create a wedding and its first event ---------- */
@@ -131,8 +141,6 @@ export function account({ go, path = [] }) {
     const f = {
       partner1: field(t("Panggilan pengantin 1"), input({ type: "text", maxlength: 60, placeholder: "Aiman" }), undefined, { flat: true }),
       partner2: field(t("Panggilan pengantin 2"), input({ type: "text", maxlength: 60, placeholder: "Alyana" }), undefined, { flat: true }),
-      partner1Full: field(t("Nama penuh 1 (pilihan)"), input({ type: "text", maxlength: 100, placeholder: "Aiman Hakim" }), undefined, { flat: true }),
-      partner2Full: field(t("Nama penuh 2 (pilihan)"), input({ type: "text", maxlength: 100, placeholder: "Alyana Kaisara" }), undefined, { flat: true }),
       weddingDate: field(t("Tarikh majlis"), input({ type: "date", min: todayMyt() }), t("Dinding kenangan dibuka sehingga beberapa hari selepas tarikh ini.")),
       venue: field(t("Tempat (pilihan)"), input({ type: "text", maxlength: 120, placeholder: "Dewan Seri Endon" })),
       eventName: field(t("Nama majlis"), input({ type: "text", maxlength: 80, value: "Majlis" }), t("Cth. Majlis Akad Nikah, Majlis Resepsi.")),
@@ -166,10 +174,9 @@ export function account({ go, path = [] }) {
     });
 
     show(page(
-      header(t("Majlis baharu"), existing ? () => home() : null, existing ? null : accountLinks()),
-      h("p", { class: "muted pad20" }, t("Isi butiran pasangan dan majlis pertama anda. Anda bermula dengan pakej percuma.")),
+      header(existing ? t("Majlis baharu") : t("Cipta majlis anda"), existing ? () => home() : null),
+      h("p", { class: "muted pad20" }, t("Semua boleh diubah kemudian. Anda bermula dengan pakej percuma; nama penuh boleh ditambah di halaman Ubah butiran.")),
       h("div", { class: "two pad20" }, f.partner1.node, f.partner2.node),
-      h("div", { class: "two pad20" }, f.partner1Full.node, f.partner2Full.node),
       f.weddingDate.node, f.venue.node, f.eventName.node, f.slug.node,
       formErr, h("div", { class: "page-pad" }, save)));
   }
@@ -198,7 +205,7 @@ export function account({ go, path = [] }) {
       }
     });
     show(page(
-      header(first ? t("Majlis pertama") : t("Tambah majlis"), () => home(), signOut),
+      header(first ? t("Majlis pertama") : t("Tambah majlis"), () => home()),
       notice ? h("p", { class: "err pad20" }, notice) : null,
       h("p", { class: "muted pad20" }, `${wedding.partner1} & ${wedding.partner2}`),
       f.name.node, f.date.node, f.slug.node, formErr, h("div", { class: "page-pad" }, save)));
@@ -211,7 +218,8 @@ export function account({ go, path = [] }) {
     qrDataUrl(s.url, { size: 480 }).then((src) => { qr.src = src; }).catch(() => { qr.hidden = true; });
     const row = (label, value) => value ? [h("span", { class: "muted" }, label), h("strong", {}, value)] : [];
     show(page(
-      header(t("Majlis anda sudah sedia"), () => home()),
+      header(t("Majlis anda sudah siap"), () => home()),
+      h("div", { class: "ready-seal" }, h("img", { src: "/brand/seal.png", alt: "", width: 64, height: 64 })),
       h("section", { class: "panel" },
         h("h2", { class: "serif" }, s.names),
         h("p", { class: "muted" }, [event.name, s.dateLabel].filter(Boolean).join(" · ")),
@@ -223,7 +231,8 @@ export function account({ go, path = [] }) {
         h("h2", { class: "serif" }, packageName(wedding.entitlement?.package)),
         h("ul", { class: "plan" }, ...s.plan.map((line) => h("li", {}, line)))),
       h("div", { class: "fstack" },
-        h("button", { class: "btn primary", onclick: () => go(`${s.path}/admin`) }, t("Buka dashboard pasangan")),
+        h("button", { class: "btn primary", onclick: () => go(`/app/edit/${wedding.id}`) }, t("Pilih rupa halaman")),
+        h("button", { class: "btn light", onclick: () => go(`${s.path}/admin`) }, t("Buka dashboard pasangan")),
         h("button", { class: "btn light", onclick: () => go(`${s.path}/standee`) }, t("Cetak standee")),
         h("button", { class: "btn light", onclick: () => go(s.path) }, t("Lihat halaman tetamu")),
         wedding.entitlement && wedding.entitlement.package !== "penuh" ? h("button", { class: "btn light", onclick: () => go(`/app/upgrade/${wedding.id}`) }, t("Naik taraf pakej")) : null)));

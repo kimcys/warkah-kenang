@@ -186,6 +186,17 @@ Use a real phone, once on iPhone (Safari) and once on Android (Chrome).
 7. [ ] Turn the phone to dark mode: the wall goes dark, the prints stay paper, and the back button is still visible.
 8. [ ] Turn on large text (**A+**) and check nothing is cut off.
 
+## The couple's side (Sampul, phase 4)
+
+1. [ ] Open `/app` signed out: a cream page with the wordmark, **not** the old maroon one. Type a wrong address ("abc"): a plain message under the field.
+2. [ ] Ask for a code. On the next screen the title is **Masukkan kod**, the big six-digit field is focused, and "Hantar semula dalam 60 s" counts down. Type six digits: it signs in without a button press. Try a wrong code: "Kod tidak betul atau sudah tamat".
+3. [ ] **Majlis saya**: each event shows a status ("Aktif · n hari lagi", "Tamat dalam n hari" or "Tamat") and one filled button, **Papan pemuka**.
+4. [ ] A new account: **Cipta majlis anda** asks only for the short names, date, place and event name (full names are in Ubah butiran). After creating, "Majlis anda sudah siap" shows the seal, link and QR, and the main button is **Pilih rupa halaman**.
+5. [ ] **Upgrade by WhatsApp**: tap "Naik taraf melalui WhatsApp", come back to Majlis saya: a note "Menunggu pengaktifan" with **Tutup**. It goes away by itself once the package is activated.
+6. [ ] **Editor (Ubah butiran)**: tabs Butiran, Rupa, Acara, Pratonton. Change the place and leave the field: the header says "Disimpan" and a bar offers **Buat asal** for six seconds. Tap it: the old value comes back.
+7. [ ] Pick a colour set: it saves at once and the preview (tab **Pratonton** on a phone, beside the form on a laptop) shows the real guest page in the new colours.
+8. [ ] Turn on airplane mode and change a field: "Belum disimpan" and a plain message, nothing lost silently.
+
 For each `[!]`, send me:
 - **What you did**, step by step, and **what you expected**.
 - **What happened**: a screenshot or screen recording, and the exact words of any message.

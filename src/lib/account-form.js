@@ -118,3 +118,31 @@ export function readySummary(wedding, event, origin) {
     plan: planLines(wedding.entitlement)
   };
 }
+
+/**
+ * Where an event stands, for the list of weddings: "Aktif" with the days left, "Tamat dalam n hari" in the last week, or "Tamat" once
+ * the wall's window has closed. `kind` is for the colour, `label` for the words (so the status never rests on colour alone).
+ */
+export function eventStatus(event, now = Date.now()) {
+  if (!event?.expiresAt) return { kind: "active", label: t("Aktif") };
+  const left = event.expiresAt - now;
+  if (left <= 0) return { kind: "ended", label: t("Tamat") };
+  const days = Math.ceil(left / 86_400_000);
+  return days <= 7 ? { kind: "ending", days, label: t("Tamat dalam {n} hari", { n: days }) } : { kind: "active", days, label: t("Aktif · {n} hari lagi", { n: days }) };
+}
+
+/** A package that has been asked for over WhatsApp but not yet activated (kept on this phone until it shows up on the wedding). */
+const RANK = { preview: 0, foto: 1, penuh: 2 };
+export const pendingKey = (weddingId) => `kenang-pending-${weddingId}`;
+export function pendingActivation(storage, weddingId, current) {
+  try {
+    const raw = JSON.parse(storage?.getItem(pendingKey(weddingId)) || "null");
+    if (!raw?.package) return null;
+    if ((RANK[current] ?? 0) >= (RANK[raw.package] ?? 9)) { storage.removeItem(pendingKey(weddingId)); return null; } // it has been activated
+    return raw;
+  } catch { return null; }
+}
+export function rememberPending(storage, weddingId, pkg, now = Date.now()) {
+  try { storage?.setItem(pendingKey(weddingId), JSON.stringify({ package: pkg, at: now })); } catch { /* private mode: the note just will not show */ }
+}
+export function dismissPending(storage, weddingId) { try { storage?.removeItem(pendingKey(weddingId)); } catch { /* nothing to do */ } }

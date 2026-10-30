@@ -120,3 +120,34 @@ describe("what the ready view shows", () => {
     expect(s).toMatchObject({ dateLabel: "", activeUntil: "", code: "", hashtag: "", plan: [] });
   });
 });
+
+import { dismissPending, eventStatus, pendingActivation, rememberPending } from "../../src/lib/account-form.js";
+describe("event status for the list of weddings", () => {
+  const DAY = 86_400_000;
+  const now = 1_000_000_000_000;
+  it("says active with the days left, ending in the last week, and ended afterwards", () => {
+    expect(eventStatus({ expiresAt: now + 14 * DAY }, now)).toMatchObject({ kind: "active", days: 14 });
+    expect(eventStatus({ expiresAt: now + 3 * DAY - 1 }, now)).toMatchObject({ kind: "ending", days: 3 });
+    expect(eventStatus({ expiresAt: now + 7 * DAY }, now).kind).toBe("ending");
+    expect(eventStatus({ expiresAt: now + 8 * DAY }, now).kind).toBe("active");
+    expect(eventStatus({ expiresAt: now - 1 }, now).kind).toBe("ended");
+    expect(eventStatus({}, now).kind).toBe("active");
+  });
+});
+describe("a package asked for over WhatsApp and not yet activated", () => {
+  const store = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
+  it("is remembered until the wedding has that package or better, or the couple closes the note", () => {
+    const s = store();
+    rememberPending(s, "w1", "penuh", 5);
+    expect(pendingActivation(s, "w1", "foto")).toMatchObject({ package: "penuh" });
+    expect(pendingActivation(s, "w1", "penuh")).toBeNull(); // activated
+    expect(pendingActivation(s, "w1", "preview")).toBeNull(); // and it is forgotten
+    rememberPending(s, "w2", "foto", 5);
+    dismissPending(s, "w2");
+    expect(pendingActivation(s, "w2", "preview")).toBeNull();
+  });
+  it("never throws on bad storage", () => {
+    expect(pendingActivation({ getItem: () => "{{", setItem() {}, removeItem() {} } as any, "w", "preview")).toBeNull();
+    expect(() => rememberPending({ setItem() { throw new Error("x"); } } as any, "w", "foto")).not.toThrow();
+  });
+});

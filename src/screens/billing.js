@@ -1,7 +1,7 @@
 import { h } from "../lib/dom.js";
 import { t } from "../lib/i18n.js";
 import { packageName } from "../lib/packages.js";
-import { planLines, isSignedOut } from "../lib/account-form.js";
+import { planLines, isSignedOut, rememberPending } from "../lib/account-form.js";
 import { POLL, checkoutError, formatPhone, isHttpUrl, offerLines, offerPrice, orderOutcome, pendingBanner, upgradeNote, upgradeRequestMessage, whatsappUrl } from "../lib/billing-view.js";
 
 // The upgrade screen (/app/upgrade/<weddingId>) and the page the payment provider sends the couple back to
@@ -42,7 +42,7 @@ export async function upgradeView(ctx, weddingId) {
         h("h2", { class: "serif" }, offer.label),
         h("p", { class: "price" }, h("strong", {}, price.pay), price.isDifference ? h("span", { class: "muted" }, t(" beza harga (harga penuh {full})", { full: price.full })) : null),
         items(offerLines(offer)),
-        href ? h("a", { class: "btn primary", href, target: "_blank", rel: "noopener" }, t("Naik taraf melalui WhatsApp"))
+        href ? h("a", { class: "btn primary", href, target: "_blank", rel: "noopener", onclick: () => rememberPending(localStorage, weddingId, offer.package) }, t("Naik taraf melalui WhatsApp"))
              : h("p", { class: "muted center" }, t("Hubungi Warkah untuk naik taraf.")));
     }
     const btn = h("button", { class: "btn primary" }, t("Pilih {label}", { label: offer.label }));
