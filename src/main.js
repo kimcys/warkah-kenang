@@ -66,7 +66,7 @@ async function render() {
     app.append(statusPage({ kind: "sealed", event, go, rerender: render }));
     return;
   }
-  document.body.dataset.hall = screen === "" ? "auto" : ""; // only the landing is restyled so far
+  document.body.dataset.hall = screen === "" || screen === "wall" ? "auto" : ""; // the screens that have been restyled follow the phone's dark setting
   const ctx = { event, slug, go, rerender: render, mount: (cleanup) => (current.cleanup = cleanup) };
   const screens = { "": landing, create, wall, admin, slideshow, standee, keepsake, report, quiz };
   // settings (thank-you note, auto-approve mode) come from Firestore when the real store is on; do not wait long for them

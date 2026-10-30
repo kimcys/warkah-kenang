@@ -17,6 +17,17 @@ import { consentRecord, needsTick, rememberTick } from "../lib/consent.js";
 import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
 import { reducedMotion } from "../lib/motion.js";
 import { outbox, isExpired } from "../lib/outbox.js";
+import { rememberMine } from "../lib/mine.js";
+
+// A small picture of what was sent, kept on this phone so the wall can show the guest their own memory while it waits for approval.
+async function thumbOf(blob) {
+  try {
+    const bmp = await createImageBitmap(blob);
+    const c = Object.assign(document.createElement("canvas"), { width: 360, height: Math.round((bmp.height * 360) / bmp.width) });
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.7);
+  } catch { return ""; }
+}
 
 // The live camera on the choose screen is behind a switch until it has been tried on real phones: open any event link with ?livecam=1
 // to turn it on for this phone (and ?livecam=0 to turn it off). The normal camera screen and the photo picker work without it.
@@ -743,7 +754,9 @@ export function create({ event, slug, go, mount, rerender }) {
             } }, t("Kongsi ke Story")),
             h("button", { class: "hh-link", onclick: saveRaw }, t("Simpan"))) : null)));
     env.play("send");
-    const finish = () => {
+    const finish = async (id) => {
+      const mineEntry = id ? { id, type, name: state.name, message: type === "message" ? state.message : "", frame: type === "message" ? state.tone : "", thumb: "" } : null;
+      const thumbP = mineEntry && isPhoto && mine ? thumbOf(mine) : Promise.resolve("");
       status.replaceChildren(icon(live ? "check" : "timer"), live ? t("Dihantar · kini di dinding kenangan") : t("Dihantar · akan dipaparkan selepas diluluskan pengantin"));
       status.classList.add("done");
       const doneNow = state.prompt ? markDone(slug, state.prompt) : null;
@@ -752,9 +765,10 @@ export function create({ event, slug, go, mount, rerender }) {
       if (thanks) extra.append(h("p", { class: "thanks" }, `“${thanks}”`, h("span", {}, ` · ${names}`)));
       state.message = ""; state.prompt = ""; state.stickers = []; state.captions = ""; state.clientId = null;
       getStore().capacity?.(slug)?.then((cap) => { const v = capacityView(cap); if (v.label && !v.photosBlocked) left.textContent = t(v.label, v.labelVars); }).catch(() => {});
+      if (mineEntry) { mineEntry.thumb = await thumbP; rememberMine(localStorage, slug, mineEntry); }
     };
     const queue = entry?.clientId ? entry : null;
-    promise.then(() => { if (queue) outbox().remove(queue.clientId); finish(); }, async (err) => {
+    promise.then((id) => { if (queue) outbox().remove(queue.clientId); finish(id); }, async (err) => {
       console.error(err);
       const failure = uploadError(err);
       if (failure.kind === "network" && queue && await outbox().add(queue)) failure.queued = true;
@@ -763,6 +777,12 @@ export function create({ event, slug, go, mount, rerender }) {
     });
   }
 
-  choose();
+  // "Sertai cabaran" on the wall comes here with ?prompt=<number>: open the camera with that challenge attached.
+  const promptAt = Number(new URLSearchParams(location.search).get("prompt"));
+  if (new URLSearchParams(location.search).has("prompt") && Number.isInteger(promptAt) && feature(event, "prompts") && event.prompts?.[promptAt] && event.uploadsOpen !== false) {
+    state.prompt = event.prompts[promptAt];
+    state.frame = enabled.find((f) => !isStripFrame(f)) || "polaroid";
+    camera();
+  } else choose();
   return root;
 }

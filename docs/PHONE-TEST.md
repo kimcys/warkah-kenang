@@ -175,6 +175,17 @@ Use a real phone, once on iPhone (Safari) and once on Android (Chrome).
 7. [ ] On a free event at its limit: the main button is **Tulis ucapan**, and photos show "Had dicapai".
 8. [ ] **Live camera (switch, off by default).** Open an event link with `?livecam=1` on the end. The choose screen shows the framed front camera, and **Ambil swafoto** takes the photo straight from it (two taps from the link to Hias & hantar). Then try with the camera permission denied: the preview should disappear and the button should open the normal camera screen. Open with `?livecam=0` to turn it off again. **It ships only if this works on both phones.**
 
+## The guest wall (Sampul, phase 3)
+
+1. [ ] Open the wall (**Lihat dinding kenangan**). Prints sit on the page at slight angles; a voice note or video takes the full width; scrolling a long wall stays smooth.
+2. [ ] **One tap** on the heart under a print reacts (tap again to take it back). **Press and hold** it: a paper tab with all seven reactions opens. Pick one.
+3. [ ] Tap a print: the sheet shows the memory with all reactions as plain buttons, comments, and **Kongsi ke Story**.
+4. [ ] Send a photo, then open the wall: your own memory is at the top with a **dashed edge** and "Menunggu kelulusan · hanya anda nampak" (if the couple approves photos). Ask a friend to open the wall on their phone: they must not see it.
+5. [ ] With two phones: send from one while the other sits on the wall. At the top of the page the new print settles in by itself. Scroll down a little first and a **"1 kenangan baru"** chip appears instead, and the page does not move; tap the chip to go up.
+6. [ ] Open the **Cabaran** tab (only appears when the couple set challenges): tap **Sertai cabaran** and you land on the camera with that challenge attached. Come back with the back button: the wall keeps your place.
+7. [ ] Turn the phone to dark mode: the wall goes dark, the prints stay paper, and the back button is still visible.
+8. [ ] Turn on large text (**A+**) and check nothing is cut off.
+
 For each `[!]`, send me:
 - **What you did**, step by step, and **what you expected**.
 - **What happened**: a screenshot or screen recording, and the exact words of any message.

@@ -8,7 +8,7 @@
 //     api       the API store (api-store.js)
 //     fallback  the Firebase store, or the demo store when Firebase is not configured
 
-const BY_SLUG = ["listMemories", "addMemory", "setStatus", "setStatusMany", "removeMemory", "react", "myReaction",
+const BY_SLUG = ["listMemories", "recentMemories", "addMemory", "setStatus", "setStatusMany", "removeMemory", "react", "myReaction",
   "listComments", "addComment", "removeComment", "getSettings", "setSettings", "preload", "capacity", "setUploadsOpen", "setFrameOverlay", "removeFrameOverlay"];
 const STUDIO = ["adminListEvents", "adminLoadSettings", "adminSaveEvent", "adminDeleteEvent"];
 

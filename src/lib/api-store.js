@@ -202,6 +202,12 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
       return list.map(toMemory(slug));
     },
 
+    /** Only the newest memories on the wall (one small request), for checking whether anything arrived since the wall was drawn. */
+    async recentMemories(slug, limit = 30) {
+      const page = await api(`/api/e/${enc(slug)}/memories?limit=${limit}`);
+      return page.memories.map(toMemory(slug));
+    },
+
     async addMemory(slug, memory, blob, { status } = {}) {
       const form = new FormData();
       form.set("type", memory.type);
