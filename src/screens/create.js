@@ -16,6 +16,7 @@ import { capacityView, uploadError } from "../lib/guest-errors.js";
 import { consentRecord, needsTick, rememberTick } from "../lib/consent.js";
 import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
 import { reducedMotion } from "../lib/motion.js";
+import { outbox, isExpired } from "../lib/outbox.js";
 
 // Create flow:  1 choose  2 shoot or pick  3 frame  4 send  5 thank you
 export function create({ event, slug, go, mount, rerender }) {
@@ -39,7 +40,19 @@ export function create({ event, slug, go, mount, rerender }) {
   let recorder = null;
   let audioCtx = null;
   const stop = () => { stream?.getTracks().forEach((tr) => tr.stop()); stream = null; audioCtx?.close?.().catch(() => {}); audioCtx = null; };
-  mount(() => { stop(); recorder?.state === "recording" && recorder.stop(); });
+  // A memory that could not be sent for lack of signal waits in the phone's outbox (24 hours) and is sent again when the signal returns.
+  const sendEntry = (e) => getStore().addMemory(slug, e.memory, e.blob);
+  const flushOutbox = async () => {
+    const res = await outbox().flush(slug, sendEntry, { isFinal: (err) => uploadError(err).final });
+    const mineSent = res.sent.find((e) => e.clientId === state.clientId);
+    if (res.sent.length) toast(t("Kenangan anda sudah dihantar"));
+    if (mineSent) { state.approved = autoApproved(state.type); sent(Promise.resolve(), choose); } // the screen they were waiting on becomes the thank-you
+    return res;
+  };
+  const onOnline = () => { flushOutbox(); };
+  window.addEventListener("online", onOnline);
+  const retryTimer = setInterval(() => { if (navigator.onLine !== false) flushOutbox(); }, 20000);
+  mount(() => { stop(); recorder?.state === "recording" && recorder.stop(); window.removeEventListener("online", onOnline); clearInterval(retryTimer); });
 
   const set = (...nodes) => { root.className = "page flow"; root.replaceChildren(...nodes.flat().filter(Boolean)); window.scrollTo(0, 0); };
   const header = (title, back, right) => h("header", { class: "bar" },
@@ -65,6 +78,18 @@ export function create({ event, slug, go, mount, rerender }) {
     const startWish = () => { state.type = "message"; compose(); };
 
     const allowance = h("p", { class: "ch-allow", role: "status", hidden: true });
+    const queued = h("div", { class: "ch-queue" });
+    const paintQueue = async () => {
+      const entries = await outbox().list(slug);
+      const waiting = entries.filter((e) => !isExpired(e));
+      const stale = entries.filter((e) => isExpired(e));
+      const note = (title, body, ...actions) => h("div", { class: "hh-banner info", role: "status" }, icon("alert"), h("span", { class: "msg" }, h("strong", {}, title), body ? h("span", {}, body) : null, h("span", { class: "acts" }, ...actions)));
+      queued.replaceChildren(
+        ...(waiting.length ? [note(t("{n} kenangan menunggu untuk dihantar", { n: waiting.length }), "", h("button", { type: "button", class: "hh-link", onclick: async () => { await flushOutbox(); paintQueue(); } }, t("Hantar sekarang")))] : []),
+        ...stale.map((e) => note(t("Tidak dihantar dalam 24 jam"), t("Kenangan ini menunggu terlalu lama dan tidak lagi akan dihantar. Simpan ke galeri supaya ia tidak hilang."),
+          h("button", { type: "button", class: "hh-link", onclick: async () => { if (e.blob) await shareOrSave(e.blob, e.memory.type === "voice" ? "kenangan.m4a" : e.memory.type === "message" ? "ucapan.txt" : "kenangan.jpg", hashtagLine); await outbox().remove(e.clientId); paintQueue(); } }, t("Simpan ke galeri")),
+          h("button", { type: "button", class: "hh-link", onclick: async () => { await outbox().remove(e.clientId); paintQueue(); } }, t("Buang")))));
+    };
     const main = h("div", { class: "ch-main" });
     const listLabel = h("p", { class: "ch-label" });
     const rowsEl = h("div", { class: "ch-rows" });
@@ -108,9 +133,10 @@ export function create({ event, slug, go, mount, rerender }) {
     }));
     drawList();
     paint(capacityView(null));
+    paintQueue();
     set(
       header(t("Cipta kenangan"), () => go(`/${slug}`), langSwitch(rerender)),
-      allowance,
+      allowance, queued,
       prompts.length ? h("section", { class: "chcard" },
         h("div", { class: "chhead" },
           h("div", {}, h("p", { class: "eyebrow" }, t("Cabaran pengantin")), h("strong", { class: "serif" }, t("{done} daripada {n} siap", { done: doneCount, n: prompts.length }))),
@@ -300,6 +326,7 @@ export function create({ event, slug, go, mount, rerender }) {
     if (k === "photoLimit") return { node: box("info", icon("images"), t("Had gambar untuk majlis ini telah dicapai"), t("Tetamu lain sempat menghantar dahulu. Gambar anda masih di sini, dan ucapan tiada had.")), primary: { label: t("Tulis ucapan"), ico: "pen", run: () => { state.type = "message"; state.sendError = null; compose(); } }, secondary: { label: t("Simpan ke galeri"), run: saveCopy } };
     if (k === "uploadsClosed" || k === "wallClosed") return { node: box("info", icon("lock"), t("Muat naik telah ditutup"), t("Pengantin menutup muat naik semasa anda menyediakan kenangan ini. Anda boleh menyimpannya ke telefon.")), primary: { label: t("Simpan ke galeri"), ico: "download", run: saveCopy }, secondary: { label: t("Lihat dinding kenangan"), run: () => go(`/${slug}/wall`) } };
     if (failure.final) return { node: box("info", icon("alert"), t("Belum dihantar"), t(failure.text)), primary: { label: t("Simpan ke galeri"), ico: "download", run: saveCopy } };
+    if (failure.queued) return { node: box("err", h("span", { class: "crack" }, crack), t("Belum dihantar · tiada sambungan"), t("Kenangan anda disimpan pada telefon ini hingga 24 jam, walaupun tab ditutup. Kami akan menghantarnya sendiri sebaik talian pulih.")) };
     return { node: box("err", h("span", { class: "crack" }, crack), t("Belum dihantar"), k === "network" ? t("Tiada sambungan internet. Ketik Hantar untuk cuba lagi; kenangan ini tidak akan dihantar dua kali.") : t(failure.text) + " " + t("Kenangan ini tidak akan dihantar dua kali.")) };
   }
   const saveCopy = async () => { if (state.type === "message") return shareOrSave(await messageCard({ event, name: state.name, message: state.message, tone: state.tone }), "ucapan.jpg", hashtagLine); if (state.blob) await shareOrSave(state.blob, state.type === "voice" ? "kenangan.m4a" : state.type === "video" || state.type === "boomerang" ? `kenangan.${clipExt(state.blob)}` : "kenangan.jpg", hashtagLine); };
@@ -314,7 +341,7 @@ export function create({ event, slug, go, mount, rerender }) {
     state.sendError = null;
     const memory = { type, name: state.name, message: state.message, frame, prompt: state.prompt, captions: state.captions, clientId: state.clientId, consent };
     const promise = getStore().addMemory(slug, memory, state.blob || null);
-    sent(promise, back);
+    sent(promise, back, { clientId: state.clientId, slug, name: state.name, memory, blob: state.blob || null });
   }
 
   /* ---------- 3. decorate and send (photos and strips) ---------- */
@@ -612,7 +639,7 @@ export function create({ event, slug, go, mount, rerender }) {
 
   /* ---------- 5. thank you ---------- */
   // Shown at the tap. The envelope seals and the print develops in 1.3 s while the request runs; the status line says when it is done.
-  function sent(promise, back) {
+  function sent(promise, back, entry) {
     stop();
     const type = state.type;
     const isPhoto = type === "photo" || type === "strip";
@@ -682,9 +709,12 @@ export function create({ event, slug, go, mount, rerender }) {
       state.message = ""; state.prompt = ""; state.stickers = []; state.captions = ""; state.clientId = null;
       getStore().capacity?.(slug)?.then((cap) => { const v = capacityView(cap); if (v.label && !v.photosBlocked) left.textContent = t(v.label, v.labelVars); }).catch(() => {});
     };
-    promise.then(finish, (err) => {
+    const queue = entry?.clientId ? entry : null;
+    promise.then(() => { if (queue) outbox().remove(queue.clientId); finish(); }, async (err) => {
       console.error(err);
-      state.sendError = uploadError(err);
+      const failure = uploadError(err);
+      if (failure.kind === "network" && queue && await outbox().add(queue)) failure.queued = true;
+      state.sendError = failure;
       back();
     });
   }

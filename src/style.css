@@ -1424,3 +1424,6 @@ button.env-seal { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ty-wall > span:first-child { border-bottom: 1px solid var(--accent); padding-bottom: 2px; }
 .ty-left { font-size: 0.8125rem; color: var(--text2); }
 .ty-more { display: flex; gap: 22px; }
+.ch-queue { display: grid; gap: 10px; }
+.ch-queue .hh-banner { margin: 4px 20px 0; }
+.hh-banner .acts { display: flex; gap: 18px; flex-wrap: wrap; }

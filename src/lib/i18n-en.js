@@ -2,6 +2,13 @@
 import couple from "./i18n-en-couple/index.js";
 
 const BASE = {
+  "Kenangan anda sudah dihantar": "Your memory has been sent",
+  "{n} kenangan menunggu untuk dihantar": "{n} memories waiting to be sent",
+  "Hantar sekarang": "Send now",
+  "Tidak dihantar dalam 24 jam": "Not sent within 24 hours",
+  "Kenangan ini menunggu terlalu lama dan tidak lagi akan dihantar. Simpan ke galeri supaya ia tidak hilang.": "This memory waited too long and will no longer be sent. Save it to your gallery so it is not lost.",
+  "Belum dihantar · tiada sambungan": "Not sent yet · no connection",
+  "Kenangan anda disimpan pada telefon ini hingga 24 jam, walaupun tab ditutup. Kami akan menghantarnya sendiri sebaik talian pulih.": "Your memory is kept on this phone for up to 24 hours, even if the tab is closed. We will send it ourselves as soon as the connection returns.",
   "Saya bersetuju kenangan ini dipaparkan dan ia tiada kandungan yang tidak sesuai.": "I agree this memory may be shown, and it has nothing inappropriate.",
   "Saya bersetuju kenangan ini dipaparkan selepas diluluskan pengantin dan ia tiada kandungan yang tidak sesuai.": "I agree this memory may be shown once the couple approves it, and it has nothing inappropriate.",
   "Ditanya sekali sahaja untuk lawatan ini.": "Asked once only for this visit.",
