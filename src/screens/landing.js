@@ -7,6 +7,7 @@ import { toneOf } from "../lib/frames.js";
 import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
 import { reducedMotion } from "../lib/motion.js";
 import { creditNode } from "../lib/credit.js";
+import { sitePhoto } from "../lib/site-photos.js";
 
 // Landing (what a guest sees after scanning the QR): the couple's letter on its envelope, one action under it, and the latest
 // memories as small prints. When the couple has turned the welcome on, the envelope is closed first and opens once per visit.
@@ -27,11 +28,13 @@ export function landing({ event, slug, go, rerender }) {
   try { seen = sessionStorage.getItem(seenKey) === "1"; } catch { /* private mode */ }
   const welcome = Boolean(event.welcomeScreen) && (forced || !seen);
 
+  // The demo has no cover of its own, so it shows the website's real photo; a couple's own page shows their cover or none.
+  const demoCover = slug === "demo" && !event.coverUrl ? sitePhoto("letter") : null;
   const env = envelope({
     initials, liner: linerFor(event.theme?.decoration),
     state: welcome ? "closed" : "out",
-    letter: event.coverUrl
-      ? { photo: event.coverUrl, photoAlt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }), names: [couple.first, couple.second] }
+    letter: event.coverUrl || demoCover
+      ? { photo: event.coverUrl || demoCover.src, photoSrcset: event.coverUrl ? null : demoCover.srcset, photoAlt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }), names: [couple.first, couple.second] }
       : { eyebrow, names: [couple.first, couple.second], line: event.welcome || t("Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.") },
     label: t("Buka warkah"), onSeal: welcome ? () => open() : null
   });

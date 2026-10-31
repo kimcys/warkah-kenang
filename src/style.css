@@ -1435,7 +1435,7 @@ button.env-seal { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cb-card .txt strong { font-weight: 500; }
 .cb-card .txt span { font-size: 0.8125rem; color: var(--text2); }
 .cb-card .thumbs { display: flex; }
-.cb-card .thumbs img { width: 40px; height: 40px; object-fit: cover; margin-left: -8px; border: 2px solid var(--print, #fff); transform: rotate(var(--r)); }
+.cb-card .thumbs img { width: 40px; height: 40px; object-fit: cover; margin-left: -2px; border: 2px solid var(--print, #fff); transform: rotate(var(--r)); }
 .cb-card .hh-link { grid-column: 2 / -1; justify-self: start; }
 .cb-board { margin: 16px 0 6px; }
 .cb-board h3 { margin: 0 0 8px; font: 500 1.125rem var(--f-display); }
@@ -1446,9 +1446,9 @@ button.env-seal { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* ---------- couple and staff chrome: Warkah's own look, never the couple's colours ---------- */
 .brandbar { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 20px; border-bottom: 1px solid var(--hair); }
 .brandbar img { display: block; height: 26px; width: auto; }
-.brand-lock { display: inline-flex; align-items: center; gap: 10px; }
+.brand-lock { display: inline-flex; align-items: center; gap: 0; }
 .brand-lock .brand-seal { height: 44px; width: 44px; margin: -6px 0; }
-.brand-lock .brand-word { height: 26px; width: auto; }
+.brand-lock .brand-word { height: 26px; width: auto; margin-left: -2px; }
 .site-foot .brand-lock .brand-seal { height: 52px; width: 52px; }
 .page.signin { display: flex; flex-direction: column; min-height: 100dvh; padding: 0; background: var(--c-cream); color: var(--c-ink); }
 .signbody { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 28px 24px 12px; }
