@@ -8,6 +8,7 @@ import { authRoutes } from "./routes/auth";
 import { billingRoutes } from "./routes/billing";
 import { eventRoutes } from "./routes/events";
 import { guestMemoryRoutes, mediaRoutes, ownerMemoryRoutes } from "./routes/memories";
+import { siteRoutes } from "./routes/site";
 import { publicRoutes } from "./routes/public";
 import { weddingRoutes } from "./routes/weddings";
 
@@ -50,6 +51,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
   app.route("/api", guestMemoryRoutes);
   app.route("/api", publicRoutes);
   app.route("/media", mediaRoutes);
+  app.route("/site", siteRoutes);
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));
   app.onError((err, c) => {

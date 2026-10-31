@@ -1608,3 +1608,19 @@ button.env-seal { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .evswitch[hidden] { display: none; }
 .evswitch button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--ctl-border); background: transparent; color: var(--c-text-2); font-size: 0.875rem; }
 .evswitch button.on { background: var(--c-maroon); border-color: var(--c-maroon); color: var(--c-cream); }
+
+/* ---------- the couple's real photos on the public site ---------- */
+.art-print { position: absolute; z-index: 2; margin: 0; width: 166px; padding: 8px 8px 0; background: #FBF7F0; border-radius: 2px; box-shadow: var(--shadow-print), 0 18px 34px -18px rgba(0, 0, 0, 0.6); color: #2B1B18;
+  opacity: 0; transform: translateY(12px) rotate(var(--r, 0deg)); transition: opacity 320ms var(--ease-standard), transform 320ms var(--ease-standard); }
+.hero-art.settled .art-print { opacity: 1; transform: rotate(var(--r, 0deg)); }
+.art-print img { display: block; width: 100%; height: auto; outline: 1px solid var(--c-gold); outline-offset: -4px; }
+.art-print figcaption { padding: 6px 0 8px; font-size: 0.62rem; letter-spacing: 0.06em; text-align: center; color: var(--c-text-2); }
+.hero-art .art-print.a1 { top: 130px; left: -6%; --r: -4deg; }
+@media (max-width: 760px) { .hero-art .art-print.a1 { display: none; } }
+.env-names-s { font-size: 0.66rem; letter-spacing: 0.04em; }
+.strip-sample { margin: 0 auto; width: min(100%, 300px); padding: 14px 14px 12px; background: #FBF3E4; box-shadow: var(--shadow-print), 0 24px 44px -24px rgba(43, 27, 24, 0.5); transform: rotate(-1.2deg); }
+.ss-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ss-grid img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.strip-sample figcaption { padding-top: 10px; text-align: center; font: italic 500 0.9375rem var(--f-display); color: var(--c-text-2); }
+#contoh .more { margin-top: 28px; }
+#contoh .strip-sample { margin-top: 8px; }

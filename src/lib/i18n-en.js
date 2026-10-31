@@ -2,6 +2,17 @@
 import couple from "./i18n-en-couple/index.js";
 
 const BASE = {
+  "Pengantin lelaki dan perempuan di pelamin putih yang dihias bunga": "The bride and groom at a white wedding stage decorated with flowers",
+  "Pengantin berdiri bersama di hadapan hiasan bunga putih": "The bride and groom standing together in front of white floral decorations",
+  "Pengantin memotong kek bersama": "The bride and groom cutting the cake together",
+  "Pengantin lelaki memegang tangan pengantin perempuan di atas sofa": "The groom holding the bride's hand on a sofa",
+  "Pengantin lelaki dan perempuan berhadapan sambil memegang jambangan bunga": "The bride and groom facing each other, holding a bouquet",
+  "Pengantin berdiri bersama di taman yang rendang": "The bride and groom standing together in a leafy park",
+  "Gambar dengan izin pasangan": "Photo used with the couple's permission",
+  "Contoh sebenar": "A real example",
+  "Beginilah rupa kenangan anda": "This is what your memories look like",
+  "Gambar sebenar daripada seorang pasangan, dalam bingkai jalur Warkah.": "Real photos from a couple, in a Warkah photo strip.",
+  "Tetamu memilih bingkai dan susun atur sebelum menghantar. Jalur 1 hingga 6 gambar.": "Guests choose the frame and layout before sending. Strips of 1 to 6 photos.",
   "Kurangkan gerakan": "Reduce motion",
   "Gerakan penuh": "Full motion",
   "Menunggu kelulusan · hanya anda nampak": "Waiting for approval · only you can see this",

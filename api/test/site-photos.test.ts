@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import manifest from "../../src/lib/site-photos.json";
+import EN from "../../src/lib/i18n-en.js";
+
+describe("the website's photo list", () => {
+  const slots = Object.entries(manifest as Record<string, { alt: string; sizes: { w: number; h: number; file: string; bytes: number }[] }>);
+  it("has every slot the home page uses", () => {
+    for (const slot of ["letter", "print", "strip1", "strip2", "strip3", "strip4"]) expect(Object.keys(manifest), slot).toContain(slot);
+  });
+  it("names each file with a content hash, as a small webp the Worker will serve", () => {
+    for (const [slot, m] of slots) {
+      expect(m.sizes.length, slot).toBeGreaterThanOrEqual(2);
+      for (const s of m.sizes) {
+        expect(s.file, slot).toMatch(/^[a-z0-9]+\.[0-9a-f]{10}\.\d+\.webp$/);
+        expect(s.bytes, `${slot} ${s.w}`).toBeLessThan(150 * 1024); // light enough for a phone on mobile data
+      }
+    }
+  });
+  it("has alt text in Malay and in English for every photo", () => {
+    for (const [slot, m] of slots) {
+      expect(m.alt.length, slot).toBeGreaterThan(10);
+      expect((EN as Record<string, string>)[m.alt], `${slot}: English alt text`).toBeTruthy();
+    }
+  });
+});

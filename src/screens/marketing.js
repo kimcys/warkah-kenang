@@ -3,6 +3,7 @@ import { langSwitch, t } from "../lib/i18n.js";
 import { PRICING, upgradePriceRM } from "../lib/pricing.js";
 import { phoneLabel, setPageMeta, whatsappLink } from "../lib/site.js";
 import { envelope } from "../lib/envelope.js";
+import { sitePhoto } from "../lib/site-photos.js";
 import { reducedMotion, setReducedMotion, storedMotion } from "../lib/motion.js";
 
 // The public pages: the home page (/) and the pricing page (/harga). They sell Warkah Kenang to couples; the couple's sign-up
@@ -150,12 +151,29 @@ const INCLUDED = () => [
 const faqList = () => h("div", { class: "faq" }, FAQ().map(([q, a]) => h("details", {}, h("summary", {}, q), h("p", {}, a))));
 
 /* ---------- pages ---------- */
+// A real couple's photos in a Warkah photo strip: what a guest's memory looks like. Shown only when the photos are there.
+function sampleSection() {
+  const photos = ["strip1", "strip2", "strip3", "strip4"].map(sitePhoto);
+  if (photos.some((p) => !p)) return null;
+  return section("contoh", "", heading(t("Contoh sebenar"), t("Beginilah rupa kenangan anda"), t("Gambar sebenar daripada seorang pasangan, dalam bingkai jalur Warkah.")),
+    h("figure", { class: "strip-sample" },
+      h("div", { class: "ss-grid" }, photos.map((p) => h("img", { src: p.src, srcset: p.srcset, sizes: "(max-width: 760px) 42vw, 230px", width: 230, height: 230, alt: p.alt, loading: "lazy" }))),
+      h("figcaption", {}, t("Gambar dengan izin pasangan"))),
+    h("p", { class: "center more" }, t("Tetamu memilih bingkai dan susun atur sebelum menghantar. Jalur 1 hingga 6 gambar.")));
+}
+
 // The hero picture: a sample couple's envelope. It opens once per visit (about 1.6 s; a tap, a key or a scroll skips it), then three
 // notes land around it. With reduced motion, or on a return visit, it is simply open. Decorative, so hidden from screen readers.
 function heroArt() {
-  const env = envelope({ initials: "A·A", liner: "songket", size: 1.05, state: "closed", letter: { eyebrow: [t("Majlis Resepsi")], names: ["Aiman", "Alyana"], line: t("Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.") } });
+  const credit = t("Gambar dengan izin pasangan");
+  const letterPhoto = sitePhoto("letter"), printPhoto = sitePhoto("print");
+  // With the real photos the letter carries a picture (no names: they are not the sample couple); without them, the sample letter.
+  const env = envelope({ initials: "W", liner: "songket", size: 1.05, state: "closed",
+    letter: letterPhoto ? { photo: letterPhoto.src, photoSrcset: letterPhoto.srcset, photoAlt: "", caption: credit, names: [] } : { eyebrow: [t("Majlis Resepsi")], names: ["Aiman", "Alyana"], line: t("Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.") } });
   const art = h("div", { class: "hero-art", "aria-hidden": "true" }, env.el,
-    h("div", { class: "art-card tone-cream a1" }, h("p", {}, "“", t("Semoga berkekalan hingga ke syurga."), "”"), h("small", {}, "Mak Long")),
+    printPhoto
+      ? h("figure", { class: "art-print a1" }, h("img", { src: printPhoto.src, srcset: printPhoto.srcset, sizes: "150px", width: 150, height: 188, alt: "", loading: "eager" }), h("figcaption", {}, credit))
+      : h("div", { class: "art-card tone-cream a1" }, h("p", {}, "“", t("Semoga berkekalan hingga ke syurga."), "”"), h("small", {}, "Mak Long")),
     h("div", { class: "art-card tone-maroon a2" }, icon("mic"), h("small", {}, t("Nota suara · 0:12"))),
     h("div", { class: "art-card tone-sage a3" }, h("p", {}, "“", t("Tahniah! Bahagia selalu."), "”"), h("small", {}, "Kak Ain")));
   let seen = false;
@@ -211,17 +229,19 @@ export function home(ctx) {
     section("cara", "", heading(t("Cara ia berfungsi"), t("Tiga langkah, sebelum hari majlis")),
       h("ol", { class: "steps" }, STEPS().map(([n, title, body]) => h("li", {}, h("span", { class: "step-n" }, n), h("h3", {}, title), h("p", {}, body))))),
 
-    section("tetamu", "tint", heading(t("Untuk tetamu"), t("Mudah sehingga nenek pun boleh"), t("Buka pelayar, imbas, hantar. Teks besar dan dua bahasa tersedia.")),
+    sampleSection(),
+
+    section("tetamu", "", heading(t("Untuk tetamu"), t("Mudah sehingga nenek pun boleh"), t("Buka pelayar, imbas, hantar. Teks besar dan dua bahasa tersedia.")),
       h("div", { class: "feat-grid" }, GUEST_FEATURES().map(([ico, title, body]) => h("article", { class: "feat" }, h("span", { class: "feat-ico" }, icon(ico)), h("h3", {}, title), h("p", {}, body))))),
 
-    section("pasangan", "", heading(t("Untuk pasangan"), t("Anda yang pegang kawalan")),
+    section("pasangan", "tint", heading(t("Untuk pasangan"), t("Anda yang pegang kawalan")),
       h("div", { class: "feat-grid two" }, COUPLE_FEATURES().map(([title, body]) => h("article", { class: "feat plain" }, h("h3", {}, title), h("p", {}, body))))),
 
-    section("harga", "tint", heading(t("Harga"), t("Bayar sekali, tiada langganan"), t("Mula percuma. Naik taraf bila anda sudah bersedia dan hanya bayar beza harga.")),
+    section("harga", "", heading(t("Harga"), t("Bayar sekali, tiada langganan"), t("Mula percuma. Naik taraf bila anda sudah bersedia dan hanya bayar beza harga.")),
       h("div", { class: "plan-grid" }, PRICING.map((p) => planCard(ctx, p, { featured: p.id === "foto" }))),
       h("p", { class: "center more" }, link(go, "/harga", t("Lihat perbandingan penuh dan soalan lazim")))),
 
-    section("soalan", "", heading(t("Soalan lazim"), t("Sebelum anda mula")), faqList()),
+    section("soalan", "tint", heading(t("Soalan lazim"), t("Sebelum anda mula")), faqList()),
 
     h("section", { class: "site-final" }, h("div", { class: "site-wrap" },
       h("h2", {}, t("Jemput kenangan ke majlis anda")),

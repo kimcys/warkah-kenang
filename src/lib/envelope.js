@@ -59,7 +59,9 @@ export function linerCss(liner) {
 export function envelope({ initials = "", liner = "plain", state = "out", letter = {}, label = "", onSeal, size } = {}) {
   const [first = "", second = ""] = letter.names || [];
   const content = letter.photo
-    ? [h("div", { class: "env-photo" }, h("img", { src: letter.photo, alt: letter.photoAlt || "", draggable: "false" })), h("span", { class: "env-names-s" }, first, " & ", second)]
+    ? [h("div", { class: "env-photo" }, h("img", { src: letter.photo, srcset: letter.photoSrcset || null, sizes: letter.photoSrcset ? "240px" : null, alt: letter.photoAlt || "", draggable: "false" })),
+       // names under the picture, or a short line of text when there are no names to show (a sample photo of a real couple)
+       h("span", { class: "env-names-s" }, first || second ? [first, " & ", second] : letter.caption || "")]
     : [letter.eyebrow?.length ? h("span", { class: "env-eyebrow" }, [letter.eyebrow].flat().filter(Boolean).map((line) => h("span", {}, line))) : null,
        h("span", { class: "env-names" }, first, " ", h("i", {}, "&"), " ", second),
        h("span", { class: "env-rule" }),

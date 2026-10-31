@@ -1,0 +1,104 @@
+{
+  "letter": {
+    "alt": "Pengantin lelaki dan perempuan di pelamin putih yang dihias bunga",
+    "sizes": [
+      {
+        "w": 640,
+        "h": 320,
+        "file": "letter.9d3ac795a7.640.webp",
+        "bytes": 34994
+      },
+      {
+        "w": 1280,
+        "h": 640,
+        "file": "letter.3f0665e587.1280.webp",
+        "bytes": 101578
+      }
+    ]
+  },
+  "print": {
+    "alt": "Pengantin berdiri bersama di hadapan hiasan bunga putih",
+    "sizes": [
+      {
+        "w": 480,
+        "h": 600,
+        "file": "print.7cc4bb5e39.480.webp",
+        "bytes": 32018
+      },
+      {
+        "w": 960,
+        "h": 1200,
+        "file": "print.ee28f670a3.960.webp",
+        "bytes": 81978
+      }
+    ]
+  },
+  "strip1": {
+    "alt": "Pengantin memotong kek bersama",
+    "sizes": [
+      {
+        "w": 480,
+        "h": 480,
+        "file": "strip1.64209adada.480.webp",
+        "bytes": 13474
+      },
+      {
+        "w": 960,
+        "h": 960,
+        "file": "strip1.cdf824167f.960.webp",
+        "bytes": 32240
+      }
+    ]
+  },
+  "strip2": {
+    "alt": "Pengantin lelaki memegang tangan pengantin perempuan di atas sofa",
+    "sizes": [
+      {
+        "w": 480,
+        "h": 480,
+        "file": "strip2.b85aa7a392.480.webp",
+        "bytes": 21734
+      },
+      {
+        "w": 960,
+        "h": 960,
+        "file": "strip2.6104be9343.960.webp",
+        "bytes": 61694
+      }
+    ]
+  },
+  "strip3": {
+    "alt": "Pengantin lelaki dan perempuan berhadapan sambil memegang jambangan bunga",
+    "sizes": [
+      {
+        "w": 480,
+        "h": 480,
+        "file": "strip3.d95b3f4a65.480.webp",
+        "bytes": 22884
+      },
+      {
+        "w": 960,
+        "h": 960,
+        "file": "strip3.35445a19a4.960.webp",
+        "bytes": 57904
+      }
+    ]
+  },
+  "strip4": {
+    "alt": "Pengantin berdiri bersama di taman yang rendang",
+    "sizes": [
+      {
+        "w": 480,
+        "h": 480,
+        "file": "strip4.cc9e519908.480.webp",
+        "bytes": 18680
+      },
+      {
+        "w": 960,
+        "h": 960,
+        "file": "strip4.69bcd6b1cb.960.webp",
+        "bytes": 47310
+      }
+    ]
+  }
+}

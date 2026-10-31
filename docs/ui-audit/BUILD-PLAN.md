@@ -98,7 +98,7 @@ Test rules for every phase: `npm test` and `tsc` stay green (452 tests today); n
 
 ### Phase 7. Public site, staff, English, motion polish (size M). Boards: Steps 10, 11; prototypes 1, 9
 - Home with the hero moment (once per visit, skippable), pricing, privacy and terms reading layouts (text unchanged), staff page with the grant confirm, English check of every couple screen, "Kurangkan gerakan" link (stored on the device only), the four action-tied extras.
-- The real couple photo slots and the credit line, once you have the photos and their written permission.
+- The real couple photos are placed on the home page (hero letter, Polaroid, "Contoh sebenar" strip) with the credit "Gambar dengan izin pasangan". They are hosted on Cloudflare R2 under `site/` and served by `/site/:file`. Originals stay outside the repo (`../warkah-photos-originals`); regenerate with `python3 -I scripts/site-photos.py`, then upload `site-photos-out/*` to R2 `site/` before deploying. Still open: TV start screen and guest cover slots, and the couple's written permission.
 
 ## Risks to test on a real phone, in order
 1. Live camera preview speed and permission timing (2e).

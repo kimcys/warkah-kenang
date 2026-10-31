@@ -11,3 +11,8 @@ docs/ui-audit.zip
 docs/Logo.zip
 Warkah Kenang-handoff.zip
 Warkah Handoff - Step 12 Final Checks.html
+
+# never publish or commit the couple originals; they live outside the repo (../warkah-photos-originals)
+public/bride&groom/
+/photos-originals/
+site-photos-out/
