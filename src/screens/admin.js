@@ -615,6 +615,17 @@ function adminPage({ event, slug, go, mount }) {
     ];
   }
 
+  // A wedding with more than one event (akad and reception): a small switch under the title to move between their dashboards.
+  const switcher = h("nav", { class: "evswitch", "aria-label": t("Majlis lain"), hidden: true });
+  (async () => {
+    try {
+      const weddings = await store.account?.listWeddings?.();
+      const mine = weddings?.find((w) => (w.events || []).some((e) => e.slug === slug));
+      if (!mine || mine.events.length < 2) return;
+      switcher.replaceChildren(...mine.events.map((e) => h("button", { type: "button", class: e.slug === slug ? "on" : "", "aria-current": e.slug === slug ? "page" : null, onclick: () => e.slug !== slug && go(`/${e.slug}/admin`) }, e.name)));
+      switcher.hidden = false;
+    } catch { /* a switch is a convenience: without it the dashboard works the same */ }
+  })();
   load();
   root.append(
     h("div", { class: "adminhead" },
@@ -623,7 +634,8 @@ function adminPage({ event, slug, go, mount }) {
       h("header", { class: "bar" },
         h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(`/${slug}`) }, icon("back")),
         h("h1", {}, `${event.couple.first} & ${event.couple.second}`, h("span", { class: "sub" }, [event.name, isSecured(slug) ? store.user?.email : t("Mod demo")].filter(Boolean).join(" \u00b7 "))),
-        h("span", { class: "pkg" }, packageName(event.package)))),
+        h("span", { class: "pkg" }, packageName(event.package))),
+      switcher),
     tabsEl, body, modal, undoBar);
   return root;
 }

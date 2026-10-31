@@ -1,5 +1,12 @@
 // English for the couple-facing screens. Keys are the Malay text used in the code (see i18n.js); values are English.
 export default {
+  "Had majlis perkahwinan dicapai": "Wedding limit reached",
+  "Satu akaun boleh mempunyai {n} majlis perkahwinan. Jika anda memerlukan lebih, hubungi kami.": "One account can have {n} weddings. If you need more, get in touch.",
+  "Salam, saya mahu tanya tentang lebih banyak majlis perkahwinan untuk akaun saya.": "Hello, I would like to ask about more weddings for my account.",
+  "Hubungi Warkah": "Contact Warkah",
+  "Muat naik dibuka": "Uploads opened",
+  "Tetamu boleh menghantar kenangan. Matikan untuk berhenti menerima kenangan baharu; dinding masih boleh dilihat.": "Guests can send memories. Turn off to stop receiving new ones; the wall can still be viewed.",
+  "Majlis lain": "Other events",
   "Pratonton potongan. Gunakan anak panah untuk menggerakkan, tambah dan tolak untuk zum.": "Crop preview. Use the arrow keys to move, plus and minus to zoom.",
   "Pada kad majlis (halaman pilih majlis):": "On the event card (the choose-an-event page):",
   "Dibuat asal": "Undone",

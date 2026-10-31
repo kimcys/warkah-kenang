@@ -199,6 +199,12 @@ export async function editView(ctx, weddingId, { tab: startTab = "details" } = {
     };
     for (const v of Object.values(ef)) v.input.addEventListener("change", saveEvent);
     welcomeScreen.addEventListener("change", saveEvent);
+    // Guests can send memories while this is on. Switching it off closes uploads (the wall can still be viewed); it can be undone at once.
+    const uploads = h("input", { type: "checkbox", checked: e.acceptingUploads !== false });
+    uploads.addEventListener("change", () => {
+      const next = uploads.checked, id = e.id;
+      commit(next ? t("Muat naik dibuka") : t("Muat naik ditutup"), err, async () => { e = await api.updateEvent(id, { acceptingUploads: next }); }, async () => { await api.updateEvent(id, { acceptingUploads: !next }); });
+    });
     const del = h("button", { class: "btn light slim danger" }, t("Padam majlis ini"));
     del.addEventListener("click", async () => {
       if (!(await confirmDialog({ title: t('Padam "{name}"?', { name: e.name }), text: t("Pautan dan kod QR majlis ini akan berhenti berfungsi dan kenangannya akan dipadam. Tempat majlis ini tidak dikembalikan kepada pakej anda. Ini tidak boleh dibatalkan."), confirmLabel: t("Padam majlis"), danger: true }))) return;
@@ -214,6 +220,7 @@ export async function editView(ctx, weddingId, { tab: startTab = "details" } = {
       h("p", { class: "muted" }, t("Gambar muka depan (dipaparkan di halaman tetamu)")), coverBox, coverFile,
       ef.name.node, ef.date.node, ef.time.node, ef.location.node, ef.hashtag.node, ef.welcome.node,
       h("label", { class: "consent slim" }, welcomeScreen, h("span", {}, t("Papar skrin sambutan dahulu (nama anda, ucapan dan butang Masuk) sebelum halaman tetamu"))),
+      h("label", { class: "consent slim" }, uploads, h("span", {}, t("Tetamu boleh menghantar kenangan. Matikan untuk berhenti menerima kenangan baharu; dinding masih boleh dilihat."))),
       err,
       h("div", { class: "btnrow" }, h("button", { class: "hh-link", onclick: () => window.open(`/${e.slug}`, "_blank", "noopener") }, t("Lihat halaman tetamu")), del));
   };

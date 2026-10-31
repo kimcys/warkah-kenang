@@ -2,13 +2,14 @@ import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { qrDataUrl } from "../lib/qr.js";
 import { packageName } from "../lib/packages.js";
-import { dismissPending, errorMessage, eventStatus, isSignedOut, pendingActivation, readySummary, todayMyt, validateNewEvent, validateNewWedding } from "../lib/account-form.js";
+import { WEDDING_LIMIT, dismissPending, errorMessage, eventStatus, isSignedOut, pendingActivation, readySummary, todayMyt, validateNewEvent, validateNewWedding } from "../lib/account-form.js";
 import { signInView } from "./signin.js";
 import { pendingBanner } from "../lib/billing-view.js";
 import { resultView, upgradeView } from "./billing.js";
 import { staffView } from "./staff.js";
 import { editView } from "./edit.js";
 import { t, langLinks } from "../lib/i18n.js";
+import { whatsappLink } from "../lib/site.js";
 
 // The couple's own page at /app: sign in with an emailed code, create a wedding and its first event, then get the guest link,
 // QR code and event code. Needs the new API (VITE_API=1); the older backends create events in Studio.
@@ -133,7 +134,12 @@ export function account({ go, path = [] }) {
       header(t("Majlis saya")),
       notice ? h("p", { class: "muted pad20" }, notice) : null,
       h("div", { class: "fstack cards" }, ...weddings.map(card)),
-      h("div", { class: "page-pad" }, h("button", { class: "btn light", onclick: () => weddingForm(weddings.length) }, t("Cipta majlis perkahwinan baharu"))))));
+      weddings.length >= WEDDING_LIMIT
+        // a full account is told so here, with a way to ask for more, instead of finding out after filling in the form
+        ? h("div", { class: "page-pad" }, h("div", { class: "hh-banner info", role: "status" }, icon("alert"),
+            h("span", { class: "msg" }, h("strong", {}, t("Had majlis perkahwinan dicapai")), h("span", {}, t("Satu akaun boleh mempunyai {n} majlis perkahwinan. Jika anda memerlukan lebih, hubungi kami.", { n: WEDDING_LIMIT }))),
+            h("a", { class: "hh-link", href: whatsappLink(t("Salam, saya mahu tanya tentang lebih banyak majlis perkahwinan untuk akaun saya.")), target: "_blank", rel: "noopener" }, t("Hubungi Warkah"))))
+        : h("div", { class: "page-pad" }, h("button", { class: "btn light", onclick: () => weddingForm(weddings.length) }, t("Cipta majlis perkahwinan baharu"))))));
   }
 
   /* ---------- create a wedding and its first event ---------- */

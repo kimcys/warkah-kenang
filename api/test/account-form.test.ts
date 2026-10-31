@@ -151,3 +151,11 @@ describe("a package asked for over WhatsApp and not yet activated", () => {
     expect(() => rememberPending({ setItem() { throw new Error("x"); } } as any, "w", "foto")).not.toThrow();
   });
 });
+
+import weddingsRoute from "../src/routes/weddings.ts?raw";
+import { WEDDING_LIMIT } from "../../src/lib/account-form.js";
+describe("the wedding limit the page tells the couple about", () => {
+  it("is the same number the server enforces", () => {
+    expect(Number(/MAX_WEDDINGS_PER_USER = (\d+)/.exec(weddingsRoute)?.[1])).toBe(WEDDING_LIMIT);
+  });
+});

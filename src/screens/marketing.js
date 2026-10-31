@@ -16,7 +16,13 @@ const link = (go, href, ...kids) => h("a", { href, onclick: (e) => {
   go(path || "/");
   if (hash) requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" }));
 } }, ...kids);
-const cta = (go, label, href = "/app", cls = "btn cream big") => h("a", { class: cls, href, onclick: (e) => { e.preventDefault(); go(href); } }, label);
+// The main button: the seal presses beside the label for a moment, then the page opens (at once with reduced motion).
+const cta = (go, label, href = "/app", cls = "btn cream big") => h("a", { class: cls, href, onclick: (e) => {
+  e.preventDefault();
+  if (reducedMotion() || !cls.includes("cream")) { go(href); return; }
+  e.currentTarget.classList.add("stamping");
+  setTimeout(() => go(href), 260);
+} }, label);
 
 export function siteHeader({ go, rerender }, current) {
   return h("header", { class: "site-head" },

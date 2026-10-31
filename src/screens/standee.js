@@ -16,7 +16,6 @@ function loadDraft(slug) {
 
 /** The printable sheet. `design` is a normalized design; `qr` is a data URL. */
 export function sheetNode({ event, design, qr, url }) {
-  const dark = design.template === "marun";
   return h("section", { class: `qrs tpl-${design.template} size-${design.size}` },
     h("div", { class: "qrs-frame" },
       h("div", { class: "qrs-in" },
@@ -31,7 +30,8 @@ export function sheetNode({ event, design, qr, url }) {
           design.showHashtag && event.hashtag ? h("strong", {}, event.hashtag) : null,
           design.showCode && event.eventCode ? h("span", {}, `atau taip kod ${event.eventCode} di ${new URL(url).host}/join`) : null,
           design.note ? h("em", {}, design.note) : null),
-        h("img", { class: "qrs-credit", src: dark ? "/brand/credit-dark.png" : "/brand/credit-light.png", alt: "Kad oleh warkah" }))));
+        // the flat, one-colour seal and plain text: it prints the same in colour and in black and white
+        h("div", { class: "qrs-credit" }, h("img", { class: "qrs-seal", src: "/brand/mark-onecolour-ink.png", alt: "" }), h("span", {}, "Kad oleh warkah · warkah.web.app")))));
 }
 
 export function standee({ event, slug, go }) {

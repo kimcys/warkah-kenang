@@ -146,3 +146,6 @@ export function rememberPending(storage, weddingId, pkg, now = Date.now()) {
   try { storage?.setItem(pendingKey(weddingId), JSON.stringify({ package: pkg, at: now })); } catch { /* private mode: the note just will not show */ }
 }
 export function dismissPending(storage, weddingId) { try { storage?.removeItem(pendingKey(weddingId)); } catch { /* nothing to do */ } }
+
+/** How many weddings one account can have. The server enforces it (api/src/routes/weddings.ts); this lets the page say so before the couple tries. */
+export const WEDDING_LIMIT = 3;

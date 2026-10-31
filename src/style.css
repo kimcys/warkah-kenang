@@ -663,7 +663,9 @@ ul.plain { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.85rem; d
 .qrs-code strong { font-size: 3.2cqw; font-weight: 500; color: var(--ink); }
 .qrs-code span { font-size: 2.5cqw; color: var(--text3); }
 .qrs-code em { font-size: 3cqw; color: var(--text2); }
-.qrs-credit { height: 4.4cqw; width: auto; opacity: 0.85; }
+.qrs-credit { display: flex; align-items: center; gap: 1.2cqw; font-size: 2.4cqw; letter-spacing: 0.04em; color: var(--text2); }
+.qrs-seal { display: block; height: 5.6cqw; width: auto; }
+.tpl-marun .qrs-seal { filter: invert(1); } .tpl-marun .qrs-credit { color: #E8D8C2; }
 /* Marun: the couple's maroon, text in cream */
 .qrs.tpl-marun { background: var(--ink); color: #F5EDE0; }
 .tpl-marun .qrs-frame { border-color: var(--soft); } .tpl-marun .qrs-in { border-color: color-mix(in srgb, var(--soft) 45%, transparent); }
@@ -1596,3 +1598,13 @@ button.env-seal { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .crop-canvas:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .cmp tbody tr { transition: background 120ms linear; }
 .cmp tbody tr:hover th, .cmp tbody tr:hover td { background: color-mix(in srgb, var(--soft) 28%, transparent); }
+
+/* ---------- the seal that presses on the main button ---------- */
+.btn.stamping { position: relative; }
+.btn.stamping::after { content: ""; position: absolute; right: 18px; top: 50%; width: 36px; height: 36px; margin-top: -18px; background: url("/brand/seal.png") center / contain no-repeat; animation: seal-press 260ms var(--ease-settle) both; }
+@keyframes seal-press { from { opacity: 0; transform: scale(1.6) rotate(0deg); } to { opacity: 1; transform: scale(1) rotate(-6deg); } }
+
+.evswitch { display: flex; gap: 8px; padding: 0 20px 12px; overflow-x: auto; scrollbar-width: none; }
+.evswitch[hidden] { display: none; }
+.evswitch button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--ctl-border); background: transparent; color: var(--c-text-2); font-size: 0.875rem; }
+.evswitch button.on { background: var(--c-maroon); border-color: var(--c-maroon); color: var(--c-cream); }

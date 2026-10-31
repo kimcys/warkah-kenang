@@ -29,6 +29,20 @@ try { large = localStorage.getItem(SIZE_KEY) === "large"; } catch { /* private m
 const applySize = () => { if (typeof document !== "undefined") document.documentElement.toggleAttribute("data-large", large); };
 applySize();
 
+/**
+ * Changing the language: the page fades out and back in around the swap (opacity only, so nothing moves). Skipped with reduced motion,
+ * and the swap always happens even if the animation cannot run.
+ */
+export function fadeSwap(swap) {
+  const app = typeof document !== "undefined" ? document.getElementById("app") : null;
+  const reduce = typeof document === "undefined" || document.documentElement.hasAttribute("data-reduce-motion") || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (!app || reduce || typeof app.animate !== "function") { swap(); return; }
+  app.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: "ease-out", fill: "forwards" }).finished
+    .then(() => { swap(); return app.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-in" }).finished; })
+    .catch(() => swap())
+    .finally(() => app.getAnimations().forEach((a) => a.cancel()));
+}
+
 /** Small BM | EN switch plus an "A+" large-text toggle. `onChange` re-renders the current screen. */
 export function langSwitch(onChange, { dark = false } = {}) {
   const size = h("button", { class: `size${large ? " on" : ""}`, "aria-pressed": String(large), "aria-label": t("Teks besar"), onclick: () => {
@@ -38,7 +52,7 @@ export function langSwitch(onChange, { dark = false } = {}) {
   } }, "A+");
   return h("div", { class: `lang${dark ? " dark" : ""}`, role: "group", "aria-label": "Language" },
     [["ms", "BM"], ["en", "EN"]].map(([code, label]) =>
-      h("button", { class: lang === code ? "on" : "", "aria-pressed": lang === code ? "true" : "false", onclick: () => { if (lang !== code) { setLang(code); onChange(); } } }, label)),
+      h("button", { class: lang === code ? "on" : "", "aria-pressed": lang === code ? "true" : "false", onclick: () => { if (lang !== code) fadeSwap(() => { setLang(code); onChange(); }); } }, label)),
     size);
 }
 
