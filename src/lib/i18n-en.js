@@ -8,7 +8,7 @@ const BASE = {
   "Pengantin lelaki memegang tangan pengantin perempuan di atas sofa": "The groom holding the bride's hand on a sofa",
   "Pengantin lelaki dan perempuan berhadapan sambil memegang jambangan bunga": "The bride and groom facing each other, holding a bouquet",
   "Pengantin berdiri bersama di taman yang rendang": "The bride and groom standing together in a leafy park",
-  "Gambar dengan izin pasangan": "Photo used with the couple's permission",
+  "Pengantin lelaki dan perempuan berpegangan tangan di hadapan pelamin bunga putih": "The bride and groom holding hands in front of a white floral backdrop",
   "Contoh sebenar": "A real example",
   "Beginilah rupa kenangan anda": "This is what your memories look like",
   "Gambar sebenar daripada seorang pasangan, dalam bingkai jalur Warkah.": "Real photos from a couple, in a Warkah photo strip.",

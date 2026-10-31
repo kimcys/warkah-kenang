@@ -15,6 +15,7 @@ import { bucketOf, keepSelection, moveCursor, swipeAction, toggleAll, undoGroups
 import { WALL_LAYOUTS, WALL_SECONDS, normalizeWall, parseYouTube } from "../lib/wall.js";
 import { signInView } from "./signin.js";
 import { t, getLang, langLinks } from "../lib/i18n.js";
+import { brandLock } from "../lib/brand.js";
 
 // The couple's page. Demo store: open to anyone on this phone. Firebase store: Google sign-in; the Firestore rules
 // only let the emails in events/<slug>.owners read pending items, so anyone else who signs in is told so.
@@ -629,7 +630,7 @@ function adminPage({ event, slug, go, mount }) {
   load();
   root.append(
     h("div", { class: "adminhead" },
-      h("div", { class: "brandbar" }, h("img", { src: "/brand/wordmark-maroon.png", alt: "warkah", height: "26" }),
+      h("div", { class: "brandbar" }, brandLock(),
         h("span", { class: "brandright" }, isSecured(slug) ? h("button", { class: "linkbtn", onclick: async () => { await store.signOut(); go(`/${slug}`); } }, t("Log keluar")) : null, langLinks())),
       h("header", { class: "bar" },
         h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(`/${slug}`) }, icon("back")),

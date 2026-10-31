@@ -750,6 +750,7 @@ body.site #app { max-width: none; box-shadow: none; }
 .site-head { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--hair); }
 .site-bar { display: flex; align-items: center; gap: 18px; min-height: 64px; }
 .site-logo { height: 30px; width: auto; display: block; }
+.brand-lock .brand-word.site-logo { height: 30px; }
 .site-nav { display: flex; gap: 22px; flex: 1; font-size: 0.9rem; font-weight: 500; }
 .site-nav a { color: var(--text2); }
 .site-nav a.on, .site-nav a:hover { color: var(--ink); text-decoration: none; }
@@ -914,6 +915,13 @@ body.site #app { max-width: none; box-shadow: none; }
 .slideshow .slide-top { transition: opacity 0.3s; }
 .slideshow:focus { outline: none; }
 .wall-start { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border: 0; padding: 24px; text-align: center; color: var(--on-ink); background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 70%, #000) 0%, color-mix(in srgb, var(--ink) 92%, #000) 100%), var(--cover, none) center / cover, var(--ink); cursor: pointer; }
+.ws-text { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.wall-start.has-photo { flex-direction: row; gap: 5vw; padding: 5vw; }
+.ws-photo { margin: 0; flex: 0 0 52%; padding: 1.1vw 1.1vw 0.7vw; background: #FBF6EE; box-shadow: 0 2vw 5vw rgba(0,0,0,0.45); transform: rotate(-1.4deg); }
+.ws-photo img { display: block; width: 100%; height: auto; }
+.ws-photo figcaption { padding-top: 0.8vw; font: italic 500 1.6vw/1 var(--f-display); color: var(--ink); text-align: center; }
+.wall-start.has-photo .ws-text { flex: 1; }
+@media (max-width: 760px) { .wall-start.has-photo { flex-direction: column; gap: 24px; } .ws-photo { flex-basis: auto; width: 86%; padding: 8px 8px 4px; } .ws-photo figcaption { font-size: 0.9rem; padding-top: 6px; } }
 .ws-names { font: italic 600 clamp(2.2rem, 7vw, 4.6rem)/1.05 var(--serif); }
 .ws-date { font-size: clamp(0.9rem, 2vw, 1.3rem); letter-spacing: 0.22em; text-transform: uppercase; color: var(--soft); }
 .ws-go { display: inline-flex; align-items: center; gap: 12px; margin-top: 18px; padding: 16px 34px; border-radius: 999px; background: #FBF6EE; color: var(--ink); font-size: 1.2rem; font-weight: 600; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.6); }
@@ -1438,6 +1446,10 @@ button.env-seal { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* ---------- couple and staff chrome: Warkah's own look, never the couple's colours ---------- */
 .brandbar { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 20px; border-bottom: 1px solid var(--hair); }
 .brandbar img { display: block; height: 26px; width: auto; }
+.brand-lock { display: inline-flex; align-items: center; gap: 10px; }
+.brand-lock .brand-seal { height: 44px; width: 44px; margin: -6px 0; }
+.brand-lock .brand-word { height: 26px; width: auto; }
+.site-foot .brand-lock .brand-seal { height: 52px; width: 52px; }
 .page.signin { display: flex; flex-direction: column; min-height: 100dvh; padding: 0; background: var(--c-cream); color: var(--c-ink); }
 .signbody { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 28px 24px 12px; }
 .signin .gold-eyebrow { color: var(--c-text-2); }

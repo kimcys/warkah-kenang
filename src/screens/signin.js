@@ -1,6 +1,7 @@
 import { h, icon } from "../lib/dom.js";
 import { langLinks, t } from "../lib/i18n.js";
 import { creditNode } from "../lib/credit.js";
+import { brandLock } from "../lib/brand.js";
 
 // Sign-in page for the couple and for Warkah staff, in Warkah's own look: cream paper, the wordmark, one action. Either a Google button
 // (Firebase events) or an emailed six-digit code (events in the new API). The code is valid for 10 minutes, can be asked for again after
@@ -25,7 +26,7 @@ export function signInView({ eyebrow, title, lead = t("Log masuk dengan e-mel Go
     } }, h("span", { class: "gmark" }, "G"), t("Log masuk dengan Google"))
   ];
   return h("main", { class: "page signin" },
-    h("div", { class: "brandbar" }, h("img", { src: "/brand/wordmark-maroon.png", alt: "warkah", height: "26" }), langLinks()),
+    h("div", { class: "brandbar" }, brandLock(), langLinks()),
     h("div", { class: "signbody" },
       eyebrow ? h("p", { class: "gold-eyebrow" }, eyebrow) : null,
       heading, leadEl,

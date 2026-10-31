@@ -3,6 +3,7 @@ import { getStore } from "../lib/store.js";
 import { printQr } from "../lib/qr.js";
 import { kenangUrl } from "../lib/events.js";
 import { t } from "../lib/i18n.js";
+import { sitePhoto } from "../lib/site-photos.js";
 import { toneOf } from "../lib/frames.js";
 import { totalReactions, REACTIONS, LEGACY_REACTIONS } from "../lib/reactions.js";
 import { captionOverlay } from "../lib/captions.js";
@@ -199,11 +200,18 @@ export function slideshow({ event, slug, go, mount }) {
     next();
   };
   const musicBtn = h("button", { class: "iconbtn dark", "aria-label": t("Muzik"), hidden: true, onclick: () => player.classList.toggle("away") }, "♪");
-  const overlay = h("button", { class: "wall-start", onclick: begin },
-    h("span", { class: "ws-names" }, `${event.couple.first} & ${event.couple.second}`),
-    h("span", { class: "ws-date" }, [event.dateLabel, event.hashtag].filter(Boolean).join(" · ")),
-    h("span", { class: "ws-go" }, icon("play"), t("Mula paparan")),
-    h("span", { class: "ws-hint" }, music ? t("Skrin penuh, kekal hidup dan muzik bermula") : t("Skrin penuh dan kekal hidup")));
+  // The demo wall has no cover of its own, so its start screen shows the website's real photo (sizes in site-photos.json); a couple's own
+  // event never borrows it: theirs shows their cover or nothing.
+  const demoPhoto = slug === "demo" && !event.coverUrl ? sitePhoto("tv") : null;
+  const overlay = h("button", { class: "wall-start" + (demoPhoto ? " has-photo" : ""), onclick: begin },
+    demoPhoto && h("figure", { class: "ws-photo" },
+      h("img", { src: demoPhoto.src, srcset: demoPhoto.srcset, sizes: "50vw", width: demoPhoto.width, height: demoPhoto.height, alt: demoPhoto.alt }),
+      h("figcaption", {}, "Aiman & Alyana")),
+    h("span", { class: "ws-text" },
+      h("span", { class: "ws-names" }, `${event.couple.first} & ${event.couple.second}`),
+      h("span", { class: "ws-date" }, [event.dateLabel, event.hashtag].filter(Boolean).join(" · ")),
+      h("span", { class: "ws-go" }, icon("play"), t("Mula paparan")),
+      h("span", { class: "ws-hint" }, music ? t("Skrin penuh, kekal hidup dan muzik bermula") : t("Skrin penuh dan kekal hidup"))));
   if (event.coverUrl) overlay.style.setProperty("--cover", `url(${JSON.stringify(event.coverUrl)})`);
   if (new URLSearchParams(location.search).has("auto")) setTimeout(begin, 300); // for a screen with no keyboard or mouse: tap-free start
 

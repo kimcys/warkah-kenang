@@ -5,6 +5,7 @@ import { phoneLabel, setPageMeta, whatsappLink } from "../lib/site.js";
 import { envelope } from "../lib/envelope.js";
 import { sitePhoto } from "../lib/site-photos.js";
 import { reducedMotion, setReducedMotion, storedMotion } from "../lib/motion.js";
+import { brandLock } from "../lib/brand.js";
 
 // The public pages: the home page (/) and the pricing page (/harga). They sell Warkah Kenang to couples; the couple's sign-up
 // and everything after it is at /app. Copy is Malay with English through t() (the switch in the top bar), like the guest pages.
@@ -28,7 +29,7 @@ const cta = (go, label, href = "/app", cls = "btn cream big") => h("a", { class:
 export function siteHeader({ go, rerender }, current) {
   return h("header", { class: "site-head" },
     h("div", { class: "site-wrap site-bar" },
-      link(go, "/", h("img", { class: "site-logo", src: "/brand/wordmark-maroon.png", alt: "Warkah Kenang" })),
+      link(go, "/", brandLock("maroon", "Warkah Kenang")),
       h("nav", { class: "site-nav", "aria-label": t("Menu utama") },
         link(go, "/#cara", t("Cara ia berfungsi")),
         h("a", { href: "/harga", class: current === "harga" ? "on" : "", onclick: (e) => { e.preventDefault(); go("/harga"); } }, t("Harga")),
@@ -40,7 +41,7 @@ export function siteFooter({ go }) {
   return h("footer", { class: "site-foot" },
     h("div", { class: "site-wrap foot-grid" },
       h("div", {},
-        h("img", { class: "site-logo", src: "/brand/wordmark-cream.png", alt: "Warkah" }),
+        brandLock("cream", "Warkah"),
         h("p", {}, t("Setiap jemputan, satu kenangan."))),
       h("div", {}, h("strong", {}, t("Laman")),
         link(go, "/", t("Utama")), link(go, "/harga", t("Harga")), link(go, "/privasi", t("Notis Privasi")), link(go, "/terma", t("Terma Perkhidmatan")), link(go, "/demo", t("Contoh dinding")), link(go, "/app", t("Log masuk pasangan")), link(go, "/join", t("Saya tetamu: masukkan kod"))),
@@ -158,14 +159,14 @@ function sampleSection() {
   return section("contoh", "", heading(t("Contoh sebenar"), t("Beginilah rupa kenangan anda"), t("Gambar sebenar daripada seorang pasangan, dalam bingkai jalur Warkah.")),
     h("figure", { class: "strip-sample" },
       h("div", { class: "ss-grid" }, photos.map((p) => h("img", { src: p.src, srcset: p.srcset, sizes: "(max-width: 760px) 42vw, 230px", width: 230, height: 230, alt: p.alt, loading: "lazy" }))),
-      h("figcaption", {}, t("Gambar dengan izin pasangan"))),
+      h("figcaption", {}, "Aiman & Alyana")),
     h("p", { class: "center more" }, t("Tetamu memilih bingkai dan susun atur sebelum menghantar. Jalur 1 hingga 6 gambar.")));
 }
 
 // The hero picture: a sample couple's envelope. It opens once per visit (about 1.6 s; a tap, a key or a scroll skips it), then three
 // notes land around it. With reduced motion, or on a return visit, it is simply open. Decorative, so hidden from screen readers.
 function heroArt() {
-  const credit = t("Gambar dengan izin pasangan");
+  const credit = "Aiman & Alyana";
   const letterPhoto = sitePhoto("letter"), printPhoto = sitePhoto("print");
   // With the real photos the letter carries a picture (no names: they are not the sample couple); without them, the sample letter.
   const env = envelope({ initials: "W", liner: "songket", size: 1.05, state: "closed",

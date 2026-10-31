@@ -10,6 +10,7 @@ import { staffView } from "./staff.js";
 import { editView } from "./edit.js";
 import { t, langLinks } from "../lib/i18n.js";
 import { whatsappLink } from "../lib/site.js";
+import { brandLock } from "../lib/brand.js";
 
 // The couple's own page at /app: sign in with an emailed code, create a wedding and its first event, then get the guest link,
 // QR code and event code. Needs the new API (VITE_API=1); the older backends create events in Studio.
@@ -20,7 +21,7 @@ export function account({ go, path = [] }) {
   const show = (...nodes) => { view.replaceChildren(...nodes); window.scrollTo(0, 0); };
   // Every account page carries Warkah's own bar (the wordmark, the language and the way out), then its own title row.
   const page = (...nodes) => h("main", { class: "page" },
-    h("div", { class: "brandbar" }, h("img", { src: "/brand/wordmark-maroon.png", alt: "warkah", height: "26" }),
+    h("div", { class: "brandbar" }, brandLock(),
       h("span", { class: "brandright" }, currentUser ? (currentUser.role === "admin" ? h("button", { class: "linkbtn", onclick: () => go("/app/admin") }, "Admin") : null) : null, currentUser ? signOut : null, langLinks())),
     ...nodes);
   // On a laptop the account pages use the whole window: "wide" pages fill it, "cols" pages flow into two columns, the rest (forms) stay a readable width.

@@ -20,6 +20,7 @@ MANIFEST = os.path.join(os.path.dirname(__file__), "..", "src", "lib", "site-pho
 SLOTS = {
     "letter": ("AAP-528.JPG", (0.0, 0.22, 1.0, 0.97), [640, 1280], "Pengantin lelaki dan perempuan di pelamin putih yang dihias bunga"),
     "print": ("AAP-499.JPG", (0.0, 0.05, 1.0, 0.883), [480, 960], "Pengantin berdiri bersama di hadapan hiasan bunga putih"),
+    "tv": ("AAP-503.JPG", (0.0, 0.15, 1.0, 0.99), [960, 1440], "Pengantin lelaki dan perempuan berpegangan tangan di hadapan pelamin bunga putih"),
     "strip1": ("AAP-316.JPG", (0.0, 0.05, 1.0, 0.717), [480, 960], "Pengantin memotong kek bersama"),
     "strip2": ("AAP-541.JPG", (0.0, 0.22, 1.0, 0.887), [480, 960], "Pengantin lelaki memegang tangan pengantin perempuan di atas sofa"),
     "strip3": ("AAP-580.JPG", (0.0, 0.20, 1.0, 0.867), [480, 960], "Pengantin lelaki dan perempuan berhadapan sambil memegang jambangan bunga"),
