@@ -69,6 +69,8 @@ Priority A = most of what you feel, B = clear improvement, C = polish.
 | 11 | Loading skeletons exist but are plain; no paper or ink feel while waiting | All | C |
 | 12 | Sounds and haptics (seal press, shutter, arrival) behind one switch | All | C |
 | 13 | Dark halls: works but is a palette swap, not designed as an evening version | All | C |
+| 14 | Create-event form, the QR page, Ubah butiran, `/app` home, dashboard and staff pages are over-boxed and plain (see section 7) | Couple and staff | A |
+| 15 | Guest page is a phone column on a laptop | Guest | B |
 
 ## 4. Why the build did not feel impressive (honest causes)
 
@@ -93,7 +95,32 @@ Change:
 7. **Prototype on a phone**, not in a design canvas: the designer should ship a clickable prototype that runs in a mobile browser at 60 fps, so feel is judged on hardware.
 8. **Performance budget**: first guest paint under 2 s on 4G, motion at 60 fps on a 3 GB phone, total JS under the current size plus one animation library at most.
 
-## 6. What I can do next
+
+## 7. Pages you called out as boring and over-boxed
+
+Screenshots of each page are in `gap/`. Common cause on all of them: **every group of content sits in its own rounded cream card with a thin border, every field is the same tall rounded input, every action is a full-width button or an underlined link.** With nothing larger than 2 type sizes and no photography or illustration, the eye has nowhere to go.
+
+| Page | What is wrong | Image |
+|---|---|---|
+| Create wedding form (first run) | One long column of 6 identical inputs and helper text under each. No steps, no preview of what the guest page will look like, no feeling that something beautiful is being made. The custom link field and the date field have the same weight as the names. | `built-create-form-laptop.jpg`, `built-create-form-phone.jpg` |
+| "Your event is ready" (QR) page | The biggest moment of the whole setup is a stack of boxes: seal, white card, plain black QR, URL box, a table of code/hashtag/date, a bullet list of the plan, then **five stacked outline buttons** with equal weight. No celebration, no styled QR, no clear next step, nothing to share or print right here. | `built-ready-qr-phone.jpg` |
+| Guest page (halaman tetamu) | On a phone it is a good start (envelope), but below it the strip of recent prints is placeholder art and the rest is chips and rows. **On a laptop it is a thin phone column in the middle of an empty cream field.** No wow when a guest opens it. | `built-guest-page-laptop.jpg` |
+| Couple dashboard (admin pages) | A left nav, a banner, a big maroon number, four equal stat cards and four equal tool cards. Nothing tells you what matters today. Large empty area below. No live feeling on the day. | `built-dashboard-laptop.jpg` |
+| Staff page (admin) | Two identical cards per couple, each a form with two inputs and a button, repeated for each package. Dense, no scan hierarchy; test accounts look the same as real ones. | `built-staff-page-laptop.jpg` |
+| Ubah butiran (editor) | Everything in boxes inside boxes: link card, couple card, event card; all long forms; the live preview is far away. Fields with the same weight for essential (names, date) and rare (address, hashtag). | `built-editor-laptop.jpg`, `built-edit-details-phone.jpg` |
+| `/app` home (Majlis saya) | A grid of cards listing every event with three text links and two more underlined links in a footer. No photo, no status at a glance, no "what should I do next". Empty right half. | `built-app-home-laptop.jpg` |
+
+### What "less boxed, more wow" should mean (to put in the brief)
+
+- **Fewer containers.** Group with whitespace, a large heading and a hairline, not a card around each group. One card at most per screen, used for the thing that matters.
+- **Forms as a conversation.** One question at a time (or two), with a large serif prompt ("Siapa nama pengantin?"), a live preview of the invitation or guest page filling in on the side or above, and a progress mark shaped like the envelope or seal. Defaults chosen for them; optional fields hidden until asked.
+- **The QR page as a celebration.** The envelope opens and the seal presses, the QR appears printed on a real-looking card or standee, big "Cetak" and "Kongsi" actions, one clear next step ("Pilih rupa halaman"), the rest in a quiet list.
+- **Guest page on a laptop** as a designed layout (for guests who open the link on a computer or a TV browser), not a phone column in a field.
+- **Dashboard with a point of view.** Lead with "what needs you now" and "what is happening", show the latest photos large, live arrivals, the day countdown. Tools as a quiet row, not four equal tiles.
+- **Staff page built for speed.** Search first, one result, one confirm.
+- **Home as a shelf of invitations.** Each wedding as a small envelope or card with its cover photo, status, and one primary action.
+
+## 8. What I can do next
 
 - **Quick wins now, no new design** (about 1 to 2 days): a real demo photo set across the demo event, camera frame swipe and mode tabs, View Transitions between guest screens, TV start ceremony per spec, a heavier "send" moment.
 - **Full revamp** (needs the new brief in section 5): rebuild the guest loop and the couple workspace as journeys, with a real prototype first.
