@@ -2384,3 +2384,6 @@ html[data-reduce-motion] body[data-deco] #app::before, html[data-reduce-motion] 
 /* the credit sits at the bottom centre of the screen, even on a short page */
 .page:has(> .warkah-credit), .pw:has(> .warkah-credit) { display: flex; flex-direction: column; min-height: 100dvh; }
 .pw:has(> .warkah-credit) { padding-bottom: 96px; }
+
+/* on a laptop the opening covers the whole window, so the photo and the page beside it only show once the envelope is open */
+@media (min-width: 900px) { .ho { left: 0; width: 100vw; transform: none; } .gl-wide.opening .gl-hero-img, .gl-wide.opening .gl-hero-shade, .gl-wide.opening .gl-body2 { visibility: hidden; } }
