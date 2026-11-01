@@ -13,6 +13,8 @@ import { marketingOn } from "../lib/site.js";
 import { FRAME_NAMES, framesFor, isStripFrame } from "../lib/frame-list.js";
 import { STRIP_MAX, defaultLayoutFor, layoutFor, layoutsFor, normalizedCells } from "../lib/strip-layouts.js";
 import { capacityView, uploadError } from "../lib/guest-errors.js";
+import { play } from "../lib/sound.js";
+import { postmarkSend, postNote } from "../lib/postmark-send.js";
 import { consentRecord, needsTick, rememberTick } from "../lib/consent.js";
 import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
 import { reducedMotion } from "../lib/motion.js";
@@ -294,16 +296,56 @@ export function create({ event, slug, go, mount, rerender }) {
         h("div", { class: "counts" }, [...Array(maxStrip)].map((_, i) => i + 1).map((n) => h("button", { type: "button", class: state.stripCount === n ? "on" : "", "aria-pressed": String(state.stripCount === n), "aria-label": t("{n} gambar", { n }), onclick: () => pick(n) }, String(n)))),
         layoutPicker(state.stripCount, state.stripLayout, (id) => { state.stripLayout = id; drawStripCounts(); }));
     };
-    const frameBar = h("div", { class: "framebar" });
-    const drawFrames = () => { frameBar.replaceChildren(...FRAMES().map(([k, label]) => frameThumb(k, label, state.frame === k, () => {
+    // The frame is part of the shot (v2): swipe the viewfinder, tap the arrows, or use the dots to change it. The strip layouts stay under it.
+    const frameName = h("span", { class: "fp-name" });
+    const dots = h("div", { class: "framedots", "aria-hidden": "true" }, enabled.map(() => h("i")));
+    const frameIdx = () => Math.max(0, enabled.indexOf(state.frame));
+    const drawFrames = () => {
+      frameName.textContent = t(FRAME_NAMES[state.frame]);
+      [...dots.children].forEach((d, i) => d.classList.toggle("on", i === frameIdx()));
+    };
+    const slideIn = (dir) => { // the new frame arrives from the side it was swiped towards
+      overlay.style.transition = "none"; overlay.style.transform = `translateX(${dir * 40}px)`; overlay.style.opacity = "0.3";
+      void overlay.offsetWidth;
+      overlay.style.transition = ""; overlay.style.transform = ""; overlay.style.opacity = "";
+    };
+    const selectFrame = (k) => {
       const wasStrip = isStrip();
       state.frame = k; state.photos = [];
       state.type = isStrip(k) ? "strip" : "photo";
       // choosing a strip starts at 2 photos (a strip of one is still possible with the 1 button); changing between strips keeps the count
       state.stripCount = isStrip(k) ? (wasStrip ? Math.min(Math.max(state.stripCount, 1), maxStrip) : Math.min(Math.max(2, 1), maxStrip)) : 1;
       state.stripLayout = layoutFor(state.stripCount, state.stripLayout).id;
-      drawFrames(); drawStripCounts(); drawOverlay();
-    }))); reveal(frameBar); };
+      drawFrames(); drawStripCounts(); drawOverlay(); drawModes();
+    };
+    const goFrame = (step) => { const n = enabled.length; if (n < 2) return; selectFrame(enabled[(frameIdx() + step + n) % n]); slideIn(step); play("tick"); };
+    const prevBtn = h("button", { type: "button", class: "fp-arrow", "aria-label": t("Bingkai sebelum"), onclick: () => goFrame(-1) }, icon("back"));
+    const nextBtn = h("button", { type: "button", class: "fp-arrow", "aria-label": t("Bingkai seterusnya"), onclick: () => goFrame(1) }, icon("forward"));
+    const framePicker = h("div", { class: "framepicker", hidden: enabled.length < 2 }, h("div", { class: "framepill" }, prevBtn, frameName, nextBtn), dots, h("p", { class: "fp-hint" }, t("Leret untuk tukar bingkai")));
+    const swipe = (view) => {
+      let x0 = null; let dx = 0;
+      view.style.touchAction = "pan-y";
+      view.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; x0 = e.clientX; dx = 0; try { view.setPointerCapture(e.pointerId); } catch { /* not every browser allows it */ } });
+      view.addEventListener("pointermove", (e) => { if (x0 == null) return; dx = e.clientX - x0; overlay.style.transition = "none"; overlay.style.transform = `translateX(${dx}px)`; overlay.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 260)); });
+      const end = () => { if (x0 == null) return; const d = dx; x0 = null; overlay.style.transition = ""; if (Math.abs(d) > 50) goFrame(d < 0 ? 1 : -1); else { overlay.style.transform = ""; overlay.style.opacity = ""; } };
+      view.addEventListener("pointerup", end); view.addEventListener("pointercancel", end);
+    };
+    // The modes: photo and strip here, boomerang and video on their own camera. A mode the package or event lacks is shown locked and says why.
+    const MODES = [["photo", "Gambar", true, ""], ["strip", "Jalur", stripEnabled, "Jalur: tiada dalam majlis ini"], ["boomerang", "Boomerang", feature(event, "boomerang"), "Boomerang: Dalam pakej Penuh"], ["video", "Video", feature(event, "video"), "Video: tiada dalam majlis ini"]];
+    const modeBar = h("div", { class: "modetabs", role: "group", "aria-label": t("Mod kamera") });
+    const drawModes = () => {
+      const now = isStrip() ? "strip" : "photo";
+      modeBar.replaceChildren(...MODES.map(([id, label, ok, why]) => h("button", { type: "button", class: `mt${id === now ? " on" : ""}${ok ? "" : " locked"}`, "aria-pressed": String(id === now), "aria-disabled": ok ? null : "true",
+        onclick: () => {
+          if (!ok) { toast(t(why), "lock"); return; }
+          if (id === "boomerang" || id === "video") { stop(); clipCamera(id); return; }
+          if (id === now) return;
+          selectFrame(id === "strip" ? enabled.find(isStripFrame) : enabled.find((f) => !isStripFrame(f)) || "polaroid");
+        } }, t(label), ok ? null : icon("lock"))));
+    };
+    const left = h("span", { class: "cam-left", hidden: true });
+    getStore().capacity?.(slug)?.then((cap) => { const v = capacityView(cap); if (v.label && !v.photosBlocked) { left.textContent = t(v.label, v.labelVars); left.hidden = false; } }).catch(() => {});
+    const flash = h("i", { class: "cam-flash", "aria-hidden": "true" });
 
     const shoot = async () => {
       if (!stream || busy) return;
@@ -312,9 +354,10 @@ export function create({ event, slug, go, mount, rerender }) {
         if (state.timer) {
           await runCountdown(state.timer, count, {
             loud: state.group,
-            onTick: (s) => { if (state.group) { hint.hidden = false; hint.textContent = s === 0 ? "" : s <= 3 ? t("Senyum!") : t("Rapatkan semua dalam bingkai. Pemasa {n} saat untuk kumpulan.", { n: state.timer }); } }
+            onTick: (s) => { if (!state.group && s > 0) play("tick"); if (state.group) { hint.hidden = false; hint.textContent = s === 0 ? "" : s <= 3 ? t("Senyum!") : t("Rapatkan semua dalam bingkai. Pemasa {n} saat untuk kumpulan.", { n: state.timer }); } }
           });
         }
+        play("shutter"); flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
         state.photos.push(grab());
         const need = state.type === "strip" ? state.stripCount : 1;
         if (state.photos.length >= need) { stop(); frameStep(); return; }
@@ -328,11 +371,11 @@ export function create({ event, slug, go, mount, rerender }) {
     camShell({
       back: choose,
       chips: [timerChip, groupChip],
-      view: h("div", { class: "camview" }, video, overlay, hint, count, info),
-      middle: h("div", { class: "camdock" }, stripCounts, frameBar),
-      controls: h("div", { class: "shutterrow" }, gallery, shutter, flip)
+      view: (() => { const v = h("div", { class: "camview" }, video, overlay, flash, left, hint, count, info); swipe(v); return v; })(),
+      middle: h("div", { class: "camdock" }, framePicker, stripCounts),
+      controls: h("div", { class: "camctl" }, modeBar, h("div", { class: "shutterrow" }, gallery, shutter, flip))
     });
-    drawChips(); drawFrames(); drawStripCounts(); drawOverlay(); showGroupHint();
+    drawChips(); drawFrames(); drawStripCounts(); drawOverlay(); drawModes(); showGroupHint();
     start();
   }
 
@@ -711,12 +754,10 @@ export function create({ event, slug, go, mount, rerender }) {
     const reduced = reducedMotion();
     const status = h("p", { class: "ty-status", role: "status" }, h("span", { class: "dots", "aria-hidden": "true" }), t("Menghantar…"));
     const extra = h("div", { class: "ty-extra" });
-    const env = envelope({ size: 0.38, state: "out", initials: initialsOf(event.couple.first, event.couple.second), liner: linerFor(event.theme?.decoration),
-      letter: isPhoto ? { photo: heroUrl, names: [event.couple.first, event.couple.second] } : { eyebrow: "", names: [event.couple.first, event.couple.second] } });
     const hero = isCard ? h("div", { class: `wishprev tilt tone-${state.tone}` }, h("div", { class: "wishin" }, h("span", { class: "orn", "aria-hidden": "true" }, "“"), h("p", {}, state.message), h("i", { class: "wr" }), h("b", {}, from || t("Tetamu"))))
       : isClip ? h("div", { class: "print dark tilt" }, h("video", { src: heroUrl, muted: true, loop: true, autoplay: true, playsinline: true }))
       : type === "voice" ? h("div", { class: "print dark tilt voicecard" }, icon("mic"))
-      : heroUrl ? h("div", { class: `ty-print${reduced ? "" : " developing"}` }, h("img", { src: heroUrl, alt: "" }), h("i", { class: "dev", "aria-hidden": "true" }), h("i", { class: "warm", "aria-hidden": "true" }), h("span", { class: "cap" }, from ? `${from} · ${event.dateLabel || ""}` : event.dateLabel || "")) : null;
+      : heroUrl ? h("div", { class: `ty-print${reduced ? "" : " pre"}` }, h("img", { src: heroUrl, alt: "" }), h("i", { class: "dev", "aria-hidden": "true" }), h("i", { class: "warm", "aria-hidden": "true" }), h("span", { class: "cap" }, from ? `${from} · ${event.dateLabel || ""}` : event.dateLabel || "")) : null;
     const saveRaw = async () => {
       if (card) return shareOrSave(await messageCard(card), "ucapan.jpg", hashtagLine);
       if (mine) return shareOrSave(mine, isClip ? `kenangan.${clipExt(mine)}` : "kenangan.jpg", hashtagLine);
@@ -729,7 +770,7 @@ export function create({ event, slug, go, mount, rerender }) {
     const another = h("button", { class: "btn primary", onclick: () => { state.clientId = null; choose(); } }, icon("camera"), t("Hantar satu lagi"));
     set(
       h("div", { class: "ty" },
-        h("div", { class: "ty-env" }, env.el),
+        h("img", { class: "ty-seal", src: "/brand/seal.png", alt: "", width: 56, height: 56 }),
         h("h1", {}, t("Kenangan anda telah dimeterai")),
         status,
         hero,
@@ -753,7 +794,12 @@ export function create({ event, slug, go, mount, rerender }) {
               btn.disabled = false; btn.textContent = t("Kongsi ke Story");
             } }, t("Kongsi ke Story")),
             h("button", { class: "hh-link", onclick: saveRaw }, t("Simpan"))) : null)));
-    env.play("send");
+    // The postmark ceremony (v2) plays over the thank-you while the request is already on its way; the print starts to develop when it ends.
+    if (!reduced) {
+      const ps = postmarkSend({ image: isPhoto ? heroUrl : "", names, note: postNote({ type, message: state.message, t }), from, forLabel: t("Untuk"), fromLabel: t("Daripada"), sentLabel: t("DIHANTAR"), slotLabel: t("Peti kenangan") });
+      root.append(ps.el);
+      ps.run().then(() => { const pr = root.querySelector(".ty-print"); if (pr) { pr.classList.remove("pre"); pr.classList.add("developing"); } });
+    }
     const finish = async (id) => {
       const mineEntry = id ? { id, type, name: state.name, message: type === "message" ? state.message : "", frame: type === "message" ? state.tone : "", thumb: "" } : null;
       const thumbP = mineEntry && isPhoto && mine ? thumbOf(mine) : Promise.resolve("");

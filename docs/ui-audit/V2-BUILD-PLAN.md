@@ -45,7 +45,7 @@ Each phase ends with: tests and type check green, a browser run-through at 390 a
 ### Phase 0. Foundations
 Port `warkah-ui.js` icons into `src/lib/icons.js` (one `icon(name, size)`), replacing the current icon helper everywhere without changing screens yet. Motion tokens and the 10 rules as CSS variables and small helpers (`press`, `ink line`, `float`, `parallax`, `reveal`) with the reduced-motion fallbacks. Toast component (one at a time, 2.4 s, `role=status`). One sound-and-haptics switch (off by default, stored on the device) with synthesised chime, thump and shutter. Add the extra photo slots to `scripts/site-photos.py` (cake, hands, park, pelamin wide, black-and-white steps) and upload. Commit the v2 design files to `docs/ui-audit/v2/` (without the 2.5 MB screenshots and the 884 KB duplicate photos). Icon review board page for you to sign off (internal route, not linked).
 
-### Phase 1. Guest hero moments (the core loop)
+### Phase 1. Guest hero moments (the core loop)  [built on branch revamp-v2; see docs/PHONE-TEST.md for the real-phone checks]
 Opening A (2.4 s, skippable) on the landing, with the cover photo filling the screen and staying as the top image. Camera as a full screen: swipeable frames, arrows, frame and names in the shot, mode tabs, locked modes, shots-left, flash and timer chips. Send B (postmark and "Peti kenangan", 1.95 s) with the request starting at the tap. Thank-you develop. One shot from landing to thank-you: transitions between the screens with the View Transitions API where supported, a plain fade otherwise. Real-phone items from `docs/PHONE-TEST.md` apply here.
 
 ### Phase 2. The wall as a washing line

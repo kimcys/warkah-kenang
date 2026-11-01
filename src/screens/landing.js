@@ -8,6 +8,7 @@ import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
 import { reducedMotion } from "../lib/motion.js";
 import { creditNode } from "../lib/credit.js";
 import { sitePhoto } from "../lib/site-photos.js";
+import { heroOpen } from "../lib/hero-open.js";
 
 // Landing (what a guest sees after scanning the QR): the couple's letter on its envelope, one action under it, and the latest
 // memories as small prints. When the couple has turned the welcome on, the envelope is closed first and opens once per visit.
@@ -29,7 +30,10 @@ export function landing({ event, slug, go, rerender }) {
   const welcome = Boolean(event.welcomeScreen) && (forced || !seen);
 
   // The demo has no cover of its own, so it shows the website's real photo; a couple's own page shows their cover or none.
-  const demoCover = slug === "demo" && !event.coverUrl ? sitePhoto("letter") : null;
+  const demoCover = slug === "demo" && !event.coverUrl ? sitePhoto("hands-stage") : null;
+  // With a cover photo the page opens on the photo itself (v2): the opening is the seal breaking and the photo growing to fill the top.
+  const photo = event.coverUrl ? { src: event.coverUrl, srcset: null, alt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }) } : demoCover ? { src: demoCover.src, srcset: demoCover.srcset, alt: demoCover.alt } : null;
+  const classic = welcome && !photo; // the opening on an envelope of text, for a page with no photo
   const env = envelope({
     initials, liner: linerFor(event.theme?.decoration),
     state: welcome ? "closed" : "out",
@@ -64,7 +68,7 @@ export function landing({ event, slug, go, rerender }) {
   const primary = closed
     ? h("button", { class: "btn primary", onclick: () => go(`/${slug}/wall`) }, icon("images"), t("Lihat dinding kenangan"))
     : h("button", { class: "btn primary", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Cipta kenangan"));
-  const body = h("div", { class: `gl-body${welcome ? " pending" : ""}`, inert: welcome ? true : null },
+  const body = h("div", { class: `gl-body${classic ? " pending" : ""}`, inert: classic ? true : null },
     when ? h("p", { class: "gl-when" }, when) : null,
     primary,
     closed ? h("div", { class: "gl-note" }, icon("lock"), h("span", {}, t("Pengantin telah menutup muat naik. Anda masih boleh melihat dinding dan memberi reaksi."))) : null,
@@ -73,12 +77,12 @@ export function landing({ event, slug, go, rerender }) {
     creditNode(t("Kad oleh warkah · warkah.web.app")));
 
   // ---- the welcome opening ----
-  const intro = welcome ? h("div", { class: "gl-intro" },
+  const intro = classic ? h("div", { class: "gl-intro" },
     h("span", { class: "eb" }, eyebrow.map((line) => h("span", {}, line))), h("span", { class: "from" }, t("Sepucuk warkah daripada")),
     h("span", { class: "nm" }, couple.first, " ", h("i", {}, "&"), " ", couple.second)) : null;
-  const skip = welcome ? h("button", { class: "skip", onclick: () => open(true) }, t("Langkau")) : h("span", {});
-  const openBtn = welcome ? h("button", { class: "btn primary", onclick: () => open() }, t("Buka warkah")) : null;
-  const overlay = welcome ? h("div", { class: "gl-welcome" }, openBtn, h("span", { class: "hint" }, t("atau ketik meterai pada sampul")), creditNode(t("Kad oleh warkah"))) : null;
+  const skip = classic ? h("button", { class: "skip", onclick: () => open(true) }, t("Langkau")) : h("span", {});
+  const openBtn = classic ? h("button", { class: "btn primary", onclick: () => open() }, t("Buka warkah")) : null;
+  const overlay = classic ? h("div", { class: "gl-welcome" }, openBtn, h("span", { class: "hint" }, t("atau ketik meterai pada sampul")), creditNode(t("Kad oleh warkah"))) : null;
 
   let player = null, opened = false;
   const reveal = () => { body.removeAttribute("inert"); body.classList.remove("pending"); };
@@ -95,6 +99,34 @@ export function landing({ event, slug, go, rerender }) {
     setTimeout(() => body.classList.remove("pending"), 900);
     const jump = () => { player?.finish(); reveal(); main.removeEventListener("pointerdown", jump); };
     main.addEventListener("pointerdown", jump, { once: true });
+  }
+
+
+  // ---- the photo page (v2): the cover photo is the hero ----
+  if (photo) {
+    const line = event.welcome || t("Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.");
+    const heroText = h("div", { class: "gl-hero-text" },
+      h("span", { class: "eb" }, eyebrow.join(" · ")),
+      h("span", { class: "nm" }, couple.first, " ", h("i", {}, "&"), " ", couple.second),
+      event.hashtag ? h("span", { class: "tg" }, event.hashtag) : null);
+    const hero = h("header", { class: "gl-hero" },
+      h("img", { class: "gl-hero-img", src: photo.src, srcset: photo.srcset || null, sizes: "(min-width: 480px) 480px, 100vw", alt: photo.alt, fetchpriority: "high", draggable: "false" }),
+      h("div", { class: "gl-hero-shade" }),
+      h("div", { class: "gl-hero-bar" }, langSwitch(rerender)),
+      heroText);
+    const pageBody = h("div", { class: "gl-body gl-body2" }, h("p", { class: "gl-line" }, line), body.querySelector(".btn.primary"), ...[...body.children].filter((c) => !c.classList.contains("btn")));
+    const page = h("main", { class: `gl gl-photo${welcome && !reduced ? " opening" : ""}` }, hero, pageBody);
+    if (welcome && !reduced) {
+      try { sessionStorage.setItem(seenKey, "1"); } catch { /* private mode */ }
+      const opening = heroOpen({
+        photo: photo.src, srcset: photo.srcset, alt: photo.alt, names: [couple.first, couple.second], eyebrow: t("Warkah untuk anda"), dateLabel: event.dateLabel || "",
+        hint: t("Ketik meterai untuk membuka"), openLabel: t("Buka warkah"), skipLabel: t("Langkau"), credit: creditNode(t("Kad oleh warkah")), heroEl: hero,
+        onDone: () => { page.classList.remove("opening"); hero.inert = false; pageBody.inert = false; }
+      });
+      hero.inert = true; pageBody.inert = true; // the page waits behind the opening (it keeps its place for the photo to grow into)
+      page.append(opening.el);
+    }
+    return page;
   }
 
   const main = h("main", { class: "gl" },

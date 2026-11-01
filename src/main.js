@@ -8,6 +8,7 @@ import { create } from "./screens/create.js";
 import { wall } from "./screens/wall.js";
 import { admin } from "./screens/admin.js";
 import { board } from "./screens/board.js";
+import { reducedMotion } from "./lib/motion.js";
 import { slideshow } from "./screens/slideshow.js";
 import { standee } from "./screens/standee.js";
 import { keepsake } from "./screens/keepsake.js";
@@ -29,9 +30,15 @@ const app = document.getElementById("app");
 let current = { cleanup: null };
 let renderToken = 0;
 
+// Between the guest's own pages (the event page, the camera, the wall, the quiz) the old page cross-fades into the new one (the View
+// Transitions API where the browser has it; otherwise, and with reduced motion, an instant swap). The couple's and staff's pages stay instant.
+const GUEST_SCREENS = new Set(["", "create", "wall", "quiz"]);
+const guestPath = (p) => { const [slug = "", screen = ""] = new URL(p, location.origin).pathname.split("/").filter(Boolean); return slug && !["app", "w", "join", "studio", "papan", "harga", "privasi", "terma"].includes(slug) && GUEST_SCREENS.has(screen) ? slug : null; };
 export function go(path) {
-  history.pushState({}, "", path);
-  render();
+  const swap = () => { history.pushState({}, "", path); return render(); };
+  const from = guestPath(location.pathname); const to = guestPath(path);
+  if (typeof document.startViewTransition === "function" && !reducedMotion() && from && from === to) document.startViewTransition(swap);
+  else swap();
 }
 window.addEventListener("popstate", render);
 

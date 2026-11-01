@@ -240,3 +240,14 @@ For each `[!]`, send me:
 
 Test weddings, memories and users stay in the staging database (memories are removed by the daily job once a wall closes, but wedding and user rows are not). Tell me the emails you used and I will delete their data. Do not
 delete anything yourself from the database.
+
+## v2 phase 1: the guest loop (letter opening, camera, postmark send)
+
+Do these on a real iPhone (Safari) and a real Android phone (Chrome), on mobile data.
+
+1. **Opening.** Open an event page that has a cover photo and the welcome screen on (add `?welcome` to the link to force it). Tap the seal: it breaks in two, the flap opens, the card rises, the photo grows to fill the top, and the page is usable within about 2.4 s. Try the "Langkau" link and a tap anywhere during the animation: both must jump to the finished page. Turn on "Reduce motion" in the phone settings: no animation should play and the page must appear at once.
+2. **Camera swipe.** Swipe the viewfinder left and right: the frame changes, the page does not scroll sideways, a vertical scroll still works. The arrows and the dots do the same. Check the frame name and the date are inside the photo that is taken.
+3. **Mode tabs.** Gambar and Jalur switch in place. Boomerang and Video open their own camera when the event has them; when it has not, the tab shows a lock and a short message.
+4. **Hantar.** Tap "Hantar": the print turns over, gets a postmark and drops into "Peti kenangan", then the thank-you appears and the photo develops. Turn on airplane mode before tapping: the send must still queue (the usual offline notice), and the ceremony must not hang. Tap anywhere during it: it skips to the thank-you.
+5. **Sound and vibration.** On the home page of the review board (`/papan`) switch sound on: the first tap is what lets iPhone play sound. Check the thump, shutter and stamp are soft enough for a quiet room. Android should also vibrate lightly on the thump and stamp.
+6. **Page transitions.** Going from the event page to the camera and to the wall cross-fades (Safari 18 and Chrome). Older Safari simply swaps the page.
