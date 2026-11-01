@@ -28,7 +28,8 @@ export const SEQUENCES = {
 
 /** The page decoration the couple chose, as the lining of the envelope. */
 export const LINERS = { minimal: "plain", botanical: "botani", paper: "kertas", songket: "songket", floral: "botani", geometric: "geo", sparkle: "spark", lace: "kertas", waves: "wave" };
-export const linerFor = () => "plain"; // page decorations are retired: the lining is always the plain one
+/** @param {string=} _decoration */
+export const linerFor = (_decoration) => "plain"; // page decorations are retired: the lining is always the plain one
 
 /** "Aiman" and "Alyana" as "A·A". */
 export const initialsOf = (first, second) => `${[...String(first || "")][0] || ""}·${[...String(second || "")][0] || ""}`.toUpperCase();
