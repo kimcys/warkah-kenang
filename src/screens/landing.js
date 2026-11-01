@@ -23,12 +23,12 @@ export function landing({ event, slug, go, rerender }) {
   const hasQuiz = quizFor(event, getStore().getSettings?.(slug)).length;
   const closed = event.uploadsOpen === false; // legacy events do not send this, so only an explicit false counts
 
-  // The welcome opening: shown once per visit (the preview forces it).
+  // The welcome opening: every guest sees it when they arrive, once per visit (the preview forces it). It no longer depends on a setting.
   const forced = new URLSearchParams(location.search).has("welcome");
   const seenKey = `kenang-welcome-${slug}`;
   let seen = false;
   try { seen = sessionStorage.getItem(seenKey) === "1"; } catch { /* private mode */ }
-  const welcome = Boolean(event.welcomeScreen) && (forced || !seen);
+  const welcome = forced || !seen;
 
   // The demo has no cover of its own, so it shows the website's real photo; a couple's own page shows their cover or none.
   const demoCover = slug === "demo" && !event.coverUrl ? sitePhoto("hands-stage") : null;

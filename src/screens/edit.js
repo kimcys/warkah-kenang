@@ -219,7 +219,7 @@ export async function editView(ctx, weddingId, { tab: startTab = "details" } = {
       h("p", { class: "muted" }, t("Pautan:"), " ", h("code", {}, `/${e.slug}`), t("(tidak boleh ditukar kerana ia ada pada kod QR)")),
       h("p", { class: "muted" }, t("Gambar muka depan (dipaparkan di halaman tetamu)")), coverBox, coverFile,
       ef.name.node, ef.date.node, ef.time.node, ef.location.node, ef.hashtag.node, ef.welcome.node,
-      h("label", { class: "consent slim" }, welcomeScreen, h("span", {}, t("Papar skrin sambutan dahulu (nama anda, ucapan dan butang Masuk) sebelum halaman tetamu"))),
+      
       h("label", { class: "consent slim" }, uploads, h("span", {}, t("Tetamu boleh menghantar kenangan. Matikan untuk berhenti menerima kenangan baharu; dinding masih boleh dilihat."))),
       err,
       h("div", { class: "btnrow" }, h("button", { class: "hh-link", onclick: () => window.open(`/${e.slug}`, "_blank", "noopener") }, t("Lihat halaman tetamu")), del));
