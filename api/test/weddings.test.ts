@@ -157,6 +157,11 @@ describe("events", () => {
     expect((await h.call("PATCH", `/api/events/${event.id}`, { settings: { autoApprove: "everything" } }, cookie)).status).toBe(400);
     expect((await h.call("PATCH", `/api/events/${event.id}`, { settings: { quiz: [{ q: "Q?", options: ["a", "b"], answer: 2 }] } }, cookie)).status).toBe(400);
     expect((await h.call("PATCH", `/api/events/${event.id}`, { settings: { quiz: [{ q: "Q?", options: ["a", "b"], answer: 1 }] } }, cookie)).status).toBe(200);
+    // the dashboard sends the "note shown after answering" with a question, and guests must get it back
+    const withNote = await h.call("PATCH", `/api/events/${event.id}`, { settings: { quiz: [{ q: "Di mana kami berjumpa?", options: ["Kolej", "Pejabat"], answer: 1, note: "Di pejabat!" }] } }, cookie);
+    expect(withNote.status).toBe(200);
+    const guestView = (await h.json(await h.call("GET", `/api/e/${event.slug}`))).event;
+    expect(guestView.quiz).toEqual([{ q: "Di mana kami berjumpa?", options: ["Kolej", "Pejabat"], answer: 1, note: "Di pejabat!" }]);
     expect((await h.call("PATCH", `/api/events/${event.id}`, { settings: { owners: ["x@y.com"] } }, cookie)).status).toBe(400);
   });
 

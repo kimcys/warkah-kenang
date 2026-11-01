@@ -100,7 +100,7 @@ export const SettingsSchema = v.strictObject({
     v.pipe(
       v.array(
         v.pipe(
-          v.strictObject({ q: Line, options: v.pipe(v.array(Line), v.minLength(2), v.maxLength(4)), answer: v.pipe(v.number(), v.integer(), v.minValue(0)) }),
+          v.strictObject({ q: Line, options: v.pipe(v.array(Line), v.minLength(2), v.maxLength(4)), answer: v.pipe(v.number(), v.integer(), v.minValue(0)), note: v.optional(Line) }),
           v.check((q) => q.answer < q.options.length, "answer out of range")
         )
       ),

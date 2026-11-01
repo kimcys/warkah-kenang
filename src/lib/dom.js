@@ -46,6 +46,8 @@ const LEGACY = {
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   play: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>',
   stop: '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',
+  pause: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>',
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   share: '<path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/>',
   check: '<path d="M5 12l5 5 9-10"/>',

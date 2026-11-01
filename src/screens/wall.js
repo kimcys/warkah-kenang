@@ -17,6 +17,7 @@ import { confirmDialog } from "../lib/confirm.js";
 import { commentsReadable, moderationActions } from "../lib/review.js";
 import { quizFor } from "../lib/quiz.js";
 import { readMine, mergeMine } from "../lib/mine.js";
+import { openPlayer } from "../lib/wall-player.js";
 
 const isPhoto = (m) => m.type === "photo" || m.type === "strip";
 const isClip = (m) => m.type === "video" || m.type === "boomerang";
@@ -145,7 +146,8 @@ export function openMemorySheet(m, { slug, event, moderate = false, onChange = (
 
 /* ---------- one memory on the wall: a print on a table ---------- */
 const TILTS = [-1.4, 1.1, -0.7, 1.5, -1.1, 0.6, -1.6, 0.9];
-const CHUNK = 30; // how many prints are put on the table at a time; more are added as the guest scrolls down
+const ROW = 9; // prints on one rope
+const CHUNK = 27; // how many prints are put on the table at a time; more are added as the guest scrolls down
 
 const subOf = (m) => (m.waiting ? t("Menunggu kelulusan · hanya anda nampak") : m.mine ? t("Baru · anda") : m.source === "couple" && m.message ? m.message : ago(m.createdAt));
 
@@ -264,6 +266,13 @@ export function wall({ event, slug, go, rerender, mount }) {
   };
 
   const countLine = h("span", { class: "sub" }, names);
+  const hint = h("span", { class: "pw-hint" }, icon("swipe"), t("Seret tali · ketik untuk lihat"));
+  const playAll = (start = 0) => {
+    const list = items.filter((m) => !m.waiting && (m.mediaUrl || m.type === "message")).reverse(); // oldest first
+    if (!list.length) { toast(t("Belum ada kenangan untuk dimainkan.")); return; }
+    openPlayer({ list, event, start, tone: toneOf, onAdd: uploadsOpen ? () => leave(`/${slug}/create`) : null });
+  };
+  const tools = h("div", { class: "pw-tools" }, h("button", { type: "button", class: "pw-play", onclick: () => playAll(0) }, h("span", { class: "pw-play-i" }, icon("play")), h("span", {}, t("Tayangan slaid"))), hint);
   const tabs = h("div", { class: "pw-tabs", role: "tablist", "aria-label": t("Tapis") });
   const tabWrap = h("div", { class: "pw-tabwrap" }, tabs);
   const banner = h("div", { class: "pw-banner" });
@@ -283,15 +292,40 @@ export function wall({ event, slug, go, rerender, mount }) {
 
   const open = (m, tile) => openMemorySheet(m, { slug, event, onChange: (next) => { m.reactions = next.counts; if (next.comments !== undefined) m.commentCount = next.comments; tile?.react?.sync(next.counts, next.mine); } });
 
-  // Prints hang three to a row on a rope; each row sways only while it is on screen (an idle loop must not run for a hundred prints at once).
+  // A rope holds ROW prints and is wider than the screen: drag it sideways (a finger scrolls it; a mouse drags it and lets go with momentum).
+  // The prints sag with the rope and lean a little with how fast it is moving.
+  const newRow = () => {
+    const r = h("div", { class: "pw-row", tabindex: "0", "aria-label": t("Seret tali untuk lihat lagi") }, ropeSvg());
+    let dragging = null; let vel = 0; let raf = 0; let leanT = 0; let last = 0;
+    const lean = (v) => { r.style.setProperty("--lean", `${Math.max(-9, Math.min(9, -v * 0.5)).toFixed(1)}deg`); clearTimeout(leanT); leanT = setTimeout(() => r.style.setProperty("--lean", "0deg"), 140); };
+    r.addEventListener("scroll", () => { const v = r.scrollLeft - last; last = r.scrollLeft; lean(v); hint.classList.add("gone"); }, { passive: true });
+    r.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") return; cancelAnimationFrame(raf); dragging = { x: e.clientX, left: r.scrollLeft, moved: false, t: performance.now(), lx: e.clientX }; });
+    r.addEventListener("pointermove", (e) => {
+      if (!dragging) return; const dx = e.clientX - dragging.x;
+      if (!dragging.moved && Math.abs(dx) > 5) { dragging.moved = true; r.classList.add("grab"); try { r.setPointerCapture(e.pointerId); } catch { /* ignore */ } }
+      if (!dragging.moved) return; const now = performance.now(); vel = (dragging.lx - e.clientX) / Math.max(1, now - dragging.t) * 16; dragging.lx = e.clientX; dragging.t = now; r.scrollLeft = dragging.left - dx;
+    });
+    const end = () => { const d = dragging; dragging = null; r.classList.remove("grab"); if (!d?.moved) return; r._block = true; setTimeout(() => { r._block = false; }, 60); const fling = () => { r.scrollLeft += vel; vel *= 0.94; if (Math.abs(vel) > 0.4) raf = requestAnimationFrame(fling); }; raf = requestAnimationFrame(fling); };
+    r.addEventListener("pointerup", end); r.addEventListener("pointercancel", end);
+    r.addEventListener("click", (e) => { if (r._block) { e.stopPropagation(); e.preventDefault(); } }, true);
+    r.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") r.scrollBy({ left: 160, behavior: "smooth" }); else if (e.key === "ArrowLeft") r.scrollBy({ left: -160, behavior: "smooth" }); });
+    return r;
+  };
+  const PW = 128; const GAP = 16; // a print's width and the gap between prints on the rope
+  const hangRow = (r) => {
+    const n = r.querySelectorAll(".pr.line").length; const W = n * (PW + GAP) + GAP + 28; const sag = 26;
+    const svg = r.querySelector(".pw-rope"); svg.setAttribute("width", String(W)); svg.setAttribute("viewBox", `0 0 ${W} 40`); svg.firstChild.setAttribute("d", `M0 4 Q${W / 2} ${4 + sag * 2} ${W} 4`);
+    r.querySelectorAll(".pr.line").forEach((tile, k) => { const x = (14 + k * (PW + GAP) + PW / 2) / W; tile.style.marginTop = `${(sag * (1 - (2 * x - 1) ** 2) * 0.98).toFixed(1)}px`; });
+  };
+  // Prints hang on a rope; each row sways only while it is on screen (an idle loop must not run for a hundred prints at once).
   let row = null, rowCount = 0, tiles = [];
   const rows = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle("live", e.isIntersecting)), { rootMargin: "120px" }) : null;
   const fill = (to) => {
     for (; rendered < Math.min(to, view.length); rendered++) {
       const m = view[rendered];
-      if (!row || rowCount === 3) { row = h("div", { class: "pw-row" }, ropeSvg()); grid.append(row); rows?.observe(row); rowCount = 0; }
+      if (!row || rowCount === ROW) { row = newRow(); grid.append(row); rows?.observe(row); rowCount = 0; }
       const tile = lineTile(m, rendered, { fresh: m.fresh, lift });
-      tiles[rendered] = tile; row.append(tile); rowCount++;
+      tiles[rendered] = tile; row.append(tile); rowCount++; hangRow(row);
       m.fresh = false;
     }
     more.hidden = rendered >= view.length;
@@ -327,6 +361,7 @@ export function wall({ event, slug, go, rerender, mount }) {
       setTimeout(() => dlg.remove(), 360); opener?.focus?.();
     }
     const key = (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } else if (e.key === "ArrowLeft") step(-1); else if (e.key === "ArrowRight") step(1); };
+    let sx = 0; bigPrint.addEventListener("pointerdown", (e) => { sx = e.clientX; }); bigPrint.addEventListener("pointerup", (e) => { const dx = e.clientX - sx; if (Math.abs(dx) > 60 && !e.target.closest("video, audio, button")) step(dx < 0 ? 1 : -1); });
     dim.addEventListener("click", close); put.addEventListener("click", close); prev.addEventListener("click", () => step(-1)); next.addEventListener("click", () => step(1));
     document.addEventListener("keydown", key, true); document.body.style.overflow = "hidden";
     closeLift = close;
@@ -443,8 +478,8 @@ export function wall({ event, slug, go, rerender, mount }) {
     h("header", { class: "bar" },
       h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => leave(`/${slug}`) }, icon("back")),
       h("h1", {}, t("Dinding Kenangan"), countLine),
-      feature(event, "slideshow") ? h("button", { class: "iconbtn", "aria-label": t("Mod persembahan"), onclick: () => leave(`/${slug}/slideshow`) }, icon("play")) : null),
+      h("button", { class: "iconbtn", "aria-label": t("Tayangan slaid"), onclick: () => playAll(0) }, icon("play"))),
     h("div", { class: "lang-row" }, soundSwitch({ compact: true }), langSwitch(rerender)),
-    tabWrap, banner, chip, live, grid, more,
+    tabWrap, tools, banner, chip, live, grid, more,
     uploadsOpen ? h("div", { class: "walledge" }, h("button", { class: "btn primary", onclick: () => leave(`/${slug}/create`) }, icon("camera"), t("Tambah kenangan"))) : null);
 }

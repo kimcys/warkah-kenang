@@ -373,11 +373,11 @@ function adminPage({ event, slug, go, mount }) {
       h("p", { class: "muted pad20" }, t("Tetamu teka jawapan tentang anda berdua. Ketik bulatan untuk tandakan jawapan betul.")),
       h("div", { class: "qlist" }, ...cards,
         qs.length < 10 ? h("button", { class: "btn light dashed", onclick: () => { qs.push(blank()); quizOpen = qs.length - 1; render(); } }, t("+ Tambah soalan")) : null,
-        h("button", { class: "btn primary", onclick: () => {
+        h("button", { class: "btn primary", onclick: async () => {
           const clean = qs.map((q) => ({ q: q.q.trim(), options: q.options.map((o) => o.trim()), answer: q.answer, note: (q.note || "").trim() }))
             .filter((q) => q.q && q.options.filter(Boolean).length >= 2 && q.options[q.answer]);
           const fixed = clean.map((q) => { const keep = q.options.map((o, i) => [o, i]).filter(([o]) => o); return { q: q.q, options: keep.map(([o]) => o), answer: keep.findIndex(([, i]) => i === q.answer), ...(q.note ? { note: q.note } : {}) }; });
-          store.setSettings(slug, { quiz: fixed });
+          try { await store.setSettings(slug, { quiz: fixed }); } catch (e) { console.error(e); toast(t("Tidak dapat menyimpan. Cuba lagi.")); return; }
           quizDraft = structuredClone(fixed); quizOpen = 0;
           toast(fixed.length ? t("Kuiz disimpan") : t("Tiada soalan sah. Tetamu tidak akan nampak kuiz."));
           render();
