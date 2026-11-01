@@ -1,5 +1,5 @@
 import "./style.css";
-import { loadEvent, applyTheme } from "./lib/events.js";
+import { loadEvent, applyTheme, resetTheme } from "./lib/events.js";
 import { h } from "./lib/dom.js";
 import { getStore } from "./lib/store.js";
 import { isExpired } from "./lib/expiry.js";
@@ -43,6 +43,7 @@ async function render() {
   current = { cleanup: null };
   const [slug = "demo", screen = ""] = path.split("/").filter(Boolean);
   app.replaceChildren();
+  resetTheme(); // an event page applies its own colours again below
   document.body.dataset.hall = ""; // guest screens that have been restyled turn this on, so they follow the phone's dark setting
   document.title = "Warkah Kenang";
   document.body.classList.toggle("site", marketingOn && (path === "/" || ["harga", "privasi", "terma"].includes(slug)));

@@ -11,6 +11,7 @@ import { listen } from "../lib/captions.js";
 import { storyVideo, canStoryVideo } from "../lib/story-video.js";
 import { marketingOn } from "../lib/site.js";
 import { FRAME_NAMES, framesFor, isStripFrame } from "../lib/frame-list.js";
+import { stripVars, isFilm } from "../lib/strip-styles.js";
 import { STRIP_MAX, defaultLayoutFor, layoutFor, layoutsFor, normalizedCells, stripGeometry } from "../lib/strip-layouts.js";
 import { capacityView, uploadError } from "../lib/guest-errors.js";
 import { play } from "../lib/sound.js";
@@ -146,8 +147,8 @@ export function create({ event, slug, go, mount, rerender }) {
     const main = h("div", { class: "ch-main" });
     const listLabel = h("p", { class: "ch-label" });
     const rowsEl = h("div", { class: "ch-rows" });
-    const row = (ico, label, sub, go, off) => h("button", { type: "button", class: `ch-row${off ? " off" : ""}`, "aria-disabled": off ? "true" : null, onclick: off ? null : go },
-      icon(ico), h("span", { class: "lbl" }, label), h("span", { class: "sub" }, sub));
+    const row = (ico, label, sub, go, off) => h("button", { type: "button", class: `ch-row${off ? " off" : ""}`, "aria-disabled": off ? "true" : null, onclick: off ? null : () => { play("tick"); go(); } },
+      h("span", { class: "ch-ic" }, icon(ico)), h("span", { class: "lbl" }, label), h("span", { class: "sub" }, sub), off ? h("span", { class: "ch-lock" }, icon("lock")) : null);
     const lock = (label, where) => row("lock", label, where, null, true);
     const paint = (v) => {
       lastView = v;
@@ -177,9 +178,11 @@ export function create({ event, slug, go, mount, rerender }) {
         : lock(t("Boomerang"), t("Dalam pakej berbayar"));
       const stripRow = stripFrame ? photoRow("strip", t("Jalur gambar"), maxStrip > 2 ? t("1 hingga 6 gambar") : t("2 gambar"), startStrip) : null;
       const wishRow = row("pen", t("Tulis ucapan"), t("Pada kad"), startWish, v.closed);
+      rowsEl.classList.remove("in"); void rowsEl.offsetWidth;
       rowsEl.replaceChildren(...(blocked && !v.closed
         ? [voiceRow, videoRow, boomRow, photoRow("camera", t("Swafoto"), "", null), photoRow("images", t("Muat naik gambar"), "", null), stripRow]
-        : [photoRow("images", t("Muat naik gambar"), t("Dari galeri"), startUpload), stripRow, wishRow, voiceRow, videoRow, boomRow]).filter(Boolean));
+        : [photoRow("images", t("Muat naik gambar"), t("Dari galeri"), startUpload), stripRow, wishRow, voiceRow, videoRow, boomRow]).filter(Boolean).map((el, i) => { el.style.setProperty("--i", String(i)); return el; }));
+      rowsEl.classList.add("in");
     };
 
     const list = h("div", { class: "chlist" });
@@ -191,9 +194,12 @@ export function create({ event, slug, go, mount, rerender }) {
     drawList();
     paint(lastView);
     paintQueue();
+    const hero = h("div", { class: "ch-hero" },
+      h("span", { class: "ch-seal" }, h("img", { src: "/brand/seal.webp", alt: "", width: 56, height: 56 }), h("i", { class: "ch-ring", "aria-hidden": "true" })),
+      h("div", { class: "ch-who" }, h("em", {}, t("Tinggalkan kenangan untuk")), h("strong", {}, names), event.dateLabel ? h("small", {}, event.dateLabel) : null));
     set(
       header(t("Cipta kenangan"), () => go(`/${slug}`), langSwitch(rerender)),
-      allowance, queued, live?.el || null,
+      hero, allowance, queued, live?.el || null,
       main,
       prompts.length ? h("section", { class: "chcard" },
         h("div", { class: "chhead" },
@@ -227,7 +233,7 @@ export function create({ event, slug, go, mount, rerender }) {
         h("span", { class: "lt", "aria-hidden": "true" }, normalizedCells(l).map((c) => h("i", { style: `left:${(c.x * 100).toFixed(1)}%;top:${(c.y * 100).toFixed(1)}%;width:${(c.w * 100).toFixed(1)}%;height:${(c.h * 100).toFixed(1)}%` }))));
     }));
   };
-  const frameThumb = (key, label, on, fn) => h("button", { class: `fthumb${on ? " on" : ""}`, "aria-pressed": String(on), onclick: fn }, h("i", { class: `ft ${key}` }), h("span", {}, label));
+  const frameThumb = (key, label, on, fn) => h("button", { class: `fthumb${on ? " on" : ""}`, "aria-pressed": String(on), onclick: fn }, h("i", { class: `ft ${key}${isStrip(key) ? " stripx" : ""}${isFilm(key) ? " film" : ""}`, style: isStrip(key) ? stripVars(key) : null }), h("span", {}, label));
 
   /* ---------- 2a. camera ---------- */
   // The frame is picked here, before the shot, and drawn over the live view (matte, border, names) so the guest sees
@@ -269,7 +275,7 @@ export function create({ event, slug, go, mount, rerender }) {
     const board = h("div", { class: "stripboard" });
     const drawBoard = () => {
       const on = isStrip() && state.frame !== "none";
-      board.hidden = !on; viewRef?.classList.toggle("stripmode", on);
+      board.hidden = !on; viewRef?.classList.toggle("stripmode", on); if (on) viewRef?.setAttribute("style", stripVars(state.frame));
       if (!on) { board.replaceChildren(); return; }
       const lay = layoutFor(state.stripCount, state.stripLayout);
       const g = stripGeometry(lay, { width: 1000, pad: 0, gap: 24 });
@@ -285,7 +291,7 @@ export function create({ event, slug, go, mount, rerender }) {
         }
         return h("div", { class: "sb-cell", style: box }, h("span", {}, String(i + 1)));
       });
-      board.className = `stripboard ${state.frame}`;
+      board.className = `stripboard stripx${isFilm(state.frame) ? " film" : ""}`; board.setAttribute("style", stripVars(state.frame));
       board.replaceChildren(h("div", { class: "sb-wrap" }, h("div", { class: "sb-area", style: `--sb-ratio:${(g.areaW / g.areaH).toFixed(4)}` }, ...cells)),
         h("div", { class: "sb-cap" }, h("span", { class: "nm" }, names), h("span", { class: "dt" }, t("Gambar {i} / {n}", { i: Math.min(state.photos.length + 1, state.stripCount), n: state.stripCount }))));
     };

@@ -1,10 +1,10 @@
 // The camera frames a guest can pick from, and which of them a given event offers. The app mirrors this in src/lib/frame-list.js
 // (a test keeps the two the same). A frame is drawn on the guest's phone; the server only decides which ids an event offers.
-export const FRAME_IDS = ["polaroid", "themed", "songket", "botani", "kertas", "marun", "minimal", "custom", "strip-cream", "strip-maroon", "none"] as const;
+export const FRAME_IDS = ["polaroid", "themed", "songket", "botani", "kertas", "marun", "minimal", "custom", "strip-cream", "strip-maroon", "strip-soft", "strip-accent", "strip-white", "strip-black", "strip-blush", "strip-sage", "strip-navy", "strip-gold", "strip-film", "none"] as const;
 export type FrameId = (typeof FRAME_IDS)[number];
 
 /** What an event offers until its couple chooses: the original five. */
-export const DEFAULT_FRAMES: readonly FrameId[] = ["polaroid", "themed", "strip-cream", "strip-maroon", "none"];
+export const DEFAULT_FRAMES: readonly FrameId[] = ["polaroid", "themed", "strip-cream", "strip-maroon", "strip-soft", "strip-black", "strip-sage", "strip-film", "none"];
 
 export const isStripFrame = (id: string) => id.startsWith("strip");
 

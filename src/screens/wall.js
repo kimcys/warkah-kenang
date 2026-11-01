@@ -379,10 +379,13 @@ export function wall({ event, slug, go, rerender, mount }) {
       if (filter === "lane") grid.append(h("div", { class: "pw-span" }, h("h2", { class: "cb-h" }, t("Imbas kembali")), h("p", { class: "cb-lead" }, t("Gambar lama pilihan {names}, dari sebelum hari ini.", { names }))));
     }
     if (!view.length && filter !== "challenge") {
+      const kinds = [["photo", "Foto"], ["wish", "Ucapan"], ["voice", "Suara"], ["video", "Video"]];
+      const here = { all: "photo", photo: "photo", message: "wish", voice: "voice", video: "video", lane: "photo" }[filter] || "photo";
       grid.append(h("div", { class: "pw-span pw-empty" },
+        h("div", { class: "pe-line", "aria-hidden": "true" }, h("i", { class: "pe-rope" }), ...kinds.map(([k], i) => h("span", { class: `pe-slot${k === here || filter === "all" ? " hot" : ""}`, style: `--i:${i}` }, icon(k === "wish" ? "pen" : k === "voice" ? "mic" : k === "video" ? "video" : "camera")))),
         h("strong", {}, filter === "all" ? t("Jadilah yang pertama") : t("Belum ada kenangan di sini.")),
-        filter === "all" ? h("span", {}, t("Belum ada kenangan di dinding.")) : null,
-        filter === "all" && uploadsOpen ? h("button", { type: "button", class: "btn primary", onclick: () => leave(`/${slug}/create`) }, icon("camera"), t("Cipta kenangan")) : null));
+        h("span", {}, filter === "all" ? t("Gambar, ucapan, nota suara dan video akan tergantung di sini.") : t("Cuba tab lain, atau jadilah yang pertama menghantarnya.")),
+        null)); // the "Tambah kenangan" bar at the foot of the wall is the button
     }
     fill(shown);
   };

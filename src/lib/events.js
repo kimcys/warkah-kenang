@@ -26,6 +26,29 @@ export async function loadEvent(slug, { fresh = false } = {}) {
   }
 }
 
+/** The wax seal is a maroon picture; this filter turns it to the couple's main colour (hue, saturation and lightness are matched to the maroon of #6B2119). */
+export function sealFilter(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+  if (!m) return "none";
+  const n = parseInt(m[1], 16); const r = (n >> 16) / 255; const g = ((n >> 8) & 255) / 255; const b = (n & 255) / 255;
+  const max = Math.max(r, g, b); const min = Math.min(r, g, b); const l = (max + min) / 2; const d = max - min;
+  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = Math.round(((h * 60) + 360) % 360);
+  const maroonHue = 4; const maroonSat = 0.64; const maroonL = 0.26;
+  return `hue-rotate(${h - maroonHue}deg) saturate(${Math.max(0.15, Math.min(2.2, sat / maroonSat)).toFixed(2)}) brightness(${Math.max(0.45, Math.min(2.4, l / maroonL)).toFixed(2)})`;
+}
+
+const THEME_PROPS = ["--ink", "--accent", "--soft", "--paper", "--ctl-border", "--c-maroon", "--c-gold", "--c-cream", "--body-bg", "--seal-filter"];
+/** Back to the Warkah colours, for the pages that are not a couple's own (home, pricing, the couple's account). */
+export function resetTheme() {
+  if (typeof document === "undefined") return;
+  const r = document.documentElement.style;
+  THEME_PROPS.forEach((p) => r.removeProperty(p));
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#6B2119");
+}
+
 export function applyTheme(event) {
   const t = event.theme;
   const r = document.documentElement.style;
@@ -33,6 +56,12 @@ export function applyTheme(event) {
   r.setProperty("--accent", t.accent);
   r.setProperty("--soft", t.soft);
   r.setProperty("--paper", t.paper);
+  // the rest of the palette (wax, buttons, rules, the page around the card) follows the same colours
+  r.setProperty("--c-maroon", t.ink);
+  r.setProperty("--c-gold", t.accent);
+  r.setProperty("--c-cream", t.paper);
+  r.setProperty("--body-bg", `color-mix(in srgb, ${t.ink} 13%, ${t.paper})`);
+  r.setProperty("--seal-filter", sealFilter(t.ink));
   r.setProperty("--ctl-border", controlBorder(t.ink, t.paper));
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.ink);
   document.title = `${event.couple.first} & ${event.couple.second} · Kenangan`;

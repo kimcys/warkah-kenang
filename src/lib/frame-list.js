@@ -1,19 +1,19 @@
 // The camera frames, as the app knows them. Keep in step with shared/frames.ts (a test checks the ids, the default list and the rule).
-export const FRAME_IDS = ["polaroid", "themed", "songket", "botani", "kertas", "marun", "minimal", "custom", "strip-cream", "strip-maroon", "none"];
-export const DEFAULT_FRAMES = ["polaroid", "themed", "strip-cream", "strip-maroon", "none"];
+export const FRAME_IDS = ["polaroid", "themed", "songket", "botani", "kertas", "marun", "minimal", "custom", "strip-cream", "strip-maroon", "strip-soft", "strip-accent", "strip-white", "strip-black", "strip-blush", "strip-sage", "strip-navy", "strip-gold", "strip-film", "none"];
+export const DEFAULT_FRAMES = ["polaroid", "themed", "strip-cream", "strip-maroon", "strip-soft", "strip-black", "strip-sage", "strip-film", "none"];
 export const isStripFrame = (id) => String(id).startsWith("strip");
 
 /** Names in Bahasa Malaysia. Guest screens pass them through t(); the couple's dashboard shows them as they are. */
 export const FRAME_NAMES = {
   polaroid: "Polaroid", themed: "Tema", songket: "Songket", botani: "Botani", kertas: "Kertas", marun: "Marun", minimal: "Minimal", custom: "Bingkai sendiri",
-  "strip-cream": "Strip krim", "strip-maroon": "Strip marun", none: "Tiada"
+  "strip-cream": "Strip krim", "strip-maroon": "Strip warna tema", "strip-soft": "Strip tema lembut", "strip-accent": "Strip aksen tema", "strip-white": "Strip putih", "strip-black": "Strip hitam", "strip-blush": "Strip merah jambu", "strip-sage": "Strip hijau sage", "strip-navy": "Strip biru tua", "strip-gold": "Strip emas", "strip-film": "Strip filem", none: "Tiada"
 };
 
 /** What each frame looks like, in a few words, for the couple's picker. */
 export const FRAME_BLURBS = {
   polaroid: "Kad krim dengan nama anda berdua di bawah", themed: "Mengikut warna dan tema kad anda", songket: "Jalur tenunan emas di atas dan bawah",
   botani: "Ranting daun di tepi gambar", kertas: "Kertas bertekstur dengan bingkai berganda", marun: "Bingkai tebal dalam warna utama anda",
-  minimal: "Putih bersih, nama kecil di bawah", custom: "Rekaan anda sendiri (PNG lutsinar)", "strip-cream": "1 hingga 6 gambar, kertas krim", "strip-maroon": "1 hingga 6 gambar, kertas warna utama", none: "Gambar sahaja, tanpa bingkai"
+  minimal: "Putih bersih, nama kecil di bawah", custom: "Rekaan anda sendiri (PNG lutsinar)", "strip-cream": "1 hingga 6 gambar, kertas krim", "strip-maroon": "1 hingga 6 gambar, kertas warna utama tema", "strip-soft": "1 hingga 6 gambar, kertas warna lembut tema", "strip-accent": "1 hingga 6 gambar, kertas warna aksen tema", "strip-white": "1 hingga 6 gambar, kertas putih bersih", "strip-black": "1 hingga 6 gambar, kertas hitam dan garis emas", "strip-blush": "1 hingga 6 gambar, kertas merah jambu", "strip-sage": "1 hingga 6 gambar, kertas hijau sage", "strip-navy": "1 hingga 6 gambar, kertas biru tua", "strip-gold": "1 hingga 6 gambar, kertas emas lembut", "strip-film": "1 hingga 6 gambar, jalur filem berlubang", none: "Gambar sahaja, tanpa bingkai"
 };
 
 /** Same rule as effectiveFrames in shared/frames.ts. */

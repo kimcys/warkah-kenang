@@ -1,5 +1,6 @@
 // Frames drawn on a canvas (no image files): a polaroid (one photo + caption) and a photo strip (1 or 2 photos
 // with the couple's names). Returns a JPEG blob, longest side <= 1600px, ready to upload.
+import { stripStyle, pageTheme } from "./strip-styles.js";
 import { t } from "./i18n.js";
 import { layoutFor, stripGeometry } from "./strip-layouts.js";
 const W = 1000;
@@ -88,35 +89,37 @@ export async function plain({ photo }) {
  * Strip: 1 to 6 photos in a layout (vertical, side by side, one large with small ones, grids; see strip-layouts.js) between gold
  * lines, the couple's names underneath; cream or maroon paper. `layout` is a layout id; one that does not fit the photo count is ignored.
  */
-export async function strip({ photos, event, tone = "cream", from, layout }) {
+export async function strip({ photos, event, tone = "strip-cream", from, layout }) {
   await fontsReady();
   const imgs = await Promise.all(photos.map(loadImage));
-  const maroon = tone === "maroon" || tone === "sage";
-  const ink = cssVar("--ink", "#6B2119");
-  const gold = cssVar("--accent", "#B98A3E");
-  const pad = 56;
+  const sty = stripStyle(tone === "cream" ? "strip-cream" : tone === "maroon" ? "strip-maroon" : tone, { ...pageTheme(), ink: cssVar("--ink", "#6B2119"), accent: cssVar("--accent", "#B98A3E") });
+  const pad = sty.holes ? 96 : 56;
   const geo = stripGeometry(layoutFor(imgs.length, layout), { width: W, pad, gap: 24 });
   const nameBlock = 250;
   const H = Math.round(pad + geo.areaH + 24 + nameBlock);
   const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = maroon ? ink : "#FBF3E4";
+  ctx.fillStyle = sty.paper;
   ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = gold; ctx.lineWidth = 2; ctx.strokeRect(22, 22, W - 44, H - 44);
+  if (sty.holes) { // the film's sprocket holes, down both edges
+    ctx.fillStyle = "#F5EDE0"; ctx.globalAlpha = 0.9;
+    for (let y = 30; y < H - 30; y += 52) for (const x of [28, W - 28 - 26]) { ctx.beginPath(); ctx.roundRect(x, y, 26, 34, 6); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  } else { ctx.strokeStyle = sty.line; ctx.lineWidth = 2; ctx.strokeRect(22, 22, W - 44, H - 44); }
   imgs.forEach((img, i) => {
     const c = geo.cells[i];
     cover(ctx, img, c.x, c.y, c.w, c.h);
-    ctx.strokeStyle = gold; ctx.lineWidth = 3; ctx.strokeRect(c.x, c.y, c.w, c.h);
+    ctx.strokeStyle = sty.line; ctx.lineWidth = 3; ctx.strokeRect(c.x, c.y, c.w, c.h);
   });
   ctx.textAlign = "center";
   const top = H - nameBlock + 12;
-  ctx.fillStyle = maroon ? "#F5EDE0" : ink;
+  ctx.fillStyle = sty.text;
   ctx.font = "italic 500 67px 'Cormorant Garamond', Georgia, serif";
   ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, top + 90, W - pad * 2);
-  ctx.fillStyle = maroon ? "#E0C9A0" : "#7A6450";
+  ctx.fillStyle = sty.sub;
   ctx.font = "500 24px Jost, sans-serif";
   ctx.fillText([event.dateLabel, from && t("dari {name}", { name: from })].filter(Boolean).join("   ·   "), W / 2, top + 148, W - pad * 2);
-  if (event.hashtag) { ctx.fillStyle = gold; ctx.fillText(event.hashtag, W / 2, top + 192, W - pad * 2); }
+  if (event.hashtag) { ctx.fillStyle = sty.line === "#3A302C" ? sty.sub : sty.line; ctx.fillText(event.hashtag, W / 2, top + 192, W - pad * 2); }
   return toBlob(canvas);
 }
 
@@ -347,7 +350,7 @@ export function frameGuide() {
  * because that is what a guest who picked several pictures gets.
  */
 export function renderFrame(id, { photos, event, from, caption = "", layout }) {
-  if (id.startsWith("strip") || photos.length > 1) return strip({ photos, event, tone: id === "strip-maroon" ? "maroon" : "cream", from, layout });
+  if (id.startsWith("strip") || photos.length > 1) return strip({ photos, event, tone: id, from, layout });
   if (id === "none") return plain({ photo: photos[0] });
   if (id === "custom") return customFrame({ photo: photos[0], event });
   if (id === "themed") return themed({ photo: photos[0], event, from });
