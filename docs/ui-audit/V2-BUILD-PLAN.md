@@ -51,7 +51,7 @@ Opening A (2.4 s, skippable) on the landing, with the cover photo filling the sc
 ### Phase 2. The wall as a washing line  [built on branch revamp-v2]
 Tali jemuran layout (three per row, sway, pegs), tap to lower a print, step through, "Letak semula". Reaction fan, memory sheet and filters kept. Arrival of a new memory on the line. Performance check with 200 memories.
 
-### Phase 3. TV Live Wall
+### Phase 3. TV Live Wall  [built on branch revamp-v2; the envelope on the start screen is simplified to the prints dropping onto the table]
 Start screen with the photo (done for the demo) and the envelope opening on "Mula paparan". Arrival A with the item coming **out** of the envelope for photo, wish, voice and video; dim and blur of the wall, 7 s hold, shrink onto the table, count up; new print takes a free spot. Sound switch. Keep fullscreen, wake lock and the idle behaviour.
 
 ### Phase 4. Public site v2

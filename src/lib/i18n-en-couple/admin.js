@@ -130,6 +130,8 @@ export default {
   "Video YouTube dikesan (diulang).": "YouTube video detected (it will loop).",
   "Alamat ini bukan pautan YouTube yang sah.": "This is not a valid YouTube link.",
   "Susun atur": "Layout",
+  "Meja cetakan": "Table of prints",
+  "Cetakan terletak di atas meja dan bergerak perlahan. Kenangan baharu keluar dari sampul.": "Prints lie on a table and drift slowly. A new memory comes out of an envelope.",
   "Satu gambar": "One photo",
   "Satu kenangan besar pada satu masa, dengan ucapan di sebelah.": "One big memory at a time, with the wish beside it.",
   "Galeri": "Gallery",

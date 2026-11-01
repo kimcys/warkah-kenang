@@ -261,3 +261,12 @@ On a real phone, on a wall with at least 40 memories (use the demo or an event w
 3. Use the arrows to step through, and the "Letak semula" button to put it back. Open "Komen" from the lowered print: the comments sheet opens, and reactions still work (tap for the heart, hold for the fan).
 4. A new memory arriving while you are at the top lands on the line with the settle animation; while you are further down it only shows the "n kenangan baru" chip.
 5. Check the tabs (Foto, Ucapan, Cabaran, Video, Suara, Imbas kembali) and the "waiting for approval" print you just sent (dashed outline).
+
+## v2 phase 3: the TV Live Wall (do this on the real TV or projector)
+
+1. Open `/<slug>/slideshow` on the TV browser. The start screen shows the couple's names, the "Mula paparan" button and a sound switch. Tapping the switch must not start the wall; tapping anywhere else (or pressing Enter) does: fullscreen, the prints drop onto the table one after another, and (with sound on) a soft chime plays.
+2. The prints lie on a maroon table and drift very slowly. Check that none is hidden behind the names (bottom left) or the QR (bottom right), and that the text on the prints reads from 10 metres.
+3. Approve a new memory from the dashboard on a phone. Within about 5 seconds the wall dims and blurs, an envelope "Daripada <name>" rises, the seal breaks, and the memory comes out of the envelope and settles in the middle, with its words beside it. After 7 seconds it shrinks onto the table and the count in the corner goes up by one. Check a photo, a wish, a voice note (the player moves; it plays aloud only if sound is on) and a video (it comes out on its side and turns to landscape).
+4. Approve three memories at once: the arrivals must play one after another, never over each other.
+5. Leave it running for an hour: it must not slow down or reshuffle every print at once, and the screen must stay awake.
+6. In the dashboard under the Live Wall settings, "Meja cetakan" is now the first layout and the default; "Satu gambar" and "Galeri" still work, and a new memory then also arrives with the envelope before the slides carry on.

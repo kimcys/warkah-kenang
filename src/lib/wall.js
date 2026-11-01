@@ -1,8 +1,8 @@
 // The live wall (/<slug>/slideshow): what the couple can set, and how a pasted YouTube address becomes a music player.
 // Pure, so it is tested without a browser. The server checks the same shape (api/src/lib/validate.ts).
-export const WALL_DEFAULTS = { layout: "satu", seconds: 7, showWishes: true, showQr: true, showTicker: true, musicUrl: "" };
+export const WALL_DEFAULTS = { layout: "meja", seconds: 7, showWishes: true, showQr: true, showTicker: true, musicUrl: "" };
 export const WALL_SECONDS = [5, 7, 10, 15];
-export const WALL_LAYOUTS = [["satu", "Satu gambar", "Satu kenangan besar pada satu masa, dengan ucapan di sebelah."], ["galeri", "Galeri", "Beberapa kenangan serentak, satu demi satu bertukar."]];
+export const WALL_LAYOUTS = [["meja", "Meja cetakan", "Cetakan terletak di atas meja dan bergerak perlahan. Kenangan baharu keluar dari sampul."], ["satu", "Satu gambar", "Satu kenangan besar pada satu masa, dengan ucapan di sebelah."], ["galeri", "Galeri", "Beberapa kenangan serentak, satu demi satu bertukar."]];
 
 /** Only addresses on YouTube's own domains are accepted. Same test as the server's. */
 export const MUSIC_HOST = /^https:\/\/((www|m|music)\.)?(youtube\.com|youtu\.be)\//i;

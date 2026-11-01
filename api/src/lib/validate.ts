@@ -77,7 +77,7 @@ export const SettingsSchema = v.strictObject({
   // The live wall: how it looks and plays on the screen at the event. Music is a YouTube address (the page builds the player from it).
   wall: v.optional(
     v.strictObject({
-      layout: v.picklist(["satu", "galeri"]),
+      layout: v.picklist(["meja", "satu", "galeri"]),
       seconds: v.picklist([5, 7, 10, 15]),
       showWishes: v.boolean(),
       showQr: v.boolean(),

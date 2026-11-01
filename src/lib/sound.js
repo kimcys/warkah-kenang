@@ -115,7 +115,7 @@ export function soundSwitch({ dark = false } = {}) {
     btn.setAttribute("aria-pressed", String(on));
     btn.replaceChildren(icon(on ? "sound" : "soundOff"), h("span", {}, on ? t("Bunyi hidup") : t("Senyap")));
   };
-  btn.addEventListener("click", () => { setSound(!soundOn()); paint(); play("ting"); });
+  btn.addEventListener("click", (e) => { e.stopPropagation(); setSound(!soundOn()); paint(); play("ting"); }); // the switch is never also a tap on whatever is behind it
   paint();
   return btn;
 }

@@ -10,6 +10,10 @@ describe("normalizeWall", () => {
     const w = { layout: "galeri", seconds: 10, showWishes: false, showQr: false, showTicker: false, musicUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" };
     expect(normalizeWall(w)).toEqual(w);
   });
+  it("makes the table of prints the default layout, and still accepts the older two", () => {
+    expect(WALL_DEFAULTS.layout).toBe("meja");
+    for (const layout of ["meja", "satu", "galeri"]) expect(normalizeWall({ layout }).layout).toBe(layout);
+  });
   it("repairs bad values one by one", () => {
     expect(normalizeWall({ layout: "wow", seconds: 3, showQr: "no", musicUrl: "https://evil.example/x" })).toEqual(WALL_DEFAULTS);
     expect(normalizeWall({ seconds: 15, layout: "galeri" })).toMatchObject({ seconds: 15, layout: "galeri" });
