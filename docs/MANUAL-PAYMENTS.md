@@ -10,7 +10,7 @@ On the upgrade screen (`/app/upgrade/<wedding id>`), the packages and prices are
 talian belum dibuka...") and a button **Naik taraf melalui WhatsApp** for each package. It opens WhatsApp to **017-265 5375** with a message already written:
 
 ```
-Salam, saya mahu naik taraf pakej ke Kenang Warkah (RM79) untuk majlis Hakim & Sarah.
+Salam, saya mahu naik taraf pakej ke Warkah Satu Majlis (RM79) untuk majlis Hakim & Sarah.
 Pautan majlis: https://<host>/hakim-sarah-majlis
 ID: 15519ed8-c786-4608-926b-20bdaba17154
 ```

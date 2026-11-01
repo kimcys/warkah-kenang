@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { POLL, checkoutError, isHttpUrl, money, offerLines, offerPrice, orderOutcome, pendingBanner, upgradeNote } from "../../src/lib/billing-view.js";
 
-const foto = { package: "foto", label: "Kenang Warkah", listPriceSen: 7900, amountSen: 7900, eventSlots: 1, photoCap: null, videoMaxSeconds: 15, voiceMaxSeconds: 60, accessDays: 14, flags: { video: true, boomerang: false, zip: false, strip3: false, reel: false } };
-const penuh = { package: "penuh", label: "Kenang Warkah Penuh", listPriceSen: 14900, amountSen: 14900, eventSlots: 2, photoCap: null, videoMaxSeconds: 15, voiceMaxSeconds: 60, accessDays: 14, flags: { video: true, boomerang: true, zip: true, strip3: true, reel: true } };
+const foto = { package: "foto", label: "Warkah Satu Majlis", listPriceSen: 7900, amountSen: 7900, eventSlots: 1, photoCap: null, videoMaxSeconds: 15, voiceMaxSeconds: 60, accessDays: 14, flags: { video: true, boomerang: false, zip: false, strip3: false, reel: false } };
+const penuh = { package: "penuh", label: "Warkah Dua Majlis", listPriceSen: 14900, amountSen: 14900, eventSlots: 2, photoCap: null, videoMaxSeconds: 15, voiceMaxSeconds: 60, accessDays: 14, flags: { video: true, boomerang: true, zip: true, strip3: true, reel: true } };
 
 describe("money", () => {
   it("prints whole ringgit plainly and keeps the sen when there are any", () => {
@@ -58,7 +58,7 @@ describe("checkoutError", () => {
 describe("pendingBanner", () => {
   it("names the package and the amount and carries the link to continue", () => {
     const b = pendingBanner({ package: "foto", amountSen: 7900, status: "pending", checkoutUrl: "https://pay.example/abc" });
-    expect(b).toEqual({ text: "Pembayaran belum selesai: Kenang Warkah (RM79).", url: "https://pay.example/abc" });
+    expect(b).toEqual({ text: "Pembayaran belum selesai: Warkah Satu Majlis (RM79).", url: "https://pay.example/abc" });
   });
 
   it("is null when nothing is waiting or there is no link to continue with", () => {
@@ -125,10 +125,10 @@ import { formatPhone, grantError, parseRinggit, upgradeRequestMessage, whatsappU
 
 describe("whatsappUrl", () => {
   it("builds a chat link with the message encoded, including newlines, symbols and Malay text", () => {
-    const url = whatsappUrl("60172655375", "Salam, naik taraf ke Kenang Warkah (RM79)\nID: abc&def=1");
+    const url = whatsappUrl("60172655375", "Salam, naik taraf ke Warkah Satu Majlis (RM79)\nID: abc&def=1");
     expect(url.startsWith("https://wa.me/60172655375?text=")).toBe(true);
     expect(url).not.toMatch(/[\n ]/);
-    expect(new URL(url).searchParams.get("text")).toBe("Salam, naik taraf ke Kenang Warkah (RM79)\nID: abc&def=1");
+    expect(new URL(url).searchParams.get("text")).toBe("Salam, naik taraf ke Warkah Satu Majlis (RM79)\nID: abc&def=1");
   });
 });
 
@@ -147,15 +147,15 @@ describe("formatPhone", () => {
 });
 
 describe("upgradeRequestMessage", () => {
-  const offer = { label: "Kenang Warkah", amountSen: 7900, listPriceSen: 7900 };
+  const offer = { label: "Warkah Satu Majlis", amountSen: 7900, listPriceSen: 7900 };
 
   it("names the package, the price, the couple and how to find the wedding", () => {
     const m = upgradeRequestMessage({ names: "Aiman & Alyana", offer, weddingId: "w-123", eventSlug: "aiman-alyana", origin: "https://kenang.example" });
-    expect(m).toBe("Salam, saya mahu naik taraf pakej ke Kenang Warkah (RM79) untuk majlis Aiman & Alyana.\nPautan majlis: https://kenang.example/aiman-alyana\nID: w-123");
+    expect(m).toBe("Salam, saya mahu naik taraf pakej ke Warkah Satu Majlis (RM79) untuk majlis Aiman & Alyana.\nPautan majlis: https://kenang.example/aiman-alyana\nID: w-123");
   });
 
   it("says when the price is only the difference, and copes with no event yet", () => {
-    const m = upgradeRequestMessage({ names: "A & B", offer: { label: "Kenang Warkah Penuh", amountSen: 7000, listPriceSen: 14900 }, weddingId: "w-9", eventSlug: undefined, origin: "https://x.test" });
+    const m = upgradeRequestMessage({ names: "A & B", offer: { label: "Warkah Dua Majlis", amountSen: 7000, listPriceSen: 14900 }, weddingId: "w-9", eventSlug: undefined, origin: "https://x.test" });
     expect(m).toContain("(RM70, beza harga)");
     expect(m).not.toContain("Pautan majlis");
     expect(m.endsWith("ID: w-9")).toBe(true);

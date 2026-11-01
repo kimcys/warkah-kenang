@@ -171,10 +171,10 @@ export function create({ event, slug, go, mount, rerender }) {
       const voiceRow = row("mic", t("Nota suara"), t("Hingga {n} saat", { n: event.voiceMaxSeconds }), () => { stop(); voice(); }, v.closed);
       const videoRow = feature(event, "video")
         ? row("video", t("Video ringkas"), t("Hingga {n} saat", { n: event.videoMaxSeconds || 15 }), () => { stop(); clipCamera("video"); }, v.closed)
-        : lock(t("Video ringkas"), t("Dalam pakej Kenang Warkah"));
+        : lock(t("Video ringkas"), t("Dalam pakej berbayar"));
       const boomRow = feature(event, "boomerang")
         ? row("loop", t("Boomerang"), t("Klip pendek ulang-alik"), () => { stop(); clipCamera("boomerang"); }, v.closed)
-        : lock(t("Boomerang"), t("Dalam pakej Penuh"));
+        : lock(t("Boomerang"), t("Dalam pakej berbayar"));
       const stripRow = stripFrame ? photoRow("strip", t("Jalur gambar"), maxStrip > 2 ? t("1 hingga 6 gambar") : t("2 gambar"), startStrip) : null;
       const wishRow = row("pen", t("Tulis ucapan"), t("Pada kad"), startWish, v.closed);
       rowsEl.replaceChildren(...(blocked && !v.closed
@@ -332,7 +332,7 @@ export function create({ event, slug, go, mount, rerender }) {
       view.addEventListener("pointerup", end); view.addEventListener("pointercancel", end);
     };
     // The modes: photo and strip here, boomerang and video on their own camera. A mode the package or event lacks is shown locked and says why.
-    const MODES = [["photo", "Gambar", true, ""], ["strip", "Jalur", stripEnabled, "Jalur: tiada dalam majlis ini"], ["boomerang", "Boomerang", feature(event, "boomerang"), "Boomerang: Dalam pakej Penuh"], ["video", "Video", feature(event, "video"), "Video: tiada dalam majlis ini"]];
+    const MODES = [["photo", "Gambar", true, ""], ["strip", "Jalur", stripEnabled, "Jalur: tiada dalam majlis ini"], ["boomerang", "Boomerang", feature(event, "boomerang"), "Boomerang: Dalam pakej berbayar"], ["video", "Video", feature(event, "video"), "Video: tiada dalam majlis ini"]];
     const modeBar = h("div", { class: "modetabs", role: "group", "aria-label": t("Mod kamera") });
     const drawModes = () => {
       const now = isStrip() ? "strip" : "photo";

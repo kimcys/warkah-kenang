@@ -2,7 +2,7 @@ import { h, icon, toast } from "../lib/dom.js";
 import { langSwitch, t } from "../lib/i18n.js";
 import { PRICING, upgradePriceRM } from "../lib/pricing.js";
 import { phoneLabel, setPageMeta, whatsappLink } from "../lib/site.js";
-import { reducedMotion, setReducedMotion, storedMotion } from "../lib/motion.js";
+import { reducedMotion, setReducedMotion, storedMotion, whenSeen } from "../lib/motion.js";
 import { brandLock } from "../lib/brand.js";
 
 // The public pages: the home page (/) and the pricing page (/harga). They sell Warkah Kenang to couples; the couple's sign-up
@@ -87,20 +87,20 @@ const section = (id, cls, ...kids) => h("section", { class: `site-sec ${cls || "
 const heading = (eyebrow, title, sub) => h("div", { class: "site-title" }, h("p", { class: "eyebrow" }, eyebrow), h("h2", {}, title), sub ? h("p", { class: "site-lead" }, sub) : null);
 
 const FAQ = () => [
-  [t("Adakah tetamu perlu memasang aplikasi?"), t("Tidak. Tetamu mengimbas kod QR dan terus menggunakan pelayar telefon. Tiada akaun dan tiada kata laluan.")],
-  [t("Berapa lama dinding aktif?"), t("Pakej percuma: 3 hari. Kenang Warkah dan Penuh: 14 hari selepas tarikh majlis (bagi setiap majlis). Selepas itu semua kenangan dipadam, jadi muat turun yang anda mahu sebelum tarikh itu. Kami akan menghantar peringatan e-mel.")],
-  [t("Bagaimana membayar?"), t("Mulakan dengan pakej percuma. Apabila mahu naik taraf, tekan butang di akaun anda dan hubungi kami di WhatsApp. Kami aktifkan pakej selepas pembayaran diterima. Pembayaran dalam talian akan dibuka kemudian.")],
-  [t("Apa yang berlaku jika saya naik taraf?"), t("Anda hanya membayar beza harga. Contohnya, dari Kenang Warkah ke Penuh ialah RM{n}.", { n: upgradePriceRM("foto", "penuh") })],
-  [t("Siapa yang boleh melihat kenangan?"), t("Kenangan yang anda luluskan muncul di dinding majlis, yang dikongsi melalui kod QR. Anda boleh menyembunyikan apa-apa kenangan bila-bila masa.")],
-  [t("Berapa banyak majlis boleh saya cipta?"), t("Kenang Warkah untuk satu majlis. Kenang Warkah Penuh untuk dua majlis, contohnya akad dan resepsi, dan setiap satu mendapat tempoh dinding sendiri.")]
+  ["guest", t("Adakah tetamu perlu memasang aplikasi?"), t("Tidak. Tetamu mengimbas kod QR dan terus menggunakan pelayar telefon. Tiada akaun dan tiada kata laluan.")],
+  ["data", t("Berapa lama dinding aktif?"), t("Pakej percuma: 3 hari. Warkah Satu Majlis dan Dua Majlis: 14 hari selepas tarikh majlis (bagi setiap majlis). Selepas itu semua kenangan dipadam, jadi muat turun yang anda mahu sebelum tarikh itu. Kami akan menghantar peringatan e-mel.")],
+  ["pay", t("Bagaimana membayar?"), t("Mulakan dengan pakej percuma. Apabila mahu naik taraf, tekan butang di akaun anda dan hubungi kami di WhatsApp. Kami aktifkan pakej selepas pembayaran diterima. Pembayaran dalam talian akan dibuka kemudian.")],
+  ["pay", t("Apa yang berlaku jika saya naik taraf?"), t("Anda hanya membayar beza harga. Contohnya, dari Satu Majlis ke Dua Majlis ialah RM{n}.", { n: upgradePriceRM("foto", "penuh") })],
+  ["guest", t("Siapa yang boleh melihat kenangan?"), t("Kenangan yang anda luluskan muncul di dinding majlis, yang dikongsi melalui kod QR. Anda boleh menyembunyikan apa-apa kenangan bila-bila masa.")],
+  ["plan", t("Berapa banyak majlis boleh saya cipta?"), t("Warkah Satu Majlis untuk satu majlis. Warkah Dua Majlis untuk dua majlis, contohnya akad dan resepsi, dan setiap satu mendapat tempoh dinding sendiri. Semua ciri sama.")]
 ];
 
 /* ---------- pricing ---------- */
 const num = (n) => String(n);
 const planBlurb = {
   preview: () => t("Cuba sendiri sebelum membayar."),
-  foto: () => t("Semua yang pasangan perlukan untuk satu majlis."),
-  penuh: () => t("Dua majlis dan semua tambahan.")
+  foto: () => t("Semua ciri, untuk satu majlis."),
+  penuh: () => t("Semua ciri yang sama, untuk dua majlis.")
 };
 // each line of a package: an icon, the line, and what it means (shown when it is tapped or hovered)
 const planLines = (p) => [
@@ -170,11 +170,89 @@ const INCLUDED = () => [
   t("Kuiz pasangan dan cabaran gambar"), t("Skrin persembahan di majlis"), t("Bahasa Melayu dan English"), t("Tiada aplikasi untuk tetamu")
 ];
 
-const faqList = () => h("div", { class: "faq" }, FAQ().map(([q, a]) => h("details", {}, h("summary", {}, q), h("p", {}, a))));
+// "Soalan lazim": a search box and topic chips narrow the list, and the questions open one at a time with a smooth slide.
+function faqList() {
+  const TOPICS = () => [["all", t("Semua"), "seal"], ["guest", t("Tetamu"), "user"], ["pay", t("Bayaran"), "whatsapp"], ["plan", t("Pakej"), "calendar"], ["data", t("Data"), "download"]];
+  let topic = "all"; let q = ""; let open = -1;
+  const chips = h("div", { class: "fq-chips", role: "group", "aria-label": t("Topik") });
+  const field = h("input", { class: "fq-search", type: "search", placeholder: t("Cari soalan…"), "aria-label": t("Cari soalan…"), autocomplete: "off" });
+  const list = h("div", { class: "fq-list" });
+  const empty = h("p", { class: "fq-empty", hidden: true }, t("Tiada soalan sepadan. WhatsApp kami dan kami bantu."));
+  const items = FAQ().map(([cat, ques, ans], k) => {
+    const body = h("div", { class: "fq-body" }, h("div", {}, h("p", {}, ans)));
+    const btn = h("button", { type: "button", class: "fq-q", "aria-expanded": "false", onclick: () => { open = open === k ? -1 : k; paint(); } }, h("span", { class: "fq-ico" }, icon({ guest: "user", pay: "whatsapp", plan: "calendar", data: "download" }[cat])), h("span", { class: "fq-t" }, ques), h("span", { class: "fq-pm" }, icon("plus")));
+    const el = h("div", { class: "fq-item", style: `--i:${k}` }, btn, body);
+    return { cat, text: `${ques} ${ans}`.toLowerCase(), el, btn };
+  });
+  list.append(...items.map((x) => x.el), empty);
+  const paint = () => {
+    chips.replaceChildren(...TOPICS().map(([id, name, ico]) => h("button", { type: "button", class: `fq-chip${topic === id ? " on" : ""}`, "aria-pressed": String(topic === id), onclick: () => { topic = id; open = -1; paint(); } }, icon(ico), name)));
+    let shown = 0;
+    items.forEach((x, k) => {
+      const ok = (topic === "all" || x.cat === topic) && (!q || x.text.includes(q));
+      x.el.hidden = !ok; if (ok) shown++;
+      const on = k === open && ok;
+      x.el.classList.toggle("open", on); x.btn.setAttribute("aria-expanded", String(on));
+    });
+    empty.hidden = shown > 0;
+  };
+  field.addEventListener("input", () => { q = field.value.trim().toLowerCase(); open = -1; paint(); });
+  paint();
+  const wrap = h("div", { class: "faq2" }, h("div", { class: "fq-bar" }, h("label", { class: "fq-find" }, icon("search"), field), chips), list);
+  whenSeen(wrap, { threshold: 0.15 });
+  return wrap;
+}
+
+// "Cara membayar": four steps on a line. The line fills as the steps play by themselves (until you tap one); each step shows what to do, with its own
+// button, and the second one types the message for WhatsApp.
+function paySteps({ go }) {
+  const msg = t("Salam, saya mahu naik taraf pakej ke Warkah Satu Majlis (RM79). Pautan majlis: …");
+  const STEPS = () => [
+    ["plus", t("Cipta majlis"), t("Cipta majlis percuma dahulu.")],
+    ["whatsapp", t("WhatsApp kami"), t("WhatsApp kami di {phone} dengan pautan majlis dan pakej yang anda pilih.", { phone: phoneLabel })],
+    ["link", t("Bayar"), t("Buat pindahan bank. Kami hantar butiran akaun melalui WhatsApp.")],
+    ["check", t("Siap"), t("Kami aktifkan pakej dan anda menerima e-mel.")]
+  ];
+  const S = STEPS();
+  let cur = 0; let auto = true; let timer = 0; let typer = 0;
+  const fill = h("i", { class: "pz-fill" });
+  const nodes = S.map(([ico, name], k) => h("button", { type: "button", class: "pz-node", "aria-label": `${t("Langkah")} ${k + 1}: ${name}`, onclick: () => { auto = false; clearInterval(timer); show(k); } }, h("span", { class: "pz-dot" }, icon(ico)), h("span", { class: "pz-name" }, h("small", {}, `${t("Langkah")} ${k + 1}`), name)));
+  const track = h("div", { class: "pz-track" }, h("i", { class: "pz-line" }), fill, ...nodes);
+  const bubble = h("p", { class: "pz-bubble", hidden: true }, h("span", { class: "pz-typed" }), h("i", { class: "pz-caret" }));
+  const bigIco = h("span", { class: "pz-big" });
+  const title = h("h3", {}); const text = h("p", { class: "pz-text" });
+  const acts = h("div", { class: "pz-acts" });
+  const copyBtn = h("button", { type: "button", class: "btn light big", onclick: async () => { try { await navigator.clipboard.writeText(phoneLabel.replace(/\D/g, "")); } catch { /* the number can still be read */ } toast(t("Nombor disalin"), "copy"); } }, icon("copy"), t("Salin nombor"));
+  const waBtn = h("a", { class: "btn primary big", href: whatsappLink("Salam, saya mahu tanya tentang pakej Warkah Kenang."), target: "_blank", rel: "noopener" }, icon("whatsapp"), `WhatsApp ${phoneLabel}`);
+  const panel = h("div", { class: "pz-panel", "aria-live": "polite" }, bigIco, h("div", { class: "pz-copy" }, title, text, bubble, acts));
+  const typeIt = () => {
+    clearInterval(typer); const out = bubble.querySelector(".pz-typed"); out.textContent = "";
+    if (reducedMotion()) { out.textContent = msg; return; }
+    let n = 0; typer = setInterval(() => { out.textContent = msg.slice(0, ++n); if (n >= msg.length) clearInterval(typer); }, 28);
+  };
+  function show(k) {
+    cur = k;
+    nodes.forEach((n, i) => { n.classList.toggle("on", i === k); n.classList.toggle("done", i < k); n.setAttribute("aria-current", i === k ? "step" : "false"); });
+    fill.style.transform = `scaleX(${k / (S.length - 1)})`;
+    bigIco.replaceChildren(icon(S[k][0])); title.textContent = S[k][1]; text.textContent = S[k][2];
+    bubble.hidden = k !== 1; if (k === 1) typeIt(); else clearInterval(typer);
+    acts.replaceChildren(...(k === 0 ? [cta(go, t("Cipta majlis percuma"), "/app", "btn primary big")] : k === 1 ? [waBtn, copyBtn] : []));
+    panel.classList.remove("swap"); void panel.offsetWidth; panel.classList.add("swap");
+  }
+  show(0);
+  const wrap = h("div", { class: "pz" }, track, panel);
+  const stop = () => { clearInterval(timer); clearInterval(typer); };
+  if (!reducedMotion() && typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver((e) => { if (!auto) return; clearInterval(timer); if (e.some((x) => x.isIntersecting)) timer = setInterval(() => { if (!document.contains(wrap)) { stop(); io.disconnect(); return; } show((cur + 1) % S.length); }, 4200); }, { threshold: 0.5 });
+    io.observe(wrap);
+  }
+  whenSeen(wrap, { threshold: 0.2 });
+  return wrap;
+}
 
 export function pricing(ctx) {
   const { go } = ctx;
-  setPageMeta("Harga: Warkah Kenang", t("Kenang Percuma, Kenang Warkah RM79 dan Kenang Warkah Penuh RM149. Bayar sekali, tiada langganan."));
+  setPageMeta("Harga: Warkah Kenang", t("Kenang Percuma, Warkah Satu Majlis RM79 dan Warkah Dua Majlis RM149. Bayar sekali, tiada langganan."));
   return h("div", { class: "site-page" },
     siteHeader(ctx, "harga"),
     section("", "page-top", heading(t("Harga"), t("Bayar sekali, tiada langganan"), t("Mula dengan pakej percuma. Naik taraf bila-bila dan hanya bayar beza harga.")),
@@ -182,13 +260,7 @@ export function pricing(ctx) {
     section("", "tint", heading(t("Perbandingan"), t("Apa yang termasuk dalam setiap pakej")), compareTable(),
       h("h3", { class: "inc-h" }, t("Termasuk dalam semua pakej")),
       h("ul", { class: "inc" }, INCLUDED().map((l) => h("li", {}, icon("check"), l)))),
-    section("", "", heading(t("Cara membayar"), t("Mudah dan jelas"), t("Pembayaran dalam talian akan dibuka kemudian. Sekarang, kami aktifkan pakej anda selepas pembayaran diterima melalui WhatsApp.")),
-      h("ol", { class: "pay-steps" }, [["plus", t("Cipta majlis percuma dahulu.")], ["whatsapp", t("WhatsApp kami di {phone} dengan pautan majlis dan pakej yang anda pilih.", { phone: phoneLabel })], ["link", t("Buat pindahan bank. Kami hantar butiran akaun melalui WhatsApp.")], ["check", t("Kami aktifkan pakej dan anda menerima e-mel.")]]
-        .map(([ico, text], k) => h("li", {}, h("span", { class: "pn" }, String(k + 1)), icon(ico), h("span", {}, text)))),
-      h("div", { class: "pay-row" },
-        h("a", { class: "btn primary big", href: whatsappLink("Salam, saya mahu tanya tentang pakej Warkah Kenang."), target: "_blank", rel: "noopener" }, icon("whatsapp"), `WhatsApp ${phoneLabel}`),
-        (() => { const b = h("button", { type: "button", class: "btn light big", onclick: async () => { try { await navigator.clipboard.writeText(phoneLabel.replace(/\D/g, "")); } catch { /* the number can still be read */ } toast(t("Nombor disalin"), "copy"); } }, icon("copy"), t("Salin nombor")); return b; })(),
-        cta(go, t("Cipta majlis percuma"), "/app", "btn light big"))),
+    section("", "", heading(t("Cara membayar"), t("Mudah dan jelas"), t("Pembayaran dalam talian akan dibuka kemudian. Sekarang, kami aktifkan pakej anda selepas pembayaran diterima melalui WhatsApp.")), paySteps(ctx)),
     section("", "tint", heading(t("Soalan lazim"), t("Sebelum anda mula")), faqList()),
     siteFooter(ctx));
 }

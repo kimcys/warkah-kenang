@@ -129,7 +129,7 @@ describe("guest upload", () => {
 
     const mid = await setup(h, "foto");
     expect((await guestPost(h, mid.event.slug, { type: "video" }, mp4("video/mp4"))).status).toBe(201);
-    expect((await guestPost(h, mid.event.slug, { type: "boomerang" }, mp4("video/mp4"))).status).toBe(403);
+    expect((await guestPost(h, mid.event.slug, { type: "boomerang" }, mp4("video/mp4"))).status).toBe(201); // both paid packages have every feature
 
     const top = await setup(h, "penuh");
     expect((await guestPost(h, top.event.slug, { type: "boomerang" }, mp4("video/mp4"))).status).toBe(201);

@@ -6,7 +6,7 @@ import { harness, uniq } from "./helpers";
 
 describe("package definitions", () => {
   it("uses the Warkah and Kenang names", () => {
-    expect(Object.values(PACKAGES).map((p) => p.label)).toEqual(["Kenang Percuma", "Kenang Warkah", "Kenang Warkah Penuh"]);
+    expect(Object.values(PACKAGES).map((p) => p.label)).toEqual(["Kenang Percuma", "Warkah Satu Majlis", "Warkah Dua Majlis"]);
   });
 
   it("prices the mid package at RM79 and the highest at RM149", () => {
@@ -24,9 +24,10 @@ describe("package definitions", () => {
     expect(PACKAGES.preview.flags.video).toBe(false);
   });
 
-  it("keeps boomerang, ZIP and the highlight reel for the highest package only", () => {
+  it("gives both paid packages every feature, and the free one none of boomerang, ZIP and the highlight reel", () => {
     for (const flag of ["boomerang", "zip", "reel"] as const) {
-      expect(PACKAGES.foto.flags[flag], flag).toBe(false);
+      expect(PACKAGES.preview.flags[flag], flag).toBe(false);
+      expect(PACKAGES.foto.flags[flag], flag).toBe(true);
       expect(PACKAGES.penuh.flags[flag], flag).toBe(true);
     }
   });
@@ -60,13 +61,13 @@ describe("what a couple sees", () => {
     return { cookie, wedding };
   }
 
-  it("shows the mid package with video and the 3-photo strip on, boomerang off, to guests", async () => {
+  it("shows the one-event paid package with every feature on to guests", async () => {
     const h = harness();
     const { cookie, wedding } = await weddingWithPackage(h, "foto");
     const { event } = await h.json(await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Majlis" }, cookie));
     const cfg = (await h.json(await h.call("GET", `/api/e/${event.slug}`))).event;
     expect(cfg).toMatchObject({ package: "foto", videoMaxSeconds: 15, voiceMaxSeconds: 60, accessDays: 14 });
-    expect(cfg.features).toMatchObject({ video: true, boomerang: false, strip3: true, zip: false, reel: false });
+    expect(cfg.features).toMatchObject({ video: true, boomerang: true, strip3: true, zip: true, reel: true });
   });
 
   it("gives each of two events its own 14 day window, even months apart", async () => {
@@ -110,7 +111,7 @@ describe("what a couple sees", () => {
     await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Akad", date: "2027-01-10" }, cookie);
     await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Resepsi", date: "2027-04-10" }, cookie);
     const list = (await h.json(await h.call("GET", `/api/weddings/${wedding.id}`, undefined, cookie))).wedding;
-    expect(list.entitlement.label).toBe("Kenang Warkah Penuh");
+    expect(list.entitlement.label).toBe("Warkah Dua Majlis");
     expect(list.events.map((e: any) => e.expiresAt)).toEqual([...list.events.map((e: any) => e.expiresAt)].sort());
     expect(new Set(list.events.map((e: any) => e.expiresAt)).size).toBe(2);
   });

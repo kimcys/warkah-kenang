@@ -391,7 +391,7 @@ function adminPage({ event, slug, go, mount }) {
     return [zipPanel(ok), reelPanel(ok), voicePanel(ok)];
   }
   function zipPanel(ok) {
-    if (!feature(event, "zip")) return section(t("Muat turun semua"), h("p", { class: "muted" }, t("Satu ZIP berisi semua gambar, video, nota suara dan ucapan (setiap ucapan juga sebagai kad gambar) tersedia dalam pakej Kenang Warkah Penuh. Dalam pakej Foto, muat turun gambar satu demi satu dalam tab Semakan.")));
+    if (!feature(event, "zip")) return section(t("Muat turun semua"), h("p", { class: "muted" }, t("Satu ZIP berisi semua gambar, video, nota suara dan ucapan (setiap ucapan juga sebagai kad gambar) tersedia dalam pakej berbayar. Dalam pakej percuma, muat turun gambar satu demi satu dalam tab Semakan.")));
     const status = h("p", { class: "muted" }, ok.length ? t("{n} kenangan diluluskan akan dimasukkan.", { n: ok.length }) : t("Belum ada kenangan yang diluluskan."));
     const btn = h("button", { class: "btn primary slim", disabled: !ok.length, onclick: async () => {
       btn.disabled = true;
@@ -406,7 +406,7 @@ function adminPage({ event, slug, go, mount }) {
   }
   let reelBusy = false;
   function reelPanel(ok) {
-    if (!feature(event, "reel")) return section(t("Video sorotan"), h("p", { class: "muted" }, t("Satu video yang menggabungkan semua video dan boomerang tetamu tersedia dalam pakej Kenang Warkah Penuh.")));
+    if (!feature(event, "reel")) return section(t("Video sorotan"), h("p", { class: "muted" }, t("Satu video yang menggabungkan semua video dan boomerang tetamu tersedia dalam pakej berbayar.")));
     const clips = ok.filter((m) => (m.type === "video" || m.type === "boomerang") && m.mediaUrl).sort((a, b) => a.createdAt - b.createdAt);
     const photos = ok.filter((m) => (m.type === "photo" || m.type === "strip") && m.source !== "couple" && m.mediaUrl).sort((a, b) => a.createdAt - b.createdAt);
     const status = h("p", { class: "muted" }, clips.length ? t("{n} video dan boomerang akan digabungkan, mengikut masa.", { n: clips.length }) : t("Belum ada video atau boomerang yang diluluskan."));
