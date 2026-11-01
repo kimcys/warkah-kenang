@@ -2489,3 +2489,16 @@ html[data-reduce-motion] .ch-row { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .wpl-slide, .wpl-slide.out, .wpl-pic img, .wpl-q, .wpl-by, .pw-hint .ico { animation: none !important; } .wpl-slide { transform: translate(-50%, -50%); } .pw-row .pr.line { transition: none; } }
 html[data-reduce-motion] .wpl-slide, html[data-reduce-motion] .wpl-pic img { animation: none !important; }
 .wpl-endbtns .btn.light { background: #F5EDE0; color: #6B2119; border-color: transparent; }
+
+/* ===== "Guess the couple": a card guests can't miss (landing, wall, thank-you) ===== */
+.qc { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px 14px 14px; border: 1.5px solid var(--c-gold); border-radius: 18px; background: linear-gradient(120deg, color-mix(in srgb, var(--soft) 55%, #fff), color-mix(in srgb, var(--soft) 20%, var(--paper))); color: var(--text); text-align: left; cursor: pointer; font: inherit; box-shadow: 0 16px 26px -20px var(--c-maroon); animation: pzIn 600ms .15s var(--ease-spring-out, ease) both; transition: transform 200ms var(--ease-spring-out, ease), box-shadow 200ms; }
+.qc:hover { transform: translateY(-3px); } .qc:active { transform: scale(.98); }
+.qc::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .45) 50%, transparent 65%); transform: translateX(-120%); animation: chShine 5s ease-in-out 1.5s infinite; pointer-events: none; }
+.qc-ic { position: relative; flex: none; width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: var(--c-maroon); color: var(--c-cream, #F5EDE0); animation: qcWiggle 4.5s ease-in-out 1s infinite; } .qc-ic .ico { font-size: 1.7rem; }
+.qc-ring { position: absolute; inset: -4px; border-radius: 19px; border: 2px solid var(--c-gold); opacity: 0; animation: wkPulse 2.8s ease-out infinite; }
+.qc-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .qc-tx small { font: 600 .66rem var(--f-body); letter-spacing: .2em; text-transform: uppercase; color: var(--c-maroon); } .qc-tx strong { font: 500 1.4rem/1.1 var(--f-display); color: var(--head); } .qc-tx > span { font-size: .84rem; color: var(--text2); line-height: 1.35; }
+.qc-go { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 20px; background: var(--c-maroon); color: var(--c-cream, #F5EDE0); font: 500 .88rem var(--f-body); } .qc-go .ico { transition: transform 220ms; } .qc:hover .qc-go .ico { transform: translateX(4px); }
+.qc.compact { padding: 10px 12px 10px 10px; } .qc.compact .qc-ic { width: 42px; height: 42px; border-radius: 13px; } .qc.compact .qc-tx strong { font-size: 1.15rem; }
+.gl-body > .qc { margin: 6px 0 4px; } .pw-quizrow { padding: 10px 16px 0; } .ty-extra .qc { margin-top: 14px; }
+@keyframes qcWiggle { 0%, 88%, 100% { transform: rotate(0); } 91% { transform: rotate(-9deg) scale(1.06); } 94% { transform: rotate(8deg) scale(1.06); } 97% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .qc, .qc-ic, .qc-ring, .qc::after { animation: none; } }

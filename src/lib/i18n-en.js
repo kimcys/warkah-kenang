@@ -618,6 +618,8 @@ const BASE = {
   "Halaman cetak dengan nama anda dan kod QR untuk meja tetamu.": "A print page with your names and the QR code for the guest table.",
   "Muat turun semua": "Download everything",
     "Privasi": "Privacy",
+  "1 soalan": "1 question",
+  "Sejauh mana anda kenal {names}?": "How well do you know {names}?",
   "Tidak dapat menyimpan. Cuba lagi.": "Could not save. Please try again.",
   "{n} kenangan untuk {names}.": "{n} memories for {names}.",
   "Itu sahaja buat masa ini": "That is all for now",

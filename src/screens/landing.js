@@ -8,6 +8,7 @@ import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
 import { reducedMotion } from "../lib/motion.js";
 import { creditNode } from "../lib/credit.js";
 import { soundSwitch, play } from "../lib/sound.js";
+import { quizCard } from "../lib/quiz-card.js";
 import { sitePhoto } from "../lib/site-photos.js";
 import { heroOpen } from "../lib/hero-open.js";
 import { laptopComposer } from "../lib/laptop-composer.js";
@@ -73,9 +74,10 @@ export function landing({ event, slug, go, rerender }) {
   const body = h("div", { class: `gl-body${classic ? " pending" : ""}`, inert: classic ? true : null },
     when ? h("p", { class: "gl-when" }, when) : null,
     primary,
+    // the quiz sits right under the main button, where a guest looks next
+    hasQuiz ? quizCard({ event, count: hasQuiz, go: () => go(`/${slug}/quiz`) }) : null,
     closed ? h("div", { class: "gl-note" }, icon("lock"), h("span", {}, t("Pengantin telah menutup muat naik. Anda masih boleh melihat dinding dan memberi reaksi."))) : null,
-    recent, tag,
-    hasQuiz ? h("button", { class: "gl-quiz", onclick: () => go(`/${slug}/quiz`) }, h("span", {}, t("Teka Pengantin")), h("span", {}, t("{n} soalan", { n: hasQuiz }), " ›")) : null);
+    recent, tag);
 
   // ---- the welcome opening ----
   const intro = classic ? h("div", { class: "gl-intro" },

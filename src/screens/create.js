@@ -15,6 +15,8 @@ import { stripVars, isFilm } from "../lib/strip-styles.js";
 import { STRIP_MAX, defaultLayoutFor, layoutFor, layoutsFor, normalizedCells, stripGeometry } from "../lib/strip-layouts.js";
 import { capacityView, uploadError } from "../lib/guest-errors.js";
 import { play, soundSwitch } from "../lib/sound.js";
+import { quizCard } from "../lib/quiz-card.js";
+import { quizFor } from "../lib/quiz.js";
 import { takeHandoff } from "../lib/handoff.js";
 import { postmarkSend, postNote } from "../lib/postmark-send.js";
 import { consentRecord, needsTick, rememberTick } from "../lib/consent.js";
@@ -847,6 +849,8 @@ export function create({ event, slug, go, mount, rerender }) {
       const doneNow = state.prompt ? markDone(slug, state.prompt) : null;
       const progress = doneNow && event.prompts?.length ? { done: doneNow.filter((p) => event.prompts.includes(p)).length, n: event.prompts.length } : null;
       if (progress) extra.append(h("p", { class: `badge${progress.done === progress.n ? " seal" : ""}` }, h("b", {}, `${progress.done} / ${progress.n}`), progress.done === progress.n ? t("Juara Cabaran · lencana anda sudah dimeterai") : t("Cabaran selesai")));
+      const quizN = quizFor(event, getStore().getSettings?.(slug)).length;
+      if (quizN) extra.append(quizCard({ event, count: quizN, go: () => go(`/${slug}/quiz`) }));
       if (thanks) extra.append(h("p", { class: "thanks" }, `“${thanks}”`, h("span", {}, ` · ${names}`)));
       state.message = ""; state.prompt = ""; state.stickers = []; state.captions = ""; state.clientId = null;
       getStore().capacity?.(slug)?.then((cap) => { const v = capacityView(cap); if (v.label && !v.photosBlocked) left.textContent = t(v.label, v.labelVars); }).catch(() => {});

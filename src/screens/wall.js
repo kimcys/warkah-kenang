@@ -18,6 +18,7 @@ import { commentsReadable, moderationActions } from "../lib/review.js";
 import { quizFor } from "../lib/quiz.js";
 import { readMine, mergeMine } from "../lib/mine.js";
 import { openPlayer } from "../lib/wall-player.js";
+import { quizCard } from "../lib/quiz-card.js";
 
 const isPhoto = (m) => m.type === "photo" || m.type === "strip";
 const isClip = (m) => m.type === "video" || m.type === "boomerang";
@@ -480,6 +481,6 @@ export function wall({ event, slug, go, rerender, mount }) {
       h("h1", {}, t("Dinding Kenangan"), countLine),
       h("button", { class: "iconbtn", "aria-label": t("Tayangan slaid"), onclick: () => playAll(0) }, icon("play"))),
     h("div", { class: "lang-row" }, soundSwitch({ compact: true }), langSwitch(rerender)),
-    tabWrap, tools, banner, chip, live, grid, more,
+    tabWrap, tools, quizCount ? h("div", { class: "pw-quizrow" }, quizCard({ event, count: quizCount, go: () => leave(`/${slug}/quiz`), compact: true })) : null, banner, chip, live, grid, more,
     uploadsOpen ? h("div", { class: "walledge" }, h("button", { class: "btn primary", onclick: () => leave(`/${slug}/create`) }, icon("camera"), t("Tambah kenangan"))) : null);
 }
