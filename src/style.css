@@ -2386,3 +2386,8 @@ html[data-reduce-motion] .ch-row { opacity: 1; transform: none; }
 /* the create-a-wedding date box stays inside the screen (iOS draws date inputs wider than the page) */
 .cw-field { min-width: 0; max-width: 100%; } .cw-in { max-width: 100%; min-width: 0; box-sizing: border-box; display: block; -webkit-appearance: none; appearance: none; } .cw-in[type="date"] { min-height: 56px; line-height: 56px; text-align: left; } .cw-in[type="date"]::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; } .cw .cw-q { min-width: 0; }
 .site-head { z-index: 100; } .site-head.menu-open { z-index: 120; }
+
+/* launch pricing: the regular price struck through, the price charged beside it */
+.plan-was { margin-right: 10px; font: 400 1.1rem var(--serif); color: var(--text3); text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--c-maroon); }
+.plan-launch { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 2px 0 4px; padding: 3px 10px 3px 6px; border-radius: 999px; background: color-mix(in srgb, var(--c-gold) 22%, #fff); color: var(--c-maroon); font: 600 .72rem var(--body); letter-spacing: .08em; text-transform: uppercase; } .plan-launch .ico { width: 16px; height: 16px; }
+.cmp .plan-was { font-size: .85rem; }

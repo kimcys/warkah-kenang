@@ -141,7 +141,8 @@ function planCard({ go }, p, { featured }) {
   return h("article", { class: `plan-card${featured ? " featured" : ""}` },
     featured ? h("span", { class: "plan-flag" }, t("Disyorkan")) : null,
     h("h3", {}, p.name),
-    h("p", { class: "plan-price" }, p.priceRM === 0 ? t("Percuma") : `RM${p.priceRM}`, p.priceRM ? h("small", {}, ` ${t("sekali bayar")}`) : null),
+    h("p", { class: "plan-price" }, p.listRM ? h("s", { class: "plan-was", "aria-label": `${t("Harga biasa")} RM${p.listRM}` }, `RM${p.listRM}`) : null, p.priceRM === 0 ? t("Percuma") : `RM${p.priceRM}`, p.priceRM ? h("small", {}, ` ${t("sekali bayar")}`) : null),
+    p.listRM ? h("span", { class: "plan-launch" }, icon("seal"), t("Harga pelancaran")) : null,
     h("p", { class: "plan-blurb" }, planBlurb[p.id]()),
     h("ul", {}, planLines(p).map(planLine)),
     cta(go, p.priceRM === 0 ? t("Mula percuma") : t("Mula percuma, naik taraf kemudian"), "/app", featured ? "btn primary" : "btn light"));
@@ -164,7 +165,7 @@ function compareTable() {
   const yes = h("span", { class: "yes", role: "img", "aria-label": t("Ya") }, icon("check"));
   const no = h("span", { class: "no", role: "img", "aria-label": t("Tiada") }, "–");
   const rows = [
-    [t("Harga"), (p) => (p.priceRM === 0 ? t("Percuma") : `RM${p.priceRM}`)],
+    [t("Harga"), (p) => (p.priceRM === 0 ? t("Percuma") : p.listRM ? h("span", {}, h("s", { class: "plan-was" }, `RM${p.listRM}`), `RM${p.priceRM}`) : `RM${p.priceRM}`)],
     [t("Bilangan majlis"), (p) => num(p.events)],
     [t("Gambar"), (p) => (p.photoCap == null ? t("Tanpa had") : t("Sehingga {n}", { n: p.photoCap }))],
     [t("Nota suara"), (p) => t("{n} saat", { n: p.voiceS })],
