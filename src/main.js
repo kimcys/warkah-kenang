@@ -1,5 +1,6 @@
 import "./style.css";
 import { loadEvent, applyTheme, resetTheme } from "./lib/events.js";
+import { play } from "./lib/sound.js";
 import { h } from "./lib/dom.js";
 import { getStore } from "./lib/store.js";
 import { isExpired } from "./lib/expiry.js";
@@ -35,6 +36,8 @@ export function go(path) {
   else swap();
 }
 window.addEventListener("popstate", render);
+// a soft tick on every tap of a button or link (when sound is on; the speaker switch mutes it)
+document.addEventListener("pointerdown", (e) => { const el = e.target.closest?.("button, a[href], [role=button], summary"); if (el && !el.disabled && el.getAttribute("aria-disabled") !== "true" && !el.closest(".sound-switch, .shutter")) play("tick"); }, true);
 
 async function render() {
   const token = ++renderToken;

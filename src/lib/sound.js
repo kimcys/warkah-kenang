@@ -1,4 +1,4 @@
-// Sound and vibration for the ceremonies: one switch, off by default, kept on this device only. Every sound is made on the spot with the Web
+// Sound and vibration for taps and ceremonies: one switch (on by default, a tap on the speaker mutes it), kept on this device only. Every sound is made on the spot with the Web
 // Audio API (no audio files, nothing to license or download), and short and soft so it can sit in a wedding hall or a quiet room.
 import { h, icon } from "./dom.js";
 import { t } from "./i18n.js";
@@ -6,11 +6,11 @@ import { t } from "./i18n.js";
 export const SOUND_KEY = "kenang-sound";
 
 /** Whether the person turned sound and vibration on in this browser (default: off). */
-export function soundOn() { try { return localStorage.getItem(SOUND_KEY) === "on"; } catch { return false; } }
+export function soundOn() { try { return localStorage.getItem(SOUND_KEY) !== "off"; } catch { return true; } }
 
 /** Turns sound and vibration on or off for this device. */
 export function setSound(on) {
-  try { on ? localStorage.setItem(SOUND_KEY, "on") : localStorage.removeItem(SOUND_KEY); } catch { /* private mode: it lasts for this page only */ }
+  try { localStorage.setItem(SOUND_KEY, on ? "on" : "off"); } catch { /* private mode: it lasts for this page only */ }
   enabled = on;
 }
 
@@ -108,12 +108,13 @@ export function preview(name) {
  * The one switch for sound and vibration: a small pill with a speaker icon. It starts off, keeps its state on this device only, and
  * confirms with a "ting" when turned on (a tap is also the gesture browsers need before they allow any sound).
  */
-export function soundSwitch({ dark = false } = {}) {
-  const btn = h("button", { class: "sound-switch" + (dark ? " dark" : ""), type: "button", "aria-pressed": String(soundOn()) });
+export function soundSwitch({ dark = false, compact = false } = {}) {
+  const btn = h("button", { class: "sound-switch" + (dark ? " dark" : "") + (compact ? " compact" : ""), type: "button", "aria-pressed": String(soundOn()), title: t("Bunyi") });
   const paint = () => {
     const on = soundOn();
     btn.setAttribute("aria-pressed", String(on));
-    btn.replaceChildren(icon(on ? "sound" : "soundOff"), h("span", {}, on ? t("Bunyi hidup") : t("Senyap")));
+    btn.setAttribute("aria-label", on ? t("Bunyi hidup") : t("Senyap"));
+    btn.replaceChildren(icon(on ? "sound" : "soundOff"), compact ? null : h("span", {}, on ? t("Bunyi hidup") : t("Senyap")));
   };
   btn.addEventListener("click", (e) => { e.stopPropagation(); setSound(!soundOn()); paint(); play("ting"); }); // the switch is never also a tap on whatever is behind it
   paint();

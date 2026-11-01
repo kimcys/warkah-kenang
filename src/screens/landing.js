@@ -7,6 +7,7 @@ import { toneOf } from "../lib/frames.js";
 import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
 import { reducedMotion } from "../lib/motion.js";
 import { creditNode } from "../lib/credit.js";
+import { soundSwitch } from "../lib/sound.js";
 import { sitePhoto } from "../lib/site-photos.js";
 import { heroOpen } from "../lib/hero-open.js";
 import { laptopComposer } from "../lib/laptop-composer.js";
@@ -112,7 +113,7 @@ export function landing({ event, slug, go, rerender }) {
     const hero = h("header", { class: "gl-hero" },
       h("img", { class: "gl-hero-img", src: photo.src, srcset: photo.srcset || null, sizes: "(min-width: 480px) 480px, 100vw", alt: photo.alt, fetchpriority: "high", draggable: "false" }),
       h("div", { class: "gl-hero-shade" }),
-      h("div", { class: "gl-hero-bar" }, langSwitch(rerender)),
+      h("div", { class: "gl-hero-bar" }, soundSwitch({ compact: true }), langSwitch(rerender)),
       heroText);
     const cta = body.querySelector(".btn.primary"); cta.classList.add("gl-cta");
     // on a laptop the page has a second column: the first step of a memory right here (a dropped picture, a wish, the microphone)
@@ -132,7 +133,7 @@ export function landing({ event, slug, go, rerender }) {
   }
 
   const main = h("main", { class: "gl" },
-    h("div", { class: "gl-bar" }, skip, langSwitch(rerender)),
+    h("div", { class: "gl-bar" }, skip, soundSwitch({ compact: true }), langSwitch(rerender)),
     h("div", { class: "gl-stage" }, intro, env.el),
     h("div", { class: "gl-under" }, body, overlay));
   return main;

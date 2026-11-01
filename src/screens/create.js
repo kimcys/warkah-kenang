@@ -14,7 +14,7 @@ import { FRAME_NAMES, framesFor, isStripFrame } from "../lib/frame-list.js";
 import { stripVars, isFilm } from "../lib/strip-styles.js";
 import { STRIP_MAX, defaultLayoutFor, layoutFor, layoutsFor, normalizedCells, stripGeometry } from "../lib/strip-layouts.js";
 import { capacityView, uploadError } from "../lib/guest-errors.js";
-import { play } from "../lib/sound.js";
+import { play, soundSwitch } from "../lib/sound.js";
 import { takeHandoff } from "../lib/handoff.js";
 import { postmarkSend, postNote } from "../lib/postmark-send.js";
 import { consentRecord, needsTick, rememberTick } from "../lib/consent.js";
@@ -198,7 +198,7 @@ export function create({ event, slug, go, mount, rerender }) {
       h("span", { class: "ch-seal" }, h("img", { src: "/brand/seal.webp", alt: "", width: 56, height: 56 }), h("i", { class: "ch-ring", "aria-hidden": "true" })),
       h("div", { class: "ch-who" }, h("em", {}, t("Tinggalkan kenangan untuk")), h("strong", {}, names), event.dateLabel ? h("small", {}, event.dateLabel) : null));
     set(
-      header(t("Cipta kenangan"), () => go(`/${slug}`), langSwitch(rerender)),
+      header(t("Cipta kenangan"), () => go(`/${slug}`), h("span", { class: "hd-tools" }, soundSwitch({ compact: true }), langSwitch(rerender))),
       hero, allowance, queued, live?.el || null,
       main,
       prompts.length ? h("section", { class: "chcard" },

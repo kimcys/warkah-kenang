@@ -7,6 +7,7 @@ import { REACTIONS, LEGACY_REACTIONS, DEFAULT_REACTION, totalReactions } from ".
 import { commentError, reactionError } from "../lib/guest-errors.js";
 import { toneOf, messageCard, storyCard } from "../lib/frames.js";
 import { t, langSwitch } from "../lib/i18n.js";
+import { soundSwitch } from "../lib/sound.js";
 import { challengeBoard } from "../lib/challenges.js";
 import { captionOverlay } from "../lib/captions.js";
 import { storyVideo, canStoryVideo } from "../lib/story-video.js";
@@ -443,7 +444,7 @@ export function wall({ event, slug, go, rerender, mount }) {
       h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => leave(`/${slug}`) }, icon("back")),
       h("h1", {}, t("Dinding Kenangan"), countLine),
       feature(event, "slideshow") ? h("button", { class: "iconbtn", "aria-label": t("Mod persembahan"), onclick: () => leave(`/${slug}/slideshow`) }, icon("play")) : null),
-    h("div", { class: "lang-row" }, langSwitch(rerender)),
+    h("div", { class: "lang-row" }, soundSwitch({ compact: true }), langSwitch(rerender)),
     tabWrap, banner, chip, live, grid, more,
     uploadsOpen ? h("div", { class: "walledge" }, h("button", { class: "btn primary", onclick: () => leave(`/${slug}/create`) }, icon("camera"), t("Tambah kenangan"))) : null);
 }

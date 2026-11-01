@@ -2363,3 +2363,25 @@ html[data-reduce-motion] .ch-row { opacity: 1; transform: none; }
 /* the Warkah credit: the parchment and rolls stay royal gold; the seal and the text take the couple's main colour */
 .warkah-credit { --scroll-ink: var(--ink, #6B2119); --paper-light: color-mix(in srgb, #F5EDE0 78%, #E0C9A0); --paper-dark: color-mix(in srgb, #E0C9A0 72%, #B98A3E); --paper-stain: color-mix(in srgb, #8A6A2A 20%, transparent); --scroll-detail: #F5EDE0; --scroll-shadow: color-mix(in srgb, #3A0F0B 38%, transparent); --roll-dark: #8A6A2A; --roll-mid: #B98A3E; --roll-light: #D9B873; }
 .ho-credit img, #app .warkah-credit { filter: none; }
+
+/* ===== phone: the top bar gets a menu button (three lines that turn into a cross) and a sliding menu ===== */
+.site-burger { display: none; position: relative; width: 44px; height: 44px; flex: none; border: 1px solid var(--ctl-border); border-radius: 12px; background: transparent; cursor: pointer; padding: 0; }
+.site-burger i { position: absolute; left: 12px; right: 12px; height: 2px; border-radius: 2px; background: var(--c-maroon); transition: transform 300ms var(--ease-spring-out, ease), opacity 200ms, top 300ms; } .site-burger i:nth-child(1) { top: 14px; } .site-burger i:nth-child(2) { top: 21px; } .site-burger i:nth-child(3) { top: 28px; }
+.site-head.menu-open .site-burger i:nth-child(1) { top: 21px; transform: rotate(45deg); } .site-head.menu-open .site-burger i:nth-child(2) { opacity: 0; transform: scaleX(.3); } .site-head.menu-open .site-burger i:nth-child(3) { top: 21px; transform: rotate(-45deg); }
+.site-menu { display: none; }
+.sound-switch.compact { width: 44px; min-width: 44px; padding: 0; justify-content: center; } .hd-tools { display: inline-flex; align-items: center; gap: 8px; } .gl-hero-bar, .gl-bar { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 900px) {
+  .site-burger { display: block; } .site-nav, .site-new, .site-login, .site-actions > .sound-switch { display: none !important; } .site-actions { margin-left: auto; margin-right: 8px; }
+  .site-menu { display: flex; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; gap: 6px; padding: 14px 16px 22px; background: color-mix(in srgb, var(--paper, #F5EDE0) 96%, #fff); border-bottom: 1px solid var(--hair2); box-shadow: 0 30px 40px -24px rgba(43, 27, 24, .45); max-height: calc(100dvh - 64px); overflow-y: auto; clip-path: inset(0 0 100% 0); opacity: 0; transition: clip-path 320ms cubic-bezier(.3, 0, .2, 1), opacity 220ms; } .site-menu[hidden] { display: none; }
+  .site-head.menu-open .site-menu { clip-path: inset(0 0 0 0); opacity: 1; }
+  .site-menu > * { opacity: 0; transform: translateY(-8px); transition: opacity 300ms calc(var(--i, 0) * 45ms + 80ms), transform 400ms calc(var(--i, 0) * 45ms + 80ms) var(--ease-spring-out, ease); } .site-head.menu-open .site-menu > * { opacity: 1; transform: none; }
+  .site-menu > a:not(.sm-cta):not(.sm-login) { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 10px; border-radius: 14px; font: 500 1.15rem var(--f-display, serif); color: var(--ink, #2B1B18); text-decoration: none; } .site-menu > a.on, .site-menu > a:active { background: #EFE5D5; }
+  .sm-ic { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--c-maroon) 10%, #fff); color: var(--c-maroon); }
+  .sm-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; }
+  .sm-cta { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; margin-top: 6px; border-radius: 14px; background: var(--c-maroon); color: #F5EDE0; font: 500 1.05rem Jost, sans-serif; text-decoration: none; }
+  .sm-login { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border-radius: 14px; border: 1px solid var(--ctl-border); color: var(--c-maroon); font: 500 1rem Jost, sans-serif; text-decoration: none; }
+}
+@media (prefers-reduced-motion: reduce) { .site-menu, .site-menu > *, .site-burger i { transition: none; } }
+
+/* the create-a-wedding date box stays inside the screen (iOS draws date inputs wider than the page) */
+.cw-field { min-width: 0; max-width: 100%; } .cw-in { max-width: 100%; min-width: 0; box-sizing: border-box; display: block; -webkit-appearance: none; appearance: none; } .cw-in[type="date"] { min-height: 56px; line-height: 56px; text-align: left; } .cw-in[type="date"]::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; } .cw .cw-q { min-width: 0; }

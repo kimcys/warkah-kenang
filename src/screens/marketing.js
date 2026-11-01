@@ -4,6 +4,7 @@ import { PRICING, upgradePriceRM } from "../lib/pricing.js";
 import { phoneLabel, setPageMeta, whatsappLink } from "../lib/site.js";
 import { reducedMotion, setReducedMotion, storedMotion, whenSeen } from "../lib/motion.js";
 import { brandLock } from "../lib/brand.js";
+import { soundSwitch } from "../lib/sound.js";
 
 // The public pages: the home page (/) and the pricing page (/harga). They sell Warkah Kenang to couples; the couple's sign-up
 // and everything after it is at /app. Copy is Malay with English through t() (the switch in the top bar), like the guest pages.
@@ -37,17 +38,33 @@ let offScroll = null;
 export function siteHeader({ go, rerender }, current) {
   const onHome = current === "home";
   const item = (href, ico, label, key) => { const a = link(go, href, icon(ico), h("span", {}, label)); a.dataset.nav = key; return a; };
+  const links = [["/#how", "qr", t("Cara"), "how"], ["/#wall", "photo", t("Dinding"), "wall"], ["/#tv", "tv", "TV", "tv"]];
+  const burger = h("button", { type: "button", class: "site-burger", "aria-label": t("Menu"), "aria-expanded": "false", "aria-controls": "site-menu" }, h("i"), h("i"), h("i"));
+  const menu = h("div", { class: "site-menu", id: "site-menu", hidden: true });
+  const closeMenu = () => { burger.setAttribute("aria-expanded", "false"); head.classList.remove("menu-open"); document.body.classList.remove("noscroll"); setTimeout(() => { if (!head.classList.contains("menu-open")) menu.hidden = true; }, 320); };
+  const openMenu = () => { menu.hidden = false; void menu.offsetWidth; burger.setAttribute("aria-expanded", "true"); head.classList.add("menu-open"); document.body.classList.add("noscroll"); };
+  burger.addEventListener("click", () => (head.classList.contains("menu-open") ? closeMenu() : openMenu()));
+  const mlink = (href, ico, label, key, k) => { const a = link(go, href, h("span", { class: "sm-ic" }, icon(ico)), h("span", {}, label)); a.style.setProperty("--i", String(k)); a.addEventListener("click", closeMenu, true); if (key) a.dataset.nav = key; return a; };
+  menu.append(
+    ...links.map(([href, ico, label, key], k) => mlink(href, ico, label, key, k)),
+    mlink("/harga", "calendar", t("Harga"), null, 3),
+    h("div", { class: "sm-row", style: "--i:4" }, soundSwitch(), h("span", { class: "sm-lang" }, langSwitch(rerender))),
+    h("a", { class: "sm-cta", href: "/app", style: "--i:5", onclick: (e) => { e.preventDefault(); closeMenu(); go("/app"); } }, icon("plus"), t("Cipta majlis percuma")),
+    h("a", { class: "sm-login", href: "/app", style: "--i:6", onclick: (e) => { e.preventDefault(); closeMenu(); go("/app"); } }, icon("user"), t("Log masuk")));
   const bar = h("div", { class: "site-wrap site-bar" },
     link(go, "/", brandLock("maroon", "Warkah Kenang")),
     h("nav", { class: "site-nav", "aria-label": t("Menu utama") },
       item("/#how", "qr", t("Cara"), "how"), item("/#wall", "photo", t("Dinding"), "wall"), item("/#tv", "tv", "TV", "tv"),
       h("a", { href: "/harga", class: current === "harga" ? "on" : "", onclick: (e) => { e.preventDefault(); go("/harga"); } }, icon("calendar"), h("span", {}, t("Harga")))),
     h("div", { class: "site-actions" },
+      soundSwitch({ compact: true }),
       h("span", { class: "site-lang" }, langSwitch(rerender)),
       h("a", { class: "site-new", href: "/app", onclick: (e) => { e.preventDefault(); go("/app"); } }, icon("plus"), t("Cipta majlis percuma")),
-      h("a", { class: "site-login", href: "/app", onclick: (e) => { e.preventDefault(); go("/app"); } }, icon("user"), t("Log masuk"))));
+      h("a", { class: "site-login", href: "/app", onclick: (e) => { e.preventDefault(); go("/app"); } }, icon("user"), t("Log masuk"))),
+    burger);
   const line = h("i", { class: "site-prog", "aria-hidden": "true" });
-  const head = h("header", { class: `site-head${onHome ? " on-home" : ""}` }, bar, line);
+  const head = h("header", { class: `site-head${onHome ? " on-home" : ""}` }, bar, line, menu);
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && head.classList.contains("menu-open")) closeMenu(); });
   head.setActive = (k) => head.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === k || (k === "qr" && a.dataset.nav === "how")));
   offScroll?.();
   const onScroll = () => {
