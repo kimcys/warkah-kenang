@@ -29,7 +29,7 @@ export function readyView({ s, event, links, copy }) {
     h("small", {}, icon("camera"), t("Imbas · kongsi kenangan")),
     h("div", { class: "rd-qr" }, qr),
     h("b", {}, s.names), h("span", {}, s.dateLabel),
-    h("img", { class: "rd-seal", src: "/brand/seal.webp", alt: "", width: 64, height: 64 }), h("i", { class: "rd-ring" }));
+    h("img", { class: "rd-seal", src: "/brand/seal-w.webp", alt: "", width: 64, height: 64 }), h("i", { class: "rd-ring" }));
   const stage = h("div", { class: "rd-stage" }, envBack, card, envFront);
 
   const copyBtn = h("button", { type: "button", class: "hv-btn light", onclick: () => copy(s.url) }, icon("copy"), t("Salin pautan"));

@@ -68,7 +68,7 @@ function home(ctx) {
     // the panel: a closed envelope with the wax seal (tap it, or drag it). It breaks, the card rises, and the photo grows to fill the panel.
     const panel = h("div", { class: "hv-panel", "data-hs": "0" });
     const photoBg = h("div", { class: "hv-photo-bg" }, h("img", { src: photo("hands-stage"), alt: "", draggable: "false" }));
-    const halves = ["l", "r"].map((s) => h("span", { class: `hv-half ${s}` }, h("img", { src: "/brand/seal-w.png", alt: "", draggable: "false" })));
+    const halves = ["l", "r"].map((s) => h("span", { class: `hv-half ${s}` }, h("img", { src: "/brand/seal-w.webp", alt: "", draggable: "false" })));
     const seal = h("button", { class: "hv-seal", type: "button", "aria-label": t("Buka warkah") }, h("i", { class: "pulse" }), ...halves);
     const cardPh = h("div", { class: "hv-cardph" }, h("img", { src: photo("hands-stage"), alt: "" }));
     const env = h("div", { class: "hv-env" }, h("div", { class: "sh" }), h("div", { class: "bk" }), h("div", { class: "cd" }, cardPh, h("div", { class: "cp" }, COUPLE)), h("div", { class: "fr" }), h("div", { class: "fl" }, h("i", { class: "f" }), h("i", { class: "b" })), seal);
@@ -287,7 +287,7 @@ function home(ctx) {
     const cnt = h("div", { style: "position:absolute;right:3cqw;top:3cqw;display:flex;align-items:center;gap:.8cqw;font:500 1.2cqw Jost;letter-spacing:.2em;text-transform:uppercase;color:#F5EDE0;transition:opacity 500ms" });
     const scan = h("div", { style: "position:absolute;right:3cqw;bottom:3cqw;display:flex;align-items:center;gap:1cqw;transition:opacity 500ms" }, h("span", { style: "font:500 1.1cqw Jost;letter-spacing:.16em;text-transform:uppercase;color:#F5EDE0;text-align:right" }, t("Imbas untuk hantar")), h("div", { "data-qr": "1", style: "width:6cqw;height:6cqw;background:#FBF7F0 var(--qr) center/88% no-repeat" }));
     const chrome = [ch1, cnt, scan];
-    const seal = (side) => h("div", { style: `position:absolute;${side === "l" ? "left:0" : "left:4.5cqw"};top:0;width:4.5cqw;height:9cqw;overflow:hidden;transition:transform ${side === "l" ? 500 : 540}ms cubic-bezier(.5,0,.8,.6),opacity ${side === "l" ? 500 : 540}ms` }, h("img", { src: "/brand/seal-w.png", alt: "", style: `width:9cqw;height:9cqw;display:block;${side === "r" ? "margin-left:-4.5cqw" : ""}` }));
+    const seal = (side) => h("div", { style: `position:absolute;${side === "l" ? "left:0" : "left:4.5cqw"};top:0;width:4.5cqw;height:9cqw;overflow:hidden;transition:transform ${side === "l" ? 500 : 540}ms cubic-bezier(.5,0,.8,.6),opacity ${side === "l" ? 500 : 540}ms` }, h("img", { src: "/brand/seal-w.webp", alt: "", style: `width:9cqw;height:9cqw;display:block;${side === "r" ? "margin-left:-4.5cqw" : ""}` }));
     const sL = seal("l"); const sR = seal("r");
     const flap = h("div", { style: "position:absolute;left:0;right:0;top:0;height:13cqw;transform-origin:50% 0;transition:transform 420ms cubic-bezier(.5,0,.25,1);z-index:5" }, h("div", { style: "position:absolute;inset:0;background:linear-gradient(180deg,#EFE5D5,#E2D3BD);clip-path:polygon(0 0,100% 0,50% 100%)" }));
     const env = h("div", { style: "position:absolute;left:36cqw;top:29cqw;width:28cqw;height:27.3cqw;transform:translateY(60cqw);opacity:0;transition:transform 700ms cubic-bezier(.2,1,.3,1),opacity 400ms" },
