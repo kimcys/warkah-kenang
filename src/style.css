@@ -2360,6 +2360,6 @@ html[data-reduce-motion] .ch-row { opacity: 1; transform: none; }
 
 /* the hashtag chip sits in the middle of the page */
 .gl-tag { justify-content: center; width: 100%; }
-/* the Warkah credit always wears the default (royal gold) colours, whatever the couple's theme */
-.warkah-credit { --scroll-ink: #6B2119; --paper-light: color-mix(in srgb, #F5EDE0 78%, #E0C9A0); --paper-dark: color-mix(in srgb, #E0C9A0 72%, #B98A3E); --paper-stain: color-mix(in srgb, #8A6A2A 20%, transparent); --scroll-detail: #F5EDE0; --scroll-shadow: color-mix(in srgb, #3A0F0B 38%, transparent); --roll-dark: #8A6A2A; --roll-mid: #B98A3E; --roll-light: #D9B873; }
+/* the Warkah credit: the parchment and rolls stay royal gold; the seal and the text take the couple's main colour */
+.warkah-credit { --scroll-ink: var(--ink, #6B2119); --paper-light: color-mix(in srgb, #F5EDE0 78%, #E0C9A0); --paper-dark: color-mix(in srgb, #E0C9A0 72%, #B98A3E); --paper-stain: color-mix(in srgb, #8A6A2A 20%, transparent); --scroll-detail: #F5EDE0; --scroll-shadow: color-mix(in srgb, #3A0F0B 38%, transparent); --roll-dark: #8A6A2A; --roll-mid: #B98A3E; --roll-light: #D9B873; }
 .ho-credit img, #app .warkah-credit { filter: none; }
