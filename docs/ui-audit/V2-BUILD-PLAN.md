@@ -20,17 +20,15 @@ Source: `docs/Warkah Kenang final.zip` (Claude Design export, 700 files). The v2
 | Staff | Staff Activation | Counter search (name, phone, e-mel, booking code), package, payment, phone; "Hantar pautan semula"; success and no-match states. |
 | Public | Public Site v2 | Home in 5 scroll sections (letter hero, table card and standee, phone with the wall, TV loop, four steps and closing). Sticky "how it works" phone, QR flip, draggable prints, "Hantar kenangan baharu" demo, "Cuba sendiri", pricing with "Berapa majlis?" switch and feature tooltips, "Cara membayar", privacy and terms with section list. |
 
-## Things to settle before building (I will not guess these)
+## Decisions (confirmed by the user)
 
-1. **Demo couple date.** The design uses 26.06.2026 and `warkah.web.app`; the app's demo and the TV start screen use 16.10.2026 and `kenang.aimanhakimcy.com`. Pick one date; I would keep 16.10.2026 or whatever you prefer, and always use the real domain.
-2. **Create wedding says "6 questions" in the text but "1 of 8" in the progress.** Which is it? Today's form asks for: names, date, venue, event name, custom link. I will keep the same fields (no backend change) unless you say otherwise.
-3. **Staff activation shows search by phone and booking code and "Pasangan menerima SMS dan e-mel".** The API today finds by e-mel, slug or id and sends e-mel only. SMS and phone/booking-code search are **new backend features**. Decide: build them (needs an SMS provider and a new field) or keep search by e-mel, slug and id and e-mel only. I recommend keeping today's behaviour for this round.
-4. **Laptop guest page uses the microphone and drag-and-drop.** Voice on a laptop is not in the app today. I will build drag-and-drop (small) and the mic prompt only if you want it; otherwise voice stays "from your phone" with the QR.
-5. **Sound.** The design has a chime, a seal thump and a shutter click but no audio files. I need three short audio files you are licensed to use (or I synthesise them with the Web Audio API, which is license-free and tiny). I recommend synthesising. Off by default, one switch.
-6. **Privacy and terms.** `warkah-legal-bm.js` was typed by hand from screenshots and Claude Design says to check it. The app's `src/lib/legal-content.js` stays the source of truth; I will only restyle it. English legal text: still not provided.
-7. **Counters and "live" strip on the public site** use clearly marked sample figures labelled "Contoh", with a slot for real numbers after launch. No invented totals.
-8. **English copy** written by Claude Design needs your review before it ships.
-9. **Known unfinished items Claude Design reported:** TV arrival has the item rising about half a second late; not tested at 390 and 1440 px, in English, wall drag and flick, wall close-up, QR flip and scan, pricing, legal pages; the other eight pages only got "targeted edits" with the icons and motion. I will treat the prototypes as direction, verify each in a browser as I build, and report anything that does not work.
+1. **Demo couple date: 20.06.2026**, hashtag #AimanAlyana2026, real domain `kenang.aimanhakimcy.com` everywhere (the design's `warkah.web.app` is not used).
+2. **Create wedding follows the design's one-question-at-a-time flow with today's fields**: both names (panggilan), event date (a native date input), venue (optional), event name, custom link (optional). No backend change.
+3. **Staff page keeps today's behaviour** this round: search by e-mel, link or id; e-mel only. No SMS, no phone or booking-code search.
+4. **Voice recording on laptops and phones.** Laptop uses the browser microphone with a permission prompt and a clear denied state, and the same 60 s limit. Needs a recording format that works in Safari (audio/mp4) and Chrome (audio/webm); server accepts both if it does not already (to check in Phase 7).
+5. **Sound is generated in code** (Web Audio API), license-free and tiny, one switch, off by default, stored on the device. Planned sounds, all synthesised: seal thump, paper rustle (letter opening), shutter click, postmark stamp thud, "plop" into the slot, soft chime (TV arrival), gold ting (approve and toast success), countdown ticks for the camera timer, start and stop blips for voice recording. No background music.
+6. **Still open and owed by the user:** privacy and terms stay in the app's own wording (restyle only); English legal text not provided; English copy written by Claude Design needs the user's review; counters and the live strip use clearly marked sample figures labelled "Contoh".
+7. **Known unfinished items reported by Claude Design:** TV arrival item rises about half a second late; not tested at 390 and 1440 px, in English, wall drag and flick, wall close-up, QR flip and scan, pricing, legal pages; the other eight pages only got targeted edits. Prototypes are direction; each is verified in a browser as it is built.
 
 ## Rules for the build (same as before)
 
