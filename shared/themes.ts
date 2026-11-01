@@ -2,7 +2,7 @@ export const THEME_NAMES = ["royal-gold", "lover", "glasshouse", "enchanted-gard
 export type ThemeName = (typeof THEME_NAMES)[number];
 
 /** Page decorations on the guest landing page. "minimal" is none. */
-export const DECORATIONS = ["minimal", "botanical", "paper", "songket"] as const;
+export const DECORATIONS = ["minimal", "botanical", "paper", "songket", "floral", "geometric", "sparkle", "lace", "waves"] as const;
 export type Decoration = (typeof DECORATIONS)[number];
 
 export interface Theme {

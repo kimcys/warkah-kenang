@@ -8,8 +8,8 @@ export const THEME_PRESETS = {
   midnight: { name: "midnight", ink: "#1B2A4A", accent: "#C8A24A", soft: "#CBD3E6", paper: "#F3F4F8", layout: "framed", decoration: "minimal" },
   terracotta: { name: "terracotta", ink: "#8A3B22", accent: "#D08A4E", soft: "#EBCDB4", paper: "#FAF1EA", layout: "framed", decoration: "minimal" }
 };
-export const DECORATIONS = ["minimal", "botanical", "paper", "songket"];
-export const DECORATION_LABELS = { minimal: "Ringkas", botanical: "Botani", paper: "Kertas", songket: "Songket" };
+export const DECORATIONS = ["minimal", "botanical", "paper", "songket", "floral", "geometric", "sparkle", "lace", "waves"];
+export const DECORATION_LABELS = { minimal: "Ringkas", botanical: "Botani", paper: "Kertas", songket: "Songket", floral: "Bunga", geometric: "Geometri", sparkle: "Kilau", lace: "Renda", waves: "Ombak" };
 export const THEME_LABELS = { "royal-gold": "Emas diraja", lover: "Kasih", glasshouse: "Rumah kaca", "enchanted-garden": "Taman permai", midnight: "Tengah malam", terracotta: "Terakota", custom: "Warna sendiri" };
 
 /* ---------- the couple's own colours ---------- */

@@ -46,6 +46,7 @@ export function resetTheme() {
   if (typeof document === "undefined") return;
   const r = document.documentElement.style;
   THEME_PROPS.forEach((p) => r.removeProperty(p));
+  delete document.body.dataset.deco;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#6B2119");
 }
 
@@ -62,6 +63,7 @@ export function applyTheme(event) {
   r.setProperty("--c-cream", t.paper);
   r.setProperty("--body-bg", `color-mix(in srgb, ${t.ink} 13%, ${t.paper})`);
   r.setProperty("--seal-filter", sealFilter(t.ink));
+  if (t.decoration && t.decoration !== "minimal") document.body.dataset.deco = t.decoration; else delete document.body.dataset.deco;
   r.setProperty("--ctl-border", controlBorder(t.ink, t.paper));
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.ink);
   document.title = `${event.couple.first} & ${event.couple.second} · Kenangan`;
