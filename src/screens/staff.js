@@ -29,12 +29,12 @@ export async function staffView(ctx) {
       const isOpen = only || open === wedding.id;
       const top = wedding.offers.length === 0;
       const st = top ? [t("Aktif"), "#2F7A4E"] : [t("Boleh diaktifkan"), "#B98A3E"];
-      row.replaceChildren(
+      row.replaceChildren(...[
         h("button", { type: "button", class: "stf-head", "aria-expanded": String(isOpen), onclick: () => { open = open === wedding.id ? "" : wedding.id; redraw(); } },
           h("span", { class: "stf-t" }, h("b", {}, wedding.names), h("small", {}, [wedding.ownerEmail, ...wedding.events.map((e) => `/${e.slug}`)].join(" · "))),
           h("span", { class: "stf-st" }, h("i", { style: `background:${st[1]}` }), `${packageName(wedding.entitlement?.package)} · ${st[0]}`)),
         isOpen ? h("div", { class: "stf-body" },
-          ...(wedding.offers.length ? wedding.offers.map((o) => offerRow(wedding, o)) : [h("div", { class: "stf-done" }, h("img", { src: "/brand/seal.webp", alt: "", width: 48, height: 48 }), h("span", {}, t("Sudah pada pakej tertinggi.")))])) : null);
+          ...(wedding.offers.length ? wedding.offers.map((o) => offerRow(wedding, o)) : [h("div", { class: "stf-done" }, h("img", { src: "/brand/seal.webp", alt: "", width: 48, height: 48 }), h("span", {}, t("Sudah pada pakej tertinggi.")))])) : null].filter(Boolean));
     };
     const redraw = () => { for (const r of results.children) r.draw?.(); };
     row.draw = draw;

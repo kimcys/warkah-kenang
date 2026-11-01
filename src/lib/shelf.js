@@ -36,7 +36,7 @@ export function shelf({ entries, acts, start = 0 }) {
         h("span", { class: "sh-meta" }, h("span", {}, dmy(e.date) || "—"), h("span", { class: "sh-st" }, h("i", { style: `background:${dot}` }), label)));
     });
     const { w, e } = entries[sel] || {};
-    root.replaceChildren(h("div", { class: "sh-list" }, ...cards), e ? detail(w, e) : null);
+    root.replaceChildren(...[h("div", { class: "sh-list" }, ...cards), e ? detail(w, e) : null].filter(Boolean));
   };
   function detail(w, e) {
     const ph = phaseOf(e);
