@@ -54,7 +54,7 @@ Tali jemuran layout (three per row, sway, pegs), tap to lower a print, step thro
 ### Phase 3. TV Live Wall  [built on branch revamp-v2; the envelope on the start screen is simplified to the prints dropping onto the table]
 Start screen with the photo (done for the demo) and the envelope opening on "Mula paparan". Arrival A with the item coming **out** of the envelope for photo, wish, voice and video; dim and blur of the wall, 7 s hold, shrink onto the table, count up; new print takes a free spot. Sound switch. Keep fullscreen, wake lock and the idle behaviour.
 
-### Phase 4. Public site v2
+### Phase 4. Public site v2  [built on branch revamp-v2; counters are labelled samples and the real-figures slot is not built]
 Home (5 sections, sticky "how it works" phone, QR flip, draggable prints, TV loop, "Hantar kenangan baharu" demo with four item types, "Cuba sendiri" opening the demo guest flow), `/harga` (the "Berapa majlis?" switch, tooltips, "Cara membayar"), `/privasi` and `/terma` restyled around the existing text. Sample counters labelled "Contoh". Verify English, 390 and 1440 px.
 
 ### Phase 5. Couple setup: Create and QR Ready

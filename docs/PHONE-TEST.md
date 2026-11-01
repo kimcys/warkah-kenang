@@ -270,3 +270,18 @@ On a real phone, on a wall with at least 40 memories (use the demo or an event w
 4. Approve three memories at once: the arrivals must play one after another, never over each other.
 5. Leave it running for an hour: it must not slow down or reshuffle every print at once, and the screen must stay awake.
 6. In the dashboard under the Live Wall settings, "Meja cetakan" is now the first layout and the default; "Satu gambar" and "Galeri" still work, and a new memory then also arrives with the envelope before the slides carry on.
+
+## v2 phase 4: the public site (home, pricing, privacy and terms)
+
+On a real iPhone and Android phone, on mobile data, and on a laptop:
+
+1. **Home, the letter.** Open the home page: the headline words rise in, the ink line draws, and after about 2.6 s the seal on the right breaks by itself and the photo fills the panel. Tap or drag the seal before that: it must open at once. "Langkau" must skip. With "Reduce motion" on, the photo must be there already.
+2. **Cara (the sticky phone).** Scroll through the four steps: the phone changes (scan, camera, frame, postmark) and the line fills. Tapping a step jumps to it. On a phone the small phone stays at the top while the steps scroll under it: check the text is never hidden.
+3. **QR cards.** Tap each tab: the card turns over. "Cuba imbas" sweeps a line over the QR, shows a toast, and scrolls to the wall. The QR itself must scan with a real phone and open `/demo`.
+4. **The washing line.** Drag it sideways with a finger: it follows, keeps going after a flick, and springs back at the ends. Tap a print: it opens large; arrows, swipe and "Tutup" work.
+5. **The TV.** Pick a type and tap "Hantar kenangan baharu": the envelope arrives inside the TV frame, the memory comes out, and a toast says it was added; the new print then appears on the washing line.
+6. **Cuba sendiri** opens the demo with the letter opening (`/demo?welcome`); the demo has no welcome screen of its own, so check this link opens the page normally.
+7. **Top bar.** It slims down on scroll, the thin line along it fills, "Cipta majlis percuma" joins it after the hero, the icon links jump to the sections, and EN switches every line to English.
+8. **Pricing.** "Berapa majlis?" 1 and 2 move the "Disyorkan" flag; tapping a line opens its explanation; "Salin nombor" copies 0172655375; "WhatsApp" opens WhatsApp.
+9. **Privacy and terms.** Both read as a letter with the seal, a contents list that jumps to each section, and an icon per heading. The wording is the app's own text in both languages (compare with the earlier version if in doubt).
+10. All the figures, names and activity on the home page are samples: the label "Contoh" must be visible wherever they appear.

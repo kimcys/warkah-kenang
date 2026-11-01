@@ -20,7 +20,8 @@ import { quiz } from "./screens/quiz.js";
 import { t } from "./lib/i18n.js";
 import { applyMotionPreference } from "./lib/motion.js";
 import { statusPage } from "./screens/status.js";
-import { home, pricing } from "./screens/marketing.js";
+import { pricing } from "./screens/marketing.js";
+import { home } from "./screens/home-v2.js";
 import { privacyPage, termsPage } from "./screens/legal.js";
 import { hub } from "./screens/hub.js";
 import { marketingOn } from "./lib/site.js";
@@ -52,7 +53,7 @@ async function render() {
   document.body.dataset.hall = ""; // guest screens that have been restyled turn this on, so they follow the phone's dark setting
   document.title = "Warkah Kenang";
   document.body.classList.toggle("site", marketingOn && (path === "/" || ["harga", "privasi", "terma"].includes(slug)));
-  if (marketingOn && path === "/") { app.append(home({ go, rerender: render })); return; }
+  if (marketingOn && path === "/") { const homePage = home({ go, rerender: render }); app.append(homePage); current.cleanup = () => homePage.cleanup?.(); return; }
   if (marketingOn && slug === "privasi") { app.append(privacyPage({ go, rerender: render })); return; }
   if (marketingOn && slug === "terma") { app.append(termsPage({ go, rerender: render })); return; }
   if (marketingOn && slug === "harga") { app.append(pricing({ go, rerender: render })); return; }

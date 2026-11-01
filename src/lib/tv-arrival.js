@@ -46,7 +46,8 @@ export function tvArrival({ m, event, badge = "", target = null, onSettle }) {
     body = h("div", { class: "tva-voice" }, h("span", { class: "tva-vlabel" }, t("Nota suara")), h("div", { class: "tva-bars" }, bars), h("div", { class: "tva-track" }, h("i", {})));
     if (m.mediaUrl) audio = new Audio(m.mediaUrl);
   } else {
-    media = h("video", { src: m.mediaUrl, muted: true, autoplay: true, playsinline: true, loop: m.type === "boomerang" });
+    // a clip plays; a sample (the website's demo has no video file) is a still picture that drifts slowly
+    media = m.mediaUrl && !m.posterUrl ? h("video", { src: m.mediaUrl, muted: true, autoplay: true, playsinline: true, loop: m.type === "boomerang" }) : h("img", { class: "tva-still", src: m.posterUrl || m.mediaUrl || "", alt: "" });
     body = h("div", { class: "tva-video" }, media, h("div", { class: "tva-vbar" }, h("div", { class: "tva-track light" }, h("i", {}))));
   }
   const card = h("div", { class: "tva-card", style: `background:${G.bg};padding:${G.pad};color:${G.ink};transform-origin:${G.o}` },
