@@ -11,7 +11,7 @@ import { listen } from "../lib/captions.js";
 import { storyVideo, canStoryVideo } from "../lib/story-video.js";
 import { marketingOn } from "../lib/site.js";
 import { FRAME_NAMES, framesFor, isStripFrame } from "../lib/frame-list.js";
-import { STRIP_MAX, defaultLayoutFor, layoutFor, layoutsFor, normalizedCells } from "../lib/strip-layouts.js";
+import { STRIP_MAX, defaultLayoutFor, layoutFor, layoutsFor, normalizedCells, stripGeometry } from "../lib/strip-layouts.js";
 import { capacityView, uploadError } from "../lib/guest-errors.js";
 import { play } from "../lib/sound.js";
 import { takeHandoff } from "../lib/handoff.js";
@@ -249,7 +249,7 @@ export function create({ event, slug, go, mount, rerender }) {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facing, width: { ideal: 1600 } }, audio: false });
         video.srcObject = stream;
         video.style.transform = state.facing === "user" ? "scaleX(-1)" : "none";
-        info.hidden = true;
+        info.hidden = true; drawBoard();
       } catch {
         info.textContent = t("Kamera tidak dapat dibuka. Sila benarkan akses kamera, atau guna Muat naik.");
         info.hidden = false;
@@ -264,7 +264,34 @@ export function create({ event, slug, go, mount, rerender }) {
     };
     video.style.filter = LOOK_CSS[state.look];
 
+    // A strip is shot onto its own layout: the chosen pattern is drawn in the viewfinder, the photos already taken sit in their places, the live
+    // picture is in the next place, and the places still to come are empty. The single video underneath keeps feeding the shots.
+    const board = h("div", { class: "stripboard" });
+    const drawBoard = () => {
+      const on = isStrip() && state.frame !== "none";
+      board.hidden = !on; viewRef?.classList.toggle("stripmode", on);
+      if (!on) { board.replaceChildren(); return; }
+      const lay = layoutFor(state.stripCount, state.stripLayout);
+      const g = stripGeometry(lay, { width: 1000, pad: 0, gap: 24 });
+      const cur = Math.min(state.photos.length, lay.cells.length - 1);
+      const cells = normalizedCells(lay).map((c, i) => {
+        const box = `left:${(c.x * 100).toFixed(2)}%;top:${(c.y * 100).toFixed(2)}%;width:${(c.w * 100).toFixed(2)}%;height:${(c.h * 100).toFixed(2)}%`;
+        if (state.photos[i]) return h("div", { class: "sb-cell done", style: box }, h("img", { src: state.photos[i], alt: "" }));
+        if (i === cur) {
+          const v = h("video", { autoplay: true, playsinline: true, muted: true }); v.muted = true; v.srcObject = stream || null;
+          v.style.transform = state.facing === "user" ? "scaleX(-1)" : "none"; v.style.filter = LOOK_CSS[state.look];
+          v.play?.().catch(() => {});
+          return h("div", { class: "sb-cell live", style: box }, v);
+        }
+        return h("div", { class: "sb-cell", style: box }, h("span", {}, String(i + 1)));
+      });
+      board.className = `stripboard ${state.frame}`;
+      board.replaceChildren(h("div", { class: "sb-wrap" }, h("div", { class: "sb-area", style: `--sb-ratio:${(g.areaW / g.areaH).toFixed(4)}` }, ...cells)),
+        h("div", { class: "sb-cap" }, h("span", { class: "nm" }, names), h("span", { class: "dt" }, t("Gambar {i} / {n}", { i: Math.min(state.photos.length + 1, state.stripCount), n: state.stripCount }))));
+    };
+    let viewRef = null;
     const drawOverlay = () => {
+      drawBoard();
       const f = state.frame;
       overlay.className = `frame-ov ${f}`;
       if (f === "none") { overlay.replaceChildren(); return; }
@@ -296,6 +323,7 @@ export function create({ event, slug, go, mount, rerender }) {
       stripCounts.replaceChildren(
         h("div", { class: "counts" }, [...Array(maxStrip)].map((_, i) => i + 1).map((n) => h("button", { type: "button", class: state.stripCount === n ? "on" : "", "aria-pressed": String(state.stripCount === n), "aria-label": t("{n} gambar", { n }), onclick: () => pick(n) }, String(n)))),
         layoutPicker(state.stripCount, state.stripLayout, (id) => { state.stripLayout = id; drawStripCounts(); }));
+      drawBoard();
     };
     // The frame is part of the shot (v2): swipe the viewfinder, tap the arrows, or use the dots to change it. The strip layouts stay under it.
     const frameName = h("span", { class: "fp-name" });
@@ -372,7 +400,7 @@ export function create({ event, slug, go, mount, rerender }) {
     camShell({
       back: choose,
       chips: [timerChip, groupChip],
-      view: (() => { const v = h("div", { class: "camview" }, video, overlay, flash, left, hint, count, info); swipe(v); return v; })(),
+      view: (() => { const v = h("div", { class: "camview" }, video, board, overlay, flash, left, hint, count, info); viewRef = v; swipe(v); drawBoard(); return v; })(),
       middle: h("div", { class: "camdock" }, framePicker, stripCounts),
       controls: h("div", { class: "camctl" }, modeBar, h("div", { class: "shutterrow" }, gallery, shutter, flip))
     });

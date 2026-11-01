@@ -2252,3 +2252,17 @@ html[data-reduce-motion] .tvp { animation: none; } html[data-reduce-motion] .tvt
 html[data-reduce-motion] .pz, html[data-reduce-motion] .faq2 { opacity: 1; transform: none; transition: none; }
 .pz-big svg, .pz-dot svg { width: 100%; height: 100%; } .pz-big .ico { width: 36px; height: 36px; } .fq-ico svg { width: 22px; height: 22px; }
 @media (max-width: 900px) { .site-login .ico { width: 20px; height: 20px; font-size: 16px; } }
+
+/* ===== camera: the strip is shot onto its own layout (the live picture sits in the next place) ===== */
+.camview.stripmode { background: var(--sb-paper, #FBF3E4); } .camview.stripmode.strip-maroon { background: #6B2119; }
+.camview.stripmode video.cam { opacity: 0; } .camview.stripmode .frame-ov { display: none; }
+.stripboard { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 16px 16px 10px; } .stripboard[hidden] { display: none; }
+.sb-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
+.sb-area { position: relative; width: min(100cqw, calc(100cqh * var(--sb-ratio, 1))); } .sb-area { aspect-ratio: var(--sb-ratio, 1); }
+.sb-cell { position: absolute; overflow: hidden; background: rgba(43, 27, 24, .1); display: flex; align-items: center; justify-content: center; outline: 1.5px solid rgba(185, 138, 62, .8); outline-offset: -1px; } .sb-cell span { font: 600 1.4rem var(--serif); color: rgba(43, 27, 24, .4); }
+.sb-cell img, .sb-cell video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sb-cell.live { outline-color: #fff; outline-width: 2.5px; z-index: 1; box-shadow: 0 0 0 3px rgba(185, 138, 62, .55); }
+.sb-cell.done { animation: sbPop 380ms cubic-bezier(.3, 1.5, .5, 1); }
+.sb-cap { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 8px; text-align: center; } .sb-cap .nm { font: italic 600 1.2rem var(--serif); color: var(--ink, #2B1B18); } .sb-cap .dt { font-size: .68rem; letter-spacing: .2em; color: var(--text3, #5C4A3E); }
+.stripboard.strip-maroon .sb-cell { background: rgba(245, 237, 224, .12); } .stripboard.strip-maroon .sb-cell span { color: rgba(245, 237, 224, .5); } .stripboard.strip-maroon .sb-cap .nm { color: #F5EDE0; } .stripboard.strip-maroon .sb-cap .dt { color: #E6D9C5; }
+@keyframes sbPop { from { transform: scale(1.08); opacity: .5; } to { transform: none; opacity: 1; } }
