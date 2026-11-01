@@ -297,3 +297,13 @@ On a real phone, signing in with a new e-mail address (one that has no wedding y
 5. **Scan the QR** on that card with another phone: it must open the guest page of the new wedding.
 6. The buttons: "Cetak kad meja" opens the print page, "Salin pautan" copies, "Kongsi WhatsApp" opens WhatsApp with the link, "Lihat halaman tetamu" and "Buka paparan TV" open those pages; "Pilih rupa halaman" opens the editor. With "Reduce motion" on, the page shows at once, finished.
 7. On a laptop the card sits on the left and the questions on the right.
+
+## v2 phase 6: the couple's workspace
+
+On a real phone (and a laptop), signed in as a couple with at least one event that has memories waiting:
+
+1. **Majlis saya.** Each event is a tilted invitation card; tapping one lifts it and shows what it needs next under the shelf: "Buka papan pemuka" for a running event, "Sediakan majlis" before the date, "Muat turun" after the wall closes. "Pautan & QR", the guest page, the TV, "Ubah butiran", "Tambah majlis" and "Naik taraf pakej" are all still reachable. An unfinished payment or a package waiting to be switched on still shows as a note above the shelf.
+2. **Dashboard.** It opens with "n kenangan menunggu anda": the oldest waiting memory is shown large with "Lulus ke dinding" and "Sembunyi" (both can be undone for six seconds), and "Di TV sekarang" shows the latest photos with a button to the TV. Check a photo, a wish, a video (controls work) and a voice note.
+3. **Phases.** Before the date the dashboard shows three get-ready rows (details, QR cards, test the TV); after the date it shows download, memory book and report.
+4. **Review, stack mode.** In "Semakan" turn on "Mod tindanan": one memory at a time, the oldest first, the next two peeking out. Swipe right to approve (the card flies off with a LULUS stamp), left to hide, or use the buttons; "Buat asal" brings the last one back. The screen at the end says how many went to the TV and how many were hidden. On a laptop A, H and Z work. The list view is still there when the mode is off.
+5. **Ubah butiran.** The editor has no boxes now; changes still save by themselves, the preview of the real guest page sits beside it on a laptop and under the "Pratonton" tab on a phone.

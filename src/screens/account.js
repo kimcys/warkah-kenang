@@ -12,6 +12,7 @@ import { whatsappLink } from "../lib/site.js";
 import { brandLock } from "../lib/brand.js";
 import { createWizard } from "../lib/create-wizard.js";
 import { readyView } from "../lib/ready-view.js";
+import { shelf } from "../lib/shelf.js";
 
 // The couple's own page at /app: sign in with an emailed code, create a wedding and its first event, then get the guest link,
 // QR code and event code. Needs the new API (VITE_API=1); the older backends create events in Studio.
@@ -95,16 +96,6 @@ export function account({ go, path = [] }) {
     // What each wedding could buy and any unfinished payment. A failure here only hides the upgrade button.
     const billing = new Map((await Promise.allSettled(weddings.map((w) => api.getBilling(w.id)))).map((r, i) => [weddings[i].id, r.status === "fulfilled" ? r.value : null]));
 
-    const statusChip = (e) => { const st = eventStatus(e); return h("span", { class: `wc-status ${st.kind}` }, h("i", { "aria-hidden": "true" }), st.label); };
-    const eventRow = (w, e) => h("div", { class: "wc-event" },
-      h("div", { class: "wc-ehead" },
-        h("div", { class: "wc-etitle" }, h("strong", {}, e.name), statusChip(e)),
-        h("span", { class: "wc-emeta" }, e.date ? `${e.date.split("-").reverse().join(".")} \u00b7 ` : "", h("code", {}, `/${e.slug}`))),
-      h("div", { class: "wc-eactions" },
-        h("button", { class: "btn primary slim", onclick: () => go(`/${e.slug}/admin`) }, t("Papan pemuka")),
-        h("button", { class: "hh-link", onclick: () => ready(w, e) }, t("Pautan & QR")),
-        h("button", { class: "hh-link", onclick: () => go(`/${e.slug}`) }, t("Halaman tetamu"))));
-
     /** A package asked for over WhatsApp and not yet switched on: a small note the couple can close. */
     const waitingNote = (w) => {
       const p = pendingActivation(localStorage, w.id, w.entitlement?.package);
@@ -113,18 +104,6 @@ export function account({ go, path = [] }) {
         h("span", { class: "msg" }, h("strong", {}, t("Menunggu pengaktifan")), h("span", {}, t("Kami akan mengaktifkan pakej anda selepas pembayaran diterima."))),
         h("button", { class: "hh-link", onclick: (ev) => { dismissPending(localStorage, w.id); ev.currentTarget.closest(".hh-banner").remove(); } }, t("Tutup")));
     };
-
-    const card = (w) => h("section", { class: "wcard" },
-      h("div", { class: "wc-head" },
-        h("h2", {}, `${w.partner1} & ${w.partner2}`),
-        h("span", { class: "wc-meta" }, [w.weddingDate ? w.weddingDate.split("-").reverse().join(".") : "", packageName(w.entitlement?.package)].filter(Boolean).join(" \u00b7 "))),
-      pendingRow(billing.get(w.id)),
-      waitingNote(w),
-      ...(w.events || []).map((e) => eventRow(w, e)),
-      h("div", { class: "wc-foot" },
-        h("button", { class: "hh-link", onclick: () => go(`/app/edit/${w.id}`) }, t("Ubah butiran")),
-        w.entitlement && (w.events || []).length < w.entitlement.eventSlots ? h("button", { class: "hh-link", onclick: () => eventForm(w) }, t("Tambah majlis")) : null,
-        billing.get(w.id)?.offers?.length ? h("button", { class: "hh-link", onclick: () => go(`/app/upgrade/${w.id}`) }, t("Naik taraf pakej")) : null));
 
     /** The unfinished-payment banner, shown on the wedding it belongs to. */
     const pendingRow = (b) => {
@@ -135,7 +114,16 @@ export function account({ go, path = [] }) {
     show(wide(page(
       header(t("Majlis saya")),
       notice ? h("p", { class: "muted pad20" }, notice) : null,
-      h("div", { class: "fstack cards" }, ...weddings.map(card)),
+      // the notes that belong to a wedding (an unfinished payment, a package waiting to be switched on), then the shelf of its events
+      h("div", { class: "fstack cards" }, ...weddings.flatMap((w) => [pendingRow(billing.get(w.id)), waitingNote(w)]).filter(Boolean)),
+      shelf({
+        entries: weddings.flatMap((w) => (w.events || []).map((e) => ({ w, e }))),
+        acts: {
+          go, ready, downloads: (e) => { try { sessionStorage.setItem(`kenang-admintab-${e.slug}`, "muat"); } catch { /* private mode */ } go(`/${e.slug}/admin`); },
+          addEvent: (w) => eventForm(w), canAdd: (w) => Boolean(w.entitlement) && (w.events || []).length < w.entitlement.eventSlots,
+          upgrade: (w) => Boolean(billing.get(w.id)?.offers?.length)
+        }
+      }),
       weddings.length >= WEDDING_LIMIT
         // a full account is told so here, with a way to ask for more, instead of finding out after filling in the form
         ? h("div", { class: "page-pad" }, h("div", { class: "hh-banner info", role: "status" }, icon("alert"),

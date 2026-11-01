@@ -60,7 +60,7 @@ Home (5 sections, sticky "how it works" phone, QR flip, draggable prints, TV loo
 ### Phase 5. Couple setup: Create and QR Ready  [built on branch revamp-v2; the cover photo and colour questions of the design are left to "Ubah butiran" because they need the editor's upload, so the conversation has six steps with today's fields]
 Conversational Create Wedding with the live preview card and skip. "Majlis sudah sedia" with the card coming out of the envelope, QR drawn then sealed, and the three actions. Existing API, validation, slug check and limit notice unchanged.
 
-### Phase 6. Couple workspace
+### Phase 6. Couple workspace  [built on branch revamp-v2; Ubah butiran keeps its autosave and the real-page preview, restyled without boxes; the preview does not yet show unsaved typing]
 Ubah butiran (fewer boxes, live preview, colour sets, cover crop, simple save and undo), Dashboard "Menunggu anda" and "Di TV sekarang", Majlis saya shelf, Review stack mode (swipe, undo, keyboard, approve flies to the TV). The existing queue stays as the list view.
 
 ### Phase 7. Staff and guest laptop
