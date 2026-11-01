@@ -285,3 +285,15 @@ On a real iPhone and Android phone, on mobile data, and on a laptop:
 8. **Pricing.** "Berapa majlis?" 1 and 2 move the "Disyorkan" flag; tapping a line opens its explanation; "Salin nombor" copies 0172655375; "WhatsApp" opens WhatsApp.
 9. **Privacy and terms.** Both read as a letter with the seal, a contents list that jumps to each section, and an icon per heading. The wording is the app's own text in both languages (compare with the earlier version if in doubt).
 10. All the figures, names and activity on the home page are samples: the label "Contoh" must be visible wherever they appear.
+
+## v2 phase 5: creating a wedding and the "ready" page
+
+On a real phone, signing in with a new e-mail address (one that has no wedding yet):
+
+1. **The conversation.** After signing in you land on "Siapa yang bakal disatukan?". The card above fills in as you type. Tapping "Seterusnya" with nothing typed must say what is missing and not move on. Enter on the keyboard moves on. Answer all questions; at the end the list shows every answer and "Ubah" on each goes back to that question.
+2. **Date.** The date question uses the phone's own date picker; a past date must be refused with a message.
+3. **Skips.** The venue and the link can be skipped ("Langkau, isi kemudian"). With a link typed, the line under it shows the address the QR will use; a link that is already taken must show the "pautan itu sudah digunakan" message and keep the answers.
+4. **Cipta majlis.** The page after it: the envelope rises, opens, the card comes out, the QR is drawn from left to right, the seal is pressed (soft thump and a light vibration if sound is on), then the buttons appear. Tap anywhere during it: it jumps to the buttons.
+5. **Scan the QR** on that card with another phone: it must open the guest page of the new wedding.
+6. The buttons: "Cetak kad meja" opens the print page, "Salin pautan" copies, "Kongsi WhatsApp" opens WhatsApp with the link, "Lihat halaman tetamu" and "Buka paparan TV" open those pages; "Pilih rupa halaman" opens the editor. With "Reduce motion" on, the page shows at once, finished.
+7. On a laptop the card sits on the left and the questions on the right.

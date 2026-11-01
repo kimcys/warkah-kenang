@@ -1,6 +1,5 @@
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
-import { qrDataUrl } from "../lib/qr.js";
 import { packageName } from "../lib/packages.js";
 import { WEDDING_LIMIT, dismissPending, errorMessage, eventStatus, isSignedOut, pendingActivation, readySummary, todayMyt, validateNewEvent, validateNewWedding } from "../lib/account-form.js";
 import { signInView } from "./signin.js";
@@ -11,6 +10,8 @@ import { editView } from "./edit.js";
 import { t, langLinks } from "../lib/i18n.js";
 import { whatsappLink } from "../lib/site.js";
 import { brandLock } from "../lib/brand.js";
+import { createWizard } from "../lib/create-wizard.js";
+import { readyView } from "../lib/ready-view.js";
 
 // The couple's own page at /app: sign in with an emailed code, create a wedding and its first event, then get the guest link,
 // QR code and event code. Needs the new API (VITE_API=1); the older backends create events in Studio.
@@ -145,47 +146,27 @@ export function account({ go, path = [] }) {
 
   /* ---------- create a wedding and its first event ---------- */
   function weddingForm(existing = 0) {
-    const f = {
-      partner1: field(t("Panggilan pengantin 1"), input({ type: "text", maxlength: 60, placeholder: "Aiman" }), undefined, { flat: true }),
-      partner2: field(t("Panggilan pengantin 2"), input({ type: "text", maxlength: 60, placeholder: "Alyana" }), undefined, { flat: true }),
-      weddingDate: field(t("Tarikh majlis"), input({ type: "date", min: todayMyt() }), t("Dinding kenangan dibuka sehingga beberapa hari selepas tarikh ini.")),
-      venue: field(t("Tempat (pilihan)"), input({ type: "text", maxlength: 120, placeholder: "Dewan Seri Endon" })),
-      eventName: field(t("Nama majlis"), input({ type: "text", maxlength: 80, value: "Majlis" }), t("Cth. Majlis Akad Nikah, Majlis Resepsi.")),
-      slug: field(t("Pautan khas (pilihan)"), input({ type: "text", maxlength: 41, placeholder: "aiman-alyana", autocapitalize: "none", spellcheck: "false" }),
-        t("Ini akan menjadi pautan pada kod QR anda dan tidak boleh ditukar selepas dicetak. Biarkan kosong untuk dijana daripada nama anda."))
-    };
-    const formErr = h("p", { class: "err center", role: "alert" });
-    const showErrors = (errors) => { for (const [k, v] of Object.entries(f)) v.err.textContent = errors[k] || ""; };
-    const save = h("button", { class: "btn primary" }, t("Cipta majlis"));
-
-    save.addEventListener("click", async () => {
-      formErr.textContent = "";
-      const values = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.input.value]));
-      const result = validateNewWedding(values, todayMyt());
-      showErrors(result.errors);
-      if (!result.ok) { formErr.textContent = t("Sila semak maklumat yang ditandakan."); return; }
-      save.disabled = true; save.textContent = t("Menyimpan…");
-      let wedding;
-      try { wedding = await api.createWedding(result.payload.wedding); } catch (e) {
-        if (isSignedOut(e)) return signIn();
-        console.error(e); formErr.textContent = errorMessage(e); save.disabled = false; save.textContent = t("Cipta majlis"); return;
-      }
-      try {
-        ready(wedding, await api.createEvent(wedding.id, result.payload.event));
-      } catch (e) {
-        if (isSignedOut(e)) return signIn();
-        // The wedding is saved; only its first event is missing. Let them fix that, without entering everything again.
-        console.error(e);
-        eventForm({ ...wedding, events: [] }, { name: result.payload.event.name, slug: result.payload.event.slug, notice: t("Majlis perkahwinan anda telah disimpan, tetapi majlis pertama belum dicipta. {msg}", { msg: errorMessage(e) }) });
+    const wizard = createWizard({
+      validate: (values) => validateNewWedding(values, todayMyt()),
+      onBack: existing ? () => home() : null,
+      onSubmit: async (values) => {
+        const result = validateNewWedding(values, todayMyt());
+        let wedding;
+        try { wedding = await api.createWedding(result.payload.wedding); } catch (e) {
+          if (isSignedOut(e)) { signIn(); return; }
+          console.error(e); return errorMessage(e);
+        }
+        try {
+          ready(wedding, await api.createEvent(wedding.id, result.payload.event));
+        } catch (e) {
+          if (isSignedOut(e)) { signIn(); return; }
+          // The wedding is saved; only its first event is missing. Let them fix that, without entering everything again.
+          console.error(e);
+          eventForm({ ...wedding, events: [] }, { name: result.payload.event.name, slug: result.payload.event.slug, notice: t("Majlis perkahwinan anda telah disimpan, tetapi majlis pertama belum dicipta. {msg}", { msg: errorMessage(e) }) });
+        }
       }
     });
-
-    show(page(
-      header(existing ? t("Majlis baharu") : t("Cipta majlis anda"), existing ? () => home() : null),
-      h("p", { class: "muted pad20" }, t("Semua boleh diubah kemudian. Anda bermula dengan pakej percuma; nama penuh boleh ditambah di halaman Ubah butiran.")),
-      h("div", { class: "two pad20" }, f.partner1.node, f.partner2.node),
-      f.weddingDate.node, f.venue.node, f.eventName.node, f.slug.node,
-      formErr, h("div", { class: "page-pad" }, save)));
+    show(page(wizard));
   }
 
   /* ---------- add an event to a wedding (also finishes a wedding whose first event failed) ---------- */
@@ -221,28 +202,16 @@ export function account({ go, path = [] }) {
   /* ---------- the event is ready: link, QR, code ---------- */
   function ready(wedding, event) {
     const s = readySummary(wedding, event, location.origin);
-    const qr = h("img", { class: "qrimg", alt: t("Kod QR untuk tetamu"), width: 200, height: 200 });
-    qrDataUrl(s.url, { size: 480 }).then((src) => { qr.src = src; }).catch(() => { qr.hidden = true; });
-    const row = (label, value) => value ? [h("span", { class: "muted" }, label), h("strong", {}, value)] : [];
+    const full = wedding.entitlement?.package === "penuh";
+    const links = {
+      print: () => go(`${s.path}/standee`), guest: () => go(s.path), tv: () => go(`${s.path}/slideshow`),
+      edit: () => go(`/app/edit/${wedding.id}`), dashboard: () => go(`${s.path}/admin`), upgrade: wedding.entitlement && !full ? () => go(`/app/upgrade/${wedding.id}`) : null
+    };
+    const view = readyView({ s, event, links, copy });
     show(page(
-      header(t("Majlis anda sudah siap"), () => home()),
-      h("div", { class: "ready-seal" }, h("img", { src: "/brand/seal.png", alt: "", width: 64, height: 64 })),
-      h("section", { class: "panel" },
-        h("h2", { class: "serif" }, s.names),
-        h("p", { class: "muted" }, [event.name, s.dateLabel].filter(Boolean).join(" · ")),
-        qr,
-        h("div", { class: "linkrow" }, h("code", {}, s.url), h("button", { class: "btn light slim", onclick: () => copy(s.url) }, t("Salin"))),
-        h("div", { class: "kv" }, ...row(t("Kod majlis"), s.code), ...row("Hashtag", s.hashtag), ...row(t("Dinding aktif hingga"), s.activeUntil)),
-        h("p", { class: "muted" }, t("Tetamu mengimbas kod QR ini, atau menaip kod majlis di halaman /join. Cetak kod QR pada standee di majlis anda."))),
-      h("section", { class: "panel" },
-        h("h2", { class: "serif" }, packageName(wedding.entitlement?.package)),
-        h("ul", { class: "plan" }, ...s.plan.map((line) => h("li", {}, line)))),
-      h("div", { class: "fstack" },
-        h("button", { class: "btn primary", onclick: () => go(`/app/edit/${wedding.id}`) }, t("Pilih rupa halaman")),
-        h("button", { class: "btn light", onclick: () => go(`${s.path}/admin`) }, t("Buka dashboard pasangan")),
-        h("button", { class: "btn light", onclick: () => go(`${s.path}/standee`) }, t("Cetak standee")),
-        h("button", { class: "btn light", onclick: () => go(s.path) }, t("Lihat halaman tetamu")),
-        wedding.entitlement && wedding.entitlement.package !== "penuh" ? h("button", { class: "btn light", onclick: () => go(`/app/upgrade/${wedding.id}`) }, t("Naik taraf pakej")) : null)));
+      h("div", { class: "rd-back" }, h("button", { type: "button", class: "hh-link", onclick: () => home() }, icon("back"), t("Majlis saya"))),
+      view,
+      h("details", { class: "rd-plan" }, h("summary", {}, packageName(wedding.entitlement?.package)), h("ul", { class: "plan" }, ...s.plan.map((line) => h("li", {}, line))))));
   }
 
   start();

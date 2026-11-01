@@ -1,0 +1,62 @@
+import { h, icon } from "./dom.js";
+import { t } from "./i18n.js";
+import { reducedMotion } from "./motion.js";
+import { play } from "./sound.js";
+import { qrDataUrl } from "./qr.js";
+
+// "Your wedding is ready" (v2): the page that comes right after creating one. An envelope rises, opens, and the table card comes out of it; the QR
+// is drawn from left to right and the wax seal is pressed beside it; then the buttons appear (3.2 s, tap anywhere to skip, not played with reduced
+// motion). The QR is the real one for the guest page. The seal is pressed on the card's corner, not over the QR, so the code always scans.
+// Design: docs/ui-audit/v2/Warkah v2 QR Ready Prototype.dc.html.
+
+/** [state, ms]: 1 the heading and the envelope, 2 the flap opens, 3 the card rises, 4 it comes forward and the QR is drawn, 5 the seal is pressed, 7 the buttons. */
+export const READY_STEPS = [[80, 1], [700, 2], [1100, 3], [1700, 4], [2700, 5], [3200, 7]];
+
+/**
+ * `s` is readySummary(...): { names, path, url, code, hashtag, dateLabel, activeUntil }. `links` holds what each button does:
+ * { print, guest, tv, edit, dashboard, upgrade (or null), whatsapp }. Returns the element; it plays itself.
+ */
+export function readyView({ s, event, links, copy }) {
+  const qr = h("img", { class: "rd-qrimg", alt: t("Kod QR untuk tetamu"), width: 200, height: 200 });
+  qrDataUrl(s.url, { size: 480 }).then((src) => { qr.src = src; }).catch(() => { qr.hidden = true; });
+  const wa = `https://wa.me/?text=${encodeURIComponent(`${t("Imbas atau buka untuk hantar kenangan anda")}: ${s.url}`)}`;
+
+  const head = h("div", { class: "rd-head" }, h("span", { class: "rd-eb" }, t("Majlis anda sudah sedia")), h("h1", {}, s.names), h("p", {}, [event.name, s.dateLabel].filter(Boolean).join(" · ")));
+  // the envelope in two layers with the card between them, so the card really comes out of it
+  const envBack = h("div", { class: "rd-env back" }, h("div", { class: "sh" }), h("div", { class: "bk" }), h("div", { class: "fl" }, h("i", {})));
+  const envFront = h("div", { class: "rd-env front" }, h("div", { class: "fr" }));
+  const card = h("div", { class: "rd-card" },
+    h("small", {}, icon("camera"), t("Imbas · kongsi kenangan")),
+    h("div", { class: "rd-qr" }, qr),
+    h("b", {}, s.names), h("span", {}, s.dateLabel),
+    h("img", { class: "rd-seal", src: "/brand/seal.png", alt: "", width: 64, height: 64 }), h("i", { class: "rd-ring" }));
+  const stage = h("div", { class: "rd-stage" }, envBack, card, envFront);
+
+  const copyBtn = h("button", { type: "button", class: "hv-btn light", onclick: () => copy(s.url) }, icon("copy"), t("Salin pautan"));
+  const details = h("p", { class: "rd-details" }, [s.code && `${t("Kod majlis")} ${s.code}`, s.hashtag, s.activeUntil && `${t("Dinding aktif hingga")} ${s.activeUntil}`].filter(Boolean).join("  ·  "));
+  const acts = h("div", { class: "rd-acts" },
+    h("div", { class: "rd-main" },
+      h("button", { type: "button", class: "hv-btn", onclick: links.print }, icon("print"), t("Cetak kad meja")),
+      copyBtn,
+      h("a", { class: "hv-btn light", href: wa, target: "_blank", rel: "noopener" }, icon("whatsapp"), t("Kongsi WhatsApp"))),
+    h("div", { class: "rd-links" },
+      h("button", { type: "button", onclick: links.guest }, icon("eye"), t("Lihat halaman tetamu")),
+      h("button", { type: "button", onclick: links.tv }, icon("tv"), t("Buka paparan TV"))),
+    h("div", { class: "rd-quiet" },
+      h("button", { type: "button", onclick: links.edit }, t("Pilih rupa halaman")),
+      h("button", { type: "button", onclick: links.dashboard }, t("Buka dashboard pasangan")),
+      links.upgrade ? h("button", { type: "button", onclick: links.upgrade }, t("Naik taraf pakej")) : null),
+    details);
+
+  const el = h("div", { class: "rd", "data-s": "0" }, head, stage, acts);
+  let timers = [];
+  const set = (n) => { el.dataset.s = String(n); };
+  const skip = () => { timers.forEach(clearTimeout); timers = []; set(7); };
+  if (reducedMotion()) set(7);
+  else {
+    for (const [ms, n] of READY_STEPS) timers.push(setTimeout(() => { if (n === 5) { play("thump"); try { navigator.vibrate?.([16, 40, 30]); } catch { /* not every phone */ } } set(n); }, ms));
+    el.addEventListener("pointerdown", () => { if (Number(el.dataset.s) < 7) skip(); }, { once: true });
+  }
+  el.cleanup = () => timers.forEach(clearTimeout);
+  return el;
+}
