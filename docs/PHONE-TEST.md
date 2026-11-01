@@ -251,3 +251,13 @@ Do these on a real iPhone (Safari) and a real Android phone (Chrome), on mobile 
 4. **Hantar.** Tap "Hantar": the print turns over, gets a postmark and drops into "Peti kenangan", then the thank-you appears and the photo develops. Turn on airplane mode before tapping: the send must still queue (the usual offline notice), and the ceremony must not hang. Tap anywhere during it: it skips to the thank-you.
 5. **Sound and vibration.** On the home page of the review board (`/papan`) switch sound on: the first tap is what lets iPhone play sound. Check the thump, shutter and stamp are soft enough for a quiet room. Android should also vibrate lightly on the thump and stamp.
 6. **Page transitions.** Going from the event page to the camera and to the wall cross-fades (Safari 18 and Chrome). Older Safari simply swaps the page.
+
+## v2 phase 2: the wall as a washing line
+
+On a real phone, on a wall with at least 40 memories (use the demo or an event with test uploads):
+
+1. Prints hang three to a row on a rope and sway a little. Scroll quickly: it must stay smooth, and rows far off screen must not be animating. Turn on "Reduce motion": the sway stops.
+2. Tap a print: it comes down to the middle while the rest dims. Check a photo, a strip, a wish, a voice note (the player works) and a video (controls work).
+3. Use the arrows to step through, and the "Letak semula" button to put it back. Open "Komen" from the lowered print: the comments sheet opens, and reactions still work (tap for the heart, hold for the fan).
+4. A new memory arriving while you are at the top lands on the line with the settle animation; while you are further down it only shows the "n kenangan baru" chip.
+5. Check the tabs (Foto, Ucapan, Cabaran, Video, Suara, Imbas kembali) and the "waiting for approval" print you just sent (dashed outline).

@@ -48,7 +48,7 @@ Port `warkah-ui.js` icons into `src/lib/icons.js` (one `icon(name, size)`), repl
 ### Phase 1. Guest hero moments (the core loop)  [built on branch revamp-v2; see docs/PHONE-TEST.md for the real-phone checks]
 Opening A (2.4 s, skippable) on the landing, with the cover photo filling the screen and staying as the top image. Camera as a full screen: swipeable frames, arrows, frame and names in the shot, mode tabs, locked modes, shots-left, flash and timer chips. Send B (postmark and "Peti kenangan", 1.95 s) with the request starting at the tap. Thank-you develop. One shot from landing to thank-you: transitions between the screens with the View Transitions API where supported, a plain fade otherwise. Real-phone items from `docs/PHONE-TEST.md` apply here.
 
-### Phase 2. The wall as a washing line
+### Phase 2. The wall as a washing line  [built on branch revamp-v2]
 Tali jemuran layout (three per row, sway, pegs), tap to lower a print, step through, "Letak semula". Reaction fan, memory sheet and filters kept. Arrival of a new memory on the line. Performance check with 200 memories.
 
 ### Phase 3. TV Live Wall

@@ -147,27 +147,6 @@ export function openMemorySheet(m, { slug, event, moderate = false, onChange = (
 const TILTS = [-1.4, 1.1, -0.7, 1.5, -1.1, 0.6, -1.6, 0.9];
 const CHUNK = 30; // how many prints are put on the table at a time; more are added as the guest scrolls down
 
-// A wide print every third photo, and always for a voice note or video, so the table has a rhythm: one wide, then two halves.
-const isWide = (m, i) => m.type === "voice" || m.type === "video" || (m.type === "photo" && i % 3 === 0);
-
-function printMedia(m) {
-  if (m.waiting) {
-    if (m.type === "photo" || m.type === "strip") return h("div", { class: "pr-pic" }, m.thumb ? h("img", { src: m.thumb, alt: "" }) : null);
-    if (m.type === "message") return h("div", { class: `pr-wish tone-${m.frame || "cream"}` }, `“${m.message || ""}”`);
-    return h("div", { class: "pr-pic face" }, icon(m.type === "voice" ? "mic" : "video"));
-  }
-  if (m.type === "strip") return h("div", { class: "pr-pic strip" }, h("img", { src: m.mediaUrl, alt: m.message || t("Kenangan"), loading: "lazy" }));
-  if (isPhoto(m)) return h("div", { class: "pr-pic" }, h("img", { src: m.mediaUrl, alt: m.message || t("Kenangan"), loading: "lazy" }));
-  if (isClip(m)) {
-    const video = m.type === "boomerang"
-      ? h("video", { src: m.mediaUrl, autoplay: true, loop: true, muted: true, playsinline: true, preload: "metadata" })
-      : h("video", { src: m.mediaUrl, muted: true, playsinline: true, preload: "metadata" });
-    return h("div", { class: "pr-pic clip" }, video, m.type === "video" ? h("span", { class: "playdot", "aria-hidden": "true" }, icon("play")) : null);
-  }
-  if (m.type === "voice") return h("div", { class: "pr-voice" }, voiceRow(m));
-  return h("div", { class: `pr-wish tone-${toneOf(m)}` }, `“${m.message}”`);
-}
-
 const subOf = (m) => (m.waiting ? t("Menunggu kelulusan · hanya anda nampak") : m.mine ? t("Baru · anda") : m.source === "couple" && m.message ? m.message : ago(m.createdAt));
 
 // The reaction control on a print: one tap sends a heart (tap again to take it back); press and hold opens the fan of all of them.
@@ -221,17 +200,44 @@ function openFan(anchor, { counts, mine, send }) {
   if (navigator.vibrate && !matchMedia("(prefers-reduced-motion: reduce)").matches) try { navigator.vibrate(12); } catch { /* not allowed here */ }
 }
 
-function printTile(m, i, { slug, event, open, fresh }) {
-  const wide = isWide(m, i);
-  const tilt = (TILTS[i % TILTS.length] * (wide ? 0.45 : 1)).toFixed(2);
-  const media = printMedia(m);
-  if (!m.waiting && m.type !== "voice") media.addEventListener("click", () => open(m, tile));
-  const who = h(m.waiting ? "div" : "button", { type: m.waiting ? null : "button", class: "pr-who", onclick: m.waiting ? null : () => open(m, tile) },
-    h("strong", {}, m.name || t("Tetamu")), h("span", {}, subOf(m)));
-  const react = !m.waiting && feature(event, "reactions") !== false ? reactControl(m, { slug }) : null;
-  const tile = h("article", { class: `pr${wide ? " wide" : ""}${m.mine ? " mine" : ""}${m.waiting ? " waiting" : ""}${fresh ? " fresh" : ""}${m.type === "message" || m.type === "voice" ? " plain" : ""}`, style: `--tilt:${tilt}deg` },
-    media, h("div", { class: "pr-foot" }, who, react));
-  tile.react = react;
+/* ---- v2: the wall is a washing line. Each memory is a print pegged on a rope, three to a row, swaying a little; a tap lowers it for a close look. ---- */
+const ropeSvg = () => {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "pw-rope"); svg.setAttribute("viewBox", "0 0 390 40"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(NS, "path"); path.setAttribute("d", "M-10 4 Q195 40 400 4"); svg.append(path);
+  return svg;
+};
+
+// the small picture on the line: a photo, a wish on maroon, or a dark card with the clip or voice icon (they play when the print is lowered)
+function lineMedia(m) {
+  if (m.waiting) {
+    if (isPhoto(m)) return h("div", { class: "pr-pic" }, m.thumb ? h("img", { src: m.thumb, alt: "" }) : null);
+    if (m.type === "message") return h("div", { class: `pr-wish tone-${m.frame || "cream"}` }, `“${m.message || ""}”`);
+    return h("div", { class: "pr-pic face" }, icon(m.type === "voice" ? "voice" : "video"));
+  }
+  if (m.type === "strip") return h("div", { class: "pr-pic strip" }, h("img", { src: m.mediaUrl, alt: "", loading: "lazy" }));
+  if (isPhoto(m)) return h("div", { class: "pr-pic" }, h("img", { src: m.mediaUrl, alt: "", loading: "lazy" }));
+  if (isClip(m)) return h("div", { class: "pr-pic face" }, icon(m.type === "boomerang" ? "boomerang" : "video"));
+  if (m.type === "voice") return h("div", { class: "pr-pic face" }, icon("voice"));
+  return h("div", { class: `pr-wish tone-${toneOf(m)}` }, `“${m.message}”`);
+}
+
+// the big picture when a print is lowered: the whole photo, the clip with its controls, the voice note's player, the wish at reading size
+function liftMedia(m) {
+  if (m.waiting) return lineMedia(m);
+  if (m.type === "strip" || isPhoto(m)) return h("div", { class: `pr-pic big${m.type === "strip" ? " strip" : ""}` }, h("img", { src: m.mediaUrl, alt: m.message || t("Kenangan") }));
+  if (isClip(m)) return h("div", { class: "pr-pic big clip" }, m.type === "boomerang"
+    ? h("video", { src: m.mediaUrl, autoplay: true, loop: true, muted: true, playsinline: true })
+    : h("video", { src: m.mediaUrl, controls: true, playsinline: true, preload: "metadata" }));
+  if (m.type === "voice") return h("div", { class: "pr-voice big" }, voiceRow(m));
+  return h("div", { class: `pr-wish big tone-${toneOf(m)}` }, `“${m.message}”`);
+}
+
+function lineTile(m, i, { fresh, lift }) {
+  const label = m.waiting ? t("Menunggu kelulusan · hanya anda nampak") : (m.name || t("Tetamu"));
+  const tile = h("button", { type: "button", class: `pr line${m.mine ? " mine" : ""}${m.waiting ? " waiting" : ""}${fresh ? " fresh" : ""}${m.type === "message" ? " plain" : ""}`, style: `--tilt:${TILTS[i % TILTS.length]}deg;--sd:${(-((i * 0.7) % 3.4)).toFixed(2)}s`,
+    "aria-label": `${label}${m.waiting ? "" : `, ${subOf(m)}`}`, onclick: () => lift(i) },
+    h("i", { class: "peg", "aria-hidden": "true" }), lineMedia(m), h("span", { class: "pr-name" }, m.waiting ? t("Menunggu") : (m.name || t("Tetamu"))));
   return tile;
 }
 
@@ -277,14 +283,57 @@ export function wall({ event, slug, go, rerender, mount }) {
 
   const open = (m, tile) => openMemorySheet(m, { slug, event, onChange: (next) => { m.reactions = next.counts; if (next.comments !== undefined) m.commentCount = next.comments; tile?.react?.sync(next.counts, next.mine); } });
 
+  // Prints hang three to a row on a rope; each row sways only while it is on screen (an idle loop must not run for a hundred prints at once).
+  let row = null, rowCount = 0, tiles = [];
+  const rows = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle("live", e.isIntersecting)), { rootMargin: "120px" }) : null;
   const fill = (to) => {
     for (; rendered < Math.min(to, view.length); rendered++) {
       const m = view[rendered];
-      grid.append(printTile(m, rendered, { slug, event, open, fresh: m.fresh }));
+      if (!row || rowCount === 3) { row = h("div", { class: "pw-row" }, ropeSvg()); grid.append(row); rows?.observe(row); rowCount = 0; }
+      const tile = lineTile(m, rendered, { fresh: m.fresh, lift });
+      tiles[rendered] = tile; row.append(tile); rowCount++;
       m.fresh = false;
     }
     more.hidden = rendered >= view.length;
   };
+
+  /* lowering a print: the rest of the wall dims, the print comes down to the middle, and the arrows step through the others */
+  let closeLift = null;
+  function lift(start) {
+    if (closeLift) return;
+    let i = start;
+    const bigPrint = h("div", { class: "pw-big" });
+    const dim = h("div", { class: "pw-dim" });
+    const prev = h("button", { type: "button", class: "pw-round", "aria-label": t("Sebelum") }, icon("back"));
+    const next = h("button", { type: "button", class: "pw-round", "aria-label": t("Seterusnya") }, icon("forward"));
+    const put = h("button", { type: "button", class: "pw-put" }, icon("undo"), t("Letak semula"));
+    const dlg = h("div", { class: "pw-lift", role: "dialog", "aria-modal": "true", "aria-label": t("Kenangan") }, dim, bigPrint, h("div", { class: "pw-liftbar" }, prev, put, next));
+    const opener = document.activeElement;
+    const show = (n) => {
+      tiles[i]?.classList.remove("lifted");
+      i = n; const m = view[i]; if (!m) return;
+      tiles[i]?.classList.add("lifted");
+      const react = !m.waiting && feature(event, "reactions") !== false ? reactControl(m, { slug }) : null;
+      const sheetBtn = m.waiting ? null : h("button", { type: "button", class: "pw-more-btn", onclick: () => { close(); open(m, { react }); } }, icon("chat"), t("Komen"));
+      bigPrint.className = `pw-big${m.type === "message" ? " plain" : ""}`;
+      bigPrint.replaceChildren(liftMedia(m), h("div", { class: "pr-foot" }, h("div", { class: "pr-who" }, h("strong", {}, m.name || t("Tetamu")), h("span", {}, subOf(m))), sheetBtn, react));
+      requestAnimationFrame(() => bigPrint.classList.add("in"));
+    };
+    const step = (d) => { const total = view.length; if (!total) return; let n = (i + d + total) % total; if (n >= rendered) fill(n + 1); bigPrint.classList.remove("in"); setTimeout(() => show(n), 120); };
+    function close() {
+      if (!closeLift) return;
+      closeLift = null; document.removeEventListener("keydown", key, true); document.body.style.overflow = "";
+      tiles[i]?.classList.remove("lifted"); dlg.classList.remove("on");
+      setTimeout(() => dlg.remove(), 360); opener?.focus?.();
+    }
+    const key = (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } else if (e.key === "ArrowLeft") step(-1); else if (e.key === "ArrowRight") step(1); };
+    dim.addEventListener("click", close); put.addEventListener("click", close); prev.addEventListener("click", () => step(-1)); next.addEventListener("click", () => step(1));
+    document.addEventListener("keydown", key, true); document.body.style.overflow = "hidden";
+    closeLift = close;
+    show(start);
+    document.getElementById("app").append(dlg);
+    requestAnimationFrame(() => { dlg.classList.add("on"); put.focus(); });
+  }
 
   const promptCard = (p, idx) => {
     const mem = items.filter((m) => m.prompt === p);
@@ -317,9 +366,9 @@ export function wall({ event, slug, go, rerender, mount }) {
     if (!list.some(([k]) => k === filter)) filter = "all";
     tabs.replaceChildren(...list.map(([key, label]) => h("button", { type: "button", role: "tab", "aria-selected": String(key === filter), class: key === filter ? "on" : "", onclick: () => { filter = key; shown = CHUNK; draw(); window.scrollTo(0, 0); } }, label)));
     requestAnimationFrame(() => { const on = tabs.querySelector(".on"); if (on) tabs.scrollLeft = on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2; });
-    grid.replaceChildren(); rendered = 0;
+    grid.replaceChildren(); rendered = 0; row = null; rowCount = 0; tiles = [];
     if (!loaded) {
-      grid.replaceChildren(...[2, 1, 1, 2].map((span, k) => h("div", { class: `pr skeleton${span === 2 ? " wide" : ""}`, "aria-hidden": "true", style: `--tilt:${TILTS[k]}deg` })));
+      grid.replaceChildren(h("div", { class: "pw-row" }, ropeSvg(), ...[0, 1, 2].map((k) => h("div", { class: "pr line skeleton", "aria-hidden": "true", style: `--tilt:${TILTS[k]}deg` }))));
       view = []; more.hidden = true; return;
     }
     if (filter === "challenge") {
@@ -384,7 +433,7 @@ export function wall({ event, slug, go, rerender, mount }) {
   document.addEventListener("visibilitychange", visible);
   const watcher = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting) && rendered < view.length) { shown += CHUNK; fill(shown); } }, { rootMargin: "600px" }) : null;
   watcher?.observe(more);
-  mount?.(() => { clearInterval(timer); document.removeEventListener("visibilitychange", visible); watcher?.disconnect(); document.querySelector(".fan")?.remove(); });
+  mount?.(() => { closeLift?.(); rows?.disconnect(); clearInterval(timer); document.removeEventListener("visibilitychange", visible); watcher?.disconnect(); document.querySelector(".fan")?.remove(); });
   draw();
 
   return h("main", { class: "page wallpage pw" },
