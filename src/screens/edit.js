@@ -100,7 +100,7 @@ export async function editView(ctx, weddingId, { tab: startTab = "details" } = {
         h("strong", {}, t(THEME_LABELS[name])))));
   };
   drawSwatches();
-  let deco = wedding.theme?.decoration || "minimal";
+  let deco = "minimal"; // page decorations are retired: every page uses the simple one
   const decoBox = h("div", { class: "swatches", role: "radiogroup", "aria-label": t("Hiasan") });
   const drawDeco = () => decoBox.replaceChildren(...DECORATIONS.map((name) =>
     h("button", { class: `swatch${deco === name ? " on" : ""}`, role: "radio", "aria-checked": String(deco === name), onclick: () => { deco = name; drawDeco(); saveTheme(); } },
@@ -232,7 +232,7 @@ export async function editView(ctx, weddingId, { tab: startTab = "details" } = {
       h("div", { class: "two" }, wf.partner1Full.node, wf.partner2Full.node),
       wf.weddingDate.node, wf.venue.node, wf.address.node, wErr)],
     look: [h("section", { class: "panel" }, h("h2", { class: "serif" }, t("Warna halaman tetamu")), swatches, customBox,
-      h("h2", { class: "serif sub-h" }, t("Hiasan halaman")), decoBox, tErr), hubPanel],
+      tErr), hubPanel],
     events: (wedding.events || []).map(eventCard),
     preview: []
   };

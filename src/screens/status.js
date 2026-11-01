@@ -1,7 +1,6 @@
 import { h } from "../lib/dom.js";
 import { t, langSwitch } from "../lib/i18n.js";
 import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
-import { creditNode } from "../lib/credit.js";
 
 // Full-page messages for a guest: "sealed" (the wall is closed and its memories handed over) and "notfound" (no such link).
 export function statusPage({ kind = "notfound", event, go, rerender }) {
@@ -16,14 +15,12 @@ export function statusPage({ kind = "notfound", event, go, rerender }) {
         h("h1", {}, t("Dimeterai")),
         h("span", { class: "rl" }),
         h("p", { class: "plain" }, t("Dinding ini sudah ditutup.")),
-        h("p", { class: "thanks" }, t("Terima kasih kerana meraikan kami. Semua kenangan telah diserahkan kepada {names}.", { names })),
-        creditNode(t("Kad oleh warkah"))));
+        h("p", { class: "thanks" }, t("Terima kasih kerana meraikan kami. Semua kenangan telah diserahkan kepada {names}.", { names }))));
   }
   return h("main", { class: "st" }, bar,
     h("div", { class: "st-body" },
       h("div", { class: "st-ring", "aria-hidden": "true" }),
       h("h1", {}, t("Warkah ini tidak dijumpai")),
       h("p", { class: "lead" }, t("Pautan mungkin tersalah eja, atau majlis ini belum dibuka.")),
-      h("button", { class: "btn primary", onclick: () => go("/join") }, t("Masukkan kod majlis")),
-      creditNode(t("Kad oleh warkah"))));
+      h("button", { class: "btn primary", onclick: () => go("/join") }, t("Masukkan kod majlis"))));
 }

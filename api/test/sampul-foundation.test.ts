@@ -48,11 +48,8 @@ describe("envelope", () => {
     expect(flapMs("closed")).toBe(400);
     expect(flapMs("open")).toBe(500);
   });
-  it("maps the page decoration to a lining, and writes initials", () => {
-    expect(linerFor("botanical")).toBe("botani");
-    expect(linerFor("paper")).toBe("kertas");
-    expect(linerFor("songket")).toBe("songket");
-    expect(linerFor("minimal")).toBe("plain");
+  it("always uses the plain lining (page decorations are retired), and writes initials", () => {
+    for (const d of ["botanical", "paper", "songket", "floral", "minimal"]) expect(linerFor(d), d).toBe("plain");
     expect(linerFor(undefined)).toBe("plain");
     expect(initialsOf("Aiman", "alyana")).toBe("A·A");
   });

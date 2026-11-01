@@ -74,8 +74,7 @@ export function landing({ event, slug, go, rerender }) {
     primary,
     closed ? h("div", { class: "gl-note" }, icon("lock"), h("span", {}, t("Pengantin telah menutup muat naik. Anda masih boleh melihat dinding dan memberi reaksi."))) : null,
     recent, tag,
-    hasQuiz ? h("button", { class: "gl-quiz", onclick: () => go(`/${slug}/quiz`) }, h("span", {}, t("Teka Pengantin")), h("span", {}, t("{n} soalan", { n: hasQuiz }), " ›")) : null,
-    creditNode(t("Kad oleh warkah · warkah.web.app")));
+    hasQuiz ? h("button", { class: "gl-quiz", onclick: () => go(`/${slug}/quiz`) }, h("span", {}, t("Teka Pengantin")), h("span", {}, t("{n} soalan", { n: hasQuiz }), " ›")) : null);
 
   // ---- the welcome opening ----
   const intro = classic ? h("div", { class: "gl-intro" },

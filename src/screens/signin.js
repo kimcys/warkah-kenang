@@ -1,6 +1,5 @@
 import { h, icon } from "../lib/dom.js";
 import { langLinks, t } from "../lib/i18n.js";
-import { creditNode } from "../lib/credit.js";
 import { brandLock } from "../lib/brand.js";
 
 // Sign-in page for the couple and for Warkah staff, in Warkah's own look: cream paper, the wordmark, one action. Either a Google button
@@ -32,8 +31,7 @@ export function signInView({ eyebrow, title, lead = t("Log masuk dengan e-mel Go
       heading, leadEl,
       ...actions,
       notice,
-      emailCode ? h("p", { class: "signlegal" }, t("Dengan log masuk, anda bersetuju dengan "), h("a", { href: "/terma", target: "_blank", rel: "noopener" }, t("Terma")), t(" dan "), h("a", { href: "/privasi", target: "_blank", rel: "noopener" }, t("Notis Privasi")), ".") : null),
-    creditNode(t("Kad oleh warkah"), { light: true }));
+      emailCode ? h("p", { class: "signlegal" }, t("Dengan log masuk, anda bersetuju dengan "), h("a", { href: "/terma", target: "_blank", rel: "noopener" }, t("Terma")), t(" dan "), h("a", { href: "/privasi", target: "_blank", rel: "noopener" }, t("Notis Privasi")), ".") : null));
 }
 
 const isOffline = (e) => e instanceof TypeError || e?.name === "TypeError" || e?.name === "AbortError" || e?.name === "TimeoutError";

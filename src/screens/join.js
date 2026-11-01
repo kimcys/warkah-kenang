@@ -1,7 +1,6 @@
 import { h, icon } from "../lib/dom.js";
 import { findByCode } from "../lib/events.js";
 import { t, langSwitch } from "../lib/i18n.js";
-import { creditNode } from "../lib/credit.js";
 
 // For guests who cannot scan the QR: type the event code (or hashtag) printed on the QR sheet.
 export function join({ go, rerender }) {
@@ -36,6 +35,5 @@ export function join({ go, rerender }) {
       h("p", { class: "lead" }, t("Masukkan kod majlis yang tertera pada helaian QR.")),
       h("label", { class: "jn-label", for: "join-code" }, t("Kod majlis")),
       field, help, button,
-      h("p", { class: "jn-alt" }, t("Ada kod QR? Imbas dengan kamera telefon anda.")),
-      creditNode(t("Kad oleh warkah · warkah.web.app"))));
+      h("p", { class: "jn-alt" }, t("Ada kod QR? Imbas dengan kamera telefon anda."))));
 }

@@ -16,7 +16,6 @@ import { confirmDialog } from "../lib/confirm.js";
 import { commentsReadable, moderationActions } from "../lib/review.js";
 import { quizFor } from "../lib/quiz.js";
 import { readMine, mergeMine } from "../lib/mine.js";
-import { creditNode } from "../lib/credit.js";
 
 const isPhoto = (m) => m.type === "photo" || m.type === "strip";
 const isClip = (m) => m.type === "video" || m.type === "boomerang";
@@ -446,6 +445,5 @@ export function wall({ event, slug, go, rerender, mount }) {
       feature(event, "slideshow") ? h("button", { class: "iconbtn", "aria-label": t("Mod persembahan"), onclick: () => leave(`/${slug}/slideshow`) }, icon("play")) : null),
     h("div", { class: "lang-row" }, langSwitch(rerender)),
     tabWrap, banner, chip, live, grid, more,
-    uploadsOpen ? h("div", { class: "walledge" }, h("button", { class: "btn primary", onclick: () => leave(`/${slug}/create`) }, icon("camera"), t("Tambah kenangan"))) : null,
-    creditNode(t("Kad oleh warkah")));
+    uploadsOpen ? h("div", { class: "walledge" }, h("button", { class: "btn primary", onclick: () => leave(`/${slug}/create`) }, icon("camera"), t("Tambah kenangan"))) : null);
 }

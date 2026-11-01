@@ -4,7 +4,6 @@ import { applyTheme } from "../lib/events.js";
 import { langSwitch, t, getLang } from "../lib/i18n.js";
 import { timeLabel, longDate, isToday } from "../lib/when.js";
 import { linerCss, linerFor } from "../lib/envelope.js";
-import { creditNode } from "../lib/credit.js";
 import { statusPage } from "./status.js";
 
 // /w/<wedding link>: one address for a whole wedding (akad, reception...). All its events share one colour set and lining; each card
@@ -43,8 +42,7 @@ export function hub({ go, slug, rerender }) {
         h("span", { class: "nm" }, wedding.partner1, " ", h("i", {}, "&"), " ", wedding.partner2),
         h("span", { class: "rl" }),
         h("p", {}, t("Pilih majlis yang anda hadiri."))),
-      h("div", { class: "hb-list" }, events.map(card)),
-      creditNode(t("Kad oleh warkah · warkah.web.app")));
+      h("div", { class: "hb-list" }, events.map(card)));
   })();
   return root;
 }
