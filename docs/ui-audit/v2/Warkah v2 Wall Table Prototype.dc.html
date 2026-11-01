@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<script src="warkah-ui.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E9E0D2;font-family:'Jost',sans-serif;color:#2B1B18}a{color:#6B2119}a:hover{color:#2B1B18}*{box-sizing:border-box}@keyframes sway{0%{rotate:-1.4deg}100%{rotate:1.4deg}}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;justify-content:center;align-items:center;gap:40px;padding:24px;flex-wrap:wrap">
+<div style="width:{{ fw }};height:{{ fh }};position:relative;flex:0 0 auto">
+<div style="position:absolute;left:0;top:0;width:390px;height:844px;transform:{{ fit }};transform-origin:0 0;border-radius:30px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.5),0 0 0 1px rgba(43,27,24,.1)">
+  <div style="position:absolute;left:0;right:0;top:0;z-index:5;background:#F5EDE0;padding:18px 20px 0;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid rgba(185,138,62,.5)">
+    <div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:50%;border:1px solid rgba(107,33,25,.3);color:#6B2119;display:flex;align-items:center;justify-content:center;font-size:20px">‹</span><div style="display:flex;flex-direction:column"><span style="font:500 26px/1 'Cormorant Garamond',serif">Dinding kenangan</span><span style="font-size:13px;color:#5C4A3E">{{ countTxt }}</span></div></div>
+    <div style="display:flex;gap:18px;overflow-x:auto"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><span onClick="{{ t.pick }}" style="cursor:pointer;flex:0 0 auto;min-height:44px;display:flex;align-items:center;font-size:14.5px;color:{{ t.c }};border-bottom:2px solid {{ t.u }}">{{ t.n }}</span></sc-for></div>
+  </div>
+
+  <div style="position:absolute;left:0;right:0;top:126px;bottom:0;overflow-y:auto;background:{{ tableBg }}">
+    <div style="position:relative;height:{{ tableH }}">
+      <sc-if value="{{ isLine }}"><sc-for list="{{ lines }}" as="l" hint-placeholder-count="4"><svg width="390" height="40" style="position:absolute;left:0;top:{{ l.y }}" viewBox="0 0 390 40"><path d="M-10 4 Q195 40 400 4" fill="none" stroke="#5C4A3E" stroke-width="1.2"></path></svg></sc-for></sc-if>
+      <sc-for list="{{ prints }}" as="p" hint-placeholder-count="8">
+        <div onClick="{{ p.open }}" style="cursor:pointer;position:absolute;left:{{ p.x }};top:{{ p.y }};width:{{ p.w }};transform:{{ p.t }};transform-origin:50% 0;animation:sway 3.4s ease-in-out infinite alternate;animation-delay:{{ p.dl }};opacity:{{ p.o }};transition:transform 500ms cubic-bezier(.2,1,.3,1),opacity 300ms;background:{{ p.bg }};padding:{{ p.pad }};box-shadow:0 14px 22px -14px rgba(43,27,24,.65)">
+          <sc-if value="{{ p.peg }}"><span style="position:absolute;left:50%;top:-12px;width:10px;height:26px;margin-left:-5px;border-radius:2px;background:#5C4A3E;box-shadow:0 2px 3px rgba(43,27,24,.3)"></span></sc-if>
+          <div style="aspect-ratio:4/5;background:url({{ p.img }}) center 30%/cover;display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;font:italic 500 16px/1.3 'Cormorant Garamond',serif;color:#F5EDE0;outline:{{ p.ol }};outline-offset:-6px">{{ p.wish }}</div>
+          <div style="padding-top:7px;text-align:center;font:500 10px Jost;letter-spacing:.18em;text-transform:uppercase;color:#3E2E28">{{ p.from }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex;justify-content:center;padding:0 0 34px"><img src="assets/credit-light.png" alt="Kad oleh warkah · warkah.web.app" style="height:18px"></div>
+  </div>
+
+  <div onClick="{{ close }}" style="position:absolute;inset:0;z-index:8;background:rgba(43,27,24,.72);opacity:{{ ovO }};pointer-events:{{ ovPE }};transition:opacity 350ms"></div>
+  <sc-if value="{{ hasSel }}">
+  <div style="position:absolute;left:35px;top:140px;width:320px;z-index:9;transform:{{ selT }};transition:transform 520ms cubic-bezier(.2,1.1,.3,1);background:{{ sel.bg }};padding:14px 14px 0;box-shadow:0 30px 50px -20px rgba(0,0,0,.7)">
+    <div style="aspect-ratio:4/5;background:url({{ sel.img }}) center 30%/cover;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:italic 500 28px/1.3 'Cormorant Garamond',serif;color:#F5EDE0;outline:{{ sel.ol }};outline-offset:-8px">{{ sel.wish }}</div>
+    <div style="padding:14px 0 16px;display:flex;align-items:center;justify-content:space-between;color:{{ sel.ink }}"><div style="display:flex;flex-direction:column;gap:2px"><span style="font:500 13px Jost;letter-spacing:.16em;text-transform:uppercase">{{ sel.from }}</span><span style="font-size:12.5px">{{ sel.when }}</span></div><span onClick="{{ like }}" style="cursor:pointer;min-width:44px;height:44px;padding:0 12px;border-radius:22px;border:1px solid {{ sel.ink }};display:flex;align-items:center;gap:6px;font-size:14px">{{ likeTxt }}</span></div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:36px;z-index:9;display:flex;justify-content:center;gap:10px;opacity:{{ ovO }};transition:opacity 300ms 200ms">
+    <span onClick="{{ prev }}" style="cursor:pointer;width:52px;height:52px;border-radius:50%;background:#F5EDE0;color:#6B2119;display:flex;align-items:center;justify-content:center;font-size:22px">‹</span>
+    <span onClick="{{ close }}" style="cursor:pointer;height:52px;padding:0 24px;border-radius:26px;background:#F5EDE0;color:#6B2119;display:flex;align-items:center;font:500 15px Jost;gap:8px" style-active="transform:scale(.97)"><wk-icon name="undo" size="20"></wk-icon>Letak semula</span>
+    <span onClick="{{ next }}" style="cursor:pointer;width:52px;height:52px;border-radius:50%;background:#F5EDE0;color:#6B2119;display:flex;align-items:center;justify-content:center;font-size:22px">›</span>
+  </div>
+  </sc-if>
+</div>
+</div>
+<div style="width:300px;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#5C4A3E">v2 · Dinding kenangan</span><span style="font:500 30px/1.1 'Cormorant Garamond',serif">{{ title }}</span><span style="font-size:13.5px;line-height:1.5;color:#3E2E28">{{ hint }}</span></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { dir: null, tab: 0, sel: -1, lifted: false, liked: {}, fit: 1 };
+  componentDidMount() {
+    window.__wall = this;
+    this.onResize = () => this.setState({ fit: Math.max(.4, Math.min(1, (window.innerHeight - 48) / 844)) });
+    this.onResize(); window.addEventListener('resize', this.onResize);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); }
+  items() {
+    const all = [
+      { k: 'g', img: 'assets/photos/cake.jpg', from: 'Mak Long', when: '20:12' },
+      { k: 'u', wish: 'Semoga berkekalan hingga ke syurga.', from: 'Kak Ita', when: '20:15' },
+      { k: 'g', img: 'assets/photos/sofa-kiss.jpg', from: 'Farid', when: '20:18' },
+      { k: 'c', img: 'assets/photos/hands-close.jpg', from: 'Aina · Cabaran: cincin', when: '20:22' },
+      { k: 'g', img: 'assets/photos/bw-steps.jpg', from: 'Nurul', when: '20:26' },
+      { k: 'u', wish: 'Bahagia dunia akhirat.', from: 'Pak Su', when: '20:30' },
+      { k: 'g', img: 'assets/photos/standing.jpg', from: 'Hafiz', when: '20:33' },
+      { k: 'i', img: 'assets/photos/park-sitting.jpg', from: 'Imbas kembali · 2019', when: 'Dari pasangan' },
+      { k: 'g', img: 'assets/photos/park-standing.jpg', from: 'Haziq', when: '20:41' },
+      { k: 'c', img: 'assets/photos/sofa-wide.jpg', from: 'Danish · Cabaran: ketawa', when: '20:44' },
+      { k: 'i', img: 'assets/photos/pelamin-wide.jpg', from: 'Imbas kembali · 2021', when: 'Dari pasangan' },
+    ];
+    const f = [null, 'g', 'u', 'c', 'i'][this.state.tab];
+    return f ? all.filter(x => x.k === f) : all;
+  }
+  renderVals() {
+    const S = this.state, line = true, it = this.items();
+    const rot = [-6, 4, -3, 7, -5, 3, -7, 5, -2, 6, -4];
+    const prints = it.map((p, i) => {
+      let x, y, w;
+      if (line) { const row = Math.floor(i / 3), col = i % 3; w = 108; x = 14 + col * 124; y = 36 + row * 220 + (col === 1 ? 14 : 0); }
+      else { const row = Math.floor(i / 2), col = i % 2; w = 158; x = col ? 196 : 26; y = 24 + row * 236 + (col ? 60 : 0); }
+      const isSel = S.sel === i && S.lifted, wish = !!p.wish;
+      return {
+        x: x + 'px', y: y + 'px', w: w + 'px', peg: line, dl: (-(i * 0.7) % 3.4) + 's',
+        t: isSel ? 'scale(1.06) rotate(0deg)' : (line ? 'rotate(' + rot[i] * .4 + 'deg)' : 'rotate(' + rot[i] + 'deg)'),
+        o: isSel ? 0 : 1, bg: wish ? '#6B2119' : '#FBF7F0', pad: wish ? '8px' : '7px 7px 9px',
+        img: p.img || '', wish: p.wish || '', ol: wish ? '1px solid #B98A3E' : 'none', from: wish ? '' : (p.k === 'i' ? p.from.split(' · ')[1] : p.from.split(' · ')[0]),
+        open: () => { this.setState({ sel: i, lifted: false }); setTimeout(() => this.setState({ lifted: true }), 20); },
+      };
+    });
+    const rows = line ? Math.ceil(it.length / 3) : Math.ceil(it.length / 2);
+    const s = it[S.sel];
+    const tabsN = ['Semua', 'Gambar', 'Ucapan', 'Cabaran', 'Imbas kembali'];
+    const go = d => { const n = it.length; this.setState({ sel: (S.sel + d + n) % n, lifted: true }); };
+    const sl = on => [on ? '#6B2119' : 'transparent', on ? '#F5EDE0' : '#6B2119'];
+    const [aBg, aC] = sl(!line), [bBg, bC] = sl(line);
+    return {
+      fw: 390 * S.fit + 'px', fh: 844 * S.fit + 'px', fit: 'scale(' + S.fit + ')',
+      countTxt: it.length + ' kenangan · Aiman & Alyana',
+      tabs: tabsN.map((n, i) => ({ n, c: i === S.tab ? '#6B2119' : '#3E2E28', u: i === S.tab ? '#6B2119' : 'transparent', pick: () => this.setState({ tab: i, sel: -1, lifted: false }) })),
+      isLine: line, lines: line ? Array.from({ length: rows }, (_, r) => ({ y: (18 + r * 220) + 'px' })) : [],
+      tableBg: line ? '#F5EDE0' : 'radial-gradient(120% 70% at 50% 0%,#EFE4D3 0%,#E6D8C3 100%)',
+      tableH: (line ? rows * 220 + 30 : rows * 236 + 70) + 'px', prints,
+      hasSel: !!s, sel: s ? { bg: s.wish ? '#6B2119' : '#FBF7F0', img: s.img || '', wish: s.wish || '', ol: s.wish ? '1px solid #B98A3E' : 'none', from: s.from, when: s.when, ink: s.wish ? '#F5EDE0' : '#2B1B18' } : {},
+      selT: S.lifted ? 'none' : 'translateY(260px) scale(.5) rotate(-6deg)',
+      ovO: S.lifted ? 1 : 0, ovPE: S.lifted ? 'auto' : 'none',
+      close: () => { this.setState({ lifted: false }); setTimeout(() => this.setState({ sel: -1 }), 420); },
+      prev: () => go(-1), next: () => go(1),
+      like: () => this.setState(x => ({ liked: { ...x.liked, [S.sel + ':' + S.tab]: !x.liked[S.sel + ':' + S.tab] } })),
+      likeTxt: S.liked[S.sel + ':' + S.tab] ? '♥ 13' : '♡ 12',
+      title: 'Tali jemuran',
+      hint: line ? 'Cetakan disepit pada tali, tiga sebaris, bergoyang sedikit. Ketik untuk menurunkan cetakan dan melihatnya dekat.' : 'Cetakan bertaburan di atas meja, dua sebaris dan berselang. Ketik untuk mengangkat cetakan; ‹ › untuk seterusnya.',
+      setA: () => this.setState({ dir: 'table' }), setB: () => this.setState({ dir: 'line' }), aBg, aC, bBg, bC,
+    };
+  }
+}
+</script>
+</body>
+</html>

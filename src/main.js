@@ -7,6 +7,7 @@ import { landing } from "./screens/landing.js";
 import { create } from "./screens/create.js";
 import { wall } from "./screens/wall.js";
 import { admin } from "./screens/admin.js";
+import { board } from "./screens/board.js";
 import { slideshow } from "./screens/slideshow.js";
 import { standee } from "./screens/standee.js";
 import { keepsake } from "./screens/keepsake.js";
@@ -49,6 +50,7 @@ async function render() {
   if (marketingOn && slug === "terma") { app.append(termsPage({ go, rerender: render })); return; }
   if (marketingOn && slug === "harga") { app.append(pricing({ go, rerender: render })); return; }
   if (marketingOn && slug === "w" && screen) { document.body.dataset.hall = "auto"; app.append(hub({ go, slug: screen, rerender: render })); return; }
+  if (slug === "papan") { document.title = "v2 · Ikon, gerak dan bunyi"; app.append(board()); return; } // the v2 review board: internal, not linked
   if (slug === "join") { document.body.dataset.hall = "auto"; app.append(join({ go, rerender: render })); return; }
   if (slug === "studio") { app.append(studio({ go })); return; }
   if (slug === "app") { app.append(account({ go, path: path.split("/").filter(Boolean).slice(1) })); return; }

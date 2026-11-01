@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<script src="warkah-ui.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E9E0D2;font-family:'Jost',sans-serif;color:#2B1B18}a{color:#6B2119}a:hover{color:#2B1B18}*{box-sizing:border-box}input{font:inherit;color:inherit}input:focus{outline:none}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;justify-content:center;align-items:center;gap:40px;padding:24px;flex-wrap:wrap">
+<div style="width:{{ fw }};height:{{ fh }};position:relative;flex:0 0 auto">
+<div style="position:absolute;left:0;top:0;width:390px;height:844px;transform:{{ fit }};transform-origin:0 0;border-radius:30px;overflow:hidden;background:#F5EDE0;box-shadow:0 30px 60px -28px rgba(43,27,24,.5),0 0 0 1px rgba(43,27,24,.1);display:flex;flex-direction:column">
+  <div style="flex:0 0 64px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid rgba(185,138,62,.5)">
+    <span onClick="{{ back }}" style="cursor:pointer;width:44px;height:44px;border-radius:50%;border:1px solid rgba(107,33,25,.3);color:#6B2119;display:flex;align-items:center;justify-content:center;font-size:20px;opacity:{{ backO }}">‹</span>
+    <img src="assets/wordmark-maroon.png" alt="warkah" style="height:22px">
+    <span style="margin-left:auto;font-size:13px;color:#5C4A3E">{{ stepTxt }}</span>
+  </div>
+  <div style="flex:0 0 3px;background:rgba(107,33,25,.12)"><div style="height:3px;width:{{ prog }};background:#6B2119;transition:width 500ms cubic-bezier(.2,1,.3,1)"></div></div>
+
+  <div style="flex:0 0 auto;padding:16px 24px 0">
+    <div style="background:#FBF7F0;border-top:1px solid rgba(185,138,62,.6);border-bottom:1px solid rgba(185,138,62,.6);box-shadow:0 14px 26px -18px rgba(43,27,24,.5);display:flex;gap:14px;padding:12px;align-items:center;transform:{{ cardT }};transition:transform 400ms cubic-bezier(.3,1.6,.5,1)">
+      <div style="flex:0 0 74px;height:92px;background:{{ coverBg }};border:1px solid rgba(107,33,25,.15)"></div>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+        <span style="font:500 9.5px Jost;letter-spacing:.24em;text-transform:uppercase;color:#5C4A3E">{{ pvType }}</span>
+        <span style="font:500 24px/1.05 'Cormorant Garamond',serif;color:{{ pvNameC }}">{{ pvNames }}</span>
+        <span style="font-size:12.5px;color:#3E2E28">{{ pvMeta }}</span>
+        <div style="display:flex;gap:4px;padding-top:2px"><sc-for list="{{ pvSw }}" as="c" hint-placeholder-count="3"><span style="width:14px;height:14px;border-radius:50%;background:{{ c }};box-shadow:0 0 0 1px rgba(43,27,24,.15)"></span></sc-for></div>
+      </div>
+    </div>
+    <span style="display:block;padding-top:8px;text-align:center;font-size:11.5px;color:#5C4A3E">Pratonton kad tetamu</span>
+  </div>
+
+  <div ref="{{ scRef }}" style="flex:1;min-height:0;overflow-y:auto;padding:18px 24px 16px;display:flex;flex-direction:column;gap:14px">
+    <sc-for list="{{ done }}" as="d" hint-placeholder-count="0">
+      <div onClick="{{ d.edit }}" style="cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid rgba(107,33,25,.12)"><span style="font-size:13px;color:#5C4A3E;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ d.q }}</span><span style="display:flex;align-items:baseline;gap:10px;flex:0 0 auto"><span style="font-size:14.5px;color:#2B1B18">{{ d.a }}</span><span style="color:#6B2119;font-size:13px;text-decoration:underline;text-decoration-color:#B98A3E;text-underline-offset:4px">Ubah</span></span></div>
+    </sc-for>
+    <div style="display:flex;flex-direction:column;gap:12px;opacity:{{ qO }};transform:{{ qT }};transition:opacity 300ms,transform 400ms cubic-bezier(.2,1,.3,1)">
+      <span style="font:500 30px/1.12 'Cormorant Garamond',serif;color:#2B1B18;text-wrap:pretty">{{ qTxt }}</span>
+      <span style="font-size:14px;line-height:1.5;color:#3E2E28">{{ qHelp }}</span>
+      <sc-if value="{{ isText }}">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ fields }}" as="f" hint-placeholder-count="1">
+            <label style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12.5px;color:#5C4A3E">{{ f.label }}</span><input value="{{ f.v }}" onChange="{{ f.set }}" onKeyDown="{{ onKey }}" placeholder="{{ f.ph }}" inputMode="{{ f.mode }}" style="height:52px;border:none;border-bottom:1.5px solid #6B2119;background:transparent;font:500 22px 'Cormorant Garamond',serif;padding:0 2px"></label>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isChips }}">
+        <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ chips }}" as="c" hint-placeholder-count="3"><span onClick="{{ c.pick }}" style="cursor:pointer;min-height:48px;padding:0 18px;border-radius:24px;border:1px solid #6B2119;display:flex;align-items:center;font-size:15px;background:{{ c.bg }};color:{{ c.c }}">{{ c.n }}</span></sc-for></div>
+      </sc-if>
+      <sc-if value="{{ isPhotos }}">
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px"><sc-for list="{{ photos }}" as="p" hint-placeholder-count="8"><span onClick="{{ p.pick }}" style="cursor:pointer;aspect-ratio:4/5;background:url({{ p.src }}) center 30%/cover;outline:{{ p.ol }};outline-offset:2px"></span></sc-for></div>
+      </sc-if>
+      <sc-if value="{{ isColours }}">
+        <div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{ palettes }}" as="p" hint-placeholder-count="4"><span onClick="{{ p.pick }}" style="cursor:pointer;min-height:52px;padding:0 14px;border-radius:12px;border:1px solid {{ p.bd }};display:flex;align-items:center;gap:12px;font-size:15px;background:{{ p.bg }}"><span style="display:flex;gap:4px"><sc-for list="{{ p.sw }}" as="c" hint-placeholder-count="3"><span style="width:20px;height:20px;border-radius:50%;background:{{ c }};box-shadow:0 0 0 1px rgba(43,27,24,.15)"></span></sc-for></span>{{ p.n }}</span></sc-for></div>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="flex:0 0 auto;padding:12px 24px 24px;display:flex;flex-direction:column;gap:6px;border-top:1px solid rgba(107,33,25,.1)">
+    <span onClick="{{ next }}" style="cursor:pointer;height:56px;border-radius:14px;background:{{ nextBg }};color:#F5EDE0;display:flex;align-items:center;justify-content:center;font:500 16px Jost;transition:background 200ms">{{ nextTxt }}</span>
+    <sc-if value="{{ canSkip }}"><span onClick="{{ skip }}" style="cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#6B2119">Langkau, isi kemudian</span></sc-if>
+  </div>
+</div>
+</div>
+<div style="width:300px;display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#5C4A3E">v2 · Pasangan · 1 daripada 8</span><span style="font:500 30px/1.1 'Cormorant Garamond',serif">Cipta majlis, satu soalan sekali</span><span style="font-size:13.5px;line-height:1.5;color:#3E2E28">Enam soalan pendek. Setiap jawapan terus mengisi kad pratonton di atas, dan jawapan lepas boleh diubah dengan satu ketik. Selepas soalan terakhir, terus ke "Majlis sudah sedia".</span></div>
+  <span onClick="{{ restart }}" style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:#6B2119;border-top:1px solid rgba(107,33,25,.15);gap:8px" style-active="transform:scale(.97)"><wk-icon name="undo" size="18"></wk-icon>Mula semula</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { i: 0, a: { groom: '', bride: '', date: '', type: '', cover: -1, pal: -1 }, bump: 0, fit: 1 };
+  componentDidMount() {
+    window.__cw = this;
+    this.onResize = () => this.setState({ fit: Math.max(.4, Math.min(1, (window.innerHeight - 48) / 844)) });
+    this.onResize(); window.addEventListener('resize', this.onResize);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); }
+  Q = [
+    { k: 'names', q: 'Siapa yang bakal disatukan?', h: 'Nama seperti yang tetamu kenal. Kami tulis "&" di antaranya.', kind: 'text', f: [['groom', 'Pengantin lelaki', 'Aiman', 'text'], ['bride', 'Pengantin perempuan', 'Alyana', 'text']] },
+    { k: 'date', q: 'Bila majlisnya?', h: 'Dinding dibuka pada hari ini dan kekal terbuka selama 30 hari.', kind: 'text', f: [['date', 'Tarikh', '26.06.2026', 'numeric']] },
+    { k: 'type', q: 'Majlis apa?', h: 'Ditulis kecil di atas nama pada kad tetamu.', kind: 'chips', opts: ['Akad Nikah', 'Majlis Resepsi', 'Majlis Bertandang', 'Akad & Resepsi'] },
+    { k: 'cover', q: 'Pilih gambar untuk kulit warkah.', h: 'Gambar ini yang muncul apabila tetamu membuka warkah.', kind: 'photos', skip: true },
+    { k: 'pal', q: 'Warna majlis?', h: 'Hanya untuk kad, bingkai dan TV tetamu. Halaman anda kekal warna Warkah.', kind: 'colours', skip: true },
+    { k: 'tag', q: 'Semak dan sahkan.', h: 'Hashtag dicadangkan dari nama. Semua boleh diubah kemudian di "Ubah butiran".', kind: 'confirm' },
+  ];
+  P = [['Marun & emas', ['#6B2119', '#B98A3E', '#F5EDE0']], ['Hijau zamrud', ['#1F4D3F', '#B98A3E', '#F3EEE3']], ['Biru malam', ['#1E2A44', '#A8B3C7', '#F2EFE8']], ['Merah jambu debu', ['#9A5A5E', '#E3C3BE', '#FAF3EF']]];
+  PH = ['hands-stage', 'park-standing', 'sofa-kiss', 'bw-steps', 'standing', 'cake', 'park-sitting', 'pelamin-wide'];
+  set(k, v) { this.setState(s => ({ a: { ...s.a, [k]: v } })); }
+  valid() {
+    const a = this.state.a, q = this.Q[this.state.i];
+    if (q.k === 'names') return a.groom.trim() && a.bride.trim();
+    if (q.k === 'date') return /^\d{1,2}[./-]\d{1,2}[./-]\d{4}$/.test(a.date.trim());
+    if (q.k === 'type') return !!a.type;
+    if (q.k === 'cover') return a.cover >= 0;
+    if (q.k === 'pal') return a.pal >= 0;
+    return true;
+  }
+  scRef = React.createRef();
+  go(i) { this.setState(s => ({ i, bump: s.bump + 1 }), () => { const el = this.scRef.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); }); }
+  next = () => {
+    if (!this.valid()) return;
+    if (this.state.i === this.Q.length - 1) { window.location.href = 'Warkah v2 QR Ready Prototype.dc.html'; return; }
+    this.go(this.state.i + 1);
+  };
+  renderVals() {
+    const scRef = this.scRef;
+    const S = this.state, a = S.a, q = this.Q[S.i], ok = this.valid();
+    const names = a.groom || a.bride ? (a.groom || '…') + ' & ' + (a.bride || '…') : 'Nama pasangan';
+    const tag = '#' + (a.groom || '').replace(/\s/g, '') + (a.bride || '').replace(/\s/g, '') + ((a.date.match(/\d{4}$/) || [''])[0]);
+    const pal = a.pal >= 0 ? this.P[a.pal][1] : null;
+    const show = (k) => ({ names: names, date: a.date, type: a.type, cover: a.cover >= 0 ? 'Gambar ' + (a.cover + 1) : 'Dilangkau', pal: a.pal >= 0 ? this.P[a.pal][0] : 'Dilangkau' })[k];
+    const QL = ['Pasangan', 'Tarikh', 'Majlis', 'Kulit warkah', 'Warna'];
+    const done = this.Q.slice(0, S.i).map((x, j) => ({ q: QL[j], a: show(x.k), edit: () => this.go(j) }));
+    return {
+      scRef, fw: 390 * S.fit + 'px', fh: 844 * S.fit + 'px', fit: 'scale(' + S.fit + ')',
+      back: () => S.i > 0 && this.go(S.i - 1), backO: S.i > 0 ? 1 : .35,
+      stepTxt: (S.i + 1) + ' daripada ' + this.Q.length, prog: ((S.i + 1) / this.Q.length * 100) + '%',
+      cardT: S.bump % 2 ? 'scale(1.015)' : 'scale(1)',
+      coverBg: a.cover >= 0 ? 'url(assets/photos/' + this.PH[a.cover] + '.jpg) center 30%/cover' : 'repeating-linear-gradient(135deg,#EFE5D5 0 6px,#F5EDE0 6px 12px)',
+      pvType: a.type || 'Jenis majlis', pvNames: names, pvNameC: a.groom || a.bride ? (pal ? pal[0] : '#2B1B18') : '#5C4A3E',
+      pvMeta: (a.date || 'Tarikh') + (S.i >= 5 ? ' · ' + tag : ''), pvSw: pal || [],
+      done, qTxt: q.q, qHelp: S.i === 5 ? 'Hashtag: ' + tag + '. Semua boleh diubah kemudian di "Ubah butiran".' : q.h, qO: 1, qT: 'none',
+      isText: q.kind === 'text', isChips: q.kind === 'chips', isPhotos: q.kind === 'photos', isColours: q.kind === 'colours',
+      fields: (q.f || []).map(([k, label, ph, mode]) => ({ label, ph, mode, v: a[k], set: e => this.set(k, e.target.value) })),
+      onKey: e => { if (e.key === 'Enter') this.next(); },
+      chips: (q.opts || []).map(n => ({ n, bg: a.type === n ? '#6B2119' : 'transparent', c: a.type === n ? '#F5EDE0' : '#6B2119', pick: () => this.set('type', n) })),
+      photos: this.PH.map((p, j) => ({ src: 'assets/photos/' + p + '.jpg', ol: a.cover === j ? '3px solid #6B2119' : '1px solid rgba(43,27,24,.12)', pick: () => this.set('cover', j) })),
+      palettes: this.P.map(([n, sw], j) => ({ n, sw, bd: a.pal === j ? '#6B2119' : 'rgba(107,33,25,.25)', bg: a.pal === j ? '#FBF7F0' : 'transparent', pick: () => this.set('pal', j) })),
+      next: this.next, nextBg: ok ? '#6B2119' : 'rgba(107,33,25,.4)', nextTxt: S.i === 5 ? 'Cipta majlis' : 'Seterusnya',
+      canSkip: !!q.skip, skip: () => this.go(S.i + 1),
+      restart: () => this.setState({ i: 0, a: { groom: '', bride: '', date: '', type: '', cover: -1, pal: -1 } }),
+    };
+  }
+}
+</script>
+</body>
+</html>

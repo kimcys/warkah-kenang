@@ -43,10 +43,10 @@
         "bytes": 74894
       },
       {
-        "w": 1440,
-        "h": 806,
-        "file": "tv.ccdb99abf5.1440.webp",
-        "bytes": 139336
+        "w": 1360,
+        "h": 762,
+        "file": "tv.7ccd4d569d.1360.webp",
+        "bytes": 127484
       }
     ]
   },
@@ -115,6 +115,176 @@
         "h": 960,
         "file": "strip4.69bcd6b1cb.960.webp",
         "bytes": 47310
+      }
+    ]
+  },
+  "bw-steps": {
+    "alt": "Pengantin menuruni tangga di dalam dewan, gambar hitam putih",
+    "sizes": [
+      {
+        "w": 480,
+        "h": 720,
+        "file": "bw-steps.5538de51da.480.webp",
+        "bytes": 21106
+      },
+      {
+        "w": 800,
+        "h": 1200,
+        "file": "bw-steps.f2f315e06a.800.webp",
+        "bytes": 62648
+      }
+    ]
+  },
+  "cake": {
+    "alt": "Pengantin memotong kek bersama",
+    "sizes": [
+      {
+        "w": 480,
+        "h": 720,
+        "file": "cake.805200f6aa.480.webp",
+        "bytes": 20010
+      },
+      {
+        "w": 800,
+        "h": 1200,
+        "file": "cake.56f91ca6e2.800.webp",
+        "bytes": 40382
+      }
+    ]
+  },
+  "hands-close": {
+    "alt": "Tangan pengantin berpegangan dengan jambangan bunga merah jambu",
+    "sizes": [
+      {
+        "w": 480,
+        "h": 720,
+        "file": "hands-close.bab5463475.480.webp",
+        "bytes": 17428
+      },
+      {
+        "w": 800,
+        "h": 1200,
+        "file": "hands-close.5ca0908375.800.webp",
+        "bytes": 34412
+      }
+    ]
+  },
+  "hands-stage": {
+    "alt": "Pengantin lelaki dan perempuan berhadapan sambil memegang jambangan bunga",
+    "sizes": [
+      {
+        "w": 480,
+        "h": 720,
+        "file": "hands-stage.bc1755b839.480.webp",
+        "bytes": 37202
+      },
+      {
+        "w": 800,
+        "h": 1200,
+        "file": "hands-stage.c4e32d8f14.800.webp",
+        "bytes": 72838
+      }
+    ]
+  },
+  "park-sitting": {
+    "alt": "Pengantin lelaki dan perempuan duduk bersebelahan di taman",
+    "sizes": [
+      {
+        "w": 480,
+        "h": 720,
+        "file": "park-sitting.b3b2d0bd2d.480.webp",
+        "bytes": 50786
+      },
+      {
+        "w": 800,
+        "h": 1200,
+        "file": "park-sitting.d4725c8288.800.webp",
+        "bytes": 98856
+      }
+    ]
+  },
+  "park-standing": {
+    "alt": "Pengantin berdiri bersama di taman yang rendang",
+    "sizes": [
+      {
+        "w": 480,
+        "h": 720,
+        "file": "park-standing.f35a554128.480.webp",
+        "bytes": 28766
+      },
+      {
+        "w": 800,
+        "h": 1200,
+        "file": "park-standing.59c81bf0ce.800.webp",
+        "bytes": 56348
+      }
+    ]
+  },
+  "pelamin-wide": {
+    "alt": "Pengantin lelaki dan perempuan berpegangan tangan di hadapan pelamin bunga putih",
+    "sizes": [
+      {
+        "w": 960,
+        "h": 640,
+        "file": "pelamin-wide.182b4c36ce.960.webp",
+        "bytes": 84072
+      },
+      {
+        "w": 1360,
+        "h": 907,
+        "file": "pelamin-wide.8c1aface81.1360.webp",
+        "bytes": 143238
+      }
+    ]
+  },
+  "sofa-kiss": {
+    "alt": "Pengantin lelaki mencium tangan pengantin perempuan di atas sofa",
+    "sizes": [
+      {
+        "w": 480,
+        "h": 720,
+        "file": "sofa-kiss.12fd9fe61a.480.webp",
+        "bytes": 31046
+      },
+      {
+        "w": 800,
+        "h": 1200,
+        "file": "sofa-kiss.d4df514486.800.webp",
+        "bytes": 66010
+      }
+    ]
+  },
+  "sofa-wide": {
+    "alt": "Pengantin lelaki dan perempuan di atas sofa putih dikelilingi bunga",
+    "sizes": [
+      {
+        "w": 960,
+        "h": 640,
+        "file": "sofa-wide.287e1c1b22.960.webp",
+        "bytes": 82046
+      },
+      {
+        "w": 1360,
+        "h": 907,
+        "file": "sofa-wide.d7a3fb27e2.1360.webp",
+        "bytes": 138256
+      }
+    ]
+  },
+  "standing": {
+    "alt": "Pengantin berdiri bersama di hadapan hiasan bunga putih",
+    "sizes": [
+      {
+        "w": 480,
+        "h": 720,
+        "file": "standing.cd6e18fdea.480.webp",
+        "bytes": 39124
+      },
+      {
+        "w": 800,
+        "h": 1200,
+        "file": "standing.7866ace4ed.800.webp",
+        "bytes": 80026
       }
     ]
   }

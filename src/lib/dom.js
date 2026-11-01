@@ -1,4 +1,5 @@
-// Tiny helpers: build elements, escape text, toast.
+// Tiny helpers: build elements, escape text, toast, icons.
+import { WK_ICONS, ICON_ALIASES } from "./icons.js";
 export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -17,16 +18,22 @@ export function h(tag, props = {}, ...kids) {
 }
 
 let toastTimer;
-export function toast(message) {
+let toastHide;
+/** One toast at a time, bottom centre: an ink pill with a tick (or another icon), 2.4 s. Announced to screen readers; reduced motion only fades. */
+export function toast(message, iconName = "check") {
   const el = document.getElementById("toast");
-  el.textContent = message;
-  el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (el.hidden = true), 2800);
+  clearTimeout(toastHide);
+  el.replaceChildren(icon(iconName), h("span", {}, message));
+  el.hidden = false;
+  el.classList.remove("in");
+  void el.offsetWidth; // restart the rise when a second toast replaces the first
+  el.classList.add("in");
+  toastTimer = setTimeout(() => { el.classList.remove("in"); toastHide = setTimeout(() => (el.hidden = true), 300); }, 2400);
 }
 
-// Stroke icons (24 px grid, 1.7 stroke, round caps) from the Warkah Kenang design.
-const ICONS = {
+// Older stroke icons that the v2 set (src/lib/icons.js) has no drawing for yet; every other name resolves to the v2 icon.
+const LEGACY = {
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
   camera: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/>',
   images: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/>',
@@ -61,6 +68,7 @@ const ICONS = {
 export const icon = (name) => {
   const span = document.createElement("span");
   span.className = "ico";
-  span.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+  const key = ICON_ALIASES[name] || name;
+  span.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${WK_ICONS[key] || LEGACY[name] || ""}</svg>`;
   return span;
 };

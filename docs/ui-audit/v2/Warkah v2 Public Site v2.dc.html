@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<script src="warkah-ui.js"></script>
+<script src="warkah-legal-bm.js"></script>
+<style>body{margin:0;background:#E9E0D2;font-family:'Jost',sans-serif;color:#2B1B18}a{color:#6B2119;text-decoration:none}a:hover{color:#2B1B18}*{box-sizing:border-box}button{font:inherit}
+@keyframes wkFloat{0%{transform:translateY(0) rotate(-6deg)}100%{transform:translateY(-10px) rotate(-3deg)}}
+@keyframes wkFloat2{0%{transform:translateY(-8px) rotate(7deg)}100%{transform:translateY(4px) rotate(4deg)}}
+@keyframes wkSway{0%{rotate:-1.8deg}100%{rotate:1.8deg}}
+@keyframes wkTick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes wkSweep{0%{top:8%}50%{top:86%}100%{top:8%}}
+@keyframes wkFlash{0%,86%,100%{opacity:0}90%{opacity:.9}}
+@keyframes wkStamp{0%,30%{transform:scale(1.8) rotate(-4deg);opacity:0}42%,100%{transform:scale(1) rotate(-12deg);opacity:1}}
+@keyframes wkBar{0%{transform:scaleY(.3)}100%{transform:scaleY(1)}}
+@keyframes wkDrift{0%{transform:scale(1.04) translate(0,0)}100%{transform:scale(1.1) translate(-1.5%,-1%)}}
+@keyframes wkPulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.8);opacity:0}}</style>
+</helmet>
+<div style="height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:{{ outerPad }}">
+<div style="position:relative;width:{{ frameW }};height:{{ frameH }};max-width:100%;border-radius:{{ frameR }};overflow:hidden;box-shadow:{{ frameSh }};background:#F5EDE0;flex:0 0 auto">
+<div ref="{{ scRef }}" onScroll="{{ onScroll }}" style="height:100%;overflow-y:auto;overflow-x:hidden;background:#F5EDE0;zoom:{{ zoom }};scroll-behavior:auto">
+
+  <div style="position:sticky;top:0;z-index:40;height:{{ barH }};display:flex;align-items:center;gap:{{ barGap }};padding:0 {{ padX }};background:rgba(245,237,224,.97);border-bottom:1px solid rgba(185,138,62,.5);transition:height 260ms cubic-bezier(.2,1,.3,1)">
+    <span onClick="{{ goHome }}" style="cursor:pointer;display:flex;align-items:center;min-height:44px"><img src="assets/wordmark-maroon.png" alt="warkah" style="height:{{ wmH }};display:block;transition:height 260ms"></span>
+    <sc-if value="{{ wide }}"><div style="display:flex;gap:4px;margin-left:14px">
+      <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="4"><span onClick="{{ n.go }}" style="cursor:pointer;height:40px;padding:0 12px;border-radius:10px;display:flex;align-items:center;gap:7px;font-size:14.5px;color:#2B1B18;background:{{ n.bg }};transition:background 160ms" style-hover="background:#EFE5D5"><wk-icon name="{{ n.i }}" size="18" style="color:#6B2119"></wk-icon>{{ n.n }}</span></sc-for>
+    </div></sc-if>
+    <div style="margin-left:auto;display:flex;height:40px;border-radius:20px;background:#FBF7F0;align-items:center;padding:0 3px;font:500 12.5px Jost;color:#6B2119;box-shadow:0 0 0 1px rgba(107,33,25,.18)">
+      <sc-if value="{{ wide }}"><span style="display:flex;padding:0 4px 0 8px;color:#6B2119"><wk-icon name="language" size="18"></wk-icon></span></sc-if>
+      <span onClick="{{ toBM }}" style="cursor:pointer;height:34px;padding:0 11px;border-radius:17px;display:flex;align-items:center;background:{{ bmBg }};color:{{ bmC }};transition:background 160ms">BM</span>
+      <span onClick="{{ toEN }}" style="cursor:pointer;height:34px;padding:0 11px;border-radius:17px;display:flex;align-items:center;background:{{ enBg }};color:{{ enC }};transition:background 160ms">EN</span>
+    </div>
+    <sc-if value="{{ showBarCta }}"><a href="Warkah v2 Create Wedding Prototype.dc.html" style="height:40px;padding:0 16px 0 12px;border-radius:10px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;gap:8px;font:500 14px Jost;white-space:nowrap;transition:transform 160ms" style-hover="transform:translateY(-1px);color:#F5EDE0" style-active="transform:scale(.97)"><wk-icon name="plus" size="18"></wk-icon>{{ t.cta }}</a></sc-if>
+    <a href="Warkah v2 Majlis Saya Prototype.dc.html" style="height:40px;padding:0 14px 0 10px;border-radius:10px;border:1px solid rgba(107,33,25,.35);color:#6B2119;display:flex;align-items:center;gap:7px;font:500 14px Jost;white-space:nowrap" style-hover="background:#EFE5D5;color:#6B2119"><wk-icon name="user" size="18"></wk-icon>{{ loginTxt }}</a>
+    <div style="position:absolute;left:0;bottom:-1px;height:2px;width:{{ progW }};background:#6B2119;transition:width 120ms linear"></div>
+  </div>
+
+  <sc-if value="{{ isHome }}">
+  <div data-sec="hero" style="display:grid;grid-template-columns:{{ heroCols }};min-height:{{ heroMin }}">
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:22px;padding:{{ heroTxtPad }};order:{{ heroTxtOrd }}">
+      <span style="display:flex;align-items:center;gap:8px;font:500 11.5px Jost;letter-spacing:.24em;text-transform:uppercase;color:#5C4A3E"><wk-icon name="seal" size="18" style="color:#6B2119"></wk-icon>{{ t.kick }}</span>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;flex-wrap:wrap;column-gap:.24em;font:500 {{ h1S }}/.94 'Cormorant Garamond',serif;letter-spacing:-.01em">
+          <sc-for list="{{ heroWords }}" as="w" hint-placeholder-count="4"><span style="display:inline-block;opacity:{{ w.o }};transform:{{ w.t }};transition:opacity 600ms {{ w.d }},transform 800ms cubic-bezier(.2,1,.3,1) {{ w.d }};font-style:{{ w.fs }};color:{{ w.c }}">{{ w.w }}</span></sc-for>
+        </div>
+        <svg width="220" height="14" viewBox="0 0 220 14" fill="none" style="margin-left:4px"><path d="M3 9c38-6 76-7 114-4s66 3 100-2" stroke="#B98A3E" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="230" stroke-dashoffset="{{ inkOff }}" style="transition:stroke-dashoffset 1000ms cubic-bezier(.6,0,.3,1) 700ms"></path></svg>
+      </div>
+      <span style="font-size:{{ leadS }};line-height:1.55;color:#3E2E28;max-width:520px;text-wrap:pretty">{{ t.heroSub }}</span>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px">
+        <sc-for list="{{ how3 }}" as="h" hint-placeholder-count="3"><span style="display:flex;align-items:center;gap:8px;font-size:14.5px;color:#2B1B18;opacity:{{ h.o }};transform:{{ h.t }};transition:opacity 500ms {{ h.d }},transform 600ms cubic-bezier(.2,1,.3,1) {{ h.d }}"><wk-icon name="{{ h.i }}" size="20" style="color:#6B2119"></wk-icon>{{ h.n }}<sc-if value="{{ h.arrow }}"><span style="width:18px;height:1px;background:#B98A3E;margin-left:8px"></span></sc-if></span></sc-for>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding-top:4px">
+        <a href="Warkah v2 Create Wedding Prototype.dc.html" style="height:58px;padding:0 26px 0 20px;border-radius:14px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;gap:10px;font:500 16.5px Jost;box-shadow:0 14px 26px -16px rgba(107,33,25,.9);transition:transform 160ms cubic-bezier(.2,1,.3,1),background 160ms" style-hover="transform:translateY(-1px);background:#7A281E;color:#F5EDE0" style-active="transform:scale(.97)"><wk-icon name="plus" size="20"></wk-icon>{{ t.cta }}</a>
+        <span onClick="{{ goPrice }}" style="cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px;color:#2B1B18"><span style="font:500 22px 'Cormorant Garamond',serif;color:#6B2119">{{ t.priceLine }}</span><span style="display:flex;align-items:center;gap:4px;color:#6B2119;border-bottom:1px solid #B98A3E">{{ t.seePrice }}<wk-icon name="arrow" size="16"></wk-icon></span></span>
+      </div>
+    </div>
+
+    <div onPointerMove="{{ heroPar }}" onPointerLeave="{{ heroParOut }}" style="position:relative;height:{{ panelH }};overflow:hidden;background:radial-gradient(110% 80% at 50% 50%,#FBF6EE 0%,#EFE5D5 70%,#E6D9C5 100%);order:{{ heroPanOrd }};touch-action:pan-y">
+      <sc-if value="{{ hFloat }}">
+        <div style="position:absolute;left:8%;top:12%;width:{{ flW }};background:#FBF7F0;padding:5px 5px 16px;box-shadow:0 16px 24px -14px rgba(43,27,24,.55);animation:{{ float1 }};opacity:{{ hFloatO }};transition:opacity 500ms"><div style="aspect-ratio:4/5;background:url(assets/photos/cake.jpg) center/cover"></div></div>
+        <div style="position:absolute;right:9%;bottom:12%;width:{{ flW2 }};background:#6B2119;padding:6px;box-shadow:0 16px 24px -14px rgba(43,27,24,.6);animation:{{ float2 }};opacity:{{ hFloatO }};transition:opacity 500ms"><div style="aspect-ratio:4/5;outline:1px solid #B98A3E;outline-offset:-4px;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font:italic 500 13px/1.25 'Cormorant Garamond',serif;color:#F5EDE0">Semoga berkekalan.</div></div>
+      </sc-if>
+      <div style="position:absolute;left:{{ envL }};top:{{ envT }};width:300px;height:200px;transform:scale({{ envS }});transform-origin:50% 50%;opacity:{{ hEnvO }};transition:opacity 500ms">
+        <div style="position:absolute;left:6px;right:6px;bottom:-18px;height:30px;background:rgba(43,27,24,.28);filter:blur(14px);border-radius:50%"></div>
+        <div style="position:absolute;inset:0;border-radius:4px;background:#6B2119"></div>
+        <div style="position:absolute;left:14px;right:14px;top:12px;height:178px;background:#FBF7F0;padding:8px;z-index:2;transform:{{ hCardT }};transition:transform 650ms cubic-bezier(.2,1.05,.3,1)"><div style="height:128px;background:url(assets/photos/hands-stage.jpg) center 30%/cover"></div><div style="padding-top:10px;text-align:center;font:italic 500 18px 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</div></div>
+        <div style="position:absolute;inset:0;border-radius:4px;background:linear-gradient(170deg,#FBF6EE,#F1E7D8);clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%);z-index:3"></div>
+        <div style="position:absolute;left:0;right:0;top:0;height:116px;transform-origin:50% 0;transform:{{ hFlapT }};transition:transform 600ms cubic-bezier(.5,0,.25,1);z-index:{{ hFlapZ }}">
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,#EFE5D5,#E6D9C5);clip-path:polygon(0 0,100% 0,50% 100%);visibility:{{ hFlapFV }}"></div>
+          <div style="position:absolute;inset:0;background:linear-gradient(0deg,#6B2119,#7E2C22);clip-path:polygon(0 0,100% 0,50% 100%);visibility:{{ hFlapBV }}"></div>
+        </div>
+        <div onPointerDown="{{ sDown }}" onPointerMove="{{ sMove }}" onPointerUp="{{ sUp }}" onPointerCancel="{{ sUp }}" style="position:absolute;left:104px;top:66px;width:92px;height:92px;z-index:8;cursor:grab;touch-action:none;transform:{{ sealDrag }};transition:{{ sealDragTr }}">
+          <sc-if value="{{ hClosed }}"><div style="position:absolute;inset:4px;border-radius:50%;border:1.5px solid #B98A3E;animation:{{ pulse }}"></div></sc-if>
+          <div style="position:absolute;left:0;top:0;width:46px;height:92px;overflow:hidden;transform:{{ hSL }};opacity:{{ hSO }};transition:transform 520ms cubic-bezier(.5,0,.8,.6),opacity 520ms"><img src="assets/seal-w.png" alt="" draggable="false" style="width:92px;height:92px;display:block;pointer-events:none"></div>
+          <div style="position:absolute;left:46px;top:0;width:46px;height:92px;overflow:hidden;transform:{{ hSR }};opacity:{{ hSO }};transition:transform 560ms cubic-bezier(.5,0,.8,.6),opacity 560ms"><img src="assets/seal-w.png" alt="" draggable="false" style="width:92px;height:92px;display:block;margin-left:-46px;pointer-events:none"></div>
+        </div>
+      </div>
+      <div style="position:absolute;inset:0;clip-path:{{ hClip }};transition:{{ hClipTr }};opacity:{{ hPhotoO }};z-index:10;pointer-events:none">
+        <div style="position:absolute;inset:-28px;background:url(assets/photos/hands-stage.jpg) center 30%/cover;transform:{{ heroParT }};transition:transform 600ms cubic-bezier(.2,1,.3,1)"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(180deg,rgba(43,27,24,0),rgba(43,27,24,.7))"></div>
+        <div style="position:absolute;left:22px;right:22px;bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;color:#F5EDE0;opacity:{{ hCapO }};transition:opacity 600ms 300ms"><span style="font:italic 500 26px/1 'Cormorant Garamond',serif">Aiman &amp; Alyana</span><span style="font-size:12px;letter-spacing:.04em">{{ t.photoCap }}</span></div>
+      </div>
+      <sc-if value="{{ hClosed }}"><div style="position:absolute;left:0;right:0;bottom:{{ hintBot }};display:flex;justify-content:center;gap:16px;align-items:center;z-index:12">
+        <span style="display:flex;align-items:center;gap:8px;font-size:14px;color:#2B1B18"><wk-icon name="swipe" size="18" style="color:#6B2119"></wk-icon>{{ t.sealHint }}</span>
+        <span onClick="{{ skipHero }}" style="cursor:pointer;min-height:44px;padding:0 6px;display:flex;align-items:center;font-size:14px;color:#6B2119;text-decoration:underline;text-decoration-color:#B98A3E;text-underline-offset:5px">{{ t.skip }}</span>
+      </div></sc-if>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;height:50px;background:#2B1B18;color:#F5EDE0;overflow:hidden">
+    <span style="flex:0 0 auto;height:100%;display:flex;align-items:center;gap:8px;padding:0 16px 0 {{ padX }};font:500 11px Jost;letter-spacing:.22em;text-transform:uppercase;background:#2B1B18;z-index:2;border-right:1px solid rgba(185,138,62,.5)"><span style="width:7px;height:7px;border-radius:50%;background:#C8553D"></span>{{ t.sample }}</span>
+    <div style="flex:1;min-width:0;overflow:hidden">
+      <div style="display:flex;width:max-content;animation:{{ tickAnim }}">
+        <sc-for list="{{ ticker }}" as="k" hint-placeholder-count="10"><span style="display:flex;align-items:center;gap:8px;padding:0 22px;font-size:13.5px;white-space:nowrap;color:#F5EDE0"><wk-icon name="{{ k.i }}" size="16"></wk-icon><span style="font-weight:500">{{ k.from }}</span><span style="color:#E6D9C5">{{ k.what }} · {{ k.when }}</span></span></sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div data-sec="how" style="background:#6B2119;color:#F5EDE0">
+    <div style="max-width:1240px;margin:0 auto;padding:{{ secPadTop }};display:flex;flex-direction:column;gap:12px">
+      <span style="display:flex;align-items:center;gap:8px;font:500 12px Jost;letter-spacing:.22em;text-transform:uppercase;color:#E6D9C5"><span style="width:28px;height:1px;background:#B98A3E"></span>{{ t.howK }}</span>
+      <span style="font:500 {{ h2S }}/.98 'Cormorant Garamond',serif;max-width:900px;text-wrap:balance">{{ t.howH }}</span>
+    </div>
+    <div style="max-width:1240px;margin:0 auto;display:grid;grid-template-columns:{{ howCols }};gap:{{ howGap }};padding:{{ howPad }}">
+      <div style="position:sticky;top:{{ phoneTop }};align-self:start;display:flex;justify-content:center;z-index:5;background:{{ phoneStickyBg }};padding:{{ phoneStickyPad }}">
+        <div style="position:relative;width:280px;height:580px;border-radius:36px;background:#2B1B18;padding:9px;box-shadow:0 40px 60px -30px rgba(0,0,0,.6);transform:scale({{ phoneS }});transform-origin:50% 0;margin-bottom:{{ phoneMb }}">
+          <div style="position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden;background:#160F0D">
+            <div style="position:absolute;inset:0;opacity:{{ ps0 }};transition:opacity 450ms">
+              <div style="position:absolute;inset:-10px;background:url(assets/photos/pelamin-wide.jpg) center/cover;filter:blur(3px) brightness(.55)"></div>
+              <div style="position:absolute;left:50%;top:120px;width:170px;margin-left:-85px;background:#FBF7F0;padding:14px 14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;transform:rotate(-3deg);box-shadow:0 20px 30px -16px rgba(0,0,0,.8)">
+                <span style="font:500 8px Jost;letter-spacing:.2em;text-transform:uppercase;color:#5C4A3E">Imbas · kongsi kenangan</span>
+                <div style="width:120px;height:120px;background:#FBF7F0 {{ qrBg }} center/100% no-repeat"></div>
+                <span style="font:italic 500 15px 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</span>
+              </div>
+              <div style="position:absolute;left:46px;right:46px;top:96px;height:240px;border:2px solid transparent;border-image:linear-gradient(#F5EDE0,#F5EDE0) 1;clip-path:polygon(0 0,22% 0,22% 3px,3px 3px,3px 18%,0 18%,0 82%,3px 82%,3px calc(100% - 3px),22% calc(100% - 3px),22% 100%,78% 100%,78% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 82%,100% 82%,100% 18%,calc(100% - 3px) 18%,calc(100% - 3px) 3px,78% 3px,78% 0,100% 0,100% 100%,0 100%)"></div>
+              <div style="position:absolute;left:52px;right:52px;height:2px;background:#F5EDE0;box-shadow:0 0 12px rgba(245,237,224,.9);animation:{{ sweepAnim }}"></div>
+              <div style="position:absolute;left:18px;right:18px;bottom:40px;height:48px;border-radius:24px;background:#F5EDE0;color:#2B1B18;display:flex;align-items:center;gap:8px;padding:0 16px;font-size:13px"><wk-icon name="link" size="18" style="color:#6B2119"></wk-icon>warkah.web.app/aiman-alyana</div>
+            </div>
+            <div style="position:absolute;inset:0;opacity:{{ ps1 }};transition:opacity 450ms">
+              <div style="position:absolute;inset:0 0 120px;background:url(assets/photos/park-standing.jpg) center 35%/cover"></div>
+              <div style="position:absolute;inset:0 0 120px;background:#FFFFFF;animation:{{ flashAnim }}"></div>
+              <div style="position:absolute;left:12px;right:12px;top:14px;display:flex;justify-content:space-between"><span style="height:30px;padding:0 10px;border-radius:15px;background:rgba(22,15,13,.6);color:#F5EDE0;display:flex;align-items:center;gap:5px;font-size:11px"><wk-icon name="camera" size="14"></wk-icon>Gambar</span><span style="height:30px;padding:0 10px;border-radius:15px;background:rgba(22,15,13,.6);color:#F5EDE0;display:flex;align-items:center;font-size:11px">Baki 7</span></div>
+              <div style="position:absolute;left:0;right:0;bottom:0;height:120px;display:flex;align-items:center;justify-content:space-around;padding:0 24px"><span style="width:40px;height:40px;border-radius:9px;background:url(assets/photos/cake.jpg) center/cover"></span><span style="width:66px;height:66px;border-radius:50%;border:3px solid #F5EDE0;display:flex;align-items:center;justify-content:center"><span style="width:52px;height:52px;border-radius:50%;background:#F5EDE0"></span></span><span style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;color:#F5EDE0"><wk-icon name="undo" size="22"></wk-icon></span></div>
+            </div>
+            <div style="position:absolute;inset:0;opacity:{{ ps2 }};transition:opacity 450ms;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px">
+              <div style="width:200px;background:{{ frBg }};padding:10px 10px 0;transition:background 400ms;box-shadow:0 20px 30px -16px rgba(0,0,0,.8);transform:rotate(-2deg)">
+                <div style="aspect-ratio:4/5;background:url(assets/photos/park-standing.jpg) center 35%/cover;outline:{{ frOl }};outline-offset:-6px"></div>
+                <div style="padding:9px 0 11px;text-align:center;font:italic 500 17px 'Cormorant Garamond',serif;color:{{ frInk }};transition:color 400ms">Aiman &amp; Alyana</div>
+              </div>
+              <div style="display:flex;gap:6px"><sc-for list="{{ frChips }}" as="f" hint-placeholder-count="3"><span style="height:30px;padding:0 12px;border-radius:15px;display:flex;align-items:center;font-size:11.5px;background:{{ f.bg }};color:{{ f.c }};transition:background 300ms">{{ f.n }}</span></sc-for></div>
+              <span style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#E6D9C5"><wk-icon name="swipe" size="16"></wk-icon>Leret untuk tukar</span>
+            </div>
+            <div style="position:absolute;inset:0;opacity:{{ ps3 }};transition:opacity 450ms;background:#F5EDE0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:0 20px">
+              <div style="position:relative;width:220px;height:280px;background:#FBF7F0;box-shadow:0 18px 30px -18px rgba(43,27,24,.6);padding:20px 18px;display:flex;flex-direction:column;gap:10px;transform:rotate(1.5deg)">
+                <span style="font:500 9px Jost;letter-spacing:.24em;text-transform:uppercase;color:#5C4A3E">Untuk</span>
+                <span style="font:500 24px/1 'Cormorant Garamond',serif;color:#2B1B18">Aiman &amp; Alyana</span>
+                <span style="height:1px;background:rgba(185,138,62,.7)"></span>
+                <span style="font:italic 500 17px/1.35 'Cormorant Garamond',serif;color:#2B1B18">Tahniah! Semoga bahagia selalu.</span>
+                <span style="margin-top:auto;font-size:12px;color:#3E2E28">Daripada Haziq</span>
+                <div style="position:absolute;right:12px;bottom:36px;width:88px;height:88px;border-radius:50%;border:2.5px solid #6B2119;outline:1px solid #6B2119;outline-offset:-8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#6B2119;animation:{{ stampAnim }}"><span style="font:500 9px Jost;letter-spacing:.14em">DIHANTAR</span><span style="font:600 20px/1.1 'Cormorant Garamond',serif">26 · 06</span><span style="font:500 9px Jost;letter-spacing:.14em">2026</span></div>
+              </div>
+              <span style="width:100%;height:50px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px Jost"><wk-icon name="envelope" size="18"></wk-icon>Hantar</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="position:relative;display:flex;flex-direction:column;padding-left:{{ stepPadL }}">
+        <div style="position:absolute;left:0;top:{{ railTop }};bottom:{{ railTop }};width:1px;background:rgba(185,138,62,.55)"></div>
+        <div style="position:absolute;left:-1px;top:{{ railTop }};width:3px;height:{{ railFill }};background:#F5EDE0;border-radius:2px;transition:height 200ms linear"></div>
+        <sc-for list="{{ steps4 }}" as="s" hint-placeholder-count="4">
+          <div data-step="{{ s.idx }}" onClick="{{ s.go }}" style="cursor:pointer;min-height:{{ stepMin }};display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px 0">
+            <span style="display:flex;align-items:center;gap:12px;font:500 13px Jost;letter-spacing:.2em;text-transform:uppercase;color:{{ s.kc }};transition:color 300ms"><span style="width:12px;height:12px;margin-left:{{ dotML }};border-radius:50%;background:{{ s.dot }};border:1.5px solid #F5EDE0;transition:background 300ms"></span>{{ s.k }}</span>
+            <span style="display:flex;align-items:center;gap:14px;font:500 {{ stepHS }}/1 'Cormorant Garamond',serif;color:#F5EDE0;transform:{{ s.tx }};transition:transform 500ms cubic-bezier(.2,1,.3,1)"><wk-icon name="{{ s.i }}" size="{{ stepIS }}"></wk-icon>{{ s.h }}</span>
+            <span style="font-size:16px;line-height:1.6;max-width:440px;color:{{ s.pc }};transition:color 300ms">{{ s.p }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div data-sec="qr" style="background:#FBF7F0;display:grid;grid-template-columns:{{ qrCols }};align-items:stretch">
+    <div style="position:relative;min-height:{{ qrPhotoH }};background:url(assets/photos/pelamin-wide.jpg) center/cover">
+      <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(43,27,24,.05),rgba(43,27,24,.35))"></div>
+      <div onClick="{{ nextCard }}" style="position:absolute;left:{{ cardL }};top:50%;transform:translate(-50%,-50%) rotate({{ cardRot }}) scaleX({{ cardSX }});transition:transform 170ms cubic-bezier(.5,0,.5,1);cursor:pointer;z-index:3">
+        <sc-if value="{{ isCard0 }}">
+          <div style="width:260px;background:#FBF7F0;padding:22px 22px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;border-top:1px solid #B98A3E;border-bottom:1px solid #B98A3E;box-shadow:0 34px 50px -24px rgba(0,0,0,.65)">
+            <span style="display:flex;align-items:center;gap:6px;font:500 9.5px Jost;letter-spacing:.22em;text-transform:uppercase;color:#5C4A3E"><wk-icon name="camera" size="14"></wk-icon>Imbas · kongsi kenangan</span>
+            <div style="position:relative;width:170px;height:170px;background:#FBF7F0 {{ qrBg }} center/100% no-repeat"><sc-if value="{{ scan }}"><div style="position:absolute;left:-6px;right:-6px;height:2px;background:#6B2119;box-shadow:0 0 10px rgba(107,33,25,.6);animation:wkSweep 1.2s ease-in-out infinite"></div></sc-if></div>
+            <span style="font:italic 500 24px/1 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</span>
+            <span style="font:500 10px Jost;letter-spacing:.28em;color:#5C4A3E">26 · 06 · 2026</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isCard1 }}">
+          <div style="width:240px;background:#6B2119;padding:12px;box-shadow:0 34px 50px -24px rgba(0,0,0,.7)">
+            <div style="border:1px solid #B98A3E;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px;color:#F5EDE0;text-align:center">
+              <div style="width:100%;aspect-ratio:4/3;background:url(assets/photos/hands-stage.jpg) center 30%/cover"></div>
+              <span style="font:500 26px/1 'Cormorant Garamond',serif">Aiman <span style="font-style:italic">&amp;</span> Alyana</span>
+              <div style="position:relative;width:120px;height:120px;background:#FBF7F0 {{ qrBg }} center/92% no-repeat"><sc-if value="{{ scan }}"><div style="position:absolute;left:-6px;right:-6px;height:2px;background:#6B2119;animation:wkSweep 1.2s ease-in-out infinite"></div></sc-if></div>
+              <span style="font:500 9.5px Jost;letter-spacing:.2em;text-transform:uppercase">Imbas · kongsi kenangan</span>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isCard2 }}">
+          <div style="width:{{ a6W }};display:grid;grid-template-columns:1fr 1fr;background:#FBF7F0;box-shadow:0 34px 50px -24px rgba(0,0,0,.65)">
+            <div style="background:url(assets/photos/park-sitting.jpg) center 40%/cover;min-height:200px"></div>
+            <div style="padding:16px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border-left:1px solid #B98A3E">
+              <span style="font:italic 500 19px/1 'Cormorant Garamond',serif;color:#6B2119">Aiman &amp; Alyana</span>
+              <div style="position:relative;width:96px;height:96px;background:#FBF7F0 {{ qrBg }} center/100% no-repeat"><sc-if value="{{ scan }}"><div style="position:absolute;left:-6px;right:-6px;height:2px;background:#6B2119;animation:wkSweep 1.2s ease-in-out infinite"></div></sc-if></div>
+              <span style="font:500 8.5px Jost;letter-spacing:.2em;text-transform:uppercase;color:#5C4A3E">Cetakan A6</span>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:22px;padding:{{ qrTxtPad }}">
+      <span style="display:flex;align-items:center;gap:8px;font:500 12px Jost;letter-spacing:.22em;text-transform:uppercase;color:#5C4A3E"><span style="width:28px;height:1px;background:#B98A3E"></span>{{ t2.qrK }}</span>
+      <span style="font:500 {{ h2S }}/.98 'Cormorant Garamond',serif;text-wrap:balance">{{ t2.qrH }}</span>
+      <span style="font-size:16px;line-height:1.6;color:#3E2E28;max-width:460px">{{ t2.qrP }}</span>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <sc-for list="{{ cardTabs }}" as="c" hint-placeholder-count="3"><span onClick="{{ c.pick }}" style="cursor:pointer;height:44px;padding:0 14px 0 11px;border-radius:10px;display:flex;align-items:center;gap:8px;font-size:14.5px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.c }};transition:background 160ms" style-active="transform:scale(.97)"><wk-icon name="{{ c.i }}" size="18"></wk-icon>{{ c.n }}</span></sc-for>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px">
+        <span onClick="{{ tryScan }}" style="cursor:pointer;height:54px;padding:0 22px 0 18px;border-radius:13px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;gap:10px;font:500 15.5px Jost;transition:transform 160ms,background 160ms" style-hover="transform:translateY(-1px);background:#7A281E" style-active="transform:scale(.97)"><wk-icon name="qr" size="20"></wk-icon>{{ scanTxt }}</span>
+        <span style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:#3E2E28"><wk-icon name="print" size="18" style="color:#6B2119"></wk-icon>{{ t2.pdf }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div data-sec="wall" style="position:relative;background:#EFE5D5;overflow:hidden">
+    <div style="max-width:1240px;margin:0 auto;padding:{{ secPadTop }};display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px">
+      <div style="display:flex;flex-direction:column;gap:12px;max-width:760px">
+        <span style="display:flex;align-items:center;gap:8px;font:500 12px Jost;letter-spacing:.22em;text-transform:uppercase;color:#5C4A3E"><span style="width:28px;height:1px;background:#B98A3E"></span>{{ t2.wallK }}</span>
+        <span style="font:500 {{ h2S }}/.98 'Cormorant Garamond',serif;text-wrap:balance">{{ t2.wallH }}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+        <span style="display:flex;align-items:center;gap:8px;font:500 30px/1 'Cormorant Garamond',serif;color:#6B2119"><span style="width:8px;height:8px;border-radius:50%;background:#C8553D"></span>{{ memCount }}</span>
+        <span style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:#3E2E28"><wk-icon name="swipe" size="18" style="color:#6B2119"></wk-icon>{{ t2.wallHint }}</span>
+      </div>
+    </div>
+    <div onPointerDown="{{ wDown }}" onPointerMove="{{ wMove }}" onPointerUp="{{ wUp }}" onPointerCancel="{{ wUp }}" style="position:relative;height:{{ lineH }};touch-action:pan-y;cursor:{{ wCursor }};user-select:none;margin-bottom:{{ lineMb }}">
+      <svg width="{{ cwPx }}" height="200" style="position:absolute;left:0;top:0;overflow:visible"><path d="{{ ropeD }}" fill="none" stroke="#5C4A3E" stroke-width="1.25"></path></svg>
+      <sc-for list="{{ wallPrints }}" as="p" hint-placeholder-count="6">
+        <div onClick="{{ p.open }}" style="position:absolute;left:{{ p.x }};top:{{ p.y }};width:{{ wallW }};transform:rotate({{ p.rot }});transform-origin:50% 0;transition:transform 420ms cubic-bezier(.3,1.5,.5,1);cursor:pointer">
+          <div style="background:{{ p.bg }};padding:{{ p.pad }};transform-origin:50% 0;animation:{{ p.sway }};animation-delay:{{ p.dl }};box-shadow:0 14px 22px -12px rgba(43,27,24,.55)">
+            <span style="position:absolute;left:50%;top:-10px;width:8px;height:20px;margin-left:-4px;border-radius:2px;background:#5C4A3E"></span>
+            <sc-if value="{{ p.isWish }}"><div style="aspect-ratio:4/5;outline:1px solid #B98A3E;outline-offset:-5px;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;font:italic 500 {{ wishS }}/1.25 'Cormorant Garamond',serif;color:#F5EDE0">{{ p.txt }}</div></sc-if>
+            <sc-if value="{{ p.isPhoto }}"><div style="aspect-ratio:4/5;background:{{ p.img }} center 30%/cover"></div></sc-if>
+            <sc-if value="{{ p.isVideo }}"><div style="position:relative;aspect-ratio:4/5;background:{{ p.img }} center 30%/cover"><span style="position:absolute;left:6px;bottom:6px;height:22px;padding:0 7px;border-radius:5px;background:rgba(22,15,13,.75);color:#F5EDE0;display:flex;align-items:center;gap:4px;font-size:11px"><wk-icon name="video" size="13"></wk-icon>{{ p.dur }}</span></div></sc-if>
+            <sc-if value="{{ p.isVoice }}"><div style="aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#6B2119;border:1px solid rgba(185,138,62,.6)"><wk-icon name="voice" size="30"></wk-icon><div style="display:flex;align-items:center;gap:3px;height:22px"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="9"><span style="width:3px;height:{{ b }};border-radius:2px;background:#6B2119"></span></sc-for></div><span style="font-size:11.5px;color:#3E2E28">{{ p.dur }}</span></div></sc-if>
+            <span style="display:block;padding-top:6px;text-align:center;font-size:11px;color:{{ p.capC }}">{{ p.from }}</span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{ lbOpen }}">
+      <div onPointerDown="{{ lbDown }}" onPointerUp="{{ lbUp }}" style="position:absolute;inset:0;z-index:20;background:rgba(43,27,24,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;touch-action:pan-y">
+        <div style="width:{{ lbW }};transform:{{ lbT }};opacity:{{ lbO }};transition:transform 520ms cubic-bezier(.2,1.2,.3,1),opacity 260ms;transform-origin:50% 0">
+          <div style="background:{{ lb.bg }};padding:10px 10px 0;box-shadow:0 30px 50px -20px rgba(0,0,0,.7)">
+            <sc-if value="{{ lb.isWish }}"><div style="aspect-ratio:4/5;outline:1px solid #B98A3E;outline-offset:-7px;display:flex;align-items:center;justify-content:center;padding:28px;text-align:center;font:italic 500 28px/1.3 'Cormorant Garamond',serif;color:#F5EDE0">{{ lb.txt }}</div></sc-if>
+            <sc-if value="{{ lb.isPhoto }}"><div style="aspect-ratio:4/5;background:{{ lb.img }} center 30%/cover"></div></sc-if>
+            <sc-if value="{{ lb.isVideo }}"><div style="position:relative;aspect-ratio:4/5;background:{{ lb.img }} center 30%/cover"><span style="position:absolute;left:10px;bottom:10px;height:30px;padding:0 10px;border-radius:6px;background:rgba(22,15,13,.75);color:#F5EDE0;display:flex;align-items:center;gap:6px;font-size:13px"><wk-icon name="video" size="16"></wk-icon>{{ lb.dur }}</span></div></sc-if>
+            <sc-if value="{{ lb.isVoice }}"><div style="aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#6B2119;border:1px solid rgba(185,138,62,.6)"><wk-icon name="voice" size="48"></wk-icon><div style="display:flex;align-items:center;gap:4px;height:36px"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="9"><span style="width:4px;height:{{ b }};border-radius:2px;background:#6B2119;animation:{{ barAnim }}"></span></sc-for></div><span style="font-size:14px;color:#3E2E28">{{ lb.dur }}</span></div></sc-if>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px 12px;font-size:13px;color:{{ lbCapC }}"><span style="display:flex;align-items:center;gap:6px"><wk-icon name="{{ lb.icon }}" size="16"></wk-icon>{{ lbFrom }}</span><span>{{ lbPos }}</span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <span onClick="{{ lbPrev }}" style="cursor:pointer;width:52px;height:52px;border-radius:13px;background:#F5EDE0;color:#6B2119;display:flex;align-items:center;justify-content:center;transform:scaleX(-1)" style-active="transform:scaleX(-1) scale(.94)"><wk-icon name="arrow" size="22"></wk-icon></span>
+          <span onClick="{{ lbClose }}" style="cursor:pointer;height:52px;padding:0 18px 0 14px;border-radius:13px;border:1px solid #F5EDE0;color:#F5EDE0;display:flex;align-items:center;gap:8px;font:500 15px Jost"><wk-icon name="close" size="20"></wk-icon>{{ t2.close }}</span>
+          <span onClick="{{ lbNext }}" style="cursor:pointer;width:52px;height:52px;border-radius:13px;background:#F5EDE0;color:#6B2119;display:flex;align-items:center;justify-content:center" style-active="transform:scale(.94)"><wk-icon name="arrow" size="22"></wk-icon></span>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <div data-sec="tv" style="background:#1A1210;color:#F5EDE0">
+    <div style="max-width:1240px;margin:0 auto;padding:{{ tvPad }};display:flex;flex-direction:column;gap:{{ tvGap }}">
+      <div style="display:grid;grid-template-columns:{{ tvHeadCols }};gap:16px 48px;align-items:end">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <span style="display:flex;align-items:center;gap:8px;font:500 12px Jost;letter-spacing:.22em;text-transform:uppercase;color:#E6D9C5"><span style="width:28px;height:1px;background:#B98A3E"></span>{{ t2.tvK }}</span>
+          <span style="font:500 {{ h2S }}/.98 'Cormorant Garamond',serif;text-wrap:balance">{{ t2.tvH }}</span>
+        </div>
+        <span style="font-size:16px;line-height:1.6;color:#E6D9C5;max-width:460px">{{ t2.tvP }}</span>
+      </div>
+      <div style="position:relative;width:100%;aspect-ratio:16/9;container-type:inline-size;box-shadow:0 0 0 10px #0C0807,0 50px 80px -30px rgba(0,0,0,.8);overflow:hidden;background:radial-gradient(90% 80% at 50% 45%,#7A2A20 0%,#5A1A14 60%,#3E110D 100%)">
+        <div style="position:absolute;inset:0;filter:{{ tvBlur }};transition:filter 600ms">
+          <sc-for list="{{ tvPrints }}" as="p" hint-placeholder-count="6">
+            <div style="position:absolute;left:{{ p.x }};top:{{ p.y }};width:{{ p.w }};transform:rotate({{ p.r }});background:{{ p.bg }};padding:.7cqw .7cqw 1.4cqw;box-shadow:0 2cqw 3cqw -1.6cqw rgba(0,0,0,.7)">
+              <sc-if value="{{ p.isWish }}"><div style="aspect-ratio:4/5;outline:1px solid #B98A3E;outline-offset:-.5cqw;display:flex;align-items:center;justify-content:center;padding:1cqw;text-align:center;font:italic 500 1.3cqw/1.25 'Cormorant Garamond',serif;color:#F5EDE0">{{ p.txt }}</div></sc-if>
+              <sc-if value="{{ p.isPhoto }}"><div style="aspect-ratio:4/5;background:{{ p.img }} center 30%/cover"></div></sc-if>
+              <sc-if value="{{ p.isVideo }}"><div style="aspect-ratio:4/5;background:{{ p.img }} center 30%/cover"></div></sc-if>
+              <sc-if value="{{ p.isVoice }}"><div style="aspect-ratio:4/5;background:{{ p.voiceBg }} center/40% no-repeat;border:1px solid rgba(185,138,62,.6)"></div></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <div style="position:absolute;inset:0;background:rgba(26,18,16,.7);opacity:{{ tvDim }};transition:opacity 600ms"></div>
+        <div style="position:absolute;left:3cqw;top:2.6cqw;font:500 2.8cqw 'Cormorant Garamond',serif;white-space:nowrap;color:#F5EDE0;opacity:{{ tvChrome }};transition:opacity 500ms">Aiman <span style="font-style:italic">&amp;</span> Alyana</div>
+        <div style="position:absolute;right:3cqw;top:3cqw;display:flex;align-items:center;gap:.8cqw;font:500 1.2cqw Jost;letter-spacing:.2em;text-transform:uppercase;color:#F5EDE0;opacity:{{ tvChrome }}"><span style="width:.8cqw;height:.8cqw;border-radius:50%;background:#C8553D"></span>{{ tvCount }}</div>
+        <div style="position:absolute;right:3cqw;bottom:3cqw;display:flex;align-items:center;gap:1cqw;opacity:{{ tvChrome }}"><span style="font:500 1.1cqw Jost;letter-spacing:.16em;text-transform:uppercase;color:#F5EDE0;text-align:right">{{ t2.tvScan }}</span><div style="width:6cqw;height:6cqw;background:#FBF7F0 {{ qrBg }} center/88% no-repeat"></div></div>
+
+        <div style="position:absolute;left:36cqw;top:29cqw;width:28cqw;height:27.3cqw;transform:{{ envT2 }};opacity:{{ envO2 }};transition:transform 700ms cubic-bezier(.2,1,.3,1),opacity 400ms">
+          <div style="position:absolute;inset:0;border-radius:.4cqw .4cqw 0 0;background:#3A0F0B;z-index:1"></div>
+          <div style="position:absolute;inset:0;background:linear-gradient(170deg,#FBF6EE,#EDE1CE);clip-path:polygon(0 0,50% 38%,100% 0,100% 100%,0 100%);z-index:5"></div>
+          <div style="position:absolute;left:0;right:0;top:0;height:13cqw;transform-origin:50% 0;transform:{{ tvFlapT }};transition:transform 420ms cubic-bezier(.5,0,.25,1);z-index:{{ tvFlapZ }}"><div style="position:absolute;inset:0;background:linear-gradient(180deg,#EFE5D5,#E2D3BD);clip-path:polygon(0 0,100% 0,50% 100%)"></div></div>
+          <div style="position:absolute;left:9.5cqw;top:8.5cqw;width:9cqw;height:9cqw;z-index:7">
+            <div style="position:absolute;left:0;top:0;width:4.5cqw;height:9cqw;overflow:hidden;transform:{{ tvSL }};opacity:{{ tvSO }};transition:transform 500ms cubic-bezier(.5,0,.8,.6),opacity 500ms"><img src="assets/seal-w.png" alt="" style="width:9cqw;height:9cqw;display:block"></div>
+            <div style="position:absolute;left:4.5cqw;top:0;width:4.5cqw;height:9cqw;overflow:hidden;transform:{{ tvSR }};opacity:{{ tvSO }};transition:transform 540ms cubic-bezier(.5,0,.8,.6),opacity 540ms"><img src="assets/seal-w.png" alt="" style="width:9cqw;height:9cqw;display:block;margin-left:-4.5cqw"></div>
+          </div>
+        </div>
+
+        <sc-if value="{{ hasItem }}">
+          <div style="position:absolute;inset:0;clip-path:{{ itClip }};z-index:{{ itZ }};pointer-events:none">
+          <div style="position:absolute;left:{{ itL }};top:{{ itTop }};width:{{ itW }};opacity:{{ itO }};transform:{{ itT }};transform-origin:50% 0;transition:{{ itTr }}">
+            <div style="background:{{ it.bg }};padding:1cqw 1cqw 0;box-shadow:0 3cqw 5cqw -2cqw rgba(0,0,0,.8)">
+              <sc-if value="{{ it.isWish }}"><div style="aspect-ratio:4/5;outline:1px solid #B98A3E;outline-offset:-.6cqw;display:flex;align-items:center;justify-content:center;padding:2cqw;text-align:center;font:italic 500 2.2cqw/1.3 'Cormorant Garamond',serif;color:#F5EDE0">{{ it.txt }}</div></sc-if>
+              <sc-if value="{{ it.isPhoto }}"><div style="aspect-ratio:4/5;background:{{ it.img }} center 30%/cover"></div></sc-if>
+              <sc-if value="{{ it.isVideo }}"><div style="position:relative;aspect-ratio:4/5;background:{{ it.img }} center 40%/cover"><div style="position:absolute;left:50%;top:50%;width:6cqw;height:6cqw;margin:-3cqw 0 0 -3cqw;background:{{ it.playBg }} center/60% no-repeat;opacity:{{ playO }};transition:opacity 300ms"></div><div style="position:absolute;left:1cqw;right:1cqw;bottom:1cqw;height:.4cqw;background:rgba(245,237,224,.35)"><div style="height:100%;width:{{ vidW }};background:#F5EDE0;transition:{{ vidTr }}"></div></div></div></sc-if>
+              <sc-if value="{{ it.isVoice }}"><div style="aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;border:1px solid rgba(185,138,62,.6)"><div style="width:6cqw;height:6cqw;background:{{ it.voiceBg }} center/contain no-repeat"></div><div style="display:flex;align-items:center;gap:.4cqw;height:4cqw"><sc-for list="{{ bars }}" as="b" hint-placeholder-count="9"><span style="width:.5cqw;height:{{ b }};border-radius:.3cqw;background:#6B2119;transform-origin:50% 50%;animation:{{ tvBarAnim }}"></span></sc-for></div><span style="font:500 1.4cqw Jost;color:#3E2E28">{{ it.dur }}</span></div></sc-if>
+              <div style="padding:1cqw 0;text-align:center;font:italic 500 1.8cqw 'Cormorant Garamond',serif;color:{{ itCapC }}">Aiman &amp; Alyana</div>
+            </div>
+          </div>
+          </div>
+          <div style="position:absolute;left:56cqw;top:14cqw;width:38cqw;display:flex;flex-direction:column;gap:1.4cqw;color:#F5EDE0;opacity:{{ capO }};transform:{{ capT }};transition:opacity 500ms,transform 700ms cubic-bezier(.2,1,.3,1)">
+            <span style="font:500 1.2cqw Jost;letter-spacing:.3em;text-transform:uppercase">{{ t2.newMem }}</span>
+            <span style="font:italic 500 3.4cqw/1.15 'Cormorant Garamond',serif">{{ capLine }}</span>
+            <span style="display:flex;align-items:center;gap:.8cqw;font:500 1.6cqw Jost"><span style="width:1.6cqw;height:1.6cqw;background:{{ capIcon }} center/contain no-repeat"></span>{{ capFrom }}</span>
+          </div>
+        </sc-if>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px">
+        <div style="display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:13px;background:rgba(245,237,224,.08)">
+          <sc-for list="{{ tvTypes }}" as="k" hint-placeholder-count="4"><span onClick="{{ k.pick }}" style="cursor:pointer;height:44px;padding:0 14px 0 11px;border-radius:10px;display:flex;align-items:center;gap:8px;font-size:14.5px;background:{{ k.bg }};color:{{ k.c }};transition:background 160ms" style-active="transform:scale(.97)"><wk-icon name="{{ k.i }}" size="18"></wk-icon>{{ k.n }}</span></sc-for>
+        </div>
+        <span onClick="{{ sendNew }}" style="cursor:pointer;height:54px;padding:0 22px 0 18px;border-radius:13px;background:#F5EDE0;color:#6B2119;display:flex;align-items:center;gap:10px;font:500 15.5px Jost;opacity:{{ sendO }};transition:transform 160ms,opacity 200ms" style-hover="transform:translateY(-1px)" style-active="transform:scale(.97)"><wk-icon name="envelope" size="20"></wk-icon>{{ sendTxt }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div data-sec="setup" style="position:relative;background:#F5EDE0;overflow:hidden">
+    <div style="position:absolute;right:-30px;top:60px;width:{{ sfW }};background:#FBF7F0;padding:7px 7px 22px;box-shadow:0 20px 30px -16px rgba(43,27,24,.5);animation:{{ float1 }}"><div style="aspect-ratio:4/5;background:url(assets/photos/hands-close.jpg) center/cover"></div></div>
+    <div style="position:absolute;right:{{ sf2R }};top:190px;width:{{ sfW2 }};background:#FBF7F0;padding:6px 6px 18px;box-shadow:0 20px 30px -16px rgba(43,27,24,.5);animation:{{ float2 }}"><div style="aspect-ratio:4/5;background:url(assets/photos/bw-steps.jpg) center/cover"></div></div>
+    <div style="position:relative;max-width:1240px;margin:0 auto;padding:{{ setupPad }};display:flex;flex-direction:column;gap:{{ tvGap }}">
+      <div style="display:flex;flex-direction:column;gap:12px;max-width:{{ setupHW }}">
+        <span style="display:flex;align-items:center;gap:8px;font:500 12px Jost;letter-spacing:.22em;text-transform:uppercase;color:#5C4A3E"><span style="width:28px;height:1px;background:#B98A3E"></span>{{ t2.setK }}</span>
+        <span style="font:500 {{ h2S }}/.98 'Cormorant Garamond',serif;text-wrap:balance">{{ t2.setH }}</span>
+        <sc-if value="{{ showFig }}"><span data-slot="real-figures" style="display:flex;align-items:center;gap:10px;font:500 22px 'Cormorant Garamond',serif;color:#6B2119"><wk-icon name="heart" size="20"></wk-icon>{{ figTxt }}</span></sc-if>
+      </div>
+      <div style="position:relative;display:grid;grid-template-columns:{{ setCols }};gap:36px 40px">
+        <sc-if value="{{ wide }}"><svg width="100%" height="20" viewBox="0 0 1000 20" preserveAspectRatio="none" style="position:absolute;left:0;top:26px;width:100%;overflow:visible"><path d="M0 12 C160 2 330 20 500 10 S840 2 1000 12" fill="none" stroke="#B98A3E" stroke-width="1.25" vector-effect="non-scaling-stroke" stroke-dasharray="1100" stroke-dashoffset="{{ setInk }}" style="transition:stroke-dashoffset 1600ms cubic-bezier(.6,0,.3,1)"></path></svg></sc-if>
+        <sc-for list="{{ setSteps }}" as="s" hint-placeholder-count="4">
+          <div style="position:relative;display:flex;flex-direction:column;gap:12px;opacity:{{ s.o }};transform:{{ s.t }};transition:opacity 600ms {{ s.d }},transform 700ms cubic-bezier(.2,1,.3,1) {{ s.d }}">
+            <div style="display:flex;align-items:center;gap:12px"><span style="width:56px;height:56px;display:flex;align-items:center;justify-content:center;background:#F5EDE0;color:#6B2119"><wk-icon name="{{ s.i }}" size="34"></wk-icon></span><span style="font:500 64px/1 'Cormorant Garamond',serif;color:#6B2119">{{ s.n }}</span></div>
+            <span style="font:500 28px/1.1 'Cormorant Garamond',serif">{{ s.h }}</span>
+            <span style="font-size:15.5px;line-height:1.6;color:#3E2E28;max-width:300px">{{ s.p }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div data-sec="try" style="position:relative;min-height:{{ tryH }};display:flex;align-items:flex-end;overflow:hidden">
+    <div style="position:absolute;inset:-30px;background:url(assets/photos/park-sitting.jpg) center 40%/cover;transform:{{ tryPar }}"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,27,24,0) 25%,rgba(43,27,24,.86) 100%)"></div>
+    <div style="position:relative;max-width:1240px;width:100%;margin:0 auto;padding:{{ tryPad }};display:flex;flex-direction:column;gap:18px;color:#F5EDE0">
+      <span style="display:flex;align-items:center;gap:8px;font:500 12px Jost;letter-spacing:.22em;text-transform:uppercase"><span style="width:28px;height:1px;background:#B98A3E"></span>{{ t2.tryK }}</span>
+      <span style="font:500 {{ h2S }}/.98 'Cormorant Garamond',serif;max-width:820px;text-wrap:balance">{{ t2.tryH }}</span>
+      <span style="font-size:16.5px;line-height:1.6;max-width:540px">{{ t2.tryP }}</span>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-top:4px">
+        <a href="Warkah v2 Guest Heroes Prototype.dc.html" style="height:58px;padding:0 26px 0 20px;border-radius:14px;background:#F5EDE0;color:#6B2119;display:flex;align-items:center;gap:10px;font:500 16.5px Jost;transition:transform 160ms" style-hover="transform:translateY(-1px);color:#6B2119" style-active="transform:scale(.97)"><wk-icon name="envelope" size="20"></wk-icon>{{ t2.try }}</a>
+        <a href="Warkah v2 Create Wedding Prototype.dc.html" style="min-height:44px;display:flex;align-items:center;gap:8px;font:500 15px Jost;color:#F5EDE0;border-bottom:1px solid #B98A3E" style-hover="color:#FFFFFF">{{ t.cta }}<wk-icon name="arrow" size="18"></wk-icon></a>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isPrice }}">
+  <div style="max-width:1180px;margin:0 auto;padding:{{ pgPad }};display:flex;flex-direction:column;gap:48px">
+    <div style="display:grid;grid-template-columns:{{ priceHeadCols }};gap:24px 48px;align-items:end">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <span style="display:flex;align-items:center;gap:8px;font:500 12px Jost;letter-spacing:.22em;text-transform:uppercase;color:#5C4A3E"><span style="width:28px;height:1px;background:#B98A3E"></span>{{ t2.navPrice }}</span>
+        <span style="font:500 {{ h2S }}/.98 'Cormorant Garamond',serif;text-wrap:balance">{{ t2.priceH }}</span>
+        <span style="font-size:16px;line-height:1.6;color:#3E2E28">{{ t2.priceSub }}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;padding:20px 22px;background:#FBF7F0;border-top:1px solid #B98A3E;border-bottom:1px solid #B98A3E">
+        <span style="display:flex;align-items:center;gap:8px;font:500 22px 'Cormorant Garamond',serif"><wk-icon name="calendar" size="22" style="color:#6B2119"></wk-icon>{{ t2.howMany }}</span>
+        <div style="display:flex;gap:4px;padding:4px;border-radius:12px;background:#EFE5D5">
+          <sc-for list="{{ nOpts }}" as="o" hint-placeholder-count="2"><span onClick="{{ o.pick }}" style="cursor:pointer;flex:1;height:46px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:500 15px Jost;background:{{ o.bg }};color:{{ o.c }};transition:background 200ms" style-active="transform:scale(.97)">{{ o.n }}</span></sc-for>
+        </div>
+        <span style="font-size:13.5px;line-height:1.5;color:#3E2E28">{{ nNote }}</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:{{ pkgCols }};border-top:1px solid rgba(185,138,62,.7);border-bottom:1px solid rgba(185,138,62,.7)">
+      <sc-for list="{{ pkgs }}" as="k" hint-placeholder-count="3">
+        <div style="position:relative;display:flex;flex-direction:column;gap:16px;padding:30px {{ k.px }} 28px;border-left:{{ k.bl }};border-top:{{ k.bt }};background:{{ k.cardBg }};transition:background 300ms">
+          <sc-if value="{{ k.rec }}"><span style="position:absolute;top:-1px;left:{{ k.px }};right:{{ k.px }};height:3px;background:#6B2119"></span><span style="display:flex;align-items:center;gap:6px;font:500 11px Jost;letter-spacing:.2em;text-transform:uppercase;color:#6B2119"><wk-icon name="seal" size="16"></wk-icon>{{ t2.rec }}</span></sc-if>
+          <span style="font:500 28px/1.1 'Cormorant Garamond',serif">{{ k.name }}</span>
+          <span style="display:flex;align-items:baseline;gap:8px"><span style="font:500 56px/1 'Cormorant Garamond',serif;color:#6B2119">{{ k.price }}</span><span style="font-size:13.5px;color:#3E2E28">{{ k.per }}</span></span>
+          <div style="display:flex;flex-direction:column">
+            <sc-for list="{{ k.lines }}" as="l" hint-placeholder-count="5">
+              <div onMouseEnter="{{ l.enter }}" onMouseLeave="{{ l.leave }}" onClick="{{ l.toggle }}" style="cursor:help;display:flex;flex-direction:column;gap:6px;padding:9px 0;border-bottom:1px solid rgba(107,33,25,.1)">
+                <span style="display:flex;align-items:center;gap:10px;font-size:15px;color:#2B1B18"><wk-icon name="{{ l.i }}" size="18" style="color:#6B2119"></wk-icon>{{ l.t }}</span>
+                <sc-if value="{{ l.open }}"><span style="font-size:13.5px;line-height:1.5;color:#3E2E28;padding-left:28px">{{ l.tip }}</span></sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <a href="Warkah v2 Create Wedding Prototype.dc.html" style="margin-top:auto;height:52px;border-radius:12px;border:1px solid #6B2119;background:{{ k.btnBg }};color:{{ k.btnC }};display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px Jost;transition:background 200ms,transform 160ms" style-active="transform:scale(.97)"><wk-icon name="plus" size="18"></wk-icon>{{ k.btn }}</a>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <span style="font:500 34px 'Cormorant Garamond',serif">{{ t2.cmpH }}</span>
+      <div style="overflow-x:auto">
+        <div style="min-width:620px;display:grid;grid-template-columns:minmax(170px,1.4fr) repeat(3,minmax(0,1fr))">
+          <sc-for list="{{ cmpHead }}" as="h" hint-placeholder-count="4"><span style="padding:12px 10px;font:500 13px Jost;letter-spacing:.04em;color:{{ h.c }};border-bottom:1px solid #B98A3E;background:{{ h.bg }}">{{ h.t }}</span></sc-for>
+          <sc-for list="{{ cmpCells }}" as="c" hint-placeholder-count="20"><span style="display:flex;align-items:center;gap:8px;padding:12px 10px;font-size:14.5px;font-weight:{{ c.fw }};color:{{ c.col }};border-bottom:1px solid rgba(107,33,25,.1);background:{{ c.bg }};transition:background 300ms"><sc-if value="{{ c.hasI }}"><wk-icon name="{{ c.i }}" size="17" style="color:#6B2119"></wk-icon></sc-if>{{ c.t }}</span></sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:{{ payCols }};gap:28px 56px;padding-top:32px;border-top:1px solid rgba(185,138,62,.7)">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <span style="display:flex;align-items:center;gap:10px;font:500 34px/1.1 'Cormorant Garamond',serif"><wk-icon name="whatsapp" size="28" style="color:#6B2119"></wk-icon>{{ t2.payH }}</span>
+        <span style="font-size:15.5px;line-height:1.6;color:#3E2E28">{{ t2.payP }}</span>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <a href="https://wa.me/60172655375" style="height:50px;padding:0 18px 0 14px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;gap:8px;font:500 15px Jost" style-hover="color:#F5EDE0;background:#7A281E"><wk-icon name="whatsapp" size="20"></wk-icon>017-265 5375</a>
+          <span onClick="{{ copyNum }}" style="cursor:pointer;height:50px;padding:0 16px 0 12px;border-radius:12px;border:1px solid #6B2119;color:#6B2119;display:flex;align-items:center;gap:8px;font:500 14.5px Jost" style-hover="background:#EFE5D5" style-active="transform:scale(.97)"><wk-icon name="copy" size="18"></wk-icon>{{ t2.copy }}</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column">
+        <sc-for list="{{ paySteps }}" as="p" hint-placeholder-count="4">
+          <div style="display:flex;gap:16px;align-items:flex-start;padding:16px 0;border-bottom:1px solid rgba(107,33,25,.12)"><span style="flex:0 0 28px;font:500 28px/1 'Cormorant Garamond',serif;color:#6B2119">{{ p.n }}</span><wk-icon name="{{ p.i }}" size="22" style="color:#6B2119;margin-top:2px"></wk-icon><span style="font-size:15.5px;line-height:1.55">{{ p.t }}</span></div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isLegal }}">
+  <div style="padding:{{ legalOuter }}">
+    <div style="max-width:780px;margin:0 auto;background:#FBF7F0;border-top:1px solid #B98A3E;border-bottom:1px solid #B98A3E;box-shadow:0 30px 50px -36px rgba(43,27,24,.5);padding:{{ legalPad }};display:flex;flex-direction:column;gap:26px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center"><img src="assets/seal-w.png" alt="" style="width:56px;height:56px"><span style="font:500 {{ legalH }}/1 'Cormorant Garamond',serif">{{ lg.title }}</span><span style="display:flex;align-items:center;gap:6px;font-size:13.5px;color:#5C4A3E"><wk-icon name="calendar" size="16"></wk-icon>{{ lg.updated }}</span><span style="width:44px;height:1px;background:#B98A3E"></span></div>
+      <sc-if value="{{ enNote }}"><span style="display:flex;gap:10px;font-size:13.5px;line-height:1.5;color:#3E2E28;padding:12px 14px;border:1px solid rgba(107,33,25,.2);border-radius:10px"><wk-icon name="language" size="18" style="color:#6B2119"></wk-icon>{{ t2.enNote }}</span></sc-if>
+      <span style="font-size:16.5px;line-height:1.75">{{ lg.intro }}</span>
+      <div style="display:grid;grid-template-columns:{{ tocCols }};gap:2px 24px;padding:14px 0;border-top:1px solid rgba(107,33,25,.14);border-bottom:1px solid rgba(107,33,25,.14)">
+        <sc-for list="{{ lg.toc }}" as="x" hint-placeholder-count="11"><span onClick="{{ x.go }}" style="cursor:pointer;min-height:40px;display:flex;align-items:center;gap:10px;font-size:14.5px;color:#6B2119" style-hover="color:#2B1B18"><wk-icon name="{{ x.i }}" size="17"></wk-icon>{{ x.h }}</span></sc-for>
+      </div>
+      <sc-for list="{{ lg.secs }}" as="s" hint-placeholder-count="6">
+        <div data-lg="{{ s.id }}" style="display:flex;flex-direction:column;gap:10px">
+          <span style="display:flex;align-items:center;gap:12px;font:500 27px/1.15 'Cormorant Garamond',serif"><wk-icon name="{{ s.i }}" size="24" style="color:#6B2119"></wk-icon>{{ s.h }}</span>
+          <sc-for list="{{ s.b }}" as="b" hint-placeholder-count="1">
+            <sc-if value="{{ b.isP }}"><span style="font-size:16.5px;line-height:1.75">{{ b.p }}</span></sc-if>
+            <sc-if value="{{ b.isUl }}"><div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{ b.ul }}" as="li" hint-placeholder-count="3"><div style="display:flex;gap:12px;font-size:16.5px;line-height:1.7"><span style="flex:0 0 6px;height:6px;margin-top:11px;border-radius:50%;background:#6B2119"></span><span>{{ li }}</span></div></sc-for></div></sc-if>
+          </sc-for>
+        </div>
+      </sc-for>
+      <div style="display:flex;justify-content:center;padding-top:10px"><span onClick="{{ goOther }}" style="cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px;color:#6B2119;border-bottom:1px solid #B98A3E"><wk-icon name="{{ otherI }}" size="18"></wk-icon>{{ lg.other }}</span></div>
+    </div>
+  </div>
+  </sc-if>
+
+  <div style="background:#2B1B18;color:#F5EDE0">
+    <div style="max-width:1240px;margin:0 auto;padding:48px {{ padX }} {{ footPadB }};display:grid;grid-template-columns:{{ footCols }};gap:28px">
+      <div style="display:flex;flex-direction:column;gap:10px"><img src="assets/wordmark-cream.png" alt="warkah" style="height:28px;align-self:flex-start"><span style="font:italic 500 20px 'Cormorant Garamond',serif;color:#E6D9C5">{{ t.heroH }}</span></div>
+      <div style="display:flex;flex-direction:column;gap:2px"><span style="font:500 11px Jost;letter-spacing:.22em;text-transform:uppercase;color:#E6D9C5;padding-bottom:6px">{{ t2.pages }}</span><sc-for list="{{ footLinks }}" as="f" hint-placeholder-count="4"><span onClick="{{ f.go }}" style="cursor:pointer;min-height:38px;display:flex;align-items:center;gap:8px;font-size:14.5px;color:#F5EDE0" style-hover="color:#E6D9C5"><wk-icon name="{{ f.i }}" size="16"></wk-icon>{{ f.n }}</span></sc-for></div>
+      <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 11px Jost;letter-spacing:.22em;text-transform:uppercase;color:#E6D9C5">{{ t2.contact }}</span><a href="https://wa.me/60172655375" style="display:flex;align-items:center;gap:8px;font-size:15px;color:#F5EDE0" style-hover="color:#E6D9C5"><wk-icon name="whatsapp" size="18"></wk-icon>WhatsApp 017-265 5375</a><span style="font-size:13px;line-height:1.55;color:#E6D9C5;max-width:300px">{{ t2.payNote }}</span></div>
+    </div>
+  </div>
+</div>
+<sc-if value="{{ showDots }}"><div style="position:absolute;right:14px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:4px">
+  <sc-for list="{{ dots }}" as="d" hint-placeholder-count="7"><span onClick="{{ d.go }}" title="{{ d.n }}" style="cursor:pointer;width:28px;height:28px;display:flex;align-items:center;justify-content:center"><span style="width:{{ d.s }};height:{{ d.s }};border-radius:50%;background:{{ d.c }};box-shadow:0 0 0 1.5px {{ d.ring }};transition:all 200ms"></span></span></sc-for>
+</div></sc-if>
+<sc-if value="{{ showMobCta }}"><div style="position:absolute;left:12px;right:12px;bottom:12px;z-index:50;display:flex;gap:8px;transform:{{ mobT }};transition:transform 360ms cubic-bezier(.2,1,.3,1)">
+  <a href="Warkah v2 Create Wedding Prototype.dc.html" style="flex:1;height:54px;border-radius:14px;background:{{ mobBg }};color:{{ mobC }};display:flex;align-items:center;justify-content:center;gap:8px;font:500 15.5px Jost;box-shadow:0 14px 28px -12px rgba(43,27,24,.7);transition:background 300ms,color 300ms" style-active="transform:scale(.97)"><wk-icon name="plus" size="20"></wk-icon>{{ t.cta }}</a>
+  <span onClick="{{ goPrice }}" style="cursor:pointer;height:54px;padding:0 16px;border-radius:14px;background:#FBF7F0;color:#6B2119;display:flex;align-items:center;font:500 15px Jost;box-shadow:0 14px 28px -12px rgba(43,27,24,.6)">{{ t2.navPrice }}</span>
+</div></sc-if>
+</div>
+<div style="display:flex;gap:4px;padding:4px;border-radius:22px;background:#2B1B18;flex:0 0 auto;flex-wrap:wrap;justify-content:center">
+  <sc-for list="{{ devs }}" as="d" hint-placeholder-count="2"><span onClick="{{ d.pick }}" style="cursor:pointer;height:34px;padding:0 14px;border-radius:17px;display:flex;align-items:center;font-size:13px;background:{{ d.bg }};color:{{ d.c }}">{{ d.n }}</span></sc-for>
+  <sc-for list="{{ pagesNav }}" as="d" hint-placeholder-count="4"><span onClick="{{ d.pick }}" style="cursor:pointer;height:34px;padding:0 12px;border-radius:17px;display:flex;align-items:center;font-size:13px;background:{{ d.bg }};color:{{ d.c }}">{{ d.n }}</span></sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Simulasi&quot;},&quot;showFigures&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Selepas pelancaran&quot;},&quot;weddings&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:0,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Selepas pelancaran&quot;},&quot;memories&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:0,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Selepas pelancaran&quot;}}">
+class Component extends DCLogic {
+  BASE = [
+    { k: 'photo', img: 'cake', from: 'Mak Long' }, { k: 'wish', txt: 'Semoga berkekalan hingga ke syurga.', from: 'Kak Ita' },
+    { k: 'photo', img: 'sofa-kiss', from: 'Danish' }, { k: 'voice', from: 'Tok Wan', dur: '0:14' },
+    { k: 'photo', img: 'bw-steps', from: 'Aina' }, { k: 'video', img: 'standing', from: 'Hafiz', dur: '0:12' },
+    { k: 'photo', img: 'hands-close', from: 'Farid' }, { k: 'wish', txt: 'Bahagia dunia akhirat.', from: 'Pak Su' },
+    { k: 'photo', img: 'sofa-wide', from: 'Nurul' },
+  ];
+  qrUrl = (() => {
+    const n = 29, m = []; let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < n * n; i++) m.push(rnd() > .5 ? 1 : 0);
+    const f = (ox, oy) => { for (let y = -1; y < 8; y++) for (let x = -1; x < 8; x++) { const X = ox + x, Y = oy + y; if (X < 0 || Y < 0 || X >= n || Y >= n) continue; const r = Math.max(Math.abs(x - 3), Math.abs(y - 3)); m[Y * n + X] = r === 4 || r === 2 ? 0 : 1; } };
+    f(0, 0); f(n - 7, 0); f(0, n - 7);
+    let r = ''; m.forEach((v, i) => { if (v) r += '<rect x="' + (i % n) + '" y="' + Math.floor(i / n) + '" width="1.02" height="1.02"/>'; });
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 31 31" shape-rendering="crispEdges"><rect x="-1" y="-1" width="31" height="31" fill="#FBF7F0"/><g fill="#2B1B18">' + r + '</g></svg>');
+  })();
+  state = { page: 'home', lang: 'bm', dev: null, cw: 1200, ch: 800, st: 0, sh: 1, hs: 0, sdx: 0, sdy: 0, sdrag: false, hIn: false, seen: {}, step: 0, sec: 'hero', frm: 0, card: 0, flip: false, scan: false, lx: 40, lv: 0, wdrag: false, lb: -1, lbIn: false, mems: null, tvType: 'photo', tv: 0, item: null, n: 1, tip: '', px: 0, py: 0, tilt: false };
+  scRef = React.createRef(); T = []; ni = 0;
+  componentDidMount() {
+    window.__ps2 = this;
+    this.rm = !!this.props.reducedMotion || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    this.setState({ mems: this.BASE.slice(), hs: this.rm ? 5 : 0 });
+    const el = this.scRef.current;
+    this.ro = new ResizeObserver(() => { const e = this.scRef.current; if (e) this.setState({ cw: e.clientWidth, ch: e.clientHeight, sh: e.scrollHeight }); this.measure(); });
+    if (el) this.ro.observe(el);
+    this.onWin = () => this.forceUpdate(); window.addEventListener('resize', this.onWin);
+    setTimeout(() => this.setState({ hIn: true }), 120);
+    this.frI = setInterval(() => { if (this.state.step === 2 && this.state.page === 'home') this.setState(s => ({ frm: s.frm + 1 })); }, 1300);
+    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function' && !this.rm) {
+      this.onTilt = e => { if (e.gamma == null) return; this.setState({ tilt: true, px: Math.max(-.5, Math.min(.5, e.gamma / 40)), py: Math.max(-.5, Math.min(.5, (e.beta - 40) / 40)) }); };
+      window.addEventListener('deviceorientation', this.onTilt);
+    }
+    this.observe();
+  }
+  componentDidUpdate() { const k = this.state.page + '|' + this.state.dev; if (k !== this._k) { this._k = k; this.observe(); } }
+  componentWillUnmount() { this.ro && this.ro.disconnect(); this.io && this.io.disconnect(); window.removeEventListener('resize', this.onWin); this.onTilt && window.removeEventListener('deviceorientation', this.onTilt); clearInterval(this.frI); this.clear(); cancelAnimationFrame(this.raf); cancelAnimationFrame(this.inR); }
+  later(ms, fn) { this.T.push(setTimeout(fn, ms)); }
+  clear() { this.T.forEach(clearTimeout); this.T = []; }
+  L(a, b) { return this.state.lang === 'en' ? b : a; }
+  toast(bm, en, i) { window.wkToast && window.wkToast(this.L(bm, en), i); }
+  observe() {
+    this.io && this.io.disconnect();
+    setTimeout(() => {
+      const root = this.scRef.current; if (!root) return;
+      this.io = new IntersectionObserver(es => es.forEach(e => { const k = e.target.getAttribute('data-sec'); if (e.isIntersecting && !this.state.seen[k]) this.setState(s => ({ seen: { ...s.seen, [k]: true } })); }), { root, threshold: .2 });
+      root.querySelectorAll('[data-sec]').forEach(n => this.io.observe(n));
+      this.measure();
+    }, 80);
+  }
+  measure() {
+    const root = this.scRef.current; if (!root) return;
+    const rt = root.getBoundingClientRect(), st = root.scrollTop, z = parseFloat(getComputedStyle(root).zoom) || 1;
+    this.secs = [...root.querySelectorAll('[data-sec]')].map(n => ({ k: n.getAttribute('data-sec'), top: (n.getBoundingClientRect().top - rt.top) / 1 + st, h: n.offsetHeight }));
+    this.stepEls = [...root.querySelectorAll('[data-step]')].map(n => (n.getBoundingClientRect().top - rt.top) + st);
+    const how = this.secs.find(s => s.k === 'how'); this.how = how;
+  }
+  onScroll = e => {
+    const el = e.currentTarget;
+    if (this.raf) return;
+    this.raf = requestAnimationFrame(() => {
+      this.raf = 0;
+      const st = el.scrollTop, ch = el.clientHeight;
+      if (!this.secs) this.measure();
+      let step = 0; (this.stepEls || []).forEach((y, i) => { if (y - st < ch * .55) step = i; });
+      let sec = 'hero'; (this.secs || []).forEach(s => { if (s.top - st < ch * .4) sec = s.k; });
+      this.setState({ st, sh: el.scrollHeight, step, sec });
+    });
+  };
+  scrollToY(y) { const el = this.scRef.current; if (el) el.scrollTo({ top: y, behavior: this.rm ? 'auto' : 'smooth' }); }
+  go(page, sec) {
+    const was = this.state.page;
+    this.setState({ page, lb: -1 });
+    setTimeout(() => {
+      this.measure();
+      if (sec) { const s = (this.secs || []).find(x => x.k === sec); if (s) this.scrollToY(s.top - 56); }
+      else { const el = this.scRef.current; if (el) el.scrollTo({ top: 0 }); }
+    }, was === page ? 0 : 60);
+  }
+  openHero = () => {
+    if (this.state.hs) return;
+    if (this.rm) { this.setState({ hs: 5 }); return; }
+    try { navigator.vibrate && navigator.vibrate([14, 30, 24]); } catch (e) {}
+    [[0, 1], [420, 2], [950, 3], [1500, 4], [2300, 5]].forEach(([t, v]) => this.later(t, () => this.setState({ hs: v })));
+  };
+  sDown = e => { if (this.state.hs) return; this.sd = { x: e.clientX, y: e.clientY }; this.setState({ sdrag: true }); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} };
+  sMove = e => {
+    if (!this.sd || this.state.hs) return;
+    const dx = e.clientX - this.sd.x, dy = e.clientY - this.sd.y, d = Math.hypot(dx, dy);
+    if (d > 46) { this.sd = null; this.setState({ sdrag: false, sdx: 0, sdy: 0 }); this.openHero(); return; }
+    this.setState({ sdx: dx * .6, sdy: dy * .6 });
+  };
+  sUp = () => { if (!this.sd) return; const was = Math.hypot(this.state.sdx, this.state.sdy); this.sd = null; this.setState({ sdrag: false, sdx: 0, sdy: 0 }); if (was < 5) this.openHero(); };
+  wBounds() { const S = this.state, SP = S.cw >= 900 ? 210 : 150, n = (S.mems || []).length; return [Math.min(40, S.cw - 40 - n * SP), 40]; }
+  wDown = e => { cancelAnimationFrame(this.inR); this.wd = { x: e.clientX, lx: this.state.lx, last: e.clientX, lt: performance.now(), moved: false, id: e.pointerId, el: e.currentTarget }; };
+  wMove = e => {
+    const d = this.wd; if (!d) return;
+    const dx = e.clientX - d.x;
+    if (!d.moved && Math.abs(dx) > 6) { d.moved = true; try { d.el.setPointerCapture(d.id); } catch (er) {} this.setState({ wdrag: true }); }
+    if (!d.moved) return;
+    const now = performance.now(), v = (e.clientX - d.last) / Math.max(1, now - d.lt) * 16; d.last = e.clientX; d.lt = now;
+    const [mn, mx] = this.wBounds(); let lx = d.lx + dx; if (lx > mx) lx = mx + (lx - mx) * .35; if (lx < mn) lx = mn + (lx - mn) * .35;
+    this.setState({ lx, lv: v });
+  };
+  wUp = () => {
+    const d = this.wd; this.wd = null; if (!d) return;
+    if (!d.moved) return;
+    this.blockClick = true; setTimeout(() => this.blockClick = false, 60);
+    this.setState({ wdrag: false });
+    let v = this.state.lv, lx = this.state.lx;
+    const step = () => {
+      const [mn, mx] = this.wBounds();
+      lx += v; v *= .94;
+      if (lx > mx) { v *= .6; lx += (mx - lx) * .18; } if (lx < mn) { v *= .6; lx += (mn - lx) * .18; }
+      const settled = Math.abs(v) < .15 && lx <= mx + .5 && lx >= mn - .5;
+      this.setState({ lx, lv: settled ? 0 : v });
+      if (!settled) this.inR = requestAnimationFrame(step);
+    };
+    if (this.rm) { const [mn, mx] = this.wBounds(); this.setState({ lx: Math.max(mn, Math.min(mx, lx)), lv: 0 }); return; }
+    this.inR = requestAnimationFrame(step);
+  };
+  openLb(i) { if (this.blockClick) return; this.measure(); const w = (this.secs || []).find(x => x.k === 'wall'), el = this.scRef.current; if (w && el && this.state.cw < 900) el.scrollTo({ top: w.top + Math.max(0, w.h - el.clientHeight), behavior: this.rm ? 'auto' : 'smooth' }); this.setState({ lb: i, lbIn: false }); setTimeout(() => this.setState({ lbIn: true }), 30); }
+  lbStep(d) { const n = this.state.mems.length; this.setState(s => ({ lb: (s.lb + d + n) % n, lbIn: false })); setTimeout(() => this.setState({ lbIn: true }), 30); }
+  lbDown = e => { this.lbx = e.clientX; };
+  lbUp = e => { if (this.lbx == null) return; const d = e.clientX - this.lbx; this.lbx = null; if (d < -50) this.lbStep(1); else if (d > 50) this.lbStep(-1); };
+  makeItem(k) {
+    const i = this.ni++, from = ['Haziq', 'Kak Long', 'Syafiq', 'Mira', 'Pak Ngah'][i % 5];
+    if (k === 'photo') return { k, img: ['park-standing', 'pelamin-wide', 'sofa-kiss'][i % 3], from };
+    if (k === 'wish') return { k, txt: ['Tahniah! Semoga bahagia selalu.', 'Semoga dikurniakan zuriat yang soleh.', 'Selamat pengantin baru, Aiman & Alyana.'][i % 3], from };
+    if (k === 'voice') return { k, from, dur: '0:' + (12 + i % 40) };
+    return { k: 'video', img: 'park-sitting', from, dur: '0:1' + (i % 6) };
+  }
+  sendNew = () => {
+    if (this.state.tv) return;
+    const item = this.makeItem(this.state.tvType);
+    const done = () => { this.setState(s => ({ mems: [item, ...s.mems], tv: 0, item: null })); this.toast('Ditambah ke dinding contoh', 'Added to the sample wall', 'check'); };
+    if (this.rm) { this.setState({ item, tv: 5 }); this.later(1800, done); return; }
+    this.setState({ item, tv: 1 });
+    [[650, 2], [1050, 3], [1150, 4], [1800, 5], [3600, 6], [4300, 'd']].forEach(([t, v]) => this.later(t, () => v === 'd' ? done() : this.setState({ tv: v })));
+  };
+  flipTo(c) {
+    if (this.state.flip) return;
+    if (this.rm) { this.setState({ card: c }); return; }
+    this.setState({ flip: true }); this.later(170, () => this.setState({ card: c, flip: false }));
+  }
+  tryScan = () => {
+    if (this.state.scan) return;
+    this.setState({ scan: true });
+    this.later(this.rm ? 200 : 1400, () => { this.setState({ scan: false }); this.toast('Dinding contoh dibuka', 'Sample wall opened', 'qr'); this.go('home', 'wall'); });
+  };
+  copyNum = () => { try { navigator.clipboard && navigator.clipboard.writeText('0172655375').catch(() => {}); } catch (e) {} this.toast('Nombor disalin', 'Number copied', 'copy'); };
+  kindName(k) { return { photo: this.L('gambar', 'photo'), wish: this.L('ucapan', 'wish'), voice: this.L('nota suara', 'voice note'), video: 'video' }[k]; }
+  kindIcon(k) { return { photo: 'photo', wish: 'wish', voice: 'voice', video: 'video' }[k]; }
+  printVals(m, extra) {
+    return Object.assign({ isPhoto: m.k === 'photo', isWish: m.k === 'wish', isVoice: m.k === 'voice', isVideo: m.k === 'video', img: m.img ? 'url(assets/photos/' + m.img + '.jpg)' : 'none', txt: m.txt || '', from: m.from, dur: m.dur || '', kind: this.kindName(m.k), icon: this.kindIcon(m.k), bg: m.k === 'wish' ? '#6B2119' : '#FBF7F0', pad: m.k === 'wish' ? '6px' : '6px 6px 14px', voiceBg: window.wkIconUrl ? window.wkIconUrl('voice', '#6B2119') : 'none', playBg: window.wkIconUrl ? window.wkIconUrl('arrow', '#F5EDE0') : 'none' }, extra || {});
+  }
+  rest(S, L, wide, cw, ch, mems, rm, t) {
+    const en = S.lang === 'en', P = S.page;
+    const t2 = {
+      qrK: L('02 · Di majlis', '02 · At the wedding'), qrH: L('Satu kad di setiap meja.', 'One card on every table.'),
+      qrP: L('Cetak kad meja, standi dan cetakan A6 dari PDF yang kami sediakan. Ketik kad untuk lihat setiap satu.', 'Print table cards, the standee and A6 prints from the PDF we prepare. Tap the card to see each one.'),
+      pdf: L('PDF sedia cetak', 'Print-ready PDF'),
+      wallK: L('03 · Dinding contoh', '03 · Sample wall'), wallH: L('Kenangan digantung, bukan bertimbun.', 'Memories hung up, not piled up.'),
+      wallHint: L('Seret tali · ketik untuk lihat', 'Drag the line · tap to view'), close: L('Tutup', 'Close'),
+      tvK: L('04 · Di TV dewan', '04 · On the hall TV'), tvH: L('Setiap satu tiba dalam sampul.', 'Each one arrives in an envelope.'),
+      tvP: L('Selepas pasangan lulus, kenangan muncul di TV dalam 5 saat. Pilih jenis dan hantar satu.', 'Once the couple approves it, the memory appears on the TV within 5 seconds. Pick a type and send one.'),
+      tvScan: L('Imbas untuk hantar', 'Scan to send'), newMem: L('Kenangan baharu', 'New memory'),
+      setK: L('05 · Untuk pasangan', '05 · For the couple'), setH: L('Siap dalam empat langkah.', 'Ready in four steps.'),
+      tryK: L('06 · Cuba sendiri', '06 · Try it'), tryH: L('Jadi tetamu selama 30 saat.', 'Be a guest for 30 seconds.'),
+      tryP: L('Buka warkah, ambil gambar, pilih bingkai dan hantar, dengan gambar majlis Aiman & Alyana. Tiada pendaftaran.', 'Open the letter, take a photo, choose a frame and send it, using Aiman & Alyana\'s photos. No sign-up.'),
+      try: L('Cuba sendiri', 'Try it yourself'),
+      navPrice: L('Harga', 'Pricing'), priceH: L('Harga yang jelas, sekali bayar.', 'Clear prices, paid once.'), priceSub: L('Tiada langganan. Naik taraf hanya membayar beza harga.', 'No subscription. Upgrading only costs the difference.'),
+      howMany: L('Berapa majlis?', 'How many events?'), rec: L('Disyorkan', 'Recommended'), cmpH: L('Perbandingan penuh', 'Full comparison'),
+      payH: L('Cara membayar', 'How to pay'), copy: L('Salin nombor', 'Copy number'),
+      payP: L('Buat masa ini bayaran dibuat melalui WhatsApp dan pindahan bank. Kami mengaktifkan pakej selepas bayaran diterima. Bayaran dalam talian akan dibuka kemudian.', 'For now, payment is made through WhatsApp and bank transfer. We activate the package once payment is received. Online payment will open later.'),
+      pages: L('Laman', 'Pages'), contact: L('Hubungi kami', 'Contact us'),
+      payNote: L('Pembayaran melalui WhatsApp dan pindahan bank buat masa ini. Kami aktifkan pakej anda selepas pembayaran diterima.', 'Payment through WhatsApp and bank transfer for now. We activate your package once payment is received.'),
+      enNote: 'This notice is shown in Bahasa Malaysia in this prototype. The English version is published on the live site; where the two differ, the Bahasa Malaysia version applies.',
+    };
+    const bars = ['30%', '70%', '45%', '95%', '60%', '85%', '40%', '75%', '35%'];
+    const SP = wide ? 210 : 150, W = wide ? 150 : 112, top = 30, sag = wide ? 70 : 44;
+    const tilt = Math.max(-14, Math.min(14, -S.lv * .9));
+    const wallPrints = mems.map((m, i) => { const x = S.lx + i * SP, xc = (x + W / 2) / cw, y = top + sag * (1 - Math.pow(2 * xc - 1, 2)); return this.printVals(m, { x: x + 'px', y: (y + 6) + 'px', rot: tilt + 'deg', dl: (-(i % 5) * .7) + 's', sway: rm ? 'none' : 'wkSway 3.6s ease-in-out infinite alternate', open: () => this.openLb(i), capC: m.k === 'wish' ? '#F5EDE0' : '#3E2E28' }); });
+    const lbm = S.lb >= 0 ? mems[S.lb] : null;
+    const TVS = [[4, 7, 12, -6], [17, 31, 11, 4], [73, 9, 12, 5], [86, 28, 10, -4], [31, 40, 9, 3], [62, 39, 10, -3]];
+    const slotOf = i => TVS[(mems.length - 1 - i) % 6], nextSlot = TVS[mems.length % 6];
+    const tvPrints = mems.slice(0, 6).map((m, i) => { const s = slotOf(i); return this.printVals(m, { x: s[0] + 'cqw', y: s[1] + 'cqw', w: s[2] + 'cqw', r: s[3] + 'deg' }); });
+    const tv = S.tv, it = S.item;
+    let itL = 40, itTop = 31, itW = 20, itZ = 8, itO = tv >= 3 ? 1 : 0, itT = 'perspective(60cqw) rotateX(22deg)', itTr = 'none';
+    if (tv >= 4) { itTop = -1; itTr = 'top 620ms cubic-bezier(.25,.7,.3,1),transform 620ms cubic-bezier(.25,.7,.3,1)'; if (it && it.k === 'wish') itT = 'perspective(60cqw) rotateX(22deg) scaleY(.55)'; }
+    if (tv >= 5) { itL = 31; itTop = 6; itW = 22; itZ = 9; itT = 'rotate(-2deg)'; itTr = 'left 900ms cubic-bezier(.2,.8,.3,1),top 900ms cubic-bezier(.5,0,.3,1.2),width 900ms cubic-bezier(.2,.8,.3,1),transform 700ms cubic-bezier(.2,1,.3,1)'; }
+    if (tv >= 6) { itL = nextSlot[0]; itTop = nextSlot[1]; itW = nextSlot[2]; itT = 'rotate(' + nextSlot[3] + 'deg)'; itTr = 'all 700ms cubic-bezier(.5,0,.2,1)'; }
+    if (rm && tv) { itL = 31; itTop = 6; itW = 22; itZ = 9; itO = 1; itT = 'none'; itTr = 'none'; }
+    const capLine = it ? (it.k === 'wish' ? '"' + it.txt + '"' : it.k === 'voice' ? L('Nota suara untuk pengantin', 'A voice note for the couple') : it.k === 'video' ? L('Video ucapan', 'A video message') : L('Gambar dari meja 12', 'A photo from table 12')) : '';
+    const cards = [['qr', L('Kad meja', 'Table card')], ['frame', L('Standi', 'Standee')], ['print', L('Cetakan A6', 'A6 print')]];
+    const pkLines = {
+      p10: ['photo', L('10 gambar setiap acara', '10 photos per event'), L('Video dan boomerang tidak dikira dalam had 10 gambar.', 'Video and boomerang do not count toward the 10-photo limit.')],
+      pU: ['photo', L('Gambar tanpa had', 'Unlimited photos'), L('Tetamu boleh menghantar seberapa banyak gambar.', 'Guests can send as many photos as they like.')],
+      v15: ['voice', L('Nota suara 15 saat', '15 s voice notes'), L('Tetamu rakam terus dari telefon, tanpa aplikasi.', 'Guests record straight from their phone, no app.')],
+      v60: ['voice', L('Nota suara hingga 60 saat', 'Voice up to 60 s'), L('Cukup untuk doa atau pantun pendek.', 'Long enough for a prayer or a short pantun.')],
+      vid: ['video', L('Video hingga 15 saat', 'Video up to 15 s'), L('Setiap video hingga 15 saat, terus dari kamera telefon.', 'Each video up to 15 s, straight from the phone camera.')],
+      s2: ['strip', L('Jalur 2 gambar', '2-photo strips'), L('Dua gambar dalam satu jalur, seperti kotak foto.', 'Two photos in one strip, like a photo booth.')],
+      s6: ['strip', L('Jalur hingga 6 gambar, 12 susun atur', 'Strips up to 6 photos, 12 layouts'), L('Pilih susun atur jalur, dari 2 hingga 6 gambar.', 'Choose a strip layout, from 2 to 6 photos.')],
+      f1: ['frame', L('Satu bingkai', 'One frame'), L('Bingkai dengan nama dan tarikh anda.', 'A frame with your names and date.')],
+      fA: ['frame', L('Semua bingkai', 'All frames'), L('Tetamu leret untuk pilih bingkai.', 'Guests swipe to choose a frame.')],
+      d3: ['clock', L('3 hari', '3 days'), L('Selepas 3 hari semua kenangan dipadam. Muat turun sebelum itu.', 'After 3 days all memories are deleted. Download them before then.')],
+      d14: ['clock', L('14 hari', '14 days'), L('14 hari selepas tarikh majlis, bagi setiap majlis.', '14 days after the wedding date, for each event.')],
+      all: ['check', L('Semua dalam Kenang Warkah', 'Everything in Kenang Warkah'), L('Semua ciri pakej RM79 termasuk.', 'Every feature of the RM79 package is included.')],
+      ev2: ['calendar', L('Dua acara', 'Two events'), L('Contohnya nikah dan resepsi, masing-masing dengan dinding sendiri.', 'For example nikah and reception, each with its own wall.')],
+      boo: ['boomerang', 'Boomerang', L('Klip pendek yang bermain ke depan dan ke belakang.', 'A short clip that plays forwards and backwards.')],
+      zip: ['download', L('ZIP semua kenangan', 'ZIP of everything'), L('Semua gambar, video dan suara dalam satu fail.', 'Every photo, video and voice note in one file.')],
+      reel: ['video', L('Video sorotan', 'Highlight reel'), L('Video pendek dari kenangan terbaik majlis.', 'A short video of the best memories.')],
+    };
+    const pk = [
+      ['Kenang Percuma', L('Percuma', 'Free'), '', ['p10', 'v15', 's2', 'f1', 'd3'], L('Mula percuma', 'Start free')],
+      ['Kenang Warkah', 'RM79', L('sekali bayar', 'paid once'), ['pU', 'vid', 'v60', 's6', 'fA', 'd14'], L('Mula, naik taraf kemudian', 'Start, upgrade later')],
+      ['Kenang Warkah Penuh', 'RM149', L('sekali bayar', 'paid once'), ['all', 'ev2', 'boo', 'zip', 'reel', 'd14'], L('Mula, naik taraf kemudian', 'Start, upgrade later')],
+    ];
+    const recI = S.n === 2 ? 2 : 1;
+    const pkgs = pk.map(([name, price, per, keys, btn], i) => ({
+      name, price, per, btn, rec: i === recI, px: wide ? '28px' : '0', bl: wide && i ? '1px solid rgba(107,33,25,.15)' : 'none', bt: !wide && i ? '1px solid rgba(107,33,25,.15)' : 'none',
+      cardBg: i === recI ? '#FBF7F0' : 'transparent', btnBg: i === recI ? '#6B2119' : 'transparent', btnC: i === recI ? '#F5EDE0' : '#6B2119',
+      lines: keys.map(k => { const id = i + k, [ic, tx, tip] = pkLines[k]; return { i: ic, t: tx, tip, open: S.tip === id, enter: () => this.setState({ tip: id }), leave: () => S.tip === id && this.setState({ tip: '' }), toggle: () => this.setState({ tip: S.tip === id ? '' : id }) }; }),
+    }));
+    const N = '—', Y = '✓';
+    const rows = [['photo', L('Gambar', 'Photos'), '10', L('Tanpa had', 'Unlimited'), L('Tanpa had', 'Unlimited')], ['wish', L('Ucapan', 'Wishes'), L('Tanpa had', 'Unlimited'), L('Tanpa had', 'Unlimited'), L('Tanpa had', 'Unlimited')], ['voice', L('Nota suara', 'Voice notes'), '15 s', '60 s', '60 s'], ['video', 'Video', N, '15 s', '15 s'], ['strip', L('Jalur gambar', 'Photo strips'), L('2 gambar', '2 photos'), L('Hingga 6', 'Up to 6'), L('Hingga 6', 'Up to 6')], ['frame', L('Bingkai', 'Frames'), L('Satu', 'One'), L('Semua', 'All'), L('Semua', 'All')], ['calendar', L('Acara', 'Events'), '1', '1', '2'], ['boomerang', 'Boomerang', N, N, Y], ['download', L('ZIP semua kenangan', 'ZIP of everything'), N, N, Y], ['video', L('Video sorotan', 'Highlight reel'), N, N, Y], ['clock', L('Tempoh', 'Period'), L('3 hari', '3 days'), L('14 hari', '14 days'), L('14 hari', '14 days')]];
+    const recBg = c => c - 1 === recI ? '#FBF7F0' : 'transparent';
+    const cmpCells = rows.flatMap(r => [{ t: r[1], i: r[0], hasI: true, fw: 500, col: '#2B1B18', bg: 'transparent' }].concat(r.slice(2).map((x, ci) => ({ t: x, i: '', hasI: false, fw: 400, col: x === N ? '#5C4A3E' : '#2B1B18', bg: recBg(ci + 1) }))));
+    const paySteps = [['plus', L('Cipta majlis percuma dahulu.', 'Create your free wedding first.')], ['whatsapp', L('WhatsApp kami di 017-265 5375 dengan pautan majlis dan pakej yang anda pilih.', 'WhatsApp us at 017-265 5375 with your wedding link and the package you chose.')], ['link', L('Buat pindahan bank. Kami hantar butiran akaun melalui WhatsApp.', 'Make a bank transfer. We send the account details on WhatsApp.')], ['check', L('Kami aktifkan pakej dan anda menerima e-mel.', 'We activate the package and you receive an email.')]].map(([i, x], k) => ({ n: String(k + 1), i, t: x }));
+    const LGI = { privasi: ['user', 'photo', 'check', 'eye', 'share', 'link', 'clock', 'lock', 'edit', 'heart', 'undo'], terma: ['seal', 'user', 'check', 'photo', 'whatsapp', 'undo', 'clock', 'lock', 'eye', 'hide', 'close', 'place', 'whatsapp'] };
+    const LG = window.WARKAH_LEGAL || {}, lgRaw = LG[P];
+    const lg = lgRaw ? {
+      title: lgRaw.title, updated: lgRaw.updated, intro: lgRaw.intro, other: lgRaw.other,
+      toc: lgRaw.secs.map((s, i) => ({ h: s.h, i: LGI[P][i] || 'check', go: () => { const el = this.scRef.current, x = el && el.querySelector('[data-lg="s' + i + '"]'); if (el && x) el.scrollTo({ top: x.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 80, behavior: rm ? 'auto' : 'smooth' }); } })),
+      secs: lgRaw.secs.map((s, i) => ({ id: 's' + i, i: LGI[P][i] || 'check', h: s.h, b: s.b.map(b => ({ isP: !!b.p, isUl: !!b.ul, p: b.p || '', ul: b.ul || [] })) })),
+    } : { toc: [], secs: [], title: '', updated: '', intro: '', other: '' };
+    const seen = k => S.seen[k] || rm;
+    const secNames = [['hero', L('Utama', 'Top')], ['how', L('Cara', 'How')], ['qr', 'QR'], ['wall', L('Dinding', 'Wall')], ['tv', 'TV'], ['setup', L('Pasangan', 'Couple')], ['try', L('Cuba', 'Try')]];
+    const dark = ['how', 'tv', 'try'].includes(S.sec);
+    const heroBottom = wide ? Math.max(600, ch - 114) : 380 + 420;
+    return {
+      t2, bars, barAnim: rm ? 'none' : 'wkBar 600ms ease-in-out infinite alternate', tvBarAnim: rm || tv < 5 ? 'none' : 'wkBar 520ms ease-in-out infinite alternate',
+      qrCols: wide ? 'minmax(0,1.15fr) minmax(0,.85fr)' : 'minmax(0,1fr)', qrPhotoH: wide ? Math.max(640, ch - 60) + 'px' : '520px', cardL: wide ? '72%' : '50%', qrTxtPad: wide ? '80px 48px 80px 96px' : '40px 16px 64px',
+      isCard0: S.card === 0, isCard1: S.card === 1, isCard2: S.card === 2, cardRot: ['-3deg', '2deg', '-1.5deg'][S.card], cardSX: S.flip ? .02 : 1, a6W: wide ? '380px' : '320px',
+      nextCard: () => this.flipTo((S.card + 1) % 3), scan: S.scan, tryScan: this.tryScan, scanTxt: S.scan ? L('Mengimbas…', 'Scanning…') : L('Cuba imbas', 'Try a scan'),
+      cardTabs: cards.map(([i, n], k) => ({ i, n, bg: S.card === k ? '#6B2119' : 'transparent', c: S.card === k ? '#F5EDE0' : '#6B2119', bd: S.card === k ? '#6B2119' : 'rgba(107,33,25,.35)', pick: () => this.flipTo(k) })),
+      memCount: L(mems.length + ' kenangan', mems.length + ' memories'), wDown: this.wDown, wMove: this.wMove, wUp: this.wUp, wCursor: S.wdrag ? 'grabbing' : 'grab',
+      lineH: wide ? '400px' : '300px', lineMb: wide ? '60px' : '40px', cwPx: String(cw), ropeD: 'M-20 ' + (top - 2) + ' Q' + cw / 2 + ' ' + (top + 2 * sag) + ' ' + (cw + 20) + ' ' + (top - 2),
+      wallPrints, wallW: W + 'px', wishS: wide ? '15px' : '12.5px',
+      lbOpen: !!lbm, lb: lbm ? this.printVals(lbm) : this.printVals(mems[0]), lbW: wide ? '320px' : '250px', lbT: S.lbIn || rm ? 'translateY(0) rotate(-1.5deg)' : 'translateY(-60%) rotate(-9deg)', lbO: S.lbIn || rm ? 1 : 0,
+      lbFrom: lbm ? L('Daripada ', 'From ') + lbm.from : '', lbPos: lbm ? (S.lb + 1) + ' / ' + mems.length : '', lbCapC: lbm && lbm.k === 'wish' ? '#F5EDE0' : '#3E2E28',
+      lbPrev: () => this.lbStep(-1), lbNext: () => this.lbStep(1), lbClose: () => this.setState({ lb: -1 }), lbDown: this.lbDown, lbUp: this.lbUp,
+      tvPad: wide ? '110px 40px 120px' : '64px 16px 72px', tvGap: wide ? '48px' : '28px', tvHeadCols: wide ? 'minmax(0,1.2fr) minmax(0,.8fr)' : 'minmax(0,1fr)',
+      tvPrints, tvBlur: tv >= 1 && tv < 6 ? 'blur(3px)' : 'none', tvDim: tv >= 1 && tv < 6 ? 1 : 0, tvChrome: tv >= 1 && tv < 6 ? .35 : 1, tvCount: L('Dinding contoh · ' + mems.length, 'Sample wall · ' + mems.length),
+      envT2: tv >= 5 ? 'translateY(34cqw)' : (tv >= 1 ? 'none' : 'translateY(34cqw)'), envO2: tv >= 1 && tv < 5 && !rm ? 1 : 0,
+      tvFlapT: tv >= 3 ? 'scaleY(-1)' : 'scaleY(1)', tvFlapZ: tv >= 3 ? 0 : 6,
+      tvSL: tv >= 2 ? 'translate(-5cqw,8cqw) rotate(-30deg)' : 'none', tvSR: tv >= 2 ? 'translate(5cqw,9cqw) rotate(34deg)' : 'none', tvSO: tv >= 2 ? 0 : 1,
+      hasItem: !!it, itClip: tv >= 3 && tv < 5 && !rm ? 'inset(0 0 25.4cqw 0)' : 'none', it: it ? this.printVals(it) : this.printVals(mems[0]), itL: itL + '%', itTop: (itTop / 56.25 * 100).toFixed(2) + '%', itW: itW + '%', itZ, itO, itT, itTr, itCapC: it && it.k === 'wish' ? '#F5EDE0' : '#6B2119',
+      playO: tv >= 5 && tv < 6 ? 0 : 1, vidW: tv >= 5 ? '100%' : '0%', vidTr: tv >= 5 && !rm ? 'width 1500ms linear' : 'none',
+      capO: tv === 5 || (rm && tv) ? 1 : 0, capT: tv === 5 || rm ? 'none' : 'translateX(2cqw)', capLine, capFrom: it ? L('Daripada ', 'From ') + it.from : '', capIcon: it && window.wkIconUrl ? window.wkIconUrl(this.kindIcon(it.k), '#F5EDE0') : 'none',
+      tvTypes: [['photo', 'photo', L('Gambar', 'Photo')], ['wish', 'wish', L('Ucapan', 'Wish')], ['voice', 'voice', L('Nota suara', 'Voice note')], ['video', 'video', 'Video']].map(([k, i, n]) => ({ i, n, bg: S.tvType === k ? '#F5EDE0' : 'transparent', c: S.tvType === k ? '#2B1B18' : '#F5EDE0', pick: () => !S.tv && this.setState({ tvType: k }) })),
+      sendNew: this.sendNew, sendO: tv ? .6 : 1, sendTxt: tv ? L('Sedang tiba…', 'Arriving…') : L('Hantar kenangan baharu', 'Send a new memory'),
+      sfW: wide ? '150px' : '90px', sfW2: wide ? '120px' : '74px', sf2R: wide ? '120px' : '50px', setupPad: wide ? '110px 40px 120px' : '64px 16px 72px', setupHW: wide ? '760px' : '72%',
+      setCols: wide ? 'repeat(4,minmax(0,1fr))' : 'minmax(0,1fr)', setInk: seen('setup') ? 0 : 1100,
+      setSteps: [['edit', L('Cipta majlis', 'Create the wedding'), L('Enam soalan pendek: nama, tarikh, jenis majlis, gambar kulit warkah dan warna.', 'Six short questions: names, date, type of majlis, cover photo and colours.')], ['print', L('Cetak kad QR', 'Print the QR cards'), L('Muat turun kad meja dan standi dalam PDF, sedia untuk dicetak.', 'Download the table cards and standee as a print-ready PDF.')], ['swipe', L('Semak pada malam majlis', 'Review on the night'), L('Leret untuk lulus. Kenangan tiba di TV dalam 5 saat.', 'Swipe to approve. Memories reach the TV within 5 seconds.')], ['download', L('Simpan selepasnya', 'Keep them afterwards'), L('Muat turun kenangan sebelum dinding ditutup.', 'Download the memories before the wall closes.')]].map(([i, h, p], k) => ({ i, h, p, n: String(k + 1), o: seen('setup') ? 1 : 0, t: seen('setup') ? 'none' : 'translateY(24px)', d: (k * 120) + 'ms' })),
+      showFig: !!this.props.showFigures, figTxt: L((this.props.weddings ?? 0) + ' majlis · ' + (this.props.memories ?? 0) + ' kenangan', (this.props.weddings ?? 0) + ' weddings · ' + (this.props.memories ?? 0) + ' memories'),
+      tryH: wide ? Math.max(620, ch - 40) + 'px' : '560px', tryPad: wide ? '0 40px 96px' : '0 16px 96px', tryPar: 'translateY(' + (rm ? 0 : Math.max(-30, Math.min(30, (S.st - ((this.secs || []).find(x => x.k === 'try') || { top: 0 }).top) * .06))) + 'px)',
+      pgPad: wide ? '64px 40px 96px' : '32px 16px 64px', priceHeadCols: wide ? 'minmax(0,1.3fr) minmax(0,.7fr)' : 'minmax(0,1fr)',
+      nOpts: [[1, L('1 majlis', '1 event')], [2, L('2 majlis', '2 events')]].map(([v, n]) => ({ n, bg: S.n === v ? '#6B2119' : 'transparent', c: S.n === v ? '#F5EDE0' : '#6B2119', pick: () => this.setState({ n: v }) })),
+      nNote: S.n === 2 ? L('Dua majlis, contohnya nikah dan resepsi. Kenang Warkah Penuh memberi setiap satu dinding sendiri.', 'Two events, for example nikah and reception. Kenang Warkah Penuh gives each its own wall.') : L('Satu majlis, contohnya resepsi sahaja. Kenang Warkah sudah memadai.', 'One event, for example the reception only. Kenang Warkah is enough.'),
+      pkgCols: wide ? 'repeat(3,minmax(0,1fr))' : 'minmax(0,1fr)', pkgs,
+      cmpHead: ['', 'Kenang Percuma', 'Kenang Warkah', 'Kenang Warkah Penuh'].map((x, i) => ({ t: x, c: i - 1 === recI ? '#6B2119' : '#5C4A3E', bg: recBg(i) })), cmpCells,
+      payCols: wide ? 'minmax(0,.9fr) minmax(0,1.1fr)' : 'minmax(0,1fr)', paySteps, copyNum: this.copyNum,
+      legalOuter: wide ? '56px 40px 96px' : '16px 8px 48px', legalPad: wide ? '56px 72px 48px' : '30px 18px 26px', legalH: wide ? '60px' : '40px', tocCols: wide ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,1fr)', lg, enNote: en,
+      goOther: () => this.go(P === 'privasi' ? 'terma' : 'privasi'), otherI: P === 'privasi' ? 'seal' : 'lock',
+      footCols: wide ? '1.2fr 1fr 1.2fr' : 'minmax(0,1fr)', footPadB: !wide && P === 'home' ? '96px' : '36px',
+      footLinks: [['seal', L('Utama', 'Home'), 'home'], ['calendar', L('Harga', 'Pricing'), 'harga'], ['lock', L('Notis Privasi', 'Privacy notice'), 'privasi'], ['check', L('Terma Perkhidmatan', 'Terms of service'), 'terma']].map(([i, n, p]) => ({ i, n, go: () => this.go(p) })),
+      showDots: wide && P === 'home', dots: secNames.map(([k, n]) => ({ n, s: S.sec === k ? '10px' : '6px', c: S.sec === k ? (dark ? '#F5EDE0' : '#6B2119') : 'transparent', ring: dark ? 'rgba(245,237,224,.8)' : 'rgba(107,33,25,.6)', go: () => this.go('home', k) })),
+      showMobCta: !wide && P === 'home', mobT: S.st > heroBottom * .7 && S.sec !== 'try' && S.lb < 0 ? 'none' : 'translateY(90px)', mobBg: dark ? '#F5EDE0' : '#6B2119', mobC: dark ? '#6B2119' : '#F5EDE0',
+    };
+  }
+  renderVals() {
+    const S = this.state, en = S.lang === 'en', L = (a, b) => en ? b : a, rm = this.rm;
+    const dev = S.dev || (window.innerWidth < 700 ? 'phone' : 'laptop'), phone = dev === 'phone';
+    const cw = S.cw, ch = S.ch, wide = cw >= 900, P = S.page, hs = S.hs, mems = S.mems || this.BASE;
+    const t = {
+      cta: L('Cipta majlis percuma', 'Create a free wedding'), kick: L('Dinding kenangan majlis', 'A wedding memory wall'),
+      heroH: L('Setiap jemputan, satu kenangan.', 'Every invitation, one memory.'),
+      heroSub: L('Tetamu imbas kod QR di meja dan hantar gambar, ucapan, nota suara dan video ke dinding majlis anda. Tiada aplikasi, tiada akaun.', 'Guests scan the QR code on the table and send photos, wishes, voice notes and video to your wedding wall. No app, no account.'),
+      priceLine: L('Percuma · dari RM79', 'Free · from RM79'), seePrice: L('Lihat harga', 'See pricing'),
+      sealHint: L('Ketik atau seret meterai', 'Tap or drag the seal'), skip: L('Langkau', 'Skip'), photoCap: L('Gambar: majlis Aiman & Alyana', 'Photo: Aiman & Alyana\'s wedding'),
+      sample: L('Contoh', 'Sample'),
+      howK: L('01 · Cara ia berfungsi', '01 · How it works'), howH: L('Empat ketikan, kurang 30 saat.', 'Four taps, under 30 seconds.'),
+    };
+    const words = t.heroH.split(' ');
+    const heroWords = words.map((w, i) => ({ w, o: S.hIn || rm ? 1 : 0, t: S.hIn || rm ? 'none' : 'translateY(.45em)', d: (i * 90) + 'ms', fs: i === words.length - 1 ? 'italic' : 'normal', c: i === words.length - 1 ? '#6B2119' : '#2B1B18' }));
+    const how3 = [['qr', L('Imbas QR', 'Scan the QR')], ['camera', L('Hantar kenangan', 'Send a memory')], ['tv', L('Muncul di TV', 'See it on the TV')]].map(([i, n], k) => ({ i, n, arrow: k < 2, o: S.hIn || rm ? 1 : 0, t: S.hIn || rm ? 'none' : 'translateY(10px)', d: (500 + k * 120) + 'ms' }));
+    const pw = wide ? cw * .5 : cw, ph = wide ? Math.max(600, ch - 50 - 64) : 380, s = wide ? 1 : .74;
+    const cy = ph / 2 + 40 * s, imgTop = cy - 250 * s, imgH = 128 * s, imgW = 256 * s;
+    const clipStart = 'inset(' + imgTop + 'px ' + (pw / 2 - imgW / 2) + 'px ' + (ph - imgTop - imgH) + 'px ' + (pw / 2 - imgW / 2) + 'px)';
+    const ticker0 = mems.slice(0, 8).map((m, i) => ({ i: this.kindIcon(m.k), from: m.from, what: this.kindName(m.k), when: i === 0 ? L('baru tadi', 'just now') : L(i * 3 + ' min lalu', i * 3 + ' min ago') }));
+    const ticker = ticker0.concat(ticker0);
+    const st4 = [
+      ['qr', L('Imbas', 'Scan'), L('Tetamu halakan kamera telefon ke kad di meja. Halaman majlis terbuka serta-merta.', 'Guests point their phone camera at the table card. The wedding page opens straight away.')],
+      ['camera', L('Ambil gambar', 'Take a photo'), L('Kamera penuh skrin, terus dalam pelayar. Atau tulis ucapan, rakam suara atau video.', 'A full-screen camera, right in the browser. Or write a wish, record a voice note or a video.')],
+      ['frame', L('Pilih bingkai', 'Choose a frame'), L('Leret untuk tukar bingkai. Nama pasangan dan tarikh sudah tercetak.', 'Swipe to change the frame. The couple\'s names and date are already printed on it.')],
+      ['postmark', L('Hantar', 'Send'), L('Dicop pos dan masuk ke peti kenangan. Pasangan lulus, dan ia muncul di TV.', 'It gets a postmark and drops into the memory box. The couple approves it, and it appears on the TV.')],
+    ];
+    const steps4 = st4.map(([i, h, p], k) => ({ idx: String(k), i, h, p, k: L('Langkah ', 'Step ') + (k + 1), on: S.step === k, kc: S.step === k ? '#F5EDE0' : '#E6D9C5', pc: S.step === k ? '#F5EDE0' : '#E6D9C5', dot: S.step >= k ? '#F5EDE0' : '#6B2119', tx: S.step === k && !rm ? 'translateX(6px)' : 'none', go: () => { this.measure(); const y = (this.stepEls || [])[k]; if (y != null) this.scrollToY(y - ch * .3); } }));
+    const how = this.how, howProg = how ? Math.max(0, Math.min(1, (S.st + ch * .55 - (this.stepEls ? this.stepEls[0] : how.top)) / Math.max(1, ((this.stepEls ? this.stepEls[3] : how.top + how.h) - (this.stepEls ? this.stepEls[0] : how.top))))) : 0;
+    const stepMinPx = wide ? Math.round(ch * .62) : 300;
+    const FR = [['Tema', '#FBF7F0', '#6B2119', '1px solid #B98A3E'], ['Marun', '#6B2119', '#F5EDE0', '1px solid #B98A3E'], ['Polaroid', '#FFFFFF', '#2B1B18', 'none']], fr = FR[S.frm % 3];
+    const prog = S.sh > ch ? Math.min(1, S.st / (S.sh - ch)) : 0;
+    const sel = on => [on ? '#F5EDE0' : 'transparent', on ? '#2B1B18' : '#F5EDE0'];
+    const out = {
+      scRef: this.scRef, t, wide, zoom: 1, P,
+      outerPad: phone ? '16px' : '0', frameW: phone ? '390px' : '100%', frameH: phone ? 'min(844px, calc(100vh - 76px))' : 'calc(100vh - 48px)', frameR: phone ? '30px' : '0', frameSh: phone ? '0 30px 60px -28px rgba(43,27,24,.5),0 0 0 1px rgba(43,27,24,.1)' : 'none',
+      onScroll: this.onScroll, padX: wide ? '40px' : '16px', barGap: wide ? '12px' : '8px',
+      barH: S.st > 40 ? '56px' : (wide ? '72px' : '60px'), wmH: S.st > 40 ? '22px' : '26px', progW: (prog * 100) + '%',
+      navItems: [['how', 'qr', L('Cara', 'How')], ['wall', 'photo', L('Dinding', 'Wall')], ['tv', 'tv', 'TV'], ['harga', 'calendar', L('Harga', 'Pricing')]].map(([k, i, n]) => ({ i, n, bg: (P === 'home' && S.sec === k) || P === k ? '#EFE5D5' : 'transparent', go: () => k === 'harga' ? this.go('harga') : this.go('home', k) })),
+      showBarCta: cw >= 1100 && (P !== 'home' || S.st > ph * .8), loginTxt: L('Log masuk', 'Log in'),
+      toBM: () => this.setState({ lang: 'bm' }), toEN: () => this.setState({ lang: 'en' }),
+      bmBg: en ? 'transparent' : '#6B2119', bmC: en ? '#6B2119' : '#F5EDE0', enBg: en ? '#6B2119' : 'transparent', enC: en ? '#F5EDE0' : '#6B2119',
+      goHome: () => this.go('home'), goPrice: () => this.go('harga'),
+      isHome: P === 'home', isPrice: P === 'harga', isLegal: P === 'privasi' || P === 'terma',
+      heroCols: wide ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)', heroMin: wide ? Math.max(600, ch - 50 - 64) + 'px' : 'auto',
+      heroTxtPad: wide ? '36px 48px 36px 40px' : '28px 16px 36px', heroTxtOrd: wide ? 0 : 1, heroPanOrd: wide ? 1 : 0,
+      h1S: wide ? Math.round(Math.max(56, Math.min(120, ch * .115, cw * .072))) + 'px' : '52px', leadS: wide ? '18px' : '16px', inkOff: S.hIn || rm ? 0 : 230,
+      panelH: ph + 'px', envL: (pw / 2 - 150) + 'px', envT: (cy - 100) + 'px', envS: s, hEnvO: hs >= 4 ? 0 : 1,
+      hCardT: hs >= 3 ? 'translateY(-170px)' : 'none', hFlapT: hs >= 2 ? 'scaleY(-1)' : 'scaleY(1)', hFlapZ: hs >= 3 ? 1 : 5, hFlapFV: hs >= 2 ? 'hidden' : 'visible', hFlapBV: hs >= 2 ? 'visible' : 'hidden',
+      hSL: hs >= 1 ? 'translate(-58px,84px) rotate(-32deg)' : 'none', hSR: hs >= 1 ? 'translate(54px,96px) rotate(36deg)' : 'none', hSO: hs >= 1 ? 0 : 1,
+      sDown: this.sDown, sMove: this.sMove, sUp: this.sUp, sealDrag: 'translate(' + S.sdx + 'px,' + S.sdy + 'px)', sealDragTr: S.sdrag ? 'none' : 'transform 300ms cubic-bezier(.3,1.6,.5,1)',
+      hClosed: hs === 0, pulse: rm ? 'none' : 'wkPulse 1.8s ease-out infinite', skipHero: () => { this.clear(); this.setState({ hs: 5 }); }, hintBot: wide ? '40px' : '16px',
+      hClip: hs >= 4 ? 'inset(0px 0px 0px 0px)' : clipStart, hClipTr: hs >= 4 && !rm ? 'clip-path 800ms cubic-bezier(.7,0,.2,1)' : 'none', hPhotoO: hs >= 3 ? 1 : 0, hCapO: hs >= 5 ? 1 : 0,
+      heroPar: e => { if (rm || S.tilt || e.pointerType !== 'mouse') return; const r = e.currentTarget.getBoundingClientRect(); this.setState({ px: (e.clientX - r.left) / r.width - .5, py: (e.clientY - r.top) / r.height - .5 }); },
+      heroParOut: () => !S.tilt && this.setState({ px: 0, py: 0 }), heroParT: 'translate(' + (-S.px * 24) + 'px,' + (-S.py * 18) + 'px) scale(1.04)',
+      hFloat: hs < 4, hFloatO: hs >= 1 ? 0 : 1, flW: wide ? '96px' : '64px', flW2: wide ? '108px' : '70px',
+      float1: rm ? 'none' : 'wkFloat 6s ease-in-out infinite alternate', float2: rm ? 'none' : 'wkFloat2 7s ease-in-out infinite alternate',
+      heroWords, how3, ticker, tickAnim: rm ? 'none' : 'wkTick 46s linear infinite',
+      secPadTop: wide ? '110px 40px 20px' : '64px 16px 8px', h2S: wide ? (cw > 1300 ? '96px' : '78px') : '46px',
+      howCols: wide ? 'minmax(0,.9fr) minmax(0,1.1fr)' : 'minmax(0,1fr)', howGap: wide ? '64px' : '0', howPad: wide ? '20px 40px 120px' : '0 16px 64px',
+      phoneTop: wide ? (Math.max(80, (ch - 580) / 2 + 20)) + 'px' : '56px', phoneS: wide ? Math.min(1, (ch - 120) / 580) : .5, phoneMb: wide ? '0' : '-290px',
+      phoneStickyBg: wide ? 'transparent' : '#6B2119', phoneStickyPad: wide ? '0' : '10px 0 6px',
+      ps0: S.step === 0 ? 1 : 0, ps1: S.step === 1 ? 1 : 0, ps2: S.step === 2 ? 1 : 0, ps3: S.step === 3 ? 1 : 0, qrBg: 'url("' + this.qrUrl + '")',
+      sweepAnim: rm ? 'none' : 'wkSweep 2.4s ease-in-out infinite', flashAnim: rm ? 'none' : 'wkFlash 2.6s linear infinite', stampAnim: rm ? 'none' : 'wkStamp 2.8s cubic-bezier(.5,1.6,.5,1) infinite',
+      frBg: fr[1], frInk: fr[2], frOl: fr[3], frChips: FR.map((f, i) => ({ n: f[0], bg: i === S.frm % 3 ? '#F5EDE0' : 'rgba(245,237,224,.16)', c: i === S.frm % 3 ? '#2B1B18' : '#F5EDE0' })),
+      steps4, stepPadL: wide ? '34px' : '22px', railTop: Math.round(stepMinPx / 2) + 'px', railFill: Math.round(stepMinPx * 3 * howProg) + 'px', stepMin: stepMinPx + 'px', dotML: wide ? '-40px' : '-28px', stepHS: wide ? '52px' : '34px', stepIS: wide ? '36' : '28',
+      devs: [['laptop', 'Laptop'], ['phone', L('Telefon', 'Phone')]].map(([id, n]) => { const [bg, c] = sel(dev === id); return { n, bg, c, pick: () => this.setState({ dev: id }) }; }),
+      pagesNav: [['home', '/'], ['harga', '/harga'], ['privasi', '/privasi'], ['terma', '/terma']].map(([id, n]) => { const [bg, c] = sel(P === id); return { n, bg, c, pick: () => this.go(id) }; }),
+    };
+    return Object.assign(out, this.rest ? this.rest(S, L, wide, cw, ch, mems, rm, t) : {});
+  }
+}
+</script>
+</body>
+</html>

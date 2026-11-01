@@ -20,11 +20,22 @@ MANIFEST = os.path.join(os.path.dirname(__file__), "..", "src", "lib", "site-pho
 SLOTS = {
     "letter": ("AAP-528.JPG", (0.0, 0.22, 1.0, 0.97), [640, 1280], "Pengantin lelaki dan perempuan di pelamin putih yang dihias bunga"),
     "print": ("AAP-499.JPG", (0.0, 0.05, 1.0, 0.883), [480, 960], "Pengantin berdiri bersama di hadapan hiasan bunga putih"),
-    "tv": ("AAP-503.JPG", (0.0, 0.15, 1.0, 0.99), [960, 1440], "Pengantin lelaki dan perempuan berpegangan tangan di hadapan pelamin bunga putih"),
+    "tv": ("AAP-503.JPG", (0.0, 0.15, 1.0, 0.99), [960, 1360], "Pengantin lelaki dan perempuan berpegangan tangan di hadapan pelamin bunga putih"),
     "strip1": ("AAP-316.JPG", (0.0, 0.05, 1.0, 0.717), [480, 960], "Pengantin memotong kek bersama"),
     "strip2": ("AAP-541.JPG", (0.0, 0.22, 1.0, 0.887), [480, 960], "Pengantin lelaki memegang tangan pengantin perempuan di atas sofa"),
     "strip3": ("AAP-580.JPG", (0.0, 0.20, 1.0, 0.867), [480, 960], "Pengantin lelaki dan perempuan berhadapan sambil memegang jambangan bunga"),
     "strip4": ("AAP-632.JPG", (0.0, 0.25, 1.0, 0.917), [480, 960], "Pengantin berdiri bersama di taman yang rendang"),
+    # v2 designs use whole frames (no crop), named as in the design files; portrait 480/800, landscape 960/1360
+    "bw-steps": ("AAP-143.JPG", (0, 0, 1, 1), [480, 800], "Pengantin menuruni tangga di dalam dewan, gambar hitam putih"),
+    "cake": ("AAP-316.JPG", (0, 0, 1, 1), [480, 800], "Pengantin memotong kek bersama"),
+    "hands-close": ("AAP-719.JPG", (0, 0, 1, 1), [480, 800], "Tangan pengantin berpegangan dengan jambangan bunga merah jambu"),
+    "hands-stage": ("AAP-580.JPG", (0, 0, 1, 1), [480, 800], "Pengantin lelaki dan perempuan berhadapan sambil memegang jambangan bunga"),
+    "park-sitting": ("AAP-727.JPG", (0, 0, 1, 1), [480, 800], "Pengantin lelaki dan perempuan duduk bersebelahan di taman"),
+    "park-standing": ("AAP-632.JPG", (0, 0, 1, 1), [480, 800], "Pengantin berdiri bersama di taman yang rendang"),
+    "pelamin-wide": ("AAP-503.JPG", (0, 0, 1, 1), [960, 1360], "Pengantin lelaki dan perempuan berpegangan tangan di hadapan pelamin bunga putih"),
+    "sofa-kiss": ("AAP-541.JPG", (0, 0, 1, 1), [480, 800], "Pengantin lelaki mencium tangan pengantin perempuan di atas sofa"),
+    "sofa-wide": ("AAP-528.JPG", (0, 0, 1, 1), [960, 1360], "Pengantin lelaki dan perempuan di atas sofa putih dikelilingi bunga"),
+    "standing": ("AAP-499.JPG", (0, 0, 1, 1), [480, 800], "Pengantin berdiri bersama di hadapan hiasan bunga putih"),
 }
 
 os.makedirs(OUT, exist_ok=True)
