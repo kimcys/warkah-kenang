@@ -68,7 +68,9 @@ async function render() {
     return;
   }
   applyTheme(event);
-  if (isExpired(event)) {
+  // a closed wall is sealed for guests only: the couple's own pages (dashboard, TV, print, album, report) always open, so they can download what is left
+  const COUPLE_SCREENS = ["admin", "slideshow", "standee", "keepsake", "report"];
+  if (isExpired(event) && !COUPLE_SCREENS.includes(screen)) {
     document.body.dataset.hall = "auto";
     app.append(statusPage({ kind: "sealed", event, go, rerender: render }));
     return;

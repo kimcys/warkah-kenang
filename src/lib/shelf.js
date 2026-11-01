@@ -52,8 +52,10 @@ export function shelf({ entries, acts, start = 0 }) {
     // an SVG drawn from a string, so the browser makes it an SVG and not an unknown HTML element
     ring.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 80 80" width="88" height="88"><circle cx="40" cy="40" r="${R}" class="t"/><circle cx="40" cy="40" r="${R}" class="p" style="stroke-dasharray:${C.toFixed(1)};--to:${(C * (1 - frac)).toFixed(1)}"/></svg>`);
     ring.append(h("div", { class: "n" }, ph === "done" ? icon("check") : h("b", {}, String(ph === "soon" ? toGo : days ?? "∞")), ph === "done" ? null : h("small", {}, t("hari lagi"))));
-    const [cta, ctaGo, ctaIco] = ph === "soon" ? [t("Sediakan majlis"), () => acts.go(`/app/edit/${w.id}`), "edit"] : ph === "done" ? [t("Muat turun"), () => acts.downloads(e), "download"] : [t("Buka papan pemuka"), () => acts.go(`/${e.slug}/admin`), "arrow"];
+    // the couple can always open their own dashboard, whatever the phase (before the date, running, or after the wall's window)
+    const [cta, ctaGo, ctaIco] = [t("Buka papan pemuka"), () => acts.go(`/${e.slug}/admin`), "arrow"];
     const tiles = [
+      ph === "done" ? [t("Muat turun"), "download", () => acts.downloads(e)] : null,
       [t("Pautan & QR"), "qr", () => acts.ready(w, e)],
       ph === "done" ? [t("Lihat dinding"), "photo", () => acts.go(`/${e.slug}/wall`)] : ph === "soon" ? [t("Halaman tetamu"), "eye", () => acts.go(`/${e.slug}`)] : [t("Paparan TV"), "tv", () => acts.go(`/${e.slug}/slideshow`)],
       [t("Ubah butiran"), "edit", () => acts.go(`/app/edit/${w.id}`)],

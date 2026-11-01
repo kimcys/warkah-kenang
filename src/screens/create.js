@@ -521,7 +521,8 @@ export function create({ event, slug, go, mount, rerender }) {
       } }, text)));
     const tabs = [["frame", t("Bingkai"), h("div", {}, frameRow, nameField, nameInput)],
       ...(feature(event, "filters") ? [["look", t("Rupa"), lookRow]] : []),
-      ...(feature(event, "stickers") ? [["sticker", t("Pelekat"), stickerRow]] : []),
+      // stickers are no longer offered to guests
+
       ...(many && layoutsFor(state.photos.length).length > 1 ? [["layout", t("Susun"), layoutRow]] : [])];
     let tab = "frame";
     const tabBar = h("div", { class: "hh-tabs", role: "tablist" });
