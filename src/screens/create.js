@@ -774,7 +774,7 @@ export function create({ event, slug, go, mount, rerender }) {
     const another = h("button", { class: "btn primary", onclick: () => { state.clientId = null; choose(); } }, icon("camera"), t("Hantar satu lagi"));
     set(
       h("div", { class: "ty" },
-        h("img", { class: "ty-seal", src: "/brand/seal.png", alt: "", width: 56, height: 56 }),
+        h("img", { class: "ty-seal", src: "/brand/seal.webp", alt: "", width: 56, height: 56 }),
         h("h1", {}, t("Kenangan anda telah dimeterai")),
         status,
         hero,

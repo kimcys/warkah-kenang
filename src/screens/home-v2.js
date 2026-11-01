@@ -63,7 +63,7 @@ function hero(go) {
   // the panel: a closed envelope with a wax seal (tap it, or drag it). The seal breaks, the card rises, and the photo grows to fill the panel.
   const panel = h("div", { class: "hv-panel", "data-hs": "0" });
   const photoBg = h("div", { class: "hv-photo-bg" }, pic("hands-stage", { sizes: "(min-width: 900px) 50vw, 100vw", eager: true }));
-  const halves = ["l", "r"].map((s) => h("span", { class: `hv-half ${s}` }, h("img", { src: "/brand/seal.png", alt: "", draggable: "false" })));
+  const halves = ["l", "r"].map((s) => h("span", { class: `hv-half ${s}` }, h("img", { src: "/brand/seal.webp", alt: "", draggable: "false" })));
   const seal = h("button", { class: "hv-seal", type: "button", "aria-label": t("Buka warkah") }, h("i", { class: "pulse" }), ...halves);
   const cardPh = h("div", { class: "hv-cardph" }, pic("hands-stage", { sizes: "300px" }));
   const env = h("div", { class: "hv-env" }, h("div", { class: "sh" }), h("div", { class: "bk" }), h("div", { class: "cd" }, cardPh, h("div", { class: "cp" }, `${COUPLE.first} & ${COUPLE.second}`)), h("div", { class: "fr" }), h("div", { class: "fl" }, h("i", { class: "f" }), h("i", { class: "b" })), seal);

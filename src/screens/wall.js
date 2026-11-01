@@ -264,7 +264,7 @@ export function wall({ event, slug, go, rerender, mount }) {
   };
 
   const countLine = h("span", { class: "sub" }, names);
-  const tabs = h("nav", { class: "pw-tabs", "aria-label": t("Tapis") });
+  const tabs = h("div", { class: "pw-tabs", role: "tablist", "aria-label": t("Tapis") });
   const tabWrap = h("div", { class: "pw-tabwrap" }, tabs);
   const banner = h("div", { class: "pw-banner" });
   const grid = h("div", { class: "pw-grid" });

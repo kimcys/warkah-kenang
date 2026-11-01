@@ -1622,7 +1622,7 @@ button.env-seal { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* ---------- the seal that presses on the main button ---------- */
 .btn.stamping { position: relative; }
-.btn.stamping::after { content: ""; position: absolute; right: 18px; top: 50%; width: 36px; height: 36px; margin-top: -18px; background: url("/brand/seal.png") center / contain no-repeat; animation: seal-press 260ms var(--ease-settle) both; }
+.btn.stamping::after { content: ""; position: absolute; right: 18px; top: 50%; width: 36px; height: 36px; margin-top: -18px; background: url("/brand/seal.webp") center / contain no-repeat; animation: seal-press 260ms var(--ease-settle) both; }
 @keyframes seal-press { from { opacity: 0; transform: scale(1.6) rotate(0deg); } to { opacity: 1; transform: scale(1) rotate(-6deg); } }
 
 .evswitch { display: flex; gap: 8px; padding: 0 20px 12px; overflow-x: auto; scrollbar-width: none; }
@@ -2147,3 +2147,12 @@ html[data-reduce-motion] .tvp { animation: none; } html[data-reduce-motion] .tvt
 .stf-body { padding: 4px 0 18px; display: flex; flex-direction: column; gap: 16px; } .stf-offer { display: flex; flex-direction: column; gap: 10px; padding: 14px 0 6px; border-top: 1px dashed rgba(185, 138, 62, 0.5); } .stf-offer > b { font: 500 1.1rem var(--body); }
 .stf-f { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--text2); } .stf-f input { min-height: 48px; padding: 0 12px; border: 0; border-bottom: 1px solid var(--ctl-border); background: transparent; font: 500 1rem var(--body); color: inherit; } .stf-f input:focus { outline: 2px solid var(--c-maroon); outline-offset: 2px; }
 .stf-offer .hv-btn { align-self: flex-start; } .stf-done { display: flex; align-items: center; gap: 12px; padding: 8px 0; color: var(--text2); } .stf-none { display: flex; flex-direction: column; gap: 4px; padding: 28px 0; } .stf-none span { font: 500 1.3rem var(--f-display); } .stf-none small { color: var(--text2); }
+
+/* ---- release pass: targets of at least 44 px, and "not ready yet" buttons that keep their contrast ---- */
+.gc-next.dim, .cw-next.dim { opacity: 1; background: transparent; color: var(--c-maroon); border: 1.5px dashed rgba(107, 33, 25, 0.5); box-shadow: none; }
+.atabs button { min-height: 44px; padding: 10px 2px; }
+.site-foot a { padding: 12px 0; margin-top: 0; }
+.plan-line { min-height: 44px; align-items: center; }
+.linkbtn { min-height: 44px; padding: 0 4px; }
+.gl-sec-head a, .gl-chip button { display: inline-flex; align-items: center; min-height: 44px; }
+.site-login { min-width: 44px; justify-content: center; }

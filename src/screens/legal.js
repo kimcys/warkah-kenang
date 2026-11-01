@@ -19,7 +19,7 @@ function legalPage(ctx, kind) {
     siteHeader(ctx, kind),
     h("main", { class: "site-sec legal" }, h("div", { class: "site-wrap legal-wrap" },
       h("article", { class: "legal-paper" },
-        h("img", { class: "legal-seal", src: "/brand/seal.png", alt: "", width: 72, height: 72 }),
+        h("img", { class: "legal-seal", src: "/brand/seal.webp", alt: "", width: 72, height: 72 }),
         h("h1", {}, doc.title),
         h("p", { class: "legal-date" }, `${t("Dikemas kini")}: ${LEGAL_UPDATED_LABEL[lang]}`),
         h("p", { class: "legal-intro" }, doc.intro),

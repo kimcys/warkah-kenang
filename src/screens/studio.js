@@ -66,7 +66,7 @@ export function studio({ go }) {
     const shown = withState.filter((e) => e.state.key === filter);
     show(
       h("header", { class: "studiohead" },
-        h("div", { class: "who" }, h("img", { src: "/brand/seal.png", alt: "" }), h("div", {}, h("strong", {}, "Studio"), h("span", {}, store.user.email))),
+        h("div", { class: "who" }, h("img", { src: "/brand/seal.webp", alt: "" }), h("div", {}, h("strong", {}, "Studio"), h("span", {}, store.user.email))),
         h("button", { class: "btn cream slim", onclick: () => form(null) }, icon("plus"), "Majlis baharu")),
       h("div", { class: "seg" }, [["active", "Aktif"], ["soon", "Akan datang"], ["done", "Tamat"]].map(([k, label]) =>
         h("button", { class: filter === k ? "on" : "", onclick: () => { filter = k; list(); } }, `${label} · ${count(k)}`))),

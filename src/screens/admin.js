@@ -25,7 +25,7 @@ import { reducedMotion } from "../lib/motion.js";
 export function admin(ctx) {
   const store = getStore();
   if (!isSecured(ctx.slug)) return adminPage(ctx);
-  const root = h("main", { class: "page loading", "aria-label": t("Menyemak log masuk…") }, h("img", { class: "seal", src: "/brand/seal.png", alt: "" }));
+  const root = h("main", { class: "page loading", "aria-label": t("Menyemak log masuk…") }, h("img", { class: "seal", src: "/brand/seal.webp", alt: "" }));
   store.whenAuth(ctx.slug).then((user) => { root.replaceWith(user ? adminPage(ctx) : signInPage(ctx)); });
   return root;
 }
@@ -260,7 +260,7 @@ function adminPage({ event, slug, go, mount }) {
   // buttons or A and H on a keyboard. The memory leaves in the direction it was sent and "Buat asal" brings the last one back.
   function stackView() {
     const q = oldestFirst();
-    if (!q.length) return [h("div", { class: "stk-done" }, h("img", { src: "/brand/seal.png", alt: "", width: 64, height: 64 }), h("strong", {}, t("Semua sudah disemak")), h("span", {}, `${doneNow.ok} ${t("dihantar ke TV")} · ${doneNow.no} ${t("disembunyi")}`))];
+    if (!q.length) return [h("div", { class: "stk-done" }, h("img", { src: "/brand/seal.webp", alt: "", width: 64, height: 64 }), h("strong", {}, t("Semua sudah disemak")), h("span", {}, `${doneNow.ok} ${t("dihantar ke TV")} · ${doneNow.no} ${t("disembunyi")}`))];
     let flying = false;
     const decide = (dir, cardEl, m) => {
       if (flying) return; flying = true;

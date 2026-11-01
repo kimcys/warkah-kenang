@@ -151,7 +151,7 @@ function compareTable() {
     [t("Muat turun ZIP"), (p) => (p.zip ? yes.cloneNode(true) : no.cloneNode(true))],
     [t("Video sorotan majlis"), (p) => (p.reel ? yes.cloneNode(true) : no.cloneNode(true))]
   ];
-  return h("div", { class: "cmp-wrap" }, h("table", { class: "cmp" },
+  return h("div", { class: "cmp-wrap", tabindex: "0", role: "region", "aria-label": t("Perbandingan pakej") }, h("table", { class: "cmp" },
     h("caption", { class: "sr" }, t("Perbandingan pakej")),
     h("thead", {}, h("tr", {}, h("th", { scope: "col" }, ""), PRICING.map((p) => h("th", { scope: "col" }, p.name)))),
     h("tbody", {}, rows.map(([label, cell]) => h("tr", {}, h("th", { scope: "row" }, label), PRICING.map((p) => h("td", {}, cell(p))))))));

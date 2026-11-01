@@ -20,7 +20,7 @@ export function heroOpen({ photo, srcset, alt = "", names = [], eyebrow = "", da
   let timers = [];
   let finished = false;
 
-  const halfSeal = (side) => h("span", { class: `ho-half ${side}` }, h("img", { src: "/brand/seal.png", alt: "", draggable: "false" }));
+  const halfSeal = (side) => h("span", { class: `ho-half ${side}` }, h("img", { src: "/brand/seal.webp", alt: "", draggable: "false" }));
   const seal = h("button", { class: "ho-seal", type: "button", "aria-label": openLabel, onclick: () => start() }, halfSeal("l"), halfSeal("r"));
   const grow = h("div", { class: "ho-grow", "aria-hidden": "true" }, h("img", { src: photo, srcset: srcset || null, sizes: "480px", alt: "", draggable: "false" }));
   const skip = h("button", { class: "ho-skip", type: "button", onclick: () => finish() }, skipLabel);

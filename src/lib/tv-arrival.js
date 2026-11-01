@@ -22,7 +22,7 @@ const KIND = {
 };
 export const kindOf = (m) => (m.type === "photo" || m.type === "strip" ? "photo" : m.type === "video" || m.type === "boomerang" ? "video" : m.type === "voice" ? "voice" : "wish");
 
-const halfSeal = (side) => h("span", { class: `tva-half ${side}` }, h("img", { src: "/brand/seal.png", alt: "", draggable: "false" }));
+const halfSeal = (side) => h("span", { class: `tva-half ${side}` }, h("img", { src: "/brand/seal.webp", alt: "", draggable: "false" }));
 
 /**
  * Builds the arrival for memory `m`. `target` is the slot it will be laid on afterwards { x, y, w, r } (or null: it just fades away).
@@ -40,7 +40,7 @@ export function tvArrival({ m, event, badge = "", target = null, onSettle }) {
   // ---- the memory itself ----
   let body; let media = null; let audio = null;
   if (kind === "photo") body = h("div", { class: "tva-photo" }, h("img", { src: m.mediaUrl, alt: "" }));
-  else if (kind === "wish") body = h("div", { class: "tva-wishbox" }, h("img", { class: "tva-wishseal", src: "/brand/seal.png", alt: "" }), h("span", { class: "tva-wishtxt" }, `“${m.message || ""}”`));
+  else if (kind === "wish") body = h("div", { class: "tva-wishbox" }, h("img", { class: "tva-wishseal", src: "/brand/seal.webp", alt: "" }), h("span", { class: "tva-wishtxt" }, `“${m.message || ""}”`));
   else if (kind === "voice") {
     const bars = Array.from({ length: 28 }, (_, i) => h("span", { style: `height:${30 + ((i * 37) % 60)}px;--bd:${(0.7 + (i % 5) * 0.13).toFixed(2)}s;--bl:${(-(i % 7) * 0.1).toFixed(1)}s` }));
     body = h("div", { class: "tva-voice" }, h("span", { class: "tva-vlabel" }, t("Nota suara")), h("div", { class: "tva-bars" }, bars), h("div", { class: "tva-track" }, h("i", {})));

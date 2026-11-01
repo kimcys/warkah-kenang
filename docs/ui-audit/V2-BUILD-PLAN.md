@@ -66,7 +66,7 @@ Ubah butiran (fewer boxes, live preview, colour sets, cover crop, simple save an
 ### Phase 7. Staff and guest laptop  [built on branch revamp-v2; the rest of the memory flow (frame, name, send) still uses the narrow column on a laptop]
 Staff activation (search first, one result, one confirm) on today's backend unless you decide otherwise (item 3). Guest page on a laptop with drag-and-drop, mic if you choose it (item 4), and a laptop layout instead of a phone column.
 
-### Phase 8. Quality and release
+### Phase 8. Quality and release  [done: see docs/V2-RELEASE.md]
 Full pass: accessibility (focus, contrast, 125 % text, reduced motion), performance on a throttled phone profile, English review list for you, bundle size report, all tests, real-phone checklist (`docs/PHONE-TEST.md` plus the new items), docs updated. Then merge `revamp-v2` to `main` when you approve.
 
 ## Order and time

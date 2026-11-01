@@ -31,7 +31,7 @@ export function shelf({ entries, acts, start = 0 }) {
       const ph = phaseOf(e); const [label, dot] = STATUS()[ph];
       const on = i === sel;
       return h("button", { type: "button", class: `sh-card${on ? " on" : ""}${ph === "done" ? " done" : ""}`, "aria-pressed": String(on), style: `--r:${tilt[i % 4]}deg`, onclick: () => { sel = i; draw(); } },
-        h("span", { class: "sh-cv" }, e.coverUrl ? h("img", { src: e.coverUrl, alt: "" }) : h("i", { class: "sh-none" }), ph === "live" ? h("img", { class: "sh-seal", src: "/brand/seal.png", alt: "", width: 44, height: 44 }) : null),
+        h("span", { class: "sh-cv" }, e.coverUrl ? h("img", { src: e.coverUrl, alt: "" }) : h("i", { class: "sh-none" }), ph === "live" ? h("img", { class: "sh-seal", src: "/brand/seal.webp", alt: "", width: 44, height: 44 }) : null),
         h("span", { class: "sh-tx" }, h("small", {}, e.name), h("b", {}, `${w.partner1} & ${w.partner2}`)),
         h("span", { class: "sh-meta" }, h("span", {}, dmy(e.date) || "—"), h("span", { class: "sh-st" }, h("i", { style: `background:${dot}` }), label)));
     });

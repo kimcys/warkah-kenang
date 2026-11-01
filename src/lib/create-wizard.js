@@ -51,7 +51,7 @@ export function createWizard({ validate, onSubmit, onBack, origin = location.ori
   const cardKind = h("span", { class: "k" });
   const cardNames = h("b", { class: "n" });
   const cardMeta = h("span", { class: "m" });
-  const card = h("div", { class: "cw-card", "aria-hidden": "true" }, h("div", { class: "cw-ph" }, h("img", { src: "/brand/seal.png", alt: "", width: 56, height: 56 })), cardKind, cardNames, h("span", { class: "r" }), cardMeta);
+  const card = h("div", { class: "cw-card", "aria-hidden": "true" }, h("div", { class: "cw-ph" }, h("img", { src: "/brand/seal.webp", alt: "", width: 56, height: 56 })), cardKind, cardNames, h("span", { class: "r" }), cardMeta);
   const paintCard = () => {
     cardKind.textContent = eventName() || t("Jenis majlis");
     cardNames.textContent = names();
