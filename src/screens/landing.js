@@ -9,6 +9,7 @@ import { reducedMotion } from "../lib/motion.js";
 import { creditNode } from "../lib/credit.js";
 import { sitePhoto } from "../lib/site-photos.js";
 import { heroOpen } from "../lib/hero-open.js";
+import { laptopComposer } from "../lib/laptop-composer.js";
 
 // Landing (what a guest sees after scanning the QR): the couple's letter on its envelope, one action under it, and the latest
 // memories as small prints. When the couple has turned the welcome on, the envelope is closed first and opens once per visit.
@@ -114,8 +115,10 @@ export function landing({ event, slug, go, rerender }) {
       h("div", { class: "gl-hero-shade" }),
       h("div", { class: "gl-hero-bar" }, langSwitch(rerender)),
       heroText);
-    const pageBody = h("div", { class: "gl-body gl-body2" }, h("p", { class: "gl-line" }, line), body.querySelector(".btn.primary"), ...[...body.children].filter((c) => !c.classList.contains("btn")));
-    const page = h("main", { class: `gl gl-photo${welcome && !reduced ? " opening" : ""}` }, hero, pageBody);
+    const cta = body.querySelector(".btn.primary"); cta.classList.add("gl-cta");
+    // on a laptop the page has a second column: the first step of a memory right here (a dropped picture, a wish, the microphone)
+    const pageBody = h("div", { class: "gl-body gl-body2" }, h("p", { class: "gl-line" }, line), closed ? null : laptopComposer({ slug, event, go }), cta, ...[...body.children].filter((c) => !c.classList.contains("btn")));
+    const page = h("main", { class: `gl gl-photo gl-wide${welcome && !reduced ? " opening" : ""}` }, hero, pageBody);
     if (welcome && !reduced) {
       try { sessionStorage.setItem(seenKey, "1"); } catch { /* private mode */ }
       const opening = heroOpen({

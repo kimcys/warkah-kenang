@@ -14,6 +14,7 @@ import { FRAME_NAMES, framesFor, isStripFrame } from "../lib/frame-list.js";
 import { STRIP_MAX, defaultLayoutFor, layoutFor, layoutsFor, normalizedCells } from "../lib/strip-layouts.js";
 import { capacityView, uploadError } from "../lib/guest-errors.js";
 import { play } from "../lib/sound.js";
+import { takeHandoff } from "../lib/handoff.js";
 import { postmarkSend, postNote } from "../lib/postmark-send.js";
 import { consentRecord, needsTick, rememberTick } from "../lib/consent.js";
 import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
@@ -380,19 +381,22 @@ export function create({ event, slug, go, mount, rerender }) {
   }
 
   /* ---------- 2b. upload ---------- */
+  // The pictures chosen from the computer (the file picker, or dropped on the laptop page): resized, then on to the frame step.
+  async function usePhotos(chosen) {
+    const files = chosen.slice(0, stripEnabled ? maxStrip : 1); // several pictures make a strip, so only where a strip frame is offered
+    if (!files.length) return;
+    stop();
+    state.photos = await Promise.all(files.map((f) => shrink(URL.createObjectURL(f)).then((r) => r.url)));
+    state.type = state.photos.length > 1 ? "strip" : "photo";
+    state.stripCount = state.photos.length; state.stripLayout = layoutFor(state.stripCount, state.stripLayout).id;
+    if (state.photos.length > 1 && !isStrip()) state.frame = enabled.find(isStripFrame) || "strip-cream";
+    if (state.photos.length === 1 && isStrip()) state.frame = enabled.find((f) => !isStripFrame(f)) || "polaroid";
+    frameStep();
+  }
+
   function pick() {
     const input = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true });
-    input.addEventListener("change", async () => {
-      const files = [...input.files].slice(0, stripEnabled ? maxStrip : 1); // several pictures make a strip, so only where a strip frame is offered
-      if (!files.length) return;
-      stop();
-      state.photos = await Promise.all(files.map((f) => shrink(URL.createObjectURL(f)).then((r) => r.url)));
-      state.type = state.photos.length > 1 ? "strip" : "photo";
-      state.stripCount = state.photos.length; state.stripLayout = layoutFor(state.stripCount, state.stripLayout).id;
-      if (state.photos.length > 1 && !isStrip()) state.frame = enabled.find(isStripFrame) || "strip-cream";
-      if (state.photos.length === 1 && isStrip()) state.frame = enabled.find((f) => !isStripFrame(f)) || "polaroid";
-      frameStep();
-    });
+    input.addEventListener("change", () => usePhotos([...input.files]));
     document.body.append(input);
     input.click();
     setTimeout(() => input.remove(), 60000);
@@ -829,6 +833,13 @@ export function create({ event, slug, go, mount, rerender }) {
     state.prompt = event.prompts[promptAt];
     state.frame = enabled.find((f) => !isStripFrame(f)) || "polaroid";
     camera();
-  } else choose();
+  } else {
+    // the laptop page starts a memory with a dropped picture, a written wish or the microphone, and hands it over here
+    const hand = takeHandoff(slug);
+    if (hand?.files?.length) { state.frame = enabled.find((f) => !isStripFrame(f)) || "polaroid"; usePhotos(hand.files); }
+    else if (hand?.message) { stop(); state.type = "message"; state.message = hand.message; compose(); }
+    else if (hand?.mode === "voice") { stop(); voice(); }
+    else choose();
+  }
   return root;
 }

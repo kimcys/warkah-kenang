@@ -2117,3 +2117,33 @@ html[data-reduce-motion] .tvp { animation: none; } html[data-reduce-motion] .tvt
 .ed-main .panel { margin: 0 20px; padding: 22px 0 18px; background: transparent; border: 0; border-top: 1px solid rgba(185, 138, 62, 0.45); border-radius: 0; box-shadow: none; }
 .ed-main .panel:first-child { border-top: 0; } .ed-main .panel h2.serif { font: 500 1.9rem/1.1 var(--f-display); }
 .ed-main .panel input[type=text], .ed-main .panel input[type=date], .ed-main .panel textarea { background: transparent; border: 0; border-bottom: 1px solid var(--ctl-border); border-radius: 0; padding-left: 0; padding-right: 0; } .ed-main .panel input:focus, .ed-main .panel textarea:focus { outline: 2px solid var(--c-maroon); outline-offset: 2px; border-radius: 4px; }
+
+/* ---- v2 guest page on a laptop: the photo stays on the left, the first step of a memory is on the right (src/lib/laptop-composer.js) ---- */
+.gl-comp { display: none; }
+@media (min-width: 900px) {
+  #app:has(.gl-wide) { max-width: none; box-shadow: none; background: var(--paper); }
+  .gl-photo.gl-wide { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+  .gl-wide .gl-hero { position: sticky; top: 0; height: 100dvh; }
+  .gl-wide .gl-body2 { width: 100%; max-width: 640px; justify-self: center; padding: 64px 48px 40px; gap: 24px; }
+  .gl-wide .gl-cta { display: none; }
+  .gl-wide .gl-comp { display: flex; flex-direction: column; gap: 14px; }
+  .gl-line { font-size: 30px; }
+}
+.gc-tabs { display: flex; gap: 6px; } .gc-tabs button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 10px; background: transparent; color: #3E2E28; font: 500 0.95rem var(--body); } .gc-tabs button.on { background: #FBF7F0; color: var(--c-maroon); box-shadow: 0 0 0 1px rgba(107, 33, 25, 0.2); }
+.gc-dz { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 220px; padding: 24px; border: 1.5px dashed rgba(107, 33, 25, 0.4); border-radius: 14px; background: #FBF7F0; text-align: center; cursor: pointer; transition: background 160ms, border-color 160ms; } .gc-dz.over { border-color: var(--c-maroon); background: #EFE5D5; } .gc-dz .ico svg { width: 36px; height: 36px; color: var(--c-maroon); } .gc-dz .a { font: 500 1.3rem var(--f-display); } .gc-dz .b { font-size: 0.88rem; color: var(--text2); }
+.gc-thumbs { display: flex; gap: 8px; } .gc-thumbs img { width: 72px; height: 90px; object-fit: cover; box-shadow: 0 8px 14px -8px rgba(43, 27, 24, 0.6); }
+.gc-ta { width: 100%; padding: 14px 16px; border: 1px solid var(--ctl-border); border-radius: 12px; background: #FDFAF5; font: 500 1.05rem/1.5 var(--body); resize: vertical; } .gc-ta:focus { outline: 2px solid var(--c-maroon); outline-offset: 2px; }
+.gc-voice { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border: 1px solid rgba(185, 138, 62, 0.45); border-radius: 12px; background: #FBF7F0; } .gc-voice small { color: var(--text2); }
+.gc-note { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 14px; border: 1px solid var(--hair2); border-radius: 12px; color: var(--text2); }
+.gc-next { align-self: flex-start; } .gc-next.dim { opacity: 0.45; } .gc-next[hidden] { display: none; }
+
+/* ---- v2 staff page: search first, one result, one confirm ---- */
+.stf { max-width: 760px; margin: 0 auto; padding: 8px 20px 48px; display: flex; flex-direction: column; gap: 14px; } .stf-lead { margin: 0; color: var(--text2); line-height: 1.5; }
+.stf-search { position: relative; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 12px 0 16px; border: 1px solid var(--ctl-border); border-radius: 14px; background: #FDFAF5; } .stf-search:focus-within { outline: 2px solid var(--c-maroon); outline-offset: 2px; } .stf-search > .ico { color: var(--c-maroon); } .stf-in { flex: 1; min-width: 0; min-height: 56px; border: 0; background: transparent; font: 500 1.15rem var(--body); color: inherit; outline: none; }
+.stf-clear { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--text2); display: grid; place-items: center; } .stf-clear[hidden] { display: none; }
+.stf-count { margin: 0; min-height: 22px; font-size: 0.88rem; color: var(--text2); }
+.stf-list { display: flex; flex-direction: column; } .stf-row { border-bottom: 1px solid rgba(185, 138, 62, 0.4); }
+.stf-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 68px; padding: 10px 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; } .stf-head .stf-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .stf-head b { font: 500 1.45rem/1.15 var(--f-display); } .stf-head small { color: var(--text2); word-break: break-all; } .stf-head .stf-st { display: inline-flex; align-items: center; gap: 8px; flex: none; font-size: 0.88rem; } .stf-head .stf-st i { width: 9px; height: 9px; border-radius: 50%; }
+.stf-body { padding: 4px 0 18px; display: flex; flex-direction: column; gap: 16px; } .stf-offer { display: flex; flex-direction: column; gap: 10px; padding: 14px 0 6px; border-top: 1px dashed rgba(185, 138, 62, 0.5); } .stf-offer > b { font: 500 1.1rem var(--body); }
+.stf-f { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--text2); } .stf-f input { min-height: 48px; padding: 0 12px; border: 0; border-bottom: 1px solid var(--ctl-border); background: transparent; font: 500 1rem var(--body); color: inherit; } .stf-f input:focus { outline: 2px solid var(--c-maroon); outline-offset: 2px; }
+.stf-offer .hv-btn { align-self: flex-start; } .stf-done { display: flex; align-items: center; gap: 12px; padding: 8px 0; color: var(--text2); } .stf-none { display: flex; flex-direction: column; gap: 4px; padding: 28px 0; } .stf-none span { font: 500 1.3rem var(--f-display); } .stf-none small { color: var(--text2); }

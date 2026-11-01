@@ -63,7 +63,7 @@ Conversational Create Wedding with the live preview card and skip. "Majlis sudah
 ### Phase 6. Couple workspace  [built on branch revamp-v2; Ubah butiran keeps its autosave and the real-page preview, restyled without boxes; the preview does not yet show unsaved typing]
 Ubah butiran (fewer boxes, live preview, colour sets, cover crop, simple save and undo), Dashboard "Menunggu anda" and "Di TV sekarang", Majlis saya shelf, Review stack mode (swipe, undo, keyboard, approve flies to the TV). The existing queue stays as the list view.
 
-### Phase 7. Staff and guest laptop
+### Phase 7. Staff and guest laptop  [built on branch revamp-v2; the rest of the memory flow (frame, name, send) still uses the narrow column on a laptop]
 Staff activation (search first, one result, one confirm) on today's backend unless you decide otherwise (item 3). Guest page on a laptop with drag-and-drop, mic if you choose it (item 4), and a laptop layout instead of a phone column.
 
 ### Phase 8. Quality and release

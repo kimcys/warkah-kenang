@@ -307,3 +307,14 @@ On a real phone (and a laptop), signed in as a couple with at least one event th
 3. **Phases.** Before the date the dashboard shows three get-ready rows (details, QR cards, test the TV); after the date it shows download, memory book and report.
 4. **Review, stack mode.** In "Semakan" turn on "Mod tindanan": one memory at a time, the oldest first, the next two peeking out. Swipe right to approve (the card flies off with a LULUS stamp), left to hide, or use the buttons; "Buat asal" brings the last one back. The screen at the end says how many went to the TV and how many were hidden. On a laptop A, H and Z work. The list view is still there when the mode is off.
 5. **Ubah butiran.** The editor has no boxes now; changes still save by themselves, the preview of the real guest page sits beside it on a laptop and under the "Pratonton" tab on a phone.
+
+## v2 phase 7: the staff page and the guest page on a laptop
+
+**Staff page** (`/app/admin`, signed in as an admin):
+1. It opens on the search box. Typing finds weddings as you type (by e-mail, the couple's names or the wedding link); an empty box lists the newest. A search with one result opens it by itself; no result says so kindly.
+2. Each row says the couple, e-mail and links, and the package with "Boleh diaktifkan" (it can be raised) or "Aktif" (already at the top). Open a row: one block per package it can move to, with the amount received (pre-filled with the price) and a note. "Aktifkan <pakej>" asks once, with the amount, then activates; the row updates at once. Nothing about SMS or phone search: that is not part of this round.
+
+**Guest page on a laptop** (open the wedding link in a laptop browser, window wider than 900 px):
+3. The photo stays on the left while the right side has "Gambar / Ucapan / Nota suara". Drag a picture from the computer onto the box (or click it): it shows the picture and "Seterusnya" carries it into the frame and send step. A written wish carries over into the wish card. If the photo limit is reached the photo box says so.
+4. "Nota suara": with a microphone the button asks for permission and opens the recorder; without microphone support it says voice notes are easiest from a phone. Record, listen back and send a real voice note from a laptop browser (Chrome and Safari) and make sure it plays on the wall and in the dashboard.
+5. A phone must still show the single-column page with "Cipta kenangan", unchanged.
