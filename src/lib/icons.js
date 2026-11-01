@@ -57,3 +57,10 @@ for (const k of Object.keys(V2)) WK_ICONS[k] = V2[k].replace(/d="([^"]+)"/g, (m,
 
 /** Older names used across the screens, mapped to their v2 drawing. */
 export const ICON_ALIASES = { images: "photo", pen: "edit", mic: "voice", loop: "boomerang", users: "user", timer: "clock", chat: "wish" };
+
+/** An icon as a CSS background-image value, drawn in `color` (for places an <svg> cannot go). */
+export const iconUrl = (name, color = "#2B1B18", size = 24) => {
+  const key = ICON_ALIASES[name] || name;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${WK_ICONS[key] || ""}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+};

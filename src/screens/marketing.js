@@ -13,9 +13,16 @@ const link = (go, href, ...kids) => h("a", { href, onclick: (e) => {
   if (e.metaKey || e.ctrlKey) return;
   e.preventDefault();
   const [path, hash] = href.split("#");
-  go(path || "/");
-  if (hash) requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" }));
+  const same = (path || "/") === location.pathname;
+  if (!same) go(path || "/");
+  if (hash) scrollToId(hash, same);
 } }, ...kids);
+// Scrolls to a section a little below the top bar; on another page it waits (up to 3 s) for the section to be drawn.
+function scrollToId(id, smooth, tries = 0) {
+  const el = document.getElementById(id);
+  if (el) { window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 54, behavior: smooth && !reducedMotion() ? "smooth" : "auto" }); return; }
+  if (tries < 60) setTimeout(() => scrollToId(id, smooth, tries + 1), 50);
+}
 // The main button: the seal presses beside the label for a moment, then the page opens (at once with reduced motion).
 const cta = (go, label, href = "/app", cls = "btn cream big") => h("a", { class: cls, href, onclick: (e) => {
   e.preventDefault();
@@ -29,18 +36,19 @@ const cta = (go, label, href = "/app", cls = "btn cream big") => h("a", { class:
 let offScroll = null;
 export function siteHeader({ go, rerender }, current) {
   const onHome = current === "home";
-  const item = (href, ico, label, key) => link(go, href, icon(ico), h("span", {}, label));
+  const item = (href, ico, label, key) => { const a = link(go, href, icon(ico), h("span", {}, label)); a.dataset.nav = key; return a; };
   const bar = h("div", { class: "site-wrap site-bar" },
     link(go, "/", brandLock("maroon", "Warkah Kenang")),
     h("nav", { class: "site-nav", "aria-label": t("Menu utama") },
       item("/#how", "qr", t("Cara"), "how"), item("/#wall", "photo", t("Dinding"), "wall"), item("/#tv", "tv", "TV", "tv"),
       h("a", { href: "/harga", class: current === "harga" ? "on" : "", onclick: (e) => { e.preventDefault(); go("/harga"); } }, icon("calendar"), h("span", {}, t("Harga")))),
     h("div", { class: "site-actions" },
-      h("span", { class: "site-lang" }, icon("language"), langSwitch(rerender)),
+      h("span", { class: "site-lang" }, langSwitch(rerender)),
       h("a", { class: "site-new", href: "/app", onclick: (e) => { e.preventDefault(); go("/app"); } }, icon("plus"), t("Cipta majlis percuma")),
       h("a", { class: "site-login", href: "/app", onclick: (e) => { e.preventDefault(); go("/app"); } }, icon("user"), t("Log masuk"))));
   const line = h("i", { class: "site-prog", "aria-hidden": "true" });
   const head = h("header", { class: `site-head${onHome ? " on-home" : ""}` }, bar, line);
+  head.setActive = (k) => head.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("on", a.dataset.nav === k || (k === "qr" && a.dataset.nav === "how")));
   offScroll?.();
   const onScroll = () => {
     const max = document.documentElement.scrollHeight - innerHeight;
