@@ -65,7 +65,7 @@ export function heroOpen({ photo, srcset, alt = "", names = [], eyebrow = "", da
     if (finished) return;
     finished = true;
     timers.forEach(clearTimeout); timers = [];
-    setState("done");
+    setState("done"); playSound("ting");
     el.classList.add("gone");
     setTimeout(() => { el.remove(); removeEventListener("resize", fit); }, 380);
     onDone?.();

@@ -7,13 +7,16 @@ import { toneOf } from "../lib/frames.js";
 import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
 import { reducedMotion } from "../lib/motion.js";
 import { creditNode } from "../lib/credit.js";
-import { soundSwitch } from "../lib/sound.js";
+import { soundSwitch, play } from "../lib/sound.js";
 import { sitePhoto } from "../lib/site-photos.js";
 import { heroOpen } from "../lib/hero-open.js";
 import { laptopComposer } from "../lib/laptop-composer.js";
 
 // Landing (what a guest sees after scanning the QR): the couple's letter on its envelope, one action under it, and the latest
 // memories as small prints. When the couple has turned the welcome on, the envelope is closed first and opens once per visit.
+// The welcome opening shows on every fresh load of a guest page (arriving, or a refresh). Moving around inside the app does not repeat it.
+let welcomed = false;
+
 export function landing({ event, slug, go, rerender }) {
   const { couple } = event;
   const lang = getLang();
@@ -26,10 +29,7 @@ export function landing({ event, slug, go, rerender }) {
 
   // The welcome opening: every guest sees it when they arrive, once per visit (the preview forces it). It no longer depends on a setting.
   const forced = new URLSearchParams(location.search).has("welcome");
-  const seenKey = `kenang-welcome-${slug}`;
-  let seen = false;
-  try { seen = sessionStorage.getItem(seenKey) === "1"; } catch { /* private mode */ }
-  const welcome = forced || !seen;
+  const welcome = forced || !welcomed;
 
   // The demo has no cover of its own, so it shows the website's real photo; a couple's own page shows their cover or none.
   const demoCover = slug === "demo" && !event.coverUrl ? sitePhoto("hands-stage") : null;
@@ -90,12 +90,13 @@ export function landing({ event, slug, go, rerender }) {
   function open(instant = false) {
     if (opened) return;
     opened = true;
-    try { sessionStorage.setItem(seenKey, "1"); } catch { /* private mode */ }
+    welcomed = true;
     intro?.classList.add("gone"); overlay?.classList.add("gone");
     setTimeout(() => overlay?.remove(), 400);
     if (instant || reduced) { env.set("out"); reveal(); return; }
     // the actions are tappable from 600 ms and fade in from 900 ms; a tap anywhere jumps to the end
     player = env.play("open");
+    play("thump"); setTimeout(() => play("rustle"), 450); setTimeout(() => play("ting"), 1100);
     setTimeout(() => body.removeAttribute("inert"), 600);
     setTimeout(() => body.classList.remove("pending"), 900);
     const jump = () => { player?.finish(); reveal(); main.removeEventListener("pointerdown", jump); };
@@ -120,7 +121,7 @@ export function landing({ event, slug, go, rerender }) {
     const pageBody = h("div", { class: "gl-body gl-body2" }, h("p", { class: "gl-line" }, line), closed ? null : laptopComposer({ slug, event, go }), cta, ...[...body.children].filter((c) => !c.classList.contains("btn")));
     const page = h("main", { class: `gl gl-photo gl-wide${welcome && !reduced ? " opening" : ""}` }, hero, pageBody);
     if (welcome && !reduced) {
-      try { sessionStorage.setItem(seenKey, "1"); } catch { /* private mode */ }
+      welcomed = true;
       const opening = heroOpen({
         photo: photo.src, srcset: photo.srcset, alt: photo.alt, names: [couple.first, couple.second], eyebrow: t("Warkah untuk anda"), dateLabel: event.dateLabel || "",
         hint: t("Ketik meterai untuk membuka"), openLabel: t("Buka warkah"), skipLabel: t("Langkau"), credit: creditNode(t("Kad oleh warkah")), heroEl: hero,

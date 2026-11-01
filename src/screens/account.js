@@ -129,7 +129,7 @@ export function account({ go, path = [] }) {
         ? h("div", { class: "page-pad" }, h("div", { class: "hh-banner info", role: "status" }, icon("alert"),
             h("span", { class: "msg" }, h("strong", {}, t("Had majlis perkahwinan dicapai")), h("span", {}, t("Satu akaun boleh mempunyai {n} majlis perkahwinan. Jika anda memerlukan lebih, hubungi kami.", { n: WEDDING_LIMIT }))),
             h("a", { class: "hh-link", href: whatsappLink(t("Salam, saya mahu tanya tentang lebih banyak majlis perkahwinan untuk akaun saya.")), target: "_blank", rel: "noopener" }, t("Hubungi Warkah"))))
-        : h("div", { class: "page-pad" }, h("button", { class: "btn light", onclick: () => weddingForm(weddings.length) }, t("Cipta majlis perkahwinan baharu"))))));
+        : h("div", { class: "sh-new" }, h("button", { class: "btn light", onclick: () => weddingForm(weddings.length) }, icon("plus"), t("Cipta majlis perkahwinan baharu"))))));
   }
 
   /* ---------- create a wedding and its first event ---------- */

@@ -30,7 +30,7 @@ export function shelf({ entries, acts, start = 0 }) {
     const cards = entries.map(({ w, e }, i) => {
       const ph = phaseOf(e); const [label, dot] = STATUS()[ph];
       const on = i === sel;
-      return h("button", { type: "button", class: `sh-card${on ? " on" : ""}${ph === "done" ? " done" : ""}`, "aria-pressed": String(on), style: `--r:${tilt[i % 4]}deg`, onclick: () => { sel = i; draw(); } },
+      return h("button", { type: "button", class: `sh-card${on ? " on" : ""}${ph === "done" ? " done" : ""}`, "aria-pressed": String(on), style: `--r:${tilt[i % 4]}deg;--i:${i}`, onclick: () => { sel = i; draw(); } },
         h("span", { class: "sh-cv" }, e.coverUrl ? h("img", { src: e.coverUrl, alt: "" }) : h("i", { class: "sh-none" }), ph === "live" ? h("img", { class: "sh-seal", src: "/brand/seal.webp", alt: "", width: 44, height: 44 }) : null),
         h("span", { class: "sh-tx" }, h("small", {}, e.name), h("b", {}, `${w.partner1} & ${w.partner2}`)),
         h("span", { class: "sh-meta" }, h("span", {}, dmy(e.date) || "—"), h("span", { class: "sh-st" }, h("i", { style: `background:${dot}` }), label)));
@@ -38,22 +38,32 @@ export function shelf({ entries, acts, start = 0 }) {
     const { w, e } = entries[sel] || {};
     root.replaceChildren(...[h("div", { class: "sh-list" }, ...cards), e ? detail(w, e) : null].filter(Boolean));
   };
+  // What the chosen event needs: a ring that counts the days, one big button to the dashboard, and a grid of the other things to do.
   function detail(w, e) {
     const ph = phaseOf(e);
     const days = e.expiresAt ? Math.max(0, Math.ceil((e.expiresAt - Date.now()) / 86_400_000)) : null;
-    const line = ph === "soon" ? t("Dibuka dalam {n} hari.", { n: Math.max(0, daysBetween(todayMyt(), e.date)) })
+    const toGo = ph === "soon" ? Math.max(0, daysBetween(todayMyt(), e.date)) : null;
+    const line = ph === "soon" ? t("Dibuka dalam {n} hari.", { n: toGo })
       : ph === "done" ? t("Dinding ditutup pada {date}.", { date: e.expiresAt ? dmyMs(e.expiresAt) : "" })
       : days == null ? t("Dinding aktif.") : t("Dinding aktif · {n} hari lagi.", { n: days });
-    const [cta, ctaGo] = ph === "soon" ? [t("Sediakan majlis"), () => acts.go(`/app/edit/${w.id}`)] : ph === "done" ? [t("Muat turun"), () => acts.downloads(e)] : [t("Buka papan pemuka"), () => acts.go(`/${e.slug}/admin`)];
-    const more = ph === "soon" ? [[t("Pautan & QR"), () => acts.ready(w, e)], [t("Halaman tetamu"), () => acts.go(`/${e.slug}`)]]
-      : ph === "done" ? [[t("Lihat dinding"), () => acts.go(`/${e.slug}/wall`)]] : [[t("Pautan & QR"), () => acts.ready(w, e)], [t("Paparan TV"), () => acts.go(`/${e.slug}/slideshow`)]];
+    const R = 34; const C = 2 * Math.PI * R;
+    const frac = ph === "done" ? 1 : ph === "soon" ? Math.max(0.06, 1 - Math.min(toGo, 60) / 60) : days == null ? 1 : Math.min(1, Math.max(0.06, days / 14));
+    const ring = h("div", { class: `sh-ring ${ph}`, "aria-hidden": "true" });
+    // an SVG drawn from a string, so the browser makes it an SVG and not an unknown HTML element
+    ring.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 80 80" width="88" height="88"><circle cx="40" cy="40" r="${R}" class="t"/><circle cx="40" cy="40" r="${R}" class="p" style="stroke-dasharray:${C.toFixed(1)};--to:${(C * (1 - frac)).toFixed(1)}"/></svg>`);
+    ring.append(h("div", { class: "n" }, ph === "done" ? icon("check") : h("b", {}, String(ph === "soon" ? toGo : days ?? "∞")), ph === "done" ? null : h("small", {}, t("hari lagi"))));
+    const [cta, ctaGo, ctaIco] = ph === "soon" ? [t("Sediakan majlis"), () => acts.go(`/app/edit/${w.id}`), "edit"] : ph === "done" ? [t("Muat turun"), () => acts.downloads(e), "download"] : [t("Buka papan pemuka"), () => acts.go(`/${e.slug}/admin`), "arrow"];
+    const tiles = [
+      [t("Pautan & QR"), "qr", () => acts.ready(w, e)],
+      ph === "done" ? [t("Lihat dinding"), "photo", () => acts.go(`/${e.slug}/wall`)] : ph === "soon" ? [t("Halaman tetamu"), "eye", () => acts.go(`/${e.slug}`)] : [t("Paparan TV"), "tv", () => acts.go(`/${e.slug}/slideshow`)],
+      [t("Ubah butiran"), "edit", () => acts.go(`/app/edit/${w.id}`)],
+      acts.addEvent && acts.canAdd(w) ? [t("Tambah majlis"), "plus", () => acts.addEvent(w)] : null,
+      acts.upgrade && acts.upgrade(w) ? [t("Naik taraf pakej"), "heart", () => acts.go(`/app/upgrade/${w.id}`)] : null
+    ].filter(Boolean);
     return h("div", { class: "sh-detail" },
-      h("div", { class: "sh-who" }, h("b", {}, `${w.partner1} & ${w.partner2}`), h("span", {}, `${e.name} · ${dmy(e.date)}`), h("p", {}, line)),
-      h("div", { class: "sh-acts" }, h("button", { type: "button", class: "hv-btn", onclick: ctaGo }, ph === "done" ? icon("download") : icon("arrow"), cta),
-        ...more.map(([label, fn]) => h("button", { type: "button", class: "sh-more", onclick: fn }, label))),
-      h("div", { class: "wedlinks" }, h("button", { type: "button", onclick: () => acts.go(`/app/edit/${w.id}`) }, icon("edit"), t("Ubah butiran")),
-        acts.addEvent && acts.canAdd(w) ? h("button", { type: "button", onclick: () => acts.addEvent(w) }, icon("plus"), t("Tambah majlis")) : null,
-        acts.upgrade && acts.upgrade(w) ? h("button", { type: "button", onclick: () => acts.go(`/app/upgrade/${w.id}`) }, icon("heart"), t("Naik taraf pakej")) : null));
+      h("div", { class: "sh-top" }, ring, h("div", { class: "sh-who" }, h("b", {}, `${w.partner1} & ${w.partner2}`), h("span", {}, `${e.name} · ${dmy(e.date)}`), h("p", {}, line))),
+      h("button", { type: "button", class: "sh-open", onclick: ctaGo }, icon(ctaIco), cta),
+      h("div", { class: "sh-tiles" }, tiles.map(([label, ico, fn], i) => h("button", { type: "button", class: "sh-tile", style: `--i:${i}`, onclick: fn }, h("span", { class: "sh-ti" }, icon(ico)), h("span", {}, label)))));
   }
   draw();
   return root;
