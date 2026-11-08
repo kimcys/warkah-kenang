@@ -1,3 +1,4 @@
+import settings from "./settings.js";
 import editor from "./editor.js";
 import freePlan from "./free-plan.js";
 import navigation from "./navigation.js";
@@ -8,4 +9,4 @@ import account from "./account.js";
 import billing from "./billing.js";
 import tools from "./tools.js";
 import reports from "./reports.js";
-export default { ...editor, ...freePlan, ...navigation, ...setup, ...admin, ...account, ...billing, ...tools, ...reports };
+export default { ...settings, ...editor, ...freePlan, ...navigation, ...setup, ...admin, ...account, ...billing, ...tools, ...reports };

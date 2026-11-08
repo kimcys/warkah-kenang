@@ -168,4 +168,16 @@ leave retryable records/pointers, and the next job can finish interrupted cleanu
 wedding, event, billing and entitlement records remain. Paid-cover and soft-delete recovery
 retention remain as before. Server cleanup does not erase copies already saved on devices.
 Local `wrangler dev` does not automatically run scheduled jobs; deletion is exercised in the
-isolated test Worker, not against the developer’s existing uploaded content. Nothing is deployed.
+isolated test Worker, not against the developer’s existing uploaded content. Releases use
+`npm run deploy:edge` from `main`; migration 0013 enables the existing free entitlements without
+deleting memories or changing saved approval settings.
+
+
+### Couple settings
+
+The settings page groups controls by their purpose: submissions and approval, camera frames,
+thank-you message, venue screen and couple photos. Each section shows the last confirmed values;
+drafts have an unsaved marker. Approval saves immediately. Frames, venue-screen settings and the
+thank-you message use explicit Save changes, discard and retry controls. The cream paper colour
+is shared by all palettes, including custom colours. See `docs/settings-experience.md` for behaviour
+and validation details.

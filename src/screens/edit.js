@@ -3,7 +3,7 @@ import { managementReturnPath } from "../lib/dashboard-navigation.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { isSignedOut, todayMyt } from "../lib/account-form.js";
 import { editError, validateEventEdit, validateWeddingEdit } from "../lib/edit-form.js";
-import { PALETTE_REFERENCES, REFERENCE_PALETTE_IDS, THEME_LABELS, THEME_PRESETS, deriveTheme, inkProblem } from "../lib/themes.js";
+import { PALETTE_REFERENCES, REFERENCE_PALETTE_IDS, THEME_LABELS, THEME_PAPER, THEME_PRESETS, deriveTheme, inkProblem } from "../lib/themes.js";
 import { cropCover } from "./cover-crop.js";
 import { confirmDialog } from "../lib/confirm.js";
 import { t } from "../lib/i18n.js";
@@ -105,7 +105,7 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
   };
   customBox.append(colourInput("ink", t("Warna utama (latar gelap)")), colourInput("accent", t("Warna aksen")), inkProblemEl);
   const paletteStrip = (name, th) => {
-    const colours = PALETTE_REFERENCES[name]?.swatches || [th.ink, th.accent, th.soft, th.paper];
+    const colours = PALETTE_REFERENCES[name]?.swatches || [th.ink, th.accent, th.soft, THEME_PAPER];
     return h("span", { class: "ed-palette-strip", "aria-hidden": "true" }, ...colours.map(colour => h("span", { style: `background:${colour}` })));
   };
   const paletteRow = (name) => {

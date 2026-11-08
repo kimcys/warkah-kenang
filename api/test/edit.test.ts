@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import { LEGACY_THEME_PRESETS, PALETTE_REFERENCES, REFERENCE_PALETTE_IDS, THEME_PRESETS as SHARED_PRESETS } from "../../shared/themes";
+import { THEME_PAPER, LEGACY_THEME_PRESETS, PALETTE_REFERENCES, REFERENCE_PALETTE_IDS, THEME_PRESETS as SHARED_PRESETS } from "../../shared/themes";
 import { THEME_PRESETS } from "../../src/lib/themes.js";
 import { editError, validateEventEdit, validateWeddingEdit } from "../../src/lib/edit-form.js";
 import { grantPackage } from "../src/lib/entitlements";
@@ -49,6 +49,11 @@ describe("validateEventEdit", () => {
 
 describe("theme presets", () => {
   it("are the same in the app and the API", () => expect(THEME_PRESETS).toEqual(SHARED_PRESETS));
+  it("keeps the same cream paper for every selectable palette and custom colour", () => {
+    expect(THEME_PAPER).toBe("#F5EDE0");
+    for (const theme of Object.values(THEME_PRESETS)) expect(theme.paper).toBe(THEME_PAPER);
+    for (const ink of ["#264E34", "#9B4C74", "#466A91"]) expect(deriveTheme({ ink, accent: "#DB6BA3" }).paper).toBe(THEME_PAPER);
+  });
 });
 
 describe("editing through the real API", () => {

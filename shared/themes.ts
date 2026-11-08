@@ -19,8 +19,11 @@ export interface Theme {
   decoration: Decoration;
 }
 
+/** Shared cream paper across all palette choices. */
+export const THEME_PAPER = "#F5EDE0";
+
 /** Colours from events/demo.json. */
-export const DEFAULT_THEME: Theme = { name: "royal-gold", ink: "#6B2119", accent: "#B98A3E", soft: "#E0C9A0", paper: "#F5EDE0", layout: "framed", decoration: "minimal" };
+export const DEFAULT_THEME: Theme = { name: "royal-gold", ink: "#6B2119", accent: "#B98A3E", soft: "#E0C9A0", paper: THEME_PAPER, layout: "framed", decoration: "minimal" };
 
 /** Approximate swatches sampled from the supplied JPEG references; see docs/palette-reference.md. */
 export const PALETTE_REFERENCES = {
@@ -41,18 +44,18 @@ export const PALETTE_REFERENCES = {
 /** Available in the picker. Saved weddings are never migrated automatically. */
 export const THEME_PRESETS: Record<SelectableThemeName, Theme> = {
   "royal-gold": DEFAULT_THEME,
-  "palette-evermore": { name: "palette-evermore", ink: "#3D2F2F", accent: "#DD793E", soft: "#AA9E88", paper: "#F7F7F6", layout: "framed", decoration: "minimal" },
-  "palette-lover": { name: "palette-lover", ink: "#9B4C74", accent: "#DB6BA3", soft: "#FBE7E8", paper: "#FEFCF9", layout: "framed", decoration: "minimal" },
-  "palette-midnights": { name: "palette-midnights", ink: "#282735", accent: "#6F9FAB", soft: "#BBB1A8", paper: "#FBFBFB", layout: "framed", decoration: "minimal" },
-  "palette-speak-now": { name: "palette-speak-now", ink: "#47263B", accent: "#A866A4", soft: "#B392BB", paper: "#F3EAF2", layout: "framed", decoration: "minimal" },
-  "palette-taylor-swift": { name: "palette-taylor-swift", ink: "#264E34", accent: "#008B42", soft: "#81C7A9", paper: "#ECF6F4", layout: "framed", decoration: "minimal" },
-  "palette-reputation": { name: "palette-reputation", ink: "#28282A", accent: "#7F7D80", soft: "#E4E3DE", paper: "#FDFEFF", layout: "framed", decoration: "minimal" },
-  "palette-fearless": { name: "palette-fearless", ink: "#6F4821", accent: "#C19652", soft: "#EDE1A5", paper: "#FEFCF7", layout: "framed", decoration: "minimal" },
-  "palette-1989": { name: "palette-1989", ink: "#466A91", accent: "#7098BB", soft: "#E8EEF2", paper: "#F5F6F8", layout: "framed", decoration: "minimal" },
-  "palette-red": { name: "palette-red", ink: "#65232D", accent: "#CA4234", soft: "#C1A389", paper: "#F7F4F2", layout: "framed", decoration: "minimal" },
-  "palette-folklore": { name: "palette-folklore", ink: "#3F3E3C", accent: "#686868", soft: "#C5C5C5", paper: "#F9F9F8", layout: "framed", decoration: "minimal" },
-  "palette-showgirl": { name: "palette-showgirl", ink: "#B92928", accent: "#FF894C", soft: "#D5E8E6", paper: "#FAFCFB", layout: "framed", decoration: "minimal" },
-  "palette-poets-department": { name: "palette-poets-department", ink: "#33292A", accent: "#96887B", soft: "#D8CFC8", paper: "#FDFDFC", layout: "framed", decoration: "minimal" }
+  "palette-evermore": { name: "palette-evermore", ink: "#3D2F2F", accent: "#DD793E", soft: "#AA9E88", paper: THEME_PAPER, layout: "framed", decoration: "minimal" },
+  "palette-lover": { name: "palette-lover", ink: "#9B4C74", accent: "#DB6BA3", soft: "#FBE7E8", paper: THEME_PAPER, layout: "framed", decoration: "minimal" },
+  "palette-midnights": { name: "palette-midnights", ink: "#282735", accent: "#6F9FAB", soft: "#BBB1A8", paper: THEME_PAPER, layout: "framed", decoration: "minimal" },
+  "palette-speak-now": { name: "palette-speak-now", ink: "#47263B", accent: "#A866A4", soft: "#B392BB", paper: THEME_PAPER, layout: "framed", decoration: "minimal" },
+  "palette-taylor-swift": { name: "palette-taylor-swift", ink: "#264E34", accent: "#008B42", soft: "#81C7A9", paper: THEME_PAPER, layout: "framed", decoration: "minimal" },
+  "palette-reputation": { name: "palette-reputation", ink: "#28282A", accent: "#7F7D80", soft: "#E4E3DE", paper: THEME_PAPER, layout: "framed", decoration: "minimal" },
+  "palette-fearless": { name: "palette-fearless", ink: "#6F4821", accent: "#C19652", soft: "#EDE1A5", paper: THEME_PAPER, layout: "framed", decoration: "minimal" },
+  "palette-1989": { name: "palette-1989", ink: "#466A91", accent: "#7098BB", soft: "#E8EEF2", paper: THEME_PAPER, layout: "framed", decoration: "minimal" },
+  "palette-red": { name: "palette-red", ink: "#65232D", accent: "#CA4234", soft: "#C1A389", paper: THEME_PAPER, layout: "framed", decoration: "minimal" },
+  "palette-folklore": { name: "palette-folklore", ink: "#3F3E3C", accent: "#686868", soft: "#C5C5C5", paper: THEME_PAPER, layout: "framed", decoration: "minimal" },
+  "palette-showgirl": { name: "palette-showgirl", ink: "#B92928", accent: "#FF894C", soft: "#D5E8E6", paper: THEME_PAPER, layout: "framed", decoration: "minimal" },
+  "palette-poets-department": { name: "palette-poets-department", ink: "#33292A", accent: "#96887B", soft: "#D8CFC8", paper: THEME_PAPER, layout: "framed", decoration: "minimal" }
 };
 
 /** Compatibility only: keep old colours and names valid for editing and undo. */

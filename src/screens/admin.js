@@ -1,5 +1,6 @@
 import { DASHBOARD_SECTIONS, accountEventPath, dashboardPath, eventEditorPath, eventToolPath, guestPreviewPath, screenPreviewPath } from "../lib/dashboard-navigation.js";
 import { setupChecklist } from "../lib/setup-checklist.js";
+import { createSettingEditor } from "../lib/settings-editor.js";
 import { createApprovalSetting } from "../lib/approval-setting.js";
 import { demoNotice } from "../lib/demo-notice.js";
 import { h, icon, toast } from "../lib/dom.js";
@@ -71,6 +72,8 @@ function adminPage({ event, slug, go, mount }) {
   let updateApproval = null;
   let quizDraft = null;
   let quizOpen = 0;
+  let settingsView = null;
+  const settingsGroups = new Map();
 
   const settings = () => store.getSettings(slug);
   const approved = () => all.filter((m) => bucketOf(m) === "approved");
@@ -532,96 +535,112 @@ function adminPage({ event, slug, go, mount }) {
       : h("p", { class: "muted" }, t("Belum ada nota suara yang diluluskan.")));
   }
 
-  /* ---------- Tetapan ---------- */
-  /* ---------- live wall: how the screen at the event looks and plays ---------- */
-  let wallDraft = null;
-  function wallSection() {
-    wallDraft ||= normalizeWall(event.wall);
-    const body = h("div", { class: "wall-set" });
-    const err = h("p", { class: "err center", role: "alert" });
-    let savedWall = normalizeWall(event.wall);
-    let saveTimer = 0;
-    // Changes save by themselves half a second after the last one; the music address is only saved once it is valid. Each can be undone.
-    const queueSave = () => {
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(async () => {
-        err.textContent = "";
-        if (!checkMusic()) { err.textContent = t("Betulkan alamat muzik, atau kosongkannya."); return; }
-        const next = normalizeWall(wallDraft), prev = savedWall;
-        if (JSON.stringify(next) === JSON.stringify(prev)) return;
-        try {
-          await store.setSettings(slug, { wall: next });
-          event.wall = next; savedWall = next;
-          toast(t("Paparan disimpan"));
-          offerUndo(t("Paparan disimpan"), async () => { await store.setSettings(slug, { wall: prev }); event.wall = prev; savedWall = prev; wallDraft = prev; draw(); });
-        } catch (e) { console.error(e); err.textContent = t("Tidak dapat menyimpan. Cuba lagi."); }
-      }, 500);
-    };
-    const set = (patch) => { wallDraft = { ...wallDraft, ...patch }; draw(); queueSave(); };
-    const musicInput = h("input", { type: "url", inputmode: "url", maxlength: 200, placeholder: "https://www.youtube.com/playlist?list=…", value: wallDraft.musicUrl, autocomplete: "off", spellcheck: "false" });
-    const musicNote = h("span", { class: "muted" });
-    const checkMusic = () => {
-      const v = musicInput.value.trim();
-      if (!v) { musicNote.textContent = t("Tiada muzik."); musicNote.className = "muted"; return true; }
-      const p = parseYouTube(v);
-      musicNote.textContent = p ? (p.kind === "playlist" ? t("Senarai main YouTube dikesan.") : t("Video YouTube dikesan (diulang).")) : t("Alamat ini bukan pautan YouTube yang sah.");
-      musicNote.className = p ? "muted" : "err";
-      return Boolean(p);
-    };
-    musicInput.addEventListener("input", () => { checkMusic(); wallDraft = { ...wallDraft, musicUrl: musicInput.value.trim() }; queueSave(); });
-    const toggle = (key, label) => h("label", { class: "consent slim" },
-      h("input", { type: "checkbox", checked: wallDraft[key], onchange: (e) => { wallDraft = { ...wallDraft, [key]: e.target.checked }; queueSave(); } }), h("span", {}, label));
-    function draw() {
-      body.replaceChildren(
-        h("p", { class: "eyebrow section-label" }, t("Susun atur")),
-        h("div", { class: "choices", role: "radiogroup" }, WALL_LAYOUTS.map(([id, title, sub]) =>
-          h("button", { class: `choice${wallDraft.layout === id ? " on" : ""}`, role: "radio", "aria-checked": String(wallDraft.layout === id), onclick: () => set({ layout: id }) },
-            h("span", { class: "radio" + (wallDraft.layout === id ? " on" : "") }, wallDraft.layout === id ? icon("check") : null), h("div", {}, h("strong", {}, t(title)), h("span", {}, t(sub)))))),
-        h("p", { class: "eyebrow section-label" }, t("Kelajuan")),
-        h("div", { class: "chips" }, WALL_SECONDS.map((n) => h("button", { class: wallDraft.seconds === n ? "on" : "", "aria-pressed": String(wallDraft.seconds === n), onclick: () => set({ seconds: n }) }, t("{n} saat", { n })))),
-        h("div", { class: "qrs-toggles" }, toggle("showWishes", t("Papar ucapan bertulis")), toggle("showQr", t("Papar kod QR di bucu")), toggle("showTicker", t("Papar baris \"siapa baru menambah\""))),
-        h("label", { class: "field flat" }, t("Muzik latar (pilihan)"), musicInput, musicNote));
-      checkMusic();
+  /* ---------- Tetapan: purpose first, then the controls ---------- */
+  function updateSettingsSummary(id, text, state) {
+    const summary = settingsGroups.get(id);
+    if (!summary) return;
+    summary.replaceChildren(text);
+    if (state?.dirty) summary.append(h("span", { class: "settings-unsaved" }, state.phase === "saving" ? t("Menyimpan…") : t("Perubahan belum disahkan")));
+  }
+  function settingsGroup(id, title, description, current, ...content) {
+    const state = h("span", { class: "settings-current" }, current);
+    settingsGroups.set(id, state);
+    return h("details", { class: "settings-section", id: `settings-${id}`, open: location.hash === `#settings-${id}` || (id === "submissions" && location.hash === "#approval-settings") },
+      h("summary", {}, h("span", { class: "settings-heading" }, h("h2", {}, title), h("span", { class: "muted" }, description)), state),
+      h("div", { class: "settings-content" }, ...content));
+  }
+  function settingSave({ initial, write, label }) {
+    const status = h("p", { class: "settings-save-status", role: "status", "aria-live": "polite" });
+    let update = () => {};
+    const model = createSettingEditor({ initial, save: write, onChange: state => { refresh(); update(state); } });
+    const save = h("button", { type: "button", class: "btn primary slim", onclick: async () => {
+      const before = model.state.saved;
+      if (await model.save()) offerUndo(label, async () => { if (!(await model.restore(before))) throw new Error("setting_busy"); });
+    } }, t("Simpan perubahan"));
+    const reset = h("button", { type: "button", class: "linkbtn", onclick: () => model.reset() }, t("Batal perubahan"));
+    function refresh() {
+      const state = model.state;
+      status.dataset.state = state.phase;
+      status.textContent = state.phase === "saving" ? t("Menyimpan…") : state.phase === "dirty" ? t("Perubahan belum disimpan.")
+        : state.phase === "error" ? (state.error?.code === "frame_limit" ? t("Pakej anda membenarkan bilangan bingkai yang lebih sedikit.") : t("Simpanan belum disahkan. Perubahan anda dikekalkan. Cuba simpan semula."))
+        : state.phase === "saved" ? t("Disimpan") : t("Tetapan semasa. Tiada perubahan belum disimpan.");
+      save.disabled = !state.dirty || state.phase === "saving";
+      save.textContent = state.phase === "saving" ? t("Menyimpan…") : state.phase === "error" ? t("Cuba simpan semula") : t("Simpan perubahan");
+      reset.hidden = !state.dirty; reset.disabled = state.phase === "saving";
     }
-    draw();
+    refresh();
+    return { model, node: h("div", { class: "settings-save" }, status, h("div", { class: "btnrow" }, save, reset)), bind: fn => { update = fn; fn(model.state); } };
+  }
+
+  /* The venue screen is automatic; these settings never change manual guest browsing. */
+  function wallSection() {
+    const initial = normalizeWall(event.wall);
+    const editor = settingSave({ initial, label: t("Paparan disimpan"), write: async next => { await store.setSettings(slug, { wall: next }); event.wall = next; } });
+    const controls = h("fieldset", { class: "settings-controls" });
+    const radios = WALL_LAYOUTS.map(([id, title, sub]) => {
+      const input = h("input", { type: "radio", name: `screen-layout-${slug}`, value: id, onchange: () => editor.model.edit({ ...editor.model.state.draft, layout: id }) });
+      return { id, input, node: h("label", { class: "settings-layout" }, h("span", { class: `settings-layout-sketch ${id}`, "aria-hidden": "true" }, h("i"), h("i"), h("i")),
+        h("span", { class: "settings-layout-title" }, input, h("strong", {}, t(title))), h("span", { class: "muted" }, t(sub))) };
+    });
+    const seconds = h("select", { id: `screen-seconds-${slug}`, onchange: () => editor.model.edit({ ...editor.model.state.draft, seconds: Number(seconds.value) }) },
+      ...WALL_SECONDS.map(n => h("option", { value: n }, t("{n} saat", { n }))));
+    const toggles = [];
+    const toggle = (key, label, hint) => {
+      const input = h("input", { type: "checkbox", onchange: () => editor.model.edit({ ...editor.model.state.draft, [key]: input.checked }) });
+      toggles.push({ key, input });
+      return h("label", { class: "settings-toggle" }, input, h("span", {}, h("strong", {}, label), h("span", { class: "muted" }, hint)));
+    };
+    const musicNote = h("span", { class: "muted", id: `screen-music-note-${slug}` });
+    const music = h("input", { type: "url", inputmode: "url", maxlength: 200, autocomplete: "off", spellcheck: "false", placeholder: "https://www.youtube.com/watch?v=…", "aria-describedby": musicNote.id });
+    const checkMusic = () => {
+      const v = music.value.trim(); const parsed = !v || parseYouTube(v);
+      music.setCustomValidity(parsed ? "" : t("Alamat ini bukan pautan YouTube yang sah."));
+      music.setAttribute("aria-invalid", String(!parsed));
+      musicNote.className = parsed ? "muted" : "err";
+      musicNote.textContent = !v ? t("Tiada muzik.") : parsed ? t("Pautan YouTube sah. Muzik bermula selepas anda menekan Mula pada skrin.") : t("Alamat ini bukan pautan YouTube yang sah.");
+      return Boolean(parsed);
+    };
+    music.addEventListener("input", () => { checkMusic(); editor.model.edit({ ...editor.model.state.draft, musicUrl: music.value.trim() }); });
+    // Validation happens before the shared Save handler, so an invalid address never reaches storage.
+    editor.node.addEventListener("click", e => { if (e.target.closest(".btn.primary") && !checkMusic()) { e.stopImmediatePropagation(); e.preventDefault(); music.reportValidity(); } }, true);
+    const musicDetails = h("details", { class: "settings-help" }, h("summary", {}, t("Muzik latar (pilihan)")),
+      h("p", { class: "muted" }, t("Gunakan pautan video atau senarai main YouTube. Pelayar mungkin memerlukan sentuhan untuk memainkan audio.")),
+      h("label", { class: "field flat" }, t("Pautan YouTube"), music, musicNote));
+    musicDetails.open = Boolean(initial.musicUrl);
+    controls.append(
+      h("legend", {}, t("Susun atur pada TV atau projektor")), h("div", { class: "settings-layouts" }, ...radios.map(r => r.node)),
+      h("label", { class: "field flat settings-timing" }, t("Masa antara pertukaran kenangan"), seconds, h("span", { class: "muted" }, t("Tempoh asas pertukaran automatik pada skrin majlis. Tetamu masih boleh melayari galeri secara manual."))),
+      h("div", { class: "settings-toggles" },
+        toggle("showWishes", t("Papar ucapan bertulis"), t("Sertakan kiriman teks dalam giliran paparan.")),
+        toggle("showQr", t("Papar kod QR di bucu"), t("Tetamu boleh mengimbas skrin untuk menghantar kenangan.")),
+        toggle("showTicker", t("Papar baris \"siapa baru menambah\""), t("Tunjukkan nama penghantar kenangan terkini di bahagian bawah skrin."))), musicDetails);
+    editor.bind(state => {
+      controls.disabled = state.phase === "saving";
+      radios.forEach(r => { r.input.checked = r.id === state.draft.layout; r.node.classList.toggle("on", r.input.checked); });
+      seconds.value = state.draft.seconds; toggles.forEach(({ key, input }) => { input.checked = state.draft[key]; });
+      if (music.value !== state.draft.musicUrl) music.value = state.draft.musicUrl;
+      checkMusic();
+      const wall = state.saved;
+      updateSettingsSummary("screen", `${t(WALL_LAYOUTS.find(([id]) => id === wall.layout)[1])} · ${t("{n} saat", { n: wall.seconds })}`, state);
+    });
     const url = `${location.origin}/${slug}/slideshow`;
-    return section(t("Live Wall (skrin di majlis)"),
-      h("p", { class: "muted" }, t("Buka halaman ini pada TV, projektor atau komputer riba yang disambung ke skrin. Tekan Mula sekali: ia terus skrin penuh, kekal hidup dan memainkan muzik.")),
-      body, err,
-      h("div", { class: "btnrow" },
-        h("a", { class: "btn light slim", href: screenPreviewPath(slug, tab), target: "_blank", rel: "noopener" }, t("Buka paparan")),
-        h("button", { class: "btn light slim", onclick: async () => { try { await navigator.clipboard.writeText(url); toast(t("Pautan disalin")); } catch { toast(t("Tidak dapat menyalin pautan.")); } } }, t("Salin pautan"))),
-      h("p", { class: "muted" }, t("Disimpan sendiri. Perubahan sampai ke skrin selepas halaman dimuat semula. Tekan F untuk skrin penuh.")));
+    return h("div", { class: "settings-screen" },
+      h("p", { class: "settings-explainer" }, t("Skrin majlis memainkan kenangan secara automatik. Galeri tetamu kekal manual, dengan kapsyen, reaksi dan komen.")),
+      controls, editor.node,
+      h("div", { class: "settings-preview-link" }, h("a", { class: "btn light slim", href: screenPreviewPath(slug, "tetapan"), target: "_blank", rel: "noopener" }, icon("expand"), t("Pratonton skrin majlis")),
+        h("button", { type: "button", class: "linkbtn", onclick: async () => { try { await navigator.clipboard.writeText(url); toast(t("Pautan disalin")); } catch { toast(t("Tidak dapat menyalin pautan.")); } } }, t("Salin pautan"))),
+      h("p", { class: "muted" }, t("Simpan dahulu, kemudian muat semula skrin yang sudah dibuka. Pratonton dibuka dalam tab baharu; tekan Mula pada TV atau projektor.")));
   }
 
   /* ---------- camera frames: which ones guests can use, and in what order ---------- */
   // Each frame is drawn on a stand-in photo so the couple sees it before any guest has sent one. The first enabled frame is where a guest starts.
   const frameSamples = new Map();
-  let frameDraft = null;
   function framesSection() {
     const cap = event.framesCap ?? null;
-    frameDraft ||= effectiveFrames(event.frameIds, null);
-    const body = h("div", { class: "frame-grid" });
-    const err = h("p", { class: "err center", role: "alert" });
-    let savedFrames = [...frameDraft];
-    let framesTimer = 0;
-    const queueFrames = () => {
-      clearTimeout(framesTimer);
-      framesTimer = setTimeout(async () => {
-        err.textContent = "";
-        const next = [...frameDraft], prev = [...savedFrames];
-        if (JSON.stringify(next) === JSON.stringify(prev)) return;
-        try {
-          await store.setSettings(slug, { frames: next });
-          event.frameIds = next; savedFrames = next;
-          toast(t("Bingkai disimpan"));
-          offerUndo(t("Bingkai disimpan"), async () => { await store.setSettings(slug, { frames: prev }); event.frameIds = prev; savedFrames = prev; frameDraft = [...prev]; draw(); });
-        } catch (e) {
-          console.error(e);
-          err.textContent = e.code === "frame_limit" ? t("Pakej anda membenarkan bilangan bingkai yang lebih sedikit.") : t("Tidak dapat menyimpan. Cuba lagi.");
-        }
-      }, 500);
-    };
+    let frameDraft = effectiveFrames(event.frameIds, null);
+    const body = h("div", { class: "settings-frames" });
+    const editor = settingSave({ initial: frameDraft, label: t("Bingkai disimpan"), write: async next => { await store.setSettings(slug, { frames: next }); event.frameIds = [...next]; } });
+    const queueFrames = () => editor.model.edit(frameDraft);
     const singles = () => frameDraft.filter((f) => !isStripFrame(f));
     const move = (id, by) => {
       const i = frameDraft.indexOf(id), j = i + by;
@@ -630,7 +649,7 @@ function adminPage({ event, slug, go, mount }) {
       draw(); queueFrames();
     };
     const thumb = (id) => {
-      const img = h("img", { class: "frame-thumb", alt: "", width: 120 });
+      const img = h("img", { class: "frame-thumb", alt: "", width: 120, loading: "lazy" });
       const url = frameSamples.get(id);
       if (url) img.src = url;
       else (id === "custom" && !event.frameOverlayUrl ? frameGuide() : frameSample(id, event)).then((blob) => { const u = URL.createObjectURL(blob); frameSamples.set(id, u); img.src = u; }).catch((e) => console.error("frame sample", e));
@@ -668,7 +687,7 @@ function adminPage({ event, slug, go, mount }) {
             await store.removeFrameOverlay(slug);
             const fresh = await store.loadEventConfig(slug, { fresh: true }); // the server also took it out of the chosen frames
             event.frameOverlayUrl = fresh?.frameOverlayUrl || null; event.frameIds = fresh?.frameIds || event.frameIds;
-            frameDraft = effectiveFrames(event.frameIds, null); frameSamples.delete("custom");
+            frameDraft = effectiveFrames(event.frameIds, null); editor.model.replace(frameDraft); frameSamples.delete("custom");
             toast(t("Bingkai dibuang")); draw();
           } catch (e) { console.error(e); overlayMsg.textContent = t("Tidak dapat membuang. Cuba lagi."); }
         } }, t("Buang")) : null,
@@ -679,46 +698,89 @@ function adminPage({ event, slug, go, mount }) {
       const atCap = cap !== null && frameDraft.length >= cap;
       const lastSingle = on && !isStripFrame(id) && singles().length === 1;
       const noOverlay = id === "custom" && !event.frameOverlayUrl;
-      const toggle = h("button", { class: `btn slim ${on ? "light" : "primary"}`, disabled: on ? lastSingle : (atCap || noOverlay), onclick: () => {
+      const toggle = h("button", { type: "button", "data-frame-action": "toggle", class: `btn slim ${on ? "light" : "primary"}`, disabled: on ? lastSingle : (atCap || noOverlay), onclick: () => {
         frameDraft = on ? frameDraft.filter((f) => f !== id) : [...frameDraft, id];
         draw(); queueFrames();
       } }, on ? t("Berhenti guna") : t("Guna"));
       const pos = frameDraft.indexOf(id);
-      return h("article", { class: `frame-card${on ? " on" : ""}` },
+      return h("article", { class: `frame-card${on ? " on" : ""}`, "data-frame": id },
         thumb(id),
         h("div", { class: "frame-info" },
           h("strong", {}, t(FRAME_NAMES[id]), pos === 0 ? h("span", { class: "frame-first" }, t("Utama")) : null),
           h("span", { class: "muted" }, t(FRAME_BLURBS[id])),
           id === "custom" ? overlayControls() : null),
         h("div", { class: "btnrow" }, toggle,
-          on ? h("button", { class: "iconbtn", "aria-label": t("Naikkan {name}", { name: t(FRAME_NAMES[id]) }), disabled: pos === 0, onclick: () => move(id, -1) }, "↑") : null,
-          on ? h("button", { class: "iconbtn", "aria-label": t("Turunkan {name}", { name: t(FRAME_NAMES[id]) }), disabled: pos === frameDraft.length - 1, onclick: () => move(id, 1) }, "↓") : null));
+          on ? h("button", { type: "button", "data-frame-action": "up", class: "iconbtn", "aria-label": t("Naikkan {name}", { name: t(FRAME_NAMES[id]) }), disabled: pos === 0, onclick: () => move(id, -1) }, "↑") : null,
+          on ? h("button", { type: "button", "data-frame-action": "down", class: "iconbtn", "aria-label": t("Turunkan {name}", { name: t(FRAME_NAMES[id]) }), disabled: pos === frameDraft.length - 1, onclick: () => move(id, 1) }, "↓") : null));
     };
+    const available = h("details", { class: "settings-help settings-frame-library" }, h("summary", {}, t("Tambah bingkai lain")), h("div", { class: "frame-grid" }));
+    const selected = h("div", { class: "frame-grid settings-selected-frames" });
+    const count = h("p", { class: "muted", role: "status" });
+    const frameControls = h("fieldset", { class: "settings-controls" }, h("legend", {}, t("Bingkai yang tetamu boleh pilih")), count, selected, available);
     function draw() {
-      body.replaceChildren(...[...frameDraft, ...FRAME_IDS.filter((f) => !frameDraft.includes(f))].map(card));
+      const focused = document.activeElement;
+      const focusedId = focused?.closest("[data-frame]")?.dataset.frame;
+      const action = focused?.dataset.frameAction;
+      const hadFocus = focused && frameControls.contains(focused);
+      selected.replaceChildren(...frameDraft.map(card));
+      if (available.open) available.querySelector(".frame-grid").replaceChildren(...FRAME_IDS.filter(f => !frameDraft.includes(f)).map(card));
+      count.textContent = t("{n} bingkai dipilih. Yang pertama ialah pilihan awal tetamu.", { n: frameDraft.length });
+      if (hadFocus && focusedId) {
+        const card = frameControls.querySelector(`[data-frame="${focusedId}"]`);
+        const target = card?.querySelector(`[data-frame-action="${action}"]:not(:disabled)`) || card?.querySelector("button:not(:disabled)") || available.querySelector("summary");
+        target?.focus({ preventScroll: true });
+      }
     }
-    draw();
-    return section(t("Bingkai kamera"),
+    available.addEventListener("toggle", () => { if (available.open) draw(); });
+    editor.bind(state => {
+      frameControls.disabled = state.phase === "saving";
+      const changed = JSON.stringify(frameDraft) !== JSON.stringify(state.draft);
+      frameDraft = [...state.draft];
+      if (changed || !selected.childNodes.length) draw();
+      updateSettingsSummary("frames", t("{n} bingkai · Utama: {name}", { n: state.saved.length, name: t(FRAME_NAMES[state.saved[0]]) }), state);
+    });
+    body.append(frameControls);
+    return h("div", {},
+      h("p", { class: "settings-explainer" }, t("Bingkai menghias gambar yang dihantar tetamu. Mengubah pilihan ini tidak mengubah gambar yang sudah dihantar.")),
       h("p", { class: "muted" }, cap === null ? t("Pilih bingkai yang boleh digunakan tetamu. Yang pertama ialah pilihan awal mereka.") : t("Pakej anda membenarkan {n} bingkai. Naik taraf untuk semua bingkai.", { n: cap })),
-      body, err,
-      h("div", { class: "btnrow" }, h("button", { class: "btn light slim", onclick: () => window.open(`/${slug}/create`, "_blank", "noopener") }, t("Cuba sebagai tetamu"))),
-      h("p", { class: "muted" }, t("Disimpan sendiri. Perubahan sampai kepada tetamu dalam masa kira-kira 30 saat.")));
+      h("p", { class: "muted" }, t("Sekurang-kurangnya satu bingkai gambar tunggal mesti kekal. Gunakan anak panah untuk menukar susunan.")),
+      body, editor.node,
+      h("a", { class: "link settings-guest-camera", href: `/${slug}/create`, target: "_blank", rel: "noopener" }, t("Cuba sebagai tetamu")),
+      h("p", { class: "muted" }, t("Simpan pilihan sebelum membuka kamera tetamu. Tetamu yang sudah membuka kamera perlu memuat semula halaman.")));
   }
 
   function uploadsSection() {
-    const open = event.uploadsOpen !== false;
-    const flip = async () => {
+    const expired = Number.isFinite(expiresAt(event)) && expiresAt(event) <= Date.now();
+    let open = event.uploadsOpen !== false, busy = false;
+    const description = h("p", { class: "muted" });
+    const status = h("p", { class: "settings-save-status", role: "status" });
+    const button = h("button", { type: "button", class: "btn light slim", onclick: async () => {
+      if (busy || expired) return;
       if (open && !(await confirmDialog({ title: t("Tutup muat naik?"), text: t("Tetamu tidak akan dapat menghantar kenangan baharu sehingga anda membukanya semula. Dinding kenangan masih boleh dilihat."), confirmLabel: t("Tutup muat naik"), danger: true }))) return;
+      busy = true; draw(); status.textContent = t("Menyimpan…");
       try {
-        await store.setUploadsOpen(slug, !open);
-        event.uploadsOpen = !open;
-        toast(open ? t("Muat naik ditutup") : t("Muat naik dibuka semula"));
-        render();
-      } catch (err) { console.error(err); toast(t("Tidak dapat menukar. Cuba lagi.")); }
-    };
-    return section(t("Muat naik tetamu"),
-      h("p", { class: "muted" }, open ? t("Tetamu boleh menghantar kenangan. Tutup apabila anda mahu berhenti menerima kenangan baharu.") : t("Muat naik ditutup. Tetamu hanya boleh melihat dinding.")),
-      h("button", { class: open ? "btn light slim danger" : "btn light slim", onclick: flip }, open ? t("Tutup muat naik") : t("Buka semula muat naik")));
+        if (slug === "demo") await store.setSettings(slug, { uploadsOpen: !open });
+        else await store.setUploadsOpen(slug, !open);
+        open = !open; event.uploadsOpen = open;
+        status.textContent = open ? t("Muat naik dibuka semula") : t("Muat naik ditutup"); status.dataset.state = "saved";
+        updateSettingsSummary("submissions", submissionSummary());
+      } catch { status.textContent = t("Simpanan belum disahkan. Perubahan anda dikekalkan. Cuba simpan semula."); status.dataset.state = "error"; }
+      finally { busy = false; draw(); }
+    } });
+    function draw() {
+      description.textContent = expired ? t("Tempoh akses majlis telah tamat. Membuka suis ini tidak memanjangkan tempoh akses.")
+        : open ? t("Tetamu boleh menghantar kenangan baharu, tertakluk pada baki ruang pakej dan tempoh akses.") : t("Kiriman baharu dihentikan. Kenangan yang sudah diterbitkan masih boleh dilihat sepanjang tempoh akses.");
+      button.textContent = busy ? t("Menyimpan…") : open ? t("Tutup muat naik") : t("Buka semula muat naik");
+      button.disabled = busy || expired; button.classList.toggle("danger", open);
+    }
+    draw();
+    return h("div", { class: "settings-upload-access" }, h("div", {}, h("h3", {}, t("Muat naik tetamu")), description), button, status);
+  }
+
+  function submissionSummary() {
+    const mode = approvalController?.state.saved || settings().autoApprove;
+    const label = mode === "all" ? t("Paparkan secara automatik") : mode === "text" ? t("Ucapan teks sahaja dipaparkan automatik") : t("Semak sebelum dipaparkan");
+    return `${event.uploadsOpen === false ? t("Kiriman ditutup") : t("Kiriman dibuka")} · ${label}`;
   }
 
   function approvalPanel() {
@@ -748,60 +810,80 @@ function adminPage({ event, slug, go, mount }) {
         : state.phase === "error" ? t("Tidak dapat menyimpan. Tetapan terakhir yang berjaya disimpan masih dipilih. Cuba simpan semula atau pilih pilihan lain.")
         : t("Tetapan semasa. Pilih pilihan lain untuk menyimpan perubahan.");
       retry.hidden = state.phase !== "error";
+      updateSettingsSummary("submissions", submissionSummary());
       example.replaceChildren(h("h3", {}, t("Apa yang tetamu akan lihat")),
         ...(value === "all" ? [h("p", {}, t("Dipaparkan: semua tetamu yang mempunyai akses ke dinding majlis boleh melihat kiriman awam baharu."))]
           : value === "text" ? [h("p", {}, t("Ucapan teks: semua tetamu yang mempunyai akses ke dinding boleh melihatnya terus.")), h("p", {}, t("Gambar dan media lain: penghantar melihat status menunggu pada telefon yang digunakan. Tetamu lain belum boleh melihatnya."))]
           : [h("p", {}, t("Menunggu: penghantar melihat status menunggu pada telefon yang digunakan. Tetamu lain belum boleh melihatnya sehingga anda meluluskan."))]));
     };
     updateApproval();
-    const panel = section(t("Kelulusan kenangan tetamu"), group, saving, retry, example,
-      h("p", { class: "approval-note" }, t("Perubahan ini hanya untuk kiriman baharu. Kenangan yang sudah menunggu mesti diluluskan melalui Semakan.")),
+    const privacy = h("details", { class: "settings-help" }, h("summary", {}, t("Privasi & siapa boleh melihat")),
       h("p", { class: "approval-note" }, t("Kelulusan tidak menjadikan kiriman peribadi terbuka kepada tetamu. Gambar Imbas kembali yang anda tambah sendiri terus diluluskan.")),
       "framesCap" in event ? h("p", { class: "approval-note" }, t("Nota suara dan video peribadi hanya untuk pengantin. Ia tidak masuk giliran semakan awam.")) : null,
       h("p", { class: "approval-note" }, t("Sesiapa yang mempunyai pautan atau kod majlis boleh membuka dinding semasa tempoh akses. Ini bukan tetapan carian atau penyenaraian awam.")));
-    panel.id = "approval-settings";
-    panel.append(h("button", { type: "button", class: "btn light slim", onclick: () => { tab = "persediaan"; render(); window.scrollTo(0, 0); } }, t("Kembali ke persediaan")));
+    const panel = h("div", { class: "settings-approval", id: "approval-settings" },
+      h("p", { class: "settings-autosave-note muted" }, t("Pilihan kelulusan disimpan serta-merta. Kiriman peribadi kekal peribadi.")), group, saving, retry, example,
+      h("p", { class: "approval-note" }, t("Perubahan ini hanya untuk kiriman baharu. Kenangan yang sudah menunggu mesti diluluskan melalui Semakan.")),
+      h("button", { type: "button", class: "linkbtn settings-review-link", onclick: openPending }, t("Semak kenangan")), privacy);
     return panel;
   }
 
   function settingsTab() {
+    // Keep drafts and expanded sections when a moderation refresh or dashboard tab redraws.
+    if (settingsView) return [settingsView];
     const s = settings();
-    const thanks = h("textarea", { rows: 3, maxlength: 240, placeholder: t("Contoh: Terima kasih kerana hadir dan meraikan hari bahagia kami.") }, s.thanks);
-    let savedThanks = s.thanks || "";
-    thanks.addEventListener("change", async () => {
-      const next = thanks.value.trim(), prev = savedThanks;
-      if (next === prev) return;
-      try {
-        await store.setSettings(slug, { thanks: next });
-        savedThanks = next;
-        toast(t("Mesej terima kasih disimpan"));
-        offerUndo(t("Mesej disimpan"), async () => { await store.setSettings(slug, { thanks: prev }); savedThanks = prev; thanks.value = prev; });
-      } catch (err) { console.error(err); toast(t("Tidak dapat menyimpan. Cuba lagi.")); }
+    const thanks = h("textarea", { rows: 4, maxlength: 240, id: `settings-thanks-${slug}`, placeholder: t("Contoh: Terima kasih kerana hadir dan meraikan hari bahagia kami.") }, s.thanks || "");
+    const preview = h("p", { class: "settings-thanks-preview" });
+    const count = h("span", { class: "muted settings-character-count" });
+    const thanksEditor = settingSave({ initial: s.thanks || "", label: t("Mesej disimpan"), write: async next => { await store.setSettings(slug, { thanks: next }); } });
+    thanks.addEventListener("input", () => thanksEditor.model.edit(thanks.value));
+    thanksEditor.bind(state => {
+      thanks.disabled = state.phase === "saving";
+      if (thanks.value !== state.draft) thanks.value = state.draft;
+      preview.textContent = state.draft.trim() || t("Tiada mesej tambahan. Pengesahan kiriman biasa masih dipaparkan.");
+      count.textContent = `${state.draft.length}/240`;
+      updateSettingsSummary("thanks", state.saved.trim() ? t("Mesej sendiri digunakan") : t("Tanpa mesej tambahan"), state);
     });
+    const thanksContent = h("div", {},
+      h("label", { class: "field flat" }, t("Mesej terima kasih (pilihan)"), thanks, count),
+      h("div", { class: "settings-message-preview" }, h("h3", {}, t("Pratonton mesej")), preview),
+      h("p", { class: "muted" }, t("Mesej ini tidak menukar status kiriman. Tetamu masih melihat sama ada kiriman menunggu, peribadi atau diterbitkan.")), thanksEditor.node);
     const laneCaption = h("input", { type: "text", maxlength: 80, placeholder: t("Kapsyen (pilihan), cth. Kali pertama kami berjumpa") });
     const laneFile = h("input", { type: "file", accept: "image/*", hidden: true });
+    const laneStatus = h("p", { class: "settings-save-status", role: "status" });
+    const laneButton = h("button", { type: "button", class: "btn light slim", onclick: () => laneFile.click() }, icon("images"), t("Pilih gambar"));
     laneFile.addEventListener("change", async () => {
-      const file = laneFile.files[0];
-      if (!file) return;
+      const file = laneFile.files[0]; if (!file) return;
+      laneButton.disabled = true; laneCaption.disabled = true; laneStatus.textContent = t("Memuat naik…");
+      const url = URL.createObjectURL(file);
       try {
-        const small = await shrink(URL.createObjectURL(file));
+        const small = await shrink(url);
         const blob = await polaroid({ photo: small.url, event, caption: laneCaption.value.trim() });
         await store.addMemory(slug, { type: "photo", name: `${event.couple.first} & ${event.couple.second}`, message: laneCaption.value.trim(), frame: "polaroid", source: "couple" }, blob, { status: "approved" });
-        laneCaption.value = ""; laneFile.value = ""; toast(t("Ditambah ke dinding")); load();
-      } catch (err) { console.error(err); toast(t("Gambar tidak dapat ditambah")); }
+        laneCaption.value = ""; laneFile.value = ""; laneStatus.textContent = t("Ditambah ke dinding"); load();
+      } catch { laneStatus.textContent = t("Gambar tidak dapat ditambah. Kapsyen anda dikekalkan; cuba pilih gambar semula."); }
+      finally { URL.revokeObjectURL(url); laneButton.disabled = false; laneCaption.disabled = false; }
     });
-    return [
-      approvalPanel(),
-      section(t("Mesej terima kasih"), h("p", { class: "muted" }, t("Dipaparkan kepada tetamu selepas mereka menghantar kenangan. Disimpan sendiri apabila anda selesai menaip.")), thanks),
-      typeof store.setUploadsOpen === "function" ? uploadsSection() : null,
-      typeof store.setSettings === "function" && "framesCap" in event ? wallSection() : null,
-      typeof store.setSettings === "function" && "framesCap" in event ? framesSection() : null,
-      section(t("Imbas kembali"), h("p", { class: "muted" }, t("Tambah gambar lama anda berdua sebelum majlis. Terus muncul di dinding.")), h("label", { class: "field flat" }, t("Kapsyen"), laneCaption),
-        h("button", { class: "btn light slim", onclick: () => laneFile.click() }, icon("images"), t("Pilih gambar")), laneFile),
-      section(null, isSecured(slug)
-        ? h("p", { class: "muted" }, t("Log masuk sebagai {email} · ", { email: store.user?.email || "" }), h("a", { class: "link", href: "#", onclick: async (e) => { e.preventDefault(); await store.signOut(); go("/app"); } }, t("Log keluar")))
-        : h("p", { class: "muted" }, t("Mod demo: tanpa log masuk. Versi sebenar memerlukan log masuk pasangan.")))
-    ];
+    const wall = normalizeWall(event.wall);
+    const frames = effectiveFrames(event.frameIds, null);
+    settingsView = h("div", { class: "settings-page" },
+      h("header", { class: "settings-intro" }, h("p", { class: "eyebrow" }, event.name), h("h1", {}, t("Tetapan majlis")),
+        h("p", { class: "muted" }, t("Buka bahagian yang mahu diubah. Setiap bahagian menerangkan kesannya kepada tetamu atau skrin majlis."))),
+      settingsGroup("submissions", t("Kiriman & kelulusan"), t("Kawal kiriman baharu dan bila ia muncul di galeri tetamu."), submissionSummary(),
+        typeof store.setUploadsOpen === "function" ? uploadsSection() : null, approvalPanel()),
+      typeof store.setSettings === "function" && "framesCap" in event ? settingsGroup("frames", t("Bingkai kamera"), t("Pilihan bingkai semasa tetamu mengambil atau memuat naik gambar."), t("{n} bingkai · Utama: {name}", { n: frames.length, name: t(FRAME_NAMES[frames[0]]) }), framesSection()) : null,
+      settingsGroup("thanks", t("Mesej terima kasih"), t("Ucapan tambahan pada halaman selepas tetamu menghantar kenangan."), s.thanks?.trim() ? t("Mesej sendiri digunakan") : t("Tanpa mesej tambahan"), thanksContent),
+      typeof store.setSettings === "function" && "framesCap" in event ? settingsGroup("screen", t("Skrin majlis"), t("Paparan automatik pada TV atau projektor. Pilihan, jika anda menggunakan skrin."), `${t(WALL_LAYOUTS.find(([id]) => id === wall.layout)[1])} · ${t("{n} saat", { n: wall.seconds })}`, wallSection()) : null,
+      settingsGroup("couple-photos", t("Gambar pasangan"), t("Tambah gambar lama anda berdua sebelum majlis."), t("Terus dipaparkan kepada tetamu"),
+        h("p", { class: "settings-explainer" }, t("Gambar yang anda tambah di sini terus diluluskan untuk dinding awam. Ia menggunakan ruang kiriman pakej, termasuk dalam pelan percuma.")),
+        h("label", { class: "field flat" }, t("Kapsyen"), laneCaption), laneButton, laneFile, laneStatus,
+        h("button", { type: "button", class: "linkbtn", onclick: () => { tab = "semakan"; pendView = "approved"; render(); window.scrollTo(0, 0); } }, t("Lihat atau buang melalui Semakan"))),
+      h("footer", { class: "settings-footer muted" }, isSecured(slug) ? t("Tetapan ini hanya untuk majlis yang sedang dipilih.") : t("Mod demo: perubahan disimpan dalam pelayar ini sahaja.")));
+    if (location.hash) requestAnimationFrame(() => {
+      const target = settingsView.querySelector(`[id="${CSS.escape(location.hash.slice(1))}"]`);
+      if (target) { for (let group = target.closest("details"); group; group = group.parentElement?.closest("details")) group.open = true; target.scrollIntoView({ block: "start", behavior: "instant" }); }
+    });
+    return [settingsView];
   }
 
   const editNotice = h("p", { id: "admin-edit-note", class: "admin-action-note", hidden: canEditEvent },

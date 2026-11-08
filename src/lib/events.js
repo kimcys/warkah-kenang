@@ -2,7 +2,7 @@ import { packageFeatures } from "./packages.js";
 // Event configs. The demo ships inside the app (events/*.json); every real client lives in Firestore at
 // events/<slug>/settings/event, created from the /studio page, so a new couple needs no deploy.
 import { getStore } from "./store.js";
-import { controlBorder } from "./themes.js";
+import { controlBorder, THEME_PAPER } from "./themes.js";
 
 const files = import.meta.glob("../../events/*.json", { eager: true, import: "default" });
 const events = Object.fromEntries(Object.values(files).map((e) => [e.slug, e]));
@@ -15,7 +15,13 @@ export function getEvent(slug) {
 
 /** Bundled event, else the public config (cached for this visit; `fresh` asks the server again, for the couple's own dashboard). null when there is no such event. */
 export async function loadEvent(slug, { fresh = false } = {}) {
-  if (events[slug] && (bundled.has(slug) || !fresh)) return events[slug];
+  if (events[slug] && (bundled.has(slug) || !fresh)) {
+    if (slug === "demo") {
+      const open = getStore().getSettings(slug).uploadsOpen;
+      return { ...events[slug], ...(typeof open === "boolean" ? { uploadsOpen: open } : {}) };
+    }
+    return events[slug];
+  }
   if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(slug)) return null;
   try {
     const config = await getStore().loadEventConfig(slug, { fresh });
@@ -52,7 +58,8 @@ export function resetTheme() {
 }
 
 export function applyTheme(event) {
-  const t = event.theme;
+  // Older saved themes may have tinted paper; presentation always uses the shared cream.
+  const t = { ...event.theme, paper: THEME_PAPER };
   const r = document.documentElement.style;
   r.setProperty("--ink", t.ink);
   r.setProperty("--accent", t.accent);
@@ -62,7 +69,7 @@ export function applyTheme(event) {
   r.setProperty("--c-maroon", t.ink);
   r.setProperty("--c-gold", t.accent);
   r.setProperty("--c-cream", t.paper);
-  r.setProperty("--body-bg", `color-mix(in srgb, ${t.ink} 13%, ${t.paper})`);
+  r.setProperty("--body-bg", THEME_PAPER);
   r.setProperty("--seal-filter", sealFilter(t.ink));
   delete document.body.dataset.deco;
   r.setProperty("--ctl-border", controlBorder(t.ink, t.paper));

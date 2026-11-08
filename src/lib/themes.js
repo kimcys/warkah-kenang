@@ -1,6 +1,6 @@
 import { t } from "./i18n.js";
-import { PALETTE_REFERENCES } from "../../shared/themes.ts";
-export { THEME_PRESETS, LEGACY_THEME_PRESETS, REFERENCE_PALETTE_IDS, PALETTE_REFERENCES, DECORATIONS } from "../../shared/themes.ts";
+import { PALETTE_REFERENCES, THEME_PAPER } from "../../shared/themes.ts";
+export { THEME_PAPER, THEME_PRESETS, LEGACY_THEME_PRESETS, REFERENCE_PALETTE_IDS, PALETTE_REFERENCES, DECORATIONS } from "../../shared/themes.ts";
 export const DECORATION_LABELS = { minimal: "Ringkas", botanical: "Botani", paper: "Kertas", songket: "Songket", floral: "Bunga", geometric: "Geometri", sparkle: "Kilau", lace: "Renda", waves: "Ombak" };
 export const THEME_LABELS = { ...Object.fromEntries(Object.entries(PALETTE_REFERENCES).map(([id, palette]) => [id, palette.label])), "royal-gold": "Emas diraja", lover: "Kasih", glasshouse: "Rumah kaca", "enchanted-garden": "Taman permai", midnight: "Tengah malam", terracotta: "Terakota", custom: "Warna sendiri" };
 
@@ -41,7 +41,7 @@ export const MIN_CONTRAST = 4.5;
 /** A message when the main colour is too light for cream text to be read on it, otherwise "". */
 export const inkProblem = (ink) => (!isHex(ink) ? t("Pilih warna yang sah.") : contrast(ink, ON_INK) < MIN_CONTRAST ? t("Warna utama terlalu cerah: tulisan krim sukar dibaca. Pilih warna yang lebih gelap.") : "");
 
-/** A full theme from the two colours a couple picks: the soft tint and the paper are worked out from them. */
+/** A full theme from the two colours a couple picks: the soft tint is derived, and the paper stays cream. */
 export function deriveTheme({ ink, accent, decoration = "minimal" }) {
-  return { name: "custom", ink: ink.toUpperCase(), accent: accent.toUpperCase(), soft: mix(accent, "#FFFFFF", 0.55), paper: mix(ink, "#FFFFFF", 0.94), layout: "framed", decoration };
+  return { name: "custom", ink: ink.toUpperCase(), accent: accent.toUpperCase(), soft: mix(accent, "#FFFFFF", 0.55), paper: THEME_PAPER, layout: "framed", decoration };
 }

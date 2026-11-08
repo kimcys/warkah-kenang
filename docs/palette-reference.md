@@ -2,7 +2,7 @@
 
 The colour picker uses Royal Gold (unchanged), custom colours, and the twelve nine-colour references supplied in `Archive.zip` (`IMG_5831.JPG`–`IMG_5842.JPG`). The archive is a design reference; its JPEGs are not shipped as app assets.
 
-`shared/themes.ts` is the source of truth for selectable presets and reference swatches, reused by the browser and API validation. Swatches approximate the JPEG colours; they are not official Pantone conversions. Each guest theme uses a dark ink, an accent, a soft colour and a light paper. The lightest reference colour is mixed with white for paper; ink is darkened where necessary for readable cream button text, and soft colours are lightened where needed for text on dark screens. Contrast checks cover all thirteen presets in light and dark modes.
+`shared/themes.ts` is the source of truth for selectable presets and reference swatches, reused by the browser and API validation. Swatches approximate the JPEG colours; they are not official Pantone conversions. Each guest theme uses a dark ink, an accent, a soft colour and the same cream paper (`#F5EDE0`). This shared paper applies to all presets and custom colours, and is also used when rendering older saved themes without rewriting their stored values. Ink is darkened where necessary for readable cream button text, and soft colours are lightened where needed for text on dark screens. Contrast checks cover all thirteen presets in light and dark modes.
 
 | Reference | Palette |
 | --- | --- |
