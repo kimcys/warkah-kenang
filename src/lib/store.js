@@ -22,6 +22,8 @@
 
 import { ALL_REACTIONS, DEFAULT_REACTION, totalReactions, readMine, writeMine } from "./reactions.js";
 import { createApiStore } from "./api-store.js";
+import { DEMO_SLUG, seedDemoSamples } from "./demo-samples.js";
+import { t } from "./i18n.js";
 import { createRouterStore } from "./router-store.js";
 
 const DB = "warkah-kenang";
@@ -58,10 +60,10 @@ const getRecord = (db, id) => new Promise((resolve, reject) => {
   req.onerror = () => reject(req.error);
 });
 
-function createDemoStore() {
+export function createDemoStore() {
   const urls = new Map();
   const toUrl = (m) => {
-    if (!m.blob) return "";
+    if (!m.blob) return m.mediaUrl || "";
     if (!urls.has(m.id)) urls.set(m.id, URL.createObjectURL(m.blob));
     return urls.get(m.id);
   };
@@ -69,6 +71,7 @@ function createDemoStore() {
     mode: "demo",
     async listMemories(slug, { status } = {}) {
       const db = await openDb();
+      await seedDemoSamples(db, slug);
       const all = await new Promise((resolve, reject) => {
         const req = db.transaction(STORE).objectStore(STORE).index("slug").getAll(slug);
         req.onsuccess = () => resolve(req.result);
@@ -77,16 +80,32 @@ function createDemoStore() {
       return all
         .filter((m) => !status || m.status === status)
         .sort((a, b) => b.createdAt - a.createdAt)
-        .map(({ blob, comments, ...m }) => ({ ...m, reactions: m.reactions || (m.hearts ? { [DEFAULT_REACTION]: m.hearts } : {}), mediaUrl: toUrl({ id: m.id, blob }) }));
+        .map(({ blob, comments, ...m }) => ({ ...m, ...(m.sample ? { message: t(m.sampleMessageKey || m.message) } : {}), reactions: m.reactions || (m.hearts ? { [DEFAULT_REACTION]: m.hearts } : {}), mediaUrl: toUrl({ ...m, blob }) }));
     },
-    async addMemory(slug, memory, blob, { status } = {}) {
+    async addMemory(slug, memory, blob, { status = "", receipt = false } = {}) {
       const db = await openDb();
       const id = (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()) + Math.random().toString(16).slice(2);
       const mode = this.getSettings(slug).autoApprove;
       const auto = !status && (mode === "all" || (mode === "text" && memory.type === "message"));
       const record = { ...memory, id, slug, status: status || (auto ? "approved" : "pending"), hearts: 0, reactions: {}, comments: [], createdAt: Date.now(), blob: blob || null };
-      await tx(db, "readwrite", (os) => os.put(record));
-      return id;
+      // A response can be lost after the write. A queued retry keeps its first caption and id.
+      const saved = await new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE, "readwrite");
+        const records = transaction.objectStore(STORE);
+        let result = record;
+        if (memory.clientId) {
+          const request = records.index("slug").getAll(slug);
+          request.onsuccess = () => {
+            const existing = request.result.find((m) => m.clientId === memory.clientId);
+            if (existing) result = existing;
+            else records.add(record);
+          };
+        } else records.add(record);
+        transaction.oncomplete = () => resolve(result);
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
+      });
+      return receipt ? { id: saved.id, status: saved.status, private: Boolean(saved.private), local: true } : saved.id;
     },
     async setStatus(slug, id, status) {
       await this.setStatusMany(slug, [id], status);
@@ -138,10 +157,11 @@ function createDemoStore() {
       const m = await getRecord(db, id);
       if (m) await tx(db, "readwrite", (os) => os.put({ ...m, comments: (m.comments || []).filter((c) => c.id !== commentId) }));
     },
+    async preload(slug) { const db = await openDb(); await seedDemoSamples(db, slug); },
     async loadEventConfig() { return null; },   // the demo store only knows the events bundled in the app
     async findCode() { return null; },
-    getSettings(slug) { return { ...SETTING_DEFAULTS, ...lsGet(`kenang-settings-${slug}`, {}) }; },
-    setSettings(slug, patch) { lsSet(`kenang-settings-${slug}`, { ...this.getSettings(slug), ...patch }); },
+    getSettings(slug) { return { ...SETTING_DEFAULTS, ...(slug === DEMO_SLUG ? { autoApprove: "all" } : {}), ...lsGet(`kenang-settings-${slug}`, {}) }; },
+    setSettings(slug, patch) { localStorage.setItem(`kenang-settings-${slug}`, JSON.stringify({ ...this.getSettings(slug), ...patch })); },
     async removeMemory(slug, id) {
       const db = await openDb();
       await tx(db, "readwrite", (os) => os.delete(id));
@@ -178,8 +198,9 @@ const apiEnabled = () => Boolean(env.VITE_API);
 let cached;
 export function getStore() {
   if (!cached) {
-    const base = firebaseConfigured() ? createLazyFirebaseStore() : createDemoStore();
-    cached = apiEnabled() ? createRouterStore({ api: createApiStore(), fallback: base }) : base;
+    const demo = createDemoStore();
+    const base = firebaseConfigured() ? createLazyFirebaseStore() : demo;
+    cached = createRouterStore({ api: apiEnabled() ? createApiStore() : null, fallback: base, demo });
   }
   return cached;
 }

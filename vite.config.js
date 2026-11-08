@@ -10,7 +10,11 @@ export default defineConfig(({ mode }) => {
   // presents the target's origin, which is what the browser's own origin will be once the app and API share one host.
   const viaProxy = { target, changeOrigin: true, configure: (proxy) => proxy.on("proxyReq", (req) => { if (req.getHeader("origin")) req.setHeader("origin", target); }) };
   return {
-    server: { host: true, port: 5180, proxy: env.VITE_API ? { "/api": viaProxy, "/media": viaProxy } : undefined },
+    server: { host: true, port: 5180, proxy: env.VITE_API ? {
+      "/api": viaProxy, "/media": viaProxy,
+      // Website photos also live in R2. A public photo host can be used for frontend-only previews.
+      "/site": { target: env.VITE_SITE_PHOTOS_PROXY || target, changeOrigin: true }
+    } : undefined },
     build: { target: "es2020", sourcemap: false }
   };
 });

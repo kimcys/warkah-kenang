@@ -1,3 +1,5 @@
+import { demoNotice } from "../lib/demo-notice.js";
+import { recoveryLink } from "../lib/upload-recovery.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { feature } from "../lib/events.js";
@@ -18,6 +20,7 @@ import { commentsReadable, moderationActions } from "../lib/review.js";
 import { quizFor } from "../lib/quiz.js";
 import { readMine, mergeMine } from "../lib/mine.js";
 import { openPlayer } from "../lib/wall-player.js";
+import { openMemoryViewer } from "../lib/memory-viewer.js";
 import { quizCard } from "../lib/quiz-card.js";
 
 const isPhoto = (m) => m.type === "photo" || m.type === "strip";
@@ -150,7 +153,8 @@ const TILTS = [-1.4, 1.1, -0.7, 1.5, -1.1, 0.6, -1.6, 0.9];
 const ROW = 9; // prints on one rope
 const CHUNK = 27; // how many prints are put on the table at a time; more are added as the guest scrolls down
 
-const subOf = (m) => (m.waiting ? t("Menunggu kelulusan · hanya anda nampak") : m.mine ? t("Baru · anda") : m.source === "couple" && m.message ? m.message : ago(m.createdAt));
+const ownReceipt = (m) => m.private ? t("Resit: untuk pengantin sahaja") : m.status === "pending" ? t("Resit: menunggu kelulusan") : t("Salinan kiriman anda pada peranti ini");
+const subOf = (m) => (m.sample ? t("Contoh kenangan") : m.waiting ? ownReceipt(m) : m.mine ? t("Baru · anda") : m.source === "couple" && m.message ? m.message : ago(m.createdAt));
 
 // The reaction control on a print: one tap sends a heart (tap again to take it back); press and hold opens the fan of all of them.
 // The memory sheet has every reaction as a plain button too, for anyone who cannot hold.
@@ -172,7 +176,7 @@ function reactControl(m, { slug }, onChange) {
     } catch (err) { console.error(err); toast(t(reactionError(err).text)); }
   };
   let timer = 0, held = false;
-  btn.addEventListener("pointerdown", () => { held = false; clearTimeout(timer); timer = setTimeout(() => { held = true; openFan(btn, { counts, mine, send }); }, 400); });
+  btn.addEventListener("pointerdown", () => { held = false; clearTimeout(timer); timer = setTimeout(() => { if (!btn.isConnected) return; held = true; openFan(btn, { counts, mine, send }); }, 400); });
   for (const ev of ["pointerup", "pointerleave", "pointercancel"]) btn.addEventListener(ev, () => clearTimeout(timer));
   btn.addEventListener("contextmenu", (e) => e.preventDefault());
   btn.addEventListener("click", (e) => { e.stopPropagation(); if (held) { held = false; return; } send(mine || DEFAULT_REACTION); });
@@ -184,15 +188,16 @@ function reactControl(m, { slug }, onChange) {
 
 // The fan: a paper tab above the print with every reaction, 52 px wide at least, each with its name and count.
 function openFan(anchor, { counts, mine, send }) {
-  document.querySelector(".fan")?.remove();
+  document.querySelector(".fan")?.dismiss?.();
   const shown = [...REACTIONS, ...LEGACY_REACTIONS.filter((e) => counts[e])];
   const close = () => { fan.remove(); document.removeEventListener("pointerdown", away, true); document.removeEventListener("keydown", esc, true); anchor.focus?.(); };
   const away = (e) => { if (!fan.contains(e.target)) close(); };
-  const esc = (e) => { if (e.key === "Escape") close(); };
+  const esc = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
   const fan = h("div", { class: "fan", role: "menu", "aria-label": t("Reaksi") },
     shown.map((e) => h("button", { type: "button", role: "menuitemradio", "aria-checked": String(mine === e), class: mine === e ? "on" : "", onclick: () => { send(e); close(); } },
       h("span", { class: "em", "aria-hidden": "true" }, e), h("small", {}, reactionName(e)), h("b", {}, counts[e] ? String(counts[e]) : ""))));
-  document.body.append(fan);
+  fan.dismiss = close;
+  (anchor.closest("dialog") || document.body).append(fan);
   const r = anchor.getBoundingClientRect();
   const w = fan.offsetWidth;
   fan.style.top = `${Math.max(8, r.top - fan.offsetHeight - 8)}px`;
@@ -237,10 +242,10 @@ function liftMedia(m) {
 }
 
 function lineTile(m, i, { fresh, lift }) {
-  const label = m.waiting ? t("Menunggu kelulusan · hanya anda nampak") : (m.name || t("Tetamu"));
+  const label = m.waiting ? ownReceipt(m) : (m.name || t("Tetamu"));
   const tile = h("button", { type: "button", class: `pr line${m.mine ? " mine" : ""}${m.waiting ? " waiting" : ""}${fresh ? " fresh" : ""}${m.type === "message" ? " plain" : ""}`, style: `--tilt:${TILTS[i % TILTS.length]}deg;--sd:${(-((i * 0.7) % 3.4)).toFixed(2)}s`,
     "aria-label": `${label}${m.waiting ? "" : `, ${subOf(m)}`}`, onclick: () => lift(i) },
-    h("i", { class: "peg", "aria-hidden": "true" }), lineMedia(m), h("span", { class: "pr-name" }, m.waiting ? t("Menunggu") : (m.name || t("Tetamu"))));
+    h("i", { class: "peg", "aria-hidden": "true" }), lineMedia(m), m.type !== "message" && m.message ? h("span", { class: "memory-caption preview" }, m.message) : null, h("span", { class: "pr-name" }, m.waiting ? t("Kiriman anda") : `${m.sample ? t("Contoh") + " · " : ""}${m.name || t("Tetamu")}`));
   return tile;
 }
 
@@ -332,43 +337,27 @@ export function wall({ event, slug, go, rerender, mount }) {
     more.hidden = rendered >= view.length;
   };
 
-  /* lowering a print: the rest of the wall dims, the print comes down to the middle, and the arrows step through the others */
+  // The same manual viewer used by the public sample, with the wall's real interactions.
   let closeLift = null;
   function lift(start) {
     if (closeLift) return;
-    let i = start;
-    const bigPrint = h("div", { class: "pw-big" });
-    const dim = h("div", { class: "pw-dim" });
-    const prev = h("button", { type: "button", class: "pw-round", "aria-label": t("Sebelum") }, icon("back"));
-    const next = h("button", { type: "button", class: "pw-round", "aria-label": t("Seterusnya") }, icon("forward"));
-    const put = h("button", { type: "button", class: "pw-put" }, icon("undo"), t("Letak semula"));
-    const dlg = h("div", { class: "pw-lift", role: "dialog", "aria-modal": "true", "aria-label": t("Kenangan") }, dim, bigPrint, h("div", { class: "pw-liftbar" }, prev, put, next));
-    const opener = document.activeElement;
-    const show = (n) => {
-      tiles[i]?.classList.remove("lifted");
-      i = n; const m = view[i]; if (!m) return;
-      tiles[i]?.classList.add("lifted");
-      const react = !m.waiting && feature(event, "reactions") !== false ? reactControl(m, { slug }) : null;
-      const sheetBtn = m.waiting ? null : h("button", { type: "button", class: "pw-more-btn", onclick: () => { close(); open(m, { react }); } }, icon("chat"), t("Komen"));
-      bigPrint.className = `pw-big${m.type === "message" ? " plain" : ""}`;
-      bigPrint.replaceChildren(liftMedia(m), h("div", { class: "pr-foot" }, h("div", { class: "pr-who" }, h("strong", {}, m.name || t("Tetamu")), h("span", {}, subOf(m))), sheetBtn, react));
-      requestAnimationFrame(() => bigPrint.classList.add("in"));
-    };
-    const step = (d) => { const total = view.length; if (!total) return; let n = (i + d + total) % total; if (n >= rendered) fill(n + 1); bigPrint.classList.remove("in"); setTimeout(() => show(n), 120); };
-    function close() {
-      if (!closeLift) return;
-      closeLift = null; document.removeEventListener("keydown", key, true); document.body.style.overflow = "";
-      tiles[i]?.classList.remove("lifted"); dlg.classList.remove("on");
-      setTimeout(() => dlg.remove(), 360); opener?.focus?.();
-    }
-    const key = (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } else if (e.key === "ArrowLeft") step(-1); else if (e.key === "ArrowRight") step(1); };
-    let sx = 0; bigPrint.addEventListener("pointerdown", (e) => { sx = e.clientX; }); bigPrint.addEventListener("pointerup", (e) => { const dx = e.clientX - sx; if (Math.abs(dx) > 60 && !e.target.closest("video, audio, button")) step(dx < 0 ? 1 : -1); });
-    dim.addEventListener("click", close); put.addEventListener("click", close); prev.addEventListener("click", () => step(-1)); next.addEventListener("click", () => step(1));
-    document.addEventListener("keydown", key, true); document.body.style.overflow = "hidden";
-    closeLift = close;
-    show(start);
-    document.getElementById("app").append(dlg);
-    requestAnimationFrame(() => { dlg.classList.add("on"); put.focus(); });
+    let activeIndex = start;
+    const viewer = openMemoryViewer({
+      list: view, start, renderMedia: liftMedia, describe: subOf,
+      renderActions: (memory, close) => {
+        const react = !memory.waiting && feature(event, "reactions") !== false ? reactControl(memory, { slug }) : null;
+        const comments = memory.waiting ? null : h("button", { type: "button", class: "pw-more-btn", onclick: () => { close(); open(memory, { react }); } }, icon("chat"), t("Komen"));
+        return h("div", { class: "mv-actions" }, comments, react);
+      },
+      onChange: (_memory, index) => {
+        tiles[activeIndex]?.classList.remove("lifted");
+        activeIndex = index;
+        if (index >= rendered) fill(index + 1);
+        tiles[index]?.classList.add("lifted");
+      },
+      onClose: () => { tiles[activeIndex]?.classList.remove("lifted"); closeLift = null; }
+    });
+    closeLift = viewer?.close || null;
   }
 
   const promptCard = (p, idx) => {
@@ -481,6 +470,8 @@ export function wall({ event, slug, go, rerender, mount }) {
       h("h1", {}, t("Dinding Kenangan"), countLine),
       h("button", { class: "iconbtn", "aria-label": t("Tayangan slaid"), onclick: () => playAll(0) }, icon("play"))),
     h("div", { class: "lang-row" }, soundSwitch({ compact: true }), langSwitch(rerender)),
+    demoNotice(slug, { details: true }),
+    recoveryLink({ slug, go }),
     tabWrap, tools, quizCount ? h("div", { class: "pw-quizrow" }, quizCard({ event, count: quizCount, go: () => leave(`/${slug}/quiz`), compact: true })) : null, banner, chip, live, grid, more,
     uploadsOpen ? h("div", { class: "walledge" }, h("button", { class: "btn primary", onclick: () => leave(`/${slug}/create`) }, icon("camera"), t("Tambah kenangan"))) : null);
 }

@@ -1,3 +1,6 @@
+import { accountEventPath, dashboardPath, eventLinksPath, eventEditorPath, eventToolPath, guestPreviewPath, screenPreviewPath, selectedEventIndex, ownedEvent } from "../lib/dashboard-navigation.js";
+import { setupChecklist } from "../lib/setup-checklist.js";
+import { setupEvent } from "../lib/setup-progress.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { packageName } from "../lib/packages.js";
@@ -24,7 +27,7 @@ export function account({ go, path = [] }) {
   // Every account page carries Warkah's own bar (the wordmark, the language and the way out), then its own title row.
   const page = (...nodes) => h("main", { class: "page" },
     h("div", { class: "brandbar" }, brandLock(),
-      h("span", { class: "brandright" }, currentUser ? (currentUser.role === "admin" ? h("button", { class: "linkbtn", onclick: () => go("/app/admin") }, "Admin") : null) : null, currentUser ? signOut : null, langLinks())),
+      h("span", { class: "brandright" }, currentUser ? (currentUser.role === "admin" ? h("button", { class: "linkbtn", onclick: () => go("/app/admin") }, t("Admin Warkah")) : null) : null, currentUser ? signOut : null, langLinks())),
     ...nodes);
   // On a laptop the account pages use the whole window: "wide" pages fill it, "cols" pages flow into two columns, the rest (forms) stay a readable width.
   const wide = (el, cols = false) => (el.classList.add("wide"), cols && el.classList.add("cols"), el);
@@ -42,7 +45,7 @@ export function account({ go, path = [] }) {
   const copy = async (value) => {
     try { await navigator.clipboard.writeText(value); toast(t("Pautan disalin")); } catch { toast(t("Tidak dapat menyalin. Salin pautan itu secara manual.")); }
   };
-  const signOut = h("button", { class: "linkbtn", onclick: async () => { await api.signOut(); signIn(); } }, t("Log keluar"));
+  const signOut = h("button", { class: "linkbtn", onclick: async () => { await api.signOut(); go("/app"); } }, t("Log keluar"));
   /** A labelled input with room for its own error message. */
   function field(label, input, hint, { flat = false } = {}) {
     const err = h("span", { class: "err", role: "alert" });
@@ -76,7 +79,8 @@ export function account({ go, path = [] }) {
     const ctx = { api, go, show, page, header, waiting, signIn, view, field, input, wide };
     const [section, a] = path;
     if (section === "admin") return staffView(ctx);
-    if (section === "edit" && a) return editView(ctx, a);
+    if (section === "edit" && a) { const q = new URLSearchParams(location.search); return editView(ctx, a, { eventSlug: q.get("event") || undefined, tab: q.has("event") ? "events" : "details", returnTab: q.get("returnTab"), returnTo: q.get("returnTo") }); }
+    if (section === "links" && a) return linksPage(decodeURIComponent(a));
     if (section === "upgrade" && a) return upgradeView(ctx, a);
     if (section === "billing" && (a === "success" || a === "failed")) return resultView(ctx, a, new URLSearchParams(location.search).get("order"));
     return home();
@@ -93,6 +97,11 @@ export function account({ go, path = [] }) {
       return;
     }
     if (!weddings.length) return weddingForm();
+    const entries = weddings.flatMap((w) => (w.events || []).map((e) => ({ w, e })));
+    let selected = new URLSearchParams(location.search).get("event");
+    try { selected ||= sessionStorage.getItem("kenang-account-event"); } catch { /* private mode */ }
+    const start = selectedEventIndex(entries, selected);
+    const created = new URLSearchParams(location.search).has("created");
     // What each wedding could buy and any unfinished payment. A failure here only hides the upgrade button.
     const billing = new Map((await Promise.allSettled(weddings.map((w) => api.getBilling(w.id)))).map((r, i) => [weddings[i].id, r.status === "fulfilled" ? r.value : null]));
 
@@ -113,17 +122,24 @@ export function account({ go, path = [] }) {
 
     show(wide(page(
       header(t("Majlis saya")),
+      h("p", { class: "muted pad20" }, t("Pilih majlis untuk membuka dashboard, menyemak kenangan atau mengubah tetapan.")),
+      created ? h("p", { class: "banner", role: "status" }, t("Majlis anda telah dicipta. Buka Persediaan untuk menyemak butiran, kelulusan dan kod QR.")) : null,
       notice ? h("p", { class: "muted pad20" }, notice) : null,
       // the notes that belong to a wedding (an unfinished payment, a package waiting to be switched on), then the shelf of its events
       h("div", { class: "fstack cards" }, ...weddings.flatMap((w) => [pendingRow(billing.get(w.id)), waitingNote(w)]).filter(Boolean)),
       shelf({
-        entries: weddings.flatMap((w) => (w.events || []).map((e) => ({ w, e }))),
+        entries, start,
         acts: {
-          go, ready, downloads: (e) => { try { sessionStorage.setItem(`kenang-admintab-${e.slug}`, "muat"); } catch { /* private mode */ } go(`/${e.slug}/admin`); },
+          go, ready: (_w, e) => go(eventLinksPath(e.slug)),
+          select: (e) => { if (created && e.slug !== entries[start]?.e.slug) view.querySelector(".setup-checklist.compact")?.remove(); history.replaceState(history.state, "", accountEventPath(e.slug)); try { sessionStorage.setItem("kenang-account-event", e.slug); } catch { /* private mode */ } },
           addEvent: (w) => eventForm(w), canAdd: (w) => Boolean(w.entitlement) && (w.events || []).length < w.entitlement.eventSlots,
           upgrade: (w) => Boolean(billing.get(w.id)?.offers?.length)
         }
       }),
+      created && entries[start] ? setupChecklist({ event: setupEvent(entries[start].w, entries[start].e), settings: entries[start].e.settings, go, compact: true }) : null,
+      ...weddings.filter((w) => !(w.events || []).length).map((w) => h("section", { class: "panel incomplete-event" },
+        h("h2", {}, `${w.partner1} & ${w.partner2}`), h("p", {}, t("Butiran pasangan sudah disimpan. Lengkapkan majlis pertama untuk membuka dashboard.")),
+        h("button", { type: "button", class: "btn primary", onclick: () => eventForm(w) }, t("Lengkapkan majlis pertama")))),
       weddings.length >= WEDDING_LIMIT
         // a full account is told so here, with a way to ask for more, instead of finding out after filling in the form
         ? h("div", { class: "page-pad" }, h("div", { class: "hh-banner info", role: "status" }, icon("alert"),
@@ -145,7 +161,7 @@ export function account({ go, path = [] }) {
           console.error(e); return errorMessage(e);
         }
         try {
-          ready(wedding, await api.createEvent(wedding.id, result.payload.event));
+          const event = await api.createEvent(wedding.id, result.payload.event); go(`${accountEventPath(event.slug)}&created=1`);
         } catch (e) {
           if (isSignedOut(e)) { signIn(); return; }
           // The wedding is saved; only its first event is missing. Let them fix that, without entering everything again.
@@ -175,7 +191,7 @@ export function account({ go, path = [] }) {
       for (const [k, v] of Object.entries(f)) v.err.textContent = result.errors[k] || "";
       if (!result.ok) { formErr.textContent = t("Sila semak maklumat yang ditandakan."); return; }
       save.disabled = true; save.textContent = t("Menyimpan…");
-      try { ready(wedding, await api.createEvent(wedding.id, result.payload)); } catch (e) {
+      try { const event = await api.createEvent(wedding.id, result.payload); go(`${accountEventPath(event.slug)}&created=1`); } catch (e) {
         if (isSignedOut(e)) return signIn();
         console.error(e); formErr.textContent = errorMessage(e); save.disabled = false; save.textContent = t("Cipta majlis");
       }
@@ -187,18 +203,33 @@ export function account({ go, path = [] }) {
       f.name.node, f.date.node, f.slug.node, formErr, h("div", { class: "page-pad" }, save)));
   }
 
+  async function linksPage(slug) {
+    show(waiting(t("Pautan & QR")));
+    try {
+      const found = ownedEvent(await api.listWeddings(), slug);
+      if (!found) { show(page(header(t("Pautan & QR"), () => go("/app")), h("p", { class: "err pad20" }, t("Majlis itu tidak dijumpai.")))); return; }
+      ready(found.w, found.e);
+    } catch (e) {
+      if (isSignedOut(e)) return signIn();
+      show(page(header(t("Pautan & QR"), () => go("/app")), h("p", { class: "err pad20" }, t("Tidak dapat memuatkan butiran.")),
+        h("button", { type: "button", class: "btn light", onclick: () => linksPage(slug) }, t("Cuba lagi"))));
+    }
+  }
+
   /* ---------- the event is ready: link, QR, code ---------- */
   function ready(wedding, event) {
     const s = readySummary(wedding, event, location.origin);
     const full = wedding.entitlement?.package === "penuh";
     const links = {
-      print: () => go(`${s.path}/standee`), guest: () => go(s.path), tv: () => go(`${s.path}/slideshow`),
-      edit: () => go(`/app/edit/${wedding.id}`), dashboard: () => go(`${s.path}/admin`), upgrade: wedding.entitlement && !full ? () => go(`/app/upgrade/${wedding.id}`) : null
+      setup: () => go(dashboardPath(event.slug, "persediaan")), print: () => go(eventToolPath(event.slug, "standee", "ringkasan", "links")), guest: guestPreviewPath(event.slug), tv: screenPreviewPath(event.slug, "ringkasan", "links"),
+      edit: () => go(eventEditorPath([wedding], event.slug, "ringkasan", "links")), dashboard: () => go(dashboardPath(event.slug)), upgrade: wedding.entitlement && !full ? () => go(`/app/upgrade/${wedding.id}`) : null
     };
     const view = readyView({ s, event, links, copy });
     show(page(
-      h("div", { class: "rd-back" }, h("button", { type: "button", class: "hh-link", onclick: () => home() }, icon("back"), t("Majlis saya"))),
+      h("div", { class: "rd-back" }, h("button", { type: "button", class: "hh-link", onclick: () => go(accountEventPath(event.slug)) }, icon("back"), t("Majlis saya"))),
+      h("div", { class: "links-dashboard-entry" }, h("button", { type: "button", class: "btn primary", onclick: links.dashboard }, icon("arrow"), t("Buka dashboard majlis"))),
       view,
+      setupChecklist({ event: setupEvent(wedding, event), settings: event.settings, go, edit: links.edit }),
       h("details", { class: "rd-plan" }, h("summary", {}, packageName(wedding.entitlement?.package)), h("ul", { class: "plan" }, ...s.plan.map((line) => h("li", {}, line))))));
   }
 

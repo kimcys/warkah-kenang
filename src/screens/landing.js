@@ -1,3 +1,5 @@
+import { demoNotice } from "../lib/demo-notice.js";
+import { recoveryLink } from "../lib/upload-recovery.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { t, langSwitch, getLang } from "../lib/i18n.js";
@@ -9,7 +11,6 @@ import { reducedMotion } from "../lib/motion.js";
 import { creditNode } from "../lib/credit.js";
 import { soundSwitch, play } from "../lib/sound.js";
 import { quizCard } from "../lib/quiz-card.js";
-import { sitePhoto } from "../lib/site-photos.js";
 import { heroOpen } from "../lib/hero-open.js";
 import { laptopComposer } from "../lib/laptop-composer.js";
 
@@ -33,7 +34,7 @@ export function landing({ event, slug, go, rerender }) {
   const welcome = forced || !welcomed;
 
   // The demo has no cover of its own, so it shows the website's real photo; a couple's own page shows their cover or none.
-  const demoCover = slug === "demo" && !event.coverUrl ? sitePhoto("hands-stage") : null;
+  const demoCover = slug === "demo" && !event.coverUrl ? { src: "/demo-media/cover.webp", srcset: null, alt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }) } : null;
   // With a cover photo the page opens on the photo itself (v2): the opening is the seal breaking and the photo growing to fill the top.
   const photo = event.coverUrl ? { src: event.coverUrl, srcset: null, alt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }) } : demoCover ? { src: demoCover.src, srcset: demoCover.srcset, alt: demoCover.alt } : null;
   const classic = welcome && !photo; // the opening on an envelope of text, for a page with no photo
@@ -53,7 +54,7 @@ export function landing({ event, slug, go, rerender }) {
     h("div", { class: "gl-sec-head" }, h("h2", {}, t("Kenangan terbaru")), seeAll), strip);
   getStore().listMemories(slug, { status: "approved" }).then((items) => {
     if (!items.length) {
-      strip.replaceWith(h("div", { class: "gl-empty" }, h("strong", {}, t("Belum ada kenangan di dinding.")), h("span", {}, t("Jadilah tetamu pertama."))));
+      strip.replaceWith(h("div", { class: "gl-empty" }, h("strong", {}, t("Belum ada kenangan di dinding.")), h("span", {}, t("Kenangan akan muncul di sini selepas diluluskan pengantin."))));
       return;
     }
     seeAll.textContent = t("Lihat semua · {n}", { n: items.length });
@@ -73,11 +74,15 @@ export function landing({ event, slug, go, rerender }) {
     : h("button", { class: "btn primary", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Cipta kenangan"));
   const body = h("div", { class: `gl-body${classic ? " pending" : ""}`, inert: classic ? true : null },
     when ? h("p", { class: "gl-when" }, when) : null,
+    demoNotice(slug, { details: true }),
+    event.memoryCap != null ? h("p", { class: "gl-browse-note" }, t("Majlis percuma · had {n} kiriman keseluruhan untuk semua tetamu, bukan setiap tetamu.", { n: event.memoryCap })) : null,
     primary,
-    // the quiz sits right under the main button, where a guest looks next
-    hasQuiz ? quizCard({ event, count: hasQuiz, go: () => go(`/${slug}/quiz`) }) : null,
+    recoveryLink({ slug, go }),
+    closed ? null : h("a", { class: "btn light gl-browse", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, icon("images"), t("Lihat kenangan tetamu")),
+    h("p", { class: "gl-browse-note" }, t(slug === "demo" ? "Cuba lihat kenangan contoh atau hantar kenangan anda sendiri." : "Kenangan yang diluluskan pengantin boleh dilihat oleh semua tetamu."), " ", t("Ketik gambar untuk lihat. Guna anak panah untuk gambar seterusnya, tanpa tayangan automatik.")),
     closed ? h("div", { class: "gl-note" }, icon("lock"), h("span", {}, t("Pengantin telah menutup muat naik. Anda masih boleh melihat dinding dan memberi reaksi."))) : null,
-    recent, tag);
+    recent,
+    hasQuiz ? quizCard({ event, count: hasQuiz, go: () => go(`/${slug}/quiz`) }) : null, tag);
 
   // ---- the welcome opening ----
   const intro = classic ? h("div", { class: "gl-intro" },
@@ -120,7 +125,7 @@ export function landing({ event, slug, go, rerender }) {
       heroText);
     const cta = body.querySelector(".btn.primary"); cta.classList.add("gl-cta");
     // on a laptop the page has a second column: the first step of a memory right here (a dropped picture, a wish, the microphone)
-    const pageBody = h("div", { class: "gl-body gl-body2" }, h("p", { class: "gl-line" }, line), closed ? null : laptopComposer({ slug, event, go }), cta, ...[...body.children].filter((c) => !c.classList.contains("btn")));
+    const pageBody = h("div", { class: "gl-body gl-body2" }, h("p", { class: "gl-line" }, line), closed ? null : laptopComposer({ slug, event, go }), cta, ...[...body.children].filter((c) => c !== cta));
     const page = h("main", { class: `gl gl-photo gl-wide${welcome && !reduced ? " opening" : ""}` }, hero, pageBody);
     if (welcome && !reduced) {
       welcomed = true;
@@ -144,11 +149,11 @@ export function landing({ event, slug, go, rerender }) {
 
 // A small print for the "recent" row: a framed photo, a wish on maroon, a clip or a voice note.
 function print(m, onOpen) {
-  const who = h("div", { class: "who" }, m.name || t("Tetamu"));
+  const who = h("div", { class: "who" }, m.sample ? `${t("Contoh")} · ${m.name || t("Tetamu")}` : m.name || t("Tetamu"));
   let pic;
   if (m.type === "photo" || m.type === "strip") pic = h("div", { class: "pic" }, h("img", { src: m.mediaUrl, alt: "", loading: "lazy" }));
   else if (m.type === "video" || m.type === "boomerang") pic = h("div", { class: "pic clip" }, icon("play"));
   else if (m.type === "voice") pic = h("div", { class: "pic clip" }, icon("mic"));
   else pic = h("div", { class: `pic wish tone-${toneOf(m)}` }, `“${(m.message || "").slice(0, 70)}”`);
-  return h("button", { class: "gl-print", onclick: onOpen }, pic, who);
+  return h("button", { class: "gl-print", onclick: onOpen }, pic, m.type !== "message" && m.message ? h("span", { class: "memory-caption preview" }, m.message) : null, who);
 }

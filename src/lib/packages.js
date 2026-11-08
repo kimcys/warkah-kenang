@@ -1,10 +1,18 @@
-// What each package is called and costs in the app. Keep in step with shared/packages.ts, which is the API's source of truth.
+import { PACKAGES } from "../../shared/packages.ts";
+// App names, prices and default features come from the same definitions as the API.
 // The ids "foto" and "penuh" stay as they are (existing events store them); only the names people see changed.
-export const PACKAGE_INFO = {
-  foto: { name: "Warkah Satu Majlis", price: "RM79", blurb: "Satu majlis, semua ciri", days: 14 },
-  penuh: { name: "Warkah Dua Majlis", price: "RM149", blurb: "Dua majlis, semua ciri", days: 14 }
-};
+export const PACKAGE_INFO = Object.fromEntries(["foto", "penuh"].map((id) => {
+  const p = PACKAGES[id];
+  return [id, { name: p.label, price: p.priceSen == null ? "" : `RM${p.priceSen / 100}`, blurb: id === "foto" ? "Satu majlis, semua ciri" : "Dua majlis, semua ciri", days: p.accessDays }];
+}));
+
+/** Defaults for legacy events; API entitlement flags and explicit event overrides take precedence. */
+export function packageFeatures(event) {
+  const flags = PACKAGES[event.package]?.flags || PACKAGES.preview.flags;
+  const overrides = event.features || {};
+  return { ...flags, boomerang: overrides.video === false ? false : flags.boomerang || overrides.video === true, ...overrides };
+}
 
 // Names for every package id, including the free tier, which exists only in the new API.
-const NAMES = { preview: "Kenang Percuma", foto: PACKAGE_INFO.foto.name, penuh: PACKAGE_INFO.penuh.name };
+const NAMES = Object.fromEntries(Object.values(PACKAGES).map((p) => [p.id, p.label]));
 export const packageName = (id) => NAMES[id] || NAMES.foto;

@@ -1,9 +1,10 @@
+import { dashboardPath, eventEditorPath, guestPreviewPath, screenPreviewPath, wallPreviewPath } from "./dashboard-navigation.js";
 import { h, icon } from "./dom.js";
 import { t } from "./i18n.js";
 import { todayMyt } from "./account-form.js";
 
 // "Majlis saya" as a shelf of invitations (v2): one card per event, the chosen one lifted and straight, the others a little smaller and tilted.
-// Under the shelf, what the chosen event needs next: one main button and two quiet ones. Design: docs/ui-audit/v2/Warkah v2 Majlis Saya Prototype.
+// Under the shelf: prominent dashboard and edit actions, owner tools and separate guest previews. Design: docs/ui-audit/v2/Warkah v2 Majlis Saya Prototype.
 
 const dmy = (iso) => (iso ? iso.split("-").reverse().join(".") : "");
 const dmyMs = (ms) => dmy(new Date(ms + 8 * 3_600_000).toISOString().slice(0, 10));
@@ -30,7 +31,7 @@ export function shelf({ entries, acts, start = 0 }) {
     const cards = entries.map(({ w, e }, i) => {
       const ph = phaseOf(e); const [label, dot] = STATUS()[ph];
       const on = i === sel;
-      return h("button", { type: "button", class: `sh-card${on ? " on" : ""}${ph === "done" ? " done" : ""}`, "aria-pressed": String(on), style: `--r:${tilt[i % 4]}deg;--i:${i}`, onclick: () => { sel = i; draw(); } },
+      return h("button", { type: "button", class: `sh-card${on ? " on" : ""}${ph === "done" ? " done" : ""}`, "aria-pressed": String(on), "data-event-slug": e.slug, style: `--r:${tilt[i % 4]}deg;--i:${i}`, onclick: () => { sel = i; acts.select?.(e); draw(); root.querySelector(`[data-event-slug="${e.slug}"]`)?.focus({ preventScroll: true }); } },
         h("span", { class: "sh-cv" }, e.coverUrl ? h("img", { src: e.coverUrl, alt: "" }) : h("i", { class: "sh-none" }), ph === "live" ? h("img", { class: "sh-seal", src: "/brand/seal.webp", alt: "", width: 44, height: 44 }) : null),
         h("span", { class: "sh-tx" }, h("small", {}, e.name), h("b", {}, `${w.partner1} & ${w.partner2}`)),
         h("span", { class: "sh-meta" }, h("span", {}, dmy(e.date) || "—"), h("span", { class: "sh-st" }, h("i", { style: `background:${dot}` }), label)));
@@ -38,7 +39,7 @@ export function shelf({ entries, acts, start = 0 }) {
     const { w, e } = entries[sel] || {};
     root.replaceChildren(...[h("div", { class: "sh-list" }, ...cards), e ? detail(w, e) : null].filter(Boolean));
   };
-  // What the chosen event needs: a ring that counts the days, one big button to the dashboard, and a grid of the other things to do.
+  // What the chosen event needs: a ring that counts the days, prominent dashboard and edit buttons, and a grid of the other things to do.
   function detail(w, e) {
     const ph = phaseOf(e);
     const days = e.expiresAt ? Math.max(0, Math.ceil((e.expiresAt - Date.now()) / 86_400_000)) : null;
@@ -53,19 +54,21 @@ export function shelf({ entries, acts, start = 0 }) {
     ring.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 80 80" width="88" height="88"><circle cx="40" cy="40" r="${R}" class="t"/><circle cx="40" cy="40" r="${R}" class="p" style="stroke-dasharray:${C.toFixed(1)};--to:${(C * (1 - frac)).toFixed(1)}"/></svg>`);
     ring.append(h("div", { class: "n" }, ph === "done" ? icon("check") : h("b", {}, String(ph === "soon" ? toGo : days ?? "∞")), ph === "done" ? null : h("small", {}, t("hari lagi"))));
     // the couple can always open their own dashboard, whatever the phase (before the date, running, or after the wall's window)
-    const [cta, ctaGo, ctaIco] = [t("Buka papan pemuka"), () => acts.go(`/${e.slug}/admin`), "arrow"];
+    const [cta, ctaGo, ctaIco] = [t("Buka dashboard majlis"), () => acts.go(dashboardPath(e.slug)), "arrow"];
     const tiles = [
-      ph === "done" ? [t("Muat turun"), "download", () => acts.downloads(e)] : null,
       [t("Pautan & QR"), "qr", () => acts.ready(w, e)],
-      ph === "done" ? [t("Lihat dinding"), "photo", () => acts.go(`/${e.slug}/wall`)] : ph === "soon" ? [t("Halaman tetamu"), "eye", () => acts.go(`/${e.slug}`)] : [t("Paparan TV"), "tv", () => acts.go(`/${e.slug}/slideshow`)],
-      [t("Ubah butiran"), "edit", () => acts.go(`/app/edit/${w.id}`)],
+      [t("Pratonton tetamu"), "eye", guestPreviewPath(e.slug)],
+      [t("Pratonton skrin majlis"), "tv", screenPreviewPath(e.slug, "ringkasan", "app")],
+      ph === "done" ? [t("Lihat dinding"), "photo", wallPreviewPath(e.slug)] : null,
       acts.addEvent && acts.canAdd(w) ? [t("Tambah majlis"), "plus", () => acts.addEvent(w)] : null,
       acts.upgrade && acts.upgrade(w) ? [t("Naik taraf pakej"), "heart", () => acts.go(`/app/upgrade/${w.id}`)] : null
     ].filter(Boolean);
     return h("div", { class: "sh-detail" },
       h("div", { class: "sh-top" }, ring, h("div", { class: "sh-who" }, h("b", {}, `${w.partner1} & ${w.partner2}`), h("span", {}, `${e.name} · ${dmy(e.date)}`), h("p", {}, line))),
-      h("button", { type: "button", class: "sh-open", onclick: ctaGo }, icon(ctaIco), cta),
-      h("div", { class: "sh-tiles" }, tiles.map(([label, ico, fn], i) => h("button", { type: "button", class: "sh-tile", style: `--i:${i}`, onclick: fn }, h("span", { class: "sh-ti" }, icon(ico)), h("span", {}, label)))));
+      h("div", { class: "sh-primary-actions" },
+        h("button", { type: "button", class: "sh-open", onclick: ctaGo }, icon(ctaIco), cta),
+        h("button", { type: "button", class: "sh-open sh-edit", onclick: () => acts.go(eventEditorPath([w], e.slug, "ringkasan", "app")) }, icon("edit"), t("Ubah butiran"))),
+      h("div", { class: "sh-tiles" }, tiles.map(([label, ico, fn], i) => h(typeof fn === "string" ? "a" : "button", { ...(typeof fn === "string" ? { href: fn, target: "_blank", rel: "noopener", "aria-label": t("{label} — dibuka dalam tab baharu", { label }) } : { type: "button", onclick: fn }), class: "sh-tile", style: `--i:${i}` }, h("span", { class: "sh-ti" }, icon(ico)), h("span", {}, label)))));
   }
   draw();
   return root;

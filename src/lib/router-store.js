@@ -12,10 +12,11 @@ const BY_SLUG = ["listMemories", "recentMemories", "addMemory", "setStatus", "se
   "listComments", "addComment", "removeComment", "getSettings", "setSettings", "preload", "capacity", "setUploadsOpen", "setFrameOverlay", "removeFrameOverlay"];
 const STUDIO = ["adminListEvents", "adminLoadSettings", "adminSaveEvent", "adminDeleteEvent"];
 
-export function createRouterStore({ api, fallback }) {
+/** @param {{ api?: any, fallback: any, demo?: any }} options */
+export function createRouterStore({ api, fallback, demo = null }) {
   const backendOf = new Map(); // slug -> "api" | "fallback"
   let current = fallback; // whose sign-in the couple's page is using right now
-  const pick = (slug) => (backendOf.get(slug) === "api" ? api : fallback);
+  const pick = (slug) => (slug === "demo" && demo ? demo : backendOf.get(slug) === "api" ? api : fallback);
 
   /** @type {Record<string, any>} the per-slug methods are added in the loop below */
   const store = {
@@ -24,10 +25,12 @@ export function createRouterStore({ api, fallback }) {
     get hasStudio() { return fallback.mode === "firebase"; },
     /** The API store itself, for screens that are not about one event (the couple's account). */
     get account() { return api; },
+    supportsUploadRecovery: (slug) => ["api", "demo"].includes(pick(slug).mode),
 
     async loadEventConfig(slug, opts) {
+      if (slug === "demo" && demo) return demo.loadEventConfig(slug, opts);
       try {
-        const config = await api.loadEventConfig(slug, opts);
+        const config = await api?.loadEventConfig(slug, opts);
         if (config) { backendOf.set(slug, "api"); return config; }
       } catch (err) {
         // The API being down must not take the old events down with it.
@@ -39,7 +42,7 @@ export function createRouterStore({ api, fallback }) {
 
     async findCode(code) {
       try {
-        const slug = await api.findCode(code);
+        const slug = await api?.findCode(code);
         if (slug) return slug;
       } catch (err) { console.warn("API unavailable, using the fallback store", err); }
       return fallback.findCode(code);

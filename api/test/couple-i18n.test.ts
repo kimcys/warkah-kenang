@@ -1,3 +1,8 @@
+import uploadRecovery from "../../src/lib/upload-recovery.js?raw";
+import shelf from "../../src/lib/shelf.js?raw";
+import managementTrail from "../../src/lib/management-trail.js?raw";
+import setupChecklist from "../../src/lib/setup-checklist.js?raw";
+import readyView from "../../src/lib/ready-view.js?raw";
 import { describe, expect, it } from "vitest";
 import EN from "../../src/lib/i18n-en.js";
 import accountForm from "../../src/lib/account-form.js?raw";
@@ -28,6 +33,7 @@ import voiceMerge from "../../src/lib/voice-merge.js?raw";
 
 // Every text the couple's screens wrap in t("...") must have an English line, or the English interface silently shows Malay.
 const FILES: Record<string, string> = {
+  "lib/upload-recovery.js": uploadRecovery, "lib/setup-checklist.js": setupChecklist, "lib/ready-view.js": readyView,
   "screens/account.js": accountScreen, "screens/admin.js": adminScreen, "screens/billing.js": billingScreen, "screens/cover-crop.js": coverCrop,
   "screens/edit.js": editScreen, "screens/keepsake.js": keepsakeScreen, "screens/report.js": reportScreen, "screens/signin.js": signinScreen,
   "screens/standee.js": standeeScreen, "screens/staff.js": staffScreen, "lib/account-form.js": accountForm, "lib/billing-view.js": billingView,

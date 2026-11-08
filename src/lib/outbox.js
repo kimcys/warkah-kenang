@@ -1,45 +1,79 @@
-// The phone's outbox: a memory that could not be sent because there was no signal is kept here for up to 24 hours, even if the tab is
-// closed, and sent again by itself when the signal returns. Sending again is safe: the memory keeps its `clientId`, and the server
-// hands back the copy it already has instead of making a second one. The storage is a small adapter, so the rules are testable
-// without a browser; `idbAdapter()` is the real one (IndexedDB). Where IndexedDB is not available (a private tab on some phones) there
-// is no outbox, and the screen says plainly that the memory was not sent.
-
+// Guest-authorized sends only. The immutable snapshot is persisted BEFORE transport, so a lost response/reload keeps its identity.
+// Automatic retries stop after 24 hours; files remain recoverable until explicitly discarded or browser storage is cleared.
 export const OUTBOX_TTL_MS = 24 * 3600 * 1000;
 export const isExpired = (entry, now = Date.now()) => now - entry.createdAt > OUTBOX_TTL_MS;
+const flights = new Map();
+const serial = (key, work) => {
+  if (flights.has(key)) return flights.get(key);
+  const run = () => work();
+  const promise = (globalThis.navigator?.locks ? navigator.locks.request(`warkah-upload-${key}`, run) : Promise.resolve().then(run))
+    .finally(() => flights.delete(key));
+  flights.set(key, promise); return promise;
+};
 
-/**
- * adapter: { put(entry), all(), remove(clientId) } (all async). An entry is
- * { clientId, slug, memory, blob, createdAt, name } where `memory` is the fields of the send and `blob` its file.
- */
 export function createOutbox(adapter) {
-  return {
+  const listeners = new Set();
+  const changed = () => listeners.forEach((fn) => fn());
+  const box = {
     available: Boolean(adapter),
-    async add(entry) { if (!adapter) return false; try { await adapter.put({ createdAt: Date.now(), ...entry }); return true; } catch { return false; } },
-    async list(slug) { try { return adapter ? (await adapter.all()).filter((e) => e.slug === slug).sort((a, b) => a.createdAt - b.createdAt) : []; } catch { return []; } },
-    async remove(clientId) { try { await adapter?.remove(clientId); } catch { /* nothing to do */ } },
-    /**
-     * Sends what is waiting for this event, oldest first. `send(entry)` resolves when stored; a rejection is judged by `isFinal(err)`:
-     * a final refusal (the limit, closed uploads) is returned in `blocked` for the guest to save, any other failure (no signal) stops
-     * here and leaves the rest for next time. Entries older than 24 hours are returned in `expired` and never sent.
-     */
-    async flush(slug, send, { now = Date.now(), isFinal = /** @type {(err: unknown) => boolean} */ ((_err) => false) } = {}) {
-      const result = { sent: [], blocked: [], expired: [], kept: 0 };
-      const entries = await this.list(slug);
-      for (const entry of entries) {
-        if (isExpired(entry, now)) { result.expired.push(entry); continue; }
-        try { await send(entry); await this.remove(entry.clientId); result.sent.push(entry); }
-        catch (err) {
-          if (isFinal(err)) { result.blocked.push(entry); continue; }
-          result.kept = entries.length - result.sent.length - result.blocked.length - result.expired.length;
-          break;
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    async add(entry) { if (!adapter) return false; try { await adapter.put({ createdAt: Date.now(), ...entry }); changed(); return true; } catch { return false; } },
+    async read(slug) {
+      try { return { entries: adapter ? (await adapter.all()).filter((e) => e.slug === slug).sort((a, b) => a.createdAt - b.createdAt) : [], error: !adapter }; }
+      catch { return { entries: [], error: true }; }
+    },
+    async list(slug) { return (await box.read(slug)).entries; },
+    async remove(clientId) { try { if (!adapter) return false; await adapter.remove(clientId); changed(); return true; } catch { return false; } },
+    async discard(clientId, slug) { await flights.get(clientId); return serial(clientId, async () => {
+      const { entries, error } = await box.read(slug);
+      if (error) return false;
+      return !entries.some((e) => e.clientId === clientId) || box.remove(clientId);
+    }).finally(changed); },
+    busy: (id) => flights.has(id),
+    /** A snapshot with the same id is never replaced by edits. `retryable` must classify transport failures, not permission/validation errors. */
+    deliver(entry, send, { retryable = /** @type {(err: any) => boolean} */ ((_err) => true), now = Date.now(), automatic = false, existingOnly = false } = {}) {
+      return serial(entry.clientId, async () => {
+        const stored = (await box.list(entry.slug)).find((e) => e.clientId === entry.clientId);
+        if (existingOnly && !stored) return { state: "missing", entry, persisted: false };
+        let snapshot = stored || { ...entry, createdAt: entry.createdAt ?? now };
+        if (snapshot.receipt) return { state: "received", receipt: snapshot.receipt, entry: snapshot, persisted: true };
+        if (isExpired(snapshot, now)) return { state: "expired", entry: snapshot, persisted: Boolean(stored) };
+        if (snapshot.blocked || (automatic && snapshot.retryAt > now)) return { state: "blocked", entry: snapshot, persisted: Boolean(stored) };
+        await box.add(snapshot);
+        try {
+          const receipt = await send(snapshot);
+          if (!receipt?.id || !["pending", "approved", "rejected"].includes(receipt.status)) throw Object.assign(new Error("invalid_receipt"), { code: "invalid_receipt" });
+          snapshot = { ...snapshot, receipt, blocked: false, errorCode: null, retryAt: 0 };
+          // Retain a small receipt for recovery UI. Never re-send a confirmed item, even if removal/storage cleanup fails.
+          const saved = await box.add({ ...snapshot, blob: null });
+          return { state: "received", receipt, entry: snapshot, persisted: saved, storageError: !saved };
+        } catch (error) {
+          const retry = retryable(error);
+          snapshot = { ...snapshot, blocked: !retry, errorCode: error?.code || error?.name || "unknown", errorStatus: error?.status,
+            retryAt: now + Math.max(20000, Number(error?.retryAfterMs) || (error?.status === 429 ? 60000 : 20000)) };
+          const saved = await box.add(snapshot);
+          return { state: retry ? "queued" : "blocked", error, entry: snapshot, persisted: saved, storageError: !saved };
         }
+      }).finally(changed);
+    },
+    /** One transport per id, shared by foreground sends and manual/automatic retries, including Web Locks across tabs where supported. */
+    async flush(slug, send, { now = Date.now(), isFinal = /** @type {(err: any) => boolean} */ ((_err) => false), automatic = true } = {}) {
+      const result = { sent: [], blocked: [], expired: [], kept: 0 };
+      const entries = await box.list(slug);
+      for (const entry of entries) {
+        if (entry.receipt) continue;
+        const outcome = await box.deliver(entry, send, { now, automatic, existingOnly: true, retryable: (err) => !isFinal(err) });
+        if (outcome.state === "received") result.sent.push({ ...entry, receipt: outcome.receipt });
+        else if (outcome.state === "expired") result.expired.push(entry);
+        else if (outcome.state === "blocked") result.blocked.push(outcome.entry);
+        else if (outcome.state !== "missing") { result.kept = entries.filter((e) => !e.receipt).length - result.sent.length - result.blocked.length - result.expired.length; break; }
       }
       return result;
     }
   };
+  return box;
 }
 
-/** IndexedDB, or null when the browser does not offer it or refuses it. */
 export function idbAdapter() {
   if (typeof indexedDB === "undefined") return null;
   const open = () => new Promise((resolve, reject) => {
@@ -47,6 +81,7 @@ export function idbAdapter() {
     req.onupgradeneeded = () => req.result.createObjectStore("items", { keyPath: "clientId" });
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
+    req.onblocked = () => reject(new Error("storage_blocked"));
   });
   const run = async (mode, fn) => {
     const db = await open();
@@ -58,13 +93,7 @@ export function idbAdapter() {
       tx.onabort = () => { db.close(); reject(tx.error); };
     });
   };
-  return {
-    put: (entry) => run("readwrite", (s) => s.put(entry)),
-    all: () => run("readonly", (s) => s.getAll()),
-    remove: (id) => run("readwrite", (s) => s.delete(id))
-  };
+  return { put: (entry) => run("readwrite", (s) => s.put(entry)), all: () => run("readonly", (s) => s.getAll()), remove: (id) => run("readwrite", (s) => s.delete(id)) };
 }
-
 let shared;
-/** The one outbox for this page. */
 export const outbox = () => (shared ||= createOutbox(idbAdapter()));

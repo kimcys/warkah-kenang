@@ -128,3 +128,44 @@ describe("router store", () => {
     expect(await router.preload("x")).toBeUndefined();
   });
 });
+
+describe("isolated public demo", () => {
+  it("keeps demo reads, uploads, settings and interactions local even before config loads", async () => {
+    const api = fake("api");
+    const firebase = fake("firebase");
+    const demo = fake("demo");
+    const router = createRouterStore({ api, fallback: firebase, demo });
+    expect(await router.listMemories("demo")).toBe("demo:listMemories");
+    expect(await router.addMemory("demo", {})).toBe("demo:addMemory");
+    expect(await router.react("demo", "sample")).toBe("demo:react");
+    expect(await router.addComment("demo", "sample", {})).toBe("demo:addComment");
+    expect(router.getSettings("demo")).toEqual({ from: "demo", slug: "demo" });
+    expect(router.isSecured("demo")).toBe(false);
+    await router.loadEventConfig("demo");
+    expect(api.loadEventConfig).not.toHaveBeenCalled();
+    expect(firebase.loadEventConfig).not.toHaveBeenCalled();
+    expect(api.calls).toEqual([]);
+    expect(firebase.calls).toEqual([]);
+    // The exception is exact: normal events keep their configured backend.
+    await router.listMemories("demo-wedding");
+    expect(firebase.calls).toEqual(["listMemories:demo-wedding"]);
+  });
+
+  it("also isolates the demo when the API is disabled", async () => {
+    const firebase = fake("firebase");
+    const router = createRouterStore({ api: null, fallback: firebase, demo: fake("demo") });
+    expect(await router.addMemory("demo", {})).toBe("demo:addMemory");
+    expect(await router.loadEventConfig("legacy")).toBeNull();
+    expect(await router.listMemories("legacy")).toBe("firebase:listMemories");
+  });
+});
+
+it("only enables automatic receipt recovery for the selected API or isolated demo backend", async () => {
+  const api = fake("api", { loadEventConfig: async (slug: string) => slug === "new-event" ? { slug } : null });
+  const fallback = fake("firebase"), demo = fake("demo");
+  const store = createRouterStore({ api, fallback, demo });
+  await store.loadEventConfig("new-event"); await store.loadEventConfig("old-event");
+  expect(store.supportsUploadRecovery("new-event")).toBe(true);
+  expect(store.supportsUploadRecovery("demo")).toBe(true);
+  expect(store.supportsUploadRecovery("old-event")).toBe(false);
+});

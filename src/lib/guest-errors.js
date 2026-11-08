@@ -10,6 +10,9 @@ const MSG = {
   busy: "Terlalu ramai menghantar serentak. Sila cuba lagi selepas seminit.",
   wallClosed: "Dinding majlis ini sudah ditutup, jadi kenangan baharu tidak lagi diterima.",
   uploadsClosed: "Pasangan telah menutup muat naik buat masa ini.",
+  memoryLimit: "Had kiriman majlis percuma telah dicapai. Anda masih boleh melihat kenangan, memberi reaksi dan komen.",
+  memoriesLeft: "Baki {n} kiriman keseluruhan",
+  memoryLimitShort: "Had kiriman percuma dicapai",
   photoLimit: "Had gambar untuk majlis ini telah dicapai. Anda masih boleh menghantar ucapan atau nota suara.",
   wallFull: "Dinding majlis ini sudah penuh dan tidak boleh menerima kenangan lagi.",
   notInPackage: "Jenis kenangan ini tidak tersedia untuk majlis ini.",
@@ -17,6 +20,7 @@ const MSG = {
   unsupported: "Format fail ini tidak disokong. Cuba gambar atau klip lain.",
   notFound: "Majlis ini tidak dijumpai. Semak pautan atau kod pada standee.",
   incomplete: "Kenangan ini tidak lengkap. Semak dan cuba lagi.",
+  authorization: "Kiriman ini tidak dibenarkan. Semak akses majlis dengan pengantin sebelum mencuba lagi.",
   server: "Pelayan sedang sibuk. Cuba lagi sebentar.",
   sendFailed: "Maaf, tidak dapat menghantar. Cuba lagi.",
   commentBusy: "Terlalu banyak komen. Cuba lagi sebentar.",
@@ -46,6 +50,7 @@ function reason(err) {
   if (code === "slow_down" || code === "rate_limited" || status === 429) return "busy";
   if (code === "expired" || status === 410) return "wallClosed";
   if (code === "uploads_closed") return "uploadsClosed";
+  if (code === "memory_limit") return "memoryLimit";
   if (code === "photo_limit") return "photoLimit";
   if (code === "event_full") return "wallFull";
   if (code === "not_in_package") return "notInPackage";
@@ -53,19 +58,20 @@ function reason(err) {
   if (code === "unsupported_media" || status === 415) return "unsupported";
   if (code === "not_found" || status === 404) return "notFound";
   if (["invalid_input", "file_required", "file_not_allowed"].includes(code) || status === 400) return "incomplete";
+  if (["permission-denied", "unauthenticated"].includes(code) || status === 401 || status === 403) return "authorization";
   if (typeof status === "number" && status >= 500) return "server";
   return "other";
 }
 
 /** Reasons where sending again cannot work, so the screen keeps the explanation and switches the button off. */
-const FINAL = new Set(["wallClosed", "uploadsClosed", "photoLimit", "wallFull", "notInPackage", "notFound"]);
+const FINAL = new Set(["wallClosed", "uploadsClosed", "photoLimit", "memoryLimit", "wallFull", "notInPackage", "notFound", "authorization", "tooLarge", "unsupported", "incomplete"]);
 
 /** For a memory that failed to send: { text, final, kind }. `final` means trying again is pointless; `kind` is the reason in one word. */
 export function uploadError(err) {
   const r = reason(err);
-  const text = { network: MSG.network, busy: MSG.busy, wallClosed: MSG.wallClosed, uploadsClosed: MSG.uploadsClosed, photoLimit: MSG.photoLimit,
+  const text = { memoryLimit: MSG.memoryLimit, network: MSG.network, busy: MSG.busy, wallClosed: MSG.wallClosed, uploadsClosed: MSG.uploadsClosed, photoLimit: MSG.photoLimit,
     wallFull: MSG.wallFull, notInPackage: MSG.notInPackage, tooLarge: MSG.tooLarge, unsupported: MSG.unsupported, notFound: MSG.notFound,
-    incomplete: MSG.incomplete, server: MSG.server }[r] ?? MSG.sendFailed;
+    incomplete: MSG.incomplete, authorization: MSG.authorization, server: MSG.server }[r] ?? MSG.sendFailed;
   return { text, final: FINAL.has(r), kind: r };
 }
 
@@ -96,6 +102,10 @@ export function capacityView(cap) {
   const none = { closed: false, photosBlocked: false, label: "", labelVars: {}, note: "" };
   if (!cap) return none;
   if (cap.open === false) return { ...none, closed: true, photosBlocked: true, note: MSG.uploadsClosed };
+  if (typeof cap.memoriesLeft === "number") {
+    if (cap.memoriesLeft <= 0) return { ...none, allBlocked: true, photosBlocked: true, label: MSG.memoryLimitShort, note: MSG.memoryLimit };
+    return { ...none, label: MSG.memoriesLeft, labelVars: { n: cap.memoriesLeft } };
+  }
   if (typeof cap.photosLeft === "number") {
     if (cap.photosLeft <= 0) return { ...none, photosBlocked: true, label: MSG.photoLimitShort, note: MSG.photoLimit };
     return { ...none, label: cap.photosLeft === 1 ? MSG.photosLeftOne : MSG.photosLeft, labelVars: { n: cap.photosLeft } };

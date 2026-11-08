@@ -34,14 +34,14 @@ describe("frame list rule", () => {
 });
 
 describe("an event's camera frames", () => {
-  it("start as the original five on a paid package and one on the free package", async () => {
+  it("start with the full frame selection on paid and free packages", async () => {
     const h = harness();
     const paid = await setup(h, "foto");
     expect((await config(h, paid.event.slug)).frameIds).toEqual([...DEFAULT_FRAMES]);
     expect((await config(h, paid.event.slug)).framesCap).toBeNull();
     const free = await setup(h, "preview");
-    expect((await config(h, free.event.slug)).frameIds).toEqual(["polaroid"]);
-    expect((await config(h, free.event.slug)).framesCap).toBe(1);
+    expect((await config(h, free.event.slug)).frameIds).toEqual([...DEFAULT_FRAMES]);
+    expect((await config(h, free.event.slug)).framesCap).toBeNull();
   });
 
   it("are chosen and ordered by the couple, and guests get exactly that list", async () => {
@@ -64,12 +64,12 @@ describe("an event's camera frames", () => {
     }
   });
 
-  it("are limited by the package: the free one allows one frame", async () => {
+  it("allow free couples to select multiple frames like paid couples", async () => {
     const h = harness();
     const { cookie, event } = await setup(h, "preview");
     const two = await h.call("PATCH", `/api/events/${event.id}`, { settings: { frames: ["polaroid", "marun"] } }, cookie);
-    expect(two.status).toBe(400);
-    expect(await h.json(two)).toMatchObject({ error: "frame_limit", limit: 1 });
+    expect(two.status).toBe(200);
+    expect((await config(h, event.slug)).frameIds).toEqual(["polaroid", "marun"]);
     expect((await h.call("PATCH", `/api/events/${event.id}`, { settings: { frames: ["marun"] } }, cookie)).status).toBe(200);
     expect((await config(h, event.slug)).frameIds).toEqual(["marun"]);
   });

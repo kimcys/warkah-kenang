@@ -1,3 +1,4 @@
+import { PAID_PLANS } from "../lib/pricing.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { iconUrl } from "../lib/icons.js";
 import { t } from "../lib/i18n.js";
@@ -6,7 +7,8 @@ import { sitePhoto } from "../lib/site-photos.js";
 import { reducedMotion, inkLine, whenSeen, parallax } from "../lib/motion.js";
 import { qrDataUrl } from "../lib/qr.js";
 import { play } from "../lib/sound.js";
-import { siteHeader, siteFooter } from "./marketing.js";
+import { openMemoryViewer } from "../lib/memory-viewer.js";
+import { siteHeader, siteFooter, pricingSummary } from "./marketing.js";
 
 // The home page (v2), built from the design file docs/ui-audit/v2/Warkah v2 Public Site v2.dc.html: the markup, the sizes and the timings below
 // are that file's. Every picture is one of the couple's real photos (R2, see src/lib/site-photos.js); every name and number on it is a sample.
@@ -21,9 +23,9 @@ const SECTIONS = () => [["hero", t("Utama")], ["how", t("Cara")], ["qr", "QR"], 
 
 // ---- the samples ----
 const BASE = () => [
-  { k: "photo", img: "cake", from: "Mak Long" }, { k: "wish", txt: t("Semoga berkekalan hingga ke syurga."), from: "Kak Ita" },
-  { k: "photo", img: "sofa-kiss", from: "Danish" }, { k: "voice", from: "Tok Wan", dur: "0:14" },
-  { k: "photo", img: "bw-steps", from: "Aina" }, { k: "video", img: "standing", from: "Hafiz", dur: "0:12" },
+  { k: "photo", img: "cake", from: "Mak Long", txt: t("Manisnya hari ini. Semoga bahagia selalu, Aiman & Alyana!") }, { k: "wish", txt: t("Semoga berkekalan hingga ke syurga."), from: "Kak Ita" },
+  { k: "photo", img: "sofa-kiss", from: "Danish", txt: t("Senyuman paling bahagia hari ini.") }, { k: "voice", from: "Tok Wan", dur: "0:14" },
+  { k: "photo", img: "bw-steps", from: "Aina", txt: t("Langkah pertama menuju kenangan seumur hidup.") }, { k: "video", img: "standing", from: "Hafiz", dur: "0:12" },
   { k: "photo", img: "hands-close", from: "Farid" }, { k: "wish", txt: t("Bahagia dunia akhirat."), from: "Pak Su" },
   { k: "photo", img: "sofa-wide", from: "Nurul" }
 ];
@@ -57,14 +59,15 @@ function home(ctx) {
     const words = t("Setiap jemputan, satu kenangan.").split(" ");
     const h1 = h("h1", { class: "hv-h1" }, words.map((w, i) => h("span", { class: i === words.length - 1 ? "it" : "", style: `--d:${i * 90}ms` }, w + " ")));
     const ink = inkLine(220); ink.classList.add("gold");
-    const how3 = h("div", { class: "hv-how3" }, [["qr", t("Imbas QR")], ["camera", t("Hantar kenangan")], ["tv", t("Muncul di TV")]].map(([i, n], k) => h("span", { style: `--d:${500 + k * 120}ms` }, icon(i), n, k < 2 ? h("i", { class: "ln" }) : null)));
+    const how3 = h("div", { class: "hv-how3" }, [["qr", t("Imbas QR")], ["camera", t("Hantar kenangan")], ["tv", t("Lihat bersama")]].map(([i, n], k) => h("span", { style: `--d:${500 + k * 120}ms` }, icon(i), n, k < 2 ? h("i", { class: "ln" }) : null)));
     const copy = h("div", { class: "hv-copy" },
       h("span", { class: "hv-kick" }, icon("seal"), t("Dinding kenangan majlis")), h1, ink,
       h("p", { class: "hv-lead" }, t("Tetamu imbas kod QR di meja dan hantar gambar, ucapan, nota suara dan video ke dinding majlis anda. Tiada aplikasi, tiada akaun.")),
       how3,
       h("div", { class: "hv-cta" },
         h("a", { class: "hv-btn", href: "/app", onclick: (e) => { e.preventDefault(); go("/app"); } }, icon("plus"), t("Cipta majlis percuma")),
-        h("a", { class: "hv-priceline", href: "/harga", onclick: (e) => { e.preventDefault(); go("/harga"); } }, h("b", {}, t("Percuma · dari RM79")), h("span", {}, t("Lihat harga"), icon("arrow")))));
+        h("a", { class: "hv-demo", href: "/demo?welcome", onclick: (e) => { e.preventDefault(); go("/demo?welcome"); } }, icon("images"), t("Cuba demo")),
+        h("a", { class: "hv-priceline", href: "/harga", onclick: (e) => { e.preventDefault(); go("/harga"); } }, h("b", {}, t("Majlis percuma · berbayar dari RM{price}", { price: PAID_PLANS[0].priceRM })), h("span", {}, t("Lihat harga"), icon("arrow")))));
     // the panel: a closed envelope with the wax seal (tap it, or drag it). It breaks, the card rises, and the photo grows to fill the panel.
     const panel = h("div", { class: "hv-panel", "data-hs": "0" });
     const photoBg = h("div", { class: "hv-photo-bg" }, h("img", { src: photo("hands-stage"), alt: "", draggable: "false" }));
@@ -226,7 +229,7 @@ function home(ctx) {
     const items = h("div", { style: "position:absolute;inset:0" });
     track.append(rope, items);
     const count = h("span", { style: "display:flex;align-items:center;gap:8px;font:500 30px/1 'Cormorant Garamond',serif;color:#6B2119" });
-    const lb = h("div", { class: "dlb", hidden: true });
+    let viewer = null;
     const printFace = (m, big) => {
       const sz = big ? { wish: "28px/1.3", bw: 4, bh: 36, gap: 16, dur: 14, pad: 28, out: -7 } : { wish: `${wideNow() ? 15 : 12.5}px/1.25`, bw: 3, bh: 22, gap: 10, dur: 11.5, pad: 12, out: -5 };
       if (m.k === "wish") return h("div", { style: `aspect-ratio:4/5;outline:1px solid #B98A3E;outline-offset:${sz.out}px;display:flex;align-items:center;justify-content:center;padding:${sz.pad}px;text-align:center;font:italic 500 ${sz.wish} 'Cormorant Garamond',serif;color:#F5EDE0` }, m.txt);
@@ -243,34 +246,60 @@ function home(ctx) {
     };
     const build = () => {
       items.replaceChildren(...state.mems.map((m, i) => { const wish = m.k === "wish"; return h("div", { role: "button", tabindex: "0", "aria-label": `${m.from}, ${kindName(m.k)}`, style: "position:absolute;transform-origin:50% 0;transition:transform 420ms cubic-bezier(.3,1.5,.5,1);cursor:pointer", onclick: () => openLb(i), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLb(i); } } },
-        h("div", { style: `background:${wish ? "#6B2119" : "#FBF7F0"};padding:${wish ? "6px" : "6px 6px 8px"};transform-origin:50% 0;${rm() ? "" : `animation:wkSway 3.6s ease-in-out infinite alternate;animation-delay:${(-(i % 5) * 0.7).toFixed(1)}s;`}box-shadow:0 14px 22px -12px rgba(43,27,24,.55);position:relative` },
+        h("div", { style: `background:${wish ? "#6B2119" : "#FBF7F0"};padding:${wish ? "6px" : "6px 6px 8px"};transform-origin:50% 0;box-shadow:0 14px 22px -12px rgba(43,27,24,.55);position:relative` },
           h("span", { style: "position:absolute;left:50%;top:-10px;width:8px;height:20px;margin-left:-4px;border-radius:2px;background:#5C4A3E;z-index:2" }), printFace(m, false), h("span", { style: `display:block;padding-top:6px;text-align:center;font-size:11px;color:${wish ? "#F5EDE0" : "#3E2E28"}` }, m.from)));
       }));
       count.replaceChildren(h("span", { style: "width:8px;height:8px;border-radius:50%;background:#C8553D" }), t("{n} kenangan", { n: state.mems.length })); paint();
     };
-    const showLb = (first) => {
-      const m = state.mems[state.lb]; const wish = m.k === "wish";
-      const card = h("div", { style: `width:${wideNow() ? 320 : 250}px;transform:${first && !rm() ? "translateY(-60%) rotate(-9deg)" : "translateY(0) rotate(-1.5deg)"};opacity:${first && !rm() ? 0 : 1};transition:transform 520ms cubic-bezier(.2,1.2,.3,1),opacity 260ms;transform-origin:50% 0` },
-        h("div", { style: `background:${wish ? "#6B2119" : "#FBF7F0"};padding:10px 10px 0;box-shadow:0 30px 50px -20px rgba(0,0,0,.7)` }, printFace(m, true),
-          h("div", { style: `display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px 12px;font-size:13px;color:${wish ? "#F5EDE0" : "#2B1B18"}` }, h("span", { style: "display:flex;align-items:center;gap:6px" }, icon(kindIcon(m.k)), `${t("Daripada")} ${m.from}`), h("span", {}, `${state.lb + 1} / ${state.mems.length}`))));
-      const arrow = (flip, fn, label) => h("span", { role: "button", tabindex: "0", "aria-label": label, style: `cursor:pointer;width:52px;height:52px;border-radius:13px;background:#F5EDE0;color:#6B2119;display:flex;align-items:center;justify-content:center;${flip ? "transform:scaleX(-1)" : ""}`, onclick: fn, onkeydown: (e) => { if (e.key === "Enter") fn(); } }, icon("arrow"));
-      lb.replaceChildren(h("div", { class: "dlb-dim", onclick: closeLb }), card, h("div", { style: "display:flex;gap:10px;position:relative" }, arrow(true, () => stepLb(-1), t("Sebelum")), h("span", { role: "button", tabindex: "0", style: "cursor:pointer;height:52px;padding:0 18px 0 14px;border-radius:13px;border:1px solid #F5EDE0;color:#F5EDE0;display:flex;align-items:center;gap:8px;font:500 15px Jost", onclick: closeLb, onkeydown: (e) => { if (e.key === "Enter") closeLb(); } }, icon("close"), t("Tutup")), arrow(false, () => stepLb(1), t("Seterusnya"))));
-      if (first && !rm()) requestAnimationFrame(() => requestAnimationFrame(() => { card.style.transform = "translateY(0) rotate(-1.5deg)"; card.style.opacity = "1"; }));
+    const openSample = (list, start) => {
+      viewer?.close();
+      viewer = openMemoryViewer({
+        list: list.map((m) => ({ type: m.k === "wish" ? "message" : m.k, name: m.from, message: m.txt || "", mediaUrl: m.img ? photo(m.img) : "", original: m })),
+        start, sample: true,
+        renderMedia: (m) => m.type === "photo"
+          ? h("img", { class: "mv-photo", src: m.mediaUrl, alt: m.message || t("Kenangan"), draggable: "false" })
+          : printFace(m.original, true),
+        describe: () => t("Contoh sahaja · tiada kiriman sebenar"),
+        onClose: () => { viewer = null; }
+      });
     };
-    const openLb = (i) => { if (blocked) return; state.lb = i; lb.hidden = false; showLb(true); };
-    const closeLb = () => { lb.hidden = true; state.lb = -1; };
-    const stepLb = (d) => { state.lb = (state.lb + d + state.mems.length) % state.mems.length; showLb(true); };
+    const openLb = (i) => { if (!blocked) openSample(state.mems, i); };
+    cleanups.push(() => viewer?.close());
     const inertia = () => { const [mn, mx] = bounds(); lx += vel; vel *= 0.94; if (lx > mx) { vel *= 0.6; lx += (mx - lx) * 0.18; } if (lx < mn) { vel *= 0.6; lx += (mn - lx) * 0.18; } paint(); if (Math.abs(vel) < 0.15 && lx <= mx + 0.5 && lx >= mn - 0.5) { vel = 0; paint(); return; } raf = requestAnimationFrame(inertia); };
     track.addEventListener("pointerdown", (e) => { cancelAnimationFrame(raf); drag = { x: e.clientX, lx, last: e.clientX, lt: performance.now(), moved: false, id: e.pointerId }; });
     track.addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; try { track.setPointerCapture(drag.id); } catch { /* ignore */ } track.style.cursor = "grabbing"; } if (!drag.moved) return; const now = performance.now(); vel = ((e.clientX - drag.last) / Math.max(1, now - drag.lt)) * 16; drag.last = e.clientX; drag.lt = now; const [mn, mx] = bounds(); let v = drag.lx + dx; if (v > mx) v = mx + (v - mx) * 0.35; if (v < mn) v = mn + (v - mn) * 0.35; lx = v; paint(); });
     const end = () => { const d = drag; drag = null; track.style.cursor = "grab"; if (!d?.moved) return; blocked = true; setTimeout(() => (blocked = false), 60); if (rm()) { const [mn, mx] = bounds(); lx = Math.max(mn, Math.min(mx, lx)); vel = 0; paint(); } else raf = requestAnimationFrame(inertia); };
     track.addEventListener("pointerup", end); track.addEventListener("pointercancel", end);
-    lb.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); if (e.key === "ArrowLeft") stepLb(-1); if (e.key === "ArrowRight") stepLb(1); });
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(paint) : null; ro?.observe(track);
+    // A complete memory, with manual controls, before the decorative hanging prints.
+    const examples = state.mems.filter((m) => m.k === "photo" && m.txt);
+    let exampleIndex = 0;
+    const sampleImage = h("img", { loading: "lazy" });
+    const sampleCaption = h("p", { class: "memory-caption" });
+    const sampleSender = h("figcaption", {});
+    const sampleCount = h("span", { "aria-live": "polite", "aria-atomic": "true" });
+    const paintSample = () => {
+      const m = examples[exampleIndex];
+      sampleImage.src = photo(m.img); sampleImage.alt = m.txt;
+      sampleCaption.textContent = m.txt;
+      sampleSender.textContent = `${t("Daripada")} ${m.from}`;
+      sampleCount.textContent = `${exampleIndex + 1} / ${examples.length}`;
+    };
+    const changeSample = (dir) => { exampleIndex = (exampleIndex + dir + examples.length) % examples.length; paintSample(); };
+    const sample = h("div", { class: "dwrap memory-sample" },
+      h("figure", { class: "memory-sample-print" }, h("button", { type: "button", class: "memory-sample-open", "aria-label": t("Buka contoh kenangan"), onclick: () => openSample(examples, exampleIndex) }, sampleImage, h("span", {}, icon("images"), t("Buka gambar"))), sampleCaption, sampleSender),
+      h("div", { class: "memory-sample-copy" }, h("h3", {}, t("Gambar, ucapan dan nama. Satu kenangan lengkap.")),
+        h("p", {}, t("Baca ikut masa sendiri. Gambar hanya bertukar apabila anda tekan anak panah.")),
+        h("div", { class: "memory-sample-controls", role: "group", "aria-label": t("Lihat kenangan tetamu") },
+          h("button", { type: "button", "aria-label": t("Sebelum"), onclick: () => changeSample(-1) }, icon("back")), sampleCount,
+          h("button", { type: "button", "aria-label": t("Seterusnya"), onclick: () => changeSample(1) }, icon("forward"))),
+        h("a", { class: "btn light", href: "/demo/wall", onclick: (e) => { e.preventDefault(); go("/demo/wall"); } }, t("Lihat kenangan tetamu"))));
+    paintSample();
     const el = h("div", { class: "dsec dwall", "data-sec": "wall", id: "wall", style: "position:relative;background:#EFE5D5;overflow:hidden" },
-      h("div", { class: "dwrap dwallhead" }, h("div", { style: "display:flex;flex-direction:column;gap:12px;max-width:760px" }, kicker(t("03 · Dinding contoh")), h2(t("Kenangan digantung, bukan bertimbun."))),
+      h("div", { class: "dwrap dwallhead" }, h("div", { style: "display:flex;flex-direction:column;gap:12px;max-width:760px" }, kicker(t("03 · Galeri tetamu")), h2(t("Kenangan digantung, bukan bertimbun.")), h("span", { class: "sample-label" }, t("Contoh sahaja · tiada kiriman sebenar"))),
         h("div", { style: "display:flex;flex-direction:column;gap:8px;align-items:flex-start" }, count, h("span", { style: "display:flex;align-items:center;gap:8px;font-size:13.5px;color:#3E2E28" }, icon("swipe"), t("Seret tali · ketik untuk lihat")))),
-      track, lb);
+      h("p", { class: "dwrap sample-explain" }, t("Kenangan yang diluluskan pengantin boleh dilihat oleh semua tetamu.")),
+      sample, track);
     el.add = (m) => { state.mems.unshift(m); build(); };
     el.layout = paint;
     cleanups.push(() => { cancelAnimationFrame(raf); ro?.disconnect(); });
@@ -338,7 +367,7 @@ function home(ctx) {
         Object.assign(item.style, { left: `${L}cqw`, top: `${T}cqw`, width: `${Wd}cqw`, zIndex: String(Z), opacity: String(O), transform: X, transformOrigin: "50% 0", transition: Tr });
         cap.style.opacity = s >= 5 && s < 6 ? "1" : "0"; cap.style.transform = s >= 5 && s < 6 ? "none" : "translateX(30px)";
       };
-      const done = () => { state.mems.unshift(m); wall.add(m); drawPrints(); itemLayer.replaceChildren(); set(0); busy = false; sendBtn.style.opacity = "1"; sendBtn.lastChild.textContent = t("Hantar kenangan baharu"); toast(t("Ditambah ke dinding contoh"), "check"); };
+      const done = () => { wall.add(m); drawPrints(); itemLayer.replaceChildren(); set(0); busy = false; sendBtn.style.opacity = "1"; sendBtn.lastChild.textContent = t("Hantar kenangan baharu"); toast(t("Ditambah ke dinding contoh"), "check"); };
       if (rm()) { set(5); later(1800, done); return; }
       set(1); play("chime");
       [[650, 2], [1050, 3], [1150, 4], [1800, 5], [3600, 6]].forEach(([ms, s]) => later(ms, () => { if (s === 2) play("thump"); set(s); })); later(4300, done);
@@ -347,7 +376,7 @@ function home(ctx) {
     drawTypes(); drawPrints();
     const el = h("div", { class: "dsec dtvs", "data-sec": "tv", id: "tv", style: "background:#1A1210;color:#F5EDE0" },
       h("div", { class: "dwrap dtvbox" },
-        h("div", { class: "dtvhead" }, h("div", { style: "display:flex;flex-direction:column;gap:12px" }, kicker(t("04 · Di TV dewan"), "#E6D9C5"), h2(t("Setiap satu tiba dalam sampul."))), h("span", { style: "font-size:16px;line-height:1.6;color:#E6D9C5;max-width:460px" }, t("Selepas pasangan lulus, kenangan muncul di TV dalam 5 saat. Pilih jenis dan hantar satu."))),
+        h("div", { class: "dtvhead" }, h("div", { style: "display:flex;flex-direction:column;gap:12px" }, kicker(t("04 · Di TV dewan"), "#E6D9C5"), h2(t("Setiap satu tiba dalam sampul."))), h("span", { style: "font-size:16px;line-height:1.6;color:#E6D9C5;max-width:460px" }, t("Kenangan yang diluluskan muncul di skrin majlis. Cuba simulasi ini dengan memilih jenis kiriman."))),
         tv, h("div", { style: "display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px" }, typeBox, sendBtn)));
     cleanups.push(() => timers.forEach(clearTimeout));
     return el;
@@ -358,7 +387,7 @@ function home(ctx) {
     const S = [
       ["edit", t("Cipta majlis"), t("Enam soalan pendek: nama, tarikh, jenis majlis, gambar kulit warkah dan warna.")],
       ["print", t("Cetak kad QR"), t("Muat turun kad meja dan standi dalam PDF, sedia untuk dicetak.")],
-      ["swipe", t("Semak pada malam majlis"), t("Leret untuk lulus. Kenangan tiba di TV dalam 5 saat.")],
+      ["swipe", t("Semak pada malam majlis"), t("Pilih kelulusan automatik atau semak kiriman sebelum dipaparkan.")],
       ["download", t("Simpan selepasnya"), t("Muat turun kenangan sebelum dinding ditutup.")]
     ];
     const NS = "http://www.w3.org/2000/svg";
@@ -382,12 +411,22 @@ function home(ctx) {
     const bg = h("div", { style: `position:absolute;inset:-30px;background:${bgOf("park-sitting", "center 40%")}` });
     const el = h("div", { class: "dsec dtry", "data-sec": "try", id: "try", style: "position:relative;display:flex;align-items:flex-end;overflow:hidden;background:#1A1210" }, bg, h("div", { style: "position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,27,24,0) 25%,rgba(43,27,24,.86) 100%)" }),
       h("div", { class: "dtrywrap" }, kicker(t("06 · Cuba sendiri"), "#F5EDE0"), h2(t("Jadi tetamu selama 30 saat."), "max-width:820px"),
-        h("span", { style: "font-size:16.5px;line-height:1.6;max-width:540px" }, t("Buka warkah, ambil gambar, pilih bingkai dan hantar, dengan gambar majlis Aiman & Alyana. Tiada pendaftaran.")),
+        h("span", { style: "font-size:16.5px;line-height:1.6;max-width:540px" }, t("Buka warkah, ambil gambar dan cuba hantar tanpa pendaftaran. Kandungan contoh, kiriman, reaksi dan komen demo disimpan dalam pelayar pada peranti ini sahaja.")),
         h("div", { style: "display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-top:4px" },
-          h("a", { class: "dbtn", href: "/demo?welcome", style: "height:58px;padding:0 26px 0 20px;border-radius:14px;background:#F5EDE0;color:#6B2119;display:flex;align-items:center;gap:10px;font:500 16.5px Jost", onclick: (e) => { e.preventDefault(); go("/demo?welcome"); } }, icon("envelope"), t("Cuba sendiri")),
+          h("a", { class: "dbtn", href: "/demo?welcome", style: "height:58px;padding:0 26px 0 20px;border-radius:14px;background:#F5EDE0;color:#6B2119;display:flex;align-items:center;gap:10px;font:500 16.5px Jost", onclick: (e) => { e.preventDefault(); go("/demo?welcome"); } }, icon("envelope"), t("Cuba demo")),
           h("a", { href: "/app", style: "min-height:44px;display:flex;align-items:center;gap:8px;font:500 15px Jost;color:#F5EDE0;border-bottom:1px solid #B98A3E", onclick: (e) => { e.preventDefault(); go("/app"); } }, t("Cipta majlis percuma"), icon("arrow")))));
     el.par = (y) => { const top = el.getBoundingClientRect().top + scrollY; bg.style.transform = `translateY(${rm() ? 0 : Math.max(-30, Math.min(30, (y - top) * 0.06))}px)`; };
     return el;
+  }
+
+  function viewingOptions() {
+    return h("section", { class: "dwrap viewing-options", "aria-label": t("Dua cara melihat kenangan") },
+      h("article", {}, icon("images"), h("h2", {}, t("Galeri tetamu")),
+        h("p", {}, t("Lihat di telefon, baca kapsyen, beri reaksi dan komen. Leret ikut masa sendiri.")),
+        h("a", { href: "#wall", onclick: (e) => { e.preventDefault(); scrollToSec("wall"); } }, t("Cuba galeri"), icon("arrow"))),
+      h("article", {}, icon("tv"), h("h2", {}, t("Skrin majlis")),
+        h("p", {}, t("Tayangan automatik di TV atau projektor. Pengantin memilih susun atur dan tempoh setiap kenangan di dashboard.")),
+        h("a", { href: "#tv", onclick: (e) => { e.preventDefault(); scrollToSec("tv"); } }, t("Lihat contoh skrin"), icon("arrow"))));
   }
 
   // ================= section dots and the follow-the-scroll tracker =================
@@ -417,7 +456,7 @@ function home(ctx) {
   addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onResize);
   cleanups.push(() => { removeEventListener("scroll", onScroll); removeEventListener("resize", onResize); });
 
-  const page = h("div", { class: "site-page hv dhome" }, header, heroEl, tickerEl, howEl, qrEl, wallEl, tvEl, setupEl, tryEl, siteFooter(ctx), dots, mobCta);
+  const page = h("div", { class: "site-page hv dhome" }, header, heroEl, viewingOptions(), tickerEl, howEl, qrEl, wallEl, tvEl, setupEl, pricingSummary(ctx), tryEl, siteFooter(ctx), dots, mobCta);
   page.cleanup = () => cleanups.forEach((f) => f());
   dots.querySelector('[data-k="hero"]')?.classList.add("on");
   requestAnimationFrame(() => { howEl.layout(); track(); });

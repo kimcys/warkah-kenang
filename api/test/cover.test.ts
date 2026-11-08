@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import { THEME_PRESETS } from "../../src/lib/themes.js";
+import { LEGACY_THEME_PRESETS, THEME_PRESETS } from "../../src/lib/themes.js";
 import { cleanup } from "../src/lib/cleanup";
 import { grantPackage } from "../src/lib/entitlements";
 import { harness, jpeg, uniq } from "./helpers";
@@ -109,16 +109,16 @@ describe("page decoration", () => {
     const { cookie, wedding, event } = await setup(h);
     expect((await h.json(await h.call("GET", `/api/e/${event.slug}`))).event.theme.decoration).toBe("minimal");
     for (const decoration of ["botanical", "paper", "songket", "minimal"]) {
-      expect((await h.call("PATCH", `/api/weddings/${wedding.id}`, { theme: { ...THEME_PRESETS.lover, decoration } }, cookie)).status).toBe(200);
-      expect((await h.json(await h.call("GET", `/api/e/${event.slug}`))).event.theme).toMatchObject({ name: "lover", decoration });
+      expect((await h.call("PATCH", `/api/weddings/${wedding.id}`, { theme: { ...THEME_PRESETS["palette-lover"], decoration } }, cookie)).status).toBe(200);
+      expect((await h.json(await h.call("GET", `/api/e/${event.slug}`))).event.theme).toMatchObject({ name: "palette-lover", decoration });
     }
-    expect((await h.call("PATCH", `/api/weddings/${wedding.id}`, { theme: { ...THEME_PRESETS.lover, decoration: "glitter" } }, cookie)).status).toBe(400);
+    expect((await h.call("PATCH", `/api/weddings/${wedding.id}`, { theme: { ...THEME_PRESETS["palette-lover"], decoration: "glitter" } }, cookie)).status).toBe(400);
   });
 
   it("an older theme without a decoration still works", async () => {
     const h = harness();
     const { cookie, wedding, event } = await setup(h);
-    const { decoration: _omit, ...old } = THEME_PRESETS.glasshouse;
+    const { decoration: _omit, ...old } = LEGACY_THEME_PRESETS.glasshouse;
     expect((await h.call("PATCH", `/api/weddings/${wedding.id}`, { theme: old }, cookie)).status).toBe(200);
     expect((await h.json(await h.call("GET", `/api/e/${event.slug}`))).event.theme.decoration).toBe("minimal");
   });

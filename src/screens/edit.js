@@ -1,7 +1,9 @@
+import { managementTrail } from "../lib/management-trail.js";
+import { managementReturnPath } from "../lib/dashboard-navigation.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { isSignedOut, todayMyt } from "../lib/account-form.js";
 import { editError, validateEventEdit, validateWeddingEdit } from "../lib/edit-form.js";
-import { DECORATIONS, DECORATION_LABELS, THEME_LABELS, THEME_PRESETS, deriveTheme, inkProblem } from "../lib/themes.js";
+import { PALETTE_REFERENCES, REFERENCE_PALETTE_IDS, THEME_LABELS, THEME_PRESETS, deriveTheme, inkProblem } from "../lib/themes.js";
 import { cropCover } from "./cover-crop.js";
 import { confirmDialog } from "../lib/confirm.js";
 import { t } from "../lib/i18n.js";
@@ -9,18 +11,18 @@ import { t } from "../lib/i18n.js";
 // The couple changes their details after creating the wedding (/app/edit/<weddingId>): who and when, each event's name, date,
 // hashtag and welcome greeting, the colours, and removing an event. The guest link (slug) is never editable: it is on printed QR codes.
 // Runs inside the account page (account.js), which passes its helpers in `ctx`.
-export async function editView(ctx, weddingId, { tab: startTab = "details" } = {}) {
+export async function editView(ctx, weddingId, { tab: startTab = "details", eventSlug, returnTab = "persediaan", returnTo = "dashboard" } = {}) {
   const { api, go, show, page, header, waiting, signIn, input, wide } = ctx;
   // Same labelled input as the account page, in the flat style (no side padding) because it sits inside a panel.
   const field = (label, el, hint) => ctx.field(label, el, hint, { flat: true });
-  const back = () => go("/app");
+  const back = () => go(eventSlug ? managementReturnPath(eventSlug, { returnTo, returnTab }) : "/app");
   show(waiting(t("Ubah butiran")));
   let wedding;
   try { wedding = (await api.listWeddings()).find((w) => w.id === weddingId); } catch (e) {
     if (isSignedOut(e)) return signIn();
     console.error(e);
     show(page(header(t("Ubah butiran"), back), h("p", { class: "err center pad2" }, t("Tidak dapat memuatkan butiran.")),
-      h("div", { class: "page-pad" }, h("button", { class: "btn light", onclick: () => editView(ctx, weddingId) }, t("Cuba lagi")))));
+      h("div", { class: "page-pad" }, h("button", { class: "btn light", onclick: () => editView(ctx, weddingId, { tab: startTab, eventSlug, returnTab, returnTo }) }, t("Cuba lagi")))));
     return;
   }
   if (!wedding) { show(page(header(t("Ubah butiran"), back), h("p", { class: "err center pad2" }, t("Majlis itu tidak dijumpai.")))); return; }
@@ -35,7 +37,7 @@ export async function editView(ctx, weddingId, { tab: startTab = "details" } = {
     clearTimeout(undoTimer);
     undoBar.replaceChildren(h("span", {}, label), h("button", { type: "button", onclick: async () => {
       undoBar.hidden = true;
-      try { await run(); toast(t("Dibuat asal")); editView(ctx, weddingId, { tab: activeTab }); } catch (e) { if (isSignedOut(e)) return signIn(); console.error(e); toast(editError(e)); }
+      try { await run(); toast(t("Dibuat asal")); editView(ctx, weddingId, { tab: activeTab, eventSlug, returnTab, returnTo }); } catch (e) { if (isSignedOut(e)) return signIn(); console.error(e); toast(editError(e)); }
     } }, t("Buat asal")));
     undoBar.hidden = false;
     undoTimer = setTimeout(() => { undoBar.hidden = true; }, 6000);
@@ -52,9 +54,19 @@ export async function editView(ctx, weddingId, { tab: startTab = "details" } = {
       errEl.textContent = e instanceof TypeError ? t("Tiada sambungan internet. Perubahan ini belum disimpan.") : editError(e);
     }
   }));
-  const showErrors = (f, errors) => { for (const [k, v] of Object.entries(f)) v.err.textContent = errors[k] || ""; };
+  const showErrors = (f, errors) => {
+    for (const [k, v] of Object.entries(f)) {
+      v.err.textContent = errors[k] || "";
+      // A validation error must remain discoverable when its optional section is collapsed.
+      if (errors[k]) for (let section = v.node.closest("details"); section; section = section.parentElement?.closest("details")) section.open = true;
+    }
+  };
   const values = (f) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.input.value]));
-  let activeTab = startTab;
+  let activeTab = ["details", "look", "events", "preview"].includes(startTab) ? startTab : "details";
+  const intro = (title, description) => h("div", { class: "ed-intro" }, h("h2", { class: "serif" }, title), h("p", { class: "muted" }, description));
+  const disclosure = (title, description, ...children) => h("details", { class: "ed-disclosure" },
+    h("summary", {}, h("span", {}, h("strong", {}, title), description ? h("span", { class: "ed-summary-hint muted" }, description) : null)),
+    h("div", { class: "ed-disclosure-body" }, ...children));
 
   /* ---------- the couple ---------- */
   const wf = {
@@ -81,56 +93,75 @@ export async function editView(ctx, weddingId, { tab: startTab = "details" } = {
   /* ---------- colours ---------- */
   let chosen = wedding.theme?.name || "royal-gold";
   let custom = { ink: wedding.theme?.name === "custom" ? wedding.theme.ink : "#1F3A5F", accent: wedding.theme?.name === "custom" ? wedding.theme.accent : "#C9A227" };
-  const swatches = h("div", { class: "swatches", role: "radiogroup", "aria-label": t("Warna") });
-  const customBox = h("div", { class: "custom-colours", hidden: chosen !== "custom" });
+  const swatches = h("div", { class: "ed-palettes", role: "radiogroup", "aria-label": t("Warna") });
+  const customBox = h("div", { class: "custom-colours ed-custom", hidden: chosen !== "custom" });
   const inkProblemEl = h("p", { class: "err", role: "alert" });
+  const paletteRows = new Map();
   const colourInput = (key, label) => {
     const el = h("input", { type: "color", value: custom[key] });
-    el.addEventListener("input", () => { custom = { ...custom, [key]: el.value.toUpperCase() }; inkProblemEl.textContent = inkProblem(custom.ink); drawSwatches(); });
-    el.addEventListener("change", () => { if (chosen === "custom") saveTheme(); }); // saved when the colour picker is closed
+    el.addEventListener("input", () => { custom = { ...custom, [key]: el.value.toUpperCase() }; inkProblemEl.textContent = inkProblem(custom.ink); updateSwatches(); });
+    el.addEventListener("change", () => { if (chosen === "custom") saveTheme(); });
     return h("label", { class: "colour-pick" }, el, h("span", {}, label));
   };
-  customBox.append(colourInput("ink", t("Warna utama (latar gelap)")), colourInput("accent", t("Warna emas / aksen")), inkProblemEl);
-  const drawSwatches = () => {
-    const themes = Object.entries(THEME_PRESETS).map(([name, th]) => [name, th]);
-    const customTheme = deriveTheme({ ...custom });
-    swatches.replaceChildren(...[...themes, ["custom", customTheme]].map(([name, th]) =>
-      h("button", { class: `swatch${chosen === name ? " on" : ""}`, role: "radio", "aria-checked": String(chosen === name), onclick: () => { chosen = name; customBox.hidden = chosen !== "custom"; inkProblemEl.textContent = chosen === "custom" ? inkProblem(custom.ink) : ""; drawSwatches(); saveTheme(); } },
-        h("span", { class: "chips", "aria-hidden": "true", style: `background:linear-gradient(90deg,${th.ink} 0 34%,${th.accent} 34% 67%,${th.paper} 67%)` }),
-        h("strong", {}, t(THEME_LABELS[name])))));
+  customBox.append(colourInput("ink", t("Warna utama (latar gelap)")), colourInput("accent", t("Warna aksen")), inkProblemEl);
+  const paletteStrip = (name, th) => {
+    const colours = PALETTE_REFERENCES[name]?.swatches || [th.ink, th.accent, th.soft, th.paper];
+    return h("span", { class: "ed-palette-strip", "aria-hidden": "true" }, ...colours.map(colour => h("span", { style: `background:${colour}` })));
   };
-  drawSwatches();
-  let deco = "minimal"; // page decorations are retired: every page uses the simple one
-  const decoBox = h("div", { class: "swatches", role: "radiogroup", "aria-label": t("Hiasan") });
-  const drawDeco = () => decoBox.replaceChildren(...DECORATIONS.map((name) =>
-    h("button", { class: `swatch${deco === name ? " on" : ""}`, role: "radio", "aria-checked": String(deco === name), onclick: () => { deco = name; drawDeco(); saveTheme(); } },
-      h("span", { class: `deco-sample deco-${name}`, "aria-hidden": "true" }),
-      h("strong", {}, t(DECORATION_LABELS[name])))));
-  drawDeco();
+  const paletteRow = (name) => {
+    const theme = name === "custom" ? deriveTheme(custom) : THEME_PRESETS[name];
+    const radio = h("input", { type: "radio", name: "guest-palette", value: name, checked: chosen === name });
+    const strip = paletteStrip(name, theme);
+    const row = h("label", { class: `ed-palette${chosen === name ? " on" : ""}` }, radio,
+      h("span", { class: "ed-palette-content" }, h("strong", {}, t(THEME_LABELS[name])), strip));
+    paletteRows.set(name, { row, radio, strip });
+    radio.addEventListener("change", () => {
+      if (!radio.checked) return;
+      chosen = name; customBox.hidden = chosen !== "custom";
+      inkProblemEl.textContent = chosen === "custom" ? inkProblem(custom.ink) : "";
+      updateSwatches(); saveTheme();
+    });
+    return row;
+  };
+  const updateSwatches = () => {
+    if (legacyNote) legacyNote.hidden = true;
+    for (const [name, { row, radio, strip }] of paletteRows) {
+      row.classList.toggle("on", chosen === name); radio.checked = chosen === name;
+      if (name === "custom") strip.replaceChildren(...paletteStrip(name, deriveTheme(custom)).childNodes);
+    }
+  };
+  const legacyNote = !THEME_PRESETS[chosen] && chosen !== "custom"
+    ? h("div", { class: "ed-saved-palette" }, h("strong", {}, t("Warna tersimpan")),
+      paletteStrip(chosen, wedding.theme), h("p", { class: "muted" }, t("Warna sedia ada dikekalkan. Pilih palet baharu hanya jika anda mahu menukarnya."))) : null;
+  if (legacyNote) swatches.append(legacyNote);
+  swatches.append(h("div", { class: "ed-palette-grid" },
+    ...["royal-gold", ...REFERENCE_PALETTE_IDS, "custom"].map(paletteRow)), customBox);
   const tErr = h("p", { class: "err center", role: "alert" });
   const saveTheme = () => {
     if (chosen === "custom" && inkProblem(custom.ink)) { tErr.textContent = inkProblem(custom.ink); setStatus("error", t("Semak warna")); return; }
     tErr.textContent = "";
-    const theme = chosen === "custom" ? deriveTheme({ ...custom, decoration: deco }) : { ...THEME_PRESETS[chosen], decoration: deco };
-    const before = wedding.theme;
+    const decoration = wedding.theme?.decoration || "minimal";
+    const theme = chosen === "custom" ? deriveTheme({ ...custom, decoration }) : { ...THEME_PRESETS[chosen], decoration };
+    let before;
     return commit(t("Rupa disimpan"), tErr, async () => {
+      before = wedding.theme;
       wedding = { ...wedding, ...(await api.updateWedding(wedding.id, { theme })), events: wedding.events };
     }, async () => { await api.updateWedding(wedding.id, { theme: before }); });
   };
 
   /* ---------- one link for every event of this wedding ---------- */
   const hubUrl = `${location.origin}/w/${wedding.slug}`;
-  const hubPanel = h("section", { class: "panel" },
-    h("h2", { class: "serif" }, t("Satu pautan untuk semua majlis")),
-    h("p", { class: "muted" }, t("Berguna bila ada lebih daripada satu majlis (cth. akad dan resepsi): tetamu memilih majlis mereka di satu halaman.")),
+  const hubPanel = disclosure(t("Satu pautan untuk semua majlis"),
+    t("Berguna bila ada lebih daripada satu majlis (cth. akad dan resepsi): tetamu memilih majlis mereka di satu halaman."),
     h("code", { class: "hub-url" }, hubUrl),
     h("div", { class: "btnrow" },
       h("button", { class: "btn light slim", onclick: async () => { try { await navigator.clipboard.writeText(hubUrl); toast(t("Pautan disalin")); } catch { toast(t("Tidak dapat menyalin pautan.")); } } }, t("Salin pautan")),
-      h("button", { class: "btn light slim", onclick: () => window.open(`/w/${wedding.slug}`, "_blank", "noopener") }, t("Buka"))));
+      h("a", { class: "btn light slim", href: `/w/${wedding.slug}`, target: "_blank", rel: "noopener" }, t("Buka"))));
 
   /* ---------- live preview: the real guest pages, in a phone frame ---------- */
   let previewView = "welcome";
-  const firstSlug = (wedding.events || [])[0]?.slug;
+  const selectedEvent = (wedding.events || []).find((e) => e.slug === eventSlug);
+  const firstSlug = selectedEvent?.slug || (wedding.events || [])[0]?.slug;
   const frame = h("iframe", { class: "pv-frame", title: t("Pratonton halaman tetamu"), loading: "lazy" });
   const previewUrl = () => {
     const q = `?preview=1${previewView === "welcome" ? "&welcome=1" : ""}&t=${Date.now()}`;
@@ -139,9 +170,10 @@ export async function editView(ctx, weddingId, { tab: startTab = "details" } = {
   const pvTabs = h("div", { class: "chips" });
   const drawPvTabs = () => pvTabs.replaceChildren(...[["welcome", t("Sambutan")], ["page", t("Halaman")], ["wall", t("Dinding")]].map(([id, label]) =>
     h("button", { class: previewView === id ? "on" : "", "aria-pressed": String(previewView === id), onclick: () => { previewView = id; drawPvTabs(); reloadPreview(); } }, label)));
-  function reloadPreview() { if (firstSlug) frame.src = previewUrl(); }
+  function reloadPreview() { if (firstSlug) { frame.src = previewUrl(); externalPreview.href = frame.src; } }
+  const externalPreview = h("a", { class: "link", href: firstSlug ? previewUrl() : "#", target: "_blank", rel: "noopener" }, t("Buka pratonton dalam tab baharu"));
   const previewPanel = firstSlug
-    ? h("section", { class: "panel" }, h("h2", { class: "serif" }, t("Pratonton")), h("p", { class: "muted" }, t("Halaman tetamu sebenar. Ia dikemas kini sebaik perubahan disimpan.")), pvTabs, h("div", { class: "pv-phone" }, frame))
+    ? h("section", { class: "panel" }, h("h2", { class: "serif" }, t("Pratonton")), h("p", { class: "muted" }, t("Halaman tetamu sebenar. Ia dikemas kini sebaik perubahan disimpan.")), pvTabs, externalPreview, h("div", { class: "pv-phone" }, frame))
     : null;
   drawPvTabs();
 
@@ -214,33 +246,53 @@ export async function editView(ctx, weddingId, { tab: startTab = "details" } = {
         console.error(x); err.textContent = editError(x); del.disabled = false;
       }
     });
-    return h("section", { class: "panel" },
-      h("h2", { class: "serif" }, e.name),
-      h("p", { class: "muted" }, t("Pautan:"), " ", h("code", {}, `/${e.slug}`), t("(tidak boleh ditukar kerana ia ada pada kod QR)")),
-      h("p", { class: "muted" }, t("Gambar muka depan (dipaparkan di halaman tetamu)")), coverBox, coverFile,
-      ef.name.node, ef.date.node, ef.time.node, ef.location.node, ef.hashtag.node, ef.welcome.node,
-      
-      h("label", { class: "consent slim" }, uploads, h("span", {}, t("Tetamu boleh menghantar kenangan. Matikan untuk berhenti menerima kenangan baharu; dinding masih boleh dilihat."))),
-      err,
-      h("div", { class: "btnrow" }, h("button", { class: "hh-link", onclick: () => window.open(`/${e.slug}`, "_blank", "noopener") }, t("Lihat halaman tetamu")), del));
+    const content = [
+      h("div", { class: "ed-fields" }, ef.name.node, h("div", { class: "ed-field-pair" }, ef.date.node, ef.time.node), ef.location.node),
+      disclosure(t("Gambar & sambutan"), t("Sesuaikan apa yang tetamu lihat semasa membuka pautan."),
+        h("p", { class: "muted" }, t("Gambar muka depan (dipaparkan di halaman tetamu)")), coverBox, coverFile, ef.welcome.node, ef.hashtag.node),
+      disclosure(t("Pautan & pilihan majlis"), t("Pautan tetamu, penerimaan kenangan dan pemadaman."),
+        h("p", { class: "muted" }, t("Pautan:"), " ", h("code", {}, `/${e.slug}`), " ", t("(tidak boleh ditukar kerana ia ada pada kod QR)")),
+        h("a", { class: "link", href: `/${e.slug}`, target: "_blank", rel: "noopener" }, t("Lihat halaman tetamu")),
+        h("label", { class: "consent slim" }, uploads, h("span", {}, t("Tetamu boleh menghantar kenangan. Matikan untuk berhenti menerima kenangan baharu; dinding masih boleh dilihat."))),
+        h("div", { class: "ed-delete" }, h("p", { class: "muted" }, t("Pemadaman kekal membuang pautan dan kenangan majlis ini.")), del)),
+      err
+    ];
+    const isSelected = e.slug === (eventSlug || wedding.events?.[0]?.slug);
+    if (isSelected) return h("section", { class: "panel ed-event", "data-event-slug": e.slug }, intro(e.name, t("Butiran khusus untuk majlis ini. Perubahan disimpan secara automatik.")), ...content);
+    const other = disclosure(e.name, e.date || "", ...content);
+    other.classList.add("ed-event"); other.dataset.eventSlug = e.slug;
+    return other;
   };
 
   const TABS = [["details", t("Butiran")], ["look", t("Rupa")], ["events", t("Acara")], ["preview", t("Pratonton")]];
   const panes = {
-    details: [h("section", { class: "panel" }, h("h2", { class: "serif" }, t("Pasangan")),
-      h("div", { class: "two" }, wf.partner1.node, wf.partner2.node),
-      h("div", { class: "two" }, wf.partner1Full.node, wf.partner2Full.node),
-      wf.weddingDate.node, wf.venue.node, wf.address.node, wErr)],
-    look: [h("section", { class: "panel" }, h("h2", { class: "serif" }, t("Warna halaman tetamu")), swatches, customBox,
-      tErr), hubPanel],
-    events: (wedding.events || []).map(eventCard),
+    details: [h("section", { class: "panel" }, intro(t("Butiran pasangan"), t("Mulakan dengan nama, tarikh dan tempat. Perubahan disimpan secara automatik.")),
+      h("div", { class: "ed-fields" }, h("div", { class: "ed-field-pair" }, wf.partner1.node, wf.partner2.node), wf.weddingDate.node, wf.venue.node),
+      disclosure(t("Nama penuh & alamat"), t("Pilihan, jika anda mahu menambah butiran lanjut."), wf.partner1Full.node, wf.partner2Full.node, wf.address.node), wErr)],
+    look: [h("section", { class: "panel" }, intro(t("Warna halaman tetamu"), t("Pilih satu palet atau gunakan warna sendiri. Lihat hasilnya di pratonton.")), swatches, tErr)],
+    events: [...(wedding.events || [])].sort((a, b) => Number(b.slug === eventSlug) - Number(a.slug === eventSlug)).map(eventCard),
     preview: []
   };
-  const tabBar = h("div", { class: "ed-tabs", role: "tablist" });
-  const body = h("div", { class: "ed-main" });
+  if (wedding.events?.length) panes.events.push(h("section", { class: "panel ed-hub" }, hubPanel));
+  else panes.events.push(h("section", { class: "panel" }, intro(t("Belum ada majlis"), t("Kembali ke Majlis saya untuk mencipta majlis pertama anda.")), h("a", { class: "link", href: "/app" }, t("Majlis saya"))));
+  const tabBar = h("div", { class: "ed-tabs", role: "tablist", "aria-label": t("Ubah butiran") });
+  const body = h("div", { class: "ed-main", id: "editor-pane", role: "tabpanel" });
   const aside = h("aside", { class: "ed-aside" }, previewPanel);
+  const tabButtons = TABS.map(([k, label]) => h("button", { type: "button", role: "tab", id: `editor-tab-${k}`, "aria-controls": k === "preview" ? "editor-preview" : "editor-pane", class: k === "preview" ? "ed-ptab" : "", onclick: () => { activeTab = k; drawTab(); } }, label));
+  aside.id = "editor-preview";
+  tabBar.append(...tabButtons);
+  tabBar.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const visible = tabButtons.filter(button => button.getClientRects().length);
+    const index = visible.indexOf(document.activeElement);
+    if (index < 0) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? visible.length - 1 : (index + (event.key === "ArrowRight" ? 1 : -1) + visible.length) % visible.length;
+    visible[next].click(); visible[next].focus();
+  });
   const drawTab = () => {
-    tabBar.replaceChildren(...TABS.map(([k, label]) => h("button", { type: "button", role: "tab", "aria-selected": String(activeTab === k), class: `${activeTab === k ? "on" : ""}${k === "preview" ? " ed-ptab" : ""}`, onclick: () => { activeTab = k; drawTab(); } }, label)));
+    tabButtons.forEach((button, i) => { const selected = activeTab === TABS[i][0]; button.classList.toggle("on", selected); button.setAttribute("aria-selected", String(selected)); button.tabIndex = selected ? 0 : -1; });
+    body.setAttribute("aria-labelledby", `editor-tab-${activeTab}`);
     body.replaceChildren(...(panes[activeTab] || []));
     aside.classList.toggle("show", activeTab === "preview");
     body.hidden = activeTab === "preview" && matchMedia("(max-width: 979px)").matches;
@@ -248,6 +300,7 @@ export async function editView(ctx, weddingId, { tab: startTab = "details" } = {
   drawTab();
   setStatus("saved", t("Semua disimpan"));
   show(wide(page(
+    eventSlug ? managementTrail({ slug: eventSlug, go, current: t("Ubah butiran"), tab: returnTab }) : null,
     header(t("Ubah butiran"), back, status),
     tabBar,
     h("div", { class: "ed-grid" }, body, aside),

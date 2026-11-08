@@ -98,7 +98,7 @@ const dmyFromMs = (ms) => dmy(new Date(ms + 8 * 3_600_000).toISOString().slice(0
 /** What the couple can do with this package, in words, from the entitlement the API returned. */
 export function planLines(ent) {
   if (!ent) return [];
-  const lines = [ent.photoCap == null ? t("Gambar tanpa had") : t("Sehingga {n} gambar", { n: ent.photoCap })];
+  const lines = [ent.memoryCap != null ? t("Sehingga {n} kiriman keseluruhan", { n: ent.memoryCap }) : ent.photoCap == null ? t("Gambar tanpa had") : t("Sehingga {n} gambar", { n: ent.photoCap })];
   if (ent.voiceMaxSeconds > 0) lines.push(t("Nota suara sehingga {n} saat", { n: ent.voiceMaxSeconds }));
   if (ent.videoMaxSeconds > 0) lines.push(t("Video sehingga {n} saat", { n: ent.videoMaxSeconds }));
   lines.push(t("Dinding aktif {n} hari selepas majlis", { n: ent.accessDays }));

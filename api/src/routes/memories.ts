@@ -1,10 +1,11 @@
+import { memoryCapFor } from "../../../shared/packages";
 import { Hono } from "hono";
 import * as v from "valibot";
 import { LIMITS, MEMORY_STATUSES, REACTIONS } from "../../../shared/limits";
 import { contextById, contextBySlug, ownedWedding, windowState, type EventContext } from "../lib/access";
 import { serveObject } from "../lib/media";
 import { coverVersion, frameVersion } from "../lib/cover";
-import { createMemory, listMemories, memoryView, reactionTally, statusCounts, type CreateError, type MemoryRow } from "../lib/memories";
+import { createMemory, existingMemory, listMemories, memoryView, reactionTally, statusCounts, type CreateError, type MemoryRow } from "../lib/memories";
 import { allow } from "../lib/ratelimit";
 import { findSessionUser, readSessionToken, requireUser, type AppEnv } from "../lib/session";
 import { readJson } from "../lib/validate";
@@ -12,7 +13,7 @@ import { readJson } from "../lib/validate";
 const MINUTE = 60_000;
 const CREATE_STATUS: Record<CreateError, 400 | 403 | 413 | 415> = {
   invalid_input: 400, file_required: 400, file_not_allowed: 400, unsupported_media: 415, too_large: 413,
-  not_in_package: 403, photo_limit: 403, event_full: 403
+  not_in_package: 403, photo_limit: 403, memory_limit: 403, event_full: 403
 };
 const ip = (req: Request) => req.headers.get("cf-connecting-ip") ?? "unknown";
 const DEVICE = v.pipe(v.string(), v.regex(/^[A-Za-z0-9-]{8,64}$/));
@@ -32,8 +33,6 @@ guestMemoryRoutes.post("/e/:slug/memories", async (c) => {
   const ctx = await contextBySlug(db, c.req.param("slug"));
   if (!ctx) return c.json({ error: "not_found" }, 404);
   const win = windowState(ctx, c.get("now"));
-  if (win.expired) return c.json({ error: "expired" }, 410);
-  if (!win.open) return c.json({ error: "uploads_closed" }, 403);
 
   // Cheap header checks first, so oversized or junk requests are refused before they count against anyone's allowance.
   const length = Number(c.req.header("content-length") ?? 0);
@@ -48,6 +47,11 @@ guestMemoryRoutes.post("/e/:slug/memories", async (c) => {
 
   const form = await c.req.formData().catch(() => null);
   if (!form) return c.json({ error: "invalid_input" }, 400);
+  // A lost response may be retried after uploads close. Return the existing receipt, without accepting any new memory.
+  const stored = await existingMemory(db, ctx.event.id, form.get("clientId"));
+  if (stored) return c.json({ memory: memoryView(stored, ctx.event.slug), duplicate: true, ...(win.expired ? { eventClosed: true } : {}) }, 200);
+  if (win.expired) return c.json({ error: "expired" }, 410);
+  if (!win.open) return c.json({ error: "uploads_closed" }, 403);
   const result = await createMemory(c.env, ctx, form, { owner: false, now });
   if (!result.ok) return c.json({ error: result.error }, CREATE_STATUS[result.error]);
   return c.json({ memory: memoryView(result.memory, ctx.event.slug), ...(result.duplicate ? { duplicate: true } : {}) }, result.duplicate ? 200 : 201);
@@ -75,8 +79,14 @@ guestMemoryRoutes.get("/e/:slug/capacity", async (c) => {
     const used = await db.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ? AND type IN ('photo', 'strip') AND status != 'rejected'").bind(ctx.event.id).first<{ n: number }>();
     photosLeft = Math.max(0, cap - (used?.n ?? 0));
   }
+  const memoryCap = memoryCapFor(ctx.ent.package);
+  let memoriesLeft: number | null = null;
+  if (memoryCap !== null) {
+    const used = await db.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ?").bind(ctx.event.id).first<{n:number}>();
+    memoriesLeft = Math.max(0, memoryCap - (used?.n ?? 0));
+  }
   c.header("Cache-Control", "public, max-age=2, s-maxage=2"); // fresh enough to be useful, cheap enough for a crowd
-  return c.json({ open: win.open, photoCap: cap, photosLeft });
+  return c.json({ open: win.open, photoCap: cap, photosLeft, ...(memoryCap !== null ? { memoryCap, memoriesLeft } : {}) });
 });
 
 /** A memory guests may interact with: approved, not private, in an event still inside its window. */

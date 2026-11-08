@@ -1,3 +1,7 @@
+import { DASHBOARD_SECTIONS, accountEventPath, dashboardPath, eventEditorPath, eventToolPath, guestPreviewPath, screenPreviewPath } from "../lib/dashboard-navigation.js";
+import { setupChecklist } from "../lib/setup-checklist.js";
+import { createApprovalSetting } from "../lib/approval-setting.js";
+import { demoNotice } from "../lib/demo-notice.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore, isSecured } from "../lib/store.js";
 import { shrink, polaroid, toneOf, frameSample, frameGuide } from "../lib/frames.js";
@@ -21,7 +25,7 @@ import { reducedMotion } from "../lib/motion.js";
 
 // The couple's page. Demo store: open to anyone on this phone. Firebase store: Google sign-in; the Firestore rules
 // only let the emails in events/<slug>.owners read pending items, so anyone else who signs in is told so.
-// Five tabs instead of one long page: Ringkasan, Semakan, Kuiz, Muat turun, Tetapan.
+// Separate overview, setup, review, quiz, download and settings tabs.
 export function admin(ctx) {
   const store = getStore();
   if (!isSecured(ctx.slug)) return adminPage(ctx);
@@ -31,10 +35,11 @@ export function admin(ctx) {
 }
 
 function signInPage({ go, slug, event }, notOwner = "") {
+  const target = location.pathname === `/${slug}/admin` ? `${location.pathname}${location.search}${location.hash}` : `/${slug}/admin`;
   return signInView({
     eyebrow: t("Dashboard Pasangan"), title: event ? `${event.couple.first} & ${event.couple.second}` : t("Dashboard Pasangan"), error: notOwner,
-    emailCode: getStore().emailCode?.(slug), onDone: () => go(`/${slug}/admin`),
-    onSignIn: async () => { if (getStore().user) await getStore().signOut(); await getStore().signIn(); go(`/${slug}/admin`); }
+    emailCode: getStore().emailCode?.(slug), onDone: () => go(target),
+    onSignIn: async () => { if (getStore().user) await getStore().signOut(); await getStore().signIn(); go(target); }
   });
 }
 
@@ -50,12 +55,20 @@ function adminPage({ event, slug, go, mount }) {
   const tabKey = `kenang-admintab-${slug}`;
   let tab = "ringkasan";
   try { const saved = sessionStorage.getItem(tabKey); if (saved) { tab = saved; sessionStorage.removeItem(tabKey); } } catch { /* private mode */ }
+  const setupQuery = new URLSearchParams(location.search);
+  if (["ringkasan", "persediaan", "semakan", "kuiz", "muat", "tetapan"].includes(setupQuery.get("tab"))) tab = setupQuery.get("tab");
+  let focusMemory = setupQuery.get("memory");
   let pendView = "pending";
   let stackMode = false; try { stackMode = sessionStorage.getItem(`kenang-stack-${slug}`) === "1"; } catch { /* private mode */ }
   const doneNow = { ok: 0, no: 0 }; // what was decided in the stack this visit, for the "all reviewed" screen
   let selected = new Set();
   let player;
   let loaded = false;
+  let loadError = false;
+  let listRevision = 0;
+  let loadRequest = 0;
+  let approvalController = null;
+  let updateApproval = null;
   let quizDraft = null;
   let quizOpen = 0;
 
@@ -65,28 +78,67 @@ function adminPage({ event, slug, go, mount }) {
   const hidden = () => all.filter((m) => bucketOf(m) === "hidden");
 
   const load = async () => {
-    try { all = await store.listMemories(slug); loaded = true; } catch (err) {
+    const request = ++loadRequest;
+    // A refresh started before an approval must not replace the newer local count.
+    let waiting;
+    do { waiting = chain; await waiting; } while (waiting !== chain);
+    const revision = listRevision;
+    try {
+      const memories = await store.listMemories(slug);
+      if (request !== loadRequest || revision !== listRevision) return;
+      all = memories; loaded = true; loadError = false;
+    } catch (err) {
+      if (request !== loadRequest || revision !== listRevision) return;
       console.error(err);
+      if (![401, 403, 404].includes(err?.status)) { loadError = true; render(); return; }
       root.replaceWith(signInPage({ go, slug, event }, t("{email} bukan pemilik majlis ini. Cuba e-mel lain atau hubungi Warkah di WhatsApp.", { email: store.user?.email || t("E-mel ini") })));
       return;
     }
-    if (pendView === "pending" && !pending().length && approved().length) pendView = "approved";
+    if (focusMemory) { const memory = all.find((m) => m.id === focusMemory); if (memory) pendView = bucketOf(memory); }
     selected = keepSelection(selected, pending().map((m) => m.id)); // never refilled: nothing is approved unless the couple ticks it
     render();
+    if (focusMemory) { const row = [...root.querySelectorAll(".rrow-item")].find((el) => el.dataset.id === focusMemory); row?.querySelector(".rowmain")?.focus(); row?.scrollIntoView({ block: "center" }); focusMemory = null; }
   };
 
   /* ---------- tabs ---------- */
-  const TABS = () => [["ringkasan", t("Ringkasan")], ["semakan", pending().length ? t("Semakan · {n}", { n: pending().length }) : t("Semakan")], ["kuiz", t("Kuiz")], ["muat", t("Muat turun")], ["tetapan", t("Tetapan")]];
+  const TABS = () => DASHBOARD_SECTIONS.map(([id, label]) => [id, id === "semakan" && pending().length ? t("Semakan · {n}", { n: pending().length }) : t(label)]);
+  const freeAllowance = h("p", { class: "free-allowance", role: "status", hidden: event.memoryCap == null });
+  const pendingShortcut = h("button", { type: "button", class: "approval-queue-link", onclick: () => openPending() });
+  function openPending() {
+    tab = "semakan"; pendView = "pending"; selecting = false; cursor = -1;
+    render(); window.scrollTo(0, 0); load();
+  }
   const render = () => {
+    if (location.pathname === `/${slug}/admin`) { const url = new URL(location.href); url.searchParams.set("tab", tab); if (tab !== "semakan") url.searchParams.delete("memory"); if (tab !== "tetapan") url.hash = ""; history.replaceState(history.state, "", url); }
+    if (event.memoryCap != null) freeAllowance.textContent = loaded && !loadError
+      ? t("Semua ciri · {used}/{cap} kiriman tersimpan. Kiriman menunggu, tersembunyi, peribadi dan ujian turut dikira. Memadam kiriman membebaskan satu tempat.", { used: all.length, cap: event.memoryCap })
+      : t("Pelan percuma: semua ciri, sehingga {n} kiriman keseluruhan bagi majlis ini.", { n: event.memoryCap });
+    if (event.memoryCap != null && Number.isFinite(expiresAt(event))) freeAllowance.textContent += " " + t("Muat turun sebelum {date}. Kandungan pelayan dipadam melalui pembersihan harian selepas akses tamat.", { date: new Date(expiresAt(event)).toLocaleDateString(getLang() === "en" ? "en-MY" : "ms-MY", { timeZone: "Asia/Kuala_Lumpur", day: "numeric", month: "long", year: "numeric" }) });
+    pendingShortcut.disabled = !loaded;
+    pendingShortcut.replaceChildren(icon("check"), h("span", {}, t("Semak kenangan")), h("strong", {}, loaded ? t("{n} menunggu", { n: pending().length }) : t("Memuatkan…")));
     tabsEl.replaceChildren(...TABS().map(([k, label]) => h("button", { class: k === tab ? "on" : "", "aria-current": k === tab ? "page" : null, onclick: () => { tab = k; selecting = false; cursor = -1; render(); window.scrollTo(0, 0); } }, label)));
     body.dataset.tab = tab; // lets the desktop layout lay each tab out in its own way
-    body.replaceChildren(...({ ringkasan: summary, semakan: review, kuiz: quizEditor, muat: downloads, tetapan: settingsTab }[tab])().filter(Boolean));
+    body.replaceChildren(...[
+      loadError ? h("div", { class: "approval-load-error", role: "alert" }, h("p", {}, t("Tidak dapat menyegarkan kenangan. Bilangan yang dipaparkan ialah daripada muatan terakhir.")), h("button", { type: "button", class: "btn light slim", onclick: load }, t("Cuba lagi"))) : null,
+      ...({ ringkasan: summary, persediaan: () => [readiness()], semakan: review, kuiz: quizEditor, muat: downloads, tetapan: settingsTab }[tab])()
+    ].filter(Boolean));
     modal.replaceChildren(...(tab === "semakan" && pendView === "pending" && selecting && pending().length ? [reviewBar()] : []));
   };
 
   const stat = (n, label, big) => h("div", { class: big ? "stat big" : "stat" }, h("strong", {}, String(n)), h("span", {}, label));
   const section = (title, ...nodes) => h("section", { class: "panel" }, title ? h("h2", {}, title) : null, ...nodes);
   const eyebrow = (text) => h("p", { class: "eyebrow section-label" }, text);
+
+  const canEditEvent = slug !== "demo" && Boolean(store.emailCode?.(slug) && store.account?.listWeddings);
+  async function openEventEditor(returnTab = "persediaan") {
+    const path = eventEditorPath(await store.account.listWeddings(), slug, returnTab);
+    if (!path) throw new Error("event_not_found");
+    go(path);
+  }
+  function readiness(compact = false) {
+    return setupChecklist({ event, settings: settings(), memories: loaded && !loadError ? all : null, go,
+      edit: canEditEvent ? () => openEventEditor() : null, compact });
+  }
 
   /* ---------- Ringkasan ---------- */
   // The dashboard leads with what needs the couple now: the oldest memory waiting, and what is on the TV. Under it, what the phase of the
@@ -101,7 +153,7 @@ function adminPage({ event, slug, go, mount }) {
     return h("div", { class: "wait-voice" }, icon("voice"), h("audio", { src: m.mediaUrl, controls: true, preload: "metadata" }));
   }
   function summary() {
-    const ok = approved();
+    const ok = approved().filter((m) => !m.private);
     const guests = new Set(all.filter((m) => m.source !== "couple").map((m) => (m.name || "").trim().toLowerCase()).filter(Boolean));
     const left = daysLeft(event);
     const at = expiresAt(event);
@@ -113,8 +165,8 @@ function adminPage({ event, slug, go, mount }) {
     const closeDate = at ? new Date(at).toLocaleDateString(getLang() === "en" ? "en-MY" : "ms-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" }) : "";
     const eyebrowText = phase === "before" ? t("{n} hari lagi · {date}", { n: gapDays(today, event.date), date: dateLabel(event.date) })
       : phase === "after" ? t("{n} hari selepas majlis", { n: gapDays(event.date, today) }) : t("Majlis sedang berlangsung");
-    const headline = waiting ? t("{n} kenangan menunggu anda.", { n: waiting }) : phase === "before" ? t("Semua sedia untuk hari bahagia.") : t("Semua sudah disemak.");
-    const sub = waiting ? t("Lulus dan ia terus ke TV dalam 5 saat. Tetamu tidak melihat apa-apa sehingga anda lulus.")
+    const headline = waiting ? t("{n} kenangan menunggu anda.", { n: waiting }) : t("Tiada kenangan menunggu kelulusan.");
+    const sub = waiting ? t("Luluskan untuk dipaparkan di dinding majlis. Kiriman yang menunggu belum boleh dilihat oleh tetamu lain.")
       : phase === "after" && closeDate ? t("Dinding ditutup pada {date}. Muat turun sebelum itu.", { date: closeDate }) : t("Kenangan baharu akan muncul di sini.");
     const recent = ok.filter((m) => (m.type === "photo" || m.type === "strip") && m.mediaUrl).slice(0, 3);
 
@@ -126,22 +178,22 @@ function adminPage({ event, slug, go, mount }) {
           h("div", { class: "db-btns" },
             h("button", { type: "button", class: "hv-btn", onclick: () => approve([top.id]) }, icon("check"), t("Lulus ke dinding")),
             h("button", { type: "button", class: "hv-btn light", onclick: () => takeAway([top.id], false) }, icon("hide"), t("Sembunyi"))),
-          h("button", { type: "button", class: "db-more", onclick: () => { tab = "semakan"; render(); window.scrollTo(0, 0); } }, t("Buka semakan penuh"), icon("arrow"))))
+          h("button", { type: "button", class: "db-more", onclick: openPending }, t("Buka semakan penuh"), icon("arrow"))))
         : h("p", { class: "db-empty" }, t("Semua sudah disemak. Kenangan baharu akan muncul di sini.")));
     const tvPanel = h("section", { class: "db-panel db-tv" },
       h("div", { class: "db-ph" }, h("h2", {}, t("Di TV sekarang")), h("span", { class: "db-live" }, h("i", {}), `${ok.length} ${t("di dinding")}`)),
       h("div", { class: "db-thumbs" }, ...(recent.length ? recent : [null, null, null]).map((m, i) => h("div", { class: "tp", style: `--r:${[-3, 2, -2][i]}deg` }, m ? h("img", { src: m.mediaUrl, alt: "" }) : null))),
-      h("button", { type: "button", class: "hv-btn light", onclick: () => go(`/${slug}/slideshow`) }, icon("tv"), t("Buka paparan TV")));
+      h("a", { class: "hv-btn light", href: screenPreviewPath(slug, tab), target: "_blank", rel: "noopener" }, icon("tv"), t("Buka paparan TV")));
 
-    const row = (title, detail, cta, fn) => h("button", { type: "button", class: "db-row", onclick: fn }, h("span", { class: "t" }, h("b", {}, title), h("small", {}, detail)), h("span", { class: "c" }, cta, icon("arrow")));
+    const row = (title, detail, cta, fn) => h(typeof fn === "string" ? "a" : "button", { ...(typeof fn === "string" ? { href: fn, target: "_blank", rel: "noopener" } : { type: "button", onclick: fn }), class: "db-row" }, h("span", { class: "t" }, h("b", {}, title), h("small", {}, detail)), h("span", { class: "c" }, cta, icon("arrow")));
     const phaseRows = phase === "before" ? h("div", { class: "db-rows" },
-        row(t("Semak butiran majlis"), t("Nama, tarikh, tempat, gambar kulit"), t("Buat"), () => go("/app")),
-        row(t("Cetak kad meja QR"), t("Kad meja dan standi"), t("Buat"), () => go(`/${slug}/standee`)),
-        row(t("Uji paparan TV"), t("Buka di TV dewan, imbas sekali"), t("Buat"), () => go(`/${slug}/slideshow`)))
+        row(t("Semak butiran majlis"), t("Nama, tarikh, tempat, gambar kulit"), t("Buat"), () => canEditEvent ? editButton.click() : go(dashboardPath(slug, "persediaan"))),
+        row(t("Cetak kad meja QR"), t("Kad meja dan standi"), t("Buat"), () => go(eventToolPath(slug, "standee", tab))),
+        row(t("Uji paparan TV"), t("Buka di TV dewan, imbas sekali"), t("Buat"), screenPreviewPath(slug, tab)))
       : phase === "after" ? h("div", { class: "db-rows" },
         row(t("Muat turun semua"), t("ZIP · gambar, video, nota suara"), t("Muat turun"), () => { tab = "muat"; render(); window.scrollTo(0, 0); }),
-        row(t("Cetak buku kenangan"), t("Dipilih daripada kenangan yang diluluskan"), t("Mula"), () => go(`/${slug}/keepsake`)),
-        row(t("Laporan majlis"), t("Siapa menghantar apa, dan bila"), t("Buka"), () => go(`/${slug}/report`)))
+        row(t("Cetak buku kenangan"), t("Dipilih daripada kenangan yang diluluskan"), t("Mula"), () => go(eventToolPath(slug, "keepsake", tab))),
+        row(t("Laporan majlis"), t("Siapa menghantar apa, dan bila"), t("Buka"), () => go(eventToolPath(slug, "report", tab))))
       : null;
     return [
       h("div", { class: "db-head" }, h("span", { class: "db-eb" }, eyebrowText), h("h1", {}, headline), h("p", {}, sub)),
@@ -149,14 +201,15 @@ function adminPage({ event, slug, go, mount }) {
       event.uploadsOpen === false && at !== null && Date.now() <= at
         ? h("div", { class: "banner warn" }, h("span", {}, t("Muat naik ditutup. Tetamu tidak boleh menghantar kenangan baharu.")), h("a", { class: "link", href: "#", onclick: (e) => { e.preventDefault(); tab = "tetapan"; render(); window.scrollTo(0, 0); } }, t("Buka tetapan")))
         : null,
+      readiness(true),
       h("div", { class: "db-grid" }, waitPanel, tvPanel),
       phaseRows,
       h("p", { class: "db-stats" }, h("span", {}, `${ok.length} ${t("di dinding")}`), h("span", {}, `${waiting} ${t("menunggu")}`), h("span", {}, `${guests.size} ${t("tetamu menghantar")}`)),
-      h("div", { class: "db-tools" }, tool("play", "Live Wall", () => go(`/${slug}/slideshow`)), tool("grid", t("Reka kod QR"), () => go(`/${slug}/standee`)),
-        tool("book", t("Album"), () => go(`/${slug}/keepsake`)), tool("chart", t("Laporan"), () => go(`/${slug}/report`)))
+      h("div", { class: "db-tools" }, tool("play", t("Pratonton skrin majlis"), screenPreviewPath(slug, tab)), tool("grid", t("Reka kod QR"), () => go(eventToolPath(slug, "standee", tab))),
+        tool("book", t("Album"), () => go(eventToolPath(slug, "keepsake", tab))), tool("chart", t("Laporan"), () => go(eventToolPath(slug, "report", tab))))
     ];
   }
-  const tool = (ico, label, fn) => h("button", { class: "toolbtn", onclick: fn }, icon(ico), label);
+  const tool = (ico, label, fn) => h(typeof fn === "string" ? "a" : "button", { ...(typeof fn === "string" ? { href: fn, target: "_blank", rel: "noopener" } : { type: "button", onclick: fn }), class: "toolbtn" }, icon(ico), label);
 
   /* ---------- Semakan ---------- */
   const thumbOf = (m) => {
@@ -180,7 +233,7 @@ function adminPage({ event, slug, go, mount }) {
     undoBar.hidden = false;
     undoTimer = setTimeout(() => { undoBar.hidden = true; lastUndo = null; }, 6000);
   };
-  const setLocal = (ids, status) => { for (const m of all) if (ids.includes(m.id)) m.status = status; };
+  const setLocal = (ids, status) => { listRevision++; for (const m of all) if (ids.includes(m.id)) m.status = status; };
   const putBack = async (prev, ids) => { for (const g of undoGroups(prev, ids)) { await store.setStatusMany(slug, g.ids, g.status); setLocal(g.ids, g.status); } selected = keepSelection(selected, pending().map((m) => m.id)); render(); };
   let chain = Promise.resolve();
   const change = (ids, to, label) => {
@@ -203,6 +256,9 @@ function adminPage({ event, slug, go, mount }) {
         for (const [id, status] of prev) if (changed.includes(id)) setLocal([id], status);
         render();
         toast(err instanceof TypeError ? t("Tiada sambungan internet. Kenangan dikembalikan ke tempat asal.") : t("Tidak dapat menukar. Kenangan dikembalikan ke tempat asal."));
+        // A large bulk request may have saved some batches before failing. Reconcile
+        // after this queue settles instead of leaving every row rolled back locally.
+        queueMicrotask(() => { load(); });
       }
     });
   };
@@ -216,12 +272,12 @@ function adminPage({ event, slug, go, mount }) {
     const on = selected.has(m.id);
     const row = h("div", { class: `rrow-item${i === cursor ? " cur" : ""}${on ? " sel" : ""}`, "data-id": m.id });
     const label = `${m.name || t("Tetamu")}`;
-    const text = h("div", { class: "rtext" }, h("strong", {}, m.name || t("Tetamu"), h("span", {}, ` · ${TYPE_LABEL[m.type] || m.type}`)), h("em", {}, m.message || m.captions || (m.prompt ? m.prompt : "")));
+    const text = h("div", { class: "rtext" }, h("strong", {}, m.name || t("Tetamu"), h("span", {}, ` · ${TYPE_LABEL[m.type] || m.type}`)), h("em", {}, m.message || m.captions || (m.prompt ? m.prompt : "")), m.private ? h("span", { class: "approval-note" }, t("Untuk pengantin sahaja")) : null);
     let startX = 0, startY = 0, timer = 0, held = false, swiped = false, tracking = false;
     const main = h("button", { type: "button", class: "rowmain", onclick: () => {
       if (held || swiped) { held = swiped = false; return; }
       if (selecting && bucket === "pending") { on ? selected.delete(m.id) : selected.add(m.id); render(); return; }
-      openMemorySheet(m, { slug, event, moderate: true, onAction: (info) => { load(); if (info?.to) offerUndo(info.label, async () => { await store.setStatus(slug, m.id, info.from); await load(); }); } });
+      openMemorySheet(m, { slug, event, moderate: true, onAction: (info) => { if (info?.to) setLocal([m.id], info.to); else { all = all.filter((item) => item.id !== m.id); listRevision++; } render(); load(); if (info?.to) offerUndo(info.label, async () => { await store.setStatus(slug, m.id, info.from); await load(); }); } });
     } }, thumbOf(m), text);
     if (bucket === "pending") {
       main.addEventListener("pointerdown", (e) => {
@@ -295,15 +351,18 @@ function adminPage({ event, slug, go, mount }) {
   }
   let stackTop = null;
 
+  function moderationHelp() {
+    return h("p", { class: "approval-moderation-help" }, t("Luluskan membenarkan kenangan awam dilihat di dinding. Tolak atau Sembunyikan menyimpannya untuk pengantin dan boleh diluluskan semula. Padam membuang kenangan serta failnya dan tidak boleh dibuat asal. Kiriman peribadi kekal peribadi."));
+  }
   function review() {
     const seg = h("div", { class: "seg" },
       h("button", { class: pendView === "pending" ? "on" : "", onclick: () => { pendView = "pending"; cursor = -1; render(); } }, t("Menunggu · {n}", { n: pending().length })),
       h("button", { class: pendView === "approved" ? "on" : "", onclick: () => { pendView = "approved"; selecting = false; cursor = -1; render(); } }, t("Diluluskan · {n}", { n: approved().length })),
       h("button", { class: pendView === "hidden" ? "on" : "", onclick: () => { pendView = "hidden"; selecting = false; cursor = -1; render(); } }, t("Disembunyikan · {n}", { n: hidden().length })));
     const stackToggle = pendView === "pending" ? h("button", { type: "button", class: `linkbtn stk-toggle${stackMode ? " on" : ""}`, "aria-pressed": String(stackMode), onclick: () => { stackMode = !stackMode; selecting = false; try { sessionStorage.setItem(`kenang-stack-${slug}`, stackMode ? "1" : "0"); } catch { /* private mode */ } render(); } }, icon("swipe"), t("Mod tindanan")) : null;
-    if (stackMode && pendView === "pending") return [seg, stackToggle, ...stackView()];
+    if (stackMode && pendView === "pending" && pending().length) return [seg, moderationHelp(), stackToggle, ...stackView()];
     const list = currentList();
-    const empty = pendView === "pending" ? (settings().autoApprove === "all" ? t("Tiada kenangan menunggu. Semuanya terus ke dinding.") : t("Tiada kenangan menunggu kelulusan."))
+    const empty = pendView === "pending" ? t("Tiada kenangan menunggu kelulusan. Anda boleh melihat yang telah diluluskan atau menyemak tetapan paparan.")
       : pendView === "approved" ? t("Belum ada kenangan yang diluluskan.") : t("Tiada kenangan yang disembunyikan atau ditolak.");
     const head = pendView === "pending" && list.length
       ? h("div", { class: "selrow" },
@@ -316,7 +375,7 @@ function adminPage({ event, slug, go, mount }) {
               } }, t("Luluskan semua ({n})", { n: list.length })) : null))
       : null;
     const tip = pendView === "pending" && list.length && !selecting ? h("p", { class: "muted pad20 qtip" }, t("Leret ke kanan untuk meluluskan, ke kiri untuk menolak. Tahan untuk memilih beberapa. Papan kekunci: J K untuk bergerak, A luluskan, H tolak, X pilih, Z buat asal.")) : null;
-    return [seg, stackToggle, head, tip, h("div", { class: "rowlist" }, list.length ? list.map(queueRow) : [h("p", { class: "muted emptyp" }, empty)])];
+    return [seg, moderationHelp(), stackToggle, head, tip, h("div", { class: "rowlist" }, list.length ? list.map(queueRow) : [h("div", { class: "review-empty" }, h("p", { class: "muted emptyp" }, empty), pendView === "pending" ? h("button", { type: "button", class: "btn light slim", onclick: () => { tab = "tetapan"; render(); } }, t("Tetapan paparan kenangan")) : null)])];
   }
   function reviewBar() {
     const n = selected.size;
@@ -344,7 +403,9 @@ function adminPage({ event, slug, go, mount }) {
     e.preventDefault();
   };
   document.addEventListener("keydown", onKey);
-  mount(() => { player?.pause(); document.removeEventListener("keydown", onKey); clearTimeout(undoTimer); });
+  const refreshSetup = () => { if (root.isConnected && tab === "persediaan" && !document.querySelector(".memory-viewer[open]")) load(); };
+  window.addEventListener("focus", refreshSetup);
+  mount(() => { window.removeEventListener("focus", refreshSetup); updateApproval = null; player?.pause(); document.removeEventListener("keydown", onKey); clearTimeout(undoTimer); });
 
   /* ---------- Kuiz: visual editor ---------- */
   function quizEditor() {
@@ -528,7 +589,7 @@ function adminPage({ event, slug, go, mount }) {
       h("p", { class: "muted" }, t("Buka halaman ini pada TV, projektor atau komputer riba yang disambung ke skrin. Tekan Mula sekali: ia terus skrin penuh, kekal hidup dan memainkan muzik.")),
       body, err,
       h("div", { class: "btnrow" },
-        h("button", { class: "btn light slim", onclick: () => window.open(`/${slug}/slideshow`, "_blank", "noopener") }, t("Buka paparan")),
+        h("a", { class: "btn light slim", href: screenPreviewPath(slug, tab), target: "_blank", rel: "noopener" }, t("Buka paparan")),
         h("button", { class: "btn light slim", onclick: async () => { try { await navigator.clipboard.writeText(url); toast(t("Pautan disalin")); } catch { toast(t("Tidak dapat menyalin pautan.")); } } }, t("Salin pautan"))),
       h("p", { class: "muted" }, t("Disimpan sendiri. Perubahan sampai ke skrin selepas halaman dimuat semula. Tekan F untuk skrin penuh.")));
   }
@@ -660,10 +721,51 @@ function adminPage({ event, slug, go, mount }) {
       h("button", { class: open ? "btn light slim danger" : "btn light slim", onclick: flip }, open ? t("Tutup muat naik") : t("Buka semula muat naik")));
   }
 
+  function approvalPanel() {
+    approvalController ||= createApprovalSetting({ initial: settings().autoApprove, save: (value) => store.setSettings(slug, { autoApprove: value }), onChange: () => updateApproval?.() });
+    const modes = [
+      ["off", t("Semak sebelum dipaparkan"), t("Kiriman awam baharu menunggu kelulusan anda sebelum dipaparkan.")],
+      ["text", t("Ucapan teks sahaja dipaparkan automatik"), t("Ucapan teks terus dipaparkan. Gambar, jalur gambar, suara dan video awam menunggu semakan.")],
+      ["all", t("Paparkan secara automatik"), t("Kiriman awam baharu terus dipaparkan. Anda boleh menyembunyikannya kemudian.")]
+    ];
+    const choices = modes.map(([value, label, text]) => {
+      const input = h("input", { type: "radio", name: `approval-${slug}`, value, onchange: () => approvalController.choose(value) });
+      return { value, input, node: h("label", { class: "choice approval-choice" }, input, h("span", {}, h("strong", {}, label), h("span", {}, text))) };
+    });
+    const group = h("fieldset", { class: "approval-options" }, h("legend", {}, t("Cara memaparkan kenangan baharu")), ...choices.map((c) => c.node));
+    const saving = h("p", { class: "approval-save-status", role: "status", "aria-live": "polite", "aria-atomic": "true" });
+    const example = h("div", { class: "approval-example", "aria-live": "polite", "aria-atomic": "true" });
+    const retry = h("button", { type: "button", class: "btn light slim approval-retry", hidden: true, onclick: () => approvalController.retry() }, t("Cuba simpan semula"));
+    updateApproval = () => {
+      const state = approvalController.state;
+      const value = state.phase === "saving" ? state.attempted : state.saved;
+      group.disabled = state.phase === "saving";
+      group.setAttribute("aria-busy", String(group.disabled));
+      choices.forEach((choice) => { choice.input.checked = choice.value === value; choice.node.classList.toggle("on", choice.value === value); });
+      saving.dataset.state = state.phase;
+      saving.textContent = state.phase === "saving" ? t("Menyimpan… Tetapan baharu belum disahkan.")
+        : state.phase === "saved" ? t("Tetapan paparan disimpan.")
+        : state.phase === "error" ? t("Tidak dapat menyimpan. Tetapan terakhir yang berjaya disimpan masih dipilih. Cuba simpan semula atau pilih pilihan lain.")
+        : t("Tetapan semasa. Pilih pilihan lain untuk menyimpan perubahan.");
+      retry.hidden = state.phase !== "error";
+      example.replaceChildren(h("h3", {}, t("Apa yang tetamu akan lihat")),
+        ...(value === "all" ? [h("p", {}, t("Dipaparkan: semua tetamu yang mempunyai akses ke dinding majlis boleh melihat kiriman awam baharu."))]
+          : value === "text" ? [h("p", {}, t("Ucapan teks: semua tetamu yang mempunyai akses ke dinding boleh melihatnya terus.")), h("p", {}, t("Gambar dan media lain: penghantar melihat status menunggu pada telefon yang digunakan. Tetamu lain belum boleh melihatnya."))]
+          : [h("p", {}, t("Menunggu: penghantar melihat status menunggu pada telefon yang digunakan. Tetamu lain belum boleh melihatnya sehingga anda meluluskan."))]));
+    };
+    updateApproval();
+    const panel = section(t("Kelulusan kenangan tetamu"), group, saving, retry, example,
+      h("p", { class: "approval-note" }, t("Perubahan ini hanya untuk kiriman baharu. Kenangan yang sudah menunggu mesti diluluskan melalui Semakan.")),
+      h("p", { class: "approval-note" }, t("Kelulusan tidak menjadikan kiriman peribadi terbuka kepada tetamu. Gambar Imbas kembali yang anda tambah sendiri terus diluluskan.")),
+      "framesCap" in event ? h("p", { class: "approval-note" }, t("Nota suara dan video peribadi hanya untuk pengantin. Ia tidak masuk giliran semakan awam.")) : null,
+      h("p", { class: "approval-note" }, t("Sesiapa yang mempunyai pautan atau kod majlis boleh membuka dinding semasa tempoh akses. Ini bukan tetapan carian atau penyenaraian awam.")));
+    panel.id = "approval-settings";
+    panel.append(h("button", { type: "button", class: "btn light slim", onclick: () => { tab = "persediaan"; render(); window.scrollTo(0, 0); } }, t("Kembali ke persediaan")));
+    return panel;
+  }
+
   function settingsTab() {
     const s = settings();
-    const choice = (value, title, sub) => h("button", { class: `choice${s.autoApprove === value ? " on" : ""}`, role: "radio", "aria-checked": String(s.autoApprove === value), onclick: () => { const prev = s.autoApprove; if (prev === value) return; store.setSettings(slug, { autoApprove: value }); toast(t("Disimpan")); offerUndo(t("Kelulusan disimpan"), async () => { await store.setSettings(slug, { autoApprove: prev }); render(); }); render(); } },
-      h("span", { class: "radio" + (s.autoApprove === value ? " on" : "") }, s.autoApprove === value ? icon("check") : null), h("div", {}, h("strong", {}, title), h("span", {}, sub)));
     const thanks = h("textarea", { rows: 3, maxlength: 240, placeholder: t("Contoh: Terima kasih kerana hadir dan meraikan hari bahagia kami.") }, s.thanks);
     let savedThanks = s.thanks || "";
     thanks.addEventListener("change", async () => {
@@ -689,11 +791,7 @@ function adminPage({ event, slug, go, mount }) {
       } catch (err) { console.error(err); toast(t("Gambar tidak dapat ditambah")); }
     });
     return [
-      section(t("Kelulusan kenangan tetamu"),
-        h("div", { class: "choices", role: "radiogroup" },
-          choice("all", t("Semua kenangan terus ke dinding"), t("Disyorkan: anda tidak perlu menjaga telefon pada hari majlis. Anda masih boleh menyembunyikan apa-apa kemudian.")),
-          choice("text", t("Ucapan bertulis sahaja"), t("Gambar, suara dan video menunggu semakan anda.")),
-          choice("off", t("Saya luluskan satu persatu"), t("Semua kenangan menunggu dalam tab Semakan.")))),
+      approvalPanel(),
       section(t("Mesej terima kasih"), h("p", { class: "muted" }, t("Dipaparkan kepada tetamu selepas mereka menghantar kenangan. Disimpan sendiri apabila anda selesai menaip.")), thanks),
       typeof store.setUploadsOpen === "function" ? uploadsSection() : null,
       typeof store.setSettings === "function" && "framesCap" in event ? wallSection() : null,
@@ -701,19 +799,34 @@ function adminPage({ event, slug, go, mount }) {
       section(t("Imbas kembali"), h("p", { class: "muted" }, t("Tambah gambar lama anda berdua sebelum majlis. Terus muncul di dinding.")), h("label", { class: "field flat" }, t("Kapsyen"), laneCaption),
         h("button", { class: "btn light slim", onclick: () => laneFile.click() }, icon("images"), t("Pilih gambar")), laneFile),
       section(null, isSecured(slug)
-        ? h("p", { class: "muted" }, t("Log masuk sebagai {email} · ", { email: store.user?.email || "" }), h("a", { class: "link", href: "#", onclick: async (e) => { e.preventDefault(); await store.signOut(); go(`/${slug}`); } }, t("Log keluar")))
+        ? h("p", { class: "muted" }, t("Log masuk sebagai {email} · ", { email: store.user?.email || "" }), h("a", { class: "link", href: "#", onclick: async (e) => { e.preventDefault(); await store.signOut(); go("/app"); } }, t("Log keluar")))
         : h("p", { class: "muted" }, t("Mod demo: tanpa log masuk. Versi sebenar memerlukan log masuk pasangan.")))
     ];
   }
 
+  const editNotice = h("p", { id: "admin-edit-note", class: "admin-action-note", hidden: canEditEvent },
+    t(slug === "demo" ? "Demo menggunakan butiran contoh yang tetap. Cipta majlis anda untuk mengubah nama, tarikh dan tempat." : "Butiran majlis ini diuruskan oleh Warkah. Hubungi Warkah untuk perubahan."),
+    slug === "demo" ? h("a", { href: "/app", onclick: (e) => { e.preventDefault(); go("/app"); } }, t("Buka akaun pasangan")) : null);
+  const editError = h("p", { class: "admin-action-error", role: "alert", hidden: true });
+  const editButton = h("button", { type: "button", class: "btn primary", disabled: !canEditEvent, "aria-describedby": canEditEvent ? null : "admin-edit-note", onclick: async () => {
+    editButton.disabled = true; editButton.setAttribute("aria-busy", "true"); editError.hidden = true;
+    editButton.replaceChildren(icon("timer"), t("Membuka…"));
+    try { await openEventEditor(tab); }
+    catch { editError.textContent = t("Butiran majlis tidak dapat dibuka. Cuba lagi melalui butang Ubah majlis."); editError.hidden = false; }
+    finally { editButton.disabled = false; editButton.removeAttribute("aria-busy"); editButton.replaceChildren(icon("pen"), t("Ubah majlis")); }
+  } }, icon("pen"), t("Ubah majlis"));
+  const eventActions = h("nav", { class: "admin-event-actions", "aria-label": t("Tindakan majlis") },
+    h("a", { class: "btn light", href: guestPreviewPath(slug), target: "_blank", rel: "noopener", "aria-label": t("Pratonton tetamu — dibuka dalam tab baharu") }, icon("expand"), t("Pratonton tetamu")), editButton);
+
   // A wedding with more than one event (akad and reception): a small switch under the title to move between their dashboards.
   const switcher = h("nav", { class: "evswitch", "aria-label": t("Majlis lain"), hidden: true });
   (async () => {
+    if (slug === "demo") return;
     try {
       const weddings = await store.account?.listWeddings?.();
       const mine = weddings?.find((w) => (w.events || []).some((e) => e.slug === slug));
       if (!mine || mine.events.length < 2) return;
-      switcher.replaceChildren(...mine.events.map((e) => h("button", { type: "button", class: e.slug === slug ? "on" : "", "aria-current": e.slug === slug ? "page" : null, onclick: () => e.slug !== slug && go(`/${e.slug}/admin`) }, e.name)));
+      switcher.replaceChildren(...mine.events.map((e) => h("button", { type: "button", class: e.slug === slug ? "on" : "", "aria-current": e.slug === slug ? "page" : null, onclick: () => e.slug !== slug && go(dashboardPath(e.slug)) }, e.name)));
       switcher.hidden = false;
     } catch { /* a switch is a convenience: without it the dashboard works the same */ }
   })();
@@ -721,12 +834,12 @@ function adminPage({ event, slug, go, mount }) {
   root.append(
     h("div", { class: "adminhead" },
       h("div", { class: "brandbar" }, brandLock(),
-        h("span", { class: "brandright" }, isSecured(slug) ? h("button", { class: "linkbtn", onclick: async () => { await store.signOut(); go(`/${slug}`); } }, t("Log keluar")) : null, langLinks())),
+        h("span", { class: "brandright" }, isSecured(slug) ? h("button", { class: "linkbtn", onclick: async () => { await store.signOut(); go("/app"); } }, t("Log keluar")) : null, langLinks())),
       h("header", { class: "bar" },
-        h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(`/${slug}`) }, icon("back")),
-        h("h1", {}, `${event.couple.first} & ${event.couple.second}`, h("span", { class: "sub" }, [event.name, isSecured(slug) ? store.user?.email : t("Mod demo")].filter(Boolean).join(" · "))),
+        h("a", { class: "admin-home-link", href: accountEventPath(slug), onclick: (e) => { e.preventDefault(); go(accountEventPath(slug)); } }, icon("back"), t("Majlis saya")),
+        h("h1", {}, `${event.couple.first} & ${event.couple.second}`, h("span", { class: "sub" }, [t("Dashboard majlis"), event.name, isSecured(slug) ? store.user?.email : t("Mod demo")].filter(Boolean).join(" · "))),
         h("span", { class: "pkg" }, packageName(event.package))),
-      switcher),
-    tabsEl, body, modal, undoBar);
+      switcher, eventActions, editNotice, editError),
+    h("div", { class: "approval-dashboard-status" }, demoNotice(slug), freeAllowance, pendingShortcut), tabsEl, body, modal, undoBar);
   return root;
 }

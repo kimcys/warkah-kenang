@@ -1,3 +1,5 @@
+import { managementReturnPath } from "../lib/dashboard-navigation.js";
+import { browserSetupStorage, saveSetup, setupLinks, tvFingerprint } from "../lib/setup-progress.js";
 import { h, icon } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { printQr } from "../lib/qr.js";
@@ -37,6 +39,7 @@ const doing = (m) => {
 const reactPills = (m) => [...REACTIONS, ...LEGACY_REACTIONS].filter((e) => m.reactions?.[e]).map((e) => h("span", {}, `${e} ${m.reactions[e]}`));
 
 export function slideshow({ event, slug, go, mount }) {
+  saveSetup(browserSetupStorage(), slug, { tvOpenedAt: Date.now() });
   const wall = normalizeWall(event.wall);
   const SECONDS = wall.seconds;
   const stage = h("div", { class: "stage" });
@@ -243,6 +246,7 @@ export function slideshow({ event, slug, go, mount }) {
   const begin = () => {
     if (started) return;
     started = true;
+    saveSetup(browserSetupStorage(), slug, { tvStartedFor: tvFingerprint(event, { wall }), tvReviewedFor: null });
     overlay.remove();
     play("chime"); // the wall starting (only if sound is on)
     root.focus({ preventScroll: true }); // so the F key works
@@ -257,7 +261,7 @@ export function slideshow({ event, slug, go, mount }) {
   // event never borrows it: theirs shows their cover or nothing.
   const demoPhoto = slug === "demo" && !event.coverUrl ? sitePhoto("tv") : null;
   // the start screen: a tap anywhere (or the big button, or Enter) begins; the sound switch beside it does not
-  const overlay = h("div", { class: "wall-start" + (demoPhoto ? " has-photo" : ""), role: "group", "aria-label": t("Mula paparan"), onclick: (e) => { if (!e.target.closest(".sound-switch")) begin(); } },
+  const overlay = h("div", { class: "wall-start" + (demoPhoto ? " has-photo" : ""), role: "group", "aria-label": t("Mula paparan"), onclick: (e) => { if (!e.target.closest(".sound-switch, .setup-return")) begin(); } },
     demoPhoto && h("figure", { class: "ws-photo" },
       h("img", { src: demoPhoto.src, srcset: demoPhoto.srcset, sizes: "50vw", width: demoPhoto.width, height: demoPhoto.height, alt: demoPhoto.alt }),
       h("figcaption", {}, "Aiman & Alyana")),
@@ -266,7 +270,8 @@ export function slideshow({ event, slug, go, mount }) {
       h("span", { class: "ws-date" }, [event.dateLabel, event.hashtag].filter(Boolean).join(" · ")),
       h("button", { class: "ws-go", type: "button" }, icon("play"), t("Mula paparan")),
       h("span", { class: "ws-hint" }, music ? t("Skrin penuh, kekal hidup dan muzik bermula") : t("Skrin penuh dan kekal hidup")),
-      soundSwitch({ dark: true })));
+      soundSwitch({ dark: true }),
+      (new URLSearchParams(location.search).has("setup") || new URLSearchParams(location.search).has("preview")) ? h("button", { type: "button", class: "hh-link setup-return", onclick: (e) => { e.stopPropagation(); go(managementReturnPath(slug, { returnTo: new URLSearchParams(location.search).get("returnTo"), returnTab: new URLSearchParams(location.search).get("returnTab"), setup: new URLSearchParams(location.search).has("setup") })); } }, t(new URLSearchParams(location.search).has("setup") ? "Kembali ke persediaan" : "Kembali ke pengurusan majlis")) : null));
   if (event.coverUrl) overlay.style.setProperty("--cover", `url(${JSON.stringify(event.coverUrl)})`);
   if (new URLSearchParams(location.search).has("auto")) setTimeout(begin, 300); // for a screen with no keyboard or mouse: tap-free start
 
@@ -280,7 +285,7 @@ export function slideshow({ event, slug, go, mount }) {
   const root = h("main", { class: `page slideshow${wall.showQr ? "" : " no-qr"}`, tabindex: "-1" },
     h("div", { class: "sprogress" }, progress),
     h("header", { class: "slide-top" },
-      h("button", { class: "iconbtn dark", "aria-label": t("Kembali"), onclick: () => go(`/${slug}/wall`) }, icon("back")),
+      h("button", { class: "iconbtn dark", "aria-label": t("Kembali"), onclick: () => go(managementReturnPath(slug, { returnTo: new URLSearchParams(location.search).get("returnTo"), returnTab: new URLSearchParams(location.search).get("returnTab"), setup: new URLSearchParams(location.search).has("setup") })) }, icon("back")),
       h("span", { class: "slide-top-r" }, wall.layout === "meja" ? countEl : null, musicBtn, h("button", { class: "iconbtn dark", "aria-label": t("Skrin penuh"), onclick: fullscreen }, "⛶"))),
     stage,
     player,

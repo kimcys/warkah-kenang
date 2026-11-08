@@ -1,6 +1,7 @@
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import { createApiStore } from "../../src/lib/api-store.js";
+import { grantPackage } from "../src/lib/entitlements";
 import { LIMITS } from "../../shared/limits";
 import { harness, jpeg, uniq } from "./helpers";
 
@@ -11,7 +12,7 @@ async function event(h: H) {
   const { wedding } = await h.json(await h.call("POST", "/api/weddings", { partner1: "A", partner2: "B", weddingDate: "2027-01-15" }, cookie));
   const { event: ev } = await h.json(await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Majlis" }, cookie));
   await h.call("PATCH", `/api/events/${ev.id}`, { settings: { autoApprove: "all" } }, cookie);
-  return { cookie, ev };
+  return { cookie, ev, wedding };
 }
 const count = async (eventId: string) => (await env.DB.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ?").bind(eventId).first<{ n: number }>())!.n;
 const files = async (eventId: string) => (await env.MEDIA.list({ prefix: `memories/${eventId}/` })).objects.length;
@@ -50,7 +51,8 @@ describe("a send that got through but looked failed, then retried", () => {
 
   it("still treats different ids as different memories, and sends with no id exactly as before", async () => {
     const h = harness();
-    const { ev } = await event(h);
+    const { ev, wedding } = await event(h);
+    await grantPackage(env.DB, wedding.id, "foto", h.clock.now);
     await send(h, ev.slug, { type: "photo", name: "A", clientId: ID() });
     await send(h, ev.slug, { type: "photo", name: "A", clientId: ID() });
     await send(h, ev.slug, { type: "photo", name: "A" });

@@ -1,3 +1,6 @@
+import { managementTrail } from "../lib/management-trail.js";
+import { managementReturnPath } from "../lib/dashboard-navigation.js";
+import { browserSetupStorage, detailsFingerprint, saveSetup, setupLinks } from "../lib/setup-progress.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { printQr } from "../lib/qr.js";
 import { kenangUrl } from "../lib/events.js";
@@ -36,6 +39,9 @@ export function sheetNode({ event, design, qr, url }) {
 
 export function standee({ event, slug, go }) {
   const url = kenangUrl(slug);
+  const setupStorage = browserSetupStorage();
+  saveSetup(setupStorage, slug, { qrOpenedAt: Date.now() });
+  const requested = (kind) => saveSetup(setupStorage, slug, { qrAttemptFor: detailsFingerprint(event), qrAttemptKind: kind, qrSavedFor: null, qrScannedFor: null });
   let design = loadDraft(slug);
   let step = "design";
   let qr = "";
@@ -94,7 +100,7 @@ export function standee({ event, slug, go }) {
       h("button", { class: `qrs-size${design.size === s.id ? " on" : ""}`, role: "radio", "aria-checked": String(design.size === s.id), onclick: () => change({ size: s.id }, { redrawPanel: true }) },
         h("strong", {}, t(s.label)), h("span", {}, t(s.use)), h("small", {}, `${s.w} × ${s.h} mm`)))),
     h("div", { class: "fstack" },
-      h("button", { class: "btn primary", onclick: () => window.print() }, icon("download"), t("Cetak / simpan PDF")),
+      h("button", { class: "btn primary", onclick: () => { requested("print"); window.print(); } }, icon("download"), t("Cetak / simpan PDF")),
       h("button", { class: "btn light", onclick: downloadQr }, icon("download"), t("Muat turun kod QR sahaja (PNG)"))),
     h("p", { class: "muted" }, t("Pada dialog cetak, pilih saiz kertas yang sama, skala 100% dan tiada pengepala. Untuk kedai cetak, pilih \"Save as PDF\" dan hantar fail itu.")),
     h("p", { class: "muted" }, t("Kod QR membawa tetamu terus ke halaman anda, jadi ia tidak perlu dicetak semula jika anda menukar rekaan.")),
@@ -118,7 +124,7 @@ export function standee({ event, slug, go }) {
     try {
       const big = await printQr(url, 2000);
       const a = h("a", { href: big, download: `kod-qr-${slug}.png` });
-      document.body.append(a); a.click(); a.remove();
+      document.body.append(a); a.click(); a.remove(); requested("png");
     } catch (e) { console.error(e); toast(t("Tidak dapat menyediakan kod QR.")); }
   }
 
@@ -127,9 +133,11 @@ export function standee({ event, slug, go }) {
   printQr(url, 1600).then((data) => { qr = data; drawPreview(); drawPanel(); });
 
   return h("main", { class: "page standee" },
+    managementTrail({ slug, go, current: t("Pereka kod QR"), tab: new URLSearchParams(location.search).get("returnTab") || (new URLSearchParams(location.search).has("setup") ? "persediaan" : "ringkasan") }),
     pageStyle,
     h("header", { class: "bar no-print" },
-      h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(`/${slug}/admin`) }, icon("back")),
+      h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(managementReturnPath(slug, { returnTo: new URLSearchParams(location.search).get("returnTo"), returnTab: new URLSearchParams(location.search).get("returnTab"), setup: new URLSearchParams(location.search).has("setup") })) }, icon("back")),
       h("h1", {}, t("Reka kod QR"))),
-    preview, tabs, panel, savedNote);
+    preview, tabs, panel, savedNote,
+    h("div", { class: "setup-return no-print" }, h("a", { href: setupLinks(slug).checklist, onclick: (e) => { e.preventDefault(); go(setupLinks(slug).checklist); } }, t("Kembali ke persediaan"))));
 }

@@ -1,3 +1,4 @@
+import { packageFeatures } from "./packages.js";
 // Event configs. The demo ships inside the app (events/*.json); every real client lives in Firestore at
 // events/<slug>/settings/event, created from the /studio page, so a new couple needs no deploy.
 import { getStore } from "./store.js";
@@ -72,11 +73,7 @@ export function applyTheme(event) {
 const FEATURE_DEFAULTS = { filters: true, stickers: true, nameOnPhoto: true, reactions: true, prompts: true, share: true, slideshow: true };
 // Package limits: every feature (video 15 s, 3-photo strips, boomerang, ZIP, highlight reel) is in both paid packages; they differ only in the number of events.
 // An event can still override any of them in `features`. Switching video on or off by hand still carries boomerang with it, as before.
-export const feature = (event, name) => {
-  const top = event.package === "penuh";
-  const f = event.features || {};
-  return { ...FEATURE_DEFAULTS, zip: top, strip3: top || event.package === "foto", video: top || event.package === "foto", reel: top, boomerang: top ? f.video !== false : f.video === true, ...f }[name];
-};
+export const feature = (event, name) => ({ ...FEATURE_DEFAULTS, ...packageFeatures(event) })[name];
 
 /** Guests who cannot scan the QR type the event code (or the hashtag) instead. */
 export async function findByCode(code) {

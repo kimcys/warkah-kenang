@@ -1,6 +1,6 @@
 import { h, icon, toast } from "../lib/dom.js";
 import { langSwitch, t } from "../lib/i18n.js";
-import { PRICING, upgradePriceRM } from "../lib/pricing.js";
+import { PRICING, PAID_PLANS, FREE_PLAN, upgradePriceRM } from "../lib/pricing.js";
 import { phoneLabel, setPageMeta, whatsappLink } from "../lib/site.js";
 import { reducedMotion, setReducedMotion, storedMotion, whenSeen } from "../lib/motion.js";
 import { brandLock } from "../lib/brand.js";
@@ -105,82 +105,108 @@ const heading = (eyebrow, title, sub) => h("div", { class: "site-title" }, h("p"
 
 const FAQ = () => [
   ["guest", t("Adakah tetamu perlu memasang aplikasi?"), t("Tidak. Tetamu mengimbas kod QR dan terus menggunakan pelayar telefon. Tiada akaun dan tiada kata laluan.")],
-  ["data", t("Berapa lama dinding aktif?"), t("Pakej percuma: 3 hari. Warkah Satu Majlis dan Dua Majlis: 14 hari selepas tarikh majlis (bagi setiap majlis). Selepas itu semua kenangan dipadam, jadi muat turun yang anda mahu sebelum tarikh itu. Kami akan menghantar peringatan e-mel.")],
-  ["pay", t("Bagaimana membayar?"), t("Mulakan dengan pakej percuma. Apabila mahu naik taraf, tekan butang di akaun anda dan hubungi kami di WhatsApp. Kami aktifkan pakej selepas pembayaran diterima. Pembayaran dalam talian akan dibuka kemudian.")],
-  ["pay", t("Apa yang berlaku jika saya naik taraf?"), t("Anda hanya membayar beza harga. Contohnya, dari Satu Majlis ke Dua Majlis ialah RM{n}.", { n: upgradePriceRM("foto", "penuh") })],
-  ["guest", t("Siapa yang boleh melihat kenangan?"), t("Kenangan yang anda luluskan muncul di dinding majlis, yang dikongsi melalui kod QR. Anda boleh menyembunyikan apa-apa kenangan bila-bila masa.")],
-  ["plan", t("Berapa banyak majlis boleh saya cipta?"), t("Warkah Satu Majlis untuk satu majlis. Warkah Dua Majlis untuk dua majlis, contohnya akad dan resepsi, dan setiap satu mendapat tempoh dinding sendiri. Semua ciri sama.")]
+  ["plan", t("Apakah beza demo dengan majlis percuma?"), t("Demo tanpa pendaftaran disimpan pada peranti ini sahaja. Majlis percuma ialah majlis sebenar dengan semua ciri, tetapi terhad kepada {n} kiriman keseluruhan dan akses {days} hari selepas majlis.", { n: FREE_PLAN.memoryCap, days: FREE_PLAN.days })],
+  ["plan", t("Apakah beza Satu Majlis dengan Dua Majlis?"), t("Kedua-dua pakej berbayar mempunyai ciri yang sama. Pilih satu majlis, atau dua majlis seperti akad dan resepsi. Setiap majlis mempunyai dinding dan tempoh akses sendiri.")],
+  ["data", t("Berapa lama dinding aktif?"), t("Majlis percuma aktif {free} hari selepas tarikh majlis. Kedua-dua pakej berbayar aktif {paid} hari selepas tarikh setiap majlis. Muat turun kenangan sebelum tempoh akses berakhir; data dipadam mengikut jadual pembersihan.", { free: FREE_PLAN.days, paid: PAID_PLANS[0].days })],
+  ["pay", t("Bagaimana membayar?"), t("Cipta majlis percuma dahulu. Pilih naik taraf dalam akaun, hubungi kami melalui WhatsApp dan buat pindahan bank menggunakan butiran yang kami berikan. Kami mengaktifkan pakej selepas pembayaran diterima.")],
+  ["pay", t("Apa yang berlaku jika saya naik taraf?"), t("Naik taraf pada majlis sedia ada mengekalkan pautan dan kenangan yang masih disimpan. Anda membayar beza harga; contoh Satu Majlis ke Dua Majlis ialah RM{n}. Jumlah untuk akaun anda ditunjukkan pada tawaran naik taraf.", { n: upgradePriceRM("foto", "penuh") })],
+  ["guest", t("Siapa yang boleh melihat kenangan?"), t("Tetamu yang mempunyai akses ke dinding boleh melihat kiriman awam yang diluluskan. Tetapan kelulusan pengantin menentukan bila kiriman baharu muncul. Kiriman peribadi kekal untuk pengantin sahaja.")]
 ];
 
-/* ---------- pricing ---------- */
-const num = (n) => String(n);
-const planBlurb = {
-  preview: () => t("Cuba sendiri sebelum membayar."),
-  foto: () => t("Semua ciri, untuk satu majlis."),
-  penuh: () => t("Semua ciri yang sama, untuk dua majlis.")
-};
-// each line of a package: an icon, the line, and what it means (shown when it is tapped or hovered)
-const planLines = (p) => [
-  p.photoCap == null ? ["photo", t("Gambar tanpa had"), t("Tetamu boleh menghantar seberapa banyak gambar.")] : ["photo", t("Sehingga {n} gambar", { n: p.photoCap }), t("Video dan boomerang tidak dikira dalam had gambar.")],
-  ["voice", t("Nota suara sehingga {n} saat", { n: p.voiceS }), t("Tetamu rakam terus dari telefon, tanpa aplikasi.")],
-  p.videoS ? ["video", t("Video sehingga {n} saat", { n: p.videoS }), t("Setiap video terus dari kamera telefon.")] : null,
-  p.events > 1 ? ["calendar", t("{n} majlis", { n: p.events }), t("Contohnya nikah dan resepsi, masing-masing dengan dinding sendiri.")] : ["calendar", t("1 majlis"), t("Satu dinding untuk satu majlis.")],
-  ["clock", p.events > 1 ? t("Dinding aktif {n} hari selepas setiap majlis", { n: p.days }) : t("Dinding aktif {n} hari selepas majlis", { n: p.days }), t("Selepas itu semua kenangan dipadam. Muat turun sebelum itu.")],
-  p.boomerang ? ["boomerang", t("Boomerang"), t("Klip pendek yang bermain ke depan dan ke belakang.")] : null,
-  p.strip3 ? ["strip", t("Jalur 1 hingga 6 gambar"), t("Pilih susun atur jalur, dari 1 hingga 6 gambar.")] : null,
-  p.zip ? ["download", t("ZIP semua kenangan dan video sorotan"), t("Semua gambar, video dan suara dalam satu fail, dan video pendek kenangan terbaik.")] : null
-].filter(Boolean);
+/* ---------- pricing: choose event count first, then inspect the shared features ---------- */
+const eventCount = (n) => n === 1 ? t("1 majlis") : t("{n} majlis", { n });
+const planAccess = (p) => t("{n} hari selepas tarikh setiap majlis", { n: p.days });
+const priceLabel = (p) => p.priceRM === null ? t("Belum tersedia") : p.priceRM === 0 ? t("Percuma") : `RM${p.priceRM}`;
 
-function planLine([ico, text, tip]) {
-  const more = h("span", { class: "plan-tip", hidden: true }, tip);
-  const row = h("button", { type: "button", class: "plan-line", "aria-expanded": "false", onclick: () => { const open = more.hidden; more.hidden = !open; row.setAttribute("aria-expanded", String(open)); } }, icon(ico), h("span", {}, text));
-  return h("li", {}, row, more);
-}
-
-function planCard({ go }, p, { featured }) {
-  return h("article", { class: `plan-card${featured ? " featured" : ""}` },
-    featured ? h("span", { class: "plan-flag" }, t("Disyorkan")) : null,
+function planCard({ go }, p) {
+  return h("article", { class: "plan-card paid-plan", "data-plan": p.id },
+    h("span", { class: "plan-flag", style: "visibility:hidden", "aria-hidden": "true" }, p.events === 1 ? t("Pilihan untuk satu majlis") : t("Pilihan untuk dua majlis")),
     h("h3", {}, p.name),
-    h("p", { class: "plan-price" }, p.listRM ? h("s", { class: "plan-was", "aria-label": `${t("Harga biasa")} RM${p.listRM}` }, `RM${p.listRM}`) : null, p.priceRM === 0 ? t("Percuma") : `RM${p.priceRM}`, p.priceRM ? h("small", {}, ` ${t("sekali bayar")}`) : null),
-    p.listRM ? h("span", { class: "plan-launch" }, icon("seal"), t("Harga pelancaran")) : null,
-    h("p", { class: "plan-blurb" }, planBlurb[p.id]()),
-    h("ul", {}, planLines(p).map(planLine)),
-    cta(go, p.priceRM === 0 ? t("Mula percuma") : t("Mula percuma, naik taraf kemudian"), "/app", featured ? "btn primary" : "btn light"));
+    h("p", { class: "plan-price" }, priceLabel(p), h("small", {}, t("sekali bayar"))),
+    h("p", { class: "plan-blurb" }, p.events === 1 ? t("Untuk satu majlis, contohnya resepsi.") : t("Untuk dua majlis, contohnya akad dan resepsi.")),
+    h("dl", { class: "paid-facts" }, h("div", {}, h("dt", {}, t("Bilangan majlis")), h("dd", {}, eventCount(p.events))),
+      h("div", {}, h("dt", {}, t("Had kiriman keseluruhan")), h("dd", {}, t("Tanpa had pakej"))),
+      h("div", {}, h("dt", {}, t("Tempoh akses")), h("dd", {}, planAccess(p)))),
+    h("p", { class: "paid-same" }, icon("check"), t("Semua ciri berbayar yang sama")),
+    p.priceRM === null ? null : cta(go, t("Cipta majlis percuma"), "/app", "btn primary"));
 }
 
-// "Berapa majlis?": one or two. It moves the recommendation to the package that fits.
 function planGrid(ctx) {
   let events = 1;
-  const grid = h("div", { class: "plan-grid" });
-  const pick = h("div", { class: "plan-pick", role: "group", "aria-label": t("Berapa majlis?") }, h("span", {}, t("Berapa majlis?")));
-  const draw = () => {
-    pick.replaceChildren(h("span", {}, t("Berapa majlis?")), ...[1, 2].map((n) => h("button", { type: "button", class: events === n ? "on" : "", "aria-pressed": String(events === n), onclick: () => { events = n; draw(); } }, String(n))));
-    grid.replaceChildren(...PRICING.map((p) => planCard(ctx, p, { featured: p.id === (events === 2 ? "penuh" : "foto") })));
+  const cards = PAID_PLANS.map((p) => ({ plan: p, node: planCard(ctx, p) }));
+  const recommendation = h("p", { class: "pricing-recommendation", role: "status", "aria-live": "polite" });
+  const options = [1, 2].map((n) => {
+    const input = h("input", { type: "radio", name: "event-count", value: n, checked: n === events, onchange: () => { events = n; paint(); } });
+    return h("label", {}, input, eventCount(n));
+  });
+  const paint = () => {
+    cards.forEach(({ plan, node }) => { const on = plan.events === events; node.classList.toggle("featured", on); const badge = node.querySelector(".plan-flag"); badge.style.visibility = on ? "visible" : "hidden"; badge.setAttribute("aria-hidden", String(!on)); });
+    recommendation.textContent = t("Pilihan untuk anda: {name}. Semua ciri berbayar sama.", { name: PAID_PLANS.find((p) => p.events === events).name });
   };
-  draw();
-  return h("div", { class: "plan-wrap" }, pick, grid);
+  paint();
+  return h("div", { class: "plan-wrap" }, h("fieldset", { class: "event-count" }, h("legend", {}, t("Berapa majlis yang anda perlukan?")), ...options),
+    recommendation, h("div", { class: "paid-grid" }, ...cards.map((c) => c.node)),
+    h("p", { class: "pricing-note" }, t("Mulakan dengan majlis percuma dalam akaun anda. Pilih pakej dan naik taraf apabila bersedia. Tiada langganan.")));
+}
+
+function paidFeatures() {
+  const shared = (key) => PAID_PLANS.every((p) => p[key]);
+  const lines = [
+    PAID_PLANS.every((p) => p.photoCap === null) ? t("Gambar tanpa had pakej") : null,
+    t("Nota suara sehingga {n} saat", { n: Math.min(...PAID_PLANS.map((p) => p.voiceS)) }),
+    shared("video") ? t("Video sehingga {n} saat", { n: Math.min(...PAID_PLANS.map((p) => p.videoS)) }) : null,
+    PAID_PLANS.every((p) => p.frames === null) ? t("Pilihan bingkai penuh") : null,
+    shared("boomerang") ? t("Boomerang") : null,
+    shared("strip3") ? t("Jalur 1 hingga 6 gambar") : null,
+    shared("zip") ? t("Muat turun ZIP") : null,
+    shared("reel") ? t("Video sorotan majlis") : null
+  ].filter(Boolean);
+  return h("div", { class: "paid-shared" }, h("ul", { class: "inc" }, lines.map((line) => h("li", {}, icon("check"), line))),
+    h("p", { class: "pricing-note" }, t("Bingkai yang dilihat tetamu mengikut pilihan pengantin. Tempoh akses dikira berasingan daripada tarikh setiap majlis.")));
+}
+
+function accessChoices({ go }) {
+  return h("div", { class: "access-grid" },
+    h("article", { class: "access-card", "data-access": "demo" }, h("span", { class: "eyebrow" }, t("Demo")), h("h3", {}, t("Cuba tanpa pendaftaran")),
+      h("p", {}, t("Cuba pengalaman tetamu dengan kandungan contoh dan kiriman sendiri. Demo disimpan dalam pelayar pada peranti ini sahaja, termasuk reaksi dan komen.")),
+      h("p", { class: "pricing-note" }, t("Demo ialah contoh pada peranti ini sahaja. Majlis percuma sebenar turut mempunyai semua ciri, dengan had kiriman dan tempoh akses.")),
+      cta(go, t("Cuba demo"), "/demo?welcome", "btn light")),
+    h("article", { class: "access-card", "data-access": "free" }, h("span", { class: "eyebrow" }, FREE_PLAN.name), h("h3", {}, t("Majlis sebenar, dengan had percuma")),
+      h("ul", { class: "inc" }, [eventCount(FREE_PLAN.events), t("Sehingga {n} kiriman keseluruhan", { n: FREE_PLAN.memoryCap }),
+        t("Nota suara sehingga {n} saat", { n: FREE_PLAN.voiceS }), t("Video sehingga {n} saat", { n: FREE_PLAN.videoS }), t("Pilihan bingkai penuh"), planAccess(FREE_PLAN)].map((line) => h("li", {}, icon("check"), line))),
+      h("p", { class: "pricing-note" }, t("Semua ciri termasuk video, boomerang, jalur 1 hingga 6 gambar, ZIP dan video sorotan. Had kiriman dikongsi oleh semua tetamu dan semua jenis kenangan, termasuk kiriman ujian.")),
+      h("p", { class: "pricing-note" }, t("Muat turun sebelum akses tamat. Kandungan pelayan majlis percuma, termasuk gambar kulit dan bingkai sendiri, dipadam melalui pembersihan harian selepas tamat tempoh.")),
+      cta(go, t("Cipta majlis percuma"), "/app", "btn primary")));
 }
 
 function compareTable() {
-  const yes = h("span", { class: "yes", role: "img", "aria-label": t("Ya") }, icon("check"));
-  const no = h("span", { class: "no", role: "img", "aria-label": t("Tiada") }, "–");
+  const included = (value) => value ? t("Termasuk") : t("Tidak termasuk");
   const rows = [
-    [t("Harga"), (p) => (p.priceRM === 0 ? t("Percuma") : p.listRM ? h("span", {}, h("s", { class: "plan-was" }, `RM${p.listRM}`), `RM${p.priceRM}`) : `RM${p.priceRM}`)],
-    [t("Bilangan majlis"), (p) => num(p.events)],
-    [t("Gambar"), (p) => (p.photoCap == null ? t("Tanpa had") : t("Sehingga {n}", { n: p.photoCap }))],
+    [t("Harga"), (p) => priceLabel(p)],
+    [t("Bilangan majlis"), (p) => eventCount(p.events)],
+    [t("Tempoh akses"), planAccess],
+    [t("Had kiriman keseluruhan"), (p) => p.memoryCap == null ? t("Tanpa had pakej") : t("Sehingga {n}", { n: p.memoryCap })],
+    [t("Gambar"), (p) => p.memoryCap != null ? t("Dalam had {n} kiriman keseluruhan", { n: p.memoryCap }) : p.photoCap === null ? t("Tanpa had pakej") : t("Sehingga {n}", { n: p.photoCap })],
     [t("Nota suara"), (p) => t("{n} saat", { n: p.voiceS })],
-    [t("Video"), (p) => (p.videoS ? t("{n} saat", { n: p.videoS }) : no.cloneNode(true))],
-    [t("Bingkai kamera"), (p) => (p.frames == null ? t("Semua bingkai") : num(p.frames))],
-    [t("Dinding aktif selepas majlis"), (p) => t("{n} hari", { n: p.days })],
-    [t("Boomerang"), (p) => (p.boomerang ? yes.cloneNode(true) : no.cloneNode(true))],
-    [t("Jalur 1 hingga 6 gambar"), (p) => (p.strip3 ? yes.cloneNode(true) : no.cloneNode(true))],
-    [t("Muat turun ZIP"), (p) => (p.zip ? yes.cloneNode(true) : no.cloneNode(true))],
-    [t("Video sorotan majlis"), (p) => (p.reel ? yes.cloneNode(true) : no.cloneNode(true))]
+    [t("Video"), (p) => p.videoS ? t("{n} saat", { n: p.videoS }) : t("Tidak termasuk")],
+    [t("Bingkai kamera"), (p) => p.frames === null ? t("Pilihan bingkai penuh") : String(p.frames)],
+    [t("Boomerang"), (p) => included(p.boomerang)],
+    [t("Jalur 1 hingga 6 gambar"), (p) => included(p.strip3)],
+    [t("Muat turun ZIP"), (p) => included(p.zip)],
+    [t("Video sorotan majlis"), (p) => included(p.reel)]
   ];
-  return h("div", { class: "cmp-wrap", tabindex: "0", role: "region", "aria-label": t("Perbandingan pakej") }, h("table", { class: "cmp" },
-    h("caption", { class: "sr" }, t("Perbandingan pakej")),
-    h("thead", {}, h("tr", {}, h("th", { scope: "col" }, ""), PRICING.map((p) => h("th", { scope: "col" }, p.name)))),
-    h("tbody", {}, rows.map(([label, cell]) => h("tr", {}, h("th", { scope: "row" }, label), PRICING.map((p) => h("td", {}, cell(p))))))));
+  return h("details", { class: "pricing-details" }, h("summary", {}, t("Lihat perbandingan penuh")),
+    h("div", { class: "pricing-comparison" }, rows.map(([label, value]) => h("section", { class: "pricing-comparison-row" },
+      h("h3", {}, label), h("dl", {}, PRICING.map((plan) => h("div", { "data-plan": plan.id }, h("dt", {}, plan.name), h("dd", {}, value(plan)))))))));
+}
+
+export function pricingSummary({ go }) {
+  return h("section", { class: "home-pricing site-wrap" }, h("h2", {}, t("Satu majlis atau dua majlis?")),
+    h("p", {}, t("Kedua-dua pakej berbayar mempunyai ciri yang sama. Pilih mengikut bilangan majlis.")),
+    h("div", { class: "home-price-grid" }, PAID_PLANS.map((p) => h("article", {}, h("h3", {}, p.name), h("strong", {}, priceLabel(p)),
+      h("span", {}, t("sekali bayar")), h("p", {}, eventCount(p.events), " · ", planAccess(p))))),
+    h("p", {}, t("Majlis percuma: semua ciri, {n} kiriman keseluruhan dan akses {days} hari selepas majlis. Demo tanpa pendaftaran disimpan pada peranti ini sahaja.", { n: FREE_PLAN.memoryCap, days: FREE_PLAN.days })),
+    cta(go, t("Bandingkan pakej"), "/harga", "btn light"));
 }
 
 const INCLUDED = () => [
@@ -224,7 +250,7 @@ function faqList() {
 // "Cara membayar": four steps on a line. The line fills as the steps play by themselves (until you tap one); each step shows what to do, with its own
 // button, and the second one types the message for WhatsApp.
 function paySteps({ go }) {
-  const msg = t("Salam, saya mahu naik taraf pakej ke Warkah Satu Majlis (RM79). Pautan majlis: …");
+  const msg = t("Salam, saya mahu naik taraf pakej ke {name} (RM{price}). Pautan majlis: …", { name: PAID_PLANS[0].name, price: PAID_PLANS[0].priceRM });
   const STEPS = () => [
     ["plus", t("Cipta majlis"), t("Cipta majlis percuma dahulu.")],
     ["whatsapp", t("WhatsApp kami"), t("WhatsApp kami di {phone} dengan pautan majlis dan pakej yang anda pilih.", { phone: phoneLabel })],
@@ -270,15 +296,20 @@ function paySteps({ go }) {
 
 export function pricing(ctx) {
   const { go } = ctx;
-  setPageMeta("Harga: Warkah Kenang", t("Kenang Percuma, Warkah Satu Majlis RM79 dan Warkah Dua Majlis RM149. Bayar sekali, tiada langganan."));
-  return h("div", { class: "site-page" },
+  setPageMeta("Harga: Warkah Kenang", t("Pilih satu atau dua majlis dengan ciri berbayar yang sama. Harga bermula RM{price}, sekali bayar. Demo dan majlis percuma tersedia.", { price: PAID_PLANS[0].priceRM }));
+  return h("div", { class: "site-page pricing-page" },
     siteHeader(ctx, "harga"),
-    section("", "page-top", heading(t("Harga"), t("Bayar sekali, tiada langganan"), t("Mula dengan pakej percuma. Naik taraf bila-bila dan hanya bayar beza harga.")),
+    section("", "page-top", h("div", { class: "site-title" }, h("p", { class: "eyebrow" }, t("Harga")),
+      h("h1", {}, t("Satu majlis atau dua majlis?")),
+      h("p", { class: "site-lead" }, t("Kedua-dua pakej berbayar mempunyai ciri yang sama. Pilih mengikut bilangan majlis.")),
+      h("div", { class: "pricing-actions" }, cta(go, t("Cuba demo"), "/demo?welcome", "btn light"), cta(go, t("Cipta majlis percuma"), "/app", "btn primary"))),
       planGrid(ctx)),
-    section("", "tint", heading(t("Perbandingan"), t("Apa yang termasuk dalam setiap pakej")), compareTable(),
-      h("h3", { class: "inc-h" }, t("Termasuk dalam semua pakej")),
-      h("ul", { class: "inc" }, INCLUDED().map((l) => h("li", {}, icon("check"), l)))),
-    section("", "", heading(t("Cara membayar"), t("Mudah dan jelas"), t("Pembayaran dalam talian akan dibuka kemudian. Sekarang, kami aktifkan pakej anda selepas pembayaran diterima melalui WhatsApp.")), paySteps(ctx)),
-    section("", "tint", heading(t("Soalan lazim"), t("Sebelum anda mula")), faqList()),
+    section("paid-features", "", heading(t("Dalam kedua-dua pakej berbayar"), t("Semua ciri, tanpa perlu memilih antara ciri")), paidFeatures()),
+    section("", "tint", heading(t("Sebelum memilih"), t("Demo atau majlis percuma?")), accessChoices(ctx)),
+    section("", "", heading(t("Perbandingan"), t("Semak butiran sebelum membuat keputusan")), compareTable(),
+      h("h3", { class: "inc-h" }, t("Termasuk dalam semua majlis sebenar")), h("ul", { class: "inc" }, INCLUDED().map((line) => h("li", {}, icon("check"), line)))),
+    section("", "tint", heading(t("Cara membayar"), t("Cipta dahulu, naik taraf apabila bersedia"), t("Pembayaran pakej buat masa ini melalui WhatsApp dan pindahan bank. Kami mengaktifkan pakej selepas pembayaran diterima.")),
+      h("p", { class: "pricing-upgrade" }, t("Pautan dan kenangan yang masih disimpan dikekalkan apabila anda menaik taraf majlis sedia ada. Contoh Satu Majlis ke Dua Majlis: tambah RM{n}. Semak tawaran dalam akaun anda untuk jumlah sebenar.", { n: upgradePriceRM("foto", "penuh") })), paySteps(ctx)),
+    section("", "", heading(t("Soalan lazim"), t("Sebelum anda mula")), faqList()),
     siteFooter(ctx));
 }

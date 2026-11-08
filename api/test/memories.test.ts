@@ -119,13 +119,13 @@ describe("guest upload", () => {
     expect(json.status).toBe(400);
   });
 
-  it("keeps video, boomerang and voice behind the package", async () => {
+  it("allows video, boomerang and voice on the free event as well as paid packages", async () => {
     const h = harness();
     const free = await setup(h, "preview");
     const denied = await guestPost(h, free.event.slug, { type: "video" }, mp4("video/mp4"));
-    expect(denied.status).toBe(403);
-    expect(await h.json(denied)).toEqual({ error: "not_in_package" });
-    expect((await guestPost(h, free.event.slug, { type: "voice" }, ogg())).status).toBe(201); // the free tier keeps short voice notes
+    expect(denied.status).toBe(201);
+    expect((await h.json(denied)).memory.type).toBe("video");
+    expect((await guestPost(h, free.event.slug, { type: "voice" }, ogg())).status).toBe(201); // free events include voice notes too
 
     const mid = await setup(h, "foto");
     expect((await guestPost(h, mid.event.slug, { type: "video" }, mp4("video/mp4"))).status).toBe(201);
@@ -137,7 +137,7 @@ describe("guest upload", () => {
 
   it("stops at the package's photo limit and frees a slot when a photo is rejected", async () => {
     const h = harness();
-    const { cookie, event } = await setup(h);
+    const { cookie, event } = await setup(h, "foto");
     await env.DB.prepare("UPDATE entitlements SET photo_cap = 3 WHERE wedding_id = (SELECT wedding_id FROM events WHERE id = ?)").bind(event.id).run();
     const ids: string[] = [];
     for (let i = 0; i < 3; i++) ids.push((await h.json(await photo(h, event.slug))).memory.id);
@@ -525,4 +525,73 @@ describe("expiry and cleanup", () => {
     expect(keys).toEqual(["new"]);
     expect(await env.DB.prepare("SELECT 1 FROM otp_codes WHERE email = 'stale@example.com'").first()).toBeNull();
   });
+});
+
+it("changes approval for future submissions only and keeps counts correct through moderation and deletion", async () => {
+  const h = harness();
+  const { cookie, event } = await setup(h);
+  const first = (await h.json(await photo(h, event.slug))).memory;
+  const second = (await h.json(await guestPost(h, event.slug, { type: "message", message: "Waiting wish" }))).memory;
+  await h.call("PATCH", `/api/events/${event.id}`, { settings: { autoApprove: "all" } }, cookie);
+  const afterSetting = await h.json(await h.call("GET", `/api/events/${event.id}/memories`, undefined, cookie));
+  expect(afterSetting.counts).toEqual({ pending: 2, approved: 0, rejected: 0 });
+  expect((await h.json(await h.call("GET", `/api/e/${event.slug}/memories`))).memories).toEqual([]);
+  expect((await h.json(await photo(h, event.slug))).memory.status).toBe("approved");
+  await h.call("POST", `/api/events/${event.id}/memories/status`, { ids: [first.id, second.id], status: "approved" }, cookie);
+  expect((await h.json(await h.call("GET", `/api/events/${event.id}/memories`, undefined, cookie))).counts).toEqual({ pending: 0, approved: 3, rejected: 0 });
+  await h.call("POST", `/api/events/${event.id}/memories/status`, { ids: [first.id], status: "rejected" }, cookie);
+  await h.call("DELETE", `/api/events/${event.id}/memories/${second.id}`, undefined, cookie);
+  expect((await h.json(await h.call("GET", `/api/events/${event.id}/memories`, undefined, cookie))).counts).toEqual({ pending: 0, approved: 1, rejected: 1 });
+});
+
+it("keeps private voice notes out of public review and automatically approves the couple's own photos even in review mode", async () => {
+  const h = harness();
+  const { cookie, event } = await setup(h);
+  const voice = (await h.json(await guestPost(h, event.slug, { type: "voice", private: "1", name: "Mak" }, ogg()))).memory;
+  expect(voice).toMatchObject({ private: true, status: "approved" });
+  const own = await h.upload(`/api/events/${event.id}/memories`, { type: "photo" }, jpeg(), cookie);
+  expect((await h.json(own)).memory).toMatchObject({ status: "approved", source: "couple" });
+  const publicList = (await h.json(await h.call("GET", `/api/e/${event.slug}/memories`))).memories;
+  expect(publicList).toHaveLength(1);
+  expect(publicList[0].id).not.toBe(voice.id);
+  await h.call("PATCH", `/api/events/${event.id}`, { settings: { autoApprove: "all" } }, cookie);
+  expect((await h.json(await h.call("GET", `/api/e/${event.slug}/memories`))).memories.some((m: any) => m.id === voice.id)).toBe(false);
+});
+
+it("recovers an existing receipt after uploads close or expire, without accepting new submissions", async () => {
+  const h = harness(), { cookie, event } = await setup(h);
+  const clientId = crypto.randomUUID();
+  const original = (await h.json(await photo(h, event.slug, { clientId, message: "Original caption" }))).memory;
+  await h.call("PATCH", `/api/events/${event.id}`, { acceptingUploads: false }, cookie);
+  const retry = await photo(h, event.slug, { clientId, message: "Must not replace caption" });
+  expect(retry.status).toBe(200); expect((await h.json(retry)).memory).toEqual(original);
+  expect((await photo(h, event.slug, { clientId: crypto.randomUUID() })).status).toBe(403);
+  h.clock.now += 30 * 86400000;
+  const expiredReceipt = await photo(h, event.slug, { clientId });
+  expect(expiredReceipt.status).toBe(200); expect((await h.json(expiredReceipt)).eventClosed).toBe(true);
+  expect((await photo(h, event.slug, { clientId: crypto.randomUUID() })).status).toBe(410);
+  expect(await objects(event.id)).toBe(1);
+});
+
+it("returns one receipt to simultaneous retries competing for the final photo slot", async () => {
+  const h = harness(), { cookie, event } = await setup(h);
+  for (let i = 0; i < 2; i++) expect((await photo(h, event.slug)).status).toBe(201);
+  const clientId = crypto.randomUUID();
+  const responses = await Promise.all([photo(h, event.slug, { clientId }), photo(h, event.slug, { clientId })]);
+  expect(responses.every((r) => r.status === 200 || r.status === 201)).toBe(true);
+  const [a, b] = await Promise.all(responses.map((r) => h.json(r)));
+  expect(a.memory.id).toBe(b.memory.id);
+  const list = await h.json(await h.call("GET", `/api/events/${event.id}/memories`, undefined, cookie));
+  expect(list.memories).toHaveLength(3); expect(await objects(event.id)).toBe(3);
+});
+
+it("keeps duplicate tokens event-scoped and preserves private receipt semantics", async () => {
+  const h = harness(), a = await setup(h, "foto"), b = await setup(h, "foto");
+  const clientId = crypto.randomUUID();
+  const first = (await h.json(await guestPost(h, a.event.slug, { type: "voice", name: "Private guest", private: "1", clientId }, ogg()))).memory;
+  const retry = (await h.json(await guestPost(h, a.event.slug, { type: "voice", private: "1", clientId }, ogg()))).memory;
+  expect(retry).toEqual(first); expect(retry).toMatchObject({ status: "approved", private: true });
+  expect((await h.json(await h.call("GET", `/api/e/${a.event.slug}/memories`))).memories).toEqual([]);
+  const other = (await h.json(await photo(h, b.event.slug, { clientId }))).memory;
+  expect(other.id).not.toBe(first.id); expect(other.type).toBe("photo");
 });

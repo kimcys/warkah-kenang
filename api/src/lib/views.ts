@@ -1,4 +1,4 @@
-import { PACKAGES, isPackageId } from "../../../shared/packages";
+import { PACKAGES, isPackageId, memoryCapFor } from "../../../shared/packages";
 import { coverUrl, frameOverlayUrl } from "./cover";
 import { effectiveFrames } from "../../../shared/frames";
 import { DEFAULT_THEME } from "../../../shared/themes";
@@ -22,6 +22,7 @@ export const entitlementView = (e: EntitlementRow | null) =>
     label: isPackageId(e.package) ? PACKAGES[e.package].label : e.package,
     eventSlots: e.event_slots,
     photoCap: e.photo_cap,
+    memoryCap: memoryCapFor(e.package),
     videoMaxSeconds: e.video_max_s,
     voiceMaxSeconds: e.voice_max_s,
     framesCap: e.frames_cap,
@@ -105,6 +106,7 @@ export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, no
     voiceMaxSeconds: ent.voice_max_s,
     videoMaxSeconds: ent.video_max_s,
     photoCap: ent.photo_cap,
+    memoryCap: memoryCapFor(ent.package),
     hashtag: e.hashtag,
     eventCode: e.event_code,
     coverUrl: coverUrl(e),

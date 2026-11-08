@@ -1,11 +1,18 @@
-// What the public pricing page shows. Keep in step with shared/packages.ts (the API's source of truth); a test checks they match.
-// priceRM is what is charged (and must match the API); listRM is the regular price shown struck through next to the launch price (null = no strike-through).
-// Only the numbers live here. The words are written in src/screens/marketing.js so they can be translated.
-export const PRICING = [
-  { id: "preview", name: "Kenang Percuma", priceRM: 0, listRM: null, events: 1, photoCap: 10, voiceS: 15, videoS: 0, days: 3, frames: 1, boomerang: false, strip3: false, zip: false, reel: false },
-  { id: "foto", name: "Warkah Satu Majlis", priceRM: 79, listRM: 89, events: 1, photoCap: null, voiceS: 60, videoS: 15, days: 14, frames: null, boomerang: true, strip3: true, zip: true, reel: true },
-  { id: "penuh", name: "Warkah Dua Majlis", priceRM: 149, listRM: 169, events: 2, photoCap: null, voiceS: 60, videoS: 15, days: 14, frames: null, boomerang: true, strip3: true, zip: true, reel: true }
-];
+import { PACKAGES, PACKAGE_RANK } from "../../shared/packages.ts";
 
-/** The wedding-wide cost of moving up: an upgrade pays the difference, so Satu Majlis to Dua Majlis is RM70. */
-export const upgradePriceRM = (from, to) => Math.max(0, PRICING.find((p) => p.id === to).priceRM - PRICING.find((p) => p.id === from).priceRM);
+// Public facts come from the same definitions as billing. Personalized offers still come
+// from GET /api/billing/weddings/:id. No separate discounts or comparison prices live here.
+export const PRICING = Object.values(PACKAGES).map((p) => ({
+  id: p.id, name: p.label, priceRM: p.priceSen === null ? null : p.priceSen / 100,
+  events: p.eventSlots, memoryCap: p.memoryCap, photoCap: p.photoCap, voiceS: p.voiceMaxS, videoS: p.videoMaxS,
+  days: p.accessDays, frames: p.framesCap, ...p.flags
+}));
+export const FREE_PLAN = PRICING.find((p) => p.id === "preview");
+export const PAID_PLANS = PRICING.filter((p) => p.id !== "preview");
+
+/** Public example only: valid upgrades match billing.quote; other moves are not offers. */
+export function upgradePriceRM(from, to) {
+  const current = PACKAGES[from], target = PACKAGES[to];
+  if (!current || !target || target.priceSen == null || target.priceSen <= 0 || PACKAGE_RANK[to] <= PACKAGE_RANK[from]) return null;
+  return (target.priceSen - (current.priceSen ?? 0)) / 100;
+}

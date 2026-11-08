@@ -1,3 +1,5 @@
+import { browserSetupStorage, recordSetupTest, setupLinks } from "../lib/setup-progress.js";
+import { demoNotice } from "../lib/demo-notice.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { renderFrame, shrink, decorate, looks, stickerOptions, messageCard, storyCard, cardToneOptions } from "../lib/frames.js";
@@ -22,7 +24,9 @@ import { postmarkSend, postNote } from "../lib/postmark-send.js";
 import { consentRecord, needsTick, rememberTick } from "../lib/consent.js";
 import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
 import { reducedMotion } from "../lib/motion.js";
-import { outbox, isExpired } from "../lib/outbox.js";
+import { isExpired as isEventExpired } from "../lib/expiry.js";
+import { outbox } from "../lib/outbox.js";
+import { recoveryPanel, receiptLabel } from "../lib/upload-recovery.js";
 import { rememberMine } from "../lib/mine.js";
 
 // A small picture of what was sent, kept on this phone so the wall can show the guest their own memory while it waits for approval.
@@ -48,6 +52,8 @@ const liveCameraOn = () => {
 // Create flow:  1 choose  2 shoot or pick  3 frame  4 send  5 thank you
 export function create({ event, slug, go, mount, rerender }) {
   const root = h("main", { class: "page flow" });
+  const setupTestFlow = new URLSearchParams(location.search).has("setup-test");
+  const setupReturn = () => h("a", { href: setupLinks(slug).checklist, onclick: (e) => { e.preventDefault(); go(setupLinks(slug).checklist); } }, t("Kembali ke persediaan"));
   const rememberedName = (() => { try { return localStorage.getItem("kenang-name") || ""; } catch { return ""; } })();
   // The frames this event offers (the couple chooses them in the dashboard); the first single-photo one is where a guest starts.
   const enabled = framesFor(event);
@@ -67,21 +73,38 @@ export function create({ event, slug, go, mount, rerender }) {
   let recorder = null;
   let audioCtx = null;
   const stop = () => { stream?.getTracks().forEach((tr) => tr.stop()); stream = null; audioCtx?.close?.().catch(() => {}); audioCtx = null; };
-  // A memory that could not be sent for lack of signal waits in the phone's outbox (24 hours) and is sent again when the signal returns.
-  const sendEntry = (e) => getStore().addMemory(slug, e.memory, e.blob);
+  const recoverySupported = getStore().supportsUploadRecovery?.(slug) !== false;
+  const retryable = (err) => recoverySupported && !uploadError(err).final;
+  const sendEntry = async (entry) => {
+    if (!["message", "photo", "strip", "voice", "video", "boomerang"].includes(entry.memory?.type) || (entry.memory.type !== "message" && !entry.blob)) {
+      throw Object.assign(new Error("file_required"), { code: "file_required", status: 400 });
+    }
+    const line = root.querySelector(`[data-upload-id="${entry.clientId}"]`);
+    if (line) line.replaceChildren(h("span", { class: "dots", "aria-hidden": "true" }), t("Menghantar…"));
+    const receipt = await getStore().addMemory(slug, { ...entry.memory, clientId: entry.clientId }, entry.blob, { receipt: true });
+    if (!receipt?.id) throw Object.assign(new Error("invalid_receipt"), { code: "invalid_receipt" });
+    if (entry.setupTest) recordSetupTest(browserSetupStorage(), slug, receipt, entry.memory);
+    // Local thumbnails/metadata must never turn an accepted upload into a reported transport failure.
+    try { rememberMine(localStorage, slug, { id: receipt.id, ...entry.memory, status: receipt.status, private: receipt.private, thumb: ["photo", "strip"].includes(entry.memory.type) && entry.blob ? await thumbOf(entry.blob).catch(() => "") : "" }); } catch { /* storage unavailable */ }
+    return receipt;
+  };
+  const deliver = (entry, existingOnly = false) => outbox().deliver(entry, sendEntry, { retryable, existingOnly });
+  let flushing = false;
   const flushOutbox = async () => {
-    const res = await outbox().flush(slug, sendEntry, { isFinal: (err) => uploadError(err).final });
-    const mineSent = res.sent.find((e) => e.clientId === state.clientId);
-    if (res.sent.length) toast(t("Kenangan anda sudah dihantar"));
-    if (mineSent) { state.approved = autoApproved(state.type); sent(Promise.resolve(), choose); } // the screen they were waiting on becomes the thank-you
-    return res;
+    if (flushing || !recoverySupported || (navigator.onLine === false && slug !== "demo")) return;
+    flushing = true;
+    try {
+      const res = await outbox().flush(slug, sendEntry, { isFinal: (err) => !retryable(err) });
+      const mineSent = res.sent.find((entry) => entry.clientId === state.clientId);
+      if (mineSent && root.isConnected && root.querySelector('.ty')) sent(Promise.resolve({ state: "received", receipt: mineSent.receipt }), choose, mineSent);
+    } finally { flushing = false; }
   };
   const onOnline = () => { flushOutbox(); };
   window.addEventListener("online", onOnline);
-  const retryTimer = setInterval(() => { if (navigator.onLine !== false) flushOutbox(); }, 20000);
-  mount(() => { stop(); recorder?.state === "recording" && recorder.stop(); window.removeEventListener("online", onOnline); clearInterval(retryTimer); });
+  const retryTimer = setInterval(flushOutbox, 20000);
+  mount(() => { stop(); recorder?.state === "recording" && recorder.stop(); window.removeEventListener("online", onOnline); clearInterval(retryTimer); root.querySelectorAll(".upload-recovery").forEach((el) => el.dispose?.()); });
 
-  const set = (...nodes) => { root.className = "page flow"; root.replaceChildren(...nodes.flat().filter(Boolean)); window.scrollTo(0, 0); };
+  const set = (...nodes) => { root.querySelectorAll(".upload-recovery").forEach((el) => el.dispose?.()); root.className = "page flow"; root.replaceChildren(...[demoNotice(slug), setupTestFlow ? h("aside", { class: "setup-test-notice" }, h("strong", {}, t("Kiriman ujian majlis")), h("p", {}, slug === "demo" ? t("Kiriman ujian demo hanya disimpan dalam pelayar ini. Tetamu pada peranti lain tidak dapat melihatnya.") : autoApproved("photo") ? t("Gambar ujian awam akan terus dipaparkan kepada tetamu yang mempunyai akses ke dinding.") : t("Gambar ujian menunggu kelulusan dan belum boleh dilihat oleh tetamu lain.")), h("p", {}, t("Gunakan gambar dengan kapsyen. Had pakej dan kelulusan biasa masih terpakai; tiada kiriman dipadam secara automatik.")), setupReturn()) : null, ...nodes.flat()].filter(Boolean)); window.scrollTo(0, 0); };
   const header = (title, back, right) => h("header", { class: "bar" },
     h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: back }, icon("back")),
     h("h1", {}, title),
@@ -93,6 +116,12 @@ export function create({ event, slug, go, mount, rerender }) {
   // One obvious action (the selfie camera) and the other ways as one list. Room left for photos is told before any work and kept fresh
   // while the guest stays here; the server still decides, and the send screen explains a refusal.
   function choose() {
+    if (isEventExpired(event)) {
+      set(header(t("Kiriman pada peranti ini"), () => go(`/${slug}`)),
+        h("p", { class: "muted pad20" }, t("Tempoh dinding telah tamat. Anda masih boleh menyemak resit atau memuat turun salinan pada peranti ini; kiriman baharu tidak dibuka.")),
+        recoveryPanel({ slug, retry: (entry) => deliver(entry, true), supported: recoverySupported }));
+      flushOutbox(); return;
+    }
     stop(); state.photos = []; state.captions = ""; state.sendError = null;
     const done = doneHere(slug);
     const prompts = feature(event, "prompts") && event.prompts?.length ? event.prompts : [];
@@ -135,17 +164,8 @@ export function create({ event, slug, go, mount, rerender }) {
       stop();
       frameStep();
     };
-    const paintQueue = async () => {
-      const entries = await outbox().list(slug);
-      const waiting = entries.filter((e) => !isExpired(e));
-      const stale = entries.filter((e) => isExpired(e));
-      const note = (title, body, ...actions) => h("div", { class: "hh-banner info", role: "status" }, icon("alert"), h("span", { class: "msg" }, h("strong", {}, title), body ? h("span", {}, body) : null, h("span", { class: "acts" }, ...actions)));
-      queued.replaceChildren(
-        ...(waiting.length ? [note(t("{n} kenangan menunggu untuk dihantar", { n: waiting.length }), "", h("button", { type: "button", class: "hh-link", onclick: async () => { await flushOutbox(); paintQueue(); } }, t("Hantar sekarang")))] : []),
-        ...stale.map((e) => note(t("Tidak dihantar dalam 24 jam"), t("Kenangan ini menunggu terlalu lama dan tidak lagi akan dihantar. Simpan ke galeri supaya ia tidak hilang."),
-          h("button", { type: "button", class: "hh-link", onclick: async () => { if (e.blob) await shareOrSave(e.blob, e.memory.type === "voice" ? "kenangan.m4a" : e.memory.type === "message" ? "ucapan.txt" : "kenangan.jpg", hashtagLine); await outbox().remove(e.clientId); paintQueue(); } }, t("Simpan ke galeri")),
-          h("button", { type: "button", class: "hh-link", onclick: async () => { await outbox().remove(e.clientId); paintQueue(); } }, t("Buang")))));
-    };
+    const panel = recoveryPanel({ slug, retry: (entry) => deliver(entry, true), supported: recoverySupported, showEmpty: new URLSearchParams(location.search).has("recovery") });
+    queued.append(panel);
     const main = h("div", { class: "ch-main" });
     const listLabel = h("p", { class: "ch-label" });
     const rowsEl = h("div", { class: "ch-rows" });
@@ -158,8 +178,8 @@ export function create({ event, slug, go, mount, rerender }) {
       if (live) live.el.hidden = blocked; // the preview only shows while a photo can still be taken // the limit, or uploads closed
       allowance.hidden = !(v.label && !blocked);
       allowance.replaceChildren(icon("images"), t(v.label || "", v.labelVars));
-      if (v.closed) {
-        main.replaceChildren(h("div", { class: "ch-card" }, icon("lock"), h("span", {}, h("strong", {}, t("Muat naik ditutup")), h("span", {}, t(v.note)))),
+      if (v.closed || v.allBlocked) {
+        main.replaceChildren(h("div", { class: "ch-card" }, icon("lock"), h("span", {}, h("strong", {}, t(v.allBlocked ? "Had kiriman percuma dicapai" : "Muat naik ditutup")), h("span", {}, t(v.note)))),
           h("button", { class: "btn primary", onclick: () => go(`/${slug}/wall`) }, icon("images"), t("Lihat dinding kenangan")));
       } else if (blocked) {
         main.replaceChildren(h("div", { class: "ch-card", role: "status" }, icon("images"), h("span", {}, h("strong", {}, t("Had gambar untuk majlis ini telah dicapai")), h("span", {}, t("Ucapan dan nota suara tiada had. Anda masih boleh menghantarnya.")))),
@@ -169,19 +189,19 @@ export function create({ event, slug, go, mount, rerender }) {
           h("button", { class: "btn primary", onclick: () => (live?.ok ? takeLive() : startCamera()) }, icon("camera"), t("Ambil swafoto")),
           ...(live ? [h("button", { type: "button", class: "hh-link ch-more", onclick: () => { stop(); startCamera(); } }, t("Lebih banyak pilihan kamera"))] : []));
       }
-      listLabel.textContent = blocked && !v.closed ? t("Masih boleh dihantar") : t("Cara lain");
+      listLabel.textContent = blocked && !v.closed && !v.allBlocked ? t("Masih boleh dihantar") : t("Cara lain");
       const photoRow = (ico, label, sub, go) => (blocked ? row(ico, label, v.closed ? "" : t("Had dicapai"), null, true) : row(ico, label, sub, go));
-      const voiceRow = row("mic", t("Nota suara"), t("Hingga {n} saat", { n: event.voiceMaxSeconds }), () => { stop(); voice(); }, v.closed);
+      const voiceRow = row("mic", t("Nota suara"), t("Hingga {n} saat", { n: event.voiceMaxSeconds }), () => { stop(); voice(); }, (v.closed || v.allBlocked));
       const videoRow = feature(event, "video")
-        ? row("video", t("Video ringkas"), t("Hingga {n} saat", { n: event.videoMaxSeconds || 15 }), () => { stop(); clipCamera("video"); }, v.closed)
+        ? row("video", t("Video ringkas"), t("Hingga {n} saat", { n: event.videoMaxSeconds || 15 }), () => { stop(); clipCamera("video"); }, (v.closed || v.allBlocked))
         : lock(t("Video ringkas"), t("Dalam pakej berbayar"));
       const boomRow = feature(event, "boomerang")
-        ? row("loop", t("Boomerang"), t("Klip pendek ulang-alik"), () => { stop(); clipCamera("boomerang"); }, v.closed)
+        ? row("loop", t("Boomerang"), t("Klip pendek ulang-alik"), () => { stop(); clipCamera("boomerang"); }, (v.closed || v.allBlocked))
         : lock(t("Boomerang"), t("Dalam pakej berbayar"));
       const stripRow = stripFrame ? photoRow("strip", t("Jalur gambar"), maxStrip > 2 ? t("1 hingga 6 gambar") : t("2 gambar"), startStrip) : null;
-      const wishRow = row("pen", t("Tulis ucapan"), t("Pada kad"), startWish, v.closed);
+      const wishRow = row("pen", t("Tulis ucapan"), t("Pada kad"), startWish, (v.closed || v.allBlocked));
       rowsEl.classList.remove("in"); void rowsEl.offsetWidth;
-      rowsEl.replaceChildren(...(blocked && !v.closed
+      rowsEl.replaceChildren(...(blocked && !v.closed && !v.allBlocked
         ? [voiceRow, videoRow, boomRow, photoRow("camera", t("Swafoto"), "", null), photoRow("images", t("Muat naik gambar"), "", null), stripRow]
         : [photoRow("images", t("Muat naik gambar"), t("Dari galeri"), startUpload), stripRow, wishRow, voiceRow, videoRow, boomRow]).filter(Boolean).map((el, i) => { el.style.setProperty("--i", String(i)); return el; }));
       rowsEl.classList.add("in");
@@ -195,13 +215,16 @@ export function create({ event, slug, go, mount, rerender }) {
     }));
     drawList();
     paint(lastView);
-    paintQueue();
+    if (new URLSearchParams(location.search).has("recovery")) requestAnimationFrame(() => queued.scrollIntoView({ block: "start" }));
+    flushOutbox();
     const hero = h("div", { class: "ch-hero" },
       h("span", { class: "ch-seal" }, h("img", { src: "/brand/seal.webp", alt: "", width: 56, height: 56 }), h("i", { class: "ch-ring", "aria-hidden": "true" })),
       h("div", { class: "ch-who" }, h("em", {}, t("Tinggalkan kenangan untuk")), h("strong", {}, names), event.dateLabel ? h("small", {}, event.dateLabel) : null));
     set(
       header(t("Cipta kenangan"), () => go(`/${slug}`), h("span", { class: "hd-tools" }, soundSwitch({ compact: true }), langSwitch(rerender))),
-      hero, allowance, queued, live?.el || null,
+      hero,
+      event.memoryCap != null ? h("p", { class: "muted pad20" }, t("Semua ciri tersedia. Had {n} kiriman dikongsi oleh gambar, jalur gambar, ucapan, nota suara, video dan boomerang.", { n: event.memoryCap })) : null,
+      allowance, queued, live?.el || null,
       main,
       prompts.length ? h("section", { class: "chcard" },
         h("div", { class: "chhead" },
@@ -464,22 +487,19 @@ export function create({ event, slug, go, mount, rerender }) {
     if (k === "photoLimit") return { node: box("info", icon("images"), t("Had gambar untuk majlis ini telah dicapai"), t("Tetamu lain sempat menghantar dahulu. Gambar anda masih di sini, dan ucapan tiada had.")), primary: { label: t("Tulis ucapan"), ico: "pen", run: () => { state.type = "message"; state.sendError = null; compose(); } }, secondary: { label: t("Simpan ke galeri"), run: saveCopy } };
     if (k === "uploadsClosed" || k === "wallClosed") return { node: box("info", icon("lock"), t("Muat naik telah ditutup"), t("Pengantin menutup muat naik semasa anda menyediakan kenangan ini. Anda boleh menyimpannya ke telefon.")), primary: { label: t("Simpan ke galeri"), ico: "download", run: saveCopy }, secondary: { label: t("Lihat dinding kenangan"), run: () => go(`/${slug}/wall`) } };
     if (failure.final) return { node: box("info", icon("alert"), t("Belum dihantar"), t(failure.text)), primary: { label: t("Simpan ke galeri"), ico: "download", run: saveCopy } };
-    if (failure.queued) return { node: box("err", h("span", { class: "crack" }, crack), t("Belum dihantar · tiada sambungan"), t("Kenangan anda disimpan pada telefon ini hingga 24 jam, walaupun tab ditutup. Kami akan menghantarnya sendiri sebaik talian pulih.")) };
     return { node: box("err", h("span", { class: "crack" }, crack), t("Belum dihantar"), k === "network" ? t("Tiada sambungan internet. Ketik Hantar untuk cuba lagi; kenangan ini tidak akan dihantar dua kali.") : t(failure.text) + " " + t("Kenangan ini tidak akan dihantar dua kali.")) };
   }
   const saveCopy = async () => { if (state.type === "message") return shareOrSave(await messageCard({ event, name: state.name, message: state.message, tone: state.tone }), "ucapan.jpg", hashtagLine); if (state.blob) await shareOrSave(state.blob, state.type === "voice" ? "kenangan.m4a" : state.type === "video" || state.type === "boomerang" ? `kenangan.${clipExt(state.blob)}` : "kenangan.jpg", hashtagLine); };
 
-  // Starts the request at the tap and shows the thank-you at once: the seal ceremony never waits for the network. If the send fails the guest
-  // is returned to the screen they were on, with a notice; the same id goes with the next try.
+  // Show sending immediately, then confirm the saved status. Failed sends keep the same client id for a safe retry.
   function begin(consent, back) {
     const type = state.type;
     const isPhoto = type === "photo" || type === "strip";
     const frame = isPhoto ? state.frame : type === "message" ? state.tone : "";
-    state.approved = autoApproved(type);
     state.sendError = null;
     const memory = { type, name: state.name, message: state.message, frame, prompt: state.prompt, captions: state.captions, clientId: state.clientId, consent };
-    const promise = getStore().addMemory(slug, memory, state.blob || null);
-    sent(promise, back, { clientId: state.clientId, slug, name: state.name, memory, blob: state.blob || null });
+    const entry = { clientId: state.clientId, slug, name: state.name, memory, blob: state.blob || null, setupTest: setupTestFlow };
+    sent(deliver(entry), back, entry);
   }
 
   /* ---------- 3. decorate and send (photos and strips) ---------- */
@@ -488,17 +508,24 @@ export function create({ event, slug, go, mount, rerender }) {
     state.clientId ||= crypto.randomUUID();
     const auto = autoApproved(state.type === "strip" ? "strip" : "photo");
     const consent = consentPart(auto);
-    const preview = h("div", { class: "preview hh-preview" });
-    let drawing = Promise.resolve();
+    const captionPreview = h("p", { class: "memory-caption caption-preview", hidden: !state.message.trim() }, state.message);
+    const previewImage = h("div", { class: "caption-photo" });
+    const preview = h("figure", { class: "preview hh-preview captioned-preview" }, previewImage, captionPreview);
+    let drawing = Promise.resolve(), pendingDraws = 0;
+    const preparing = h("p", { class: "caption-preparing", role: "status" });
     let url = "";
-    const draw = () => (drawing = drawing.then(async () => {
+    const draw = () => {
+      pendingDraws++; check(); preparing.textContent = t("Menyediakan gambar…");
+      return drawing = drawing.then(async () => {
       const from = state.onPhoto ? state.name.trim() : "";
       const looked = await Promise.all(state.photos.map((p) => decorate(p, { look: state.look, stickers: state.stickers, event })));
       state.blob = await renderFrame(state.frame, { photos: looked, event, from, layout: state.stripLayout });
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(state.blob);
-      preview.replaceChildren(h("img", { src: url, alt: t("Pratonton bingkai") }));
-    }));
+      previewImage.replaceChildren(h("img", { src: url, alt: t("Pratonton bingkai") }));
+    }).catch((err) => { console.error(err); state.blob = null; preparing.textContent = t("Gambar tidak dapat disediakan. Pilih bingkai sekali lagi atau gunakan gambar lain."); })
+      .finally(() => { pendingDraws--; if (state.blob && !pendingDraws) preparing.textContent = ""; check(); });
+    };
     const many = state.photos.length > 1;
     const stripOptions = FRAMES().filter(([k]) => isStrip(k));
     const options = many ? (stripOptions.length ? stripOptions : [["strip-cream", t("Strip krim")]]) : FRAMES().filter(([k]) => !isStrip(k) || k === "strip-cream");
@@ -538,18 +565,27 @@ export function create({ event, slug, go, mount, rerender }) {
 
     // the guest: name (required) and a short caption (optional)
     const name = h("input", { type: "text", maxlength: 60, placeholder: t("Nama anda"), autocomplete: "name", value: state.name });
-    const msg = h("input", { type: "text", maxlength: 400, placeholder: t("Untuk pengantin…"), value: state.message });
+    const captionHelpId = `caption-help-${crypto.randomUUID()}`;
+    const msg = h("textarea", { rows: 3, maxlength: 400, placeholder: t("Untuk pengantin…"), "aria-describedby": captionHelpId }, state.message);
+    const captionCount = h("span", { class: "caption-count" }, `${state.message.length} / 400`);
+    msg.addEventListener("input", () => {
+      state.message = msg.value;
+      captionPreview.textContent = msg.value;
+      captionPreview.hidden = !msg.value.trim();
+      captionCount.textContent = `${msg.value.length} / 400`;
+    });
     const failure = problemBanner(state.sendError);
     state.sendError = null;
     const send = h("button", { class: "btn primary", disabled: true }, icon("send"), t("Hantar"));
     const hint = h("p", { class: "hh-hint", hidden: true });
     const check = () => {
       const ok = name.value.trim() && consent.ok();
-      send.disabled = !ok;
+      send.disabled = !ok || pendingDraws > 0 || !state.blob;
       hint.textContent = !name.value.trim() ? t("Taip nama anda untuk menghantar") : consent.hint;
       hint.hidden = Boolean(ok);
     };
-    [name, msg].forEach((el) => el.addEventListener("input", check));
+    name.addEventListener("input", () => { state.name = name.value; check(); });
+    msg.addEventListener("input", check);
     consent.box?.addEventListener("change", check);
     const doSend = () => {
       send.disabled = true;
@@ -566,11 +602,12 @@ export function create({ event, slug, go, mount, rerender }) {
     getStore().capacity?.(slug)?.then((cap) => { const v = capacityView(cap); if (v.label && !v.photosBlocked) remaining.textContent = t(v.label, v.labelVars); }).catch(() => {});
     set(
       h("header", { class: "bar" }, h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: choose }, icon("back")), h("h1", {}, t("Hias & hantar")), remaining),
-      preview,
+      preview, preparing,
       tabBar, panel,
-      h("div", { class: "hh-fields" },
+      h("div", { class: "hh-fields photo-caption-fields" },
         h("label", { class: "field flat" }, t("Nama"), name),
-        h("label", { class: "field flat" }, h("span", {}, t("Kapsyen"), " ", h("em", {}, t("(pilihan)"))), msg)),
+        h("label", { class: "field flat" }, h("span", {}, t("Kapsyen gambar (pilihan)"), captionCount), msg,
+          h("small", { id: captionHelpId }, t("Kapsyen ini dipaparkan bersama gambar anda di dinding kenangan.")))),
       state.prompt ? h("p", { class: "prompt-note" }, h("b", {}, t("Cabaran")), state.prompt) : null,
       failure?.node || null,
       h("div", { class: "hh-bottom" }, consent.top, send, hint, failure?.secondary ? h("button", { type: "button", class: "hh-link", onclick: failure.secondary.run }, failure.secondary.label) : null, failure?.primary ? null : consent.line)
@@ -780,20 +817,22 @@ export function create({ event, slug, go, mount, rerender }) {
   // Shown at the tap. The envelope seals and the print develops in 1.3 s while the request runs; the status line says when it is done.
   function sent(promise, back, entry) {
     stop();
-    const type = state.type;
+    const submitted = { ...state, ...entry?.memory, clientId: entry?.clientId || state.clientId };
+    const type = submitted.type;
     const isPhoto = type === "photo" || type === "strip";
     const isClip = type === "video" || type === "boomerang";
     const isCard = type === "message";
-    const mine = isPhoto || isClip ? state.blob : null;
+    const mine = isPhoto || isClip ? (entry?.blob || state.blob) : null;
     const card = isCard ? { event, name: state.name, message: state.message, tone: state.tone } : null;
     const clipStory = mine && isClip ? { clip: mine, type, captions: state.captions } : null;
     const thanks = getStore().getSettings?.(slug).thanks;
-    const live = state.approved;
-    const from = state.name;
+    const from = submitted.name;
     const share = feature(event, "share");
     const heroUrl = mine ? URL.createObjectURL(mine) : "";
     const reduced = reducedMotion();
-    const status = h("p", { class: "ty-status", role: "status" }, h("span", { class: "dots", "aria-hidden": "true" }), t("Menghantar…"));
+    const status = h("p", { class: "ty-status", role: "status", "data-upload-id": submitted.clientId }, h("span", { class: "dots", "aria-hidden": "true" }), t("Menyediakan kiriman…"));
+    const heading = h("h1", {}, t("Kenangan anda"));
+    const visibility = h("p", { class: "ty-visibility", role: "status" }, t("Sedang dihantar. Belum disahkan diterima."));
     const extra = h("div", { class: "ty-extra" });
     const hero = isCard ? h("div", { class: `wishprev tilt tone-${state.tone}` }, h("div", { class: "wishin" }, h("span", { class: "orn", "aria-hidden": "true" }, "“"), h("p", {}, state.message), h("i", { class: "wr" }), h("b", {}, from || t("Tetamu"))))
       : isClip ? h("div", { class: "print dark tilt" }, h("video", { src: heroUrl, muted: true, loop: true, autoplay: true, playsinline: true }))
@@ -801,7 +840,8 @@ export function create({ event, slug, go, mount, rerender }) {
       : heroUrl ? h("div", { class: `ty-print${reduced ? "" : " pre"}` }, h("img", { src: heroUrl, alt: "" }), h("i", { class: "dev", "aria-hidden": "true" }), h("i", { class: "warm", "aria-hidden": "true" }), h("span", { class: "cap" }, from ? `${from} · ${event.dateLabel || ""}` : event.dateLabel || "")) : null;
     const saveRaw = async () => {
       if (card) return shareOrSave(await messageCard(card), "ucapan.jpg", hashtagLine);
-      if (mine) return shareOrSave(mine, isClip ? `kenangan.${clipExt(mine)}` : "kenangan.jpg", hashtagLine);
+      const file = entry?.blob || mine;
+      if (file) return shareOrSave(file, type === "voice" ? `kenangan.${clipExt(file)}` : isClip ? `kenangan.${clipExt(file)}` : "kenangan.jpg", hashtagLine);
     };
     const copy = h("button", { type: "button", onclick: async () => {
       try { await navigator.clipboard.writeText(event.hashtag); } catch { /* the chip text can still be selected by hand */ }
@@ -809,17 +849,19 @@ export function create({ event, slug, go, mount, rerender }) {
     } }, icon("copy"), h("span", {}, t("Salin")));
     const left = h("span", { class: "ty-left" });
     const another = h("button", { class: "btn primary", onclick: () => { state.clientId = null; choose(); } }, icon("camera"), t("Hantar satu lagi"));
+    another.disabled = true;
     set(
       h("div", { class: "ty" },
         h("img", { class: "ty-seal", src: "/brand/seal.webp", alt: "", width: 56, height: 56 }),
-        h("h1", {}, t("Kenangan anda telah dimeterai")),
-        status,
+        heading,
+        status, visibility,
         hero,
+        isPhoto && submitted.message ? h("p", { class: "memory-caption" }, submitted.message) : null,
         extra,
         event.hashtag ? h("span", { class: "gl-chip" }, event.hashtag, copy) : null,
         h("div", { class: "ty-actions" },
           another,
-          h("a", { class: "ty-wall", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, h("span", {}, t("Lihat dinding kenangan")), left),
+          h("a", { class: "ty-wall", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, h("span", {}, t("Lihat kenangan tetamu")), left),
           share && (card || mine) ? h("div", { class: "ty-more" },
             h("button", { class: "hh-link", onclick: async (e) => {
               const btn = e.currentTarget; btn.disabled = true;
@@ -835,40 +877,60 @@ export function create({ event, slug, go, mount, rerender }) {
               btn.disabled = false; btn.textContent = t("Kongsi ke Story");
             } }, t("Kongsi ke Story")),
             h("button", { class: "hh-link", onclick: saveRaw }, t("Simpan"))) : null)));
-    // The postmark ceremony (v2) plays over the thank-you while the request is already on its way; the print starts to develop when it ends.
-    if (!reduced) {
-      const ps = postmarkSend({ image: isPhoto ? heroUrl : "", names, note: postNote({ type, message: state.message, t }), from, forLabel: t("Untuk"), fromLabel: t("Daripada"), sentLabel: t("DIHANTAR"), slotLabel: t("Peti kenangan") });
+    // A sent stamp is shown only after the store confirms receipt.
+    const ceremony = () => {
+      if (reduced || !root.contains(status)) return;
+      const ps = postmarkSend({ image: isPhoto ? heroUrl : "", names, note: postNote({ type, message: submitted.message, t }), from, forLabel: t("Untuk"), fromLabel: t("Daripada"), sentLabel: t("DIHANTAR"), slotLabel: t("Peti kenangan") });
       root.append(ps.el);
       ps.run().then(() => { const pr = root.querySelector(".ty-print"); if (pr) { pr.classList.remove("pre"); pr.classList.add("developing"); } });
-    }
-    const finish = async (id) => {
-      const mineEntry = id ? { id, type, name: state.name, message: type === "message" ? state.message : "", frame: type === "message" ? state.tone : "", thumb: "" } : null;
-      const thumbP = mineEntry && isPhoto && mine ? thumbOf(mine) : Promise.resolve("");
-      status.replaceChildren(icon(live ? "check" : "timer"), live ? t("Dihantar · kini di dinding kenangan") : t("Dihantar · akan dipaparkan selepas diluluskan pengantin"));
+    };
+    const finish = async (receipt) => {
+      const id = receipt?.id;
+      if (setupTestFlow || entry?.setupTest) recordSetupTest(browserSetupStorage(), slug, receipt, { type, message: submitted.message });
+      const mineEntry = id ? { id, type, name: submitted.name, message: submitted.message, status: receipt.status, private: receipt.private, frame: type === "message" ? submitted.tone : submitted.frame, thumb: "" } : null;
+      const thumbP = mineEntry && isPhoto && mine ? thumbOf(mine).catch(() => "") : Promise.resolve("");
+      const published = receipt?.status === "approved" && !receipt?.private && !receipt?.eventClosed;
+      heading.textContent = t(receipt?.local ? "Disimpan pada telefon ini" : published ? "Sudah di dinding kenangan" : receipt?.private ? "Dihantar kepada pengantin" : receipt?.eventClosed ? "Kiriman telah diterima" : receipt?.status === "rejected" ? "Kenangan tidak dipaparkan" : "Menunggu kelulusan pengantin");
+      status.replaceChildren(icon(published ? "check" : "timer"), t(receiptLabel(receipt)));
+      visibility.textContent = t(receipt?.local ? "Demo ini hanya disimpan pada telefon ini. Tetamu di telefon lain tidak dapat melihatnya." : published ? "Semua tetamu boleh melihat kenangan ini di dinding majlis." : receipt?.private ? "Kenangan peribadi ini hanya boleh dilihat oleh pengantin." : receipt?.eventClosed ? "Kiriman telah diterima, tetapi tempoh akses dinding majlis telah tamat. Hubungi pengantin untuk bantuan." : receipt?.status === "rejected" ? "Kenangan ini tidak boleh dilihat oleh tetamu lain." : "Tetamu lain belum boleh melihatnya. Ia akan muncul selepas diluluskan pengantin.");
+      another.disabled = false;
+      ceremony();
       status.classList.add("done");
-      const doneNow = state.prompt ? markDone(slug, state.prompt) : null;
+      const doneNow = submitted.prompt ? markDone(slug, submitted.prompt) : null;
       const progress = doneNow && event.prompts?.length ? { done: doneNow.filter((p) => event.prompts.includes(p)).length, n: event.prompts.length } : null;
       if (progress) extra.append(h("p", { class: `badge${progress.done === progress.n ? " seal" : ""}` }, h("b", {}, `${progress.done} / ${progress.n}`), progress.done === progress.n ? t("Juara Cabaran · lencana anda sudah dimeterai") : t("Cabaran selesai")));
       const quizN = quizFor(event, getStore().getSettings?.(slug)).length;
       if (quizN) extra.append(quizCard({ event, count: quizN, go: () => go(`/${slug}/quiz`) }));
       if (thanks) extra.append(h("p", { class: "thanks" }, `“${thanks}”`, h("span", {}, ` · ${names}`)));
-      state.message = ""; state.prompt = ""; state.stickers = []; state.captions = ""; state.clientId = null;
+      if (state.clientId === submitted.clientId) { state.message = ""; state.prompt = ""; state.stickers = []; state.captions = ""; state.clientId = null; }
       getStore().capacity?.(slug)?.then((cap) => { const v = capacityView(cap); if (v.label && !v.photosBlocked) left.textContent = t(v.label, v.labelVars); }).catch(() => {});
       if (mineEntry) { mineEntry.thumb = await thumbP; rememberMine(localStorage, slug, mineEntry); }
     };
-    const queue = entry?.clientId ? entry : null;
-    promise.then((id) => { if (queue) outbox().remove(queue.clientId); finish(id); }, async (err) => {
-      console.error(err);
-      const failure = uploadError(err);
-      if (failure.kind === "network" && queue && await outbox().add(queue)) failure.queued = true;
-      state.sendError = failure;
-      back();
-    });
+    promise.then((outcome) => {
+      if (!root.isConnected) return;
+      if (outcome.state === "received") { finish(outcome.receipt); return; }
+      const failure = outcome.error ? uploadError(outcome.error) : null;
+      const saved = outcome.persisted;
+      heading.textContent = t(outcome.state === "expired" ? "Tempoh cubaan semula tamat" : saved ? "Menunggu pada peranti ini" : "Kiriman belum disahkan");
+      status.replaceChildren(icon("alert"), t(outcome.state === "blocked" ? (recoverySupported ? "Gagal dihantar · perlu tindakan anda" : "Perlu tindakan anda") : "Belum disahkan diterima"));
+      visibility.textContent = t(slug === "demo" ? "Kiriman demo hanya disimpan dalam pelayar pada peranti ini. Tiada kiriman dihantar ke pelayan atau peranti lain." : "Kiriman yang belum disahkan mungkin sudah diterima pelayan. Cubaan semula menggunakan ID yang sama; membuka dinding sahaja tidak menjalankan cubaan semula.");
+      another.disabled = false;
+      if (failure) extra.append(h("p", { role: "alert" }, t(failure.text)));
+      if (!saved) extra.append(h("p", { role: "alert" }, t("Salinan tidak dapat disimpan dalam pelayar. Kekalkan halaman ini terbuka untuk mencuba lagi atau muat turun salinan sebelum keluar.")));
+      if (!recoverySupported) extra.append(h("p", {}, t("Majlis lama ini tidak menyokong pemulihan resit yang selamat. Cubaan semula automatik dihentikan; semak dengan pengantin sebelum menghantar kiriman baharu.")));
+      if (saved) extra.append(recoveryPanel({ slug, retry: (item) => {
+        const attempt = deliver(item, true); sent(attempt, back, item); return attempt;
+      }, supported: recoverySupported }));
+      if (!saved && recoverySupported && !failure?.final && outcome.state !== "expired") extra.append(h("button", { type: "button", class: "btn light", onclick: () => sent(deliver(outcome.entry), back, outcome.entry) }, t("Cuba hantar semula")));
+      if (failure && ["tooLarge", "unsupported", "incomplete"].includes(failure.kind)) extra.append(h("button", { type: "button", class: "btn light", onclick: () => { state.clientId = null; back(); } }, t("Ubah dan sediakan kiriman baharu")));
+      extra.append(h("button", { type: "button", class: "btn light", onclick: saveRaw }, t("Muat turun salinan fail")));
+    }).catch((err) => { console.error(err); status.textContent = t("Kiriman belum disahkan"); visibility.textContent = t("Salinan tidak dapat disimpan dalam pelayar. Kekalkan halaman ini terbuka untuk mencuba lagi atau muat turun salinan sebelum keluar."); another.disabled = false; });
   }
 
   // "Sertai cabaran" on the wall comes here with ?prompt=<number>: open the camera with that challenge attached.
   const promptAt = Number(new URLSearchParams(location.search).get("prompt"));
-  if (new URLSearchParams(location.search).has("prompt") && Number.isInteger(promptAt) && feature(event, "prompts") && event.prompts?.[promptAt] && event.uploadsOpen !== false) {
+  if (isEventExpired(event)) choose();
+  else if (new URLSearchParams(location.search).has("prompt") && Number.isInteger(promptAt) && feature(event, "prompts") && event.prompts?.[promptAt] && event.uploadsOpen !== false) {
     state.prompt = event.prompts[promptAt];
     state.frame = enabled.find((f) => !isStripFrame(f)) || "polaroid";
     camera();

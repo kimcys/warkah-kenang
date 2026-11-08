@@ -2,6 +2,7 @@ import "./style.css";
 import { loadEvent, applyTheme, resetTheme } from "./lib/events.js";
 import { play } from "./lib/sound.js";
 import { h } from "./lib/dom.js";
+import { recoveryPanel } from "./lib/upload-recovery.js";
 import { getStore } from "./lib/store.js";
 import { isExpired } from "./lib/expiry.js";
 import { landing } from "./screens/landing.js";
@@ -62,15 +63,19 @@ async function render() {
   const event = await loadEvent(slug, { fresh: screen === "admin" || new URLSearchParams(location.search).has("preview") }); // the couple's dashboard and its preview must see its own latest changes, not a page cached a few seconds ago
   if (token !== renderToken) return;   // the guest already moved on
   app.replaceChildren();
+  const recoveryOnly = screen === "create" && new URLSearchParams(location.search).has("recovery");
   if (!event) {
     document.body.dataset.hall = "auto";
-    app.append(statusPage({ kind: "notfound", go, rerender: render }));
+    if (recoveryOnly) {
+      const panel = recoveryPanel({ slug, supported: false, unavailable: t("Majlis ini tidak dijumpai. Semak pautan atau kod pada standee."), retry: async () => {} });
+      app.append(h("main", { class: "page" }, h("header", { class: "bar" }, h("a", { href: `/${slug}`, onclick: (e) => { e.preventDefault(); go(`/${slug}`); } }, t("Kembali")), h("h1", {}, t("Kiriman pada peranti ini"))), panel)); current.cleanup = panel.dispose;
+    } else app.append(statusPage({ kind: "notfound", slug, go, rerender: render }));
     return;
   }
   applyTheme(event);
   // a closed wall is sealed for guests only: the couple's own pages (dashboard, TV, print, album, report) always open, so they can download what is left
   const COUPLE_SCREENS = ["admin", "slideshow", "standee", "keepsake", "report"];
-  if (isExpired(event) && !COUPLE_SCREENS.includes(screen)) {
+  if (isExpired(event) && !COUPLE_SCREENS.includes(screen) && !recoveryOnly) {
     document.body.dataset.hall = "auto";
     app.append(statusPage({ kind: "sealed", event, go, rerender: render }));
     return;

@@ -139,7 +139,7 @@ describe("a guest", () => {
     const { event: ev } = await setup(h, "preview");
     const guest = phone(h).store;
     await expect(guest.addMemory(ev.slug, { type: "photo" }, new Blob([new Uint8Array(40)], { type: "image/jpeg" }))).rejects.toMatchObject({ status: 415, code: "unsupported_media" });
-    await expect(guest.addMemory(ev.slug, { type: "video" }, new Blob([new Uint8Array(40)], { type: "video/mp4" }))).rejects.toMatchObject({ status: 403, code: "not_in_package" });
+    await expect(guest.addMemory(ev.slug, { type: "video" }, new Blob([new Uint8Array(40)], { type: "video/mp4" }))).rejects.toMatchObject({ status: 415, code: "unsupported_media" });
     await expect(guest.addMemory("no-such-event", { type: "message", message: "x" })).rejects.toMatchObject({ status: 404 });
   });
 
@@ -373,4 +373,65 @@ describe("upgrading", () => {
     const out = phone(h).store;
     await expect(out.getBilling(wedding.id)).rejects.toMatchObject({ status: 401 });
   });
+});
+
+
+describe("upload confirmation receipts", () => {
+  it("uses the saved status when approval settings change after a guest loads the page", async () => {
+    const h = harness();
+    const { event: ev, email } = await setup(h, "foto", { autoApprove: "all" });
+    const guest = phone(h).store;
+    await guest.loadEventConfig(ev.slug);
+    expect(guest.getSettings(ev.slug).autoApprove).toBe("all");
+    const couple = phone(h).store;
+    await signInStore(h, couple, email);
+    await couple.updateEvent(ev.id, { settings: { autoApprove: "off" } });
+    const memory = { type: "message", message: "A memory waiting for approval", clientId: crypto.randomUUID() };
+    const pending = await guest.addMemory(ev.slug, memory, null, { receipt: true });
+    expect(pending).toMatchObject({ status: "pending", private: false });
+    expect(await guest.listMemories(ev.slug, { status: "approved" })).toEqual([]);
+    await couple.updateEvent(ev.id, { settings: { autoApprove: "all" } });
+    // A retry confirms the original stored state, even though the settings changed again.
+    expect(await guest.addMemory(ev.slug, memory, null, { receipt: true })).toEqual(pending);
+    expect(await guest.addMemory(ev.slug, { type: "message", message: "Published now" }, null, { receipt: true })).toMatchObject({ status: "approved", private: false });
+    // Existing callers continue receiving just the id.
+    expect(typeof await guest.addMemory(ev.slug, { type: "message", message: "Another" })).toBe("string");
+  });
+});
+
+it("does not lose a successful field when an overlapping approval write fails", async () => {
+  const h = harness();
+  const { event: ev, email } = await setup(h);
+  const couple = phone(h).store;
+  await signInStore(h, couple, email);
+  await couple.loadEventConfig(ev.slug);
+  const results = await Promise.allSettled([
+    couple.setSettings(ev.slug, { autoApprove: "invalid" }),
+    couple.setSettings(ev.slug, { thanks: "Keep this message" })
+  ]);
+  expect(results.map((r) => r.status)).toEqual(["rejected", "fulfilled"]);
+  expect(couple.getSettings(ev.slug)).toMatchObject({ autoApprove: "off", thanks: "Keep this message" });
+  const guest = phone(h).store;
+  await guest.loadEventConfig(ev.slug);
+  expect(guest.getSettings(ev.slug)).toMatchObject({ autoApprove: "off", thanks: "Keep this message" });
+});
+
+it("recovers a lost accepted response through the real API with the same receipt and capacity", async () => {
+  const h = harness(), { event } = await setup(h, "preview"); let lose = true;
+  const fetchShim = async (url: string, init: RequestInit) => {
+    const response = await h.app.request(url, init, env);
+    if (lose && init.method === "POST" && url.endsWith("/memories")) { lose = false; expect(response.status).toBe(201); throw new TypeError("response lost after commit"); }
+    return response;
+  };
+  const store = createApiStore({ base: BASE, fetch: fetchShim as typeof fetch });
+  const memory = { type: "photo", name: "Siti", message: "Preserve this caption", consent: { version: "2026-10:tick" }, clientId: crypto.randomUUID() };
+  await expect(store.addMemory(event.slug, memory, blob(), { receipt: true })).rejects.toThrow("response lost");
+  const saved = await store.addMemory(event.slug, memory, blob(), { receipt: true });
+  expect(saved).toMatchObject({ status: "pending", private: false });
+  expect(await store.addMemory(event.slug, memory, blob(), { receipt: true })).toEqual(saved);
+  const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ?").bind(event.id).first<{n:number}>();
+  expect(count?.n).toBe(1);
+  const capacity = await store.capacity(event.slug); expect(capacity.memoriesLeft).toBe(2);
+  h.clock.now += 30 * 86400000;
+  expect(await store.addMemory(event.slug, memory, blob(), { receipt: true })).toMatchObject({ id: saved.id, eventClosed: true });
 });

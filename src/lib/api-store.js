@@ -1,3 +1,4 @@
+import { createSettingsQueue } from "./approval-setting.js";
 // Store backed by the Warkah Kenang API (api/: a Worker with D1 and R2). Same interface as store.js and firebase-store.js.
 //
 // It talks to the API on its own origin: the API refuses cross-origin writes and its session cookie is same-origin. In
@@ -33,6 +34,7 @@ function browserStorage() {
 export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
   const send = fetchImpl || ((...args) => fetch(...args));
   const ls = storage || browserStorage();
+  const queueSettings = createSettingsQueue();
   const settings = new Map(); // slug -> { autoApprove, thanks, quiz }, taken from the event config
   const eventIds = new Map(); // slug -> event id, for events the signed-in user owns
   let user = null;
@@ -53,9 +55,16 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
     if (fresh) init.cache = "no-store"; // skip the browser's short cache of public pages (the couple's dashboard must see its own changes)
     if (json !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(json); }
     if (form) init.body = form; // the browser sets the multipart boundary itself
-    const res = await send(`${base}${path}`, init);
-    const body = (res.headers.get("content-type") || "").includes("application/json") ? await res.json().catch(() => null) : null;
-    if (!res.ok) throw Object.assign(new Error(body?.error || `http_${res.status}`), { status: res.status, code: body?.error || `http_${res.status}` });
+    const timed = method === "POST" && path.endsWith("/memories");
+    const controller = timed ? new AbortController() : null;
+    if (controller) init.signal = controller.signal;
+    const timer = controller ? setTimeout(() => controller.abort(), 120000) : null;
+    let res, body;
+    try {
+      res = await send(`${base}${path}`, init);
+      body = (res.headers.get("content-type") || "").includes("application/json") ? await res.json() : null;
+    } finally { if (timer) clearTimeout(timer); }
+    if (!res.ok) throw Object.assign(new Error(body?.error || `http_${res.status}`), { status: res.status, code: body?.error || `http_${res.status}`, retryAfterMs: Number(res.headers.get("retry-after")) * 1000 });
     // A static host answering an unknown path with index.html is "no API here", not data.
     if (body === null) throw Object.assign(new Error("not_json"), { status: res.status, code: "not_json" });
     return body;
@@ -175,15 +184,11 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
     preload() { /* settings arrive with the event config */ },
     getSettings: (slug) => ({ ...SETTING_DEFAULTS, ...(settings.get(slug) || {}) }),
     async setSettings(slug, patch) {
-      const before = this.getSettings(slug);
-      settings.set(slug, { ...before, ...patch }); // the page reads it straight away
-      try {
-        const body = Object.fromEntries(Object.entries(patch).filter(([k]) => SETTING_KEYS.includes(k)));
+      const body = Object.fromEntries(Object.entries(patch).filter(([k]) => SETTING_KEYS.includes(k)));
+      return queueSettings(slug, async () => {
         await api(`/api/events/${await ownerEventId(slug)}`, { method: "PATCH", json: { settings: body } });
-      } catch (err) {
-        settings.set(slug, before);
-        throw err;
-      }
+        settings.set(slug, { ...this.getSettings(slug), ...body });
+      });
     },
 
     /* ----- room left, and the couple's switch for new uploads ----- */
@@ -208,7 +213,7 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
       return page.memories.map(toMemory(slug));
     },
 
-    async addMemory(slug, memory, blob, { status } = {}) {
+    async addMemory(slug, memory, blob, { status = "", receipt = false } = {}) {
       const form = new FormData();
       form.set("type", memory.type);
       for (const k of ["name", "message", "frame", "prompt"]) if (memory[k]) form.set(k, String(memory[k]));
@@ -221,7 +226,9 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
       if (blob) form.set("file", blob, blob.name || memory.type);
       // The couple's own photos (status given) go through the owner route and arrive approved.
       const path = status ? `/api/events/${await ownerEventId(slug)}/memories` : `/api/e/${enc(slug)}/memories`;
-      return (await api(path, { method: "POST", form })).memory.id;
+      const result = await api(path, { method: "POST", form });
+      const saved = result.memory;
+      return receipt ? { id: saved.id, status: saved.status, private: saved.private, ...(result.eventClosed ? { eventClosed: true } : {}) } : saved.id;
     },
 
     async setStatus(slug, id, status) { await this.setStatusMany(slug, [id], status); },

@@ -15,25 +15,25 @@ describe("package definitions", () => {
     expect(PACKAGES.penuh.priceSen).toBe(14900);
   });
 
-  it("lets the mid and highest packages upload 15 second video, and the free one none", () => {
-    expect(PACKAGES.preview.videoMaxS).toBe(0);
+  it("lets every package upload 15 second video", () => {
+    expect(PACKAGES.preview.videoMaxS).toBe(15);
     expect(PACKAGES.foto.videoMaxS).toBe(15);
     expect(PACKAGES.penuh.videoMaxS).toBe(15);
     expect(PACKAGES.foto.flags.video).toBe(true);
     expect(PACKAGES.penuh.flags.video).toBe(true);
-    expect(PACKAGES.preview.flags.video).toBe(false);
+    expect(PACKAGES.preview.flags.video).toBe(true);
   });
 
-  it("gives both paid packages every feature, and the free one none of boomerang, ZIP and the highlight reel", () => {
+  it("gives every package boomerang, ZIP and the highlight reel", () => {
     for (const flag of ["boomerang", "zip", "reel"] as const) {
-      expect(PACKAGES.preview.flags[flag], flag).toBe(false);
+      expect(PACKAGES.preview.flags[flag], flag).toBe(true);
       expect(PACKAGES.foto.flags[flag], flag).toBe(true);
       expect(PACKAGES.penuh.flags[flag], flag).toBe(true);
     }
   });
 
-  it("gives both paid packages the 3-photo strip, and the free one neither", () => {
-    expect(PACKAGES.preview.flags.strip3).toBe(false);
+  it("gives every package full photo strips", () => {
+    expect(PACKAGES.preview.flags.strip3).toBe(true);
     expect(PACKAGES.foto.flags.strip3).toBe(true);
     expect(PACKAGES.penuh.flags.strip3).toBe(true);
   });

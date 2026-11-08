@@ -1,3 +1,5 @@
+import { managementTrail } from "../lib/management-trail.js";
+import { managementReturnPath } from "../lib/dashboard-navigation.js";
 import { h, icon } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { toneOf } from "../lib/frames.js";
@@ -24,8 +26,9 @@ export function keepsake({ event, slug, go }) {
     ].filter(Boolean));
   });
   return h("main", { class: "page keepsake" },
+    managementTrail({ slug, go, current: t("Album kenangan"), tab: new URLSearchParams(location.search).get("returnTab") || (new URLSearchParams(location.search).has("setup") ? "persediaan" : "ringkasan") }),
     h("header", { class: "bar no-print" },
-      h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(`/${slug}/admin`) }, icon("back")),
+      h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(managementReturnPath(slug, { returnTo: new URLSearchParams(location.search).get("returnTo"), returnTab: new URLSearchParams(location.search).get("returnTab"), setup: new URLSearchParams(location.search).has("setup") })) }, icon("back")),
       h("h1", { class: "serif" }, t("Album kenangan")),
       langLinks(),
       h("button", { class: "btn primary slim", onclick: () => window.print() }, icon("download"), t("Cetak"))),

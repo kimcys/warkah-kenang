@@ -93,10 +93,10 @@ describe("error wording", () => {
 });
 
 describe("what the ready view shows", () => {
-  const preview = { package: "preview", photoCap: 10, voiceMaxSeconds: 15, videoMaxSeconds: 0, accessDays: 3 };
+  const preview = { package: "preview", photoCap: null, memoryCap: 3, voiceMaxSeconds: 60, videoMaxSeconds: 15, accessDays: 3 };
 
   it("describes the free tier from the entitlement the API returned", () => {
-    expect(planLines(preview)).toEqual(["Sehingga 10 gambar", "Nota suara sehingga 15 saat", "Dinding aktif 3 hari selepas majlis"]);
+    expect(planLines(preview)).toEqual(["Sehingga 3 kiriman keseluruhan", "Nota suara sehingga 60 saat", "Video sehingga 15 saat", "Dinding aktif 3 hari selepas majlis"]);
   });
 
   it("describes a paid tier: unlimited photos and video", () => {
@@ -112,7 +112,7 @@ describe("what the ready view shows", () => {
       "https://kenang.example"
     );
     expect(s).toMatchObject({ names: "Aiman & Alyana", path: "/aiman-alyana", url: "https://kenang.example/aiman-alyana", code: "ABC234", hashtag: "#AimanAlyana", dateLabel: "20.02.2027", activeUntil: "23.02.2027" });
-    expect(s.plan).toHaveLength(3);
+    expect(s.plan).toHaveLength(4);
   });
 
   it("copes with an event that has no date or code yet", () => {

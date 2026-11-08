@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import { THEME_PRESETS as SHARED_PRESETS } from "../../shared/themes";
+import { LEGACY_THEME_PRESETS, PALETTE_REFERENCES, REFERENCE_PALETTE_IDS, THEME_PRESETS as SHARED_PRESETS } from "../../shared/themes";
 import { THEME_PRESETS } from "../../src/lib/themes.js";
 import { editError, validateEventEdit, validateWeddingEdit } from "../../src/lib/edit-form.js";
 import { grantPackage } from "../src/lib/entitlements";
@@ -64,9 +64,20 @@ describe("editing through the real API", () => {
   it("saves a welcome greeting, a hashtag and a theme, and guests see them", async () => {
     const { h, cookie, w, event } = await couple();
     expect((await h.call("PATCH", `/api/events/${event.id}`, { name: "Akad Nikah", hashtag: "#AB2027", settings: { welcome: "Selamat datang" } }, cookie)).status).toBe(200);
-    expect((await h.call("PATCH", `/api/weddings/${w.id}`, { partner1: "Aiman", venue: "Dewan", theme: THEME_PRESETS.lover }, cookie)).status).toBe(200);
+    expect((await h.call("PATCH", `/api/weddings/${w.id}`, { partner1: "Aiman", venue: "Dewan", theme: THEME_PRESETS["palette-lover"] }, cookie)).status).toBe(200);
     const cfg = (await h.json(await h.call("GET", `/api/e/${event.slug}`))).event;
-    expect(cfg).toMatchObject({ name: "Akad Nikah", hashtag: "#AB2027", welcome: "Selamat datang", venue: "Dewan", couple: { first: "Aiman" }, theme: { name: "lover", ink: "#7A1F3D" } });
+    expect(cfg).toMatchObject({ name: "Akad Nikah", hashtag: "#AB2027", welcome: "Selamat datang", venue: "Dewan", couple: { first: "Aiman" }, theme: THEME_PRESETS["palette-lover"] });
+  });
+
+  it("persists every reference palette through the API without changing saved legacy colours on unrelated edits", async () => {
+    const { h, cookie, w, event } = await couple();
+    for (const theme of [...Object.values(SHARED_PRESETS), ...Object.values(LEGACY_THEME_PRESETS)]) {
+      expect((await h.call("PATCH", `/api/weddings/${w.id}`, { theme }, cookie)).status, theme.name).toBe(200);
+      expect((await h.json(await h.call("GET", `/api/e/${event.slug}`))).event.theme).toEqual(theme);
+      await h.call("PATCH", `/api/weddings/${w.id}`, { venue: "Updated hall" }, cookie);
+      expect((await h.json(await h.call("GET", `/api/e/${event.slug}`))).event.theme).toEqual(theme);
+    }
+    expect((await h.call("PATCH", `/api/weddings/${w.id}`, { theme: { ...SHARED_PRESETS["palette-lover"], name: "unknown-palette" } }, cookie)).status).toBe(400);
   });
 
   it("keeps other settings when only the welcome is saved, and refuses a too-long one", async () => {
@@ -133,6 +144,7 @@ describe("the couple's own colours", () => {
   });
   it("accepts every built-in theme (cream text is readable on its main colour) and refuses a pale main colour", () => {
     for (const t of Object.values(APP_PRESETS) as Array<{ name: string; ink: string }>) expect(contrast(t.ink, "#F5EDE0"), t.name).toBeGreaterThanOrEqual(MIN_CONTRAST);
+    for (const theme of Object.values(APP_PRESETS) as Array<{ name: string; ink: string; soft: string }>) expect(contrast(theme.ink, theme.soft), `${theme.name}: light text on a dark screen`).toBeGreaterThanOrEqual(MIN_CONTRAST);
     expect(inkProblem("#6B2119")).toBe("");
     expect(inkProblem("#F0E68C")).toMatch(/terlalu cerah/);
     expect(inkProblem("red")).toMatch(/sah/);
@@ -148,8 +160,12 @@ describe("the couple's own colours", () => {
     const { wedding } = await h.json(await h.call("POST", "/api/weddings", { partner1: "A", partner2: "B", weddingDate: "2027-01-15" }, cookie));
     expect((await h.call("PATCH", `/api/weddings/${wedding.id}`, { theme: t }, cookie)).status).toBe(200);
   });
-  it("has two more built-in themes, the same in the app and the API", () => {
-    expect(Object.keys(APP_PRESETS)).toEqual(["royal-gold", "lover", "glasshouse", "enchanted-garden", "midnight", "terracotta"]);
+  it("offers Royal Gold and all twelve reference palettes, keeping legacy names out of the picker", () => {
+    expect(Object.keys(APP_PRESETS)).toEqual(["royal-gold", ...REFERENCE_PALETTE_IDS]);
+    expect(APP_PRESETS["royal-gold"]).toEqual({ name: "royal-gold", ink: "#6B2119", accent: "#B98A3E", soft: "#E0C9A0", paper: "#F5EDE0", layout: "framed", decoration: "minimal" });
+    expect(Object.keys(PALETTE_REFERENCES)).toEqual([...REFERENCE_PALETTE_IDS]);
+    for (const reference of Object.values(PALETTE_REFERENCES)) expect(reference.swatches).toHaveLength(9);
+    for (const name of Object.keys(LEGACY_THEME_PRESETS)) expect(APP_PRESETS).not.toHaveProperty(name);
   });
 });
 

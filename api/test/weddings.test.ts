@@ -19,7 +19,7 @@ describe("weddings", () => {
     expect(res.status).toBe(201);
     const { wedding } = await h.json(res);
     expect(wedding.slug).toMatch(/^aiman-alyana/);
-    expect(wedding.entitlement).toMatchObject({ package: "preview", eventSlots: 1, photoCap: 10, accessDays: 3 });
+    expect(wedding.entitlement).toMatchObject({ package: "preview", eventSlots: 1, photoCap: null, memoryCap: 3, accessDays: 3 });
     expect(wedding.theme.name).toBe("royal-gold");
   });
 
@@ -197,13 +197,13 @@ describe("public event config", () => {
       date: "2026-12-12",
       dateLabel: "12.12.2026",
       package: "preview",
-      voiceMaxSeconds: 15,
-      videoMaxSeconds: 0,
-      photoCap: 10,
+      voiceMaxSeconds: 60,
+      videoMaxSeconds: 15,
+      photoCap: null, memoryCap: 3,
       eventCode: event.eventCode,
       thanks: "",
       autoApprove: "off",
-      features: { reactions: true, video: false, zip: false }
+      features: { reactions: true, video: true, zip: true }
     });
     const text = JSON.stringify(cfg);
     expect(text).not.toMatch(/@example\.com/);

@@ -1,3 +1,5 @@
+import { managementTrail } from "../lib/management-trail.js";
+import { managementReturnPath } from "../lib/dashboard-navigation.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { REACTIONS, LEGACY_REACTIONS, totalReactions } from "../lib/reactions.js";
@@ -84,7 +86,8 @@ export function report({ event, slug, go }) {
   const link = `${location.origin}/${slug}/report`;
   const dateLong = (() => { try { return new Date(`${event.date}T12:00:00+08:00`).toLocaleDateString(getLang() === "en" ? "en-MY" : "ms-MY", { day: "numeric", month: "long", year: "numeric" }); } catch { return event.dateLabel; } })();
   return h("main", { class: "page reportpage" },
-    h("header", { class: "bar no-print" }, h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(`/${slug}/admin`) }, icon("back")), h("h1", {}, t("Laporan kenangan")), langLinks()),
+    managementTrail({ slug, go, current: t("Laporan kenangan"), tab: new URLSearchParams(location.search).get("returnTab") || (new URLSearchParams(location.search).has("setup") ? "persediaan" : "ringkasan") }),
+    h("header", { class: "bar no-print" }, h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(managementReturnPath(slug, { returnTo: new URLSearchParams(location.search).get("returnTo"), returnTab: new URLSearchParams(location.search).get("returnTab"), setup: new URLSearchParams(location.search).has("setup") })) }, icon("back")), h("h1", {}, t("Laporan kenangan")), langLinks()),
     h("section", { class: "rhead" },
       h("p", { class: "eyebrow" }, t("Laporan Kenangan")),
       h("h2", {}, `${event.couple.first} & ${event.couple.second}`),

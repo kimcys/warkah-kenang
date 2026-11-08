@@ -18,9 +18,9 @@ describe("uploadError: the reason a guest is given", () => {
     ["the wall is full", apiErr("event_full", 403), /sudah penuh/, true],
     ["the package does not include it", apiErr("not_in_package", 403), /tidak tersedia/, true],
     ["the event does not exist", apiErr("not_found", 404), /tidak dijumpai/, true],
-    ["the file is too large", apiErr("too_large", 413), /terlalu besar/, false],
-    ["the file is not a supported kind", apiErr("unsupported_media", 415), /tidak disokong/, false],
-    ["the memory is incomplete", apiErr("invalid_input", 400), /tidak lengkap/, false],
+    ["the file is too large", apiErr("too_large", 413), /terlalu besar/, true],
+    ["the file is not a supported kind", apiErr("unsupported_media", 415), /tidak disokong/, true],
+    ["the memory is incomplete", apiErr("invalid_input", 400), /tidak lengkap/, true],
     ["too many are sending at once", apiErr("slow_down", 429), /Terlalu ramai/, false],
     ["the server is having trouble", apiErr("internal", 500), /Pelayan sedang sibuk/, false]
   ])("%s", (_label, err, text, final) => {
@@ -32,7 +32,7 @@ describe("uploadError: the reason a guest is given", () => {
   it("tells the different 403 reasons apart by code, and gives a general message for a 403 with no reason", () => {
     const texts = ["uploads_closed", "photo_limit", "event_full", "not_in_package"].map((c) => uploadError(apiErr(c, 403)).text);
     expect(new Set(texts).size).toBe(4);
-    expect(uploadError(statusErr(403))).toMatchObject({ text: "Maaf, tidak dapat menghantar. Cuba lagi.", final: false });
+    expect(uploadError(statusErr(403))).toMatchObject({ kind: "authorization", final: true });
   });
 
   it("understands the older store's errors, which carry only a status", () => {
@@ -141,11 +141,11 @@ describe("the real server's refusals, as the guest would meet them", () => {
     expect(r).toMatchObject({ text: expect.stringMatching(/sudah ditutup/), final: true });
   });
 
-  it("a video on the free package", async () => {
+  it("an unsupported video on the free package", async () => {
     const h = harness();
     const { ev } = await event(h);
-    const r = uploadError(await attempt(guestStore(h).addMemory(ev.slug, { type: "video", name: "A" }, new Blob([mp4("video/mp4")], { type: "video/mp4" }))));
-    expect(r).toMatchObject({ text: expect.stringMatching(/tidak tersedia/), final: true });
+    const r = uploadError(await attempt(guestStore(h).addMemory(ev.slug, { type: "video", name: "A" }, new Blob([new Uint8Array(40)], { type: "video/mp4" }))));
+    expect(r).toMatchObject({ text: expect.stringMatching(/tidak disokong/), final: true });
   });
 
   it("a file that is too large, and one that is not what it claims", async () => {
@@ -153,9 +153,9 @@ describe("the real server's refusals, as the guest would meet them", () => {
     const { ev } = await event(h);
     const store = guestStore(h);
     const big = new Blob([jpeg(LIMITS.imageBytes + 1)], { type: "image/jpeg" });
-    expect(uploadError(await attempt(store.addMemory(ev.slug, { type: "photo", name: "A" }, big)))).toMatchObject({ text: expect.stringMatching(/terlalu besar/), final: false });
+    expect(uploadError(await attempt(store.addMemory(ev.slug, { type: "photo", name: "A" }, big)))).toMatchObject({ text: expect.stringMatching(/terlalu besar/), final: true });
     const fake = new Blob([new Uint8Array(100)], { type: "image/jpeg" });
-    expect(uploadError(await attempt(store.addMemory(ev.slug, { type: "photo", name: "A" }, fake)))).toMatchObject({ text: expect.stringMatching(/tidak disokong/), final: false });
+    expect(uploadError(await attempt(store.addMemory(ev.slug, { type: "photo", name: "A" }, fake)))).toMatchObject({ text: expect.stringMatching(/tidak disokong/), final: true });
   });
 
   it("an event that does not exist", async () => {

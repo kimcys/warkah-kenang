@@ -1,3 +1,4 @@
+import { memoryCapFor } from "../../../shared/packages";
 import * as v from "valibot";
 import { LIMITS, MEMORY_STATUSES, MEMORY_TYPES, type MemoryStatus, type MemoryType } from "../../../shared/limits";
 import type { EventContext } from "./access";
@@ -72,9 +73,15 @@ const RULES: Record<Exclude<MemoryType, "message">, MediaRule> = {
 
 export type CreateError =
   | "invalid_input" | "file_required" | "file_not_allowed" | "unsupported_media" | "too_large"
-  | "not_in_package" | "photo_limit" | "event_full";
+  | "not_in_package" | "photo_limit" | "memory_limit" | "event_full";
 /** `duplicate`: this send was already received, and `memory` is the one stored the first time. */
 export type CreateResult = { ok: true; memory: MemoryRow; duplicate?: boolean } | { ok: false; error: CreateError };
+
+/** Event-scoped receipt recovery. Only accepts the same validated client token as the create schema. */
+export async function existingMemory(db: D1Database, eventId: string, clientId: unknown) {
+  if (typeof clientId !== "string" || !/^[A-Za-z0-9-]{8,64}$/.test(clientId)) return null;
+  return db.prepare("SELECT * FROM memories WHERE event_id = ? AND client_id = ?").bind(eventId, clientId).first<MemoryRow>();
+}
 
 const parseJson = <T>(s: string, fallback: T): T => {
   try {
@@ -153,23 +160,32 @@ export async function createMemory(
   }
 
   const isPhoto = type === "photo" || type === "strip";
+  const memoryCap = memoryCapFor(ctx.ent.package);
   try {
     const res = await env.DB
       .prepare(
         "INSERT INTO memories (id, event_id, type, name, message, frame, prompt, media_key, captions, status, private, source, created_at, expire_at, client_id, consent_version, consent_at) " +
           "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?17, ?18, ?19 " +
           "WHERE (SELECT COUNT(*) FROM memories WHERE event_id = ?2) < ?15 " +
+          "AND (?20 IS NULL OR (SELECT COUNT(*) FROM memories WHERE event_id = ?2) < ?20) " +
           "AND (?3 NOT IN ('photo', 'strip') OR ?16 IS NULL OR (SELECT COUNT(*) FROM memories WHERE event_id = ?2 AND type IN ('photo', 'strip') AND status != 'rejected') < ?16)"
       )
       .bind(
         id, ctx.event.id, type, f.name ?? "", f.message ?? "", f.frame ?? "", f.prompt ?? "", mediaKey, f.captions ?? null,
         status, isPrivate ? 1 : 0, opts.owner ? "couple" : "guest", opts.now, eventExpiresAt(ctx.event, ctx.wedding, ctx.ent.access_days),
         LIMITS.maxMemoriesPerEvent, isPhoto ? ctx.ent.photo_cap : null, f.clientId ?? null,
-        opts.owner ? null : f.consentVersion ?? null, opts.owner || !f.consentVersion ? null : opts.now
+        opts.owner ? null : f.consentVersion ?? null, opts.owner || !f.consentVersion ? null : opts.now, memoryCap
       )
       .run();
     if (res.meta.changes === 0) {
       if (mediaKey) await env.MEDIA.delete(mediaKey);
+      // The first copy can fill the last slot while this copy is uploading. Capacity must not hide that confirmed receipt.
+      const stored = await existingMemory(env.DB, ctx.event.id, f.clientId);
+      if (stored) return { ok: true, memory: stored, duplicate: true };
+      if (memoryCap !== null) {
+        const used = await env.DB.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ?").bind(ctx.event.id).first<{n:number}>();
+        if ((used?.n ?? 0) >= memoryCap) return { ok: false, error: "memory_limit" };
+      }
       const cap = ctx.ent.photo_cap;
       if (isPhoto && cap !== null) {
         const n = await env.DB

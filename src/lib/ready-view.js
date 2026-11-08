@@ -4,7 +4,7 @@ import { reducedMotion } from "./motion.js";
 import { play } from "./sound.js";
 import { qrDataUrl } from "./qr.js";
 
-// "Your wedding is ready" (v2): the page that comes right after creating one. An envelope rises, opens, and the table card comes out of it; the QR
+// The owned event’s explicit Links & QR page. An envelope rises, opens, and the table card comes out of it; the QR
 // is drawn from left to right and the wax seal is pressed beside it; then the buttons appear (3.2 s, tap anywhere to skip, not played with reduced
 // motion). The QR is the real one for the guest page. The seal is pressed on the card's corner, not over the QR, so the code always scans.
 // Design: docs/ui-audit/v2/Warkah v2 QR Ready Prototype.dc.html.
@@ -14,14 +14,14 @@ export const READY_STEPS = [[80, 1], [700, 2], [1100, 3], [1700, 4], [2700, 5], 
 
 /**
  * `s` is readySummary(...): { names, path, url, code, hashtag, dateLabel, activeUntil }. `links` holds what each button does:
- * { print, guest, tv, edit, dashboard, upgrade (or null), whatsapp }. Returns the element; it plays itself.
+ * { print(), guest: href, tv: href, edit(), dashboard(), upgrade (or null) }. Returns the element; it plays itself.
  */
 export function readyView({ s, event, links, copy }) {
   const qr = h("img", { class: "rd-qrimg", alt: t("Kod QR untuk tetamu"), width: 200, height: 200 });
   qrDataUrl(s.url, { size: 480 }).then((src) => { qr.src = src; }).catch(() => { qr.hidden = true; });
   const wa = `https://wa.me/?text=${encodeURIComponent(`${t("Imbas atau buka untuk hantar kenangan anda")}: ${s.url}`)}`;
 
-  const head = h("div", { class: "rd-head" }, h("span", { class: "rd-eb" }, t("Majlis anda sudah sedia")), h("h1", {}, s.names), h("p", {}, [event.name, s.dateLabel].filter(Boolean).join(" · ")));
+  const head = h("div", { class: "rd-head" }, h("span", { class: "rd-eb" }, t("Pautan & QR")), h("h1", {}, s.names), h("p", {}, [event.name, s.dateLabel].filter(Boolean).join(" · ")));
   // the envelope in two layers with the card between them, so the card really comes out of it
   const envBack = h("div", { class: "rd-env back" }, h("div", { class: "sh" }), h("div", { class: "bk" }), h("div", { class: "fl" }, h("i", {})));
   const envFront = h("div", { class: "rd-env front" }, h("div", { class: "fr" }));
@@ -36,12 +36,13 @@ export function readyView({ s, event, links, copy }) {
   const details = h("p", { class: "rd-details" }, [s.code && `${t("Kod majlis")} ${s.code}`, s.hashtag, s.activeUntil && `${t("Dinding aktif hingga")} ${s.activeUntil}`].filter(Boolean).join("  ·  "));
   const acts = h("div", { class: "rd-acts" },
     h("div", { class: "rd-main" },
+      links.setup ? h("button", { type: "button", class: "hv-btn", onclick: links.setup }, icon("check"), t("Semak persediaan majlis")) : null,
       h("button", { type: "button", class: "hv-btn", onclick: links.print }, icon("print"), t("Cetak kad meja")),
       copyBtn,
       h("a", { class: "hv-btn light", href: wa, target: "_blank", rel: "noopener" }, icon("whatsapp"), t("Kongsi WhatsApp"))),
     h("div", { class: "rd-links" },
-      h("button", { type: "button", onclick: links.guest }, icon("eye"), t("Lihat halaman tetamu")),
-      h("button", { type: "button", onclick: links.tv }, icon("tv"), t("Buka paparan TV"))),
+      h("a", { href: links.guest, target: "_blank", rel: "noopener" }, icon("eye"), t("Lihat halaman tetamu")),
+      h("a", { href: links.tv, target: "_blank", rel: "noopener" }, icon("tv"), t("Buka paparan TV"))),
     h("div", { class: "rd-quiet" },
       h("button", { type: "button", onclick: links.edit }, t("Pilih rupa halaman")),
       h("button", { type: "button", onclick: links.dashboard }, t("Buka dashboard pasangan")),

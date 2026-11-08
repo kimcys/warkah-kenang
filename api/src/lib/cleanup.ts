@@ -5,24 +5,54 @@ const DAY = 86_400_000;
 const DELETED_EVENT_GRACE = 30 * DAY; // soft-deleted events keep their data this long, for recovery by an admin
 
 /**
- * Cover photos go with their event: once the event's access window ended a month ago, or it was deleted a month ago. (The event row
+ * Free-event covers and overlays expire with the memories. Paid covers retain their existing 30-day grace; soft-deleted events also keep their recovery grace. (The event row
  * stays; only the file and the pointer go.) Covers are few, so a plain pass over the events that still have one is fine.
  */
 async function purgeCovers(env: Cloudflare.Env, now: number): Promise<number> {
   const rows = await env.DB.prepare(
-    "SELECT e.*, ent.access_days AS access_days, w.wedding_date AS w_date, w.created_at AS w_created FROM events e " +
-      "JOIN weddings w ON w.id = e.wedding_id LEFT JOIN entitlements ent ON ent.wedding_id = e.wedding_id WHERE e.cover_key IS NOT NULL OR e.frame_key IS NOT NULL LIMIT 500"
-  ).all<EventRow & { access_days: number | null; w_date: string | null; w_created: number }>();
+    "SELECT e.*, ent.access_days AS access_days, ent.package AS package_id, w.wedding_date AS w_date, w.created_at AS w_created FROM events e " +
+      "JOIN weddings w ON w.id = e.wedding_id LEFT JOIN entitlements ent ON ent.wedding_id = e.wedding_id WHERE e.cover_key IS NOT NULL OR e.frame_key IS NOT NULL"
+  ).all<EventRow & { access_days: number | null; package_id: string; w_date: string | null; w_created: number }>();
   let removed = 0;
   for (const r of rows.results) {
     const wedding = { wedding_date: r.w_date, created_at: r.w_created } as WeddingRow;
     const ends = r.access_days == null ? Infinity : eventExpiresAt(r, wedding, r.access_days);
-    const gone = (r.deleted_at !== null && r.deleted_at < now - DELETED_EVENT_GRACE) || ends < now - 30 * DAY;
+    const retention = r.package_id === "preview" ? 0 : 30 * DAY;
+    const gone = (r.deleted_at !== null && r.deleted_at < now - DELETED_EVENT_GRACE) || ends < now - retention;
     if (!gone) continue;
-    for (const key of [r.cover_key, r.frame_key]) if (key) { await env.MEDIA.delete(key).catch((e) => console.error("cover delete failed", e)); removed++; }
-    await env.DB.prepare("UPDATE events SET cover_key = NULL, frame_key = NULL WHERE id = ?").bind(r.id).run();
+    for (const [column, key] of [["cover_key", r.cover_key], ["frame_key", r.frame_key]] as const) {
+      if (!key) continue;
+      // Keep the pointer on failure so the next scheduled run can retry. Do not erase a concurrent replacement.
+      await env.MEDIA.delete(key);
+      await env.DB.prepare(`UPDATE events SET ${column} = NULL WHERE id = ? AND ${column} = ?`).bind(r.id, key).run();
+      removed++;
+    }
   }
   return removed;
+}
+
+/** Remove unreferenced versions or interrupted uploads too, restricted to expired free-event prefixes. */
+async function purgeFreeObjects(env: Cloudflare.Env, now: number): Promise<number> {
+  const events = await env.DB.prepare(
+    "SELECT e.*, ent.access_days AS access_days, w.wedding_date AS w_date, w.created_at AS w_created FROM events e " +
+    "JOIN weddings w ON w.id=e.wedding_id JOIN entitlements ent ON ent.wedding_id=e.wedding_id WHERE ent.package='preview'"
+  ).all<EventRow & { access_days: number; w_date: string | null; w_created: number }>();
+  let files = 0;
+  for (const event of events.results) {
+    const wedding = { wedding_date: event.w_date, created_at: event.w_created } as WeddingRow;
+    if (eventExpiresAt(event, wedding, event.access_days) >= now) continue;
+    for (const category of ["memories", "covers", "frames"]) {
+      let cursor: string | undefined;
+      do {
+        const page = await env.MEDIA.list({ prefix: `${category}/${event.id}/`, limit: 1000, ...(cursor ? { cursor } : {}) });
+        const keys = page.objects.map((object) => object.key);
+        if (keys.length) { await env.MEDIA.delete(keys); files += keys.length; }
+        cursor = page.truncated ? page.cursor : undefined;
+      } while (cursor);
+    }
+  }
+  // Event rows remain, so a failed list/delete is retried on the next run, including objects with no DB pointer.
+  return files;
 }
 
 export interface CleanupResult {
@@ -70,7 +100,8 @@ export async function cleanup(env: Cloudflare.Env, now: number): Promise<Cleanup
     env.DB.prepare("DELETE FROM email_log WHERE kind = 'otp' AND sent_at < ?").bind(now - 30 * DAY)
   ]);
   const covers = await purgeCovers(env, now);
-  const total = { memories: expired.memories + deleted.memories, files: expired.files + deleted.files + covers };
+  const orphanFiles = await purgeFreeObjects(env, now);
+  const total = { memories: expired.memories + deleted.memories, files: expired.files + deleted.files + covers + orphanFiles };
   console.log("cleanup", JSON.stringify(total));
   return total;
 }

@@ -1,3 +1,4 @@
+import { createSettingsQueue } from "./approval-setting.js";
 // Firebase-backed store: Firestore documents + media in Cloudflare R2 through the upload Worker (workers/media).
 // Switched on when the VITE_FIREBASE_* values and VITE_MEDIA_UPLOAD_URL are set in .env (copy .env.example).
 //
@@ -49,6 +50,7 @@ function extensionFor(blob) {
 }
 
 export function createFirebaseStore() {
+  const queueSettings = createSettingsQueue();
   const app = initializeApp(config);
   const db = getFirestore(app);
   const auth = getAuth(app);
@@ -92,8 +94,8 @@ export function createFirebaseStore() {
       return list;
     },
 
-    async addMemory(slug, memory, blob, { status } = {}) {
-      const id = crypto.randomUUID();
+    async addMemory(slug, memory, blob, { status = "", receipt = false } = {}) {
+      const id = memory.clientId || crypto.randomUUID();
       let mediaPath;
       if (blob) {
         const res = await fetch(`${MEDIA}/upload/${slug}/${id}.${extensionFor(blob)}`, { method: "PUT", headers: { "Content-Type": blob.type || "application/octet-stream" }, body: blob });
@@ -113,9 +115,10 @@ export function createFirebaseStore() {
         // the couple switched auto-approve off after this page loaded: the rules refuse "approved", so queue it for them instead
         if (!(auto && err?.code === "permission-denied")) throw err;
         settingsCache.set(slug, { ...this.getSettings(slug), autoApprove: "off" });
-        await setDoc(doc(memories(slug), id), { ...data, status: "pending" });
+        data.status = "pending";
+        await setDoc(doc(memories(slug), id), data);
       }
-      return id;
+      return receipt ? { id, status: data.status } : id;
     },
 
     async setStatus(slug, id, status) { await this.setStatusMany(slug, [id], status); },
@@ -216,9 +219,11 @@ export function createFirebaseStore() {
     },
     getSettings: (slug) => ({ ...SETTING_DEFAULTS, ...(settingsCache.get(slug) || {}) }),
     setSettings(slug, patch) {
-      const next = { ...this.getSettings(slug), ...patch };
-      settingsCache.set(slug, next);
-      return setDoc(doc(db, "events", slug, "settings", "main"), next);
+      const changes = { ...patch };
+      return queueSettings(slug, async () => {
+        await setDoc(doc(db, "events", slug, "settings", "main"), changes, { merge: true });
+        settingsCache.set(slug, { ...this.getSettings(slug), ...changes });
+      });
     }
   };
 }

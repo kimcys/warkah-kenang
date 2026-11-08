@@ -78,7 +78,7 @@ describe("palette contrast", () => {
   const all = [...sets.map((s) => ({ name: s.name, ink: s.ink, paper: s.paper })), ...customInks.map((ink) => ({ name: `custom ${ink}`, ink, paper: deriveTheme({ ink, accent: "#B98A3E" }).paper }))];
 
   it("has enough colours to test", () => {
-    expect(sets.length).toBe(6);
+    expect(sets.length).toBe(13);
     expect(customInks.length).toBeGreaterThanOrEqual(2);
   });
 
