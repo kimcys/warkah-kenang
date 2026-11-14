@@ -3,7 +3,7 @@ import { reducedMotion } from "./motion.js";
 import { play } from "./sound.js";
 
 // "Hantar" (v2, direction B): the print flips over to a postcard back, gets a postmark, and drops into the "Peti kenangan" slot (1.95 s). The
-// submission receipt is already confirmed when this starts; queued/failed attempts never call this ceremony. A tap skips to the result. With reduced
+// request is already on its way when this starts; the ceremony only plays beside it, and a tap anywhere skips to the thank-you. With reduced
 // motion it is not played. The look is in style.css under .ps; the timings are from the design (docs/ui-audit/v2: Guest Heroes Prototype).
 
 /** [state, ms]: 1 the print turns edge-on and the slot rises, "b" the postcard back shows, 2 the postmark lands, 3 it drops into the slot. */

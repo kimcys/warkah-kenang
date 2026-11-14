@@ -2,26 +2,22 @@
 // approval would vanish from the guest's own view. This remembers what the guest sent (a small thumbnail, not the file) so the wall can
 // show it to them, and only them, as waiting; once it appears on the wall it is marked "Baru · anda". Kept for three days.
 
-import { currentDemoVariant, matchesDemoVariant } from './demo-context.js';
 export const MINE_DAYS = 3;
 const KEEP = 20;
 const key = (slug) => `kenang-mine-${slug}`;
 
 /** What this phone sent to this event in the last three days, newest first. */
-function readAll(storage, slug, now) {
+export function readMine(storage, slug, now = Date.now()) {
   try {
     const list = JSON.parse(storage?.getItem(key(slug)) || "[]");
     return list.filter((e) => e && e.id && now - e.createdAt < MINE_DAYS * 86400000).sort((a, b) => b.createdAt - a.createdAt);
   } catch { return []; }
 }
-export function readMine(storage, slug, now = Date.now(), demoVariant = currentDemoVariant()) {
-  return readAll(storage, slug, now).filter(entry => slug !== 'demo' || matchesDemoVariant(entry, demoVariant));
-}
 
 /** entry: { id, type, name, message, thumb, createdAt }. The thumbnail is a small data URL for photos; other types draw their own face. */
 export function rememberMine(storage, slug, entry, now = Date.now()) {
   try {
-    const rest = readAll(storage, slug, now).filter((e) => e.id !== entry.id);
+    const rest = readMine(storage, slug, now).filter((e) => e.id !== entry.id);
     storage?.setItem(key(slug), JSON.stringify([{ createdAt: now, ...entry }, ...rest].slice(0, KEEP)));
   } catch { /* private mode or full: the guest just will not see their waiting memory */ }
 }

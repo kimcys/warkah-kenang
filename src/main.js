@@ -95,7 +95,7 @@ async function render() {
   if (!hold) app.replaceChildren();
   resetTheme(); // an event page applies its own colours again below
   // The accepted demo redesign (v3) applies to these demo screens only; real events keep their own theme.
-  if (slug === "demo" && ["wall", "quiz", "admin", "keepsake", "report", "standee"].includes(screen)) document.body.dataset.v3 = "demo"; else delete document.body.dataset.v3;
+  if (slug === "demo" && ["admin", "keepsake", "report", "standee"].includes(screen)) document.body.dataset.v3 = "demo"; else delete document.body.dataset.v3;
   document.body.dataset.hall = ""; // guest screens that have been restyled turn this on, so they follow the phone's dark setting
   document.title = "Warkah Kenang";
   document.body.classList.toggle("site", marketingOn && (path === "/" || ["harga", "privasi", "terma"].includes(slug)));

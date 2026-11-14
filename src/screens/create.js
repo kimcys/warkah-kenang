@@ -1,24 +1,15 @@
-import { guestHeader } from '../lib/guest-shell.js';
-import { guestReturn } from '../lib/guest-navigation.js';
-import { memoryReview } from "../lib/memory-review.js";
-import { claimCeremony, receiptCopy, privateCapability, newSubmissionCopy, validReceipt, immutableEntry } from "../lib/submission-contract.js";
-import { stripEditor } from "../lib/strip-editor.js";
-import { stripModel } from "../lib/strip-draft.js";
-import { captureWorkspace } from "../lib/capture-workspace.js";
-import { captureSession, keepDraft, restoreDraft, receiveDraft, CAPTURE_MODES } from "../lib/capture-session.js";
-import { snapshotPresentation, clipFrames } from "../lib/memory-presentation.js";
-import { memoryCard } from "../lib/memory-card.js";
 import { browserSetupStorage, recordSetupTest, setupLinks } from "../lib/setup-progress.js";
 import { demoNotice } from "../lib/demo-notice.js";
-import { confirmDialog } from "../lib/confirm.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { renderFrame, shrink, decorate, looks, stickerOptions, messageCard, storyCard, cardToneOptions } from "../lib/frames.js";
 import { feature } from "../lib/events.js";
 import { shareOrSave } from "../lib/share.js";
-import { clipExt } from "../lib/media.js";
+import { startRecording, captureBoomerang, supportsRecording, clipExt } from "../lib/media.js";
+import { runCountdown } from "../lib/countdown.js";
 import { t, langSwitch } from "../lib/i18n.js";
 import { doneHere, markDone } from "../lib/challenges.js";
+import { listen } from "../lib/captions.js";
 import { storyVideo, canStoryVideo } from "../lib/story-video.js";
 import { marketingOn } from "../lib/site.js";
 import { FRAME_NAMES, framesFor, isStripFrame } from "../lib/frame-list.js";
@@ -37,7 +28,6 @@ import { isExpired as isEventExpired } from "../lib/expiry.js";
 import { outbox } from "../lib/outbox.js";
 import { recoveryPanel, receiptLabel } from "../lib/upload-recovery.js";
 import { rememberMine } from "../lib/mine.js";
-import { demoContextKey, demoVariantOf, matchesDemoVariant } from "../lib/demo-context.js";
 
 // A small picture of what was sent, kept on this phone so the wall can show the guest their own memory while it waits for approval.
 async function thumbOf(blob) {
@@ -49,26 +39,27 @@ async function thumbOf(blob) {
   } catch { return ""; }
 }
 
+// The live camera on the choose screen is behind a switch until it has been tried on real phones: open any event link with ?livecam=1
+// to turn it on for this phone (and ?livecam=0 to turn it off). The normal camera screen and the photo picker work without it.
+const liveCameraOn = () => {
+  try {
+    const q = new URLSearchParams(location.search).get("livecam");
+    if (q === "1") localStorage.setItem("kenang-livecam", "1"); else if (q === "0") localStorage.removeItem("kenang-livecam");
+    return localStorage.getItem("kenang-livecam") === "1" && Boolean(navigator.mediaDevices?.getUserMedia);
+  } catch { return false; }
+};
+
 // Create flow:  1 choose  2 shoot or pick  3 frame  4 send  5 thank you
-export function create({ event, slug, go, mount, rerender, beforeLeave }) {
+export function create({ event, slug, go, mount, rerender }) {
   const root = h("main", { class: "page flow" });
-  const contextKey = demoContextKey(slug, event.demoVariant);
-  const acceptsEntry = entry => slug !== "demo" || matchesDemoVariant(entry, event.demoVariant);
   const setupTestFlow = new URLSearchParams(location.search).has("setup-test");
   const setupReturn = () => h("a", { href: setupLinks(slug).checklist, onclick: (e) => { e.preventDefault(); go(setupLinks(slug).checklist); } }, t("Kembali ke persediaan"));
   const rememberedName = (() => { try { return localStorage.getItem("kenang-name") || ""; } catch { return ""; } })();
   // The frames this event offers (the couple chooses them in the dashboard); the first single-photo one is where a guest starts.
   const enabled = framesFor(event);
   const stripEnabled = enabled.some(isStripFrame);
-  let disposePreview = () => {};
-  const session = captureSession(contextKey, { photos: [], frame: enabled.find((f) => !isStripFrame(f)) || "polaroid", name: rememberedName, message: "", consent: false, facing: "user", timer: 0, group: false, tone: "cream", look: "none", stickers: [], onPhoto: false, prompt: "", stripCount: 2, stripLayout: "", captions: "" });
-  const state = session.state;
-  session.ceremonies ||= new Set(); session.aux ||= {};
-  const keepAux = () => { if (["message","voice"].includes(state.type) && !state.captureReceived) session.aux[state.type] = {name:state.name,message:state.message,captions:state.captions,tone:state.tone,private:state.private,blob:state.blob,clientId:state.clientId}; };
-  function enterAux(type,patch={}) { keepAux();Object.assign(state,{name:state.name||rememberedName,message:"",captions:"",tone:"cream",private:false,blob:null,clientId:null,presentationId:null,captureReceived:false},session.aux[type]||{},patch,{type}); }
-
-  let workspace = null, alive = true, epoch = 0;
-  const pickerCleanups = new Set();
+  const state = { photos: [], frame: enabled.find((f) => !isStripFrame(f)) || "polaroid", name: rememberedName, message: "", consent: false, facing: "user", timer: 0, group: false, tone: "cream", look: "none", stickers: [], onPhoto: false, prompt: "", stripCount: 2, stripLayout: "", captions: "" };
+  const LOOK_CSS = { none: "none", warm: "sepia(0.25) saturate(1.2) brightness(1.04)", bw: "grayscale(1) contrast(1.1)", film: "contrast(0.92) sepia(0.18) saturate(0.9)" };
   const FRAMES = () => enabled.map((id) => [id, t(FRAME_NAMES[id])]);
   const isStrip = (f = state.frame) => f.startsWith("strip");
   const names = `${event.couple.first} & ${event.couple.second}`;
@@ -85,19 +76,16 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   const recoverySupported = getStore().supportsUploadRecovery?.(slug) !== false;
   const retryable = (err) => recoverySupported && !uploadError(err).final;
   const sendEntry = async (entry) => {
-    if (!acceptsEntry(entry)) throw Object.assign(new Error("demo_variant_mismatch"), { code: "invalid_input", status: 400 });
     if (!["message", "photo", "strip", "voice", "video", "boomerang"].includes(entry.memory?.type) || (entry.memory.type !== "message" && !entry.blob)) {
       throw Object.assign(new Error("file_required"), { code: "file_required", status: 400 });
     }
-    if(entry.memory.private && !privateCapability(getStore(),slug,entry.memory.type))throw Object.assign(new Error("Private submissions unavailable"),{code:"invalid_input",status:400});
     const line = root.querySelector(`[data-upload-id="${entry.clientId}"]`);
     if (line) line.replaceChildren(h("span", { class: "dots", "aria-hidden": "true" }), t("Menghantar…"));
-    const memory = { ...entry.memory, clientId: entry.clientId, ...(slug === "demo" ? { demoVariant: demoVariantOf(entry) } : {}) };
-    const receipt = await getStore().addMemory(slug, memory, entry.blob, { receipt: true });
-    if (!validReceipt(receipt)) throw Object.assign(new Error("invalid_receipt"), { code: "invalid_receipt" });
+    const receipt = await getStore().addMemory(slug, { ...entry.memory, clientId: entry.clientId }, entry.blob, { receipt: true });
+    if (!receipt?.id) throw Object.assign(new Error("invalid_receipt"), { code: "invalid_receipt" });
     if (entry.setupTest) recordSetupTest(browserSetupStorage(), slug, receipt, entry.memory);
     // Local thumbnails/metadata must never turn an accepted upload into a reported transport failure.
-    try { rememberMine(localStorage, slug, { id: receipt.id, ...memory, status: receipt.status, private: receipt.private, thumb: ["photo", "strip"].includes(entry.memory.type) && entry.blob ? await thumbOf(entry.blob).catch(() => "") : "" }); } catch { /* storage unavailable */ }
+    try { rememberMine(localStorage, slug, { id: receipt.id, ...entry.memory, status: receipt.status, private: receipt.private, thumb: ["photo", "strip"].includes(entry.memory.type) && entry.blob ? await thumbOf(entry.blob).catch(() => "") : "" }); } catch { /* storage unavailable */ }
     return receipt;
   };
   const deliver = (entry, existingOnly = false) => outbox().deliver(entry, sendEntry, { retryable, existingOnly });
@@ -106,7 +94,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     if (flushing || !recoverySupported || (navigator.onLine === false && slug !== "demo")) return;
     flushing = true;
     try {
-      const res = await outbox().flush(slug, sendEntry, { isFinal: (err) => !retryable(err), accept: acceptsEntry });
+      const res = await outbox().flush(slug, sendEntry, { isFinal: (err) => !retryable(err) });
       const mineSent = res.sent.find((entry) => entry.clientId === state.clientId);
       if (mineSent && root.isConnected && root.querySelector('.ty')) sent(Promise.resolve({ state: "received", receipt: mineSent.receipt }), choose, mineSent);
     } finally { flushing = false; }
@@ -114,9 +102,9 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   const onOnline = () => { flushOutbox(); };
   window.addEventListener("online", onOnline);
   const retryTimer = setInterval(flushOutbox, 20000);
-  mount(() => { for (const clean of pickerCleanups) clean(); keepDraft(session, state);keepAux(); alive = false; epoch++; workspace?.dispose(); disposePreview(); stop(); recorder?.state === "recording" && recorder.stop(); window.removeEventListener("online", onOnline); clearInterval(retryTimer); root.querySelectorAll(".upload-recovery").forEach((el) => el.dispose?.()); });
+  mount(() => { stop(); recorder?.state === "recording" && recorder.stop(); window.removeEventListener("online", onOnline); clearInterval(retryTimer); root.querySelectorAll(".upload-recovery").forEach((el) => el.dispose?.()); });
 
-  const set = (...nodes) => { epoch++; workspace?.dispose(); workspace = null; disposePreview(); disposePreview = () => {}; root.querySelectorAll(".upload-recovery").forEach((el) => el.dispose?.()); root.className = "page flow"; root.replaceChildren(...[demoNotice(slug), setupTestFlow ? h("aside", { class: "setup-test-notice" }, h("strong", {}, t("Kiriman ujian majlis")), h("p", {}, slug === "demo" ? t("Kiriman ujian demo hanya disimpan dalam pelayar ini. Tetamu pada peranti lain tidak dapat melihatnya.") : autoApproved("photo") ? t("Gambar ujian awam akan terus dipaparkan kepada tetamu yang mempunyai akses ke dinding.") : t("Gambar ujian menunggu kelulusan dan belum boleh dilihat oleh tetamu lain.")), h("p", {}, t("Gunakan gambar dengan kapsyen. Had pakej dan kelulusan biasa masih terpakai; tiada kiriman dipadam secara automatik.")), setupReturn()) : null, ...nodes.flat()].filter(Boolean)); window.scrollTo(0, 0); };
+  const set = (...nodes) => { root.querySelectorAll(".upload-recovery").forEach((el) => el.dispose?.()); root.className = "page flow"; root.replaceChildren(...[demoNotice(slug), setupTestFlow ? h("aside", { class: "setup-test-notice" }, h("strong", {}, t("Kiriman ujian majlis")), h("p", {}, slug === "demo" ? t("Kiriman ujian demo hanya disimpan dalam pelayar ini. Tetamu pada peranti lain tidak dapat melihatnya.") : autoApproved("photo") ? t("Gambar ujian awam akan terus dipaparkan kepada tetamu yang mempunyai akses ke dinding.") : t("Gambar ujian menunggu kelulusan dan belum boleh dilihat oleh tetamu lain.")), h("p", {}, t("Gunakan gambar dengan kapsyen. Had pakej dan kelulusan biasa masih terpakai; tiada kiriman dipadam secara automatik.")), setupReturn()) : null, ...nodes.flat()].filter(Boolean)); window.scrollTo(0, 0); };
   const header = (title, back, right) => h("header", { class: "bar" },
     h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: back }, icon("back")),
     h("h1", {}, title),
@@ -129,43 +117,66 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   // while the guest stays here; the server still decides, and the send screen explains a refusal.
   function choose() {
     if (isEventExpired(event)) {
-      set(guestHeader({event,slug,go,onLanguage:rerender,title:"Kiriman pada peranti ini",back:()=>go(guestReturn(slug,"create"))}),
+      set(header(t("Kiriman pada peranti ini"), () => go(`/${slug}`)),
         h("p", { class: "muted pad20" }, t("Tempoh dinding telah tamat. Anda masih boleh menyemak resit atau memuat turun salinan pada peranti ini; kiriman baharu tidak dibuka.")),
         recoveryPanel({ slug, retry: (entry) => deliver(entry, true), supported: recoverySupported }));
       flushOutbox(); return;
     }
-    keepDraft(session, state);keepAux(); session.view = "choose"; stop(); state.sendError = null;
+    stop(); state.photos = []; state.captions = ""; state.sendError = null;
     const done = doneHere(slug);
     const prompts = feature(event, "prompts") && event.prompts?.length ? event.prompts : [];
     const doneCount = prompts.filter((p) => done.includes(p)).length;
     const single = () => enabled.find((f) => !isStripFrame(f)) || "polaroid";
     const stripFrame = enabled.find(isStripFrame);
-    const startCamera = () => camera("photo");
+    const startCamera = () => { state.frame = single(); camera(); };
     const startUpload = () => { stop(); state.frame = single(); pick(); };
-    const startStrip = () => camera("strip");
-    const startWish = () => { stop(); enterAux("message"); compose(); };
+    const startStrip = () => { state.frame = stripFrame; camera(); };
+    const startWish = () => { stop(); state.type = "message"; compose(); };
 
     const allowance = h("p", { class: "ch-allow", role: "status", hidden: true });
     const queued = h("div", { class: "ch-queue" });
     // The live preview: the framed front camera right here, and "Ambil swafoto" takes the photo from it. If the camera cannot be opened
     // (no permission, no camera) the preview disappears and the button opens the normal camera screen, so nothing depends on it.
-    const live = null;
+    let live = null;
+    if (liveCameraOn()) {
+      const video = h("video", { class: "cam", autoplay: true, playsinline: true, muted: true });
+      const overlay = h("div", { class: "frame-ov" });
+      const info = h("p", { class: "cam-info", hidden: true });
+      const f = single();
+      overlay.className = `frame-ov ${f}`;
+      if (f === "custom" && event.frameOverlayUrl) overlay.replaceChildren(h("img", { class: "custom-ov", src: event.frameOverlayUrl, alt: "" }));
+      else if (f !== "none") overlay.replaceChildren(h("span", { class: "nm" }, names), h("span", { class: "dt" }, event.dateLabel || ""));
+      live = { el: h("div", { class: "camview ch-cam", "aria-label": t("Pratonton kamera depan") }, video, overlay, info), video, ok: false };
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 } }, audio: false }).then((st) => {
+        if (!live.el.isConnected) { st.getTracks().forEach((tr) => tr.stop()); return; }
+        stream = st; video.srcObject = st; video.style.transform = "scaleX(-1)"; live.ok = true;
+      }).catch(() => { live.el.remove(); live = null; paintLast(); });
+    }
     let lastView = capacityView(null);
-    const panel = recoveryPanel({ slug, retry: (entry) => deliver(entry, true), supported: recoverySupported, onCopy:editNewCopy, event, showEmpty: new URLSearchParams(location.search).has("recovery") });
+    const paintLast = () => paint(lastView);
+    const takeLive = () => {
+      const video = live.video;
+      const c = Object.assign(document.createElement("canvas"), { width: video.videoWidth || 1280, height: video.videoHeight || 960 });
+      const ctx = c.getContext("2d");
+      ctx.translate(c.width, 0); ctx.scale(-1, 1); // the front camera is mirrored
+      ctx.drawImage(video, 0, 0, c.width, c.height);
+      state.frame = single(); state.type = "photo"; state.stripCount = 1; state.photos = [c.toDataURL("image/jpeg", 0.9)];
+      stop();
+      frameStep();
+    };
+    const panel = recoveryPanel({ slug, retry: (entry) => deliver(entry, true), supported: recoverySupported, showEmpty: new URLSearchParams(location.search).has("recovery") });
     queued.append(panel);
     const main = h("div", { class: "ch-main" });
     const listLabel = h("p", { class: "ch-label" });
     const rowsEl = h("div", { class: "ch-rows" });
-    const row = (ico, label, sub, go, off) => h("button", { type: "button", class: `ch-row${off ? " off" : ""}`, "aria-label":label,"aria-description":sub||null, "aria-disabled": off ? "true" : null, onclick: off ? null : () => { play("tick"); go(); } },
+    const row = (ico, label, sub, go, off) => h("button", { type: "button", class: `ch-row${off ? " off" : ""}`, "aria-disabled": off ? "true" : null, onclick: off ? null : () => { play("tick"); go(); } },
       h("span", { class: "ch-ic" }, icon(ico)), h("span", { class: "lbl" }, label), h("span", { class: "sub" }, sub), off ? h("span", { class: "ch-lock" }, icon("lock")) : null);
     const lock = (label, where) => row("lock", label, where, null, true);
-    let studio = null;
     const paint = (v) => {
       lastView = v;
       const blocked = v.photosBlocked;
       if (live) live.el.hidden = blocked; // the preview only shows while a photo can still be taken // the limit, or uploads closed
       allowance.hidden = !(v.label && !blocked);
-      if (studio) studio.hidden = Boolean(blocked || v.closed || v.allBlocked);
       allowance.replaceChildren(icon("images"), t(v.label || "", v.labelVars));
       if (v.closed || v.allBlocked) {
         main.replaceChildren(h("div", { class: "ch-card" }, icon("lock"), h("span", {}, h("strong", {}, t(v.allBlocked ? "Had kiriman percuma dicapai" : "Muat naik ditutup")), h("span", {}, t(v.note)))),
@@ -175,11 +186,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
           h("button", { class: "btn primary", onclick: startWish }, icon("pen"), t("Tulis ucapan")));
       } else {
         main.replaceChildren(
-          h("div", {class:"wk-create-modes"},
-            row("camera",t("Ambil swafoto"),t("Foto"),startCamera,false),
-            row("strip",t("Jalur gambar"),!stripFrame?t("Bingkai jalur tidak diaktifkan untuk majlis ini."):maxStrip>2?t("1 hingga 6 gambar"):t("2 gambar"),startStrip,!stripFrame),
-            row("loop",t("Boomerang"),t("Klip pendek ulang-alik"),()=>clipCamera("boomerang"),!feature(event,"boomerang")),
-            row("video",t("Video ringkas"),t("Hingga {n} saat",{n:event.videoMaxSeconds||15}),()=>clipCamera("video"),!feature(event,"video"))),
+          h("button", { class: "btn primary", onclick: () => (live?.ok ? takeLive() : startCamera()) }, icon("camera"), t("Ambil swafoto")),
           ...(live ? [h("button", { type: "button", class: "hh-link ch-more", onclick: () => { stop(); startCamera(); } }, t("Lebih banyak pilihan kamera"))] : []));
       }
       listLabel.textContent = blocked && !v.closed && !v.allBlocked ? t("Masih boleh dihantar") : t("Cara lain");
@@ -196,110 +203,50 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       rowsEl.classList.remove("in"); void rowsEl.offsetWidth;
       rowsEl.replaceChildren(...(blocked && !v.closed && !v.allBlocked
         ? [voiceRow, videoRow, boomRow, photoRow("camera", t("Swafoto"), "", null), photoRow("images", t("Muat naik gambar"), "", null), stripRow]
-        : [photoRow("images", t("Muat naik gambar"), t("Dari galeri"), startUpload), wishRow, voiceRow]).filter(Boolean).map((el, i) => { el.style.setProperty("--i", String(i)); return el; }));
+        : [photoRow("images", t("Muat naik gambar"), t("Dari galeri"), startUpload), stripRow, wishRow, voiceRow, videoRow, boomRow]).filter(Boolean).map((el, i) => { el.style.setProperty("--i", String(i)); return el; }));
       rowsEl.classList.add("in");
     };
 
-    const demo = false; // Cipta kenangan follows the live event page, for the demo too (the two-column studio was dropped).
     const list = h("div", { class: "chlist" });
     const drawList = () => list.replaceChildren(...prompts.map((p) => {
       const isDone = done.includes(p);
       const sel = state.prompt === p;
-      if (demo) return h("button", { type: "button", class: `v3-check cv-check${isDone ? " v3-done" : ""}${sel ? " cv-sel" : ""}`, "aria-pressed": String(sel), onclick: () => { state.prompt = sel ? "" : p; drawList(); } },
-        h("span", { class: "v3-bx", "aria-hidden": "true" }, isDone ? icon("check") : null), h("span", { class: "v3-tx" }, p),
-        isDone ? h("span", { class: "v3-tag v3-ok cv-done-tag" }, t("Siap")) : sel ? h("span", { class: "v3-tag v3-maroon" }, t("Sedang")) : null);
       return h("button", { class: `chitem${isDone ? " done" : ""}${sel ? " sel" : ""}`, "aria-pressed": String(sel), onclick: () => { state.prompt = sel ? "" : p; drawList(); } }, h("span", {}, p), sel ? h("em", {}, t("Dipilih")) : null);
     }));
     drawList();
     paint(lastView);
     if (new URLSearchParams(location.search).has("recovery")) requestAnimationFrame(() => queued.scrollIntoView({ block: "start" }));
     flushOutbox();
-    let signature = null, side = null, titleRow = null;
-    if (demo) {
-    // Studio (demo, accepted design): pick the kind of memory, then start it. It only launches the same steps as the rows it replaces,
-    // so the camera, frame, review and stamp stay exactly as they were; nothing opens the camera until the guest taps the shutter.
-    const studioModes = [
-      ["photo", "Foto", "camera", t("Foto: satu gambar, kemudian pilih bingkai sebelum dihantar."), startCamera, true],
-      ["strip", "Jalur foto", "strip", t("Jalur foto: beberapa gambar berturut-turut, dicetak seperti photobooth."), startStrip, Boolean(stripFrame)],
-      ["boomerang", "Boomerang", "loop", t("Boomerang: klip pendek ulang-alik."), () => clipCamera("boomerang"), feature(event, "boomerang")],
-      ["video", "Video", "video", t("Video: hingga {n} saat.", { n: event.videoMaxSeconds || 15 }), () => clipCamera("video"), feature(event, "video")],
-      ["voice", "Suara", "mic", t("Nota suara: hingga {n} saat.", { n: event.voiceMaxSeconds }), () => { stop(); voice(); }, Boolean(event.voiceMaxSeconds)],
-      ["wish", "Ucapan", "pen", t("Ucapan: tulis ucapan pada kad."), startWish, true]
-    ];
-    let picked = studioModes[0];
-    const initials = [event.couple?.first, event.couple?.second].map((n) => (n || "").trim().charAt(0).toUpperCase()).filter(Boolean).join(" & ");
-    const studioTabs = h("div", { class: "v3-tabs cv-tabs", role: "tablist", "aria-label": t("Jenis kenangan") });
-    const studioHint = h("p", { class: "v3-t-body cv-hint" });
-    const stageLabel = h("span", {});
-    const stageCaption = h("span", { class: "cv-caption" });
-    const shutterLabel = h("span", {});
-    const shutter = h("button", { type: "button", class: "cv-shutter", onclick: () => { play("tick"); picked[4](); } });
-    const signName = h("input", { class: "v3-input", id: "ch-sign-name", autocomplete: "name", maxlength: "60", placeholder: t("cth. Mak Long Rosnah"), value: state.name || "", oninput: e => { state.name = e.target.value; } });
-    const counter = h("span", { class: "v3-hint" }, `${(state.message || "").length} / 280 ${t("aksara")}`);
-    const signMsg = h("textarea", { class: "v3-input", id: "ch-sign-msg", maxlength: "280", placeholder: t("Tulis doa atau ucapan untuk pengantin…"), oninput: e => { state.message = e.target.value; counter.textContent = `${e.target.value.length} / 280 ${t("aksara")}`; } }, state.message || "");
-    const print = h("div", { class: "v3-print cv-print", "aria-hidden": "true" },
-      [1, 2, 3].map((n) => h("div", { class: "cv-slot" }, String(n))), h("span", { class: "cv-print-cap" }, [initials, event.dateLabel].filter(Boolean).join(" · ")));
-    const stageEl = h("div", { class: "cv-stage" },
-      h("div", { class: "cv-frame v3-ph v3-dark" }, stageLabel), stageCaption,
-      h("div", { class: "cv-bar" },
-        h("button", { type: "button", class: "v3-btn v3-btn-light v3-btn-sm cv-gallery", onclick: startUpload }, icon("images"), h("span", {}, t("Dari galeri"))),
-        shutter,
-        h("button", { type: "button", class: "v3-btn v3-btn-light v3-btn-sm cv-reset", onclick: () => { picked = studioModes[0]; state.name = ""; state.message = ""; signName.value = ""; signMsg.value = ""; counter.textContent = `0 / 280 ${t("aksara")}`; drawStudio(); } }, icon("undo"), h("span", {}, t("Ulang semula")))));
-    const goBtn = h("button", { type: "button", class: "v3-btn v3-btn-primary v3-btn-block cv-go", onclick: () => { play("tick"); picked[4](); } });
-    const drawStudio = () => {
-      studioTabs.replaceChildren(...studioModes.map(m => h("button", { type: "button", role: "tab", class: "v3-tab", "aria-selected": String(m === picked), disabled: m[5] ? null : true, onclick: () => { picked = m; drawStudio(); } }, icon(m[2]), h("span", {}, t(m[1])))));
-      studioHint.textContent = picked[3];
-      const strip = picked[0] === "strip";
-      stageEl.parentElement?.classList.toggle("cv-is-strip", strip);
-      studioWrap.classList.toggle("cv-is-strip", strip);
-      stageCaption.hidden = !strip; stageCaption.textContent = strip ? t("Gambar {i} daripada {n}", { i: 1, n: 3 }) : "";
-      stageLabel.replaceChildren(icon(picked[0] === "wish" ? "pen" : picked[0] === "voice" ? "mic" : "camera"), document.createTextNode(picked[0] === "wish" ? t("Pratonton kad ucapan") : picked[0] === "voice" ? t("Nota suara") : t("Pratonton kamera")));
-      shutterLabel.textContent = t("Mula") + " · " + t(picked[1]);
-      shutter.replaceChildren(h("i", { "aria-hidden": "true" }), h("span", { class: "sr" }, shutterLabel.textContent));
-      goBtn.textContent = shutterLabel.textContent;
-    };
-    const studioWrap = h("div", { class: "cv-stagewrap" }, stageEl, print);
-    drawStudio();
-    studio = h("section", { class: "ch-studio cv-studio", "aria-label": t("Cipta kenangan") },
-      h("h2", { class: "v3-t-h3 cv-step" }, t("1 · Pilih jenis kenangan")), studioTabs, studioHint,
-      h("h2", { class: "v3-t-h3 cv-step" }, t("2 · Ambil gambar")), studioWrap,
-      h("p", { class: "v3-t-body cv-nocam" }, t("Kamera tidak dibenarkan?"), " ", h("button", { type: "button", class: "cv-link", onclick: startUpload }, t("Muat naik dari galeri")), " ", t("sebaliknya.")));
-    signature = h("section", { class: "v3-card ch-sign cv-sign" },
-      h("h2", { class: "v3-t-h3 cv-sign-title" }, h("span", { class: "cv-n" }, "3 · "), t("Tandatangan")),
-      h("div", { class: "v3-field" }, h("label", { for: "ch-sign-name" }, t("Nama anda")), signName),
-      h("div", { class: "v3-field" }, h("label", { for: "ch-sign-msg" }, t("Ucapan ringkas"), " ", h("span", { class: "cv-opt" }, "(" + t("pilihan") + ")")), signMsg, counter),
-      h("div", { class: "cv-gobar" }, goBtn, h("span", { class: "v3-t-meta cv-gohelp" }, t("Anda menyemak gambar dahulu sebelum menghantar."))));
-    const promptCount = prompts.length;
-    side = h("aside", { class: "ch-side cv-side" }, promptCount ? h("section", { class: "v3-card cv-challenge" },
-      h("div", { class: "cv-chead" }, h("h2", { class: "v3-t-h3" }, t("Cabaran pengantin")), h("span", { class: "v3-t-meta cv-count" }, `${doneCount} / ${promptCount}`)),
-      h("div", { class: "v3-progress", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(promptCount), "aria-valuenow": String(doneCount), "aria-label": t("{done} daripada {n} siap", { done: doneCount, n: promptCount }) }, h("i", { style: `width:${Math.round(doneCount / promptCount * 100)}%` })),
-      list) : null, signature);
-    titleRow = h("div", { class: "cv-titlerow" }, h("h1", { class: "v3-t-h1", tabindex: "-1" }, t("Cipta kenangan")), h("span", { class: "v3-t-meta" }, `${t("Untuk")} ${names}${event.dateLabel ? " · " + event.dateLabel : ""}`));
-    }
     const hero = h("div", { class: "ch-hero" },
       h("span", { class: "ch-seal" }, h("img", { src: "/brand/seal.webp", alt: "", width: 56, height: 56 }), h("i", { class: "ch-ring", "aria-hidden": "true" })),
       h("div", { class: "ch-who" }, h("em", {}, t("Tinggalkan kenangan untuk")), h("strong", {}, names), event.dateLabel ? h("small", {}, event.dateLabel) : null));
     set(
-      guestHeader({event,slug,go,onLanguage:rerender,title:demo?null:"Cipta kenangan",back:()=>go(guestReturn(slug,"create"))}),
-      demo ? titleRow : hero,
+      header(t("Cipta kenangan"), () => go(`/${slug}`), h("span", { class: "hd-tools" }, soundSwitch({ compact: true }), langSwitch(rerender))),
+      hero,
       event.memoryCap != null ? h("p", { class: "muted pad20" }, t("Semua ciri tersedia. Had {n} kiriman dikongsi oleh gambar, jalur gambar, ucapan, nota suara, video dan boomerang.", { n: event.memoryCap })) : null,
       allowance, queued, live?.el || null,
-      demo ? h("div", { class: "cv-body" }, h("div", { class: "cv-left" }, studio, main, listLabel, rowsEl), side) : null,
-      demo ? null : [main,
-        h("aside", { class: "ch-side" }, prompts.length ? h("section", { class: "chcard" },
+      main,
+      prompts.length ? h("section", { class: "chcard" },
         h("div", { class: "chhead" },
           h("div", {}, h("p", { class: "eyebrow" }, t("Cabaran pengantin")), h("strong", { class: "serif" }, t("{done} daripada {n} siap", { done: doneCount, n: prompts.length }))),
           h("div", { class: "dots" }, prompts.map((p) => h("span", { class: done.includes(p) ? "dot on" : "dot" }, done.includes(p) ? icon("check") : null)))),
-        list) : null, signature),
-      listLabel, rowsEl]);
-    root.classList.add("wk-ui","wk-guest-create-entry");root.setAttribute("data-event-theme","");
+        list) : null,
+      listLabel, rowsEl);
     // Ask how much room is left, and again every 10 seconds while the guest stays here (another guest may take the last place).
     const refresh = () => getStore().capacity?.(slug)?.then((cap) => { if (rowsEl.isConnected) paint(capacityView(cap)); }).catch(() => {});
     refresh();
     const timer = setInterval(() => { if (!rowsEl.isConnected) clearInterval(timer); else refresh(); }, 10000);
-    const previousDispose = disposePreview; disposePreview = () => { previousDispose(); clearInterval(timer); };
   }
 
+  /* ---------- shared dark camera layout ---------- */
+  function camShell({ back, chips, view, middle, controls }) {
+    root.className = "page flow cam";
+    root.replaceChildren(
+      h("header", { class: "cam-top" }, h("button", { class: "iconbtn dark", "aria-label": t("Kembali"), onclick: back }, icon("back")), h("div", { class: "chiprow" }, chips)),
+      view, middle || null, controls);
+    window.scrollTo(0, 0);
+  }
+  const camChip = (ico, label, on, fn) => h("button", { class: `camchip${on ? " on" : ""}`, onclick: fn }, ico ? icon(ico) : null, label);
   // keep the chosen frame in view: the row scrolls sideways, and the chosen one must not sit half outside it
   const reveal = (bar) => requestAnimationFrame(() => { const on = bar.querySelector(".on"); if (on) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2; });
   // small previews of the layouts for `count` photos: tap one to arrange the strip that way
@@ -316,80 +263,215 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   /* ---------- 2a. camera ---------- */
   // The frame is picked here, before the shot, and drawn over the live view (matte, border, names) so the guest sees
   // what they will get. Group mode: longer timer, a beep and a spoken count, and a "make room" hint.
-  function camera(mode = state.type, targetCell = null) {
-    keepDraft(session, state);
-    const chosen = CAPTURE_MODES.includes(mode) ? mode : (isStrip() ? "strip" : "photo");
-    set();
-    workspace = captureWorkspace({ event, session, mode: chosen, maxStrip,
-      available: mode => mode === "photo" || (mode === "strip" ? stripEnabled : feature(event, mode)),
-      capacity: async () => capacityView(await getStore().capacity?.(slug)),
-      onBack: () => targetCell !== null ? stripStep() : choose(),
-      onEditStrip: count => stripStep(count),
-      targeted: targetCell !== null,
-      onCaptured: targetCell !== null ? url => {
-        const model = stripModel(session.drafts.strip, maxStrip); model.replace(targetCell,url);
-        state.photos = model.draft.photos; state.stripCount = model.draft.stripCount;
-        stripStep(); return true;
-      } : null,
-      onNext: mode => { keepDraft(session,state); if (["photo","strip"].includes(mode)) frameStep(); else clipPreview(); },
-      onGallery: () => pick(state.type === "strip"),
-      onWish: () => { keepDraft(session,state); enterAux("message"); compose(); },
-      onVoice: () => { keepDraft(session,state); voice(); },
-      onLanguage: rerender
+  async function camera() {
+    state.type = isStrip() ? "strip" : "photo";
+    state.stripCount = isStrip() ? Math.min(Math.max(state.stripCount, 1), maxStrip) : 1;
+    state.stripLayout = layoutFor(state.stripCount, state.stripLayout).id;
+    state.photos = [];
+    const video = h("video", { class: "cam", autoplay: true, playsinline: true, muted: true });
+    const count = h("div", { class: "countdown", hidden: true });
+    const overlay = h("div", { class: "frame-ov" });
+    const hint = h("div", { class: "cam-hint", hidden: true });
+    const info = h("p", { class: "cam-info", hidden: true });
+    let busy = false;
+    const start = async () => {
+      stop();
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facing, width: { ideal: 1600 } }, audio: false });
+        video.srcObject = stream;
+        video.style.transform = state.facing === "user" ? "scaleX(-1)" : "none";
+        info.hidden = true; drawBoard();
+      } catch {
+        info.textContent = t("Kamera tidak dapat dibuka. Sila benarkan akses kamera, atau guna Muat naik.");
+        info.hidden = false;
+      }
+    };
+    const grab = () => {
+      const c = Object.assign(document.createElement("canvas"), { width: video.videoWidth || 1280, height: video.videoHeight || 960 });
+      const ctx = c.getContext("2d");
+      if (state.facing === "user") { ctx.translate(c.width, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(video, 0, 0, c.width, c.height);
+      return c.toDataURL("image/jpeg", 0.9);
+    };
+    video.style.filter = LOOK_CSS[state.look];
+
+    // A strip is shot onto its own layout: the chosen pattern is drawn in the viewfinder, the photos already taken sit in their places, the live
+    // picture is in the next place, and the places still to come are empty. The single video underneath keeps feeding the shots.
+    const board = h("div", { class: "stripboard" });
+    const drawBoard = () => {
+      const on = isStrip() && state.frame !== "none";
+      board.hidden = !on; viewRef?.classList.toggle("stripmode", on); if (on) viewRef?.setAttribute("style", stripVars(state.frame));
+      if (!on) { board.replaceChildren(); return; }
+      const lay = layoutFor(state.stripCount, state.stripLayout);
+      const g = stripGeometry(lay, { width: 1000, pad: 0, gap: 24 });
+      const cur = Math.min(state.photos.length, lay.cells.length - 1);
+      const cells = normalizedCells(lay).map((c, i) => {
+        const box = `left:${(c.x * 100).toFixed(2)}%;top:${(c.y * 100).toFixed(2)}%;width:${(c.w * 100).toFixed(2)}%;height:${(c.h * 100).toFixed(2)}%`;
+        if (state.photos[i]) return h("div", { class: "sb-cell done", style: box }, h("img", { src: state.photos[i], alt: "" }));
+        if (i === cur) {
+          const v = h("video", { autoplay: true, playsinline: true, muted: true }); v.muted = true; v.srcObject = stream || null;
+          v.style.transform = state.facing === "user" ? "scaleX(-1)" : "none"; v.style.filter = LOOK_CSS[state.look];
+          v.play?.().catch(() => {});
+          return h("div", { class: "sb-cell live", style: box }, v);
+        }
+        return h("div", { class: "sb-cell", style: box }, h("span", {}, String(i + 1)));
+      });
+      board.className = `stripboard stripx${isFilm(state.frame) ? " film" : ""}`; board.setAttribute("style", stripVars(state.frame));
+      board.replaceChildren(h("div", { class: "sb-wrap" }, h("div", { class: "sb-area", style: `--sb-ratio:${(g.areaW / g.areaH).toFixed(4)}` }, ...cells)),
+        h("div", { class: "sb-cap" }, h("span", { class: "nm" }, names), h("span", { class: "dt" }, t("Gambar {i} / {n}", { i: Math.min(state.photos.length + 1, state.stripCount), n: state.stripCount }))));
+    };
+    let viewRef = null;
+    const drawOverlay = () => {
+      drawBoard();
+      const f = state.frame;
+      overlay.className = `frame-ov ${f}`;
+      if (f === "none") { overlay.replaceChildren(); return; }
+      if (f === "custom" && event.frameOverlayUrl) { overlay.replaceChildren(h("img", { class: "custom-ov", src: event.frameOverlayUrl, alt: "" })); return; }
+      const line = isStrip() ? t("Gambar {i} / {n}", { i: Math.min(state.photos.length + 1, state.stripCount), n: state.stripCount }) : "";
+      overlay.replaceChildren(h("span", { class: "nm" }, names), h("span", { class: "dt" }, line || event.dateLabel));
+    };
+    const timerLabel = () => (state.timer ? `${state.timer}s` : "Off");
+    const timerChip = camChip("timer", timerLabel(), state.timer > 0, () => {
+      const order = [0, 3, 5, 10];
+      state.timer = order[(order.indexOf(state.timer) + 1) % order.length];
+      drawChips();
     });
-    root.className = "page flow wk-ui wk-capture-page";
-    root.replaceChildren(workspace.el);
+    const groupChip = camChip("users", "", state.group, () => {
+      state.group = !state.group;
+      if (state.group && state.timer < 5) state.timer = 10;
+      drawChips(); showGroupHint();
+    });
+    const drawChips = () => {
+      timerChip.lastChild.textContent = timerLabel(); timerChip.classList.toggle("on", state.timer > 0);
+      groupChip.replaceChildren(icon("users"), state.group ? `${t("Kumpulan")} · ${state.timer}s` : t("Kumpulan")); groupChip.classList.toggle("on", state.group);
+    };
+    const showGroupHint = () => { hint.hidden = !state.group; hint.textContent = t("Rapatkan semua dalam bingkai. Pemasa {n} saat untuk kumpulan.", { n: state.timer }); };
+
+    const stripCounts = h("div", { class: "stripcount" });
+    const drawStripCounts = () => {
+      stripCounts.hidden = !isStrip();
+      const pick = (n) => { state.stripCount = n; state.stripLayout = defaultLayoutFor(n); state.photos = []; drawStripCounts(); drawOverlay(); };
+      stripCounts.replaceChildren(
+        h("div", { class: "counts" }, [...Array(maxStrip)].map((_, i) => i + 1).map((n) => h("button", { type: "button", class: state.stripCount === n ? "on" : "", "aria-pressed": String(state.stripCount === n), "aria-label": t("{n} gambar", { n }), onclick: () => pick(n) }, String(n)))),
+        layoutPicker(state.stripCount, state.stripLayout, (id) => { state.stripLayout = id; drawStripCounts(); }));
+      drawBoard();
+    };
+    // The frame is part of the shot (v2): swipe the viewfinder, tap the arrows, or use the dots to change it. The strip layouts stay under it.
+    const frameName = h("span", { class: "fp-name" });
+    const dots = h("div", { class: "framedots", "aria-hidden": "true" }, enabled.map(() => h("i")));
+    const frameIdx = () => Math.max(0, enabled.indexOf(state.frame));
+    const drawFrames = () => {
+      frameName.textContent = t(FRAME_NAMES[state.frame]);
+      [...dots.children].forEach((d, i) => d.classList.toggle("on", i === frameIdx()));
+    };
+    const slideIn = (dir) => { // the new frame arrives from the side it was swiped towards
+      overlay.style.transition = "none"; overlay.style.transform = `translateX(${dir * 40}px)`; overlay.style.opacity = "0.3";
+      void overlay.offsetWidth;
+      overlay.style.transition = ""; overlay.style.transform = ""; overlay.style.opacity = "";
+    };
+    const selectFrame = (k) => {
+      const wasStrip = isStrip();
+      state.frame = k; state.photos = [];
+      state.type = isStrip(k) ? "strip" : "photo";
+      // choosing a strip starts at 2 photos (a strip of one is still possible with the 1 button); changing between strips keeps the count
+      state.stripCount = isStrip(k) ? (wasStrip ? Math.min(Math.max(state.stripCount, 1), maxStrip) : Math.min(Math.max(2, 1), maxStrip)) : 1;
+      state.stripLayout = layoutFor(state.stripCount, state.stripLayout).id;
+      drawFrames(); drawStripCounts(); drawOverlay(); drawModes();
+    };
+    const goFrame = (step) => { const n = enabled.length; if (n < 2) return; selectFrame(enabled[(frameIdx() + step + n) % n]); slideIn(step); play("tick"); };
+    const prevBtn = h("button", { type: "button", class: "fp-arrow", "aria-label": t("Bingkai sebelum"), onclick: () => goFrame(-1) }, icon("back"));
+    const nextBtn = h("button", { type: "button", class: "fp-arrow", "aria-label": t("Bingkai seterusnya"), onclick: () => goFrame(1) }, icon("forward"));
+    const framePicker = h("div", { class: "framepicker", hidden: enabled.length < 2 }, h("div", { class: "framepill" }, prevBtn, frameName, nextBtn), dots, h("p", { class: "fp-hint" }, t("Leret untuk tukar bingkai")));
+    const swipe = (view) => {
+      let x0 = null; let dx = 0;
+      view.style.touchAction = "pan-y";
+      view.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; x0 = e.clientX; dx = 0; try { view.setPointerCapture(e.pointerId); } catch { /* not every browser allows it */ } });
+      view.addEventListener("pointermove", (e) => { if (x0 == null) return; dx = e.clientX - x0; overlay.style.transition = "none"; overlay.style.transform = `translateX(${dx}px)`; overlay.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 260)); });
+      const end = () => { if (x0 == null) return; const d = dx; x0 = null; overlay.style.transition = ""; if (Math.abs(d) > 50) goFrame(d < 0 ? 1 : -1); else { overlay.style.transform = ""; overlay.style.opacity = ""; } };
+      view.addEventListener("pointerup", end); view.addEventListener("pointercancel", end);
+    };
+    // The modes: photo and strip here, boomerang and video on their own camera. A mode the package or event lacks is shown locked and says why.
+    const MODES = [["photo", "Gambar", true, ""], ["strip", "Jalur", stripEnabled, "Jalur: tiada dalam majlis ini"], ["boomerang", "Boomerang", feature(event, "boomerang"), "Boomerang: Dalam pakej berbayar"], ["video", "Video", feature(event, "video"), "Video: tiada dalam majlis ini"]];
+    const modeBar = h("div", { class: "modetabs", role: "group", "aria-label": t("Mod kamera") });
+    const drawModes = () => {
+      const now = isStrip() ? "strip" : "photo";
+      modeBar.replaceChildren(...MODES.map(([id, label, ok, why]) => h("button", { type: "button", class: `mt${id === now ? " on" : ""}${ok ? "" : " locked"}`, "aria-pressed": String(id === now), "aria-disabled": ok ? null : "true",
+        onclick: () => {
+          if (!ok) { toast(t(why), "lock"); return; }
+          if (id === "boomerang" || id === "video") { stop(); clipCamera(id); return; }
+          if (id === now) return;
+          selectFrame(id === "strip" ? enabled.find(isStripFrame) : enabled.find((f) => !isStripFrame(f)) || "polaroid");
+        } }, t(label), ok ? null : icon("lock"))));
+    };
+    const left = h("span", { class: "cam-left", hidden: true });
+    getStore().capacity?.(slug)?.then((cap) => { const v = capacityView(cap); if (v.label && !v.photosBlocked) { left.textContent = t(v.label, v.labelVars); left.hidden = false; } }).catch(() => {});
+    const flash = h("i", { class: "cam-flash", "aria-hidden": "true" });
+
+    const shoot = async () => {
+      if (!stream || busy) return;
+      busy = true;
+      try {
+        if (state.timer) {
+          await runCountdown(state.timer, count, {
+            loud: state.group,
+            onTick: (s) => { if (!state.group && s > 0) play("tick"); if (state.group) { hint.hidden = false; hint.textContent = s === 0 ? "" : s <= 3 ? t("Senyum!") : t("Rapatkan semua dalam bingkai. Pemasa {n} saat untuk kumpulan.", { n: state.timer }); } }
+          });
+        }
+        play("shutter"); flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
+        state.photos.push(grab());
+        const need = state.type === "strip" ? state.stripCount : 1;
+        if (state.photos.length >= need) { stop(); frameStep(); return; }
+        toast(t("Gambar {i} / {n} diambil", { i: state.photos.length, n: need }));
+        drawOverlay();
+      } finally { busy = false; showGroupHint(); }
+    };
+    const flip = h("button", { class: "iconbtn dark big", "aria-label": t("Tukar kamera"), onclick: () => { state.facing = state.facing === "user" ? "environment" : "user"; start(); } }, icon("flip"));
+    const gallery = h("button", { class: "gallerybtn", "aria-label": t("Muat naik"), onclick: () => pick() }, icon("images"));
+    const shutter = h("button", { class: "shutter", "aria-label": t("Ambil gambar"), onclick: shoot }, h("i"));
+    camShell({
+      back: choose,
+      chips: [timerChip, groupChip],
+      view: (() => { const v = h("div", { class: "camview" }, video, board, overlay, flash, left, hint, count, info); viewRef = v; swipe(v); drawBoard(); return v; })(),
+      middle: h("div", { class: "camdock" }, framePicker, stripCounts),
+      controls: h("div", { class: "camctl" }, modeBar, h("div", { class: "shutterrow" }, gallery, shutter, flip))
+    });
+    drawChips(); drawFrames(); drawStripCounts(); drawOverlay(); drawModes(); showGroupHint();
+    start();
   }
-  beforeLeave?.(() => workspace ? workspace.guard() : true);
 
   /* ---------- 2b. upload ---------- */
   // The pictures chosen from the computer (the file picker, or dropped on the laptop page): resized, then on to the frame step.
-  async function usePhotos(chosen, captureMode) {
-    const files = chosen.slice(0, captureMode === "photo" ? 1 : stripEnabled ? maxStrip : 1); // several pictures make a strip, so only where a strip frame is offered
+  async function usePhotos(chosen) {
+    const files = chosen.slice(0, stripEnabled ? maxStrip : 1); // several pictures make a strip, so only where a strip frame is offered
     if (!files.length) return;
     stop();
-    const token = ++epoch, importMode = state.type;
-    try {
-      const photos = await Promise.all(files.map(async f => { const url = URL.createObjectURL(f); try { return (await shrink(url)).url; } finally { URL.revokeObjectURL(url); } }));
-      if (!alive || token !== epoch || state.type !== importMode) return;
-      const target = captureMode || (photos.length > 1 ? "strip" : "photo");
-      restoreDraft(session, target, enabled.find(f => target === "strip" ? isStripFrame(f) : !isStripFrame(f)) || "none");
-      session.drafts[target].shots = []; delete session.drafts[target].stripEdit;
-      state.photos = photos;
-    } catch { if (alive && token === epoch) toast(t("Gambar tidak dapat dibaca. Pilih gambar lain.")); return; }
-    state.clientId = null; state.presentationId = null;
-    state.type = captureMode || (state.photos.length > 1 ? "strip" : "photo");
+    state.photos = await Promise.all(files.map((f) => shrink(URL.createObjectURL(f)).then((r) => r.url)));
+    state.type = state.photos.length > 1 ? "strip" : "photo";
     state.stripCount = state.photos.length; state.stripLayout = layoutFor(state.stripCount, state.stripLayout).id;
     if (state.photos.length > 1 && !isStrip()) state.frame = enabled.find(isStripFrame) || "strip-cream";
-    if (state.type === "photo" && isStrip()) state.frame = enabled.find((f) => !isStripFrame(f)) || "polaroid";
-    keepDraft(session, state); frameStep();
+    if (state.photos.length === 1 && isStrip()) state.frame = enabled.find((f) => !isStripFrame(f)) || "polaroid";
+    frameStep();
   }
 
-  function pick(multiple = true) {
-    const input = h("input", { type: "file", accept: "image/*", multiple, hidden: true });
-    const token = epoch, mode = state.type;
-    const cleanup = () => { clearTimeout(timer); input.remove(); pickerCleanups.delete(cleanup); };
-    const timer = setTimeout(cleanup, 60000); pickerCleanups.add(cleanup);
-    input.addEventListener("cancel", cleanup, { once: true });
-    input.addEventListener("change", () => { if (alive && token === epoch && mode === state.type) usePhotos([...input.files], workspace && CAPTURE_MODES.includes(mode) ? mode : undefined); cleanup(); });
+  function pick() {
+    const input = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true });
+    input.addEventListener("change", () => usePhotos([...input.files]));
     document.body.append(input);
     input.click();
-
+    setTimeout(() => input.remove(), 60000);
   }
 
   /* ---------- shared: consent, banners, sending ---------- */
   // Consent is a tick on the guest's first post of a visit and a line under "Hantar" after that; each send carries the time and the wording version.
-  function consentPart(auto, privateOption = false) {
-    const tick = privateOption || needsTick(sessionStorage, slug);
+  function consentPart(auto) {
+    const tick = needsTick(sessionStorage, slug);
     const privacy = marketingOn ? [" ", h("a", { href: "/privasi", target: "_blank", rel: "noopener" }, t("Privasi"))] : [];
     if (tick) {
       const box = h("input", { type: "checkbox", id: "consent-box" });
       const node = h("label", { class: "hh-tick", for: "consent-box" }, h("span", { class: "tickwrap" }, box, h("i", { "aria-hidden": "true" }, icon("check"))),
         h("span", {}, auto ? t("Saya bersetuju kenangan ini dipaparkan dan ia tiada kandungan yang tidak sesuai.") : t("Saya bersetuju kenangan ini dipaparkan selepas diluluskan pengantin dan ia tiada kandungan yang tidak sesuai."), ...privacy,
           h("small", {}, t("Ditanya sekali sahaja untuk lawatan ini."))));
-      return { top: node, line: null, box, ok: () => box.checked,
-        visibility: privateOption ? (privateValue, reset=true) => { if(reset)box.checked=false; const text=node.lastChild; text.replaceChildren(t(privateValue ? "Saya bersetuju kiriman ini diterima untuk pengantin sahaja dan ia tiada kandungan yang tidak sesuai." : auto ? "Saya bersetuju kenangan ini dipaparkan dan ia tiada kandungan yang tidak sesuai." : "Saya bersetuju kenangan ini dipaparkan selepas diluluskan pengantin dan ia tiada kandungan yang tidak sesuai."), ...privacy); } : null,
-        record: () => state.private ? {version:"2026-11:tick",at:Date.now()} : consentRecord("tick"), commit: () => {if(!state.private)rememberTick(sessionStorage, slug);}, hint: t("Tandakan persetujuan untuk menghantar") };
+      return { top: node, line: null, box, ok: () => box.checked, record: () => consentRecord("tick"), commit: () => rememberTick(sessionStorage, slug), hint: t("Tandakan persetujuan untuk menghantar") };
     }
     const line = h("p", { class: "hh-consent" }, auto ? t("Dengan menekan Hantar, anda bersetuju kenangan ini dipaparkan dan ia tiada kandungan yang tidak sesuai.") : t("Dengan menekan Hantar, anda bersetuju kenangan ini dipaparkan selepas diluluskan pengantin dan ia tiada kandungan yang tidak sesuai."), ...privacy);
     return { top: null, line, box: null, ok: () => true, record: () => consentRecord("line"), commit() {}, hint: "" };
@@ -413,34 +495,15 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   function begin(consent, back) {
     const type = state.type;
     const isPhoto = type === "photo" || type === "strip";
-    const frame = isPhoto || ["video", "boomerang"].includes(type) ? state.frame : type === "message" ? state.tone : "";
-    if (state.presentationId !== state.clientId) { state.presentationId = state.clientId; state.presentation = snapshotPresentation(event, { type, frame }); }
+    const frame = isPhoto ? state.frame : type === "message" ? state.tone : "";
     state.sendError = null;
-    keepDraft(session,state);
-    const memory = { private: Boolean(state.private), type, name: state.name, message: state.message, frame, presentation: state.presentation, prompt: state.prompt, captions: state.captions, clientId: state.clientId, consent, ...(slug === "demo" ? { demoVariant: event.demoVariant } : {}) };
-    const entry = { clientId: state.clientId, slug, name: state.name, memory, blob: state.blob || null, setupTest: setupTestFlow || Boolean(state.setupTestDraft) };
-    const immutable=immutableEntry(entry);session.delivery=deliver(immutable);sent(session.delivery, back, immutable);
-  }
-
-  function stripStep(initialCount) {
-    keepDraft(session,state); session.view = "frame"; stop(); state.clientId ||= crypto.randomUUID();
-    const draft=session.drafts.strip, consent=consentPart(autoApproved("strip")), failure=problemBanner(state.sendError);
-    state.sendError=null;
-    set();
-    const editor=stripEditor({draft,event,max:maxStrip,initialCount,consent,failure,canLook:feature(event,"filters"),canName:feature(event,"nameOnPhoto"),
-      onChange: d => { for(const key of ["photos","stripCount","stripLayout","frame","look","onPhoto","name","message"]) state[key]=d[key]; },
-      onBack: () => camera("strip"),onRetake: index => camera("strip",index),onLanguage:rerender,
-      onReview: blob => {state.blob=blob;reviewMemory(stripStep);},
-      onSend: (blob,record) => {state.blob=blob;begin(record,stripStep);}
-    });
-    root.className="page flow wk-ui wk-strip-page";root.replaceChildren(...[demoNotice(slug),editor.el].filter(Boolean));
-    disposePreview=editor.dispose;
+    const memory = { type, name: state.name, message: state.message, frame, prompt: state.prompt, captions: state.captions, clientId: state.clientId, consent };
+    const entry = { clientId: state.clientId, slug, name: state.name, memory, blob: state.blob || null, setupTest: setupTestFlow };
+    sent(deliver(entry), back, entry);
   }
 
   /* ---------- 3. decorate and send (photos and strips) ---------- */
   async function frameStep() {
-    if (state.type === "strip") return stripStep();
-    keepDraft(session,state); session.view = "frame";
     stop();
     state.clientId ||= crypto.randomUUID();
     const auto = autoApproved(state.type === "strip" ? "strip" : "photo");
@@ -450,26 +513,22 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     const preview = h("figure", { class: "preview hh-preview captioned-preview" }, previewImage, captionPreview);
     let drawing = Promise.resolve(), pendingDraws = 0;
     const preparing = h("p", { class: "caption-preparing", role: "status" });
-    let url = "", drawEpoch, photoCard;
+    let url = "";
     const draw = () => {
       pendingDraws++; check(); preparing.textContent = t("Menyediakan gambar…");
       return drawing = drawing.then(async () => {
-      if (!alive || epoch !== drawEpoch) return;
       const from = state.onPhoto ? state.name.trim() : "";
       const looked = await Promise.all(state.photos.map((p) => decorate(p, { look: state.look, stickers: state.stickers, event })));
-      if (!alive || epoch !== drawEpoch) return;
-      const blob = await renderFrame(state.frame, { photos: looked, event, from, layout: state.stripLayout });
-      if (!alive || epoch !== drawEpoch) return;
-      state.blob = blob;
+      state.blob = await renderFrame(state.frame, { photos: looked, event, from, layout: state.stripLayout });
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(state.blob);
-      photoCard?.dispose();photoCard=memoryCard({type:"photo",frame:state.frame,mediaUrl:url,name:state.name,message:"",presentation:snapshotPresentation(event,{type:"photo"})},{event});previewImage.replaceChildren(photoCard.el);
-    }).catch((err) => { if (!alive || epoch !== drawEpoch) return; console.error(err); state.blob = null; preparing.textContent = t("Gambar tidak dapat disediakan. Pilih bingkai sekali lagi atau gunakan gambar lain."); })
+      previewImage.replaceChildren(h("img", { src: url, alt: t("Pratonton bingkai") }));
+    }).catch((err) => { console.error(err); state.blob = null; preparing.textContent = t("Gambar tidak dapat disediakan. Pilih bingkai sekali lagi atau gunakan gambar lain."); })
       .finally(() => { pendingDraws--; if (state.blob && !pendingDraws) preparing.textContent = ""; check(); });
     };
     const many = state.photos.length > 1;
     const stripOptions = FRAMES().filter(([k]) => isStrip(k));
-    const options = state.type === "strip" ? (stripOptions.length ? stripOptions : [["strip-cream", t("Strip krim")]]) : FRAMES().filter(([k]) => !isStrip(k));
+    const options = many ? (stripOptions.length ? stripOptions : [["strip-cream", t("Strip krim")]]) : FRAMES().filter(([k]) => !isStrip(k) || k === "strip-cream");
     if (!options.some(([k]) => k === state.frame)) state.frame = options[0][0];
 
     // tabs: Bingkai | Rupa | Pelekat | Susun (strips only)
@@ -517,22 +576,23 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     });
     const failure = problemBanner(state.sendError);
     state.sendError = null;
-    const send = h("button", { class: "btn primary", disabled: true }, icon("send"), t("Semak kenangan"));
+    const send = h("button", { class: "btn primary", disabled: true }, icon("send"), t("Hantar"));
     const hint = h("p", { class: "hh-hint", hidden: true });
     const check = () => {
-      const ok = name.value.trim();
+      const ok = name.value.trim() && consent.ok();
       send.disabled = !ok || pendingDraws > 0 || !state.blob;
       hint.textContent = !name.value.trim() ? t("Taip nama anda untuk menghantar") : consent.hint;
       hint.hidden = Boolean(ok);
     };
-    name.addEventListener("input", () => { state.name = name.value;photoCard?.update({name:state.name}); check(); });
+    name.addEventListener("input", () => { state.name = name.value; check(); });
     msg.addEventListener("input", check);
     consent.box?.addEventListener("change", check);
     const doSend = () => {
       send.disabled = true;
       state.name = name.value.trim(); state.message = msg.value.trim(); state.captions = "";
       try { localStorage.setItem("kenang-name", state.name); } catch { /* private mode */ }
-      reviewMemory(frameStep);
+      consent.commit();
+      begin(consent.record(), frameStep);
     };
     send.addEventListener("click", failure?.primary ? () => failure.primary.run() : doSend);
     if (failure?.primary) { send.replaceChildren(failure.primary.ico ? icon(failure.primary.ico) : "", failure.primary.label); send.disabled = false; }
@@ -541,7 +601,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     const remaining = h("span", { class: "hh-left" });
     getStore().capacity?.(slug)?.then((cap) => { const v = capacityView(cap); if (v.label && !v.photosBlocked) remaining.textContent = t(v.label, v.labelVars); }).catch(() => {});
     set(
-      h("header", { class: "bar" }, h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => camera(state.type) }, icon("back")), h("h1", {}, t("Hias & hantar")), remaining),
+      h("header", { class: "bar" }, h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: choose }, icon("back")), h("h1", {}, t("Hias & hantar")), remaining),
       preview, preparing,
       tabBar, panel,
       h("div", { class: "hh-fields photo-caption-fields" },
@@ -550,31 +610,87 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
           h("small", { id: captionHelpId }, t("Kapsyen ini dipaparkan bersama gambar anda di dinding kenangan.")))),
       state.prompt ? h("p", { class: "prompt-note" }, h("b", {}, t("Cabaran")), state.prompt) : null,
       failure?.node || null,
-      h("div", { class: "hh-bottom" }, send, hint, failure?.secondary ? h("button", { type: "button", class: "hh-link", onclick: failure.secondary.run }, failure.secondary.label) : null)
+      h("div", { class: "hh-bottom" }, consent.top, send, hint, failure?.secondary ? h("button", { type: "button", class: "hh-link", onclick: failure.secondary.run }, failure.secondary.label) : null, failure?.primary ? null : consent.line)
     );
-    drawEpoch = epoch;
-    disposePreview = () => { photoCard?.dispose();if (url) URL.revokeObjectURL(url); };
     check();
     await draw();
   }
 
   /* ---------- video message + boomerang ---------- */
-  function clipCamera(kind) { camera(kind); }
+  async function clipCamera(kind) {
+    state.type = kind;
+    const max = event.videoMaxSeconds || 15;
+    const video = h("video", { class: "cam", autoplay: true, playsinline: true, muted: true });
+    const count = h("div", { class: "countdown", hidden: true });
+    const info = h("p", { class: "cam-info", hidden: supportsRecording() }, t("Pelayar ini tidak menyokong rakaman video. Cuba Chrome atau Safari terkini."));
+    const clock = h("p", { class: "camclock" }, kind === "video" ? `0:00 / 0:${String(max).padStart(2, "0")}` : t("Tekan untuk rakam ±1.5 saat"));
+    let rec = null;
+    const shutter = h("button", { class: "shutter", "aria-label": kind === "video" ? t("Mula rakam") : t("Ambil boomerang") }, h("i"));
+    const start = async () => {
+      stop();
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facing, width: { ideal: 1280 } }, audio: kind === "video" });
+        video.srcObject = stream;
+        video.style.transform = state.facing === "user" ? "scaleX(-1)" : "none";
+      } catch { info.textContent = t("Kamera tidak dapat dibuka. Sila benarkan akses kamera dan mikrofon."); info.hidden = false; }
+    };
+    const countdown = () => runCountdown(state.timer, count);
+    shutter.addEventListener("click", async () => {
+      if (!stream) return;
+      if (kind === "video") {
+        if (rec) { rec.stop(); return; }
+        await countdown();
+        const speech = listen();
+        rec = startRecording(stream, { maxSeconds: max, onTick: (s) => (clock.textContent = `0:${String(Math.floor(s)).padStart(2, "0")} / 0:${String(max).padStart(2, "0")}`) });
+        shutter.classList.add("recording");
+        const { blob } = await rec.done;
+        rec = null; stop();
+        state.captions = speech.stop();
+        state.blob = blob;
+        clipPreview();
+      } else {
+        shutter.disabled = true;
+        await countdown();
+        clock.textContent = t("Merakam…");
+        try {
+          state.blob = await captureBoomerang(video, { mirror: state.facing === "user", onStage: (s) => (clock.textContent = s === "capture" ? t("Merakam…") : t("Menyediakan klip…")) });
+          stop();
+          clipPreview();
+        } catch (err) { console.error(err); info.textContent = t("Boomerang tidak dapat disediakan pada pelayar ini."); info.hidden = false; shutter.disabled = false; clock.textContent = ""; }
+      }
+    });
+    const timerChip = camChip("timer", state.timer ? `${state.timer}s` : "Off", state.timer > 0, () => {
+      const order = [0, 3, 5];
+      state.timer = order[(order.indexOf(state.timer) + 1) % order.length];
+      timerChip.lastChild.textContent = state.timer ? `${state.timer}s` : "Off"; timerChip.classList.toggle("on", state.timer > 0);
+    });
+    camShell({
+      back: () => { rec?.stop(); choose(); },
+      chips: [timerChip],
+      view: h("div", { class: "camview" }, video, count, info),
+      middle: clock,
+      controls: h("div", { class: "shutterrow" }, h("span", { class: "spacer" }), shutter,
+        h("button", { class: "iconbtn dark big", "aria-label": t("Tukar kamera"), onclick: () => { state.facing = state.facing === "user" ? "environment" : "user"; start(); } }, icon("flip")))
+    });
+    start();
+  }
 
   function clipPreview() {
-    keepDraft(session, state); session.view = "clip";
-    const mode = state.type, url = URL.createObjectURL(state.blob);
-    const card = memoryCard({ type: mode, mediaUrl: url, frame: state.frame, presentation: snapshotPresentation(event, { type: mode, frame: state.frame }), frameOverlayUrl: event.frameOverlayUrl, message: state.message, captions: state.captions, name: state.name }, { event });
-    set(header(t(mode === "video" ? "Pratonton video" : "Pratonton boomerang"), () => camera(mode), step(1, 2)),
-      card.el, h("p", { class: "muted center" }, `${(state.blob.size / 1048576).toFixed(1)} MB`),
-      bottom(h("button", { class: "btn primary", onclick: compose }, t("Seterusnya")), h("button", { class: "btn light", onclick: () => camera(mode) }, t("Kembali ke kamera"))));
-    disposePreview = () => { card.dispose(); URL.revokeObjectURL(url); };
+    const url = URL.createObjectURL(state.blob);
+    const player = state.type === "boomerang"
+      ? h("video", { class: "clip", src: url, autoplay: true, loop: true, muted: true, playsinline: true })
+      : h("video", { class: "clip", src: url, controls: true, playsinline: true });
+    set(
+      header(state.type === "video" ? t("Pratonton video") : t("Pratonton boomerang"), () => clipCamera(state.type), step(1, 2)),
+      h("div", { class: "preview dark" }, player),
+      h("p", { class: "muted center" }, `${(state.blob.size / 1048576).toFixed(1)} MB`),
+      bottom(h("button", { class: "btn primary", onclick: compose }, t("Seterusnya")), h("button", { class: "btn light", onclick: () => clipCamera(state.type) }, t("Rakam semula")))
+    );
+    player.play?.().catch(() => {});
   }
 
   /* ---------- voice ---------- */
   function voice() {
-    if(state.type!=="voice")enterAux("voice");
-    session.view = "voice";
     state.type = "voice";
     const max = event.voiceMaxSeconds;
     const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -591,10 +707,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     let tick;
     rec.addEventListener("click", async () => {
       if (recorder?.state === "recording") { recorder.stop(); return; }
-      const token = epoch;rec.disabled=true;
-      if(!window.MediaRecorder){rec.disabled=false;toast(t("Pelayar ini tidak menyokong rakaman video. Cuba Chrome atau Safari terkini."));return;}
-      try { const requested = await navigator.mediaDevices.getUserMedia({ audio: true }); if (!alive || token !== epoch) { requested.getTracks().forEach(track => track.stop()); return; } stream = requested; } catch {if(alive&&token===epoch){rec.disabled=false;toast(t("Mikrofon tidak dapat dibuka. Sila benarkan akses."));}return;}
-      rec.disabled=false;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { toast(t("Mikrofon tidak dapat dibuka. Sila benarkan akses.")); return; }
       let analyser = null;
       try {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -607,21 +720,17 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
       recorder.onstop = () => {
         clearInterval(tick); stop();
-        if (!alive || token !== epoch) return;
-        const recorded=new Blob(chunks,{type:recorder.mimeType||"audio/mp4"});
-        if(!recorded.size){label.textContent=t("Rakaman gagal. Draf sebelumnya disimpan. Cuba lagi.");rec.classList.remove("on");return;}state.blob=recorded;
-        if(player.src.startsWith("blob:"))URL.revokeObjectURL(player.src);
+        state.blob = new Blob(chunks, { type: recorder.mimeType || "audio/mp4" });
         player.src = URL.createObjectURL(state.blob); player.hidden = false;
-        rec.classList.remove("on");rec.setAttribute("aria-label",t("Mula rakam")); label.textContent = t("Rakam semula"); next.hidden = false;
+        rec.classList.remove("on"); label.textContent = t("Rakam semula"); next.hidden = false;
       };
-      recorder.onerror=()=>{clearInterval(tick);stop();if(alive&&token===epoch){rec.classList.remove("on");label.textContent=t("Rakaman gagal. Draf sebelumnya disimpan. Cuba lagi.");}};
-      try{recorder.start();}catch{stop();label.textContent=t("Rakaman gagal. Draf sebelumnya disimpan. Cuba lagi.");return;}
+      recorder.start();
       started = Date.now();
-      rec.classList.add("on");rec.setAttribute("aria-label",t("Henti rakaman")); label.textContent = t("Ketik untuk berhenti"); next.hidden = true; player.hidden = true;
+      rec.classList.add("on"); label.textContent = t("Ketik untuk berhenti"); next.hidden = true; player.hidden = true;
       tick = setInterval(() => {
         const s = Math.round((Date.now() - started) / 1000);
         clock.firstChild.textContent = fmt(s);
-        let peak = 0;
+        let peak = 0.15 + Math.random() * 0.1;
         if (data) { analyser.getByteTimeDomainData(data); let sum = 0; for (const v of data) sum += Math.abs(v - 128); peak = Math.min(1, (sum / data.length) / 40); }
         levels.shift(); levels.push(peak); draw();
         if (s >= max) recorder.stop();
@@ -634,91 +743,114 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
         wave, clock, rec, label, player),
       bottom(next)
     );
-    disposePreview = () => { clearInterval(tick); if (recorder) { recorder.onstop = null; if (recorder.state === "recording") recorder.stop(); } if (player.src.startsWith("blob:")) URL.revokeObjectURL(player.src); };
-    if(state.blob){player.src=URL.createObjectURL(state.blob);player.hidden=false;next.hidden=false;label.textContent=t("Rakam semula");}
     draw();
   }
 
   /* ---------- 4. send (wish card, voice note, video, boomerang) ---------- */
-  function compose(frozen=false) { frozen=frozen===true;const back=state.type==="message"?choose:state.type==="voice"?voice:state.type==="photo"?frameStep:state.type==="strip"?stripStep:clipPreview;reviewMemory(frozen?choose:back,frozen); }
-  function reviewMemory(back = choose, frozen = false) {
-    keepDraft(session,state);keepAux();session.view="review";session.reviewFrozen=frozen;stop();state.clientId ||= crypto.randomUUID();
-    const type=state.type,canPrivate=privateCapability(getStore(),slug,type),consent=consentPart(autoApproved(type),canPrivate);
-    const memory={type,name:state.name,message:state.message,captions:state.captions,private:Boolean(state.private),frame:type==="message"?state.tone:state.frame,
-      presentation:frozen&&state.presentation?state.presentation:snapshotPresentation(event,{type,frame:state.frame})};
-    const sources=[...state.photos],look=state.look,stickers=[...state.stickers],frame=state.frame,layout=state.stripLayout;
-    let looked;
-    const prepare=!frozen&&["photo","strip"].includes(type)&&state.onPhoto ? async values => {
-      looked ||= Promise.all(sources.map(photo=>decorate(photo,{look,stickers,event})));
-      return renderFrame(frame,{photos:await looked,event,from:values.name.trim(),layout});
-    } : null;
-    set();
-    const review=memoryReview({memory,blob:state.blob,event,consent,canPrivate,
-      frames:["video","boomerang"].includes(type)?clipFrames(event):[],tones:type==="message"?cardToneOptions():[],prepare,
-      onChange: values => {state.name=values.name;state.message=values.message;state.captions=values.captions;state.private=values.private;
-        if(type==="message")state.tone=values.frame;else state.frame=values.frame;
-        state.presentation=values.presentation;state.presentationId=state.clientId;keepDraft(session,state);keepAux();},
-      onBack:back,onLanguage:rerender,
-      onRetake: frozen ? null : type==="message" ? null : ["photo","strip"].includes(type) ? back : () => {
-        if(type==="voice"){voice();return;}const draft=session.drafts[type];if(draft)draft.blob=null;state.blob=null;camera(type);
-      },
-      onSend: (values,blob) => {state.name=values.name.trim();state.message=values.message.trim();state.captions=(values.captions||"").trim();state.private=Boolean(values.private);state.blob=blob;
-        try{localStorage.setItem("kenang-name",state.name);}catch{}consent.commit();begin(consent.record(),()=>reviewMemory(back,frozen));}
-    });
-    root.className="page flow wk-ui wk-review-page";root.replaceChildren(...[demoNotice(slug),review.el].filter(Boolean));disposePreview=review.dispose;
-  }
-  async function editNewCopy(entry) {
-    if(!await confirmDialog({title:t("Sediakan sebagai kenangan baharu?"),text:t(entry.receipt?"Kiriman asal sudah diterima dan tidak diubah. Salinan baharu menggunakan ID baharu dan satu lagi ruang kiriman.":"Salinan asal dan cubaan semulanya kekal. Salinan baharu menggunakan ID baharu dan boleh menggunakan satu lagi ruang kiriman."),confirmLabel:t("Cipta salinan baharu")}))return;
-    if(!alive)return;const copy=newSubmissionCopy(entry);Object.assign(state,copy.memory,{type:copy.memory.type,blob:copy.blob,clientId:copy.clientId,presentationId:copy.clientId,captureReceived:false,photos:[],stickers:[],tone:copy.memory.frame||"cream"});
-    state.setupTestDraft=copy.setupTest;session.delivery=null;reviewMemory(choose,true);
+  function compose() {
+    // One id for this memory. If the answer to a send is lost and the guest presses Hantar again, the same id goes with it and the server
+    // hands back the memory it already stored. A new memory (Hantar satu lagi) gets a new id.
+    state.clientId ||= crypto.randomUUID();
+    const isCard = state.type === "message";
+    const isVideo = state.type === "video";
+    const isClip = isVideo || state.type === "boomerang";
+    const auto = autoApproved(state.type);
+    const consent = consentPart(auto);
+    const name = h("input", { type: "text", maxlength: 60, placeholder: t("Nama anda"), autocomplete: "name", value: state.name });
+    const maxMsg = 400;
+    const counter = h("span", {}, `${state.message.length} / ${maxMsg}`);
+    const msg = h("textarea", { maxlength: maxMsg, rows: isCard ? 4 : 3, placeholder: isCard ? (state.prompt || t("Tulis ucapan anda…")) : t("Tulis sesuatu untuk {names}", { names }) }, state.message);
+    const captions = h("textarea", { maxlength: 600, rows: 3, placeholder: t("Taip sari kata supaya saudara yang kurang mendengar dapat mengikuti.") }, state.captions || "");
+    const failure = problemBanner(state.sendError);
+    state.sendError = null;
+    const send = h("button", { class: "btn primary", disabled: true }, icon("send"), isCard ? t("Hantar ucapan") : t("Hantar"));
+    const hint = h("p", { class: "hh-hint", hidden: true });
+    const check = () => {
+      const ok = name.value.trim() && (!isCard || msg.value.trim()) && consent.ok();
+      send.disabled = !ok;
+      hint.textContent = !name.value.trim() ? t("Taip nama anda untuk menghantar") : isCard && !msg.value.trim() ? t("Tulis ucapan anda untuk menghantar") : consent.hint;
+      hint.hidden = Boolean(ok);
+    };
+
+    // a written wish is shown on its card: the guest picks the paper and sees it as it will look on the wall
+    const card = h("div", { class: "wishprev" }, h("div", { class: "wishin" }, h("span", { class: "orn", "aria-hidden": "true" }, "“"), h("p", {}), h("i", { class: "wr" }), h("b", {})));
+    const drawCard = () => {
+      card.className = `wishprev tone-${state.tone}`;
+      card.querySelector("p").textContent = msg.value.trim() || t("Ucapan anda akan kelihatan di sini");
+      card.querySelector("b").textContent = name.value.trim() || t("Tetamu");
+    };
+    const tones = h("div", { class: "tones" }, cardToneOptions().map(([k, label]) =>
+      h("button", { class: `tone tone-${k}${state.tone === k ? " on" : ""}`, "aria-label": label, "aria-pressed": String(state.tone === k), onclick: (e) => { state.tone = k; [...tones.children].forEach((b) => b.classList.remove("on")); e.currentTarget.classList.add("on"); drawCard(); } }, h("i"), h("span", {}, label))));
+
+    [name, msg].forEach((el) => el.addEventListener("input", check));
+    [name, msg].forEach((el) => el.addEventListener("input", drawCard));
+    consent.box?.addEventListener("change", check);
+    msg.addEventListener("input", () => (counter.textContent = `${msg.value.length} / ${maxMsg}`));
+    const doSend = () => {
+      send.disabled = true;
+      state.name = name.value.trim(); state.message = msg.value.trim(); state.captions = isVideo ? captions.value.trim() : "";
+      try { localStorage.setItem("kenang-name", state.name); } catch { /* private mode */ }
+      consent.commit();
+      begin(consent.record(), compose);
+    };
+    send.addEventListener("click", failure?.primary ? () => failure.primary.run() : doSend);
+    if (failure?.primary) { send.replaceChildren(failure.primary.ico ? icon(failure.primary.ico) : "", failure.primary.label); send.disabled = false; }
+    const back = isCard ? choose : state.type === "voice" ? voice : clipPreview;
+    // thumbnail of the clip, tilted like a print on a table
+    const thumbUrl = state.blob && isClip ? URL.createObjectURL(state.blob) : "";
+    const thumb = isClip && thumbUrl ? h("div", { class: "printrow center" }, h("video", { class: "clipthumb", src: thumbUrl, muted: true, loop: true, autoplay: true, playsinline: true })) : null;
+    set(
+      header(isCard ? t("Tulis ucapan") : t("Hantar kenangan"), back, isCard ? null : step(2, 2)),
+      isCard ? [card, tones] : thumb,
+      state.prompt ? h("p", { class: "prompt-note" }, h("b", {}, t("Cabaran")), state.prompt) : null,
+      h("label", { class: "field" }, t("Nama"), name),
+      h("label", { class: "field" }, h("span", { class: "row" }, isCard ? h("span", {}, t("Ucapan")) : h("span", {}, t("Pesanan ringkas"), " ", h("em", {}, t("(pilihan)"))), counter), msg),
+      isVideo ? h("label", { class: "field" }, t("Sari kata (boleh diedit)"), captions) : null,
+      failure?.node ? h("div", { class: "hh-wrap" }, failure.node) : null,
+      h("div", { class: "hh-bottom" }, consent.top, send, hint, failure?.secondary ? h("button", { type: "button", class: "hh-link", onclick: failure.secondary.run }, failure.secondary.label) : null, failure?.primary ? null : consent.line)
+    );
+    drawCard();
+    check();
   }
 
   /* ---------- 5. thank you ---------- */
   // Shown at the tap. The envelope seals and the print develops in 1.3 s while the request runs; the status line says when it is done.
   function sent(promise, back, entry) {
-    stop();session.view="result";session.submission=entry;session.delivery=promise;
-    let disposed=false,handled=false,ps=null,skip=null;
-
+    stop();
     const submitted = { ...state, ...entry?.memory, clientId: entry?.clientId || state.clientId };
     const type = submitted.type;
     const isPhoto = type === "photo" || type === "strip";
     const isClip = type === "video" || type === "boomerang";
     const isCard = type === "message";
-    const mine = isPhoto || isClip ? (entry ? entry.blob : state.blob) : null;
-    const card = isCard ? { event, name: submitted.name, message: submitted.message, tone: submitted.frame || submitted.tone } : null;
-    const clipStory = mine && isClip ? { clip: mine, type, captions: submitted.captions } : null;
+    const mine = isPhoto || isClip ? (entry?.blob || state.blob) : null;
+    const card = isCard ? { event, name: state.name, message: state.message, tone: state.tone } : null;
+    const clipStory = mine && isClip ? { clip: mine, type, captions: state.captions } : null;
     const thanks = getStore().getSettings?.(slug).thanks;
     const from = submitted.name;
     const share = feature(event, "share");
-    const file=entry ? entry.blob : state.blob;
-    const heroUrl = file ? URL.createObjectURL(file) : "";
+    const heroUrl = mine ? URL.createObjectURL(mine) : "";
     const reduced = reducedMotion();
     const status = h("p", { class: "ty-status", role: "status", "data-upload-id": submitted.clientId }, h("span", { class: "dots", "aria-hidden": "true" }), t("Menyediakan kiriman…"));
     const heading = h("h1", {}, t("Kenangan anda"));
     const visibility = h("p", { class: "ty-visibility", role: "status" }, t("Sedang dihantar. Belum disahkan diterima."));
     const extra = h("div", { class: "ty-extra" });
-    const livePresentation=snapshotPresentation(event,{type,frame:submitted.frame});
-    const resultOverlay=submitted.presentation?.overlayVersion===livePresentation.overlayVersion?event.frameOverlayUrl:submitted.frameOverlayUrl;
-    const resultCard=!isPhoto ? memoryCard({...submitted,frame:isCard?submitted.frame||submitted.tone:submitted.frame,mediaUrl:heroUrl,frameOverlayUrl:resultOverlay},{event}) : null;
-    const hero = resultCard ? resultCard.el : heroUrl ? h("div", { class: `ty-print${reduced ? "" : " pre"}` }, h("img", { src: heroUrl, alt: "" }), h("i", { class: "dev", "aria-hidden": "true" }), h("i", { class: "warm", "aria-hidden": "true" }), h("span", { class: "cap" }, from ? `${from} · ${event.dateLabel || ""}` : event.dateLabel || "")) : null;
+    const hero = isCard ? h("div", { class: `wishprev tilt tone-${state.tone}` }, h("div", { class: "wishin" }, h("span", { class: "orn", "aria-hidden": "true" }, "“"), h("p", {}, state.message), h("i", { class: "wr" }), h("b", {}, from || t("Tetamu"))))
+      : isClip ? h("div", { class: "print dark tilt" }, h("video", { src: heroUrl, muted: true, loop: true, autoplay: true, playsinline: true }))
+      : type === "voice" ? h("div", { class: "print dark tilt voicecard" }, icon("mic"))
+      : heroUrl ? h("div", { class: `ty-print${reduced ? "" : " pre"}` }, h("img", { src: heroUrl, alt: "" }), h("i", { class: "dev", "aria-hidden": "true" }), h("i", { class: "warm", "aria-hidden": "true" }), h("span", { class: "cap" }, from ? `${from} · ${event.dateLabel || ""}` : event.dateLabel || "")) : null;
     const saveRaw = async () => {
       if (card) return shareOrSave(await messageCard(card), "ucapan.jpg", hashtagLine);
       const file = entry?.blob || mine;
       if (file) return shareOrSave(file, type === "voice" ? `kenangan.${clipExt(file)}` : isClip ? `kenangan.${clipExt(file)}` : "kenangan.jpg", hashtagLine);
     };
     const copy = h("button", { type: "button", onclick: async () => {
-      try { await navigator.clipboard.writeText(event.hashtag); } catch { if (copy.isConnected) toast(t("Tidak dapat menyalin. Salin teks yang dipaparkan secara manual.")); return; }
+      try { await navigator.clipboard.writeText(event.hashtag); } catch { /* the chip text can still be selected by hand */ }
       copy.lastChild.textContent = t("Disalin"); setTimeout(() => (copy.lastChild.textContent = t("Salin")), 2000);
     } }, icon("copy"), h("span", {}, t("Salin")));
     const left = h("span", { class: "ty-left" });
-    const another = h("button", { class: "btn primary", onclick: () => {
-      if(session.drafts[type]?.clientId===submitted.clientId)delete session.drafts[type];
-      if(session.aux[type]?.clientId===submitted.clientId)delete session.aux[type];
-      Object.assign(state,{clientId:null,presentationId:null,message:"",captions:"",prompt:"",private:false,setupTestDraft:false,captureReceived:true});session.submission=null;session.delivery=null;session.reviewFrozen=false;choose();
-    } }, icon("camera"), t("Hantar satu lagi"));
+    const another = h("button", { class: "btn primary", onclick: () => { state.clientId = null; choose(); } }, icon("camera"), t("Hantar satu lagi"));
     another.disabled = true;
     set(
-      h("header",{class:"wk-result-header"},h("p",{},names),langSwitch(rerender)),
       h("div", { class: "ty" },
         h("img", { class: "ty-seal", src: "/brand/seal.webp", alt: "", width: 56, height: 56 }),
         heading,
@@ -745,32 +877,24 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
               btn.disabled = false; btn.textContent = t("Kongsi ke Story");
             } }, t("Kongsi ke Story")),
             h("button", { class: "hh-link", onclick: saveRaw }, t("Simpan"))) : null)));
-    root.className="page flow wk-ui wk-result-page";root.setAttribute("aria-busy","true");
-    const resultEpoch=epoch;
-    const current=()=>alive&&!disposed&&epoch===resultEpoch&&root.isConnected;
-    disposePreview=()=>{disposed=true;ps?.skip();skip?.remove();resultCard?.dispose();if(heroUrl)URL.revokeObjectURL(heroUrl);};
-    const ceremony = receipt => {
-      if(!claimCeremony(session.ceremonies,slug,submitted.clientId,receipt)||reduced||!current())return;
-      ps=postmarkSend({image:isPhoto?heroUrl:"",names,note:postNote({type,message:submitted.message,t}),from,forLabel:t("Untuk"),fromLabel:t("Daripada"),sentLabel:t("DIHANTAR"),slotLabel:t("Peti kenangan")});
-      skip=h("button",{type:"button",class:"wk-result-skip",onclick:()=>ps.skip()},t("Langkau animasi"));root.append(ps.el,skip);skip.focus({preventScroll:true});
-      ps.run().then(()=>{skip?.remove();if(!current())return;const print=root.querySelector(".ty-print");if(print){print.classList.remove("pre");print.classList.add("developing");}heading.focus({preventScroll:true});});
+    // A sent stamp is shown only after the store confirms receipt.
+    const ceremony = () => {
+      if (reduced || !root.contains(status)) return;
+      const ps = postmarkSend({ image: isPhoto ? heroUrl : "", names, note: postNote({ type, message: submitted.message, t }), from, forLabel: t("Untuk"), fromLabel: t("Daripada"), sentLabel: t("DIHANTAR"), slotLabel: t("Peti kenangan") });
+      root.append(ps.el);
+      ps.run().then(() => { const pr = root.querySelector(".ty-print"); if (pr) { pr.classList.remove("pre"); pr.classList.add("developing"); } });
     };
-    heading.tabIndex=-1;
     const finish = async (receipt) => {
-      if(handled||!validReceipt(receipt)||!current())return;handled=true;root.setAttribute("aria-busy","false");
-      const id = receipt.id;
-      if (id && CAPTURE_MODES.includes(type)) receiveDraft(session,type,submitted.clientId);
-      session.view="result";
+      const id = receipt?.id;
       if (setupTestFlow || entry?.setupTest) recordSetupTest(browserSetupStorage(), slug, receipt, { type, message: submitted.message });
-      const mineEntry = id ? { id, type, name: submitted.name, message: submitted.message, status: receipt.status, private: receipt.private, frame: type === "message" ? submitted.tone : submitted.frame, thumb: "", ...(slug === "demo" ? { demoVariant: entry ? demoVariantOf(entry) : event.demoVariant } : {}) } : null;
+      const mineEntry = id ? { id, type, name: submitted.name, message: submitted.message, status: receipt.status, private: receipt.private, frame: type === "message" ? submitted.tone : submitted.frame, thumb: "" } : null;
       const thumbP = mineEntry && isPhoto && mine ? thumbOf(mine).catch(() => "") : Promise.resolve("");
-      const copy=receiptCopy(receipt),published=copy.state==="published";
-      heading.textContent=t(copy.title);status.replaceChildren(icon(published?"check":"timer"),t(receiptLabel(receipt)));visibility.textContent=t(copy.body);root.dataset.resultState=copy.state;
-      if(receipt.eventClosed&&receipt.private)extra.append(h("p",{},t("Tempoh akses dinding telah tamat. Kiriman ini kekal peribadi.")));
-      extra.append(h("button",{type:"button",class:"wk-btn",disabled:type!=="message"&&!entry?.blob,onclick:()=>editNewCopy({...entry,receipt})},t("Ubah sebagai kenangan baharu")));
-      another.disabled=false;ceremony(receipt);if(!ps)root.querySelector(".ty-print")?.classList.remove("pre");if(reduced||!ps)heading.focus({preventScroll:true});
-      if(receipt.local||receipt.private)resultCard?.update({private:receipt.private});
-      if(type==="voice")extra.append(h("button",{type:"button",class:"wk-btn",onclick:saveRaw},t("Muat turun salinan fail")));
+      const published = receipt?.status === "approved" && !receipt?.private && !receipt?.eventClosed;
+      heading.textContent = t(receipt?.local ? "Disimpan pada telefon ini" : published ? "Sudah di dinding kenangan" : receipt?.private ? "Dihantar kepada pengantin" : receipt?.eventClosed ? "Kiriman telah diterima" : receipt?.status === "rejected" ? "Kenangan tidak dipaparkan" : "Menunggu kelulusan pengantin");
+      status.replaceChildren(icon(published ? "check" : "timer"), t(receiptLabel(receipt)));
+      visibility.textContent = t(receipt?.local ? "Demo ini hanya disimpan pada telefon ini. Tetamu di telefon lain tidak dapat melihatnya." : published ? "Semua tetamu boleh melihat kenangan ini di dinding majlis." : receipt?.private ? "Kenangan peribadi ini hanya boleh dilihat oleh pengantin." : receipt?.eventClosed ? "Kiriman telah diterima, tetapi tempoh akses dinding majlis telah tamat. Hubungi pengantin untuk bantuan." : receipt?.status === "rejected" ? "Kenangan ini tidak boleh dilihat oleh tetamu lain." : "Tetamu lain belum boleh melihatnya. Ia akan muncul selepas diluluskan pengantin.");
+      another.disabled = false;
+      ceremony();
       status.classList.add("done");
       const doneNow = submitted.prompt ? markDone(slug, submitted.prompt) : null;
       const progress = doneNow && event.prompts?.length ? { done: doneNow.filter((p) => event.prompts.includes(p)).length, n: event.prompts.length } : null;
@@ -778,32 +902,29 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       const quizN = quizFor(event, getStore().getSettings?.(slug)).length;
       if (quizN) extra.append(quizCard({ event, count: quizN, go: () => go(`/${slug}/quiz`) }));
       if (thanks) extra.append(h("p", { class: "thanks" }, `“${thanks}”`, h("span", {}, ` · ${names}`)));
-      if (state.clientId === submitted.clientId) { state.captureReceived=true;delete session.aux[type];state.message = ""; state.prompt = ""; state.stickers = []; state.captions = ""; state.clientId = null; }
+      if (state.clientId === submitted.clientId) { state.message = ""; state.prompt = ""; state.stickers = []; state.captions = ""; state.clientId = null; }
       getStore().capacity?.(slug)?.then((cap) => { const v = capacityView(cap); if (v.label && !v.photosBlocked) left.textContent = t(v.label, v.labelVars); }).catch(() => {});
-      if (mineEntry) { mineEntry.thumb = await thumbP; try{rememberMine(localStorage, slug, mineEntry);}catch{} }
+      if (mineEntry) { mineEntry.thumb = await thumbP; rememberMine(localStorage, slug, mineEntry); }
     };
     promise.then((outcome) => {
-      if(session.submission?.clientId===submitted.clientId)session.outcome=outcome;
-      if (!current()) return;
-      if (outcome.state === "received"&&validReceipt(outcome.receipt)) { finish(outcome.receipt);if(outcome.storageError)extra.append(h("p",{role:"status"},t("Kiriman diterima, tetapi resit tidak dapat disimpan pada peranti ini.")));return; }
-      root.setAttribute("aria-busy","false");root.querySelector(".ty-print")?.classList.remove("pre");root.dataset.resultState=outcome.state;heading.focus({preventScroll:true});
+      if (!root.isConnected) return;
+      if (outcome.state === "received") { finish(outcome.receipt); return; }
       const failure = outcome.error ? uploadError(outcome.error) : null;
       const saved = outcome.persisted;
       heading.textContent = t(outcome.state === "expired" ? "Tempoh cubaan semula tamat" : saved ? "Menunggu pada peranti ini" : "Kiriman belum disahkan");
       status.replaceChildren(icon("alert"), t(outcome.state === "blocked" ? (recoverySupported ? "Gagal dihantar · perlu tindakan anda" : "Perlu tindakan anda") : "Belum disahkan diterima"));
       visibility.textContent = t(slug === "demo" ? "Kiriman demo hanya disimpan dalam pelayar pada peranti ini. Tiada kiriman dihantar ke pelayan atau peranti lain." : "Kiriman yang belum disahkan mungkin sudah diterima pelayan. Cubaan semula menggunakan ID yang sama; membuka dinding sahaja tidak menjalankan cubaan semula.");
       another.disabled = false;
-      extra.append(h("button",{type:"button",class:"wk-btn",onclick:()=>editNewCopy(entry)},t("Ubah sebagai kenangan baharu")));
       if (failure) extra.append(h("p", { role: "alert" }, t(failure.text)));
       if (!saved) extra.append(h("p", { role: "alert" }, t("Salinan tidak dapat disimpan dalam pelayar. Kekalkan halaman ini terbuka untuk mencuba lagi atau muat turun salinan sebelum keluar.")));
       if (!recoverySupported) extra.append(h("p", {}, t("Majlis lama ini tidak menyokong pemulihan resit yang selamat. Cubaan semula automatik dihentikan; semak dengan pengantin sebelum menghantar kiriman baharu.")));
       if (saved) extra.append(recoveryPanel({ slug, retry: (item) => {
         const attempt = deliver(item, true); sent(attempt, back, item); return attempt;
-      }, onCopy:editNewCopy, event, supported: recoverySupported }));
+      }, supported: recoverySupported }));
       if (!saved && recoverySupported && !failure?.final && outcome.state !== "expired") extra.append(h("button", { type: "button", class: "btn light", onclick: () => sent(deliver(outcome.entry), back, outcome.entry) }, t("Cuba hantar semula")));
-      if (failure && ["tooLarge", "unsupported", "incomplete"].includes(failure.kind)) extra.append(h("button", { type: "button", class: "btn light", onclick: () => editNewCopy(entry) }, t("Ubah dan sediakan kiriman baharu")));
+      if (failure && ["tooLarge", "unsupported", "incomplete"].includes(failure.kind)) extra.append(h("button", { type: "button", class: "btn light", onclick: () => { state.clientId = null; back(); } }, t("Ubah dan sediakan kiriman baharu")));
       extra.append(h("button", { type: "button", class: "btn light", onclick: saveRaw }, t("Muat turun salinan fail")));
-    }).catch((err) => { if(!current())return;console.error(err);root.setAttribute("aria-busy","false");root.querySelector(".ty-print")?.classList.remove("pre");status.textContent = t("Kiriman belum disahkan"); visibility.textContent = t("Salinan tidak dapat disimpan dalam pelayar. Kekalkan halaman ini terbuka untuk mencuba lagi atau muat turun salinan sebelum keluar."); another.disabled = false; });
+    }).catch((err) => { console.error(err); status.textContent = t("Kiriman belum disahkan"); visibility.textContent = t("Salinan tidak dapat disimpan dalam pelayar. Kekalkan halaman ini terbuka untuk mencuba lagi atau muat turun salinan sebelum keluar."); another.disabled = false; });
   }
 
   // "Sertai cabaran" on the wall comes here with ?prompt=<number>: open the camera with that challenge attached.
@@ -815,16 +936,10 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     camera();
   } else {
     // the laptop page starts a memory with a dropped picture, a written wish or the microphone, and hands it over here
-    const hand = takeHandoff(contextKey);
+    const hand = takeHandoff(slug);
     if (hand?.files?.length) { state.frame = enabled.find((f) => !isStripFrame(f)) || "polaroid"; usePhotos(hand.files); }
-    else if (hand?.message) { stop(); enterAux("message",{message:hand.message});compose(); }
+    else if (hand?.message) { stop(); state.type = "message"; state.message = hand.message; compose(); }
     else if (hand?.mode === "voice") { stop(); voice(); }
-    else if(new URLSearchParams(location.search).has("recovery"))choose();
-    else if (session.view === "camera") camera(session.mode);
-    else if (session.view === "frame" && (state.photos.length || (state.type === "strip" && session.drafts.strip?.stripEdit))) frameStep();
-    else if (session.view === "clip" && state.blob) clipPreview();
-    else if (["review","compose"].includes(session.view)) compose(Boolean(session.reviewFrozen));
-    else if(session.view==="result"&&session.submission)sent(session.delivery||Promise.resolve(session.outcome),()=>reviewMemory(),session.submission);
     else choose();
   }
   return root;

@@ -1,10 +1,8 @@
-import { immutableEntry } from "./submission-contract.js";
 // Guest-authorized sends only. The immutable snapshot is persisted BEFORE transport, so a lost response/reload keeps its identity.
 // Automatic retries stop after 24 hours; files remain recoverable until explicitly discarded or browser storage is cleared.
 export const OUTBOX_TTL_MS = 24 * 3600 * 1000;
 export const isExpired = (entry, now = Date.now()) => now - entry.createdAt > OUTBOX_TTL_MS;
 const flights = new Map();
-const flightKey = (slug,id) => `${slug}:${id}`;
 const serial = (key, work) => {
   if (flights.has(key)) return flights.get(key);
   const run = () => work();
@@ -14,7 +12,7 @@ const serial = (key, work) => {
 };
 
 export function createOutbox(adapter) {
-  const listeners = new Set(), snapshots = new Map();
+  const listeners = new Set();
   const changed = () => listeners.forEach((fn) => fn());
   const box = {
     available: Boolean(adapter),
@@ -26,25 +24,18 @@ export function createOutbox(adapter) {
     },
     async list(slug) { return (await box.read(slug)).entries; },
     async remove(clientId) { try { if (!adapter) return false; await adapter.remove(clientId); changed(); return true; } catch { return false; } },
-    async discard(clientId, slug) { await flights.get(flightKey(slug,clientId)); return serial(flightKey(slug,clientId), async () => {
+    async discard(clientId, slug) { await flights.get(clientId); return serial(clientId, async () => {
       const { entries, error } = await box.read(slug);
       if (error) return false;
-      const removed = !entries.some((e) => e.clientId === clientId) || await box.remove(clientId);
-      if(removed)snapshots.delete(flightKey(slug,clientId));return removed;
+      return !entries.some((e) => e.clientId === clientId) || box.remove(clientId);
     }).finally(changed); },
-    receipt: (id,slug) => snapshots.get(flightKey(slug,id))?.receipt || null,
-    busy: (id,slug) => slug ? flights.has(flightKey(slug,id)) : [...flights.keys()].some(key=>key.endsWith(`:${id}`)),
+    busy: (id) => flights.has(id),
     /** A snapshot with the same id is never replaced by edits. `retryable` must classify transport failures, not permission/validation errors. */
     deliver(entry, send, { retryable = /** @type {(err: any) => boolean} */ ((_err) => true), now = Date.now(), automatic = false, existingOnly = false } = {}) {
-      const original=immutableEntry(entry),key=flightKey(original.slug,original.clientId);
-      if(!snapshots.has(key))snapshots.set(key,original);
-      return serial(key, async () => {
+      return serial(entry.clientId, async () => {
         const stored = (await box.list(entry.slug)).find((e) => e.clientId === entry.clientId);
         if (existingOnly && !stored) return { state: "missing", entry, persisted: false };
-        const remembered=snapshots.get(key);
-        if(remembered?.receipt)return {state:"received",receipt:remembered.receipt,entry:remembered,persisted:Boolean(stored?.receipt),storageError:!stored?.receipt};
-        let snapshot = immutableEntry(stored || remembered || original);snapshot.createdAt ??= now;
-        snapshots.set(key,snapshot);
+        let snapshot = stored || { ...entry, createdAt: entry.createdAt ?? now };
         if (snapshot.receipt) return { state: "received", receipt: snapshot.receipt, entry: snapshot, persisted: true };
         if (isExpired(snapshot, now)) return { state: "expired", entry: snapshot, persisted: Boolean(stored) };
         if (snapshot.blocked || (automatic && snapshot.retryAt > now)) return { state: "blocked", entry: snapshot, persisted: Boolean(stored) };
@@ -54,25 +45,23 @@ export function createOutbox(adapter) {
           if (!receipt?.id || !["pending", "approved", "rejected"].includes(receipt.status)) throw Object.assign(new Error("invalid_receipt"), { code: "invalid_receipt" });
           snapshot = { ...snapshot, receipt, blocked: false, errorCode: null, retryAt: 0 };
           // Retain a small receipt for recovery UI. Never re-send a confirmed item, even if removal/storage cleanup fails.
-          snapshots.set(key,{...snapshot,blob:null});
           const saved = await box.add({ ...snapshot, blob: null });
           return { state: "received", receipt, entry: snapshot, persisted: saved, storageError: !saved };
         } catch (error) {
           const retry = retryable(error);
           snapshot = { ...snapshot, blocked: !retry, errorCode: error?.code || error?.name || "unknown", errorStatus: error?.status,
             retryAt: now + Math.max(20000, Number(error?.retryAfterMs) || (error?.status === 429 ? 60000 : 20000)) };
-          snapshots.set(key,snapshot);
           const saved = await box.add(snapshot);
           return { state: retry ? "queued" : "blocked", error, entry: snapshot, persisted: saved, storageError: !saved };
         }
       }).finally(changed);
     },
     /** One transport per id, shared by foreground sends and manual/automatic retries, including Web Locks across tabs where supported. */
-    async flush(slug, send, { now = Date.now(), isFinal = /** @type {(err: any) => boolean} */ ((_err) => false), automatic = true, accept = /** @type {(entry: any) => boolean} */ ((_entry) => true) } = {}) {
+    async flush(slug, send, { now = Date.now(), isFinal = /** @type {(err: any) => boolean} */ ((_err) => false), automatic = true } = {}) {
       const result = { sent: [], blocked: [], expired: [], kept: 0 };
-      const entries = (await box.list(slug)).filter(accept);
+      const entries = await box.list(slug);
       for (const entry of entries) {
-        if (entry.receipt || snapshots.get(flightKey(slug,entry.clientId))?.receipt) continue;
+        if (entry.receipt) continue;
         const outcome = await box.deliver(entry, send, { now, automatic, existingOnly: true, retryable: (err) => !isFinal(err) });
         if (outcome.state === "received") result.sent.push({ ...entry, receipt: outcome.receipt });
         else if (outcome.state === "expired") result.expired.push(entry);
@@ -90,17 +79,15 @@ export function idbAdapter() {
   const open = () => new Promise((resolve, reject) => {
     const req = indexedDB.open("kenang-outbox", 1);
     req.onupgradeneeded = () => req.result.createObjectStore("items", { keyPath: "clientId" });
-    let blocked=false;
-    req.onsuccess = () => {if(blocked)req.result.close();else resolve(req.result);};
+    req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
-    req.onblocked = () => {blocked=true;reject(new Error("storage_blocked"));};
+    req.onblocked = () => reject(new Error("storage_blocked"));
   });
   const run = async (mode, fn) => {
     const db = await open();
     return new Promise((resolve, reject) => {
       const tx = db.transaction("items", mode);
-      let out;
-      try{out=fn(tx.objectStore("items"));}catch(error){try{tx.abort();}catch{}db.close();reject(error);return;}
+      const out = fn(tx.objectStore("items"));
       tx.oncomplete = () => { db.close(); resolve(out.result); };
       tx.onerror = () => { db.close(); reject(tx.error); };
       tx.onabort = () => { db.close(); reject(tx.error); };

@@ -24,9 +24,6 @@ export function heroOpen({ photo, srcset, alt = "", names = [], eyebrow = "", da
   const seal = h("button", { class: "ho-seal", type: "button", "aria-label": openLabel, onclick: () => start() }, halfSeal("l"), halfSeal("r"));
   const grow = h("div", { class: "ho-grow", "aria-hidden": "true" }, h("img", { src: photo, srcset: srcset || null, sizes: "480px", alt: "", draggable: "false" }));
   const skip = h("button", { class: "ho-skip", type: "button", onclick: () => finish() }, skipLabel);
-  // Large text can raise the credit over the bottom controls. Keep Skip above it without moving the animation.
-  skip.style.position="relative";skip.style.zIndex="1";
-  if(document.documentElement.hasAttribute("data-large"))skip.style.background="var(--c-cream)";
 
   const stage = h("div", { class: "ho-stage" },
     h("div", { class: "ho-top" },
@@ -70,7 +67,7 @@ export function heroOpen({ photo, srcset, alt = "", names = [], eyebrow = "", da
     timers.forEach(clearTimeout); timers = [];
     setState("done"); playSound("ting");
     el.classList.add("gone");
-    timers.push(setTimeout(() => { el.remove(); removeEventListener("resize", fit); }, 380));
+    setTimeout(() => { el.remove(); removeEventListener("resize", fit); }, 380);
     onDone?.();
   }
 
@@ -92,7 +89,5 @@ export function heroOpen({ photo, srcset, alt = "", names = [], eyebrow = "", da
 
   // a tap anywhere while it plays jumps to the end
   el.addEventListener("pointerdown", (e) => { if (state && !finished && !e.target.closest(".ho-skip")) finish(); });
-  // Route disposal cancels abandoned work without a completion sound or old-page callback.
-  const dispose = () => { finished=true;timers.forEach(clearTimeout);timers=[];removeEventListener("resize",fit);el.remove(); };
-  return { el, start, skip: finish, dispose };
+  return { el, start, skip: finish };
 }

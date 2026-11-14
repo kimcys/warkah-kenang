@@ -1,4 +1,3 @@
-import { memoryCard } from './memory-card.js';
 import { h, icon } from "./dom.js";
 import { t } from "./i18n.js";
 import { reducedMotion } from "./motion.js";
@@ -20,7 +19,7 @@ const holdFor = (m) => (m.type === "message" ? Math.min(9000, 3500 + (m.message 
  */
 export function openPlayer({ list, event, start = 0, tone = () => "cream", onClose = () => {}, onAdd = null, mount = document.body }) {
   if (!list.length) return { close() {} };
-  const rm = reducedMotion(),opener=document.activeElement,overflow=document.body.style.overflow;let card=null;
+  const rm = reducedMotion();
   let i = Math.min(Math.max(0, start), list.length - 1);
   let paused = false; let timer = 0; let raf = 0; let started = 0; let elapsed = 0; let hold = 5000; let media = null; let muted = false; let ended = false; let closed = false;
   const names = `${event.couple.first} & ${event.couple.second}`;
@@ -37,9 +36,9 @@ export function openPlayer({ list, event, start = 0, tone = () => "cream", onClo
   const prev = h("button", { type: "button", class: "wpl-nav l", "aria-label": t("Sebelum") }, icon("back"));
   const next = h("button", { type: "button", class: "wpl-nav r", "aria-label": t("Seterusnya") }, icon("forward"));
   const top = h("div", { class: "wpl-top" }, bar, h("div", { class: "wpl-row" }, h("span", { class: "wpl-title" }, names), count, h("span", { class: "wpl-tools" }, muteBtn, fsBtn, pauseBtn, closeBtn)));
-  const root = h("dialog", { class: "wpl wk-ui wk-guest-player", "data-event-theme":"", "aria-label": t("Tayangan slaid") }, bg, stage, top, prev, next, who);
+  const root = h("div", { class: "wpl", role: "dialog", "aria-modal": "true", "aria-label": t("Tayangan slaid") }, bg, stage, top, prev, next, who);
 
-  const stopMedia = () => {card?.dispose();card=null;if (media) { try { media.pause(); } catch { /* ignore */ } media = null; } };
+  const stopMedia = () => { if (media) { try { media.pause(); } catch { /* ignore */ } media = null; } };
   const clear = () => { clearTimeout(timer); cancelAnimationFrame(raf); };
   const fillBar = (frac) => { bar.firstChild.style.transform = `scaleX(${Math.min(1, Math.max(0, frac))})`; };
   const tick = () => { if (paused || closed) return; fillBar((elapsed + performance.now() - started) / hold); raf = requestAnimationFrame(tick); };
@@ -49,7 +48,23 @@ export function openPlayer({ list, event, start = 0, tone = () => "cream", onClo
   };
 
   function slideFor(m) {
-    card=memoryCard(m,{event,autoplay:true});media=card.media;if(media)media.muted=muted||m.type==='boomerang';return card.el;
+    const caption = h("div", { class: "wpl-cap" }, h("b", {}, m.name || t("Tetamu")), h("span", {}, icon(KIND_ICON[m.type] || "photo")));
+    if (isPhoto(m)) {
+      const img = h("img", { src: m.mediaUrl, alt: m.message || t("Kenangan"), draggable: "false" });
+      return h("div", { class: `wpl-print${m.type === "strip" ? " strip" : ""}` }, h("div", { class: "wpl-pic" }, img), caption);
+    }
+    if (isClip(m)) {
+      const v = h("video", { src: m.mediaUrl, playsinline: true, autoplay: true, preload: "auto", loop: m.type === "boomerang" });
+      v.muted = muted || m.type === "boomerang"; media = v;
+      return h("div", { class: "wpl-print clip" }, h("div", { class: "wpl-pic" }, v), caption);
+    }
+    if (m.type === "voice") {
+      const a = h("audio", { src: m.mediaUrl, preload: "auto" }); a.muted = muted; media = a;
+      const bars = Array.from({ length: 28 }, (_, k) => h("i", { style: `--h:${20 + ((k * 37) % 70)}%;--d:${(0.6 + (k % 5) * 0.14).toFixed(2)}s;--l:${(-(k % 7) * 0.1).toFixed(1)}s` }));
+      return h("div", { class: "wpl-print voice" }, h("div", { class: "wpl-vbox" }, h("span", { class: "wpl-vi" }, icon("voice")), h("div", { class: "wpl-bars" }, bars)), caption, a);
+    }
+    const words = `“${m.message || ""}”`;
+    return h("div", { class: `wpl-wish tone-${tone(m)}` }, h("span", { class: "wpl-q" }, words), h("span", { class: "wpl-by" }, `${t("Daripada")} ${m.name || t("Tetamu")}`));
   }
 
   function show(dir = 1) {
@@ -101,9 +116,9 @@ export function openPlayer({ list, event, start = 0, tone = () => "cream", onClo
   };
   function close() {
     if (closed) return; closed = true; clear(); stopMedia();
-    document.removeEventListener("keydown", key, true); document.body.style.overflow = overflow;root.close();opener?.isConnected&&opener.focus({preventScroll:true});
+    document.removeEventListener("keydown", key, true); document.body.style.overflow = "";
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-    clearTimeout(idle);root.classList.remove("on"); setTimeout(() => root.remove(), 380); onClose();
+    root.classList.remove("on"); setTimeout(() => root.remove(), 380); onClose();
   }
   const key = (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); else if (e.key === " ") { e.preventDefault(); setPaused(!paused); } };
 
@@ -124,7 +139,7 @@ export function openPlayer({ list, event, start = 0, tone = () => "cream", onClo
     else if (Math.abs(dx) < 8 && Math.abs(dy) < 8 && Date.now() - st < 400 && !e.target.closest("button, a, audio, video")) setPaused(!paused);
   });
   document.addEventListener("keydown", key, true); document.body.style.overflow = "hidden";
-  mount.append(root);root.showModal();closeBtn.focus();wake();
+  mount.append(root); wake();
   requestAnimationFrame(() => root.classList.add("on"));
   show(1);
   return { close };
