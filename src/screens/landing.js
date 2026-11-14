@@ -36,13 +36,19 @@ export function landing({ event, slug, go, rerender }) {
   // The demo has no cover of its own, so it shows the website's real photo; a couple's own page shows their cover or none.
   const demoCover = slug === "demo" && !event.coverUrl ? { src: "/demo-media/cover.webp", srcset: null, alt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }) } : null;
   // With a cover photo the page opens on the photo itself (v2): the opening is the seal breaking and the photo growing to fill the top.
-  const photo = event.coverUrl ? { src: event.coverUrl, srcset: null, alt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }) } : demoCover ? { src: demoCover.src, srcset: demoCover.srcset, alt: demoCover.alt } : null;
+  // A couple with no cover photo gets the same page: the hero is a drawn panel in their own colours (no stock picture of someone else).
+  const plainCover = () => {
+    const th = event.theme || {}, ink = /^#[0-9a-f]{3,8}$/i.test(th.ink || "") ? th.ink : "#6B2119", acc = /^#[0-9a-f]{3,8}$/i.test(th.accent || "") ? th.accent : "#B98A3E";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${ink}"/><stop offset="1" stop-color="${acc}" stop-opacity=".92"/></linearGradient><radialGradient id="r" cx=".3" cy=".22" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="900" height="1200" fill="url(#g)"/><rect width="900" height="1200" fill="url(#r)"/><g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2"><circle cx="450" cy="520" r="200"/><circle cx="450" cy="520" r="250"/><circle cx="450" cy="520" r="300"/><circle cx="450" cy="520" r="350"/></g></svg>`;
+    return { src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, srcset: null, alt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }) };
+  };
+  const photo = event.coverUrl ? { src: event.coverUrl, srcset: null, alt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }) } : demoCover ? { src: demoCover.src, srcset: demoCover.srcset, alt: demoCover.alt } : plainCover();
   const classic = welcome && !photo; // the opening on an envelope of text, for a page with no photo
   const env = envelope({
     initials, liner: linerFor(event.theme?.decoration),
     state: welcome ? "closed" : "out",
-    letter: event.coverUrl || demoCover
-      ? { photo: event.coverUrl || demoCover.src, photoSrcset: event.coverUrl ? null : demoCover.srcset, photoAlt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }), names: [couple.first, couple.second] }
+    letter: photo
+      ? { photo: photo.src, photoSrcset: photo.srcset, photoAlt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }), names: [couple.first, couple.second] }
       : { eyebrow, names: [couple.first, couple.second], line: event.welcome || t("Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.") },
     label: t("Buka warkah"), onSeal: welcome ? () => open() : null
   });
