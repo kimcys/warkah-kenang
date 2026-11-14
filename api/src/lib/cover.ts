@@ -16,10 +16,10 @@ export function coverUrl(e: Pick<EventRow, "slug" | "cover_key">): string | null
 }
 
 /** The key of a couple's own camera frame (a transparent PNG). Like a cover, each upload is a new address. */
-export const frameKey = (eventId: string, now: number) => `frames/${eventId}/${now}.png`;
+export const frameKey = (eventId: string, now: number, nonce?: string) => `frames/${eventId}/${now}${nonce ? `-${nonce}` : ""}.png`;
 
 export function frameVersion(e: Pick<EventRow, "frame_key">): string | null {
-  const m = e.frame_key?.match(/\/(\d+)\.png$/);
+  const m = e.frame_key?.match(/\/(\d+(?:-[a-f0-9-]{36})?)\.png$/);
   return m ? m[1] : null;
 }
 

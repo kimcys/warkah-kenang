@@ -92,13 +92,19 @@ export async function plain({ photo }) {
 export async function strip({ photos, event, tone = "strip-cream", from, layout }) {
   await fontsReady();
   const imgs = await Promise.all(photos.map(loadImage));
+  return toBlob(drawStrip({ images: imgs, event, tone, from, layout }));
+}
+
+/** Shared geometry/paint for cached editing previews and the original full-size export. */
+export function drawStrip({ images: imgs, event, tone = "strip-cream", from, layout, width = W }) {
   const sty = stripStyle(tone === "cream" ? "strip-cream" : tone === "maroon" ? "strip-maroon" : tone, { ...pageTheme(), ink: cssVar("--ink", "#6B2119"), accent: cssVar("--accent", "#B98A3E") });
   const pad = sty.holes ? 96 : 56;
   const geo = stripGeometry(layoutFor(imgs.length, layout), { width: W, pad, gap: 24 });
   const nameBlock = 250;
   const H = Math.round(pad + geo.areaH + 24 + nameBlock);
-  const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
+  const canvas = Object.assign(document.createElement("canvas"), { width, height: Math.round(H * width / W) });
   const ctx = canvas.getContext("2d");
+  ctx.scale(width / W, width / W);
   ctx.fillStyle = sty.paper;
   ctx.fillRect(0, 0, W, H);
   if (sty.holes) { // the film's sprocket holes, down both edges
@@ -108,7 +114,8 @@ export async function strip({ photos, event, tone = "strip-cream", from, layout 
   } else { ctx.strokeStyle = sty.line; ctx.lineWidth = 2; ctx.strokeRect(22, 22, W - 44, H - 44); }
   imgs.forEach((img, i) => {
     const c = geo.cells[i];
-    cover(ctx, img, c.x, c.y, c.w, c.h);
+    if (img) cover(ctx, img, c.x, c.y, c.w, c.h);
+    else { ctx.fillStyle = sty.sub; ctx.globalAlpha = .15; ctx.fillRect(c.x,c.y,c.w,c.h); ctx.globalAlpha = 1; ctx.fillStyle = sty.text; ctx.font = "500 40px Jost, sans-serif"; ctx.fillText(String(i + 1),c.x+20,c.y+55); }
     ctx.strokeStyle = sty.line; ctx.lineWidth = 3; ctx.strokeRect(c.x, c.y, c.w, c.h);
   });
   ctx.textAlign = "center";
@@ -120,7 +127,7 @@ export async function strip({ photos, event, tone = "strip-cream", from, layout 
   ctx.font = "500 24px Jost, sans-serif";
   ctx.fillText([event.dateLabel, from && t("dari {name}", { name: from })].filter(Boolean).join("   ·   "), W / 2, top + 148, W - pad * 2);
   if (event.hashtag) { ctx.fillStyle = sty.line === "#3A302C" ? sty.sub : sty.line; ctx.fillText(event.hashtag, W / 2, top + 192, W - pad * 2); }
-  return toBlob(canvas);
+  return canvas;
 }
 
 /* ---------- themed frame: one ornament set per card theme (event.theme.name) ---------- */
@@ -383,7 +390,7 @@ export async function frameSample(id, event) {
 export const looks = () => [["none", t("Asal")], ["warm", t("Hangat")], ["bw", t("Hitam putih")], ["film", t("Filem")]];
 
 // Pixel maths instead of ctx.filter: older iPhones ignore ctx.filter.
-function applyLook(ctx, w, h, look) {
+export function applyLook(ctx, w, h, look) {
   if (look === "none") return;
   const data = ctx.getImageData(0, 0, w, h);
   const d = data.data;

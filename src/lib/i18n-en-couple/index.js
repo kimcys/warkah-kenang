@@ -9,4 +9,6 @@ import account from "./account.js";
 import billing from "./billing.js";
 import tools from "./tools.js";
 import reports from "./reports.js";
-export default { ...settings, ...editor, ...freePlan, ...navigation, ...setup, ...admin, ...account, ...billing, ...tools, ...reports };
+import ownerRedesign from "./owner-redesign.js";
+import dashboardRedesign from "./dashboard-redesign.js";
+export default { ...settings, ...editor, ...freePlan, ...navigation, ...setup, ...admin, ...account, ...billing, ...tools, ...reports, ...ownerRedesign, ...dashboardRedesign };

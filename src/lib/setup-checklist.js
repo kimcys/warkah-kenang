@@ -39,7 +39,7 @@ export function setupChecklist({ event, settings = {}, memories = null, go, edit
       : t("Hantar satu gambar ujian dengan kapsyen melalui aliran tetamu biasa. Kandungan contoh tidak dikira.");
     const viewTest = status.test ? h("button", { type: "button", "data-setup-focus": "test-view", onclick: () => {
       if (!saveSetup(storage, event.slug, { testViewedFor: status.testFor })) { error = t("Kemajuan belum disimpan. Storan pelayar tidak tersedia atau penuh. Cuba lagi selepas membenarkan storan."); draw(); return; }
-      openMemoryViewer({ list: [status.test], onClose: () => { draw(); root.querySelector('[data-setup-focus="test-view"]')?.focus(); } });
+      openMemoryViewer({ list: [status.test], event, onClose: () => { draw(); root.querySelector('[data-setup-focus="test-view"]')?.focus(); } });
     } }, t("Lihat gambar dan kapsyen ujian")) : null;
     const television = tvFingerprint(event, settings);
     const tvUse = h("fieldset", { class: "setup-tv-choice" }, h("legend", {}, t("Adakah anda mahu menggunakan skrin majlis?")),

@@ -1,4 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
+import { readFileSync } from "node:fs";
+import { publicAssetCleanup } from "./scripts/public-asset-policy.mjs";
 
 // Single-page app: every /<slug>/... path serves index.html (see firebase.json rewrites).
 // With VITE_API=1 the new API runs next to the app: in development /api and /media are proxied to the API Worker
@@ -10,6 +12,7 @@ export default defineConfig(({ mode }) => {
   // presents the target's origin, which is what the browser's own origin will be once the app and API share one host.
   const viaProxy = { target, changeOrigin: true, configure: (proxy) => proxy.on("proxyReq", (req) => { if (req.getHeader("origin")) req.setHeader("origin", target); }) };
   return {
+    plugins:[publicAssetCleanup(JSON.parse(readFileSync(new URL("./src/lib/site-photos.json",import.meta.url),"utf8")))],
     server: { host: true, port: 5180, proxy: env.VITE_API ? {
       "/api": viaProxy, "/media": viaProxy,
       // Website photos also live in R2. A public photo host can be used for frontend-only previews.

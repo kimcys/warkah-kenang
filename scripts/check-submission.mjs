@@ -1,0 +1,57 @@
+// HTTP fixtures + actual JPEG/media files; no backend/customer writes. Real recorders are tested separately.
+import assert from'node:assert/strict';import{readFile,mkdir,writeFile}from'node:fs/promises';import{installFixture}from'./design-review/fixture.mjs';
+const{chromium}=await import(process.env.WARKAH_PLAYWRIGHT_MODULE||'playwright'),base=process.env.SUBMISSION_BASE||'http://127.0.0.1:5186',out=process.env.SUBMISSION_OUT||'/private/tmp/warkah-step07/browser';await mkdir(out,{recursive:true});
+const clip=(await readFile('/private/tmp/warkah-step04/browser/recorded-clip.webm')).toString('base64'),voice=(await readFile('/private/tmp/warkah-step04/browser/recorded-voice.webm')).toString('base64');
+const browser=await chromium.launch({headless:true,executablePath:process.env.WARKAH_CHROME}),checks=[],states=[];
+async function setup({type='message',scenario='pending',reduced=true,width=390,lang='ms',large=false}={}){
+ const c=await browser.newContext({viewport:{width,height:1000},reducedMotion:reduced?'reduce':'no-preference'});await c.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());await c.addInitScript(({lang,large,scenario})=>{localStorage.setItem('kenang-lang',lang);localStorage.setItem('kenang-text',large?'large':'normal');localStorage.setItem('kenang-sound','off');window.__ceremonies=0;new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1&&n.classList.contains('ps'))window.__ceremonies++;}).observe(document,{childList:true,subtree:true});if(scenario==='storage'){const original=indexedDB.open.bind(indexedDB);indexedDB.open=(name,...args)=>{if(name==='kenang-outbox')throw new DOMException('Denied','SecurityError');return original(name,...args);};}},{lang,large,scenario});
+ await installFixture(c);const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));let requests=[],accepted=new Set(),once=false;
+ await c.route('**/api/e/review-event/memories',async r=>{
+  if(r.request().method()!=='POST')return r.fallback();const form=await new Request(r.request().url(),{method:'POST',headers:r.request().headers(),body:r.request().postDataBuffer()}).formData();const fields=Object.fromEntries([...form].filter(([k])=>k!=='file'));requests.push({...fields,bytes:form.get('file')?.size||0});
+  if(['queued','storage'].includes(scenario))return r.abort('failed');
+  if(scenario==='closed')return r.fulfill({status:403,json:{error:'uploads_closed'}});
+  if(scenario==='lost'&&!once){once=true;accepted.add(fields.clientId);return r.abort('failed');}
+  accepted.add(fields.clientId);return r.fulfill({status:201,json:{memory:{id:'receipt-'+fields.clientId,status:scenario==='published'||scenario==='private'?'approved':scenario==='hidden'?'rejected':'pending',private:fields.private==='1'},...(scenario==='ended'?{eventClosed:true}:{})}});
+ });
+ await p.goto(base+'/review-event/create');await p.getByRole('heading',{name:lang==='ms'?'Cipta kenangan':'Create a memory',exact:true}).waitFor();
+ await p.evaluate(async({type,clip,voice,scenario})=>{
+  const url=performance.getEntriesByType('resource').find(e=>new URL(e.name).pathname==='/src/lib/capture-session.js').name;const{captureSession}=await import(url),{getEvent}=await import(performance.getEntriesByType('resource').find(e=>new URL(e.name).pathname==='/src/lib/events.js').name),{renderFrame}=await import('/src/lib/frames.js');const s=captureSession('review-event',{}),event=getEvent('review-event');
+  let blob=null,photos=[];if(['photo','strip'].includes(type)){const image=await(await fetch('/demo-media/cake.webp')).blob();const bitmap=await createImageBitmap(image),canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;canvas.getContext('2d').drawImage(bitmap,0,0);bitmap.close();photos=[canvas.toDataURL('image/jpeg')];blob=await renderFrame(type==='strip'?'strip-film':'polaroid',{photos,event,layout:'1'});}
+  if(['video','boomerang','voice'].includes(type))blob=new Blob([Uint8Array.from(atob(type==='voice'?voice:clip),s=>s.charCodeAt(0))],{type:type==='voice'?'audio/webm':'video/webm'});
+  Object.assign(s.state,{type,photos,blob,name:'Guest 林 தமிழ்',message:'Full caption 林 தமிழ்',captions:['video','boomerang','voice'].includes(type)?'Separate approximate text':'',frame:type==='strip'?'strip-film':'polaroid',tone:'cream',stripCount:1,stripLayout:'1',private:false,look:'none',stickers:[],onPhoto:false,clientId:null,presentationId:null,captureReceived:false});s.view='review';
+  const {go}=await import(document.querySelector('script[type=module][src*="main.js"]').src);go('/review-event/create');
+ },{type,clip,voice,scenario});
+ await p.locator('.wk-memory-review-page').waitFor();if(large)await p.addStyleTag({content:'html{font-size:200%!important}'});await p.evaluate(()=>document.fonts.ready);
+ if(scenario==='private')await p.getByRole('checkbox',{name:lang==='ms'?'Untuk pengantin sahaja':'For the couple only',exact:true}).check();
+ return{c,p,errors,requests,accepted};
+}
+async function settle(p){await p.waitForTimeout(450);await p.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})));});}
+async function send(p,type){if(await p.locator('#consent-box').count())await p.locator('#consent-box').check();await p.getByRole('button',{name:type==='message'?'Hantar ucapan':'Hantar',exact:true}).click();}
+try{
+ if(!process.env.SUBMISSION_LAYOUT_ONLY){
+ for(const type of['photo','strip','boomerang','video','message','voice'])for(const reduced of[false,true]){
+  const scenario=['video','voice'].includes(type)?'private':'pending';const{c,p,errors,requests}=await setup({type,scenario,reduced});assert.equal(await p.locator('.wk-review-preview .wk-memory-card').count(),1);await send(p,type);try{await p.locator('.ty-status.done').waitFor({timeout:8000});}catch(err){console.log(JSON.stringify({type,reduced,errors,requests,body:await p.locator('body').innerText()}));await settle(p);await p.screenshot({path:out+'/debug.png',fullPage:true});throw err;}assert.equal(requests.length,1);assert.equal(requests[0].type,type);assert.equal(requests[0].message,'Full caption 林 தமிழ்');if(scenario==='private')assert.equal(requests[0].private,'1');
+  if(!reduced){await p.locator('.wk-result-skip').waitFor();if(type==='photo'){assert.equal(await p.getByRole('button',{name:'Langkau animasi',exact:true}).evaluate(el=>el===document.activeElement),true);await p.keyboard.press('Enter');}else await p.waitForTimeout(2050);assert.equal(await p.evaluate(()=>window.__ceremonies),1);if(['photo','strip'].includes(type))assert.equal(await p.locator('.ty-print').evaluate(e=>e.classList.contains('developing')),true);}else assert.equal(await p.evaluate(()=>window.__ceremonies),0);
+  await p.getByRole('button',{name:'EN',exact:true}).click();await p.locator('.ty-status.done').waitFor();assert.equal(await p.evaluate(()=>window.__ceremonies),reduced?0:1);assert.equal(requests.length,1);if(['photo','strip'].includes(type))assert.equal(await p.locator('.ty-print').evaluate(el=>el.classList.contains('pre')),false);assert.deepEqual(errors,[]);if(!reduced){await settle(p);await p.screenshot({path:`${out}/${type}-received.png`,fullPage:true});}await c.close();
+ }
+ checks.push('Six types × normal/reduced motion: shared reviews, private API form, receipt-only ceremony once, keyboard skip, photo/strip developing, and language remount without another send/ceremony');
+ for(const scenario of['queued','storage','closed','lost','published','hidden','ended']){
+  const{c,p,errors,requests,accepted}=await setup({type:'message',scenario});await send(p,'message');await p.locator('.ty-actions button').first().waitFor({state:'visible'});await p.waitForFunction(()=>document.querySelector('.wk-result-page')?.getAttribute('aria-busy')==='false');
+  if(['queued','storage','closed','lost'].includes(scenario)){assert.equal(await p.evaluate(()=>window.__ceremonies),0);assert.equal(await p.locator('.ty-status.done').count(),0);}
+  if(scenario==='storage')assert.match(await p.locator('.ty-extra').innerText(),/Salinan tidak dapat disimpan/);
+  if(scenario==='closed')assert.equal(await p.locator('.wk-result-page').getAttribute('data-result-state'),'blocked');
+  if(scenario==='lost'){
+   await p.evaluate(()=>{const now=Date.now;Date.now=()=>now()+25000;});await p.locator('.upload-recovery').evaluate(el=>el.refresh());const id=requests[0].clientId;await p.getByRole('button',{name:'Cuba hantar semula',exact:true}).click();await p.locator('.ty-status.done').waitFor();assert.equal(requests.length,2);assert.equal(requests[1].clientId,id);assert.equal(accepted.size,1);
+  }
+  if(scenario==='queued'){
+   await p.getByRole('button',{name:'Ubah sebagai kenangan baharu',exact:true}).first().click();await p.getByRole('button',{name:'Cipta salinan baharu',exact:true}).click();await p.locator('.wk-memory-review-page').waitFor();await p.locator('textarea').first().fill('Intentional new caption');await send(p,'message');await p.waitForFunction(()=>document.querySelector('.wk-result-page')?.getAttribute('aria-busy')==='false');assert.notEqual(requests[1].clientId,requests[0].clientId);assert.equal(requests[0].message,'Full caption 林 தமிழ்');assert.equal(requests[1].message,'Intentional new caption');
+  }
+  if(['published','hidden','ended'].includes(scenario))assert.equal(await p.locator('.wk-result-page').getAttribute('data-result-state'),({published:'published',hidden:'hidden',ended:'closed'})[scenario]);assert.deepEqual(errors,[]);await settle(p);await p.screenshot({path:`${out}/${scenario}.png`,fullPage:true});await c.close();
+ }
+ checks.push('Queued, unpersisted storage failure, permanent closed, published/hidden/closed receipts; lost response retries same ID; intentional new-copy edit gets a new ID and leaves original caption intact');
+ }
+ for(const width of[390,1440])for(const lang of['ms','en'])for(const large of[false,true])for(const reduced of[false,true]){
+  const type=['photo','strip','video','voice','message','boomerang'][states.length%6],{c,p,errors}=await setup({width,lang,large,reduced,type});await p.locator('textarea').first().fill('Long caption 林 தமிழ். '.repeat(18));const overflow=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);if(overflow>1){console.log(JSON.stringify({width,lang,large,type,overflow,nodes:await p.evaluate(()=>[...document.querySelectorAll('.wk-memory-review-page *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>({tag:e.tagName,cls:e.className,text:e.textContent.slice(0,40),right:e.getBoundingClientRect().right})).slice(0,12))}));await settle(p);await p.screenshot({path:out+'/overflow.png',fullPage:true});}assert.ok(overflow<=1);assert.deepEqual(errors,[]);states.push({width,lang,large,reduced,type});if(!reduced&&!large){await settle(p);await p.screenshot({path:`${out}/${width}-${lang}-review.png`,fullPage:true});}await c.close();
+ }
+ await writeFile(out+'/results.json',JSON.stringify({fixtureOnly:true,actualRecordedFixtureMedia:true,mockedReceipts:true,backendWrites:false,ceremonyCases:12,stateJourneys:7,states,checks},null,2));console.log(JSON.stringify({cases:process.env.SUBMISSION_LAYOUT_ONLY?0:12,journeys:process.env.SUBMISSION_LAYOUT_ONLY?0:7,states:states.length,checks,out}));
+}finally{await browser.close();}

@@ -1,3 +1,4 @@
+import {venuePublic} from '../lib/venue-reading.js';
 import { managementTrail } from "../lib/management-trail.js";
 import { managementReturnPath } from "../lib/dashboard-navigation.js";
 import { h, icon, toast } from "../lib/dom.js";
@@ -13,10 +14,19 @@ const MY = 8 * HOUR;   // Malaysia time (UTC+8), also for guests who open the li
 const hourLabel = (hour) => `${hour % 12 || 12}${hour < 12 ? "am" : "pm"}`;
 const dayLabel = (day) => new Date(day * 24 * HOUR - MY + 12 * HOUR).toLocaleDateString(getLang() === "en" ? "en-MY" : "ms-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" });
 
-export function report({ event, slug, go }) {
-  const body = h("div", { class: "report" }, h("p", { class: "muted center" }, t("Menyediakan laporan…")));
+export function report({ event, slug, go,mount }) {
+  let alive=true;mount?.(()=>{alive=false;});
+  const v3 = slug === "demo";   // the accepted redesign (one report card: stats, bar charts, link) is for the demo only
+  const link = `${location.origin}/${slug}/report`;
+  const share = async () => {
+    if (navigator.share) { try { await navigator.share({ title: t("Laporan kenangan {names}", { names: `${event.couple.first} & ${event.couple.second}` }), url: link }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+    try{if(!navigator.clipboard?.writeText)throw new Error("clipboard_unavailable");await navigator.clipboard.writeText(link);toast(t("Pautan disalin"));}catch{toast(t("Pilih dan salin pautan laporan yang dipaparkan."));}
+  };
+  const copyLink = async () => { try{if(!navigator.clipboard?.writeText)throw new Error("clipboard_unavailable");await navigator.clipboard.writeText(link);toast(t("Pautan disalin"));}catch{toast(t("Pilih dan salin pautan laporan yang dipaparkan."));} };
+  const body = h("div", { class: v3 ? "v3-rp-body" : "report" }, h("p", { class: "muted center" }, t("Menyediakan laporan…")));
 
-  getStore().listMemories(slug, { status: "approved" }).then((all) => {
+  getStore().listMemories(slug, { status: "approved" }).then((rows) => {
+    if(!alive)return;const all=venuePublic(rows);
     const guestItems = all.filter((m) => m.source !== "couple");
     const count = (...types) => guestItems.filter((m) => types.includes(m.type)).length;
     const guests = new Map();
@@ -54,6 +64,44 @@ export function report({ event, slug, go }) {
     const maxBar = Math.max(1, ...series.map(([, n]) => n));
     const labelEvery = Math.ceil(series.length / 8);
 
+    if (v3) {
+      const kinds = [[t("Foto & jalur"), count("photo", "strip")], [t("Ucapan"), count("message")], [t("Video & boomerang"), count("video", "boomerang")], [t("Nota suara"), count("voice")]].filter(([, n]) => n);
+      const maxKind = Math.max(1, ...kinds.map(([, n]) => n));
+      const lang = getLang() === "en";
+      const bigStat = (n, label) => h("div", { class: "v3-stat v3-rp-stat" }, h("b", {}, String(n)), h("span", {}, label));
+      body.replaceChildren(
+        h("div", { class: "v3-rp-stats" }, bigStat(guests.size, lang ? "Guests" : "Tetamu"), bigStat(guestItems.length, lang ? "Memories" : t("Kenangan")), bigStat(reactionCount, topEmoji ? t("Reaksi {e}", { e: topEmoji }) : t("Reaksi")), bigStat(count("voice"), t("Nota suara"))),
+        h("div", { class: "v3-rp-charts" },
+          h("section", { class: "v3-rp-sec" },
+            h("div", { class: "v3-rp-sechead" }, h("h3", { class: "v3-t-h3" }, perDay ? t("Mengikut hari") : t("Mengikut jam")), peakText ? h("span", { class: "v3-t-meta" }, t("Paling meriah {x}", { x: peakText })) : null),
+            series.length
+              ? h("div", {},
+                  h("div", { class: "v3-rp-bars", role: "img", "aria-label": t("Carta bar kenangan {by}. Kemuncak {x}, {n} kenangan.", { by: perDay ? t("mengikut hari") : t("mengikut jam"), x: peakText, n: peak[1] }) },
+                    series.map(([k, n]) => h("div", { class: `v3-rp-col${n === peak[1] ? " peak" : ""}`, title: `${labelOf(k)}: ${n}` }, h("b", {}, n ? String(n) : ""), h("i", { style: `height:${Math.max(n ? 4 : 1, (n / maxBar) * 100)}%` })))),
+                  h("div", { class: "v3-rp-axis" }, series.map(([k], i) => h("span", {}, i % labelEvery === 0 ? labelOf(k) : ""))))
+              : h("p", { class: "v3-t-body" }, t("Belum ada kenangan.")),
+            span ? h("p", { class: "v3-t-meta" }, t("Kenangan masuk antara {x}", { x: span })) : null),
+          h("section", { class: "v3-rp-sec" },
+            h("h3", { class: "v3-t-h3" }, t("Mengikut jenis")),
+            kinds.length ? kinds.map(([label, n]) => h("div", { class: "v3-rp-kind" }, h("span", {}, label), h("div", { class: "v3-progress" }, h("i", { style: `width:${Math.round((n / maxKind) * 100)}%` })), h("b", {}, String(n)))) : h("p", { class: "v3-t-body" }, t("Belum ada kenangan.")))),
+        top.length || liked.length ? h("div", { class: "v3-rp-charts" },
+          h("section", { class: "v3-rp-sec" },
+            h("h3", { class: "v3-t-h3" }, t("Penyumbang teratas")),
+            top.length ? top.map((g, i) => h("div", { class: "v3-rp-top" }, h("span", { class: "v3-rp-rank" }, String(i + 1)), h("strong", {}, g.name), h("span", { class: "v3-t-meta" }, t("{n} kenangan", { n: g.n }) + (g.likes ? t(" · {n} reaksi", { n: g.likes }) : "")))) : h("p", { class: "v3-t-body" }, t("Belum ada penyumbang."))),
+          h("section", { class: "v3-rp-sec" },
+            h("h3", { class: "v3-t-h3" }, t("Paling disukai")),
+            liked.length
+              ? h("div", { class: "v3-rp-fav" }, liked.slice(0, 4).map((m) => h("figure", {},
+                  m.type === "photo" || m.type === "strip" ? h("img", { src: m.mediaUrl, alt: "", loading: "lazy" })
+                    : m.type === "video" || m.type === "boomerang" ? h("video", { src: m.mediaUrl, muted: true, playsinline: true, preload: "metadata" })
+                    : h("blockquote", {}, `“${(m.message || "").slice(0, 90)}${(m.message || "").length > 90 ? "…" : ""}”`),
+                  h("figcaption", {}, `${m.name || t("Tetamu")} · `, [...REACTIONS, ...LEGACY_REACTIONS].filter((e) => m.reactions?.[e]).map((e) => `${e}${m.reactions[e]}`).join(" "))))) : h("p", { class: "v3-t-body" }, t("Belum ada reaksi.")))) : null,
+        h("section", { class: "v3-rp-link no-print" },
+          h("label", { for: "v3-rp-lnk" }, t("Pautan laporan")),
+          h("div", { class: "v3-rp-linkrow" }, h("input", { id: "v3-rp-lnk", class: "v3-input", type: "text", readonly: true, value: link }), h("button", { type: "button", class: "v3-btn v3-btn-secondary", onclick: copyLink }, icon("copy"), t("Salin pautan"))),
+          h("span", { class: "v3-t-meta" }, t("Sesiapa yang ada pautan boleh melihat ringkasan ini. Foto peribadi tidak dipaparkan."))));
+      return;
+    }
     body.replaceChildren(
       h("section", { class: "rstrip" },
         stat(guests.size, getLang() === "en" ? "Guests" : "Tetamu"), stat(guestItems.length, getLang() === "en" ? "Memories" : t("Kenangan")), stat(reactionCount, topEmoji ? t("Reaksi {e}", { e: topEmoji }) : t("Reaksi")), stat(count("voice"), t("Suara"))),
@@ -83,9 +131,21 @@ export function report({ event, slug, go }) {
   }).catch((err) => { console.error(err); body.replaceChildren(h("p", { class: "muted center" }, t("Laporan tidak dapat disediakan."))); });
 
   const left = daysLeft(event);
-  const link = `${location.origin}/${slug}/report`;
   const dateLong = (() => { try { return new Date(`${event.date}T12:00:00+08:00`).toLocaleDateString(getLang() === "en" ? "en-MY" : "ms-MY", { day: "numeric", month: "long", year: "numeric" }); } catch { return event.dateLabel; } })();
-  return h("main", { class: "page reportpage" },
+  if (v3) return h("main", { class: "page reportpage wk-ui wk-tool-page v3-rp" },
+    managementTrail({ slug, go, current: t("Laporan kenangan"), tab: new URLSearchParams(location.search).get("returnTab") || (new URLSearchParams(location.search).has("setup") ? "persediaan" : "ringkasan") }),
+    h("header", { class: "v3-rp-head no-print" }, h("h1", {}, t("Laporan kenangan")),
+      h("div", { class: "v3-rp-actions" }, langLinks(),
+        h("button", { type: "button", class: "v3-btn v3-btn-secondary", onclick: share }, icon("share"), t("Kongsi")),
+        h("button", { type: "button", class: "v3-btn v3-btn-primary", onclick: () => window.print() }, icon("print"), t("Cetak")))),
+    h("article", { class: "v3-card v3-rp-card" },
+      h("div", { class: "v3-rp-title" },
+        h("span", { class: "v3-eyebrow" }, t("Laporan Kenangan")),
+        h("h2", {}, `${event.couple.first} & ${event.couple.second}`),
+        h("span", { class: "v3-t-body v3-rp-date" }, dateLong),
+        left !== null ? h("span", { class: "v3-t-meta" }, t("Pautan ini aktif {n} hari lagi.", { n: left })) : null),
+      body));
+  return h("main", { class: "page reportpage wk-ui wk-tool-page" },
     managementTrail({ slug, go, current: t("Laporan kenangan"), tab: new URLSearchParams(location.search).get("returnTab") || (new URLSearchParams(location.search).has("setup") ? "persediaan" : "ringkasan") }),
     h("header", { class: "bar no-print" }, h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(managementReturnPath(slug, { returnTo: new URLSearchParams(location.search).get("returnTo"), returnTab: new URLSearchParams(location.search).get("returnTab"), setup: new URLSearchParams(location.search).has("setup") })) }, icon("back")), h("h1", {}, t("Laporan kenangan")), langLinks()),
     h("section", { class: "rhead" },
@@ -96,9 +156,9 @@ export function report({ event, slug, go }) {
       h("div", { class: "rbtns no-print" },
         h("button", { class: "btn light slim", onclick: async () => {
           if (navigator.share) { try { await navigator.share({ title: t("Laporan kenangan {names}", { names: `${event.couple.first} & ${event.couple.second}` }), url: link }); return; } catch (e) { if (e?.name === "AbortError") return; } }
-          await navigator.clipboard?.writeText(link); toast(t("Pautan disalin"));
+          try{if(!navigator.clipboard?.writeText)throw new Error("clipboard_unavailable");await navigator.clipboard.writeText(link);toast(t("Pautan disalin"));}catch{toast(t("Pilih dan salin pautan laporan yang dipaparkan."));}
         } }, icon("share"), t("Kongsi")),
-        h("button", { class: "btn light slim", onclick: () => window.print() }, icon("download"), t("Cetak")))),
+        h("button", { class: "btn light slim", onclick: () => window.print() }, icon("download"), t("Cetak")),h("input",{type:"text",readonly:true,value:link,"aria-label":t("Pautan laporan")}))),
     body
   );
 }

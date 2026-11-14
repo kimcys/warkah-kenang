@@ -1,0 +1,98 @@
+/* Adapted from Stage 11. Presentation only; no prototype runtime/state or fixed event settings.
+ * Utilities are tw- prefixed; component selectors require .wk-ui. Frame data names use canonical IDs.
+ * Global reduced-motion/focus rules were removed; see redesign.css and the existing preference helpers.
+ */
+@layer components {
+  /* ---------- shell ---------- */
+  .wk-ui.wk-guest      { @apply tw-min-h-screen tw-bg-paper tw-text-ink tw-font-sans tw-text-body; }
+  .wk-ui .wk-header     { @apply tw-flex tw-flex-wrap tw-items-center tw-gap-3 tw-px-6 tw-py-2.5 tw-min-h-16 tw-border-b tw-border-line tw-bg-paper max-md:tw-px-3; }
+  .wk-ui .wk-ctx        { @apply tw-flex tw-flex-wrap tw-items-baseline tw-gap-x-1.5 tw-text-caption tw-font-normal tw-text-ink-2; }
+  .wk-ui .wk-ctx-names  { @apply tw-font-serif tw-text-[1.0625rem] tw-font-semibold tw-text-ink; }
+  .wk-ui .wk-seg        { @apply tw-inline-flex tw-overflow-hidden tw-rounded-full tw-border tw-border-line-gold; }
+  .wk-ui .wk-seg > button { @apply tw-min-w-11 tw-min-h-target tw-bg-sheet tw-text-caption tw-font-bold [&+button]:tw-border-l [&+button]:tw-border-line-gold aria-pressed:tw-bg-maroon aria-pressed:tw-text-paper; }
+  .wk-ui .wk-offline    { @apply tw-px-6 tw-py-2.5 tw-bg-ink tw-text-paper tw-text-support max-md:tw-px-3.5; }
+  .wk-ui .wk-badge-out  { @apply tw-inline-flex tw-items-center tw-gap-1.5 tw-min-h-10 tw-px-3 tw-rounded-full tw-border tw-border-gold tw-bg-status-wait-bg tw-text-status-wait tw-text-caption tw-font-bold; }
+
+  /* ---------- controls ---------- */
+  .wk-ui .wk-btn        { @apply tw-inline-flex tw-items-center tw-justify-center tw-gap-1.5 tw-min-h-target tw-min-w-11 tw-px-3.5 tw-rounded-card tw-border tw-border-line-control tw-bg-sheet tw-font-semibold tw-text-ink aria-disabled:tw-opacity-50 aria-disabled:tw-cursor-not-allowed; }
+  .wk-ui .wk-btn-primary{ @apply tw-inline-flex tw-items-center tw-justify-center tw-gap-2 tw-min-h-[3.25rem] tw-px-5 tw-rounded-card tw-bg-maroon tw-text-paper tw-font-bold hover:tw-bg-maroon-press aria-disabled:tw-bg-[#C9A9A2] aria-disabled:tw-cursor-not-allowed; }
+  .wk-ui .wk-btn-danger { @apply tw-inline-flex tw-items-center tw-justify-center tw-gap-2 tw-min-h-[3.25rem] tw-px-5 tw-rounded-card tw-bg-maroon tw-text-paper tw-font-bold hover:tw-bg-maroon-press aria-disabled:tw-bg-[#C9A9A2] aria-disabled:tw-cursor-not-allowed tw-bg-status-bad; }
+  .wk-ui .wk-link       { @apply tw-inline-flex tw-items-center tw-min-h-target tw-min-w-11 tw-px-2 tw-font-semibold tw-text-maroon tw-underline tw-underline-offset-[3px]; }
+  .wk-ui .wk-field      { @apply tw-flex tw-flex-col tw-gap-1.5; }
+  .wk-ui .wk-field > label { @apply tw-font-bold; }
+  .wk-ui .wk-input      { @apply tw-w-full tw-min-h-control tw-px-3 tw-py-2.5 tw-rounded-card tw-border tw-border-line-control tw-bg-sheet; }
+  .wk-ui .wk-hint       { @apply tw-flex tw-justify-between tw-gap-2.5 tw-text-caption tw-font-normal tw-text-ink-2 [overflow-wrap:anywhere]; }
+  .wk-ui .wk-radio-card { @apply tw-flex tw-items-start tw-gap-3 tw-w-full tw-p-3.5 tw-text-left tw-rounded-overlay tw-border tw-border-line-control tw-bg-sheet aria-checked:tw-border-maroon aria-checked:tw-bg-maroon-tint aria-checked:tw-shadow-[inset_0_0_0_2px_#6B2119]; }
+  .wk-ui .wk-chip       { @apply tw-inline-flex tw-items-center tw-min-h-[22px] tw-px-2 tw-rounded-full tw-text-caption tw-font-bold tw-w-max tw-max-w-full; }
+  .wk-ui .wk-chip-ok    { @apply tw-inline-flex tw-items-center tw-min-h-[22px] tw-px-2 tw-rounded-full tw-text-caption tw-font-bold tw-w-max tw-max-w-full tw-bg-status-ok-bg tw-text-status-ok; }
+  .wk-ui .wk-chip-wait  { @apply tw-inline-flex tw-items-center tw-min-h-[22px] tw-px-2 tw-rounded-full tw-text-caption tw-font-bold tw-w-max tw-max-w-full tw-bg-status-wait-bg tw-text-status-wait; }
+  .wk-ui .wk-chip-bad   { @apply tw-inline-flex tw-items-center tw-min-h-[22px] tw-px-2 tw-rounded-full tw-text-caption tw-font-bold tw-w-max tw-max-w-full tw-bg-status-bad-bg tw-text-status-bad; }
+  .wk-ui .wk-chip-info  { @apply tw-inline-flex tw-items-center tw-min-h-[22px] tw-px-2 tw-rounded-full tw-text-caption tw-font-bold tw-w-max tw-max-w-full tw-bg-status-info-bg tw-text-status-info; }
+  .wk-ui .wk-chip-muted { @apply tw-inline-flex tw-items-center tw-min-h-[22px] tw-px-2 tw-rounded-full tw-text-caption tw-font-bold tw-w-max tw-max-w-full tw-bg-status-muted-bg tw-text-status-muted; }
+  .wk-ui .wk-banner     { @apply tw-flex tw-flex-col tw-gap-1 tw-px-3.5 tw-py-3 tw-rounded-card; }
+  .wk-ui .wk-note       { @apply tw-px-2.5 tw-py-2 tw-rounded-control tw-border tw-border-dashed tw-border-gold tw-text-caption tw-font-normal tw-text-ink-2; }
+  .wk-ui .wk-toast      { @apply tw-fixed tw-left-1/2 tw-bottom-24 tw-z-toast tw--translate-x-1/2 tw-max-w-[min(92vw,28rem)] tw-px-4 tw-py-2.5 tw-rounded-card tw-bg-ink tw-text-paper tw-text-support tw-font-semibold; }
+
+  /* ---------- memory card (photo · strip · boomerang · video) ---------- */
+  .wk-ui .wk-card        { @apply tw-flex tw-flex-col tw-gap-2.5 tw-min-w-0; }
+  .wk-ui .wk-card-frame  { @apply tw-relative tw-flex tw-flex-col tw-shadow-raised; }
+  .wk-ui .wk-card-frame[data-frame="polaroid"] { @apply tw-bg-frame-polaroid tw-text-maroon tw-px-3.5 tw-pt-3.5 tw-rounded; }
+  .wk-ui .wk-card-frame[data-frame="minimal"]  { @apply tw-bg-frame-minimal tw-p-2 tw-rounded-[3px]; }
+  .wk-ui .wk-card-frame[data-frame="songket"]  { @apply tw-p-3.5 tw-rounded-[3px] tw-bg-[repeating-linear-gradient(45deg,#6B2119_0_6px,#B98A3E_6px_9px,#6B2119_9px_15px)]; }
+  .wk-ui .wk-card-frame[data-frame="botani"]{ @apply tw-bg-frame-botanical tw-p-3.5 tw-rounded-[3px]; }
+  .wk-ui .wk-card-frame[data-frame="marun"]   { @apply tw-bg-frame-maroon tw-p-3.5 tw-rounded-[3px]; }
+  .wk-ui .wk-card-frame[data-frame="custom"],
+  .wk-ui .wk-ui .wk-card-frame[data-frame="none"],
+  .wk-ui .wk-ui .wk-card-frame[data-frame="baked"]    { @apply tw-rounded-card tw-overflow-hidden; }
+  .wk-ui .wk-card-media  { @apply tw-relative tw-overflow-hidden tw-bg-camera tw-aspect-memory; }
+  .wk-ui .wk-card-media > img, .wk-ui .wk-ui .wk-card-media > video { @apply tw-block tw-size-full tw-object-cover; }
+  .wk-ui .wk-card-overlay{ @apply tw-absolute tw-inset-0 tw-pointer-events-none tw-bg-[length:100%_100%] tw-bg-no-repeat; } /* custom PNG, 4:5 */
+  .wk-ui .wk-card-type   { @apply tw-absolute tw-left-2 tw-top-2 tw-inline-flex tw-items-center tw-gap-1 tw-min-h-6 tw-px-2 tw-rounded-full tw-bg-camera/75 tw-text-paper tw-text-caption tw-font-bold; }
+  .wk-ui .wk-card-sub    { @apply tw-absolute tw-inset-x-[6%] tw-bottom-[6%] tw-m-0 tw-px-2.5 tw-py-1.5 tw-rounded-control tw-bg-black/80 tw-text-white tw-text-center tw-text-[0.9375rem] tw-leading-snug; }
+  .wk-ui .wk-card-foot   { @apply tw-flex tw-flex-col tw-items-center tw-justify-center tw-min-h-16 tw-py-2 tw-text-center tw-leading-tight; } /* Let names wrap and grow with the existing A+ preference. */
+  .wk-ui .wk-card-foot .names { @apply tw-font-serif tw-font-semibold tw-text-[1.375rem]; }
+  .wk-ui .wk-card-foot .event { @apply tw-text-caption tw-tracking-[.1em]; }
+  .wk-ui .wk-card-controls { @apply tw-flex tw-flex-wrap tw-items-center tw-gap-1.5; }
+  .wk-ui .wk-card-controls > button { @apply tw-inline-flex tw-items-center tw-justify-center tw-gap-1.5 tw-min-h-target tw-min-w-11 tw-px-3.5 tw-rounded-card tw-border tw-border-line-control tw-bg-sheet tw-font-semibold tw-text-ink aria-disabled:tw-opacity-50 aria-disabled:tw-cursor-not-allowed tw-min-h-target tw-rounded-control tw-text-support aria-pressed:tw-bg-ink aria-pressed:tw-text-paper; }
+  .wk-ui .wk-card-from   { @apply tw-text-support tw-text-ink-2; }
+  .wk-ui .wk-card-from b { @apply tw-text-ink; }
+  .wk-ui .wk-card-caption{ @apply tw-m-0 tw-whitespace-pre-line [overflow-wrap:anywhere] tw-leading-relaxed; } /* render only when non-empty */
+  .wk-ui .wk-card.is-thumb .wk-card-caption { @apply tw-line-clamp-2 tw-text-support; }
+  .wk-ui .wk-card-transcript > summary { @apply tw-min-h-target tw-flex tw-items-center tw-font-semibold tw-cursor-pointer; }
+  .wk-ui .wk-wish        { @apply tw-flex tw-flex-col tw-justify-between tw-gap-2.5 tw-p-5 tw-rounded-control tw-bg-cream tw-border tw-border-line tw-min-h-48; }
+  .wk-ui .wk-wish-text   { @apply tw-m-0 tw-font-serif tw-text-2xl tw-leading-snug tw-whitespace-pre-line [overflow-wrap:anywhere]; }
+  .wk-ui .wk-voice       { @apply tw-flex tw-flex-col tw-gap-2.5 tw-p-4 tw-rounded-control tw-bg-sheet tw-border tw-border-line; }
+
+  /* ---------- gallery / viewer ---------- */
+  .wk-ui .wk-filter      { @apply tw-min-h-target tw-px-3.5 tw-rounded-full tw-border tw-border-line-control tw-bg-sheet tw-font-semibold aria-pressed:tw-bg-maroon aria-pressed:tw-text-paper aria-pressed:tw-border-maroon; }
+  .wk-ui .wk-gallery     { @apply tw-grid tw-gap-5 tw-items-start tw-grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] max-md:tw-grid-cols-2 max-md:tw-gap-3; }
+  .wk-ui .wk-gallery-item{ @apply tw-relative tw-flex tw-flex-col tw-gap-1.5 tw-p-2 tw-rounded-card tw-bg-sheet tw-shadow-[inset_0_0_0_1px_#E6DACB]; }
+  .wk-ui .wk-gallery-open{ @apply tw-absolute tw-inset-0 tw-rounded-card hover:tw-shadow-[inset_0_0_0_2px_#6B2119]; } /* id="open-{memoryId}" for focus return */
+  .wk-ui .wk-yours       { @apply tw-flex tw-flex-col tw-gap-2.5 tw-p-3.5 tw-rounded-overlay tw-border tw-border-dashed tw-border-gold tw-bg-[#FFF8E8]; }
+  .wk-ui .wk-viewer      { @apply tw-fixed tw-inset-0 tw-z-viewer tw-flex tw-flex-col tw-bg-camera/95 tw-text-paper; } /* role=dialog aria-modal; focus trapped */
+  .wk-ui .wk-viewer-body { @apply tw-flex-1 tw-min-h-0 tw-grid tw-grid-cols-[minmax(0,1fr)_24rem] tw-gap-6 tw-px-6 tw-pb-4 max-md:tw-block max-md:tw-overflow-auto max-md:tw-px-3 max-md:tw-pb-24; }
+  .wk-ui .wk-viewer-side { @apply tw-flex tw-flex-col tw-gap-3.5 tw-p-[1.125rem] tw-rounded-overlay tw-bg-paper tw-text-ink tw-overflow-auto; }
+  .wk-ui .wk-viewer-nav  { @apply tw-hidden max-md:tw-flex tw-fixed tw-inset-x-0 tw-bottom-0 tw-justify-between tw-items-center tw-gap-2 tw-px-3 tw-pt-2.5 tw-pb-[calc(10px+env(safe-area-inset-bottom))] tw-bg-camera; }
+
+  /* ---------- results / on this device ---------- */
+  .wk-ui .wk-result      { @apply tw-flex tw-flex-col tw-gap-1.5 tw-px-[1.125rem] tw-py-4 tw-rounded-overlay; } /* role=status, tabindex=-1, focused on arrival */
+  .wk-ui .wk-result[data-state="sending"],  .wk-ui .wk-result[data-state="private"], .wk-ui .wk-result[data-state="demo"] { @apply tw-bg-status-info-bg tw-text-status-info; }
+  .wk-ui .wk-result[data-state="pending"]   { @apply tw-bg-status-wait-bg tw-text-status-wait; }
+  .wk-ui .wk-result[data-state="published"] { @apply tw-bg-status-ok-bg tw-text-status-ok; }
+  .wk-ui .wk-result[data-state="queued"]    { @apply tw-bg-status-muted-bg tw-text-status-muted; }
+  .wk-ui .wk-result[data-state="failed"], .wk-ui .wk-result[data-state="full"], .wk-ui .wk-result[data-state="storage"] { @apply tw-bg-status-bad-bg tw-text-status-bad; }
+  .wk-ui .wk-progress    { @apply tw-relative tw-h-1.5 tw-rounded-full tw-bg-status-info/20 tw-overflow-hidden; } /* indeterminate only: no percentages */
+  .wk-ui .wk-progress > i{ @apply tw-absolute tw-inset-y-0 tw-w-[35%] tw-rounded-full tw-bg-status-info tw-animate-[wk-ind_1.3s_ease-in-out_infinite] rm:tw-animate-none rm:tw-w-full rm:tw-opacity-40; }
+  .wk-ui .wk-outbox-item { @apply tw-grid tw-grid-cols-[8rem_minmax(0,1fr)_auto] tw-gap-4 tw-items-start tw-p-3.5 tw-rounded-overlay tw-border tw-border-line tw-bg-sheet max-md:tw-grid-cols-[5.5rem_minmax(0,1fr)]; }
+
+  /* ---------- dialogs ---------- */
+  .wk-ui .wk-scrim       { @apply tw-fixed tw-inset-0 tw-z-dialog tw-grid tw-place-items-center tw-p-4 tw-bg-camera/55; }
+  .wk-ui .wk-dialog      { @apply tw-w-full tw-max-w-[26rem] tw-flex tw-flex-col tw-gap-3 tw-p-[1.375rem] tw-rounded-[18px] tw-bg-paper; } /* role=dialog|alertdialog aria-modal; Esc = safe choice */
+
+  /* ---------- venue ---------- */
+  .wk-ui .wk-venue       { @apply tw-relative tw-aspect-tv tw-overflow-hidden tw-bg-camera tw-text-paper; }
+  .wk-ui .wk-venue-caption { @apply tw-m-0 tw-font-serif tw-text-[2.75rem] tw-leading-tight tw-whitespace-pre-line [overflow-wrap:anywhere]; } /* paged, never clamped */
+}
+
+
+@keyframes wk-ind { 0% { left: -35%; } 100% { left: 100%; } }

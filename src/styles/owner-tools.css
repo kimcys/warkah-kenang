@@ -1,0 +1,45 @@
+/* The couple's tools (QR designer, links, report) inside the management shell: one place for each thing, nothing stacked on top of anything. */
+
+/* The side menu already shows where you are, so the page-level breadcrumb is not repeated. */
+.wk-owner-content .management-trail { display: none; }
+
+/* "Majlis" menu: a native arrow glued to the edge is replaced by a chevron with room around it. */
+.wk-ui .wk-owner-select { -webkit-appearance: none; appearance: none; padding-right: 2.75rem; cursor: pointer;
+  background: #FFFDF9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B2119' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 1rem center / 1rem; }
+.wk-ui .wk-owner-event-row .wk-owner-select { min-width: min(24rem, 100%); }
+.wk-ui .wk-owner-select:disabled { cursor: default; opacity: .7; }
+
+/* QR designer: the sheet on the left, the controls on the right, the link back below the controls (it used to sit under the sheet). */
+.wk-ui.wk-sd-real { display: block; max-width: none; padding: .5rem 0 3rem; }
+.wk-ui.wk-sd-real .wk-sd-head { display: block; padding: 0 0 1.5rem; }
+.wk-ui.wk-sd-real .wk-sd-head h1 { margin: 0 0 .5rem; }
+.wk-ui.wk-sd-real .wk-sd-lead { margin: 0; max-width: 40rem; color: #5C4A3E; line-height: 1.6; }
+.wk-ui.wk-sd-real .wk-sd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: 2.5rem; align-items: start; }
+.wk-ui.wk-sd-real .wk-sd-stage { position: sticky; top: 1rem; z-index: 1; display: flex; justify-content: center; padding: 2rem 1.5rem; border: 1px solid #E6DACB; border-radius: 20px; background: radial-gradient(90% 70% at 50% 0, #F5EAD7 0, #EFE5D5 100%); overflow: hidden; }
+.wk-ui.wk-sd-real .wk-sd-stage .qrs-stage { padding: 0; width: 100%; display: flex; justify-content: center; }
+.wk-ui.wk-sd-real .wk-sd-stage .qrs { width: min(520px, 100%); }
+.wk-ui.wk-sd-real .wk-sd-side { position: relative; z-index: 2; display: grid; gap: 1.25rem; min-width: 0; }
+.wk-ui.wk-sd-real .wk-sd-side .qrs-tabs { padding: 0; }
+.wk-ui.wk-sd-real .wk-sd-side .qrs-panel { padding: 0; }
+.wk-ui.wk-sd-real .wk-sd-side .setup-return { padding: .5rem 0 0; }
+@media (max-width: 1180px) {
+  .wk-ui.wk-sd-real .wk-sd-grid { grid-template-columns: minmax(0, 1fr); }
+  .wk-ui.wk-sd-real .wk-sd-stage { position: static; }
+}
+@media print { .wk-ui.wk-sd-real .wk-sd-stage { position: static; padding: 0; border: 0; background: none; } .wk-ui.wk-sd-real .wk-sd-grid { display: block; } }
+
+/* Laporan kenangan: the buttons get room and sit in the middle, with the link below them. */
+.wk-ui .rhead { align-items: center; text-align: center; }
+.wk-ui .rhead .rbtns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: .9rem 1rem; width: min(34rem, 100%); margin: 1.25rem auto 0; }
+.wk-ui .rhead .rbtns .btn:first-of-type { justify-self: end; }
+.wk-ui .rhead .rbtns .btn:nth-of-type(2) { justify-self: start; }
+.wk-ui .rhead .rbtns .btn { width: auto; min-width: 8.5rem; margin: 0; justify-content: center; }
+.wk-ui .rhead .rbtns input { grid-column: 1 / -1; width: 100%; margin: .35rem 0 0; text-align: center; }
+
+/* Pautan & QR: copy and open buttons are spaced and centred under their field, not jammed against the link. */
+.wk-ui.wk-tool-links .wk-links-details { display: grid; gap: 1.1rem; align-content: start; }
+.wk-ui.wk-tool-links .wk-links-details > .wk-btn { justify-self: center; min-width: 9rem; }
+.wk-ui.wk-tool-links .wk-links-details > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem 1.25rem; }
+.wk-ui.wk-tool-links .wk-links-details > div > p, .wk-ui.wk-tool-links .wk-links-details > div > input { flex: 1 1 100%; margin: 0; }
+.wk-ui.wk-tool-links .wk-links-details > div .wk-btn { min-width: 9rem; margin: 0; }
+.wk-ui.wk-tool-links .wk-links-details > div a { margin: 0; }

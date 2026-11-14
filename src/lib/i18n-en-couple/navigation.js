@@ -11,6 +11,6 @@ export default {
   "Buka pratonton dalam tab baharu": "Open preview in a new tab",
   "Pilih majlis untuk membuka dashboard, menyemak kenangan atau mengubah tetapan.": "Select an event to open its dashboard, review memories or change settings.",
   "Majlis anda telah dicipta. Buka Persediaan untuk menyemak butiran, kelulusan dan kod QR.": "Your event has been created. Open Setup to check its details, approval choice and QR code.",
-  "Butiran pasangan sudah disimpan. Lengkapkan majlis pertama untuk membuka dashboard.": "Your couple details are saved. Finish creating the first event to open its dashboard.",
-  "Lengkapkan majlis pertama": "Finish creating the first event"
+  "Butiran pasangan sudah disimpan. Lengkapkan butiran majlis untuk membuka dashboard.": "Your couple details are saved. Finish creating your event to open its dashboard.",
+  "Lengkapkan majlis": "Finish your event"
 };

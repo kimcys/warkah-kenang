@@ -1,0 +1,306 @@
+{
+  "checks": [
+    "48 actual-layout cases: all eight states at 320/390/1440 in BM/EN, decoded supplied art/photos, one responsive tree, exact demo targets and no outfit captions",
+    "Keyboard tabs/radios, independent state, exact selected photo, shared viewer arrows/swipe/Escape/focus, photo and event retention after real BM/A+ changes and 200% text",
+    "Normal entry, event-vs-culture sequencing, rapid latest-selection wins and old animation cancellation; stored/OS reduced motion and route teardown",
+    "Destroy-before-first-frame cancels deferred mount without resurrecting detached content",
+    "Unavailable observation falls back to a finished usable section; empty photos render truthful text and zero phantom photo controls",
+    "Real failed SVG/photo requests produce truthful visible status and usable navigation/demo, without placeholder photos"
+  ],
+  "layouts": [
+    {
+      "width": 320,
+      "lang": "ms",
+      "culture": "malay",
+      "event": "solemnisation"
+    },
+    {
+      "width": 320,
+      "lang": "ms",
+      "culture": "malay",
+      "event": "reception"
+    },
+    {
+      "width": 320,
+      "lang": "ms",
+      "culture": "malay",
+      "event": "engagement"
+    },
+    {
+      "width": 320,
+      "lang": "ms",
+      "culture": "chinese",
+      "event": "tea"
+    },
+    {
+      "width": 320,
+      "lang": "ms",
+      "culture": "chinese",
+      "event": "banquet"
+    },
+    {
+      "width": 320,
+      "lang": "ms",
+      "culture": "indian",
+      "event": "engagement"
+    },
+    {
+      "width": 320,
+      "lang": "ms",
+      "culture": "indian",
+      "event": "ceremony"
+    },
+    {
+      "width": 320,
+      "lang": "ms",
+      "culture": "indian",
+      "event": "reception"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "culture": "malay",
+      "event": "solemnisation"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "culture": "malay",
+      "event": "reception"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "culture": "malay",
+      "event": "engagement"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "culture": "chinese",
+      "event": "tea"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "culture": "chinese",
+      "event": "banquet"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "culture": "indian",
+      "event": "engagement"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "culture": "indian",
+      "event": "ceremony"
+    },
+    {
+      "width": 320,
+      "lang": "en",
+      "culture": "indian",
+      "event": "reception"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "culture": "malay",
+      "event": "solemnisation"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "culture": "malay",
+      "event": "reception"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "culture": "malay",
+      "event": "engagement"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "culture": "chinese",
+      "event": "tea"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "culture": "chinese",
+      "event": "banquet"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "culture": "indian",
+      "event": "engagement"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "culture": "indian",
+      "event": "ceremony"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "culture": "indian",
+      "event": "reception"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "culture": "malay",
+      "event": "solemnisation"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "culture": "malay",
+      "event": "reception"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "culture": "malay",
+      "event": "engagement"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "culture": "chinese",
+      "event": "tea"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "culture": "chinese",
+      "event": "banquet"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "culture": "indian",
+      "event": "engagement"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "culture": "indian",
+      "event": "ceremony"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "culture": "indian",
+      "event": "reception"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "culture": "malay",
+      "event": "solemnisation"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "culture": "malay",
+      "event": "reception"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "culture": "malay",
+      "event": "engagement"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "culture": "chinese",
+      "event": "tea"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "culture": "chinese",
+      "event": "banquet"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "culture": "indian",
+      "event": "engagement"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "culture": "indian",
+      "event": "ceremony"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "culture": "indian",
+      "event": "reception"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "culture": "malay",
+      "event": "solemnisation"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "culture": "malay",
+      "event": "reception"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "culture": "malay",
+      "event": "engagement"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "culture": "chinese",
+      "event": "tea"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "culture": "chinese",
+      "event": "banquet"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "culture": "indian",
+      "event": "engagement"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "culture": "indian",
+      "event": "ceremony"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "culture": "indian",
+      "event": "reception"
+    }
+  ],
+  "decodedAssetResponses": 114,
+  "errors": [],
+  "api": [],
+  "actualLocalUI": true,
+  "fixtureTransport": false,
+  "physicalDevices": false
+}

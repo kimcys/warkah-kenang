@@ -1,3 +1,5 @@
+import { presentationOf, FRAME_VERSION, type Presentation } from "../../../shared/presentation";
+import { FRAME_IDS } from "../../../shared/frames";
 import { memoryCapFor } from "../../../shared/packages";
 import * as v from "valibot";
 import { LIMITS, MEMORY_STATUSES, MEMORY_TYPES, type MemoryStatus, type MemoryType } from "../../../shared/limits";
@@ -16,6 +18,7 @@ export interface MemoryRow {
   prompt: string | null;
   media_key: string | null;
   captions: string | null;
+  presentation_json?: string | null;
   status: MemoryStatus;
   private: number;
   source: "guest" | "couple";
@@ -41,6 +44,8 @@ export const memoryView = (m: MemoryRow, eventSlug: string, reactions: Reactions
   private: m.private === 1,
   createdAt: m.created_at,
   mediaUrl: m.media_key ? `/media/${eventSlug}/${m.id}` : null,
+  ...(m.presentation_json ? { presentation: parseJson<Presentation | null>(m.presentation_json, null),
+    ...(parseJson<Presentation | null>(m.presentation_json, null)?.overlayVersion ? { frameOverlayUrl: `/media/${eventSlug}/${m.id}/frame` } : {}) } : {}),
   reactions,
   hearts: sum(reactions)
 });
@@ -116,6 +121,16 @@ export async function createMemory(
     const stored = await env.DB.prepare("SELECT * FROM memories WHERE event_id = ? AND client_id = ?").bind(ctx.event.id, f.clientId).first<MemoryRow>();
     if (stored) return { ok: true, memory: stored, duplicate: true };
   }
+  let presentation: Presentation | null = null;
+  const rawPresentation = form.get("presentation");
+  if (rawPresentation !== null) {
+    if (typeof rawPresentation !== "string" || rawPresentation.length > 2048) return { ok: false, error: "invalid_input" };
+    presentation = presentationOf(parseJson(rawPresentation, null));
+    if (!presentation || (presentation.baked && !["photo", "strip"].includes(f.type))) return { ok: false, error: "invalid_input" };
+    if (["photo", "strip", "video", "boomerang"].includes(f.type) && !(FRAME_IDS as readonly string[]).includes(f.frame || "none")) return { ok: false, error: "invalid_input" };
+    if (presentation.overlayVersion && (!FRAME_VERSION.test(presentation.overlayVersion) || !await env.MEDIA.head(`frames/${ctx.event.id}/${presentation.overlayVersion}.png`))) return { ok: false, error: "invalid_input" };
+    if (!presentation.baked && f.frame === "custom" && !presentation.overlayVersion) return { ok: false, error: "invalid_input" };
+  }
   const type = f.type;
   const isPrivate = f.private === "1" || f.private === "true";
   if (isPrivate && type !== "voice" && type !== "video") return { ok: false, error: "invalid_input" };
@@ -164,8 +179,8 @@ export async function createMemory(
   try {
     const res = await env.DB
       .prepare(
-        "INSERT INTO memories (id, event_id, type, name, message, frame, prompt, media_key, captions, status, private, source, created_at, expire_at, client_id, consent_version, consent_at) " +
-          "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?17, ?18, ?19 " +
+        "INSERT INTO memories (id, event_id, type, name, message, frame, prompt, media_key, captions, status, private, source, created_at, expire_at, client_id, consent_version, consent_at, presentation_json) " +
+          "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?17, ?18, ?19, ?21 " +
           "WHERE (SELECT COUNT(*) FROM memories WHERE event_id = ?2) < ?15 " +
           "AND (?20 IS NULL OR (SELECT COUNT(*) FROM memories WHERE event_id = ?2) < ?20) " +
           "AND (?3 NOT IN ('photo', 'strip') OR ?16 IS NULL OR (SELECT COUNT(*) FROM memories WHERE event_id = ?2 AND type IN ('photo', 'strip') AND status != 'rejected') < ?16)"
@@ -174,7 +189,7 @@ export async function createMemory(
         id, ctx.event.id, type, f.name ?? "", f.message ?? "", f.frame ?? "", f.prompt ?? "", mediaKey, f.captions ?? null,
         status, isPrivate ? 1 : 0, opts.owner ? "couple" : "guest", opts.now, eventExpiresAt(ctx.event, ctx.wedding, ctx.ent.access_days),
         LIMITS.maxMemoriesPerEvent, isPhoto ? ctx.ent.photo_cap : null, f.clientId ?? null,
-        opts.owner ? null : f.consentVersion ?? null, opts.owner || !f.consentVersion ? null : opts.now, memoryCap
+        opts.owner ? null : f.consentVersion ?? null, opts.owner || !f.consentVersion ? null : opts.now, memoryCap, presentation ? JSON.stringify(presentation) : null
       )
       .run();
     if (res.meta.changes === 0) {

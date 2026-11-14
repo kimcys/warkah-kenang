@@ -58,7 +58,7 @@ describe("checkoutError", () => {
 describe("pendingBanner", () => {
   it("names the package and the amount and carries the link to continue", () => {
     const b = pendingBanner({ package: "foto", amountSen: 7900, status: "pending", checkoutUrl: "https://pay.example/abc" });
-    expect(b).toEqual({ text: "Pembayaran belum selesai: Warkah Satu Majlis (RM79).", url: "https://pay.example/abc" });
+    expect(b).toEqual({ text: "Pembayaran belum selesai: Warkah Premium (RM79).", url: "https://pay.example/abc" });
   });
 
   it("is null when nothing is waiting or there is no link to continue with", () => {

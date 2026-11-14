@@ -1,5 +1,6 @@
 import { env } from "cloudflare:test";
 import { afterEach, describe, expect, it } from "vitest";
+import { grantPackage } from "../src/lib/entitlements";
 import { PACKAGES } from "../../shared/packages";
 import { createApp } from "../src/index";
 import { harness, uniq } from "./helpers";
@@ -58,7 +59,15 @@ describe("finding the couple who wrote to us", () => {
     const w = (await found(h, a.cookie, c.email))[0];
     expect(w).toMatchObject({ id: c.wedding.id, names: "Aiman & Alyana", ownerEmail: c.email, entitlement: { package: "preview" } });
     expect(w.events).toEqual([{ slug: c.event.slug, name: "Majlis" }]);
-    expect(w.offers.map((o: any) => [o.package, o.amountSen])).toEqual([["foto", 7900], ["penuh", 14900]]);
+    expect(w.offers.map((o: any) => [o.package, o.amountSen])).toEqual([["foto", 7900]]);
+  });
+
+  it("searches both partner names using authorized literal text, including native script", async () => {
+    const h = harness(), a = await admin(h), c = await couple(h);
+    await env.DB.prepare("UPDATE weddings SET partner1 = ?, partner2 = ? WHERE id = ?").bind("慧敏", "ARJUNZETA", c.wedding.id).run();
+    for (const q of ["慧", "arjunzeta"]) expect((await found(h, a.cookie, q)).map(w => w.id)).toContain(c.wedding.id);
+    expect((await h.call("GET", "/api/admin/weddings?q=慧", undefined, c.cookie)).status).toBe(403);
+    expect(await found(h, a.cookie, "慧%" )).toEqual([]);
   });
 
   it("treats % and _ in a search literally, and lists the newest when there is no query", async () => {
@@ -85,7 +94,7 @@ describe("activating a package after a manual payment", () => {
     const body = await h.json(res);
     expect(body.granted).toMatchObject({ package: "foto", amountSen: 7900 }); // defaults to the upgrade price
     expect(body.wedding.entitlement).toMatchObject({ package: "foto", accessDays: 14 });
-    expect(body.wedding.offers.map((o: any) => [o.package, o.amountSen])).toEqual([["penuh", 7000]]);
+    expect(body.wedding.offers.map((o: any) => [o.package, o.amountSen])).toEqual([]);
 
     const order = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(body.granted.orderId).first<any>();
     expect(order).toMatchObject({ status: "paid", provider: "manual", sku: "package:foto", amount_sen: 7900, currency: "MYR", paid_at: h.clock.now });
@@ -119,22 +128,21 @@ describe("activating a package after a manual payment", () => {
     expect((await env.DB.prepare("SELECT amount_sen FROM orders WHERE wedding_id = ?").bind(one.wedding.id).first<any>()).amount_sen).toBe(5000);
   });
 
-  it("charges only the difference when the wedding already has the mid package", async () => {
+  it("refuses retired-package activation after Premium", async () => {
     const h = harness();
     const a = await admin(h);
     const c = await couple(h);
     await grant(h, a.cookie, c.wedding.id, { package: "foto" });
-    const res = await h.json(await grant(h, a.cookie, c.wedding.id, { package: "penuh" }));
-    expect(res.granted).toMatchObject({ package: "penuh", amountSen: 7000 });
-    expect(res.wedding.offers).toEqual([]);
+    const res = await grant(h,a.cookie,c.wedding.id,{package:"penuh"});
+    expect(res.status).toBe(400);expect(await h.json(res)).toEqual({error:"not_for_sale"});
   });
 
   it("will not repeat or reverse an upgrade", async () => {
     const h = harness();
     const a = await admin(h);
     const c = await couple(h);
-    await grant(h, a.cookie, c.wedding.id, { package: "penuh" });
-    for (const pkg of ["foto", "penuh"]) {
+    await grant(h, a.cookie, c.wedding.id, { package: "foto" });
+    for (const pkg of ["foto"]) {
       const res = await grant(h, a.cookie, c.wedding.id, { package: pkg });
       expect(res.status, pkg).toBe(409);
       expect(await h.json(res)).toEqual({ error: "not_an_upgrade" });
@@ -151,6 +159,18 @@ describe("activating a package after a manual payment", () => {
     expect(results.map((r) => r.status).sort()).toEqual([200, 409, 409]);
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM orders WHERE wedding_id = ? AND status = 'paid'").bind(c.wedding.id).first<any>();
     expect(n.n).toBe(1);
+  });
+
+  it("does not restore removed memories, deleted events or closed uploads after activation", async () => {
+    const h = harness(), a = await admin(h), c = await couple(h);
+    await env.DB.prepare("DELETE FROM memories WHERE event_id = ?").bind(c.event.id).run();
+    await env.DB.prepare("UPDATE events SET accepting_uploads = 0, deleted_at = ? WHERE id = ?").bind(h.clock.now, c.event.id).run();
+    const res = await h.json(await grant(h, a.cookie, c.wedding.id, { package: "foto" }));
+    expect(res.wedding.offers.map((o: any) => o.package)).toEqual([]);
+    expect(res.wedding.events).toEqual([]);
+    const row = await env.DB.prepare("SELECT accepting_uploads, deleted_at FROM events WHERE id = ?").bind(c.event.id).first<any>();
+    expect(row).toEqual({ accepting_uploads: 0, deleted_at: h.clock.now });
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ?").bind(c.event.id).first<any>()).n).toBe(0);
   });
 
   it("replaces an online checkout the couple had started but not finished", async () => {

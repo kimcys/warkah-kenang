@@ -341,7 +341,7 @@ describe("upgrading", () => {
     await signInStore(h, store);
     const wedding = await store.createWedding(body);
     const billing = await store.getBilling(wedding.id);
-    expect(billing.offers.map((o: any) => o.package)).toEqual(["foto", "penuh"]);
+    expect(billing.offers.map((o: any) => o.package)).toEqual(["foto"]);
     expect(billing.pendingPayment).toBeNull();
 
     const started = await store.startCheckout(wedding.id, "foto");

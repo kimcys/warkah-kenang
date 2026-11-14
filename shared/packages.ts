@@ -17,6 +17,10 @@ export interface PackageDef {
   label: string;
   /** Sen (RM x 100). null = cannot be bought yet. */
   priceSen: number | null;
+  /** Availability for new sales only; never invalidates existing orders/entitlements. */
+  availableForSale: boolean;
+  /** Display reference price, never used to quote or fulfill a payment. */
+  compareAtPriceSen: number | null;
   eventSlots: number;
   /** null = unlimited */
   photoCap: number | null;
@@ -29,13 +33,13 @@ export interface PackageDef {
   flags: PackageFlags;
 }
 
-// both paid packages have every feature (video, 3-photo strip, boomerang, ZIP, highlight reel); they differ only in how many events they cover
+// Current plans and historical purchases retain the same supported feature flags.
 const all: PackageFlags = { zip: true, strip3: true, video: true, reel: true, boomerang: true };
 
 export const PACKAGES: Record<PackageId, PackageDef> = {
-  preview: { id: "preview", label: "Kenang Percuma", priceSen: 0, eventSlots: 1, photoCap: null, memoryCap: 3, videoMaxS: 15, voiceMaxS: 60, framesCap: null, accessDays: 3, flags: all },
-  foto: { id: "foto", label: "Warkah Satu Majlis", priceSen: 7900, eventSlots: 1, photoCap: null, memoryCap: null, videoMaxS: 15, voiceMaxS: 60, framesCap: null, accessDays: 14, flags: all },
-  penuh: { id: "penuh", label: "Warkah Dua Majlis", priceSen: 14900, eventSlots: 2, photoCap: null, memoryCap: null, videoMaxS: 15, voiceMaxS: 60, framesCap: null, accessDays: 14, flags: all }
+  preview: { id: "preview", label: "Percuma", priceSen: 0, availableForSale: true, compareAtPriceSen: null, eventSlots: 1, photoCap: null, memoryCap: 3, videoMaxS: 15, voiceMaxS: 60, framesCap: null, accessDays: 3, flags: all },
+  foto: { id: "foto", label: "Warkah Premium", priceSen: 7900, availableForSale: true, compareAtPriceSen: 9900, eventSlots: 1, photoCap: null, memoryCap: null, videoMaxS: 15, voiceMaxS: 60, framesCap: null, accessDays: 14, flags: all },
+  penuh: { id: "penuh", label: "Warkah Dua Majlis", priceSen: 14900, availableForSale: false, compareAtPriceSen: null, eventSlots: 2, photoCap: null, memoryCap: null, videoMaxS: 15, voiceMaxS: 60, framesCap: null, accessDays: 14, flags: all }
 };
 
 export const isPackageId = (v: string): v is PackageId => v in PACKAGES;

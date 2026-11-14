@@ -79,16 +79,16 @@ export function validateNewWedding(v, today) {
 }
 
 const MESSAGES = {
-  wedding_limit: t("Anda sudah mencapai had majlis perkahwinan untuk akaun ini."),
-  event_limit: t("Pakej ini sudah mencapai had bilangan majlis."),
-  slug_taken: t("Pautan itu sudah digunakan. Cuba pautan lain."),
-  invalid_slug: t("Pautan itu tidak sah atau dikhaskan. Guna huruf kecil, nombor dan sengkang, dan cuba yang lain."),
-  invalid_input: t("Sila semak semula maklumat yang diisi."),
-  rate_limited: t("Terlalu banyak percubaan. Cuba lagi sebentar."),
-  unauthorized: t("Sesi anda telah tamat. Sila log masuk semula.")
+  wedding_limit: "Anda sudah mencapai had majlis perkahwinan untuk akaun ini.",
+  event_limit: "Pakej ini sudah mencapai had bilangan majlis.",
+  slug_taken: "Alamat itu sudah digunakan. Cuba alamat lain.",
+  invalid_slug: "Alamat itu tidak sah atau dikhaskan. Guna huruf kecil, nombor dan sengkang, dan cuba yang lain.",
+  invalid_input: "Sila semak semula maklumat yang diisi.",
+  rate_limited: "Terlalu banyak percubaan. Cuba lagi sebentar.",
+  unauthorized: "Sesi anda telah tamat. Sila log masuk semula."
 };
 
-export const errorMessage = (err) => MESSAGES[err?.code] || t("Tidak dapat menyimpan. Semak sambungan dan cuba lagi.");
+export const errorMessage = (err) => t(MESSAGES[err?.code] || "Tidak dapat menyimpan. Semak sambungan dan cuba lagi.");
 /** The session ended or was never there: send the couple back to sign in. */
 export const isSignedOut = (err) => err?.status === 401;
 

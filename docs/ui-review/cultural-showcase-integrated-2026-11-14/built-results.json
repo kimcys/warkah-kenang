@@ -1,0 +1,90 @@
+{
+  "checks": [
+    {
+      "width": 390,
+      "culture": "malay",
+      "event": "solemnisation"
+    },
+    {
+      "width": 390,
+      "culture": "malay",
+      "event": "reception"
+    },
+    {
+      "width": 390,
+      "culture": "malay",
+      "event": "engagement"
+    },
+    {
+      "width": 390,
+      "culture": "chinese",
+      "event": "tea"
+    },
+    {
+      "width": 390,
+      "culture": "chinese",
+      "event": "banquet"
+    },
+    {
+      "width": 390,
+      "culture": "indian",
+      "event": "engagement"
+    },
+    {
+      "width": 390,
+      "culture": "indian",
+      "event": "ceremony"
+    },
+    {
+      "width": 390,
+      "culture": "indian",
+      "event": "reception"
+    },
+    {
+      "width": 1440,
+      "culture": "malay",
+      "event": "solemnisation"
+    },
+    {
+      "width": 1440,
+      "culture": "malay",
+      "event": "reception"
+    },
+    {
+      "width": 1440,
+      "culture": "malay",
+      "event": "engagement"
+    },
+    {
+      "width": 1440,
+      "culture": "chinese",
+      "event": "tea"
+    },
+    {
+      "width": 1440,
+      "culture": "chinese",
+      "event": "banquet"
+    },
+    {
+      "width": 1440,
+      "culture": "indian",
+      "event": "engagement"
+    },
+    {
+      "width": 1440,
+      "culture": "indian",
+      "event": "ceremony"
+    },
+    {
+      "width": 1440,
+      "culture": "indian",
+      "event": "reception"
+    }
+  ],
+  "decodedResponses": 114,
+  "svgLayers": 108,
+  "errors": [],
+  "realBuiltAssets": true,
+  "backendIntegration": false,
+  "hardware": false
+}

@@ -169,3 +169,12 @@ it("only enables automatic receipt recovery for the selected API or isolated dem
   expect(store.supportsUploadRecovery("demo")).toBe(true);
   expect(store.supportsUploadRecovery("old-event")).toBe(false);
 });
+
+it("does not offer a successful upload switch on a legacy backend without that method", async () => {
+  const api = fake("api", { setUploadsOpen: async () => {}, loadEventConfig: async (slug: string) => slug === "new-event" ? { slug } : null });
+  const store = createRouterStore({ api, fallback: fake("firebase"), demo: fake("demo") });
+  await store.loadEventConfig("new-event"); await store.loadEventConfig("old-event");
+  expect(store.supportsUploadSwitch("new-event")).toBe(true);
+  expect(store.supportsUploadSwitch("demo")).toBe(true);
+  expect(store.supportsUploadSwitch("old-event")).toBe(false);
+});

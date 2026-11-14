@@ -1,5 +1,5 @@
 import { managementTrail } from "../lib/management-trail.js";
-import { managementReturnPath } from "../lib/dashboard-navigation.js";
+import { managementReturnPath, dashboardPath, eventToolPath, accountEventPath } from "../lib/dashboard-navigation.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { isSignedOut, todayMyt } from "../lib/account-form.js";
 import { editError, validateEventEdit, validateWeddingEdit } from "../lib/edit-form.js";
@@ -7,11 +7,14 @@ import { PALETTE_REFERENCES, REFERENCE_PALETTE_IDS, THEME_LABELS, THEME_PAPER, T
 import { cropCover } from "./cover-crop.js";
 import { confirmDialog } from "../lib/confirm.js";
 import { t } from "../lib/i18n.js";
+import { uiSaveIndicator } from "../lib/ui.js";
+import { editorSaves } from "../lib/editor-saves.js";
 
 // The couple changes their details after creating the wedding (/app/edit/<weddingId>): who and when, each event's name, date,
 // hashtag and welcome greeting, the colours, and removing an event. The guest link (slug) is never editable: it is on printed QR codes.
 // Runs inside the account page (account.js), which passes its helpers in `ctx`.
-export async function editView(ctx, weddingId, { tab: startTab = "details", eventSlug, returnTab = "persediaan", returnTo = "dashboard" } = {}) {
+export async function editView(ctx, weddingId, { tab: startTab = "details", eventSlug, returnTab = "persediaan", returnTo = "dashboard", draft } = {}) {
+  if (ctx.isActive?.() === false) return;
   const { api, go, show, page, header, waiting, signIn, input, wide } = ctx;
   // Same labelled input as the account page, in the flat style (no side padding) because it sits inside a panel.
   const field = (label, el, hint) => ctx.field(label, el, hint, { flat: true });
@@ -25,12 +28,20 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
       h("div", { class: "page-pad" }, h("button", { class: "btn light", onclick: () => editView(ctx, weddingId, { tab: startTab, eventSlug, returnTab, returnTo }) }, t("Cuba lagi")))));
     return;
   }
+  if (ctx.isActive?.() === false) return;
   if (!wedding) { show(page(header(t("Ubah butiran"), back), h("p", { class: "err center pad2" }, t("Majlis itu tidak dijumpai.")))); return; }
+  if (!(wedding.events || []).some((e) => e.slug === eventSlug)) eventSlug = wedding.events?.[0]?.slug;
+  ctx.ownerContext?.({ weddings: [wedding], slug: eventSlug, section: "editor", returnTab, editTab: startTab });
 
   const today = todayMyt();
+  const scope = new AbortController();
   // The editor saves on its own, and every change can be undone: a quiet status in the header, and for six seconds a bar with "Buat asal".
-  const status = h("span", { class: "ed-status", role: "status" });
-  const setStatus = (kind, text) => { status.className = `ed-status ${kind}`; status.replaceChildren(icon(kind === "saved" ? "check" : kind === "saving" ? "timer" : "alert"), text); };
+  let draftDirty = false, retryDrafts = () => {};
+  const saveIndicator = uiSaveIndicator({ state: "saved", onRetry: () => draftDirty ? retryDrafts() : saves.retry() });
+  const status = saveIndicator.el;
+  const invalid = new Set();
+  const setStatus = (kind, text) => { saveIndicator.update(kind === "error" ? "error" : kind, text); status.querySelector("button").hidden = kind !== "error" || (!saves.state().failures.length && !draftDirty); };
+  const saves = editorSaves(({ state, failures }) => setStatus(state === "saved" && invalid.size ? "error" : state, state === "saved" && invalid.size ? t("Semak maklumat yang ditandakan") : state === "error" ? t("{n} perubahan belum disimpan", { n: failures.length }) : t(state === "saving" ? "Menyimpan…" : "Semua disimpan")));
   const undoBar = h("div", { class: "ed-undo", hidden: true, role: "status" });
   let undoTimer = 0;
   const offerUndo = (label, run) => {
@@ -42,21 +53,16 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
     undoBar.hidden = false;
     undoTimer = setTimeout(() => { undoBar.hidden = true; }, 6000);
   };
-  let queue = Promise.resolve();
   /** One change at a time, in order. `undo` puts back what was there; the error, if any, is shown under the field that caused it. */
-  const commit = (label, errEl, work, undo) => (queue = queue.then(async () => {
-    errEl.textContent = "";
-    setStatus("saving", t("Menyimpan…"));
-    try { await work(); setStatus("saved", t("Disimpan")); reloadPreview(); if (undo) offerUndo(label, undo); } catch (e) {
-      if (isSignedOut(e)) return signIn();
-      console.error(e);
-      setStatus("error", t("Belum disimpan"));
-      errEl.textContent = e instanceof TypeError ? t("Tiada sambungan internet. Perubahan ini belum disimpan.") : editError(e);
-    }
-  }));
+  const commit = (label, errEl, work, undo, key = errEl) => saves.enqueue({ key, run: work,
+    onSuccess: () => { errEl.textContent = ""; ctx.ownerContext?.({ weddings: [wedding], slug: eventSlug, section: "editor", returnTab, editTab: activeTab }); reloadPreview(); if (undo) offerUndo(label, undo); },
+    onFailure: (e) => { if (isSignedOut(e)) return signIn(); errEl.textContent = e instanceof TypeError ? t("Tiada sambungan internet. Perubahan ini belum disimpan.") : e.code === "too_large" ? t("Gambar terlalu besar.") : e.code === "unsupported_media" ? t("Gunakan gambar JPG, PNG atau WebP.") : editError(e); },
+  });
   const showErrors = (f, errors) => {
+    Object.keys(errors).length ? invalid.add(f) : invalid.delete(f);
     for (const [k, v] of Object.entries(f)) {
       v.err.textContent = errors[k] || "";
+      v.input.setAttribute("aria-invalid", String(!!errors[k]));
       // A validation error must remain discoverable when its optional section is collapsed.
       if (errors[k]) for (let section = v.node.closest("details"); section; section = section.parentElement?.closest("details")) section.open = true;
     }
@@ -74,25 +80,26 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
     partner2: field(t("Panggilan pengantin 2"), input({ type: "text", maxlength: 60, value: wedding.partner2 })),
     partner1Full: field(t("Nama penuh 1 (pilihan)"), input({ type: "text", maxlength: 100, value: wedding.partner1Full || "" })),
     partner2Full: field(t("Nama penuh 2 (pilihan)"), input({ type: "text", maxlength: 100, value: wedding.partner2Full || "" })),
-    weddingDate: field(t("Tarikh perkahwinan"), input({ type: "date", value: wedding.weddingDate || "" }), t("Tempoh dinding dikira dari tarikh majlis. Menukar tarikh ini mengubah bila dinding tamat.")),
+    weddingDate: field(t("Tarikh perkahwinan"), input({ type: "date", value: wedding.weddingDate || "" }), t("Tarikh ini digunakan oleh majlis yang tidak mempunyai tarikh sendiri.")),
     venue: field(t("Tempat (pilihan)"), input({ type: "text", maxlength: 120, value: wedding.venue || "" })),
     address: field(t("Alamat (pilihan)"), input({ type: "text", maxlength: 200, value: wedding.address || "" }))
   };
+  if (draft?.wedding) for (const [key, value] of Object.entries(draft.wedding)) if (wf[key]) wf[key].input.value = value;
   const wErr = h("p", { class: "err center", role: "alert" });
   const weddingValues = (w) => ({ partner1: w.partner1, partner2: w.partner2, partner1Full: w.partner1Full || "", partner2Full: w.partner2Full || "", weddingDate: w.weddingDate || "", venue: w.venue || "", address: w.address || "" });
   const saveWedding = () => {
     const r = validateWeddingEdit(values(wf), wedding, today);
     showErrors(wf, r.errors);
     if (!r.ok) { wErr.textContent = ""; setStatus("error", t("Semak maklumat yang ditandakan")); return; }
-    const before = validateWeddingEdit(weddingValues(wedding), wedding, today).payload;
-    if (JSON.stringify(before) === JSON.stringify(r.payload)) return; // nothing changed
-    return commit(t("Butiran disimpan"), wErr, async () => { wedding = { ...wedding, ...(await api.updateWedding(wedding.id, r.payload)), events: wedding.events }; }, async () => { await api.updateWedding(wedding.id, before); });
+    if (JSON.stringify(validateWeddingEdit(weddingValues(wedding), wedding, today).payload) === JSON.stringify(r.payload)) return;
+    let before;
+    return commit(t("Butiran disimpan"), wErr, async () => { before = validateWeddingEdit(weddingValues(wedding), wedding, today).payload; wedding = { ...wedding, ...(await api.updateWedding(wedding.id, r.payload)) }; }, async () => { await api.updateWedding(wedding.id, before); });
   };
   for (const v of Object.values(wf)) v.input.addEventListener("change", saveWedding);
 
   /* ---------- colours ---------- */
-  let chosen = wedding.theme?.name || "royal-gold";
-  let custom = { ink: wedding.theme?.name === "custom" ? wedding.theme.ink : "#1F3A5F", accent: wedding.theme?.name === "custom" ? wedding.theme.accent : "#C9A227" };
+  let chosen = draft?.chosen || wedding.theme?.name || "royal-gold";
+  let custom = draft?.custom || { ink: wedding.theme?.name === "custom" ? wedding.theme.ink : "#1F3A5F", accent: wedding.theme?.name === "custom" ? wedding.theme.accent : "#C9A227" };
   const swatches = h("div", { class: "ed-palettes", role: "radiogroup", "aria-label": t("Warna") });
   const customBox = h("div", { class: "custom-colours ed-custom", hidden: chosen !== "custom" });
   const inkProblemEl = h("p", { class: "err", role: "alert" });
@@ -134,11 +141,15 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
     ? h("div", { class: "ed-saved-palette" }, h("strong", {}, t("Warna tersimpan")),
       paletteStrip(chosen, wedding.theme), h("p", { class: "muted" }, t("Warna sedia ada dikekalkan. Pilih palet baharu hanya jika anda mahu menukarnya."))) : null;
   if (legacyNote) swatches.append(legacyNote);
-  swatches.append(h("div", { class: "ed-palette-grid" },
-    ...["royal-gold", ...REFERENCE_PALETTE_IDS, "custom"].map(paletteRow)), customBox);
+  const allPalettes = ["royal-gold", ...REFERENCE_PALETTE_IDS];
+  const morePalettes = h("details", { class: "ed-disclosure" }, h("summary", {}, t("Lagi palet warna")), h("div", { class: "ed-palette-grid" }, ...allPalettes.slice(6).map(paletteRow)));
+  if (allPalettes.indexOf(chosen) >= 6) morePalettes.open = true;
+  swatches.append(h("div", { class: "ed-palette-grid" }, ...allPalettes.slice(0, 6).map(paletteRow)), morePalettes, paletteRow("custom"), customBox,
+    h("p", { class: "wk-owner-hint" }, t("Semua palet mengekalkan kertas krim putih pada halaman tetamu.")));
   const tErr = h("p", { class: "err center", role: "alert" });
   const saveTheme = () => {
-    if (chosen === "custom" && inkProblem(custom.ink)) { tErr.textContent = inkProblem(custom.ink); setStatus("error", t("Semak warna")); return; }
+    if (chosen === "custom" && inkProblem(custom.ink)) { invalid.add(tErr); tErr.textContent = inkProblem(custom.ink); setStatus("error", t("Semak warna")); return; }
+    invalid.delete(tErr);
     tErr.textContent = "";
     const decoration = wedding.theme?.decoration || "minimal";
     const theme = chosen === "custom" ? deriveTheme({ ...custom, decoration }) : { ...THEME_PRESETS[chosen], decoration };
@@ -178,7 +189,9 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
   drawPvTabs();
 
   /* ---------- each event ---------- */
+  const eventDrafts = new Map(), eventSavers = [];
   const eventCard = (e) => {
+    const keepEvent = (next) => { e = next; wedding.events = wedding.events.map((saved) => saved.id === e.id ? e : saved); };
     const ef = {
       name: field(t("Nama majlis"), input({ type: "text", maxlength: 80, value: e.name })),
       date: field(t("Tarikh majlis"), input({ type: "date", value: e.date || "" }), t("Dinding aktif beberapa hari selepas tarikh ini.")),
@@ -187,18 +200,17 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
       location: field(t("Tempat majlis ini (pilihan)"), input({ type: "text", maxlength: 120, value: e.settings?.location || "", placeholder: wedding.venue || "Dewan Seri Endon" }), t("Biarkan kosong untuk guna tempat perkahwinan di atas.")),
       welcome: field(t("Ucapan sambutan (pilihan)"), h("textarea", { rows: 3, maxlength: 280, placeholder: t("Contoh: Terima kasih kerana meraikan hari bahagia kami.") }, e.settings?.welcome || ""), t("Dipaparkan di halaman tetamu, di bawah nama anda."))
     };
+    const savedDraft = draft?.events?.[e.id];
+    if (savedDraft) for (const [key, value] of Object.entries(savedDraft)) if (ef[key]) ef[key].input.value = value;
     const err = h("p", { class: "err center", role: "alert" });
-    const welcomeScreen = h("input", { type: "checkbox", checked: e.settings?.welcomeScreen === true });
+    const welcomeScreen = h("input", { type: "checkbox", checked: savedDraft?.welcomeScreen ?? e.settings?.welcomeScreen === true });
+    eventDrafts.set(e.id, () => ({ ...values(ef), welcomeScreen: welcomeScreen.checked, acceptingUploads: uploads.checked }));
     // the cover photo saves by itself as soon as it is cropped: it does not wait for t("Simpan majlis")
     const coverBox = h("div", { class: "cover-box" });
     const coverFile = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", hidden: true });
     const drawCover = () => {
       const remove = h("button", { class: "btn light slim danger", onclick: async () => {
-        err.textContent = "";
-        try { e = await api.removeCover(e.id); toast(t("Gambar dibuang")); drawCover(); reloadPreview(); } catch (x) {
-          if (isSignedOut(x)) return signIn();
-          console.error(x); err.textContent = editError(x);
-        }
+        commit(t("Gambar dibuang"), err, async () => { keepEvent(await api.removeCover(e.id)); drawCover(); }, null, `${e.id}:cover`);
       } }, t("Buang gambar"));
       coverBox.replaceChildren(
         e.coverUrl ? h("img", { class: "cover-prev", src: e.coverUrl, alt: t("Gambar muka depan") }) : h("div", { class: "cover-prev empty" }, t("Belum ada gambar muka depan")),
@@ -209,13 +221,9 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
       coverFile.value = "";
       if (!file) return;
       err.textContent = "";
-      const cropped = await cropCover(file);
+      const cropped = await cropCover(file, { signal: scope.signal });
       if (!cropped) return;
-      try { e = await api.setCover(e.id, cropped); toast(t("Gambar disimpan")); drawCover(); reloadPreview(); } catch (x) {
-        if (isSignedOut(x)) return signIn();
-        console.error(x);
-        err.textContent = x.code === "too_large" ? t("Gambar terlalu besar.") : x.code === "unsupported_media" ? t("Gunakan gambar JPG, PNG atau WebP.") : editError(x);
-      }
+      commit(t("Gambar disimpan"), err, async () => { keepEvent(await api.setCover(e.id, cropped)); drawCover(); }, null, `${e.id}:cover`);
     });
     drawCover();
     const eventValues = (x) => ({ name: x.name, date: x.date || "", hashtag: x.hashtag || "", time: x.settings?.time || "", location: x.settings?.location || "", welcome: x.settings?.welcome || "", welcomeScreen: x.settings?.welcomeScreen === true });
@@ -223,20 +231,23 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
       const r = validateEventEdit({ ...values(ef), welcomeScreen: welcomeScreen.checked }, e, today);
       showErrors(ef, r.errors);
       if (!r.ok) { err.textContent = ""; setStatus("error", t("Semak maklumat yang ditandakan")); return; }
-      const b = validateEventEdit(eventValues(e), e, today);
+      let b = validateEventEdit(eventValues(e), e, today);
       if (JSON.stringify({ p: b.payload, s: b.settings }) === JSON.stringify({ p: r.payload, s: r.settings })) return; // nothing changed
       const id = e.id;
-      return commit(t("Majlis disimpan"), err, async () => { e = await api.updateEvent(id, { ...r.payload, settings: r.settings }); },
-        async () => { await api.updateEvent(id, { ...b.payload, settings: b.settings }); });
+      return commit(t("Majlis disimpan"), err, async () => { b = validateEventEdit(eventValues(e), e, today); keepEvent(await api.updateEvent(id, { ...r.payload, settings: r.settings })); },
+        async () => { await api.updateEvent(id, { ...b.payload, settings: b.settings }); }, `${id}:details`);
     };
     for (const v of Object.values(ef)) v.input.addEventListener("change", saveEvent);
+    eventSavers.push(saveEvent);
     welcomeScreen.addEventListener("change", saveEvent);
     // Guests can send memories while this is on. Switching it off closes uploads (the wall can still be viewed); it can be undone at once.
-    const uploads = h("input", { type: "checkbox", checked: e.acceptingUploads !== false });
-    uploads.addEventListener("change", () => {
+    const uploads = h("input", { type: "checkbox", checked: savedDraft?.acceptingUploads ?? e.acceptingUploads !== false });
+    const saveUploads = () => {
       const next = uploads.checked, id = e.id;
-      commit(next ? t("Muat naik dibuka") : t("Muat naik ditutup"), err, async () => { e = await api.updateEvent(id, { acceptingUploads: next }); }, async () => { await api.updateEvent(id, { acceptingUploads: !next }); });
-    });
+      if (next === (e.acceptingUploads !== false)) return;
+      commit(next ? t("Muat naik dibuka") : t("Muat naik ditutup"), err, async () => { keepEvent(await api.updateEvent(id, { acceptingUploads: next })); }, async () => { await api.updateEvent(id, { acceptingUploads: !next }); }, `${id}:uploads`);
+    };
+    uploads.addEventListener("change", saveUploads); eventSavers.push(saveUploads);
     const del = h("button", { class: "btn light slim danger" }, t("Padam majlis ini"));
     del.addEventListener("click", async () => {
       if (!(await confirmDialog({ title: t('Padam "{name}"?', { name: e.name }), text: t("Pautan dan kod QR majlis ini akan berhenti berfungsi dan kenangannya akan dipadam. Tempat majlis ini tidak dikembalikan kepada pakej anda. Ini tidak boleh dibatalkan."), confirmLabel: t("Padam majlis"), danger: true }))) return;
@@ -252,6 +263,8 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
         h("p", { class: "muted" }, t("Gambar muka depan (dipaparkan di halaman tetamu)")), coverBox, coverFile, ef.welcome.node, ef.hashtag.node),
       disclosure(t("Pautan & pilihan majlis"), t("Pautan tetamu, penerimaan kenangan dan pemadaman."),
         h("p", { class: "muted" }, t("Pautan:"), " ", h("code", {}, `/${e.slug}`), " ", t("(tidak boleh ditukar kerana ia ada pada kod QR)")),
+        e.eventCode ? h("p", { class: "wk-owner-hint" }, t("Kod majlis"), ": ", h("code", {}, e.eventCode)) : null,
+        h("button", { type: "button", class: "wk-link", onclick: async () => { try { await navigator.clipboard.writeText(`${location.origin}/${e.slug}`); toast(t("Pautan disalin")); } catch { toast(t("Tidak dapat menyalin pautan.")); } } }, t("Salin pautan")),
         h("a", { class: "link", href: `/${e.slug}`, target: "_blank", rel: "noopener" }, t("Lihat halaman tetamu")),
         h("label", { class: "consent slim" }, uploads, h("span", {}, t("Tetamu boleh menghantar kenangan. Matikan untuk berhenti menerima kenangan baharu; dinding masih boleh dilihat."))),
         h("div", { class: "ed-delete" }, h("p", { class: "muted" }, t("Pemadaman kekal membuang pautan dan kenangan majlis ini.")), del)),
@@ -268,14 +281,20 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
   const panes = {
     details: [h("section", { class: "panel" }, intro(t("Butiran pasangan"), t("Mulakan dengan nama, tarikh dan tempat. Perubahan disimpan secara automatik.")),
       h("div", { class: "ed-fields" }, h("div", { class: "ed-field-pair" }, wf.partner1.node, wf.partner2.node), wf.weddingDate.node, wf.venue.node),
-      disclosure(t("Nama penuh & alamat"), t("Pilihan, jika anda mahu menambah butiran lanjut."), wf.partner1Full.node, wf.partner2Full.node, wf.address.node), wErr)],
-    look: [h("section", { class: "panel" }, intro(t("Warna halaman tetamu"), t("Pilih satu palet atau gunakan warna sendiri. Lihat hasilnya di pratonton.")), swatches, tErr)],
+      wErr)],
+    look: [h("section", { class: "panel" }, intro(t("Warna halaman tetamu"), t("Pilih satu palet atau gunakan warna sendiri. Lihat hasilnya di pratonton.")), swatches, tErr),
+      eventSlug ? disclosure(t("Lagi kawalan rupa"), t("Bingkai, skrin majlis, ucapan terima kasih dan kod QR mempunyai kawalan sendiri."),
+        ...[["frames", "Bingkai kamera"], ["frames", "Bingkai PNG sendiri"], ["screen", "Skrin majlis"], ["thanks", "Ucapan terima kasih"]].map(([anchor, label]) => h("a", { class: "wk-link", href: `${dashboardPath(eventSlug, "tetapan")}#settings-${anchor}`, onclick: (e) => { e.preventDefault(); go(`${dashboardPath(eventSlug, "tetapan")}#settings-${anchor}`); } }, t(label))),
+        h("a", { class: "wk-link", href: eventToolPath(eventSlug, "standee", returnTab), onclick: (e) => { e.preventDefault(); go(eventToolPath(eventSlug, "standee", returnTab)); } }, t("Reka kod QR"))) : null],
     events: [...(wedding.events || [])].sort((a, b) => Number(b.slug === eventSlug) - Number(a.slug === eventSlug)).map(eventCard),
     preview: []
   };
   if (wedding.events?.length) panes.events.push(h("section", { class: "panel ed-hub" }, hubPanel));
-  else panes.events.push(h("section", { class: "panel" }, intro(t("Belum ada majlis"), t("Kembali ke Majlis saya untuk mencipta majlis pertama anda.")), h("a", { class: "link", href: "/app" }, t("Majlis saya"))));
+  else panes.events.push(h("section", { class: "panel" }, intro(t("Belum ada majlis"), t("Kembali ke Majlis saya untuk mencipta majlis anda.")), h("a", { class: "link", href: "/app" }, t("Majlis saya"))));
   const tabBar = h("div", { class: "ed-tabs", role: "tablist", "aria-label": t("Ubah butiran") });
+  if (wedding.entitlement) panes.events.unshift(h("div", { class: "wk-owner-row" }, h("span", { class: "wk-owner-hint" }, t("Pakej membenarkan sehingga {n} majlis.", { n: wedding.entitlement.eventSlots })),
+    h("button", { type: "button", class: "wk-btn", disabled: wedding.events.length >= wedding.entitlement.eventSlots, onclick: () => go(`/app?addEvent=${encodeURIComponent(wedding.id)}`) }, t("Tambah majlis")),
+    h("a", { class: "wk-link", href: `/app/upgrade/${wedding.id}?event=${eventSlug}`, onclick: (e) => { e.preventDefault(); go(`/app/upgrade/${wedding.id}?event=${eventSlug}`); } }, t("Pakej anda"))));
   const body = h("div", { class: "ed-main", id: "editor-pane", role: "tabpanel" });
   const aside = h("aside", { class: "ed-aside" }, previewPanel);
   const tabButtons = TABS.map(([k, label]) => h("button", { type: "button", role: "tab", id: `editor-tab-${k}`, "aria-controls": k === "preview" ? "editor-preview" : "editor-pane", class: k === "preview" ? "ed-ptab" : "", onclick: () => { activeTab = k; drawTab(); } }, label));
@@ -291,19 +310,37 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
     visible[next].click(); visible[next].focus();
   });
   const drawTab = () => {
+    const url = new URL(location.href); url.searchParams.set("editTab", activeTab); history.replaceState(history.state, "", url);
     tabButtons.forEach((button, i) => { const selected = activeTab === TABS[i][0]; button.classList.toggle("on", selected); button.setAttribute("aria-selected", String(selected)); button.tabIndex = selected ? 0 : -1; });
     body.setAttribute("aria-labelledby", `editor-tab-${activeTab}`);
-    body.replaceChildren(...(panes[activeTab] || []));
+    body.replaceChildren(...(panes[activeTab] || []).filter(Boolean));
     aside.classList.toggle("show", activeTab === "preview");
     body.hidden = activeTab === "preview" && matchMedia("(max-width: 979px)").matches;
   };
   drawTab();
-  setStatus("saved", t("Semua disimpan"));
-  show(wide(page(
-    eventSlug ? managementTrail({ slug: eventSlug, go, current: t("Ubah butiran"), tab: returnTab }) : null,
-    header(t("Ubah butiran"), back, status),
+  if (draft) {
+    const savedWedding = weddingValues(wedding);
+    draftDirty = Object.entries(values(wf)).some(([key, value]) => value !== savedWedding[key]) || chosen !== wedding.theme?.name ||
+      [...eventDrafts].some(([id, read]) => {
+        const saved = wedding.events.find((e) => e.id === id), current = read();
+        return Object.entries(current).some(([key, value]) => value !== ({ name: saved.name, date: saved.date || "", hashtag: saved.hashtag || "", ...saved.settings, welcomeScreen: saved.settings?.welcomeScreen === true, acceptingUploads: saved.acceptingUploads !== false })[key]);
+      });
+  }
+  retryDrafts = () => { draftDirty = false; saveWedding(); eventSavers.forEach((save) => save()); if (chosen !== wedding.theme?.name || chosen === "custom") saveTheme(); };
+  setStatus(draftDirty ? "error" : "saved", t(draftDirty ? "Perubahan anda dikekalkan. Cuba simpan semula." : "Semua disimpan"));
+  const editor = wide(page(
+    header(t("Ubah butiran"), eventSlug ? null : back, status),
     tabBar,
     h("div", { class: "ed-grid" }, body, aside),
-    undoBar)));
+    undoBar));
+  const main = editor.querySelector(".wk-account-page"); main?.classList.add("wk-editor");
+  const disposePage = editor.cleanup;
+  editor.cleanup = () => { scope.abort(); saves.dispose(); clearTimeout(undoTimer); frame.src = "about:blank"; disposePage?.(); };
+  ctx.languageRefresh?.(async () => {
+    await saves.idle();
+    const snapshot = { wedding: values(wf), events: Object.fromEntries([...eventDrafts].map(([id, read]) => [id, read()])), chosen, custom };
+    editView(ctx, weddingId, { tab: activeTab, eventSlug, returnTab, returnTo, draft: snapshot });
+  });
+  show(editor);
   reloadPreview();
 }

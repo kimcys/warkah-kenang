@@ -34,7 +34,7 @@ export type Quote = { ok: true; amountSen: number; target: PackageId } | { ok: f
 export function quote(currentPackage: string, requested: string): Quote {
   if (!isPackageId(requested)) return { ok: false, error: "invalid_package" };
   const target = PACKAGES[requested];
-  if (target.priceSen === null || target.priceSen === 0) return { ok: false, error: "not_for_sale" };
+  if (!target.availableForSale || target.priceSen === null || target.priceSen === 0) return { ok: false, error: "not_for_sale" };
   const current = isPackageId(currentPackage) ? PACKAGES[currentPackage] : PACKAGES.preview;
   if (PACKAGE_RANK[target.id] <= PACKAGE_RANK[current.id]) return { ok: false, error: "not_an_upgrade" };
   return { ok: true, amountSen: target.priceSen - (current.priceSen ?? 0), target: target.id };
@@ -42,7 +42,7 @@ export function quote(currentPackage: string, requested: string): Quote {
 
 export type StartResult =
   | { ok: true; order: OrderRow; reused: boolean }
-  | { ok: false; error: "retry_later" | "payment_failed" };
+  | { ok: false; error: "retry_later" | "payment_failed" | "not_for_sale" };
 
 const getOrder = (db: D1Database, id: string) => db.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first<OrderRow>();
 const pendingFor = (db: D1Database, weddingId: string, sku: string) =>
@@ -58,6 +58,7 @@ export async function startCheckout(
   args: { weddingId: string; email: string; target: PackageId; amountSen: number; origin: string },
   now: number
 ): Promise<StartResult> {
+  if (!PACKAGES[args.target]?.availableForSale || !PACKAGES[args.target].priceSen) return { ok: false, error: "not_for_sale" };
   const sku = skuFor(args.target);
   const existing = await pendingFor(db, args.weddingId, sku);
   if (existing) {
@@ -154,6 +155,8 @@ export async function applyPayment(db: D1Database, p: VerifiedPayment, rawPayloa
     return "test_rejected";
   }
 
+  // Trusted recorded orders intentionally bypass NEW-sale availability. The
+  // verified amount/currency above must match the order, not today's quote.
   const target = packageOfSku(order.sku);
   if (!target) {
     await db.batch([note("unknown_sku"), markProcessed]);
@@ -209,9 +212,11 @@ export function offersFor(currentPackage: string) {
       package: id,
       label: p.label,
       listPriceSen: p.priceSen,
+      compareAtPriceSen: p.compareAtPriceSen,
       amountSen: q.amountSen,
       eventSlots: p.eventSlots,
       photoCap: p.photoCap,
+      memoryCap: p.memoryCap,
       videoMaxSeconds: p.videoMaxS,
       voiceMaxSeconds: p.voiceMaxS,
       accessDays: p.accessDays,

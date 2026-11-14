@@ -56,5 +56,5 @@ export function validateEventEdit(v, saved, today) {
   };
 }
 
-const MESSAGES = { invalid_input: t("Sila semak semula maklumat yang diisi."), not_found: t("Majlis itu tidak dijumpai."), unauthorized: t("Sesi anda telah tamat. Sila log masuk semula."), rate_limited: t("Terlalu banyak percubaan. Cuba lagi sebentar.") };
-export const editError = (err) => MESSAGES[err?.code] || t("Tidak dapat menyimpan. Semak sambungan dan cuba lagi.");
+const MESSAGES = { invalid_input: "Sila semak semula maklumat yang diisi.", not_found: "Majlis itu tidak dijumpai.", unauthorized: "Sesi anda telah tamat. Sila log masuk semula.", rate_limited: "Terlalu banyak percubaan. Cuba lagi sebentar." };
+export const editError = (err) => t(MESSAGES[err?.code] || "Tidak dapat menyimpan. Semak sambungan dan cuba lagi.");

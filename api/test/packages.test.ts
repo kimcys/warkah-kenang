@@ -6,7 +6,7 @@ import { harness, uniq } from "./helpers";
 
 describe("package definitions", () => {
   it("uses the Warkah and Kenang names", () => {
-    expect(Object.values(PACKAGES).map((p) => p.label)).toEqual(["Kenang Percuma", "Warkah Satu Majlis", "Warkah Dua Majlis"]);
+    expect(Object.values(PACKAGES).map((p) => p.label)).toEqual(["Percuma", "Warkah Premium", "Warkah Dua Majlis"]);
   });
 
   it("prices the mid package at RM79 and the highest at RM149", () => {

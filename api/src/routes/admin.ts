@@ -35,7 +35,7 @@ async function describe(db: D1Database, w: Found) {
   };
 }
 
-// By the owner's email, the wedding id, or any event link (what the couple's WhatsApp message contains). No query lists the newest.
+// By either partner name, the owner's email, the wedding id, or an event slug (what the couple's WhatsApp message contains). No query lists the newest.
 adminRoutes.get("/weddings", async (c) => {
   const db = c.env.DB;
   const q = (c.req.query("q") ?? "").trim().slice(0, 100);
@@ -43,6 +43,7 @@ adminRoutes.get("/weddings", async (c) => {
     .prepare(
       "SELECT w.*, u.email AS owner_email FROM weddings w JOIN users u ON u.id = w.owner_user_id " +
         "WHERE ?1 = '' OR u.email LIKE ?2 ESCAPE '\\' OR w.id = ?1 OR w.slug LIKE ?2 ESCAPE '\\' " +
+        "OR w.partner1 LIKE ?2 ESCAPE '\\' OR w.partner2 LIKE ?2 ESCAPE '\\' " +
         "OR EXISTS (SELECT 1 FROM events e WHERE e.wedding_id = w.id AND e.slug LIKE ?2 ESCAPE '\\') " +
         "ORDER BY w.created_at DESC LIMIT 20"
     )

@@ -1260,17 +1260,6 @@ button.env-seal { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .st-sealed .plain { font-size: 1.0625rem; }
 .st-sealed .thanks { font: italic 500 1.1875rem/1.45 var(--f-display); max-width: 320px; }
 
-/* ---------- guest pages follow the phone's dark setting (only the screens listed in main.js; the rest are not restyled yet) ---------- */
-@media (prefers-color-scheme: dark) {
-  body[data-hall="auto"] { color-scheme: dark; background: color-mix(in srgb, var(--night) 70%, #000);
-    --paper: var(--night);
-    --text: #F5EDE0; --text2: color-mix(in srgb, #F5EDE0 74%, var(--night)); --text3: var(--text2);
-    --card: color-mix(in srgb, var(--night) 86%, #F5EDE0); --field: color-mix(in srgb, var(--night) 90%, #F5EDE0); --c-card: var(--card);
-    --tint: rgba(245, 237, 224, 0.12); --hair: rgba(245, 237, 224, 0.22); --hair2: rgba(245, 237, 224, 0.32);
-    --ctl-border: color-mix(in srgb, #F5EDE0 62%, var(--night));
-    --focus-ring: #F5EDE0; --head: #F5EDE0; --link: #F5EDE0; --btn-bg: #F5EDE0; --btn-fg: var(--ink);
-    --bad: #F2B8AC; --c-ok-text: #C9D69A; --c-ok: #C9D69A; }
-}
 
 /* ---------- guest loop: choose how to share ---------- */
 .ch-allow { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 20px 10px 72px; font-size: 0.8125rem; color: var(--text2); }
@@ -1927,7 +1916,7 @@ html[data-reduce-motion] .tvp { animation: none; } html[data-reduce-motion] .tvt
 .ink-line.gold path { stroke: var(--c-gold); stroke-width: 1.5; } .ink-line.wide { width: 100%; height: 20px; }
 
 /* ---- 1. the letter hero ---- */
-.hv-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: max(600px, calc(100dvh - 114px)); }
+.hv-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: max(690px, calc(100dvh - 24px)); }
 .hv-copy { display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 36px 48px 36px 40px; }
 .hv-kick { display: flex; align-items: center; gap: 8px; font: 500 11.5px var(--f-body); letter-spacing: 0.24em; text-transform: uppercase; color: #5C4A3E; } .hv-kick .ico { color: var(--c-maroon); }
 .hv-h1 { display: flex; flex-wrap: wrap; column-gap: 0.24em; margin: 0; font: 500 clamp(52px, 7.2vw, 120px)/0.94 var(--f-display); letter-spacing: -0.01em; }
@@ -1957,7 +1946,7 @@ html[data-reduce-motion] .tvp { animation: none; } html[data-reduce-motion] .tvt
 .hv-panel:is([data-hs="2"], [data-hs="3"], [data-hs="4"], [data-hs="5"]) .hv-env .fl { transform: scaleY(-1); } .hv-panel:is([data-hs="2"], [data-hs="3"], [data-hs="4"], [data-hs="5"]) .hv-env .fl .f { visibility: hidden; } .hv-panel:is([data-hs="2"], [data-hs="3"], [data-hs="4"], [data-hs="5"]) .hv-env .fl .b { visibility: visible; }
 .hv-panel:is([data-hs="3"], [data-hs="4"], [data-hs="5"]) .hv-env .fl { z-index: 1; } .hv-panel:is([data-hs="3"], [data-hs="4"], [data-hs="5"]) .hv-env .cd { transform: translateY(-170px); } .hv-panel:is([data-hs="3"], [data-hs="4"], [data-hs="5"]) .hv-photo { opacity: 1; }
 .hv-panel:is([data-hs="4"], [data-hs="5"]) .hv-env { opacity: 0; } .hv-panel:is([data-hs="4"], [data-hs="5"]) .hv-photo { clip-path: inset(0); transition: clip-path 800ms cubic-bezier(0.7, 0, 0.2, 1); } .hv-panel[data-hs="5"] .hv-photo-cap { opacity: 1; }
-@media (max-width: 899px) { .hv-hero { grid-template-columns: 1fr; min-height: 0; } .hv-panel { order: -1; height: 380px; min-height: 0; } .hv-copy { padding: 28px 16px 36px; } .hv-env { transform: scale(0.74); } .hv-hint { bottom: 16px; } .hv-float.a { width: 64px; } .hv-float.b { width: 70px; } }
+@media (max-width: 899px) { .hv-hero { grid-template-columns: 1fr; min-height: 0; } .hv-panel { order: -1; height: 460px; min-height: 0; } .hv-copy { padding: 28px 16px 36px; } .hv-env { transform: scale(0.74); } .hv-hint { bottom: 16px; } .hv-float.a { width: 64px; } .hv-float.b { width: 70px; } }
 .hv-ticker { display: flex; align-items: center; gap: 16px; padding: 12px 24px; background: #EFE5D5; border-top: 1px solid rgba(185, 138, 62, 0.45); border-bottom: 1px solid rgba(185, 138, 62, 0.45); overflow: hidden; }
 .hv-tk-clip { flex: 1; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); } .hv-tk-run { display: flex; gap: 36px; width: max-content; animation: wkTick 48s linear infinite; } .hv-tk-clip:hover .hv-tk-run { animation-play-state: paused; }
 .hv-tk { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; white-space: nowrap; color: #3E2E28; } .hv-tk .ico { color: var(--c-maroon); } .hv-tk b { font-weight: 500; color: #2B1B18; }

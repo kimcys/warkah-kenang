@@ -1,0 +1,123 @@
+/* Demo redesign v3 (accepted pages: create, wall, quiz, admin, keepsake, report, standee).
+   Applies only while main.js sets body[data-v3="demo"]; real events keep their own theme.
+   Tokens come from the Claude Design handoff (warkah-kenang-redesign). One light theme only.
+   Motion is untouched: the envelope opening and the stamp on submit keep their current keyframes. */
+body[data-v3] .wk-ui, body[data-v3] .wk-owner-shell {
+  color-scheme: light only;
+  --v3-paper: #FBF6EC; --v3-surface: #FFFDF8; --v3-sand-soft: #F4EADB; --v3-sand: #E0C9A0;
+  --v3-maroon: #6B2119; --v3-maroon-hover: #521810; --v3-gold: #B98A3E; --v3-gold-hover: #CFA866;
+  --v3-selected: #F1E2E0; --v3-disabled: #EEE6D9; --v3-success-bg: #E7EFE2; --v3-danger-bg: #F8E6E2;
+  --v3-ink: #2A1A15; --v3-ink-2: #4A3530; --v3-muted: #6B5549; --v3-on-maroon: #FBF6EC; --v3-gold-ink: #7A5520;
+  --v3-success: #2F5D3A; --v3-danger: #9A2A1F; --v3-line-soft: #E6D8C0; --v3-line: #8C7560;
+  --v3-sh-1: 0 1px 2px rgba(74,23,18,.08), 0 2px 8px rgba(74,23,18,.06);
+  --v3-sh-2: 0 6px 20px rgba(74,23,18,.12), 0 2px 4px rgba(74,23,18,.06);
+  --v3-focus: 0 0 0 2px #FBF6EC, 0 0 0 4px #2A1A15;
+  background: var(--v3-paper); color: var(--v3-ink);
+}
+body[data-v3] .wk-ui, body[data-v3] .wk-owner-shell {
+  --wk-action: var(--v3-maroon); --wk-action-press: var(--v3-maroon-hover); --wk-action-tint: var(--v3-selected); --wk-accent: var(--v3-gold); --wk-focus: var(--v3-ink);
+  --paper: var(--v3-paper); --ink: var(--v3-maroon); --accent: var(--v3-gold); --soft: var(--v3-sand);
+  --text: var(--v3-ink); --text2: var(--v3-ink-2); --text3: var(--v3-muted); --head: var(--v3-ink); --link: var(--v3-maroon);
+  --card: var(--v3-surface); --c-card: var(--v3-surface); --field: var(--v3-surface); --hair: var(--v3-line-soft); --hair2: var(--v3-line);
+  --ctl-border: var(--v3-line); --focus-ring: var(--v3-ink); --btn-bg: var(--v3-maroon); --btn-fg: var(--v3-on-maroon); --bad: var(--v3-danger);
+  --seal-filter: none;
+  color: var(--v3-ink);
+}
+body[data-v3] .wk-owner-shell, body[data-v3] .wk-ui.page, body[data-v3] .wk-owner-content { background: var(--v3-paper); }
+body[data-v3] .wk-ui h1, body[data-v3] .wk-ui h2 { font-family: var(--wk-font-serif); color: var(--v3-ink); }
+body[data-v3] .wk-ui h1 { font-weight: 600; font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); line-height: 1.1; }
+body[data-v3] .wk-ui p, body[data-v3] .wk-ui li, body[data-v3] .wk-ui label { color: var(--v3-ink-2); }
+body[data-v3] .wk-ui a { color: var(--v3-maroon); }
+body[data-v3] .wk-ui .eyebrow, body[data-v3] .wk-ui .wk-owner-eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--v3-gold-ink); }
+body[data-v3] .wk-ui :focus-visible { outline: none; box-shadow: var(--v3-focus); }
+@media (prefers-reduced-motion: no-preference) { body[data-v3] .wk-ui .btn, body[data-v3] .wk-ui .wk-btn, body[data-v3] .wk-ui .opt { transition: background-color .15s, border-color .15s, box-shadow .15s; } }
+
+/* ----- buttons ----- */
+body[data-v3] .wk-ui .btn, body[data-v3] .wk-ui .wk-btn { min-height: 48px; border-radius: 10px; font-weight: 600; border: 1.5px solid var(--v3-maroon); background: var(--v3-surface); color: var(--v3-maroon); }
+body[data-v3] .wk-ui .btn:hover, body[data-v3] .wk-ui .wk-btn:hover { background: var(--v3-selected); color: var(--v3-maroon-hover); }
+body[data-v3] .wk-ui .btn.primary, body[data-v3] .wk-ui .wk-btn.primary, body[data-v3] .wk-ui .btn.light.primary { background: var(--v3-maroon); border-color: var(--v3-maroon); color: var(--v3-on-maroon); }
+body[data-v3] .wk-ui .btn.primary:hover, body[data-v3] .wk-ui .wk-btn.primary:hover { background: var(--v3-maroon-hover); color: var(--v3-on-maroon); }
+body[data-v3] .wk-ui .btn[disabled], body[data-v3] .wk-ui .btn:disabled, body[data-v3] .wk-ui .wk-btn:disabled { background: var(--v3-disabled); color: var(--v3-muted); border: 1.5px dashed var(--v3-line); cursor: not-allowed; }
+
+/* ----- guest header (back, who, tools, crumb, h1) ----- */
+body[data-v3] .wk-ui .wk-guest-header { background: var(--v3-paper); border-bottom: 1px solid var(--v3-line-soft); }
+body[data-v3] .wk-ui .wk-guest-brand p { color: var(--v3-muted); font-size: .8125rem; }
+body[data-v3] .wk-ui .wk-guest-brand strong { color: var(--v3-ink); font-family: var(--wk-font-serif); font-size: 1.25rem; font-weight: 600; }
+body[data-v3] .wk-ui .wk-guest-wordmark { color: var(--v3-maroon); font-family: var(--wk-font-serif); font-style: italic; font-weight: 600; }
+body[data-v3] .wk-ui .wk-guest-header nav { font-size: .8125rem; color: var(--v3-muted); }
+body[data-v3] .wk-ui .wk-guest-header nav a { color: var(--v3-maroon); text-decoration: underline; text-underline-offset: 3px; }
+body[data-v3] .wk-ui .sound-switch button, body[data-v3] .wk-ui .lang button, body[data-v3] .wk-ui .size button { border-color: var(--v3-line); background: var(--v3-surface); color: var(--v3-ink); }
+body[data-v3] .wk-ui .lang button[aria-pressed="true"], body[data-v3] .wk-ui .lang button.on, body[data-v3] .wk-ui .lang .on { background: var(--v3-maroon); color: var(--v3-on-maroon); }
+body[data-v3] .wk-ui .lang button:not(.on):not([aria-pressed="true"]) { color: var(--v3-ink-2); }
+
+/* ----- demo notice: one calm readable strip ----- */
+body[data-v3] .wk-ui .demo-notice { background: var(--v3-sand-soft); border: 1px solid var(--v3-line-soft); border-left: 1px solid var(--v3-line-soft); border-radius: 10px; color: var(--v3-ink-2); font-size: .9375rem; line-height: 1.45; padding: 12px 16px; }
+body[data-v3] .wk-ui .demo-notice strong { color: var(--v3-ink); font-weight: 700; }
+body[data-v3] .wk-ui .demo-notice span { color: var(--v3-ink-2); }
+
+/* ----- wall ----- */
+body[data-v3] .wk-ui .pw-chip, body[data-v3] .wk-ui .pw-hint, body[data-v3] .wk-ui .wk-gallery-count, body[data-v3] .wk-ui .pw-tools { color: var(--v3-ink-2); }
+body[data-v3] .wk-ui .qc { background: var(--v3-surface); border: 1px solid var(--v3-sand); border-radius: 16px; box-shadow: var(--v3-sh-1); color: var(--v3-ink); }
+body[data-v3] .wk-ui .qc-tx, body[data-v3] .wk-ui .qc-tx * { color: var(--v3-ink); }
+body[data-v3] .wk-ui .qc-tx small, body[data-v3] .wk-ui .qc-tx .eyebrow { color: var(--v3-gold-ink); }
+body[data-v3] .wk-ui .qc-go { background: var(--v3-gold); color: var(--v3-ink); border-radius: 10px; font-weight: 700; }
+body[data-v3] .wk-ui .qc-ic { background: var(--v3-maroon); color: var(--v3-on-maroon); }
+body[data-v3] .wk-ui .pw-banner { background: var(--v3-sand-soft); border: 1px solid var(--v3-line-soft); border-radius: 24px; color: var(--v3-ink); }
+body[data-v3] .wk-ui .wk-memory-card, body[data-v3] .wk-ui .wk-memory-tile { background: var(--v3-surface); border: 1px solid var(--v3-line-soft); border-radius: 16px; box-shadow: var(--v3-sh-1); color: var(--v3-ink); }
+body[data-v3] .wk-ui .wk-memory-context, body[data-v3] .wk-ui .wk-memory-sender, body[data-v3] .wk-ui .wk-memory-status { color: var(--v3-ink-2); }
+body[data-v3] .wk-ui .wk-memory-caption { color: var(--v3-ink); }
+body[data-v3] .wk-ui .wk-memory-kind { color: var(--v3-ink-2); background: var(--v3-sand-soft); }
+
+/* ----- quiz ----- */
+
+/* ----- create entry (before the camera/strip/review steps) ----- */
+
+body[data-v3] .wk-ui .ch-row { background: var(--v3-surface); border: 1.5px solid var(--v3-line); border-radius: 12px; color: var(--v3-ink); }
+body[data-v3] .wk-ui .ch-row:hover { background: var(--v3-sand-soft); border-color: var(--v3-ink-2); }
+body[data-v3] .wk-ui .ch-row .lbl, body[data-v3] .wk-ui .ch-label { color: var(--v3-ink); font-weight: 700; }
+body[data-v3] .wk-ui .ch-row .sub, body[data-v3] .wk-ui .ch-allow, body[data-v3] .wk-ui .ch-queue { color: var(--v3-ink-2); }
+body[data-v3] .wk-ui .ch-ic { color: var(--v3-maroon); }
+body[data-v3] .wk-ui .chhead .serif { color: var(--v3-ink); }
+body[data-v3] .wk-ui .chitem { color: var(--v3-ink); border-bottom: 1px solid var(--v3-line-soft); }
+body[data-v3] .wk-ui .dot.on { background: var(--v3-maroon); }
+
+/* ----- owner shell: header, context, rail ----- */
+body[data-v3] .wk-owner-header { background: var(--v3-paper); border-bottom: 1px solid var(--v3-line-soft); }
+body[data-v3] .wk-ui .wk-owner-link { color: var(--v3-maroon); }
+body[data-v3] .wk-ui.wk-owner-context { background: var(--v3-paper); border-bottom: 1px solid var(--v3-line-soft); }
+body[data-v3] .wk-ui .wk-chip { background: var(--v3-gold); color: var(--v3-ink); font-weight: 700; border-radius: 999px; }
+body[data-v3] .wk-ui.wk-owner-rail { background: var(--v3-paper); border-right: 1px solid var(--v3-line-soft); }
+
+/* ----- dashboard content ----- */
+body[data-v3] .wk-owner-shell .wk-dashboard { background: var(--v3-paper); color: var(--v3-ink); }
+body[data-v3] .wk-owner-shell .wk-dashboard .db-panel, body[data-v3] .wk-owner-shell .wk-dashboard .setup-checklist, body[data-v3] .wk-owner-shell .wk-dashboard .db-stats > *, body[data-v3] .wk-owner-shell .wk-dashboard .banner { background: var(--v3-surface); border: 1px solid var(--v3-line-soft); border-radius: 16px; box-shadow: none; color: var(--v3-ink); }
+body[data-v3] .wk-owner-shell .wk-dashboard .db-eb, body[data-v3] .wk-owner-shell .wk-dashboard .setup-note, body[data-v3] .wk-owner-shell .wk-dashboard .sub { color: var(--v3-muted); }
+body[data-v3] .wk-owner-shell .wk-dashboard h2, body[data-v3] .wk-owner-shell .wk-dashboard .setup-title { font-family: var(--wk-font-serif); font-weight: 600; color: var(--v3-ink); }
+body[data-v3] .wk-owner-shell .wk-dashboard .db-rows .db-row { border-bottom: 1px solid var(--v3-line-soft); color: var(--v3-ink); }
+body[data-v3] .wk-owner-shell .wk-dashboard .toolbtn { background: var(--v3-surface); border: 1.5px solid var(--v3-line); border-radius: 12px; color: var(--v3-ink); }
+body[data-v3] .wk-owner-shell .wk-dashboard .toolbtn:hover { background: var(--v3-sand-soft); }
+body[data-v3] .wk-owner-shell .wk-dashboard .db-ph, body[data-v3] .wk-owner-shell .wk-dashboard .db-empty { color: var(--v3-ink-2); }
+body[data-v3] .wk-owner-shell .wk-dashboard .free-allowance { background: var(--v3-sand-soft); color: var(--v3-ink-2); border: 1px solid var(--v3-line-soft); border-radius: 10px; }
+
+/* ----- layout: centred column, wall in four columns, quiz stacked with A/B/C badges ----- */
+body[data-v3] .wk-ui.page.flow, body[data-v3] .wk-ui.wallpage { margin-inline: auto; padding-inline: clamp(16px, 4vw, 24px); }
+
+/* ----- fixes found while applying the design ----- */
+body[data-v3] .wk-ui .wk-create-modes .ch-row { opacity: 1; transform: none; }
+body[data-v3] .wk-ui .wk-create-modes .ch-row:not(.off):hover { transform: translateY(-2px); box-shadow: var(--v3-sh-2); }
+body[data-v3] .wk-ui .wk-create-modes { border: 0; box-shadow: none; background: transparent; padding: 0; }
+
+
+/* ----- quiz: question inside one raised card ----- */
+
+
+/* demo notice close button: shown only on the redesigned demo pages (the wall sets its own look in demo-v3-wall.css) */
+.wk-ui .demo-notice .nx { display: none; }
+body[data-v3] .wk-ui .demo-notice .nx { display: inline-flex; position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; align-items: center; justify-content: center; border: 0; border-radius: 999px; background: transparent; color: var(--v3-ink-2); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+body[data-v3] .wk-ui .demo-notice .nx:hover { background: var(--v3-sand); color: var(--v3-ink); }
+body[data-v3] .wk-ui .demo-notice { position: relative; display: block; padding-right: 52px; }
+body[data-v3] .wk-ui .demo-notice > span { display: inline; }
+body[data-v3] .wk-ui .demo-notice > strong { display: inline; margin-right: 6px; }
+
+/* demo notice: inline sentences need a gap (the spans are joined without whitespace) */
+body[data-v3] .wk-ui .demo-notice > span + span { margin-left: .35em; }

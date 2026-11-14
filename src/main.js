@@ -1,4 +1,5 @@
 import "./style.css";
+import "./styles/redesign.css";
 import { loadEvent, applyTheme, resetTheme } from "./lib/events.js";
 import { play } from "./lib/sound.js";
 import { h } from "./lib/dom.js";
@@ -15,6 +16,8 @@ import { t } from "./lib/i18n.js";
 import { applyMotionPreference } from "./lib/motion.js";
 import { statusPage } from "./screens/status.js";
 import { marketingOn } from "./lib/site.js";
+import { ownedEvent } from "./lib/dashboard-navigation.js";
+import { currentDemoVariant, demoPath, rememberDemoVariant } from "./lib/demo-context.js";
 
 // Routes: /<slug>  /<slug>/create  /wall  /admin  /slideshow  /standee  /keepsake  /report  /quiz     /join (event code)     /app (the couple's account, new API only)     /studio (Warkah admin)     ("/" is the public home page and /harga the pricing page where the new API is on, /demo the demo; otherwise "/" opens the demo)
 // Screens most guests never open are loaded only when asked for, so the pages guests do open start sooner.
@@ -25,44 +28,104 @@ const LATER = {
 const app = document.getElementById("app");
 let current = { cleanup: null };
 let renderToken = 0;
+let leaveRequest = null;
 
 // Between the guest's own pages (the event page, the camera, the wall, the quiz) the old page cross-fades into the new one (the View
 // Transitions API where the browser has it; otherwise, and with reduced motion, an instant swap). The couple's and staff's pages stay instant.
 const GUEST_SCREENS = new Set(["", "create", "wall", "quiz"]);
 const guestPath = (p) => { const [slug = "", screen = ""] = new URL(p, location.origin).pathname.split("/").filter(Boolean); return slug && !["app", "w", "join", "studio", "papan", "harga", "privasi", "terma"].includes(slug) && GUEST_SCREENS.has(screen) ? slug : null; };
 export function go(path) {
+  path = demoPath(path);
   const swap = () => { history.pushState({}, "", path); return render(); };
-  const from = guestPath(location.pathname); const to = guestPath(path);
-  if (typeof document.startViewTransition === "function" && !reducedMotion() && from && from === to) document.startViewTransition(swap);
-  else swap();
+  const run = () => {
+    const from = guestPath(location.pathname); const to = guestPath(path);
+    if (typeof document.startViewTransition === "function" && !reducedMotion() && from && from === to) document.startViewTransition(swap);
+    else swap();
+  };
+  if (!current.beforeLeave) return run();
+  if (leaveRequest) return leaveRequest;
+  const token = renderToken;
+  leaveRequest = Promise.resolve(current.beforeLeave()).then(allowed => { if (allowed && token === renderToken) run(); }).finally(() => { leaveRequest = null; });
+  return leaveRequest;
 }
-window.addEventListener("popstate", render);
+window.addEventListener("popstate", async () => {
+  const guard = current.beforeLeave, previous = current.path, token = renderToken;
+  if (!guard || await guard()) { if (token === renderToken) render(); }
+  else if (token === renderToken && previous) history.pushState({}, "", previous);
+});
 // a soft tick on every tap of a button or link (when sound is on; the speaker switch mutes it)
 document.addEventListener("pointerdown", (e) => { const el = e.target.closest?.("button, a[href], [role=button], summary"); if (el && !el.disabled && el.getAttribute("aria-disabled") !== "true" && !el.closest(".sound-switch, .shutter")) play("tick"); }, true);
+
+const OWNER_SCREENS = ["admin", "standee", "keepsake", "report"];
+let ownerMemo = null; // { user, weddings, at }: the signed-in account and its events, as last confirmed by the API in this visit
+// What this visit already knows about the signed-in account: what the owner pages confirmed, or what the /app pages loaded.
+function knownOwner() {
+  if (ownerMemo && Date.now() - ownerMemo.at < 300_000) return ownerMemo;
+  const a = getStore().account;
+  return a?.user && a.lastWeddings ? { user: a.user, weddings: a.lastWeddings, at: Date.now() } : null;
+}
+async function resolveOwner(slug) {
+  try {
+    const api = getStore().account;
+    const user = await api.whenAuth(); if (!user) return null;
+    const weddings = await api.listWeddings(); if (!ownedEvent(weddings, slug)) return null;
+    return (ownerMemo = { user, weddings, at: Date.now() });
+  } catch { return null; }
+}
 
 async function render() {
   const token = ++renderToken;
   const path = location.pathname;
   current.cleanup?.();
-  current = { cleanup: null };
+  current = { cleanup: null, path: `${location.pathname}${location.search}${location.hash}` };
   const [slug = "demo", screen = ""] = path.split("/").filter(Boolean);
-  app.replaceChildren();
+  const demoVariant = slug === "demo" ? currentDemoVariant() : null;
+  if (demoVariant) {
+    const canonical = demoPath(`${location.pathname}${location.search}${location.hash}`, demoVariant);
+    if (canonical !== `${location.pathname}${location.search}${location.hash}`) history.replaceState(history.state, "", canonical);
+    rememberDemoVariant(demoVariant);
+    current.path = canonical;
+  }
+  // Owner pages (dashboard, QR designer, album, report) keep the old page, with its menu, on screen until the next one is ready, so
+  // moving between them does not flash a bare page. Only when this account's events were already confirmed in this visit.
+  const ownerFlow = OWNER_SCREENS.includes(screen) && (slug === "demo" || Boolean(getStore().account));
+  const known = knownOwner();
+  const cached = ownerFlow && slug !== "demo" && known && ownedEvent(known.weddings, slug) ? known : null;
+  const hold = Boolean(cached) && Boolean(app.querySelector(".wk-owner-shell"));
+  if (!hold) app.replaceChildren();
   resetTheme(); // an event page applies its own colours again below
+  // The accepted demo redesign (v3) applies to these demo screens only; real events keep their own theme.
+  if (slug === "demo" && ["wall", "quiz", "admin", "keepsake", "report", "standee"].includes(screen)) document.body.dataset.v3 = "demo"; else delete document.body.dataset.v3;
   document.body.dataset.hall = ""; // guest screens that have been restyled turn this on, so they follow the phone's dark setting
   document.title = "Warkah Kenang";
   document.body.classList.toggle("site", marketingOn && (path === "/" || ["harga", "privasi", "terma"].includes(slug)));
   if (marketingOn && path === "/") { const { home } = await import("./screens/home-v2.js"); if (token !== renderToken) return; const homePage = home({ go, rerender: render }); app.append(homePage); current.cleanup = () => homePage.cleanup?.(); return; }
-  if (marketingOn && (slug === "privasi" || slug === "terma")) { const { privacyPage, termsPage } = await import("./screens/legal.js"); if (token !== renderToken) return; app.append((slug === "privasi" ? privacyPage : termsPage)({ go, rerender: render })); return; }
-  if (marketingOn && slug === "harga") { const { pricing } = await import("./screens/marketing.js"); if (token !== renderToken) return; app.append(pricing({ go, rerender: render })); return; }
-  if (marketingOn && slug === "w" && screen) { document.body.dataset.hall = "auto"; const { hub } = await import("./screens/hub.js"); if (token !== renderToken) return; app.append(hub({ go, slug: screen, rerender: render })); return; }
-  if (slug === "papan") { document.title = "v2 · Ikon, gerak dan bunyi"; const { board } = await import("./screens/board.js"); if (token !== renderToken) return; app.append(board()); return; } // the v2 review board: internal, not linked
-  if (slug === "join") { document.body.dataset.hall = "auto"; app.append(join({ go, rerender: render })); return; }
-  if (slug === "studio") { const { studio } = await import("./screens/studio.js"); if (token !== renderToken) return; app.append(studio({ go })); return; }
-  if (slug === "app") { const { account } = await import("./screens/account.js"); if (token !== renderToken) return; app.append(account({ go, path: path.split("/").filter(Boolean).slice(1) })); return; }
-  app.append(h("main", { class: "page center loading", "aria-label": t("Memuatkan…") }, h("img", { class: "seal", src: "/brand/seal.webp", alt: "" })));
+  if (marketingOn && (slug === "privasi" || slug === "terma")) { const { privacyPage, termsPage } = await import("./screens/legal.js"); if (token !== renderToken) return; const page = (slug === "privasi" ? privacyPage : termsPage)({ go, rerender: render }); app.append(page); current.cleanup = () => page.cleanup?.(); return; }
+  if (marketingOn && slug === "harga") { const { pricing } = await import("./screens/marketing.js"); if (token !== renderToken) return; const page = pricing({ go, rerender: render }); app.append(page); current.cleanup = () => page.cleanup?.(); return; }
+  if (marketingOn && slug === "w" && screen) { document.body.dataset.hall = "auto"; const { hub } = await import("./screens/hub.js"); if (token !== renderToken) return; const page=hub({ go, slug: screen, rerender: render,mount:fn=>{const previous=current.cleanup;current.cleanup=()=>{previous?.();fn?.();};} });app.append(page); return; }
+  if (slug === "papan" && import.meta.env.DEV && new URLSearchParams(location.search).has("foundation")) {
+    const { foundation } = await import("./screens/foundation.js");
+    if (token !== renderToken) return;
+    document.title = "Warkah · Redesign foundation";
+    const page = foundation({ rerender: render }); app.append(page); current.cleanup = page.cleanup; return;
+  }
+  if (slug === "papan" && import.meta.env.DEV && new URLSearchParams(location.search).has("memory-cards")) {
+    const { memoryCardReview } = await import("./screens/memory-card-review.js");
+    const page = await memoryCardReview(); if (token !== renderToken) { page.cleanup(); return; }
+    app.append(page); current.cleanup = page.cleanup; return;
+  }
+  if (slug === "papan") {
+    if (import.meta.env.DEV) { document.title = "v2 · Ikon, gerak dan bunyi"; const { board } = await import("./screens/board.js"); if (token !== renderToken) return; app.append(board()); }
+    else app.append(statusPage({ kind: "notfound", slug, go, rerender: render }));
+    return;
+  } // Internal visual review stays available locally and is excluded from the production build.
+  if (slug === "join") { document.body.dataset.hall = "auto"; app.append(join({ go, rerender: render,mount:fn=>{current.cleanup=fn;} })); return; }
+  if (slug === "studio") { const { studio } = await import("./screens/studio.js"); if (token !== renderToken) return; const page = studio({ go }); app.append(page); current.cleanup = () => page.cleanup?.(); return; }
+  if (slug === "app") { const { account } = await import("./screens/account.js"); if (token !== renderToken) return; const page = account({ go, path: path.split("/").filter(Boolean).slice(1) }); app.append(page); current.cleanup = () => page.cleanup?.(); return; }
+  if (!hold) app.append(h("main", { class: "page center loading", "aria-label": t("Memuatkan…") }, h("img", { class: "seal", src: "/brand/seal.webp", alt: "" })));
   const event = await loadEvent(slug, { fresh: screen === "admin" || new URLSearchParams(location.search).has("preview") }); // the couple's dashboard and its preview must see its own latest changes, not a page cached a few seconds ago
   if (token !== renderToken) return;   // the guest already moved on
-  app.replaceChildren();
+  if (!hold || !event) app.replaceChildren();
   const recoveryOnly = screen === "create" && new URLSearchParams(location.search).has("recovery");
   if (!event) {
     document.body.dataset.hall = "auto";
@@ -76,19 +139,65 @@ async function render() {
   // a closed wall is sealed for guests only: the couple's own pages (dashboard, TV, print, album, report) always open, so they can download what is left
   const COUPLE_SCREENS = ["admin", "slideshow", "standee", "keepsake", "report"];
   if (isExpired(event) && !COUPLE_SCREENS.includes(screen) && !recoveryOnly) {
+    app.replaceChildren();
     document.body.dataset.hall = "auto";
-    app.append(statusPage({ kind: "sealed", event, go, rerender: render }));
+    const page=statusPage({ kind:"sealed",event,go,rerender:render });app.append(page);current.cleanup=()=>page.cleanup?.();
     return;
   }
   document.body.dataset.hall = screen === "" || screen === "wall" ? "auto" : ""; // the screens that have been restyled follow the phone's dark setting
-  const ctx = { event, slug, go, rerender: render, mount: (cleanup) => (current.cleanup = cleanup) };
+  const ctx = { event, slug, go, rerender: render, beforeLeave: (guard) => { if (token === renderToken) current.beforeLeave = guard; }, mount: (cleanup) => {
+    if (token !== renderToken) { cleanup?.(); return; }
+    const previous = current.cleanup; current.cleanup = () => { previous?.(); cleanup?.(); };
+  } };
   const screens = { "": landing, create, wall, quiz };
   // settings (thank-you note, auto-approve mode) come from Firestore when the real store is on; do not wait long for them
   await Promise.race([Promise.resolve(getStore().preload?.(slug)), new Promise((r) => setTimeout(r, 1500))]);
   if (token !== renderToken) return;
   const screenFn = screens[screen] || (LATER[screen] ? await LATER[screen]() : landing);
   if (token !== renderToken) return;
-  app.replaceChildren(screenFn(ctx));
+  const screenNode = screenFn(ctx);
+  if (!ownerFlow) app.replaceChildren(screenNode);
+  if (demoVariant) {
+    // Keep real hrefs correct for new tabs, refresh and storage-denied browsers too.
+    const links = () => app.querySelectorAll("a[href]").forEach(a => {
+      const href = a.getAttribute("href"), next = demoPath(href, demoVariant);
+      if (next !== href) a.setAttribute("href", next);
+    });
+    links();
+    const observer = new MutationObserver(links);
+    observer.observe(app, { childList: true, subtree: true });
+    const previous = current.cleanup;
+    current.cleanup = () => { observer.disconnect(); previous?.(); };
+  }
+  // The management menu goes around the screen only when the API confirms this account owns the event; the screen keeps its own auth.
+  // The menu and the screen are put on the page in one step, so there is no moment with the bare screen.
+  if (ownerFlow) {
+    let info = slug === "demo" ? { user: null, weddings: [] } : cached;
+    if (!info) info = await resolveOwner(slug);
+    if (token !== renderToken) return;
+    if (!info) { app.replaceChildren(screenNode); window.scrollTo(0, 0); return; }
+    const api = getStore().account;
+    const { ownerShell } = await import("./lib/owner-shell.js"); if (token !== renderToken) return;
+    const content = h("div", { class: "wk-owner-legacy" }, screenNode);
+    const tab = new URLSearchParams(location.search).get("tab") || "ringkasan";
+    let shell;
+    const wrap = () => {
+      shell = ownerShell({ content, weddings: info.weddings, slug, section: screen === "admin" ? new URLSearchParams(location.search).get("tab") || tab : screen, returnTab: tab, user: info.user, go,
+        created: screen === "admin" && new URLSearchParams(location.search).has("created"), demoEvent: slug === "demo" ? event : null,
+        onLanguageChange: () => {
+          const page = content.querySelector(".wk-dashboard");
+          if (page?.refreshLanguage) { page.refreshLanguage(); shell.cleanup(); wrap(); }
+          else go(`${location.pathname}${location.search}${location.hash}`);
+        },
+        onSignOut: async () => { ownerMemo = null; await api.signOut(); go("/app"); } });
+      app.replaceChildren(shell.el);
+      const sync = () => { if (token === renderToken) current.path = `${location.pathname}${location.search}${location.hash}`; const page = content.querySelector(".wk-dashboard"); if (page) shell.updateDashboard({ tab: page.dataset.tab, pending: page.dataset.pending || "…", ready: page.dataset.ready }); };
+      shell.el.addEventListener("wk-dashboard-state", sync); sync();
+    };
+    wrap(); ctx.mount(() => shell.cleanup());
+    // A menu drawn from the remembered list is checked again in the background and brought up to date.
+    if (cached) resolveOwner(slug).then((fresh) => { if (fresh && token === renderToken) shell.refresh?.(fresh.weddings); });
+  }
   window.scrollTo(0, 0);
 }
 

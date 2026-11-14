@@ -33,7 +33,7 @@ export function tvPrint(m) {
  * The table. `place(m)` puts a memory on a free slot; `reserve()` keeps a slot free for a memory that is about to arrive (and says where it is);
  * `reveal(slot, m)` lays that memory down there. Returns { el, fill, reserve, reveal, swap, slots }.
  */
-export function tvTable() {
+export function tvTable({render}={}) {
   const el = h("div", { class: "tvt" });
   const stage = h("div", { class: "tvt-stage" });
   el.append(stage);
@@ -46,9 +46,10 @@ export function tvTable() {
   let reserved = -1;
 
   const put = (cell, m, { drop = false, delay = 0 } = {}) => {
-    cell.id = m.id;
+    cell.card?.dispose?.();cell.card=render?.(m);
+    cell.id = m.id;cell.el.dataset.memoryId=m.id;
     cell.el.className = `tvp${m.type === "message" ? " is-wish" : ""}`;
-    cell.el.replaceChildren(...tvPrint(m));
+    cell.el.replaceChildren(...(cell.card?[cell.card.el]:tvPrint(m)));
     cell.el.classList.remove("down"); void cell.el.offsetWidth;
     if (drop && !reducedMotion()) { cell.el.style.setProperty("--dd", `${delay}ms`); cell.el.classList.add("down"); }
   };
@@ -61,7 +62,7 @@ export function tvTable() {
     for (const cell of cells) {
       if (cell.id && list.some((m) => m.id === cell.id)) continue;
       const m = spare.shift();
-      if (!m) { cell.id = null; cell.el.replaceChildren(); cell.el.className = "tvp empty"; continue; }
+      if (!m) {cell.card?.dispose?.();cell.card=null; cell.id = null;delete cell.el.dataset.memoryId; cell.el.replaceChildren(); cell.el.className = "tvp empty"; continue; }
       put(cell, m, { drop, delay: 120 * k++ });
     }
   }
@@ -93,7 +94,7 @@ export function tvTable() {
     setTimeout(() => cell.el.classList.remove("settle"), 700);
   }
 
-  return { el, stage, fill, swap, reserve, reveal, count: () => cells.filter((c) => c.id).length };
+  return { el, stage, fill, swap, reserve, reveal,dispose:()=>cells.forEach(c=>c.card?.dispose?.()), count: () => cells.filter((c) => c.id).length };
 }
 
 /** Scales a 1920 x 1080 stage to fit its container (the same whole picture on every screen). */

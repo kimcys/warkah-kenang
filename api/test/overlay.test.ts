@@ -55,7 +55,7 @@ describe("a couple's own camera frame", () => {
     const res = await put(h, event.id, file(pngBytes()), cookie);
     expect(res.status).toBe(200);
     const url = (await h.json(res)).event.frameOverlayUrl as string;
-    expect(url).toMatch(new RegExp(`^/media/${event.slug}/frame-\\d+$`));
+    expect(url).toMatch(new RegExp(`^/media/${event.slug}/frame-\\d+-[a-f0-9-]{36}$`));
     const served = await get(h, url);
     expect(served.status).toBe(200);
     expect(served.headers.get("content-type")).toBe("image/png");
@@ -95,7 +95,7 @@ describe("a couple's own camera frame", () => {
     expect((await put(h, event.id, file(pngBytes()))).status).toBe(401);
   });
 
-  it("replacing gives a new address and deletes the old file; removing takes it out of the chosen frames", async () => {
+  it("replacing gives a new address and retains an inaccessible historical file; removing takes it out of the chosen frames", async () => {
     const h = harness();
     const { cookie, event } = await setup(h);
     const first = (await h.json(await put(h, event.id, file(pngBytes()), cookie))).event.frameOverlayUrl as string;
@@ -104,7 +104,7 @@ describe("a couple's own camera frame", () => {
     const second = (await h.json(await put(h, event.id, file(pngBytes({ w: 800, h: 1000 })), cookie))).event.frameOverlayUrl as string;
     expect(second).not.toBe(first);
     expect((await get(h, first)).status).toBe(404);
-    expect(await env.MEDIA.head(firstKey)).toBeNull();
+    expect(await env.MEDIA.head(firstKey)).not.toBeNull();
     await h.call("PATCH", `/api/events/${event.id}`, { settings: { frames: ["custom", "marun"] } }, cookie);
     expect((await h.call("DELETE", `/api/events/${event.id}/frame-overlay`, undefined, cookie)).status).toBe(200);
     expect((await get(h, second)).status).toBe(404);

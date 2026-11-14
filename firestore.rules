@@ -19,39 +19,54 @@ service cloud.firestore {
     // TTL timestamp: must be in the future (so nothing can be written after the event's access window) and at most 400 days out (events booked well ahead).
     function validExpiry(v) { return v is timestamp && v > request.time && v < request.time + duration.value(400, 'd'); }
 
+    function validPresentation(d) {
+      return !("presentation" in d) || (d.presentation is map
+        && d.presentation.keys().hasOnly(["v", "baked", "style", "identity"])
+        && d.presentation.v == 1 && d.presentation.baked is bool
+        && (!d.presentation.baked || d.type in ["photo", "strip"])
+        && d.presentation.style is map && d.presentation.style.keys().hasOnly(["ink", "accent", "soft", "paper"])
+        && d.presentation.style.ink.matches('^#[a-fA-F0-9]{6}$') && d.presentation.style.accent.matches('^#[a-fA-F0-9]{6}$')
+        && d.presentation.style.soft.matches('^#[a-fA-F0-9]{6}$') && d.presentation.style.paper.matches('^#[a-fA-F0-9]{6}$')
+        && d.presentation.identity is map && d.presentation.identity.keys().hasOnly(["names", "event", "date"])
+        && validText(d.presentation.identity.names, 140) && validText(d.presentation.identity.event, 120) && validText(d.presentation.identity.date, 60));
+    }
+
     match /events/{slug}/memories/{id} {
       allow read: if resource.data.status == "approved" || isOwner(slug);
 
-      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "mediaPath", "captions", "status", "createdAt", "expireAt"])
+      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "mediaPath", "captions", "presentation", "status", "createdAt", "expireAt"])
         && request.resource.data.status == "pending"
         && request.resource.data.type in ["photo", "strip", "message", "voice", "video", "boomerang"]
         && validText(request.resource.data.name, 60)
         && validText(request.resource.data.message, 400)
+        && validPresentation(request.resource.data)
         && (!("captions" in request.resource.data) || validText(request.resource.data.captions, 600))
         && request.resource.data.createdAt is timestamp
         && validExpiry(request.resource.data.expireAt);
 
       // Auto-approve "text": written messages (no media) are approved on arrival when the couple switched it on in
       // events/<slug>/settings/main. Photos, voice and video then still wait for the couple.
-      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "status", "createdAt", "expireAt"])
+      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "presentation", "status", "createdAt", "expireAt"])
         && request.resource.data.status == "approved"
         && request.resource.data.type == "message"
         && exists(/databases/$(database)/documents/events/$(slug)/settings/main)
         && get(/databases/$(database)/documents/events/$(slug)/settings/main).data.autoApprove == "text"
         && validText(request.resource.data.name, 60)
         && validText(request.resource.data.message, 400)
+        && validPresentation(request.resource.data)
         && request.resource.data.createdAt is timestamp
         && validExpiry(request.resource.data.expireAt);
 
       // Auto-approve "all": every kind of memory (photo, strip, voice, video, boomerang, message) is approved on arrival.
       // The couple can still hide anything afterwards from the dashboard.
-      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "mediaPath", "captions", "status", "createdAt", "expireAt"])
+      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "mediaPath", "captions", "presentation", "status", "createdAt", "expireAt"])
         && request.resource.data.status == "approved"
         && request.resource.data.type in ["photo", "strip", "message", "voice", "video", "boomerang"]
         && exists(/databases/$(database)/documents/events/$(slug)/settings/main)
         && get(/databases/$(database)/documents/events/$(slug)/settings/main).data.autoApprove == "all"
         && validText(request.resource.data.name, 60)
         && validText(request.resource.data.message, 400)
+        && validPresentation(request.resource.data)
         && (!("captions" in request.resource.data) || validText(request.resource.data.captions, 600))
         && request.resource.data.createdAt is timestamp
         && validExpiry(request.resource.data.expireAt);

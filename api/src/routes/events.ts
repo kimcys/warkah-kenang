@@ -97,7 +97,7 @@ eventRoutes.delete("/:id/cover", async (c) => {
 });
 
 // The couple's own camera frame: a transparent PNG in the 4:5 shape of the photo (1000 x 1250 is ideal). It is drawn over each
-// guest photo on their phone. One per event; replacing it deletes the old file.
+// guest photo on their phone. One current choice per event; immutable old versions remain until normal cleanup.
 eventRoutes.put("/:id/frame-overlay", async (c) => {
   const db = c.env.DB;
   const found = await ownedEvent(db, c.get("user"), c.req.param("id"));
@@ -113,10 +113,10 @@ eventRoutes.put("/:id/frame-overlay", async (c) => {
   if (png.width < 600 || png.width > 2500 || Math.abs(png.width / png.height - 0.8) > 0.02) return c.json({ error: "bad_dimensions" }, 400);
   if (!png.hasAlpha) return c.json({ error: "needs_transparency" }, 400);
 
-  const key = frameKey(found.event.id, c.get("now"));
+  const key = frameKey(found.event.id, c.get("now"), crypto.randomUUID());
   await c.env.MEDIA.put(key, bytes, { httpMetadata: { contentType: "image/png" } });
   await db.prepare("UPDATE events SET frame_key = ? WHERE id = ?").bind(key, found.event.id).run();
-  if (found.event.frame_key) await c.env.MEDIA.delete(found.event.frame_key).catch((e) => console.error("overlay delete failed", e));
+  // Retain immutable previous versions for received memories and queued snapshots until normal cleanup.
   const row = await db.prepare("SELECT * FROM events WHERE id = ?").bind(found.event.id).first<EventRow>();
   return c.json({ event: eventView(row!, found.wedding, await getEntitlement(db, found.wedding.id)) });
 });
@@ -127,7 +127,7 @@ eventRoutes.delete("/:id/frame-overlay", async (c) => {
   if (!found) return c.json({ error: "not_found" }, 404);
   if (found.event.frame_key) {
     await db.prepare("UPDATE events SET frame_key = NULL WHERE id = ?").bind(found.event.id).run();
-    await c.env.MEDIA.delete(found.event.frame_key).catch((e) => console.error("overlay delete failed", e));
+    // Removing the current picker option does not erase historical memory styling.
     // it can no longer be offered to guests: take it out of the couple's chosen frames
     let settings: Record<string, unknown> = {};
     try { settings = JSON.parse(found.event.settings_json); } catch { /* keep empty */ }

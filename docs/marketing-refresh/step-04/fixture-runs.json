@@ -1,0 +1,150 @@
+{
+  "mode": "fixtures",
+  "transport": "isolated browser fixtures/synthetic devices as identified by each script",
+  "results": [
+    {
+      "script": "check-foundation",
+      "exitCode": 0,
+      "elapsedMs": 15196,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-foundation.log"
+    },
+    {
+      "script": "check-owner",
+      "exitCode": 0,
+      "elapsedMs": 21551,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-owner.log"
+    },
+    {
+      "script": "check-dashboard",
+      "exitCode": 0,
+      "elapsedMs": 34162,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-dashboard.log"
+    },
+    {
+      "script": "check-dashboard-extra",
+      "exitCode": 0,
+      "elapsedMs": 4220,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-dashboard-extra.log"
+    },
+    {
+      "script": "check-memory-card",
+      "exitCode": 0,
+      "elapsedMs": 20513,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-memory-card.log"
+    },
+    {
+      "script": "check-memory-card-flows",
+      "exitCode": 0,
+      "elapsedMs": 3872,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-memory-card-flows.log"
+    },
+    {
+      "script": "check-capture",
+      "exitCode": 0,
+      "elapsedMs": 30045,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-capture.log"
+    },
+    {
+      "script": "check-capture-errors",
+      "exitCode": 0,
+      "elapsedMs": 8510,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-capture-errors.log"
+    },
+    {
+      "script": "check-capture-gallery",
+      "exitCode": 0,
+      "elapsedMs": 2434,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-capture-gallery.log"
+    },
+    {
+      "script": "check-strip-editor",
+      "exitCode": 0,
+      "elapsedMs": 15382,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-strip-editor.log"
+    },
+    {
+      "script": "check-strip-rendering",
+      "exitCode": 0,
+      "elapsedMs": 3499,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-strip-rendering.log"
+    },
+    {
+      "script": "check-submission",
+      "exitCode": 0,
+      "elapsedMs": 45230,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-submission.log"
+    },
+    {
+      "script": "check-submission-extra",
+      "exitCode": 0,
+      "elapsedMs": 5343,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-submission-extra.log"
+    },
+    {
+      "script": "check-guest-journey",
+      "exitCode": 0,
+      "elapsedMs": 119612,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-guest-journey.log"
+    },
+    {
+      "script": "check-guest-interactions",
+      "exitCode": 0,
+      "elapsedMs": 3704,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-guest-interactions.log"
+    },
+    {
+      "script": "check-guest-states",
+      "exitCode": 0,
+      "elapsedMs": 10392,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-guest-states.log"
+    },
+    {
+      "script": "check-venue-tools",
+      "exitCode": 0,
+      "elapsedMs": 55032,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-venue-tools.log"
+    },
+    {
+      "script": "check-venue-extra",
+      "exitCode": 0,
+      "elapsedMs": 8542,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-venue-extra.log"
+    },
+    {
+      "script": "check-venue-artifacts",
+      "exitCode": 0,
+      "elapsedMs": 1076,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-venue-artifacts.log"
+    },
+    {
+      "script": "check-marketing",
+      "exitCode": 0,
+      "elapsedMs": 26546,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-marketing.log"
+    },
+    {
+      "script": "check-marketing-states",
+      "exitCode": 0,
+      "elapsedMs": 3511,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-marketing-states.log"
+    },
+    {
+      "script": "check-staff-studio",
+      "exitCode": 0,
+      "elapsedMs": 12473,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-staff-studio.log"
+    },
+    {
+      "script": "check-staff-races",
+      "exitCode": 0,
+      "elapsedMs": 3314,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-staff-races.log"
+    },
+    {
+      "script": "check-route-lifecycle",
+      "exitCode": 0,
+      "elapsedMs": 1383,
+      "log": "/private/tmp/warkah-marketing-refresh-04/regression/logs/check-route-lifecycle.log"
+    }
+  ]
+}

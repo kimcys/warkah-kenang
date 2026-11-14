@@ -247,6 +247,24 @@ ownerMemoryRoutes.delete("/:id/comments/:cid", async (c) => {
 
 export const mediaRoutes = new Hono<AppEnv>();
 
+// A historical overlay is served through its memory's exact visibility/ownership rules.
+mediaRoutes.get("/:slug/:id/frame", async c => {
+  const ctx = await contextBySlug(c.env.DB, c.req.param("slug"));
+  if (!ctx) return c.json({ error: "not_found" }, 404);
+  const memory = await c.env.DB.prepare("SELECT * FROM memories WHERE event_id = ? AND id = ?").bind(ctx.event.id, c.req.param("id")).first<MemoryRow>();
+  if (!memory) return c.json({ error: "not_found" }, 404);
+  let version: string | undefined;
+  try { version = JSON.parse(memory.presentation_json || "null")?.overlayVersion; } catch { /* legacy */ }
+  if (!version || !/^\d{1,16}(?:-[a-f0-9-]{36})?$/.test(version)) return c.json({ error: "not_found" }, 404);
+  const token = readSessionToken(c), user = token ? await findSessionUser(c.env.DB, token, c.get("now")) : null;
+  const owner = user ? !!await ownedWedding(c.env.DB, user, ctx.wedding.id) : false;
+  const publicMemory = memory.status === "approved" && memory.private === 0;
+  if (!owner && !publicMemory) return c.json({ error: "not_found" }, 404);
+  if (!owner && windowState(ctx, c.get("now")).expired) return c.json({ error: "expired" }, 410);
+  const object = await serveObject(c.env.MEDIA, `frames/${ctx.event.id}/${version}.png`, c.req.raw, publicMemory ? "public, max-age=300" : "private, no-store");
+  return object ?? c.json({ error: "not_found" }, 404);
+});
+
 // Files are served through the Worker so access is decided by the database, not by a hard-to-guess URL:
 // approved public memories for anyone, everything else (pending, rejected, private blessings) only for the couple.
 mediaRoutes.get("/:slug/:id", async (c) => {

@@ -1,3 +1,7 @@
+import { venueCard } from '../lib/venue-card.js';
+import { venuePublic } from '../lib/venue-reading.js';
+import { memoryCard } from '../lib/memory-card.js';
+import { reducedMotion } from '../lib/motion.js';
 import { managementReturnPath } from "../lib/dashboard-navigation.js";
 import { browserSetupStorage, saveSetup, setupLinks, tvFingerprint } from "../lib/setup-progress.js";
 import { h, icon } from "../lib/dom.js";
@@ -54,10 +58,12 @@ export function slideshow({ event, slug, go, mount }) {
   let recent = [];          // newest first: { text, at }
   let tickAt = 0;
   let lastHour = hourKey();
-  let timer;
+  let timer,cycleAt=0;
+  const extend=seconds=>{if(disposed||!started)return;clearTimeout(timer);timer=setTimeout(next,Math.max(0,seconds*1000-(performance.now()-cycleAt)));run(seconds);};
   let poll;
   let tick;
-  let started = false;
+  let started = false,disposed=false,currentCard=null,loaded=false;
+  const releaseCard=()=>{currentCard?.dispose();currentCard=null;};
   let idleTimer;
   let wakeLock = null;
   const tiles = [];            // gallery: the cells, each remembering which memory it shows
@@ -72,49 +78,41 @@ export function slideshow({ event, slug, go, mount }) {
   const pool = () => (wall.showWishes ? items : items.filter((m) => m.type !== "message"));
   const galleryOn = () => wall.layout === "galeri" && pool().length >= 3;
 
-  // one slide: the picture or clip on the left, the badge, the words, the name and the reactions on the right
-  const slide = (m, badge) => {
-    const photo = m.type === "photo" || m.type === "strip";
-    const clip = m.type === "video" || m.type === "boomerang";
-    let media = null;
-    if (photo) media = h("div", { class: "sprint" }, h("img", { src: m.mediaUrl, alt: "" }));
-    else if (clip) {
-      const video = h("video", { src: m.mediaUrl, autoplay: true, loop: true, muted: true, playsinline: true });
-      media = h("div", { class: "sprint dark" }, h("div", { class: "vwrap" }, video, m.captions ? captionOverlay(video, m.captions) : null));
-    } else if (m.type === "voice") media = h("div", { class: "sprint dark voice" }, icon("mic"));
-    const words = m.type === "message" ? m.message : photo || clip ? m.message : "";
-    const name = m.name || t("Tetamu");
-    const text = h("div", { class: "stext" },
-      badge ? h("span", { class: "sbadge" }, badge) : null,
-      m.type === "voice" ? h("p", { class: "squote" }, t("Nota suara daripada {name}", { name })) : words ? h("p", { class: "squote" }, `“${words}”`) : null,
-      h("div", { class: "sname" }, h("i", {}), h("span", {}, name)),
-      h("div", { class: "sreacts" }, reactPills(m)));
-    return h("div", { class: `slide ${m.type}${m.type === "message" ? ` tone-${toneOf(m)} wish` : ""}${media ? " split" : ""}` }, media, text);
+  const showCard=(m,badge='')=>{
+    releaseCard();tiles.splice(0).forEach(cell=>cell.card?.dispose());gallery=null;const at=performance.now();
+    const schedule=seconds=>{if(disposed||!started)return;clearTimeout(timer);timer=setTimeout(next,Math.max(0,seconds*1000-(performance.now()-at)));run(seconds);};
+    currentCard=venueCard(m,{event,seconds:SECONDS,highlight:Boolean(badge),onDuration:schedule});
+    const node=h('div',{class:'slide in wk-venue-feature'},badge?h('p',{class:'sbadge'},badge):null,currentCard.el);
+    stage.replaceChildren(node);schedule(currentCard.dwell);
   };
 
-  const run = (seconds) => { progress.style.animation = "none"; void progress.offsetWidth; progress.style.animation = `fill ${seconds}s linear forwards`; };
+  const run = (seconds) => { progress.style.animation = "none"; void progress.offsetWidth; if(!reducedMotion())progress.style.animation = `fill ${seconds}s linear forwards`; };
 
   // A memory arriving: the envelope opens and it comes out (see src/lib/tv-arrival.js). On the table it is then laid on a free place; on the
   // other layouts it fades away and the slides carry on.
   const arrive = (m, badge) => {
-    clearTimeout(timer);
+    clearTimeout(timer);releaseCard();
     const slot = table ? table.reserve() : null;
     root.classList.add("arriving"); table?.el.classList.add("dim");
     const a = tvArrival({ m, event, badge, target: slot, onSettle: () => {
       if (slot) table.reveal(slot.index, m);
       table?.el.classList.remove("dim"); root.classList.remove("arriving");
-      if (shownCount != null) { shownCount++; paintCount(); }
+      paintCount();
     } });
-    arriving = a;
+    arriving = a;a.memoryId=m.id;
     root.append(a.el);
-    a.run().then(() => { arriving = null; root.classList.remove("arriving"); next(); });
+    a.run().then(() => { if(disposed)return;arriving = null; root.classList.remove("arriving");
+      if(!items.some(item=>item.id===m.id)){next();return;}
+      if(table){releaseCard();cycleAt=performance.now();currentCard=venueCard(m,{event,seconds:SECONDS,onDuration:extend,pageLimit:85});stage.querySelector('.wk-venue-table-reading')?.remove();stage.append(h('aside',{class:'wk-venue-table-reading'},currentCard.el));extend(currentCard.dwell);}
+      else showCard(m,badge);
+    });
   };
 
   // layout "meja": the prints lie on a table; one changes now and then, and a new memory arrives with the envelope
   const nextTable = () => {
     if (arriving) return;
     if (!table) {
-      table = tvTable();
+      table = tvTable({render:m=>{const card=memoryCard({...m,message:m.type==="message"?m.message:""},{event,size:"thumb"});card.el.inert=true;if(card.media){card.media.muted=true;card.media.controls=false;if(card.media.tagName==='AUDIO')card.media.remove();}return card;}});
       stage.className = "stage meja";
       stage.replaceChildren(table.el);
       requestAnimationFrame(() => fitStage(table.stage, table.el));
@@ -127,13 +125,18 @@ export function slideshow({ event, slug, go, mount }) {
     if (m) { arrive(m, star ? `⭐ ${t("Pilihan jam {hour}", { hour: hourText(star.hour) })}` : ""); return; }
     table.fill(pool());
     table.swap(pool());
-    const wait = Math.max(6, SECONDS);
+    releaseCard();
+    const selected=pool()[swapAt++%Math.max(1,pool().length)];
+    let wait=Math.max(6,SECONDS);
+    cycleAt=performance.now();
+    if(selected){currentCard=venueCard(selected,{event,seconds:SECONDS,onDuration:extend,pageLimit:85});wait=Math.max(wait,currentCard.dwell);const reading=h('aside',{class:'wk-venue-table-reading'},currentCard.el);stage.querySelector('.wk-venue-table-reading')?.remove();stage.append(reading);}
+
     clearTimeout(timer); timer = setTimeout(next, wait * 1000); run(wait);
   };
   const onResize = () => { if (table) fitStage(table.stage, table.el); };
 
   const next = () => {
-    if (!started) return;
+    if (!started||disposed) return;
     if (tableOn()) return nextTable();
     if (arriving) return;
     if (!pool().length) {
@@ -149,11 +152,7 @@ export function slideshow({ event, slug, go, mount }) {
     if (star) { m = star.m; badge = `⭐ ${t("Pilihan jam {hour}", { hour: hourText(star.hour) })}`; }
     else if (fresh) { arrive(fresh, ""); return; }
     else { const all = pool(); m = all[Math.floor(Math.random() * all.length)]; }
-    const el = slide(m, badge);
-    stage.replaceChildren(el);
-    requestAnimationFrame(() => el.classList.add("in"));
-    const wait = star ? HIGHLIGHT_SECONDS : el.querySelector("video") ? CLIP_SECONDS : SECONDS;
-    clearTimeout(timer); timer = setTimeout(next, wait * 1000); run(wait);
+    showCard(m,badge);
   };
 
   // the next memory that arrived since the last slide, skipping wishes when the couple hid them
@@ -162,22 +161,12 @@ export function slideshow({ event, slug, go, mount }) {
     return null;
   };
 
-  const tileContent = (m) => {
-    const name = m.name || t("Tetamu");
-    const cap = h("span", { class: "gcap" }, name);
-    if (m.type === "photo" || m.type === "strip") return [h("img", { src: m.mediaUrl, alt: "" }), cap];
-    if (m.type === "video" || m.type === "boomerang") return [h("video", { src: m.mediaUrl, autoplay: true, loop: true, muted: true, playsinline: true }), cap];
-    if (m.type === "voice") return [h("div", { class: "gicon" }, icon("mic")), cap];
-    return [h("p", { class: "gquote" }, `“${m.message}”`), cap];
-  };
-  const fillTile = (cell, m) => {
-    cell.el.className = `gtile${m.type === "message" ? ` tone-${toneOf(m)} wish` : ""}`;
-    cell.el.replaceChildren(...tileContent(m));
-    cell.id = m.id;
-    cell.el.classList.remove("in"); void cell.el.offsetWidth; cell.el.classList.add("in");
+  const fillTile=(cell,m)=>{
+    cell.card?.dispose();cell.card=venueCard(m,{event,seconds:SECONDS,pageLimit:55,onDuration:seconds=>{cell.wait=seconds;extend(Math.max(SECONDS,...tiles.map(c=>c.wait||0)));}});cell.el.className='gtile in wk-venue-tile';cell.el.replaceChildren(cell.card.el);cell.id=m.id;cell.wait=cell.card.dwell;
   };
   // gallery: change one tile per beat (new memories first), so the wall is always moving but never all at once
   const nextGallery = () => {
+    cycleAt=performance.now();
     if (!gallery) { gallery = h("div", { class: "gallery" }); for (let i = 0; i < TILES; i++) { const cell = { el: h("div", { class: "gtile" }), id: null }; tiles.push(cell); gallery.append(cell.el); } }
     if (stage.firstChild !== gallery) stage.replaceChildren(gallery);
     const all = pool();
@@ -194,7 +183,7 @@ export function slideshow({ event, slug, go, mount }) {
       const m = fresh || (options.length ? options[Math.floor(Math.random() * options.length)] : all[Math.floor(Math.random() * all.length)]);
       fillTile(cell, m);
     }
-    clearTimeout(timer); timer = setTimeout(next, Math.max(3, SECONDS - 2) * 1000); run(Math.max(3, SECONDS - 2));
+    clearTimeout(timer); const wait=Math.max(SECONDS,...tiles.map(c=>c.wait||0));timer = setTimeout(next, wait * 1000); run(wait);
   };
 
   const drawTicker = () => {
@@ -206,19 +195,23 @@ export function slideshow({ event, slug, go, mount }) {
   };
 
   // If the connection drops the wall keeps showing what it already has, with one quiet line saying so, and picks up again by itself.
-  let offline = false;
+  let offline = false,loadGeneration=0;
   const refresh = async () => {
-    let list;
-    try { list = await getStore().listMemories(slug, { status: "approved" }); } catch { offline = true; ticker.textContent = t("Tiada sambungan. Memaparkan kenangan yang sudah dimuatkan."); return; }
+    let list;const generation=++loadGeneration;
+    try { list = venuePublic(await getStore().listMemories(slug, { status: "approved" }));if(disposed||generation!==loadGeneration)return; } catch {if(disposed||generation!==loadGeneration)return; offline = true; ticker.textContent = t("Tiada sambungan. Memaparkan kenangan yang sudah dimuatkan."); return; }
     if (offline) { offline = false; ticker.textContent = ""; }
-    const firstLoad = seen.size === 0; // what is already on the wall when it opens is not "new": only later arrivals get the envelope
+    const firstLoad = !loaded;loaded=true; // what is already on the wall when it opens is not "new": only later arrivals get the envelope
     for (const m of list) {
       if (seen.has(m.id)) continue;
       if (!firstLoad) queue.push(m);
       seen.add(m.id);
     }
+    const allowed=new Set(list.map(m=>m.id));
+    queue=queue.filter(m=>allowed.has(m.id));highlights=highlights.filter(x=>allowed.has(x.m.id));
+    if(arriving&&!allowed.has(arriving.memoryId)){arriving.skip();arriving.el.remove();arriving=null;}
+    if(stage.querySelector('[data-memory-id]')&&[...stage.querySelectorAll('[data-memory-id]')].some(el=>!allowed.has(el.dataset.memoryId))){releaseCard();table?.dispose();table=null;gallery=null;tiles.splice(0).forEach(c=>c.card?.dispose());stage.replaceChildren();}
     items = list;
-    if (shownCount == null) { shownCount = list.length; paintCount(); }
+    shownCount=list.length;paintCount();
     recent = [...list].filter((m) => m.source !== "couple").sort((a, b) => b.createdAt - a.createdAt).slice(0, 6).map((m) => ({ text: doing(m), at: m.createdAt }));
     // a new clock hour: the memory of the hour that just ended with the most reactions (at least one) gets its own slide
     const hk = hourKey();
@@ -235,7 +228,7 @@ export function slideshow({ event, slug, go, mount }) {
   const music = parseYouTube(wall.musicUrl);
   const player = h("div", { class: "wall-music", hidden: true }, h("iframe", { title: t("Muzik"), allow: "autoplay; encrypted-media", referrerpolicy: "strict-origin-when-cross-origin" }));
   const keepAwake = async () => {
-    try { wakeLock = await navigator.wakeLock?.request("screen"); } catch { /* not allowed (low battery, no support): the screen may sleep */ }
+    try { const lock=await navigator.wakeLock?.request("screen");if(disposed)lock?.release?.().catch(()=>{});else wakeLock=lock; } catch { /* not allowed (low battery, no support): the screen may sleep */ }
   };
   const onVisible = () => { if (document.visibilityState === "visible" && started) keepAwake(); };
   const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.());
@@ -259,7 +252,7 @@ export function slideshow({ event, slug, go, mount }) {
   const musicBtn = h("button", { class: "iconbtn dark", "aria-label": t("Muzik"), hidden: true, onclick: () => player.classList.toggle("away") }, "♪");
   // The demo wall has no cover of its own, so its start screen shows the website's real photo (sizes in site-photos.json); a couple's own
   // event never borrows it: theirs shows their cover or nothing.
-  const demoPhoto = slug === "demo" && !event.coverUrl ? sitePhoto("tv") : null;
+  const demoPhoto = slug === "demo" && event.demoPhotosAvailable !== false && !event.coverUrl ? sitePhoto("tv") : null;
   // the start screen: a tap anywhere (or the big button, or Enter) begins; the sound switch beside it does not
   const overlay = h("div", { class: "wall-start" + (demoPhoto ? " has-photo" : ""), role: "group", "aria-label": t("Mula paparan"), onclick: (e) => { if (!e.target.closest(".sound-switch, .setup-return")) begin(); } },
     demoPhoto && h("figure", { class: "ws-photo" },
@@ -270,19 +263,20 @@ export function slideshow({ event, slug, go, mount }) {
       h("span", { class: "ws-date" }, [event.dateLabel, event.hashtag].filter(Boolean).join(" · ")),
       h("button", { class: "ws-go", type: "button" }, icon("play"), t("Mula paparan")),
       h("span", { class: "ws-hint" }, music ? t("Skrin penuh, kekal hidup dan muzik bermula") : t("Skrin penuh dan kekal hidup")),
+      h("span",{class:"ws-hint"},t("Kapsyen panjang memanjangkan masa paparan supaya semua halaman boleh dibaca. Tetapan saat asal kekal.")),
       soundSwitch({ dark: true }),
       (new URLSearchParams(location.search).has("setup") || new URLSearchParams(location.search).has("preview")) ? h("button", { type: "button", class: "hh-link setup-return", onclick: (e) => { e.stopPropagation(); go(managementReturnPath(slug, { returnTo: new URLSearchParams(location.search).get("returnTo"), returnTab: new URLSearchParams(location.search).get("returnTab"), setup: new URLSearchParams(location.search).has("setup") })); } }, t(new URLSearchParams(location.search).has("setup") ? "Kembali ke persediaan" : "Kembali ke pengurusan majlis")) : null));
   if (event.coverUrl) overlay.style.setProperty("--cover", `url(${JSON.stringify(event.coverUrl)})`);
-  if (new URLSearchParams(location.search).has("auto")) setTimeout(begin, 300); // for a screen with no keyboard or mouse: tap-free start
+  const autoTimer=new URLSearchParams(location.search).has("auto")?setTimeout(begin,300):null; // for a screen with no keyboard or mouse: tap-free start
 
   refresh();
   poll = setInterval(refresh, POLL_MS);
   tick = setInterval(drawTicker, 4000);
-  setTimeout(drawTicker, 1500);
+  const firstTicker=setTimeout(drawTicker, 1500);
   document.addEventListener("visibilitychange", onVisible);
-  mount(() => { arriving?.skip(); removeEventListener("resize", onResize); clearInterval(poll); clearInterval(tick); clearTimeout(timer); clearTimeout(idleTimer); document.removeEventListener("visibilitychange", onVisible); wakeLock?.release?.().catch(() => {}); player.firstChild.src = "about:blank"; if (document.fullscreenElement) document.exitFullscreen?.(); });
+  mount(() => { disposed=true;clearTimeout(autoTimer);clearTimeout(firstTicker);releaseCard();table?.dispose();tiles.forEach(c=>c.card?.dispose());arriving?.skip(); removeEventListener("resize", onResize); clearInterval(poll); clearInterval(tick); clearTimeout(timer); clearTimeout(idleTimer); document.removeEventListener("visibilitychange", onVisible); wakeLock?.release?.().catch(() => {}); player.firstChild.src = "about:blank"; if (document.fullscreenElement) document.exitFullscreen?.(); });
 
-  const root = h("main", { class: `page slideshow${wall.showQr ? "" : " no-qr"}`, tabindex: "-1" },
+  const root = h("main", { class: `page slideshow wk-venue${wall.showQr ? "" : " no-qr"}`, tabindex: "-1" },
     h("div", { class: "sprogress" }, progress),
     h("header", { class: "slide-top" },
       h("button", { class: "iconbtn dark", "aria-label": t("Kembali"), onclick: () => go(managementReturnPath(slug, { returnTo: new URLSearchParams(location.search).get("returnTo"), returnTab: new URLSearchParams(location.search).get("returnTab"), setup: new URLSearchParams(location.search).has("setup") })) }, icon("back")),

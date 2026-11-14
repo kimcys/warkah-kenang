@@ -55,6 +55,24 @@ async function purgeFreeObjects(env: Cloudflare.Env, now: number): Promise<numbe
   return files;
 }
 
+// Replaced/removed overlays have no current event pointer. Prune their immutable versions
+// at the same event retention boundary; never while a memory or retry can still need them.
+async function purgeArchivedFrames(env: Cloudflare.Env, now: number): Promise<number> {
+  const rows = await env.DB.prepare("SELECT e.*, ent.access_days AS access_days, ent.package AS package_id, w.wedding_date AS w_date, w.created_at AS w_created FROM events e JOIN weddings w ON w.id=e.wedding_id JOIN entitlements ent ON ent.wedding_id=e.wedding_id").all<EventRow & {access_days:number; package_id:string; w_date:string|null; w_created:number}>();
+  let count = 0;
+  for (const e of rows.results) {
+    const end = eventExpiresAt(e, {wedding_date:e.w_date,created_at:e.w_created} as WeddingRow, e.access_days);
+    if (!(e.deleted_at !== null && e.deleted_at < now - DELETED_EVENT_GRACE) && end >= now - (e.package_id === "preview" ? 0 : 30 * DAY)) continue;
+    let cursor: string | undefined;
+    do {
+      const page = await env.MEDIA.list({prefix:`frames/${e.id}/`,limit:1000,...(cursor ? {cursor} : {})});
+      if (page.objects.length) { await env.MEDIA.delete(page.objects.map(o => o.key)); count += page.objects.length; }
+      cursor = page.truncated ? page.cursor : undefined;
+    } while (cursor);
+  }
+  return count;
+}
+
 export interface CleanupResult {
   memories: number;
   files: number;
@@ -101,7 +119,8 @@ export async function cleanup(env: Cloudflare.Env, now: number): Promise<Cleanup
   ]);
   const covers = await purgeCovers(env, now);
   const orphanFiles = await purgeFreeObjects(env, now);
-  const total = { memories: expired.memories + deleted.memories, files: expired.files + deleted.files + covers + orphanFiles };
+  const archivedFrames = await purgeArchivedFrames(env, now);
+  const total = { memories: expired.memories + deleted.memories, files: expired.files + deleted.files + covers + orphanFiles + archivedFrames };
   console.log("cleanup", JSON.stringify(total));
   return total;
 }

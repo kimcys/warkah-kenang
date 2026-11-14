@@ -95,12 +95,12 @@ describe("checkout", () => {
     expect(await h.json(again)).toEqual({ error: "not_an_upgrade" });
   });
 
-  it("charges only the difference when upgrading", async () => {
+  it("refuses a new retired-package upgrade even for an existing Premium customer", async () => {
     const h = harness();
     const { cookie, wedding } = await setup(h);
     await grantPackage(env.DB, wedding.id, "foto", h.clock.now);
-    const body = await h.json(await checkout(h, cookie, wedding.id, "penuh"));
-    expect(body.order.amountSen).toBe(14900 - 7900);
+    const res = await checkout(h, cookie, wedding.id, "penuh");
+    expect(res.status).toBe(400); expect(await h.json(res)).toEqual({error:"not_for_sale"});
   });
 
   it("marks the order failed and lets the user retry when the provider is down", async () => {
@@ -265,9 +265,9 @@ describe("offers", () => {
     const h = harness();
     const { cookie, wedding } = await setup(h);
     const b = await h.json(await h.call("GET", `/api/billing/weddings/${wedding.id}`, undefined, cookie));
-    expect(b.offers.map((o: any) => o.package)).toEqual(["foto", "penuh"]);
-    expect(offerOf(b, "foto")).toMatchObject({ label: "Warkah Satu Majlis", listPriceSen: 7900, amountSen: 7900, eventSlots: 1, photoCap: null, videoMaxSeconds: 15, accessDays: 14, flags: { video: true, boomerang: true, zip: true } });
-    expect(offerOf(b, "penuh")).toMatchObject({ label: "Warkah Dua Majlis", listPriceSen: 14900, amountSen: 14900, eventSlots: 2, flags: { video: true, boomerang: true, zip: true, strip3: true, reel: true } });
+    expect(b.offers.map((o: any) => o.package)).toEqual(["foto"]);
+    expect(offerOf(b, "foto")).toMatchObject({ label: "Warkah Premium", listPriceSen: 7900, amountSen: 7900, eventSlots: 1, photoCap: null, videoMaxSeconds: 15, accessDays: 14, flags: { video: true, boomerang: true, zip: true } });
+    expect(offerOf(b, "foto").compareAtPriceSen).toBe(9900); expect(offerOf(b,"penuh")).toBeUndefined();
   });
 
   it("charges only the difference for the higher package once the mid one is owned, and offers nothing at the top", async () => {
@@ -275,8 +275,7 @@ describe("offers", () => {
     const { cookie, wedding } = await setup(h);
     await grantPackage(env.DB, wedding.id, "foto", h.clock.now);
     const mid = await h.json(await h.call("GET", `/api/billing/weddings/${wedding.id}`, undefined, cookie));
-    expect(mid.offers.map((o: any) => o.package)).toEqual(["penuh"]);
-    expect(offerOf(mid, "penuh")).toMatchObject({ listPriceSen: 14900, amountSen: 7000 });
+    expect(mid.offers).toEqual([]);
     await grantPackage(env.DB, wedding.id, "penuh", h.clock.now);
     expect((await h.json(await h.call("GET", `/api/billing/weddings/${wedding.id}`, undefined, cookie))).offers).toEqual([]);
   });

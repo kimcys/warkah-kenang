@@ -1,0 +1,197 @@
+{
+  "method": "390px Chrome viewport; base root font-size 16px/32px; BM/EN; intercepted API fixtures. This tests root text scaling, not every browser zoom/text-size implementation.",
+  "reports": [
+    {
+      "lang": "ms",
+      "textScale": 1,
+      "screen": "landing",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "ms",
+      "textScale": 1,
+      "screen": "choose",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "ms",
+      "textScale": 1,
+      "screen": "photo-camera",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "ms",
+      "textScale": 1,
+      "screen": "strip-camera",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "ms",
+      "textScale": 1,
+      "screen": "wall",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "ms",
+      "textScale": 1,
+      "screen": "manual-viewer",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "ms",
+      "textScale": 2,
+      "screen": "landing",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "ms",
+      "textScale": 2,
+      "screen": "choose",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "ms",
+      "textScale": 2,
+      "screen": "photo-camera",
+      "overflowPixels": 68,
+      "viewport": 390,
+      "pageWidth": 458
+    },
+    {
+      "lang": "ms",
+      "textScale": 2,
+      "screen": "strip-camera",
+      "overflowPixels": 68,
+      "viewport": 390,
+      "pageWidth": 458
+    },
+    {
+      "lang": "ms",
+      "textScale": 2,
+      "screen": "wall",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "ms",
+      "textScale": 2,
+      "screen": "manual-viewer",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "en",
+      "textScale": 1,
+      "screen": "landing",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "en",
+      "textScale": 1,
+      "screen": "choose",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "en",
+      "textScale": 1,
+      "screen": "photo-camera",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "en",
+      "textScale": 1,
+      "screen": "strip-camera",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "en",
+      "textScale": 1,
+      "screen": "wall",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "en",
+      "textScale": 1,
+      "screen": "manual-viewer",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "en",
+      "textScale": 2,
+      "screen": "landing",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "en",
+      "textScale": 2,
+      "screen": "choose",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "en",
+      "textScale": 2,
+      "screen": "photo-camera",
+      "overflowPixels": 61,
+      "viewport": 390,
+      "pageWidth": 451
+    },
+    {
+      "lang": "en",
+      "textScale": 2,
+      "screen": "strip-camera",
+      "overflowPixels": 61,
+      "viewport": 390,
+      "pageWidth": 451
+    },
+    {
+      "lang": "en",
+      "textScale": 2,
+      "screen": "wall",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    },
+    {
+      "lang": "en",
+      "textScale": 2,
+      "screen": "manual-viewer",
+      "overflowPixels": 0,
+      "viewport": 390,
+      "pageWidth": 390
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { checkAbort, wait } from "./capture-session.js";
 // Countdown for the camera: shows the number, and (group mode) beeps and says it out loud so everyone at the back of
 // the group hears it too. Must start from a tap: phones only allow sound after a user gesture.
 import { getLang } from "./i18n.js";
@@ -38,19 +39,24 @@ function say(text) {
  * Counts `seconds` down to 0 in `el`. `onTick(s)` lets the caller change a hint ("make room!") as the count goes.
  * With `loud`, each second beeps (a higher, longer tone on the last one) and numbers up to 10 are spoken.
  */
-export async function runCountdown(seconds, el, { loud = false, onTick = () => {} } = {}) {
+/** @param {number} seconds @param {any} el @param {{loud?: boolean, onTick?: (seconds: number) => void, signal?: AbortSignal}} options */
+export async function runCountdown(seconds, el, { loud = false, onTick = () => {}, signal } = {}) {
+  checkAbort(signal);
   if (!seconds) return;
   el.hidden = false;
+  try {
   for (let s = seconds; s > 0; s--) {
+    checkAbort(signal);
     el.textContent = s;
     onTick(s);
     if (loud) {
       beep(s === 1 ? 1175 : 880, s === 1 ? 260 : 140);
       if (s <= 10 && (s <= 3 || s === seconds || s % 5 === 0)) say(WORDS[getLang()][s]);
     }
-    await new Promise((r) => setTimeout(r, 1000));
+    await wait(1000, signal);
   }
-  el.hidden = true;
+  checkAbort(signal);
   onTick(0);
   if (loud) beep(1568, 320);   // the "click"
+  } finally { el.hidden = true; if (signal?.aborted && loud) window.speechSynthesis?.cancel(); }
 }

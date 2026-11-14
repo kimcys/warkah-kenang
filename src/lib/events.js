@@ -1,4 +1,6 @@
 import { packageFeatures } from "./packages.js";
+import { DEFAULT_DEMO_VARIANT, DEMO_VARIANTS, currentDemoVariant } from "./demo-samples.js";
+import { demoPath } from "./demo-context.js";
 // Event configs. The demo ships inside the app (events/*.json); every real client lives in Firestore at
 // events/<slug>/settings/event, created from the /studio page, so a new couple needs no deploy.
 import { getStore } from "./store.js";
@@ -7,6 +9,10 @@ import { controlBorder, THEME_PAPER } from "./themes.js";
 const files = import.meta.glob("../../events/*.json", { eager: true, import: "default" });
 const events = Object.fromEntries(Object.values(files).map((e) => [e.slug, e]));
 const bundled = new Set(Object.keys(events));
+
+export function demoVariant() {
+  return currentDemoVariant();
+}
 
 /** Synchronous lookup: bundled events, or one already fetched by loadEvent(). */
 export function getEvent(slug) {
@@ -17,8 +23,16 @@ export function getEvent(slug) {
 export async function loadEvent(slug, { fresh = false } = {}) {
   if (events[slug] && (bundled.has(slug) || !fresh)) {
     if (slug === "demo") {
-      const open = getStore().getSettings(slug).uploadsOpen;
-      return { ...events[slug], ...(typeof open === "boolean" ? { uploadsOpen: open } : {}) };
+      const variant = demoVariant();
+      const variantData = DEMO_VARIANTS[variant];
+      const s = getStore().getSettings(slug), open = s.uploadsOpen;
+      const overlay = await Promise.resolve(getStore().getFrameOverlayInfo?.(slug)).catch(() => null);
+      const isMalay = variantData?.culture === "malay";
+      return { ...events[slug], demoVariant: variant, demoCulture: variantData?.culture || "malay", demoVariantLabel: variantData?.label,
+        demoPhotosAvailable: Boolean(variantData.populated),
+        ...(isMalay ? { name: variantData.label, coverUrl: `/demo-media/malay/${variant}/hero.webp` } : { name: variantData.label, coverUrl: null }),
+        ...(typeof open === "boolean" ? { uploadsOpen: open } : {}),
+        ...(s.frames ? { frameIds: s.frames } : {}), ...(s.wall ? { wall: s.wall } : {}), ...(overlay || { frameOverlayUrl: null }) };
     }
     return events[slug];
   }
@@ -86,12 +100,12 @@ export const feature = (event, name) => ({ ...FEATURE_DEFAULTS, ...packageFeatur
 export async function findByCode(code) {
   const c = String(code || "").trim().replace(/^#/, "").toLowerCase();
   if (!c) return null;
-  const bundled = Object.values(events).find((e) => e.eventCode?.toLowerCase() === c || e.hashtag?.replace(/^#/, "").toLowerCase() === c);
-  if (bundled) return bundled;
+  const match = Object.values(events).find((e) => e.eventCode?.toLowerCase() === c || (bundled.has(e.slug) && e.hashtag?.replace(/^#/, "").toLowerCase() === c));
+  if (match) return match;
   try {
     const slug = await getStore().findCode(c);
     return slug ? await loadEvent(slug) : null;
   } catch { return null; }
 }
 
-export const kenangUrl = (slug) => `${location.origin}/${slug}`;
+export const kenangUrl = (slug) => `${location.origin}${demoPath(`/${slug}`)}`;

@@ -31,16 +31,16 @@ export function billingRoutes(getProvider: (env: Cloudflare.Env) => PaymentProvi
 
     const wedding = await ownedWedding(db, user, body.weddingId);
     if (!wedding) return c.json({ error: "not_found" }, 404);
-    const provider = getProvider(c.env); // fails closed before anything is created
     const now = c.get("now");
     if (!(await allow(db, `checkout:${user.id}`, 10, HOUR, now))) return c.json({ error: "rate_limited" }, 429);
 
     const ent = await getEntitlement(db, wedding.id);
     const q = quote(ent?.package ?? "preview", body.package);
     if (!q.ok) return c.json({ error: q.error }, q.error === "invalid_package" ? 400 : q.error === "not_for_sale" ? 400 : 409);
+    const provider = getProvider(c.env); // fails closed before anything is created
 
     const started = await startCheckout(db, provider, { weddingId: wedding.id, email: user.email, target: q.target, amountSen: q.amountSen, origin: c.env.PUBLIC_ORIGIN }, now);
-    if (!started.ok) return c.json({ error: started.error }, started.error === "retry_later" ? 409 : 502);
+    if (!started.ok) return c.json({ error: started.error }, started.error === "retry_later" ? 409 : started.error === "not_for_sale" ? 400 : 502);
     return c.json({ order: orderView(started.order), checkoutUrl: started.order.checkout_url, reused: started.reused }, started.reused ? 200 : 201);
   });
 

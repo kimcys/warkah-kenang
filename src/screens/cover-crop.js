@@ -1,16 +1,19 @@
 import { h } from "../lib/dom.js";
 import { t } from "../lib/i18n.js";
 import { COVER, COVER_ASPECT, MAX_ZOOM, cropRect, dragCentre, keyCrop, pinchZoom, wheelZoom } from "../lib/crop.js";
+import { uiDialog } from "../lib/ui.js";
 
 /**
  * A small crop tool: shows the chosen photo in the cover's shape; drag to move, slide to zoom. Resolves with a JPEG Blob of
  * exactly the cover size, or null if the couple cancels or the file is not a picture the browser can read.
  */
-export function cropCover(file) {
+export function cropCover(file, { signal } = {}) {
   return new Promise((resolve) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
-    const done = (value) => { URL.revokeObjectURL(url); overlay.remove(); resolve(value); };
+    let settled = false;
+    const cancelCrop = () => done(null);
+    const done = (value) => { if (settled) return; settled = true; signal?.removeEventListener("abort", cancelCrop); URL.revokeObjectURL(url); dialog.destroy(); resolve(value); };
 
     const preview = h("canvas", { class: "crop-canvas", width: 600, height: Math.round(600 / COVER_ASPECT), tabindex: "0", "aria-label": t("Pratonton potongan. Gunakan anak panah untuk menggerakkan, tambah dan tolak untuk zum.") });
     // how the same crop looks as the wide strip on an event card
@@ -18,13 +21,16 @@ export function cropCover(file) {
     const zoom = h("input", { type: "range", min: "1", max: String(MAX_ZOOM), step: "0.01", value: "1", "aria-label": t("Zum") });
     const use = h("button", { class: "btn primary", disabled: true }, t("Guna gambar ini"));
     const msg = h("p", { class: "muted center" }, t("Memuatkan…"));
-    const overlay = h("div", { class: "crop-overlay", role: "dialog", "aria-modal": "true", "aria-label": t("Potong gambar muka depan") },
-      h("div", { class: "crop-box" },
-        h("h2", { class: "serif" }, t("Potong gambar")),
+    const cancel = h("button", { class: "wk-btn", type: "button", onclick: () => done(null) }, t("Batal"));
+    use.className = "wk-btn-primary";
+    const dialog = uiDialog({ title: t("Potong gambar muka depan"),
+      content: h("div", { class: "wk-crop-content" },
         h("p", { class: "muted" }, t("Seret untuk menggerakkan, gelongsor untuk zum.")),
-        preview, zoom, h("p", { class: "muted crop-cap" }, t("Pada kad majlis (halaman pilih majlis):")), strip, msg,
-        h("div", { class: "btnrow" }, use, h("button", { class: "btn light", onclick: () => done(null) }, t("Batal")))));
-    document.body.append(overlay);
+        preview, zoom, h("p", { class: "muted crop-cap" }, t("Pada kad majlis (halaman pilih majlis):")), strip, msg),
+      actions: [cancel, use], onClose: () => done(null) });
+    dialog.open({ initialFocus: cancel });
+    if (signal?.aborted) { done(null); return; }
+    signal?.addEventListener("abort", cancelCrop, { once: true });
 
     let state = { zoom: 1, cx: 0.5, cy: 0.5 };
     const draw = (canvas, w, h2) => {
@@ -39,7 +45,7 @@ export function cropCover(file) {
       g.drawImage(preview, 0, (preview.height - bandH) / 2, preview.width, bandH, 0, 0, strip.width, strip.height);
     };
 
-    img.onload = () => { msg.textContent = ""; use.disabled = false; redraw(); };
+    img.onload = () => { if (settled) return; msg.textContent = ""; use.disabled = false; redraw(); };
     img.onerror = () => { msg.textContent = t("Gambar ini tidak dapat dibuka. Cuba gambar lain (JPG atau PNG)."); };
     img.src = url;
 

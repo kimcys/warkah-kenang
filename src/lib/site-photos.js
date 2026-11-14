@@ -1,9 +1,9 @@
 import manifest from "./site-photos.json";
 import { t } from "./i18n.js";
 
-// The website's own photos of a real couple (used with their permission). They are small WebP files in R2, served at /site/<name> with a
-// permanent cache; src/lib/site-photos.json (made by scripts/site-photos.py) lists each slot's sizes. Nothing here is in the app bundle.
-const BASE = "/site/";
+// Local responsive crops of the owner's supplied wedding packs. Regenerate with
+// scripts/marketing-photos.py. Public assets work in Vite and both production builds.
+const BASE = "/marketing-media/";
 
 /** Everything an <img> needs for one slot: the biggest file, a srcset of all sizes, its shape and its alt text. null for an unknown slot. */
 export function sitePhoto(slot) {

@@ -1,290 +1,567 @@
 {
   "letter": {
-    "alt": "Pengantin lelaki dan perempuan di pelamin putih yang dihias bunga",
+    "alt": "Pengantin bersut hitam dan bergaun putih di pelamin berbunga",
+    "source": "/demo-media/malay/suit-dress/hero.webp",
+    "sourceWidth": 6240,
+    "sourceHeight": 4160,
+    "fromPhotographerOriginal": true,
+    "quality": 92,
     "sizes": [
       {
         "w": 640,
         "h": 320,
-        "file": "letter.9d3ac795a7.640.webp",
-        "bytes": 34994
+        "file": "letter.522b69d013.640.webp",
+        "bytes": 64294
       },
       {
         "w": 1280,
         "h": 640,
-        "file": "letter.3f0665e587.1280.webp",
-        "bytes": 101578
+        "file": "letter.97d11fae66.1280.webp",
+        "bytes": 196686
+      },
+      {
+        "w": 1920,
+        "h": 960,
+        "file": "letter.e8c8d68d81.1920.webp",
+        "bytes": 371090
       }
     ]
   },
   "print": {
-    "alt": "Pengantin berdiri bersama di hadapan hiasan bunga putih",
+    "alt": "Pengantin bersut hitam dan bergaun putih berpegangan tangan di pelamin",
+    "source": "/demo-media/malay/suit-dress/couple-1.webp",
+    "sourceWidth": 4160,
+    "sourceHeight": 6240,
+    "fromPhotographerOriginal": true,
+    "quality": 92,
     "sizes": [
       {
         "w": 480,
         "h": 600,
-        "file": "print.7cc4bb5e39.480.webp",
-        "bytes": 32018
+        "file": "print.7cce98cd47.480.webp",
+        "bytes": 58214
       },
       {
         "w": 960,
         "h": 1200,
-        "file": "print.ee28f670a3.960.webp",
-        "bytes": 81978
+        "file": "print.f6bd7f955c.960.webp",
+        "bytes": 145512
+      },
+      {
+        "w": 1280,
+        "h": 1600,
+        "file": "print.3fea0fd868.1280.webp",
+        "bytes": 211806
+      },
+      {
+        "w": 1920,
+        "h": 2400,
+        "file": "print.b10b64692a.1920.webp",
+        "bytes": 343200
       }
     ]
   },
   "tv": {
-    "alt": "Pengantin lelaki dan perempuan berpegangan tangan di hadapan pelamin bunga putih",
+    "alt": "Pengantin lelaki dan perempuan di pelamin putih yang dihias bunga",
+    "source": "/demo-media/malay/baju-melayu-dress/hero.webp",
+    "sourceWidth": 2400,
+    "sourceHeight": 1600,
+    "fromPhotographerOriginal": false,
+    "quality": 92,
     "sizes": [
       {
         "w": 960,
         "h": 538,
-        "file": "tv.fee42a709b.960.webp",
-        "bytes": 74894
+        "file": "tv.930bd13b7e.960.webp",
+        "bytes": 158298
+      },
+      {
+        "w": 1280,
+        "h": 717,
+        "file": "tv.47fd00e836.1280.webp",
+        "bytes": 252792
       },
       {
         "w": 1360,
         "h": 762,
-        "file": "tv.7ccd4d569d.1360.webp",
-        "bytes": 127484
+        "file": "tv.1c726cc3b5.1360.webp",
+        "bytes": 279634
+      },
+      {
+        "w": 1920,
+        "h": 1076,
+        "file": "tv.346582f245.1920.webp",
+        "bytes": 485862
       }
     ]
   },
   "strip1": {
-    "alt": "Pengantin memotong kek bersama",
+    "alt": "Pengantin bersut hitam dan bergaun putih berpegangan tangan di pelamin",
+    "source": "/demo-media/malay/suit-dress/couple-1.webp",
+    "sourceWidth": 4160,
+    "sourceHeight": 6240,
+    "fromPhotographerOriginal": true,
+    "quality": 92,
     "sizes": [
       {
         "w": 480,
         "h": 480,
-        "file": "strip1.64209adada.480.webp",
-        "bytes": 13474
+        "file": "strip1.67e255d597.480.webp",
+        "bytes": 46348
       },
       {
         "w": 960,
         "h": 960,
-        "file": "strip1.cdf824167f.960.webp",
-        "bytes": 32240
+        "file": "strip1.86d1e965f3.960.webp",
+        "bytes": 122500
+      },
+      {
+        "w": 1280,
+        "h": 1280,
+        "file": "strip1.2dfdd4cf9b.1280.webp",
+        "bytes": 172416
+      },
+      {
+        "w": 1920,
+        "h": 1920,
+        "file": "strip1.64eb701fcd.1920.webp",
+        "bytes": 281922
       }
     ]
   },
   "strip2": {
-    "alt": "Pengantin lelaki memegang tangan pengantin perempuan di atas sofa",
+    "alt": "Pengantin duduk bersama di hadapan pintu kayu",
+    "source": "/demo-media/malay/baju-melayu-dress/couple-3.webp",
+    "sourceWidth": 1600,
+    "sourceHeight": 2400,
+    "fromPhotographerOriginal": false,
+    "quality": 92,
     "sizes": [
       {
         "w": 480,
         "h": 480,
-        "file": "strip2.b85aa7a392.480.webp",
-        "bytes": 21734
+        "file": "strip2.d57f1d1e68.480.webp",
+        "bytes": 43050
       },
       {
         "w": 960,
         "h": 960,
-        "file": "strip2.6104be9343.960.webp",
-        "bytes": 61694
+        "file": "strip2.8e4b84d393.960.webp",
+        "bytes": 129880
+      },
+      {
+        "w": 1280,
+        "h": 1280,
+        "file": "strip2.2638859aef.1280.webp",
+        "bytes": 218944
+      },
+      {
+        "w": 1600,
+        "h": 1600,
+        "file": "strip2.b5b9fac33b.1600.webp",
+        "bytes": 292008
       }
     ]
   },
   "strip3": {
-    "alt": "Pengantin lelaki dan perempuan berhadapan sambil memegang jambangan bunga",
+    "alt": "Pengantin bersut hitam dan bergaun putih duduk di sofa pelamin",
+    "source": "/demo-media/malay/suit-dress/couple-3.webp",
+    "sourceWidth": 4160,
+    "sourceHeight": 6240,
+    "fromPhotographerOriginal": true,
+    "quality": 92,
     "sizes": [
       {
         "w": 480,
         "h": 480,
-        "file": "strip3.d95b3f4a65.480.webp",
-        "bytes": 22884
+        "file": "strip3.44fd7baec6.480.webp",
+        "bytes": 59904
       },
       {
         "w": 960,
         "h": 960,
-        "file": "strip3.35445a19a4.960.webp",
-        "bytes": 57904
+        "file": "strip3.81a21de928.960.webp",
+        "bytes": 185460
+      },
+      {
+        "w": 1280,
+        "h": 1280,
+        "file": "strip3.bef84ca7e4.1280.webp",
+        "bytes": 292892
+      },
+      {
+        "w": 1920,
+        "h": 1920,
+        "file": "strip3.d41c2cdaed.1920.webp",
+        "bytes": 497516
       }
     ]
   },
   "strip4": {
-    "alt": "Pengantin berdiri bersama di taman yang rendang",
+    "alt": "Pengantin berbaju putih berpegangan tangan di bawah lampu taman",
+    "source": "/demo-media/malay/baju-melayu-dress/couple-1.webp",
+    "sourceWidth": 1600,
+    "sourceHeight": 2400,
+    "fromPhotographerOriginal": false,
+    "quality": 92,
     "sizes": [
       {
         "w": 480,
         "h": 480,
-        "file": "strip4.cc9e519908.480.webp",
-        "bytes": 18680
+        "file": "strip4.1d24317613.480.webp",
+        "bytes": 36996
       },
       {
         "w": 960,
         "h": 960,
-        "file": "strip4.69bcd6b1cb.960.webp",
-        "bytes": 47310
+        "file": "strip4.4ee9fe59cb.960.webp",
+        "bytes": 99946
+      },
+      {
+        "w": 1280,
+        "h": 1280,
+        "file": "strip4.98a8357ddf.1280.webp",
+        "bytes": 164324
+      },
+      {
+        "w": 1600,
+        "h": 1600,
+        "file": "strip4.ef6fdd867a.1600.webp",
+        "bytes": 229854
       }
     ]
   },
   "bw-steps": {
-    "alt": "Pengantin menuruni tangga di dalam dewan, gambar hitam putih",
+    "alt": "Pengantin bersut hitam dan bergaun putih duduk di sofa pelamin",
+    "source": "/demo-media/malay/suit-dress/couple-3.webp",
+    "sourceWidth": 4160,
+    "sourceHeight": 6240,
+    "fromPhotographerOriginal": true,
+    "quality": 92,
     "sizes": [
       {
         "w": 480,
         "h": 720,
-        "file": "bw-steps.5538de51da.480.webp",
-        "bytes": 21106
+        "file": "bw-steps.60d9797242.480.webp",
+        "bytes": 81428
       },
       {
         "w": 800,
         "h": 1200,
-        "file": "bw-steps.f2f315e06a.800.webp",
-        "bytes": 62648
+        "file": "bw-steps.4031919e8e.800.webp",
+        "bytes": 192236
+      },
+      {
+        "w": 1280,
+        "h": 1920,
+        "file": "bw-steps.07068b7843.1280.webp",
+        "bytes": 418886
+      },
+      {
+        "w": 1920,
+        "h": 2880,
+        "file": "bw-steps.f6c480f1a4.1920.webp",
+        "bytes": 706458
       }
     ]
   },
   "cake": {
-    "alt": "Pengantin memotong kek bersama",
+    "alt": "Pengantin bersut hitam dan bergaun putih berpegangan tangan di pelamin",
+    "source": "/demo-media/malay/suit-dress/couple-1.webp",
+    "sourceWidth": 4160,
+    "sourceHeight": 6240,
+    "fromPhotographerOriginal": true,
+    "quality": 92,
     "sizes": [
       {
         "w": 480,
         "h": 720,
-        "file": "cake.805200f6aa.480.webp",
-        "bytes": 20010
+        "file": "cake.ea03529098.480.webp",
+        "bytes": 71570
       },
       {
         "w": 800,
         "h": 1200,
-        "file": "cake.56f91ca6e2.800.webp",
-        "bytes": 40382
+        "file": "cake.462621bcec.800.webp",
+        "bytes": 148624
+      },
+      {
+        "w": 1280,
+        "h": 1920,
+        "file": "cake.2cb377181d.1280.webp",
+        "bytes": 265106
+      },
+      {
+        "w": 1920,
+        "h": 2880,
+        "file": "cake.39ec2eed5e.1920.webp",
+        "bytes": 428074
       }
     ]
   },
   "hands-close": {
-    "alt": "Tangan pengantin berpegangan dengan jambangan bunga merah jambu",
+    "alt": "Pengantin duduk bersama di hadapan pintu kayu",
+    "source": "/demo-media/malay/baju-melayu-dress/couple-3.webp",
+    "sourceWidth": 1600,
+    "sourceHeight": 2400,
+    "fromPhotographerOriginal": false,
+    "quality": 92,
     "sizes": [
       {
         "w": 480,
         "h": 720,
-        "file": "hands-close.bab5463475.480.webp",
-        "bytes": 17428
+        "file": "hands-close.f75878da41.480.webp",
+        "bytes": 68922
       },
       {
         "w": 800,
         "h": 1200,
-        "file": "hands-close.5ca0908375.800.webp",
-        "bytes": 34412
+        "file": "hands-close.b66dc7872f.800.webp",
+        "bytes": 159636
+      },
+      {
+        "w": 1280,
+        "h": 1920,
+        "file": "hands-close.d46fb4b730.1280.webp",
+        "bytes": 373492
+      },
+      {
+        "w": 1600,
+        "h": 2400,
+        "file": "hands-close.df642cc932.1600.webp",
+        "bytes": 500204
       }
     ]
   },
   "hands-stage": {
-    "alt": "Pengantin lelaki dan perempuan berhadapan sambil memegang jambangan bunga",
+    "alt": "Pengantin bersut hitam dan bergaun putih di pelamin berbunga",
+    "source": "/demo-media/malay/suit-dress/hero.webp",
+    "sourceWidth": 6240,
+    "sourceHeight": 4160,
+    "fromPhotographerOriginal": true,
+    "quality": 92,
     "sizes": [
       {
         "w": 480,
         "h": 720,
-        "file": "hands-stage.bc1755b839.480.webp",
-        "bytes": 37202
+        "file": "hands-stage.fc070325e6.480.webp",
+        "bytes": 78628
       },
       {
         "w": 800,
         "h": 1200,
-        "file": "hands-stage.c4e32d8f14.800.webp",
-        "bytes": 72838
+        "file": "hands-stage.5fab61880e.800.webp",
+        "bytes": 186420
+      },
+      {
+        "w": 1280,
+        "h": 1920,
+        "file": "hands-stage.7301054edd.1280.webp",
+        "bytes": 365626
+      },
+      {
+        "w": 1920,
+        "h": 2880,
+        "file": "hands-stage.e5e157509e.1920.webp",
+        "bytes": 651740
       }
     ]
   },
   "park-sitting": {
-    "alt": "Pengantin lelaki dan perempuan duduk bersebelahan di taman",
+    "alt": "Pengantin lelaki dan perempuan di pelamin putih yang dihias bunga",
+    "source": "/demo-media/malay/baju-melayu-dress/hero.webp",
+    "sourceWidth": 2400,
+    "sourceHeight": 1600,
+    "fromPhotographerOriginal": false,
+    "quality": 92,
     "sizes": [
       {
         "w": 480,
         "h": 720,
-        "file": "park-sitting.b3b2d0bd2d.480.webp",
-        "bytes": 50786
+        "file": "park-sitting.58d36d04f5.480.webp",
+        "bytes": 85910
       },
       {
         "w": 800,
         "h": 1200,
-        "file": "park-sitting.d4725c8288.800.webp",
-        "bytes": 98856
+        "file": "park-sitting.41b8609d6f.800.webp",
+        "bytes": 202990
+      },
+      {
+        "w": 1066,
+        "h": 1599,
+        "file": "park-sitting.d7f2f8bc7d.1066.webp",
+        "bytes": 322748
       }
     ]
   },
   "park-standing": {
-    "alt": "Pengantin berdiri bersama di taman yang rendang",
+    "alt": "Pengantin berbaju putih berpegangan tangan di bawah lampu taman",
+    "source": "/demo-media/malay/baju-melayu-dress/couple-1.webp",
+    "sourceWidth": 1600,
+    "sourceHeight": 2400,
+    "fromPhotographerOriginal": false,
+    "quality": 92,
     "sizes": [
       {
         "w": 480,
         "h": 720,
-        "file": "park-standing.f35a554128.480.webp",
-        "bytes": 28766
+        "file": "park-standing.15278a9944.480.webp",
+        "bytes": 40760
       },
       {
         "w": 800,
         "h": 1200,
-        "file": "park-standing.59c81bf0ce.800.webp",
-        "bytes": 56348
+        "file": "park-standing.08be2aa528.800.webp",
+        "bytes": 87760
+      },
+      {
+        "w": 1280,
+        "h": 1920,
+        "file": "park-standing.d755e678d0.1280.webp",
+        "bytes": 191948
+      },
+      {
+        "w": 1600,
+        "h": 2400,
+        "file": "park-standing.6c54db87b4.1600.webp",
+        "bytes": 269216
       }
     ]
   },
   "pelamin-wide": {
-    "alt": "Pengantin lelaki dan perempuan berpegangan tangan di hadapan pelamin bunga putih",
+    "alt": "Pengantin bersut hitam dan bergaun putih di pelamin berbunga",
+    "source": "/demo-media/malay/suit-dress/hero.webp",
+    "sourceWidth": 6240,
+    "sourceHeight": 4160,
+    "fromPhotographerOriginal": true,
+    "quality": 92,
     "sizes": [
       {
         "w": 960,
         "h": 640,
-        "file": "pelamin-wide.182b4c36ce.960.webp",
-        "bytes": 84072
+        "file": "pelamin-wide.b265ba67e4.960.webp",
+        "bytes": 151552
+      },
+      {
+        "w": 1280,
+        "h": 853,
+        "file": "pelamin-wide.4042d7d660.1280.webp",
+        "bytes": 245466
       },
       {
         "w": 1360,
         "h": 907,
-        "file": "pelamin-wide.8c1aface81.1360.webp",
-        "bytes": 143238
+        "file": "pelamin-wide.bfb21e88f8.1360.webp",
+        "bytes": 272466
+      },
+      {
+        "w": 1920,
+        "h": 1280,
+        "file": "pelamin-wide.b1663466e7.1920.webp",
+        "bytes": 469876
       }
     ]
   },
   "sofa-kiss": {
-    "alt": "Pengantin lelaki mencium tangan pengantin perempuan di atas sofa",
+    "alt": "Pengantin duduk bersama di hadapan pintu kayu",
+    "source": "/demo-media/malay/baju-melayu-dress/couple-3.webp",
+    "sourceWidth": 1600,
+    "sourceHeight": 2400,
+    "fromPhotographerOriginal": false,
+    "quality": 92,
     "sizes": [
       {
         "w": 480,
         "h": 720,
-        "file": "sofa-kiss.12fd9fe61a.480.webp",
-        "bytes": 31046
+        "file": "sofa-kiss.f75878da41.480.webp",
+        "bytes": 68922
       },
       {
         "w": 800,
         "h": 1200,
-        "file": "sofa-kiss.d4df514486.800.webp",
-        "bytes": 66010
+        "file": "sofa-kiss.b66dc7872f.800.webp",
+        "bytes": 159636
+      },
+      {
+        "w": 1280,
+        "h": 1920,
+        "file": "sofa-kiss.d46fb4b730.1280.webp",
+        "bytes": 373492
+      },
+      {
+        "w": 1600,
+        "h": 2400,
+        "file": "sofa-kiss.df642cc932.1600.webp",
+        "bytes": 500204
       }
     ]
   },
   "sofa-wide": {
-    "alt": "Pengantin lelaki dan perempuan di atas sofa putih dikelilingi bunga",
+    "alt": "Pengantin lelaki dan perempuan di pelamin putih yang dihias bunga",
+    "source": "/demo-media/malay/baju-melayu-dress/hero.webp",
+    "sourceWidth": 2400,
+    "sourceHeight": 1600,
+    "fromPhotographerOriginal": false,
+    "quality": 92,
     "sizes": [
       {
         "w": 960,
         "h": 640,
-        "file": "sofa-wide.287e1c1b22.960.webp",
-        "bytes": 82046
+        "file": "sofa-wide.1c8c952796.960.webp",
+        "bytes": 168340
+      },
+      {
+        "w": 1280,
+        "h": 853,
+        "file": "sofa-wide.1f7a589295.1280.webp",
+        "bytes": 266940
       },
       {
         "w": 1360,
         "h": 907,
-        "file": "sofa-wide.d7a3fb27e2.1360.webp",
-        "bytes": 138256
+        "file": "sofa-wide.1746d8d6c4.1360.webp",
+        "bytes": 295368
+      },
+      {
+        "w": 1920,
+        "h": 1280,
+        "file": "sofa-wide.2dc5fc8ae6.1920.webp",
+        "bytes": 523516
       }
     ]
   },
   "standing": {
-    "alt": "Pengantin berdiri bersama di hadapan hiasan bunga putih",
+    "alt": "Pengantin berbaju putih berpegangan tangan di bawah lampu taman",
+    "source": "/demo-media/malay/baju-melayu-dress/couple-1.webp",
+    "sourceWidth": 1600,
+    "sourceHeight": 2400,
+    "fromPhotographerOriginal": false,
+    "quality": 92,
     "sizes": [
       {
         "w": 480,
         "h": 720,
-        "file": "standing.cd6e18fdea.480.webp",
-        "bytes": 39124
+        "file": "standing.15278a9944.480.webp",
+        "bytes": 40760
       },
       {
         "w": 800,
         "h": 1200,
-        "file": "standing.7866ace4ed.800.webp",
-        "bytes": 80026
+        "file": "standing.08be2aa528.800.webp",
+        "bytes": 87760
+      },
+      {
+        "w": 1280,
+        "h": 1920,
+        "file": "standing.d755e678d0.1280.webp",
+        "bytes": 191948
+      },
+      {
+        "w": 1600,
+        "h": 2400,
+        "file": "standing.6c54db87b4.1600.webp",
+        "bytes": 269216
       }
     ]
   }

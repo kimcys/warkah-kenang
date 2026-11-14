@@ -16,3 +16,6 @@ export function packageFeatures(event) {
 // Names for every package id, including the free tier, which exists only in the new API.
 const NAMES = Object.fromEntries(Object.values(PACKAGES).map((p) => [p.id, p.label]));
 export const packageName = (id) => NAMES[id] || NAMES.foto;
+// Studio has no enforced API free allowance. Retain legacy packages, sell only
+// the supported paid product, and never replace an existing two-event purchase.
+export const studioPackageAllowed = (next, current) => current === "penuh" ? next === current : next === current || (next !== "preview" && Boolean(PACKAGES[next]?.availableForSale));

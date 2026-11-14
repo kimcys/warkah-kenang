@@ -1,0 +1,29 @@
+/* Demo redesign v3: standee (Standee kod QR). Every rule must be scoped under .wk-ui or .wk-owner-*; shared tokens/components are in demo-v3-base.css. */
+body[data-v3] .wk-ui.v3-sd { display: flex; flex-direction: column; gap: 22px; padding: 24px 40px 56px; box-sizing: border-box; max-width: 100%; background: transparent; }
+body[data-v3] .wk-ui.v3-sd .v3-sd-head h1 { margin: 0; font-family: var(--v3-serif); font-weight: 600; font-size: 44px; line-height: 1.1; }
+body[data-v3] .wk-ui.v3-sd .v3-sd-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: start; width: 100%; }
+body[data-v3] .wk-ui.v3-sd .v3-sd-stage { background: var(--v3-sand-soft); border: 1px solid var(--v3-line-soft); border-radius: var(--v3-r-xl); padding: 40px; display: flex; justify-content: center; min-width: 0; }
+body[data-v3] .wk-ui.v3-sd .v3-sd-stage .qrs-stage { padding: 0; width: 100%; }
+body[data-v3] .wk-ui.v3-sd .v3-sd-stage .qrs { width: min(440px, 100%); margin: 0 auto; }
+body[data-v3] .wk-ui.v3-sd .qrs-panel { display: flex; flex-direction: column; gap: 22px; padding: 0; min-width: 0; }
+body[data-v3] .wk-ui.v3-sd .qrs-panel p { margin: 0; }
+body[data-v3] .wk-ui.v3-sd .v3-sd-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+body[data-v3] .wk-ui.v3-sd .v3-sd-toggles { display: flex; flex-direction: column; gap: 10px; }
+body[data-v3] .wk-ui.v3-sd .v3-sd-check { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; color: var(--v3-ink-2); cursor: pointer; }
+body[data-v3] .wk-ui.v3-sd .v3-sd-check input { width: 22px; height: 22px; flex: none; accent-color: var(--v3-maroon); margin: 0; }
+body[data-v3] .wk-ui.v3-sd .qrs-panel .panel { background: var(--v3-surface); border: 1px solid var(--v3-line-soft); border-radius: var(--v3-r-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: none; }
+body[data-v3] .wk-ui.v3-sd .qrs-panel .panel h2 { margin: 0; font-family: var(--v3-serif); font-size: 24px; }
+body[data-v3] .wk-ui.v3-sd .qrs-saved { text-align: left; padding: 0; }
+@media (max-width: 900px) {
+  body[data-v3] .wk-ui.v3-sd { padding: 16px 16px 40px; gap: 18px; }
+  body[data-v3] .wk-ui.v3-sd .v3-sd-head h1 { font-size: 34px; }
+  body[data-v3] .wk-ui.v3-sd .v3-sd-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  body[data-v3] .wk-ui.v3-sd .v3-sd-stage { padding: 20px; border-radius: var(--v3-r-lg); }
+  body[data-v3] .wk-ui.v3-sd .v3-btn-primary.v3-btn-block { min-height: 54px; }
+}
+/* the printed sheet must not inherit any of the screen frame */
+@media print {
+  body[data-v3] .wk-ui.v3-sd .v3-sd-grid { display: block; }
+  body[data-v3] .wk-ui.v3-sd .v3-sd-stage { background: none; border: 0; border-radius: 0; padding: 0; display: block; }
+  body[data-v3] .wk-ui.v3-sd .v3-sd-stage .qrs { margin: 0; }
+}

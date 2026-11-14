@@ -1,0 +1,211 @@
+{
+  "base": "http://127.0.0.1:5180",
+  "checks": [
+    "Real IndexedDB v2 repair preserves sample IDs, native captions, comments/reactions, personal submissions and other-event records; repeat/reload creates no duplicates",
+    "All 24 corrected sample photo URLs return WebP responses and decode in Chromium",
+    "Landing/gallery links, pack changes, refresh and language preserve URL context and native user captions",
+    "Pack-specific drafts survive switching; lost local response retains immutable context/caption/client ID, no queued stamp, no wrong-pack automatic retry, one stored memory after manual retry and reload",
+    "Chinese/Indian show no borrowed Malay cover or venue photo; real device-only wishes work with accurate local confirmation",
+    "Selection persists in real URLs across navigation/reload even when the selection storage key is denied",
+    "32 phone/desktop BM/EN normal/A+/200%-text context layouts and narrow 320px smoke check remain usable without horizontal page overflow"
+  ],
+  "layouts": [
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "variant": "baju-melayu-dress"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "variant": "suit-dress"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "variant": "chinese"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "variant": "indian"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "variant": "baju-melayu-dress"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "variant": "suit-dress"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "variant": "chinese"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "variant": "indian"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "variant": "baju-melayu-dress"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "variant": "suit-dress"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "variant": "chinese"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "variant": "indian"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "variant": "baju-melayu-dress"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "variant": "suit-dress"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "variant": "chinese"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "variant": "indian"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "variant": "baju-melayu-dress"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "variant": "suit-dress"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "variant": "chinese"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "variant": "indian"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "variant": "baju-melayu-dress"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "variant": "suit-dress"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "variant": "chinese"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "variant": "indian"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "variant": "baju-melayu-dress"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "variant": "suit-dress"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "variant": "chinese"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "variant": "indian"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "variant": "baju-melayu-dress"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "variant": "suit-dress"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "variant": "chinese"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "variant": "indian"
+    }
+  ],
+  "apiCalls": [],
+  "errors": [],
+  "storage": "Actual isolated browser IndexedDB/localStorage",
+  "receiptLoss": "Injected local store response loss after actual IndexedDB acceptance; no network-backend integration claimed",
+  "physicalDevices": false
+}

@@ -9,6 +9,10 @@
   "date": "2026-10-16",
   "dateLabel": "16.10.2026",
   "package": "foto",
+  "name": "Majlis demo",
+  "framesCap": null,
+  "memoryCap": null,
+  "frameIds": ["polaroid", "strip-cream", "strip-sage", "themed"],
   "accessDays": 14,
   "theme": {
     "name": "royal-gold",

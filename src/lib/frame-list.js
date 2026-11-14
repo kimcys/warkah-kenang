@@ -25,3 +25,9 @@ export function effectiveFrames(chosen, cap) {
 
 /** What a guest's phone offers: the ids the server sent, or the original five for events that do not send any (older events). */
 export const framesFor = (event) => effectiveFrames(event?.frameIds, null);
+
+/** Removing a PNG must still leave a single-photo choice, matching the API's default fallback. */
+export function framesAfterOverlayRemoval(chosen) {
+  const rest = effectiveFrames(chosen, null).filter(id => id !== "custom");
+  return rest.some(id => !isStripFrame(id)) ? rest : [...DEFAULT_FRAMES];
+}

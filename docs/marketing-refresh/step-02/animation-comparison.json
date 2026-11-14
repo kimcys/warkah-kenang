@@ -1,0 +1,80 @@
+{
+  "selectorCases": 88,
+  "cases": 4,
+  "layoutAdjustments": [
+    {
+      "key": "1440-normal",
+      "selector": ".hv-panel",
+      "property": "height",
+      "before": 832.109375,
+      "after": 730
+    },
+    {
+      "key": "1440-normal",
+      "selector": ".hv-env",
+      "property": "y",
+      "before": 421.046875,
+      "after": 370
+    },
+    {
+      "key": "1440-normal",
+      "selector": ".hv-seal",
+      "property": "y",
+      "before": 487.046875,
+      "after": 436
+    },
+    {
+      "key": "1440-normal",
+      "selector": ".hv-env .cd",
+      "property": "y",
+      "before": 433.046875,
+      "after": 382
+    },
+    {
+      "key": "1440-normal",
+      "selector": ".hv-env .fl",
+      "property": "y",
+      "before": 421.046875,
+      "after": 370
+    },
+    {
+      "key": "1440-reduced",
+      "selector": ".hv-panel",
+      "property": "height",
+      "before": 832.109375,
+      "after": 730
+    },
+    {
+      "key": "1440-reduced",
+      "selector": ".hv-env",
+      "property": "y",
+      "before": 421.046875,
+      "after": 370
+    },
+    {
+      "key": "1440-reduced",
+      "selector": ".hv-seal",
+      "property": "y",
+      "before": 487.046875,
+      "after": 436
+    },
+    {
+      "key": "1440-reduced",
+      "selector": ".hv-env .cd",
+      "property": "y",
+      "before": 263.046875,
+      "after": 212
+    },
+    {
+      "key": "1440-reduced",
+      "selector": ".hv-env .fl",
+      "property": "y",
+      "before": 305.046875,
+      "after": 254
+    }
+  ],
+  "differences": [],
+  "centreRoundingTolerancePx": 0.02,
+  "fixtures": true,
+  "note": "Original animation sizes, transforms, centre-relative positions, states and helper timings. Shorter desktop hero height and corresponding centre movement are recorded separately. Not hardware or backend verification."
+}

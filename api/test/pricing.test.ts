@@ -14,11 +14,11 @@ describe("the public pricing page", () => {
       expect(p).toMatchObject({ events: def.eventSlots, frames: def.framesCap, photoCap: def.photoCap, voiceS: def.voiceMaxS, videoS: def.videoMaxS, days: def.accessDays });
       expect(p).toMatchObject({ boomerang: def.flags.boomerang, strip3: def.flags.strip3, zip: def.flags.zip, reel: def.flags.reel });
     }
-    expect(PRICING.map((p) => p.id)).toEqual(Object.keys(PACKAGES));
+    expect(PRICING.map((p) => p.id)).toEqual(["preview","foto"]);
   });
 
   it("says an upgrade pays the difference", () => {
-    expect(upgradePriceRM("foto", "penuh")).toBe(70);
+    expect(upgradePriceRM("foto", "penuh")).toBeNull();
     expect(upgradePriceRM("preview", "foto")).toBe(79);
   });
 
@@ -36,8 +36,9 @@ import { packageFeatures, PACKAGE_INFO } from "../../src/lib/packages.js";
 describe("consistent public package claims", () => {
   it("both paid plans have identical feature limits and differ in event count and price", () => {
     const limits = (p: typeof PAID_PLANS[number]) => ({ photoCap: p.photoCap, voiceS: p.voiceS, videoS: p.videoS, days: p.days, frames: p.frames, video: p.video, zip: p.zip, reel: p.reel, strip3: p.strip3, boomerang: p.boomerang });
-    expect(PAID_PLANS.map((p) => p.events)).toEqual([1, 2]);
-    expect(limits(PAID_PLANS[0])).toEqual(limits(PAID_PLANS[1]));
+    expect(PAID_PLANS.map((p) => p.events)).toEqual([1]);
+    expect(PAID_PLANS[0].compareAtRM).toBe(99);
+    expect(limits(PAID_PLANS[0])).toMatchObject({voiceS:60,videoS:15,days:14,zip:true});
     expect(FREE_PLAN).toMatchObject({ events: 1, memoryCap: 3, photoCap: null, voiceS: 60, videoS: 15, days: 3, frames: null, zip: true, reel: true, boomerang: true, strip3: true });
     expect(PRICING.every((p) => !("listRM" in p))).toBe(true);
   });

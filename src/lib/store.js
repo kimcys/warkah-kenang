@@ -22,9 +22,12 @@
 
 import { ALL_REACTIONS, DEFAULT_REACTION, totalReactions, readMine, writeMine } from "./reactions.js";
 import { createApiStore } from "./api-store.js";
-import { DEMO_SLUG, seedDemoSamples } from "./demo-samples.js";
+import { seedDemoSamples } from "./demo-samples.js";
+import { DEMO_SLUG, currentDemoVariant, demoVariantOf, matchesDemoVariant } from "./demo-context.js";
 import { t } from "./i18n.js";
 import { createRouterStore } from "./router-store.js";
+import { demoFrame, demoFrameInfo, demoFrameAt, validateFramePng } from "./demo-frame.js";
+import { framesAfterOverlayRemoval } from "./frame-list.js";
 
 const DB = "warkah-kenang";
 const STORE = "memories";
@@ -69,7 +72,7 @@ export function createDemoStore() {
   };
   return {
     mode: "demo",
-    async listMemories(slug, { status } = {}) {
+    async listMemories(slug, { status, demoVariant = currentDemoVariant() } = {}) {
       const db = await openDb();
       await seedDemoSamples(db, slug);
       const all = await new Promise((resolve, reject) => {
@@ -77,17 +80,22 @@ export function createDemoStore() {
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
-      return all
+      const list = all
+        .filter((m) => slug !== DEMO_SLUG || matchesDemoVariant(m, demoVariant))
         .filter((m) => !status || m.status === status)
         .sort((a, b) => b.createdAt - a.createdAt)
-        .map(({ blob, comments, ...m }) => ({ ...m, ...(m.sample ? { message: t(m.sampleMessageKey || m.message) } : {}), reactions: m.reactions || (m.hearts ? { [DEFAULT_REACTION]: m.hearts } : {}), mediaUrl: toUrl({ ...m, blob }) }));
+        .map(({ blob, comments, ...m }) => ({ ...m, ...(slug === DEMO_SLUG ? { demoVariant: demoVariantOf(m) } : {}), ...(m.sample && m.sampleMessageKey && m.message === m.sampleMessageKey ? { message: t(m.sampleMessageKey) } : {}), reactions: m.reactions || (m.hearts ? { [DEFAULT_REACTION]: m.hearts } : {}), mediaUrl: toUrl({ ...m, blob }) }));
+      for (const memory of list) if (memory.presentation?.overlayVersion) memory.frameOverlayUrl = await demoFrameAt(memory.presentation.overlayVersion);
+      return list;
     },
     async addMemory(slug, memory, blob, { status = "", receipt = false } = {}) {
+      // Snapshot before the first await; immutable queued memories take priority over the selector.
+      const demoVariant = slug === DEMO_SLUG ? demoVariantOf({ ...memory, demoVariant: memory.demoVariant || memory.variant || currentDemoVariant() }) : null;
       const db = await openDb();
       const id = (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()) + Math.random().toString(16).slice(2);
       const mode = this.getSettings(slug).autoApprove;
       const auto = !status && (mode === "all" || (mode === "text" && memory.type === "message"));
-      const record = { ...memory, id, slug, status: status || (auto ? "approved" : "pending"), hearts: 0, reactions: {}, comments: [], createdAt: Date.now(), blob: blob || null };
+      const record = { ...memory, id, slug, ...(demoVariant ? { demoVariant } : {}), status: status || (auto ? "approved" : "pending"), hearts: 0, reactions: {}, comments: [], createdAt: Date.now(), blob: blob || null };
       // A response can be lost after the write. A queued retry keeps its first caption and id.
       const saved = await new Promise((resolve, reject) => {
         const transaction = db.transaction(STORE, "readwrite");
@@ -158,7 +166,20 @@ export function createDemoStore() {
       if (m) await tx(db, "readwrite", (os) => os.put({ ...m, comments: (m.comments || []).filter((c) => c.id !== commentId) }));
     },
     async preload(slug) { const db = await openDb(); await seedDemoSamples(db, slug); },
-    async loadEventConfig() { return null; },   // the demo store only knows the events bundled in the app
+    async loadEventConfig() { return null; },   // event identity still comes from the bundled config
+    async getFrameOverlayInfo(slug) { return slug === DEMO_SLUG ? demoFrameInfo() : null; },
+    async getFrameOverlay(slug) { return slug === DEMO_SLUG ? demoFrame() : null; },
+    async setFrameOverlay(slug, file) {
+      if (slug !== DEMO_SLUG) throw new Error("unsupported");
+      await validateFramePng(file);
+      return { frameOverlayUrl: await demoFrame(file) };
+    },
+    async removeFrameOverlay(slug) {
+      if (slug !== DEMO_SLUG) throw new Error("unsupported");
+      const frames = framesAfterOverlayRemoval(this.getSettings(slug).frames);
+      this.setSettings(slug, { frames });
+      return { frameOverlayUrl: await demoFrame(null), frameIds: frames };
+    },
     async findCode() { return null; },
     getSettings(slug) { return { ...SETTING_DEFAULTS, ...(slug === DEMO_SLUG ? { autoApprove: "all" } : {}), ...lsGet(`kenang-settings-${slug}`, {}) }; },
     setSettings(slug, patch) { localStorage.setItem(`kenang-settings-${slug}`, JSON.stringify({ ...this.getSettings(slug), ...patch })); },

@@ -1,0 +1,9 @@
+{
+  "selectorCases": 88,
+  "cases": 4,
+  "layoutAdjustments": [],
+  "differences": [],
+  "centreRoundingTolerancePx": 0.02,
+  "fixtures": true,
+  "note": "Original animation sizes, transforms, centre-relative positions, states and helper timings. Outer hero container height/origin and corresponding child movement are recorded separately, not claimed identical. Not hardware or backend verification."
+}

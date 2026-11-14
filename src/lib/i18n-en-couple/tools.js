@@ -49,4 +49,12 @@ export default {
   "Seret untuk menggerakkan, gelongsor untuk zum.": "Drag to move, slide to zoom.",
   "Batal": "Cancel",
   "Gambar ini tidak dapat dibuka. Cuba gambar lain (JPG atau PNG).": "This photo can't be opened. Try another one (JPG or PNG).",
+  "Standee kod QR": "QR code standee",
+  "Saiz cetakan": "Print size",
+  "Gaya": "Style",
+  "Tajuk kecil": "Small heading",
+  "Mesej": "Message",
+  "{n} / {max} aksara": "{n} / {max} characters",
+  "Muat turun PNG": "Download PNG",
+  "Uji imbas dari jarak 1 meter sebelum mencetak.": "Test the scan from 1 metre away before printing.",
 };

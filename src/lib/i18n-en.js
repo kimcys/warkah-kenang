@@ -1,6 +1,15 @@
+import staff from "./i18n-en-staff.js";
+import marketing from "./i18n-en-marketing.js";
+import venue from './i18n-en-venue.js';
+import guest from './i18n-en-guest.js';
 // English text for the guest pages. The key is the Malay text used in the code (see i18n.js).
 import upload from "./i18n-en-upload.js";
 import couple from "./i18n-en-couple/index.js";
+import foundation from "./i18n-en-foundation.js";
+import memory from "./i18n-en-memory.js";
+import capture from "./i18n-en-capture.js";
+import strip from "./i18n-en-strip.js";
+import submission from "./i18n-en-submission.js";
 
 const BASE = {
   "Cuba": "Try",
@@ -742,7 +751,7 @@ const BASE = {
   "Tidak dapat menyimpan. Cuba lagi.": "Could not save. Please try again.",
   "{n} kenangan untuk {names}.": "{n} memories for {names}.",
   "Itu sahaja buat masa ini": "That is all for now",
-  "Jeda": "Pause",
+  "Henti": "Pause",
   "Belum ada kenangan untuk dimainkan.": "There are no memories to play yet.",
   "Tayangan slaid": "Slideshow",
   "Seret tali untuk lihat lagi": "Drag the line to see more",
@@ -904,4 +913,4 @@ const BASE = {
 };
 
 // the guest pages' own wording wins where a word is in both
-export default { ...couple, ...BASE, ...upload };
+export default { ...foundation, ...couple, ...BASE, ...upload, ...memory, ...capture, ...strip, ...submission, ...guest, ...venue, ...marketing, ...staff };

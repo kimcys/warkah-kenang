@@ -1,198 +1,154 @@
-import { h, icon, toast } from "../lib/dom.js";
-import { getStore } from "../lib/store.js";
+import { reducedMotion } from "../lib/motion.js";
 import { expiresAt } from "../lib/expiry.js";
-import { PACKAGE_INFO, packageName } from "../lib/packages.js";
-import { openSheet } from "../lib/sheet.js";
+import { h, toast } from "../lib/dom.js";
+import { getStore } from "../lib/store.js";
+import { PACKAGE_INFO, packageName, studioPackageAllowed } from "../lib/packages.js";
 import { signInView } from "./signin.js";
+import { t } from "../lib/i18n.js";
+import { uiDialog, uiMenu } from "../lib/ui.js";
+import { staffShell } from "../lib/staff-shell.js";
+import { THEME_PRESETS, LEGACY_THEME_PRESETS, THEME_LABELS, THEME_PAPER } from "../lib/themes.js";
+import { studioPayload, studioState } from "../lib/staff-model.js";
 
-// Warkah staff page: create and edit couples without touching code or redeploying. Needs a Google sign-in listed in
-// admins/main.emails (set by hand in the Firebase console); the rules refuse everything else.
-// Theme keys stay as they were (royal-gold ...) because the card artwork is chosen by them; only the names changed.
-const THEMES = {
-  "royal-gold": { label: "Warkah Marun", ink: "#6B2119", accent: "#B98A3E", soft: "#E0C9A0", paper: "#F5EDE0" },
-  "enchanted-garden": { label: "Taman", ink: "#2f4a2a", accent: "#B98A3E", soft: "#9dc0a4", paper: "#f4f1ec" },
-  lover: { label: "Kekasih", ink: "#9c3b66", accent: "#e0568f", soft: "#f4b6cf", paper: "#fff3f7" },
-  glasshouse: { label: "Rumah Kaca", ink: "#3c5a45", accent: "#c9667a", soft: "#a9c9b4", paper: "#eef4ec" }
-};
-const RESERVED = ["join", "studio", "demo", "admin", "create", "wall"];
-const dateLabel = (iso) => iso.split("-").reverse().join(".");
-const codeKey = (s) => String(s || "").trim().replace(/^#/, "").toLowerCase();
-const dmy = (iso) => (iso ? new Date(`${iso}T12:00:00+08:00`).toLocaleDateString("ms-MY", { day: "numeric", month: "short", year: "numeric" }) : "-");
-const DAY = 86400000;
-
-// where an event is in its life: before the day, running, closing soon, closed
-function stateOf(config) {
-  const now = Date.now();
-  const end = config.expiresAt;
-  const left = end ? Math.ceil((end - now) / DAY) : null;
-  if (end && now > end) return { key: "done", label: "Tamat", color: "#A88D72" };
-  if (Date.parse(`${config.date}T00:00:00+08:00`) > now) return { key: "soon", label: "Akan datang", color: "#B98A3E" };
-  if (left !== null && left <= 3) return { key: "active", label: `Tamat dalam ${left} hari`, color: "#8A2A1C", warn: true };
-  return { key: "active", label: left === null ? "Aktif" : `Aktif · ${left} hari`, color: "#6B2119" };
-}
-
+/** Firebase Studio retains its own Google auth and admin rules, never the API session. */
 export function studio({ go }) {
-  const store = getStore();
-  const root = h("main", { class: "page studio" });
-  const show = (...nodes) => { root.replaceChildren(...nodes.flat().filter(Boolean)); window.scrollTo(0, 0); };
-  const header = (title, back) => h("header", { class: "bar" }, back ? h("button", { class: "iconbtn", "aria-label": "Kembali", onclick: back }, icon("back")) : null, h("h1", {}, title));
-  let filter = "active";
-
-  if (!(store.hasStudio ?? store.mode === "firebase")) {
-    show(header("Studio Warkah"), h("p", { class: "muted center pad2" }, "Studio hanya tersedia apabila Firebase dihidupkan (.env)."));
-    return root;
-  }
-
+  const store = getStore(), root = h("div", { class: "wk-studio-host" });
+  let disposed = false, generation = 0, cached = [], filter = "active", query = "", model = null, existing = null, busy = false, cleanups = [], dialog, repaint = () => start();
+  const alive = () => !disposed;
+  const clear = () => { cleanups.forEach(fn => fn()); cleanups = []; };
+  root.cleanup = () => { disposed = true; generation++; clear(); dialog?.destroy(); };
+  const mount = content => {
+    if (!alive()) return;
+    const focusId = document.activeElement?.id, scroll = scrollY;
+    clear();
+    root.replaceChildren(staffShell({ content, user: store.user, section: "studio", go, onLanguage: () => repaint(), onSignOut: async () => { if (busy) return; await store.signOut(); start(); } }));
+    if (focusId) root.querySelector(`[id="${CSS.escape(focusId)}"]`)?.focus({ preventScroll: true });
+    window.scrollTo(0, scroll);
+  };
+  const message = (title, text, retry) => { repaint = () => message(title, text, retry); mount(h("section", { class: "wk-studio-message" }, h("h1", { class: "wk-page-title" }, t(title)), h("p", { role: "status" }, t(text)), retry ? h("button", { class: "wk-btn", type: "button", onclick: retry }, t("Cuba lagi")) : null)); };
+  if (!(store.hasStudio ?? store.mode === "firebase")) { message("Studio Firebase", "Studio memerlukan Firebase yang dikonfigurasi. Log masuk admin API tidak memberi akses Studio."); return root; }
   async function start() {
-    show(h("p", { class: "muted center pad2" }, "Menyemak log masuk…"));
-    const user = await store.whenAuth();
-    if (!user) {
-      root.replaceChildren(...signInView({ eyebrow: "Staf Warkah", title: "Studio", lead: "Log masuk dengan akaun Warkah.", onSignIn: async () => { await store.signIn(); start(); } }).childNodes);
-      root.className = "page signin";
-      return;
+    const mine = ++generation; model = null;
+    message("Studio Firebase", "Menyemak log masuk…");
+    try {
+      const user = await store.whenAuth(); if (!alive() || mine !== generation) return;
+      if (!user) { clear(); const sign = signInView({ eyebrow: "Staf Warkah", title: "Studio", lead: "Log masuk dengan akaun Warkah.", onSignIn: async () => { await store.signIn(); if (alive()) start(); } }); root.replaceChildren(sign); cleanups.push(() => sign.cleanup?.()); return; }
+      await load();
+    } catch { if (alive() && mine === generation) message("Studio Firebase", "Tidak dapat menyemak log masuk. Cuba lagi.", start); }
+  }
+  async function load() {
+    if (busy) return; const mine = ++generation; model = null;
+    message("Majlis Studio", "Memuatkan…");
+    try { const events = await store.adminListEvents(); if (!alive() || mine !== generation) return; cached = events; renderList(); }
+    catch (e) { if (!alive() || mine !== generation) return; message("Majlis Studio", ["permission-denied", "auth/unauthorized"].includes(e.code) || e.status === 403 ? "Akaun Firebase ini tidak mempunyai kebenaran admin Studio." : "Senarai tidak dapat dimuatkan. Semak sambungan dan cuba lagi.", load); }
+  }
+  function renderList() {
+    if (!alive()) return; repaint = renderList; model = null;
+    const content = h("section", { class: "wk-studio-list" }, h("div", { class: "wk-staff-title-row" }, h("div", {}, h("h1", { class: "wk-page-title" }, t("Majlis Studio")), h("p", {}, t("Urus majlis legasi yang disimpan di Firebase. Pakej akaun API diaktifkan melalui alat Aktifkan pakej."))), h("button", { class: "wk-btn-primary wk-staff-primary", type: "button", onclick: () => form(null) }, t("Majlis baharu"))));
+    const input = h("input", { class: "wk-input", type: "search", id: "studio-search", value: query, placeholder: t("Nama, slug atau e-mel pemilik"), oninput: e => { query = e.target.value; paintRows(); } });
+    const tabs = h("div", { class: "wk-studio-filters", role: "group", "aria-label": t("Status majlis") });
+    const count = h("p", { role: "status" }), rows = h("div", { class: "wk-studio-rows" });
+    const labels = { active: "Aktif", soon: "Akan datang", done: "Tamat", unknown: "Tidak diketahui", unconfigured: "Belum disediakan" };
+    function paintRows() {
+      clear();
+      tabs.replaceChildren(...Object.entries(labels).map(([key, label]) => h("button", { type: "button", class: "wk-btn", "aria-pressed": String(filter === key), onclick: () => { filter = key; paintRows(); } }, `${t(label)} · ${cached.filter(e => studioState(e.config) === key).length}`)));
+      const visible = cached.filter(e => studioState(e.config) === filter && (!query.trim() || [e.slug, e.config?.couple?.first, e.config?.couple?.second, ...(e.owners || [])].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())));
+      count.textContent = t("{n} majlis", { n: visible.length }); rows.replaceChildren(...visible.map(card));
+      if (!visible.length) rows.append(h("p", { class: "wk-status", "data-tone": "muted" }, t("Tiada majlis dalam penapis ini. Cuba status atau carian lain.")));
     }
-    root.className = "page studio";
-    list();
+    content.append(h("div", { class: "wk-studio-toolbar" }, tabs, h("div", {}, h("label", { for: input.id }, t("Cari dalam majlis Studio")), input), h("button", { class: "wk-btn", type: "button", onclick: load }, t("Muat semula"))), count, rows,
+      h("p", { class: "wk-hint" }, t("Status berdasarkan tarikh dan tamat akses tersimpan. Ia bukan pengesahan pembayaran, suis kiriman atau bahawa fail masih disimpan. Status pembersihan tidak direkodkan di sini.")));
+    mount(content); paintRows();
   }
-
-  async function list() {
-    let events;
-    try { events = await store.adminListEvents(); } catch {
-      show(header("Studio Warkah"), h("p", { class: "muted center pad2" }, `${store.user?.email} bukan admin Warkah.`), h("div", { class: "page-pad" }, h("button", { class: "btn light", onclick: async () => { await store.signOut(); start(); } }, "Log keluar")));
-      return;
-    }
-    const withState = events.map((e) => ({ ...e, state: e.config ? stateOf(e.config) : { key: "active", label: "Belum disediakan", color: "#A88D72" } }));
-    const count = (k) => withState.filter((e) => e.state.key === k).length;
-    const shown = withState.filter((e) => e.state.key === filter);
-    show(
-      h("header", { class: "studiohead" },
-        h("div", { class: "who" }, h("img", { src: "/brand/seal.webp", alt: "" }), h("div", {}, h("strong", {}, "Studio"), h("span", {}, store.user.email))),
-        h("button", { class: "btn cream slim", onclick: () => form(null) }, icon("plus"), "Majlis baharu")),
-      h("div", { class: "seg" }, [["active", "Aktif"], ["soon", "Akan datang"], ["done", "Tamat"]].map(([k, label]) =>
-        h("button", { class: filter === k ? "on" : "", onclick: () => { filter = k; list(); } }, `${label} · ${count(k)}`))),
-      h("div", { class: "evlist" }, shown.length ? shown.map(card) : [h("p", { class: "muted center pad2" }, "Tiada majlis dalam senarai ini.")]),
-      h("p", { class: "muted center" }, h("a", { class: "link", href: "#", onclick: async (e) => { e.preventDefault(); await store.signOut(); start(); } }, "Log keluar"))
-    );
+  function card(event) {
+    const { slug, config: c, owners = [] } = event, names = c ? `${c.couple.first} & ${c.couple.second}` : slug;
+    const link = (label, path, preview = false) => h("a", { class: "wk-btn", href: path, target: preview ? "_blank" : null, rel: preview ? "noopener" : null, onclick: preview ? null : e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); go(path); } }, label, preview ? " ↗" : "");
+    const menu = uiMenu({ label: "···", items: [
+      { label: "Standee QR", onSelect: () => go(`/${slug}/standee`) },
+      { label: t("Salin pautan"), onSelect: () => copyLink(slug) },
+      { label: t("Padam majlis"), onSelect: () => remove(event) }
+    ] }); menu.trigger.setAttribute("aria-label", t("Lagi untuk {name}", { name: names })); cleanups.push(() => menu.destroy());
+    return h("article", { class: "wk-studio-card", "data-slug": slug }, h("div", {}, h("h2", {}, names), h("p", {}, `/${slug}`), h("p", {}, c ? `${c.date || "—"} · ${packageName(c.package)} · ${c.accessDays ?? 14} ${t("hari")}` : t("Belum disediakan")), h("p", { class: "wk-hint" }, owners.join(", "))),
+      h("div", { class: "wk-studio-actions" }, c ? link(t("Buka"), `/${slug}`, true) : null, c ? link("Dashboard", `/${slug}/admin`) : null, h("button", { class: "wk-btn", type: "button", onclick: () => form(event) }, t(c ? "Sunting" : "Sediakan")), menu.el));
   }
-
-  function card({ slug, owners, config, state }) {
-    if (!config) return h("section", { class: "evcard" }, h("div", { class: "evmain" }, h("i", { class: "evbar", style: `background:${state.color}` }), h("div", {}, h("strong", { class: "serif" }, slug), h("span", {}, `Pemilik sahaja: ${owners.join(", ")}`))),
-      h("div", { class: "evactions" }, h("button", { onclick: () => form({ slug, owners, config: null }) }, "Sediakan")));
-    const pkg = packageName(config.package);
-    return h("section", { class: "evcard" },
-      h("div", { class: "evmain" }, h("i", { class: "evbar", style: `background:${state.color}` }),
-        h("div", { class: "evinfo" }, h("div", { class: "evtop" }, h("strong", { class: "serif" }, `${config.couple.first} & ${config.couple.second}`), h("span", { style: `color:${state.warn ? "#8A2A1C" : state.key === "active" ? "#3F4A1E" : "#5E4A40"}` }, state.label)),
-          h("span", {}, `/${slug} · ${dmy(config.date)}`), h("span", { class: "muted" }, `${pkg} · ${config.accessDays} hari · ${owners.length} pemilik`))),
-      h("div", { class: "evactions" },
-        h("button", { onclick: () => go(`/${slug}`) }, "Buka"), h("button", { onclick: () => go(`/${slug}/admin`) }, "Dashboard"),
-        h("button", { onclick: () => form({ slug, owners, config }) }, "Sunting"), h("button", { class: "more", "aria-label": "Lagi", onclick: () => more(slug) }, "···")));
+  async function copyLink(slug) {
+    const url = `${location.origin}/${slug}`;
+    try { await navigator.clipboard.writeText(url); if (alive()) toast(t("Pautan disalin")); }
+    catch { if (!alive()) return; const input = h("input", { class: "wk-input", readonly: true, value: url, "aria-label": t("Pautan majlis") }); dialog = uiDialog({ title: t("Salin pautan secara manual"), content: input, onClose: () => dialog.el.remove() }); dialog.open({ initialFocus: input }); input.select(); }
   }
-
-  // standee, copy link, delete (two taps: the first arms it for 4 seconds, no browser dialog)
-  function more(slug) {
-    openSheet((close) => {
-      let armed = false;
-      const del = h("button", { class: "btn light danger", onclick: async () => {
-        if (!armed) { armed = true; del.textContent = "Sahkan padam?"; setTimeout(() => { armed = false; del.textContent = "Padam majlis"; }, 4000); return; }
-        del.disabled = true; del.textContent = "Memadam…";
-        try { await store.adminDeleteEvent(slug); toast("Majlis dipadam"); close(); list(); } catch (e) { console.error(e); toast("Tidak dapat memadam"); del.disabled = false; del.textContent = "Padam majlis"; }
-      } }, "Padam majlis");
-      return h("div", { class: "sheet-body" }, h("div", { class: "sheet-title" }, h("span", { class: "serif" }, `/${slug}`)),
-        h("button", { class: "btn light", onclick: () => { close(); go(`/${slug}/standee`); } }, icon("grid"), "Standee QR"),
-        h("button", { class: "btn light", onclick: async () => { await navigator.clipboard?.writeText(`${location.origin}/${slug}`); toast("Pautan disalin"); close(); } }, icon("share"), "Salin pautan"),
-        del);
-    });
-  }
-
-  function form(existing) {
-    const c = existing?.config;
-    const f = (label, el, cls = "") => h("label", { class: `fld ${cls}` }, h("span", {}, label), el);
-    const input = (value = "", props = {}) => h("input", { type: "text", value, ...props });
-    const slug = input(existing?.slug || "", { placeholder: "cth. aiman-alyana", disabled: Boolean(existing), maxlength: 40 });
-    const first = input(c?.couple.first, { placeholder: "Aiman" });
-    const firstFull = input(c?.couple.firstFull, { placeholder: "Aiman Hakim" });
-    const second = input(c?.couple.second, { placeholder: "Alyana" });
-    const secondFull = input(c?.couple.secondFull, { placeholder: "Alyana Kaisara" });
-    const date = h("input", { type: "date", value: c?.date || "" });
-    const hashtag = input(c?.hashtag, { placeholder: "#AimanAlyana2026" });
-    const code = input(c?.eventCode, { placeholder: "AIMANALYANA", autocapitalize: "characters" });
-    const days = h("input", { type: "number", min: 1, max: 90, value: c?.accessDays ?? 14 });
-    let pkg = c?.package || "foto";
-    const pkgCards = h("div", { class: "pkgs" });
-    const drawPkg = () => pkgCards.replaceChildren(...Object.entries(PACKAGE_INFO).map(([k, { name, blurb, price }]) => [k, name, `${blurb} · ${price}`]).map(([k, name, sub]) =>
-      h("button", { type: "button", class: `pkgcard${pkg === k ? " on" : ""}`, "aria-pressed": String(pkg === k), onclick: () => { pkg = k; days.value = PACKAGE_INFO[k].days; drawPkg(); } }, h("strong", {}, name), h("span", {}, sub))));
-    drawPkg();
-    let theme = c?.theme.name && THEMES[c.theme.name] ? c.theme.name : "royal-gold";
-    const colors = {};
-    const colorRow = h("div", { class: "colors", hidden: true }, [["ink", "Dakwat"], ["accent", "Aksen"], ["soft", "Lembut"], ["paper", "Kertas"]].map(([k, label]) => {
-      colors[k] = h("input", { type: "color", value: c?.theme[k] || THEMES[theme][k] });
-      return h("label", {}, label, colors[k]);
-    }));
-    const themeCards = h("div", { class: "themes" });
-    const drawThemes = () => themeCards.replaceChildren(...Object.entries(THEMES).map(([k, t]) =>
-      h("button", { type: "button", class: `themecard${theme === k ? " on" : ""}`, "aria-pressed": String(theme === k), style: `background:${t.paper}`, onclick: () => { theme = k; for (const key of Object.keys(colors)) colors[key].value = THEMES[k][key]; drawThemes(); } },
-        h("div", { class: "sw" }, h("i", { style: `flex:2;background:${t.ink}` }), h("i", { style: `background:${t.accent}` }), h("i", { style: `background:${t.soft}` })), h("span", {}, t.label))));
-    drawThemes();
-    const approve = h("select", {}, h("option", { value: "all" }, "Semua kenangan terus ke dinding (disyorkan)"), h("option", { value: "text" }, "Ucapan bertulis sahaja"), h("option", { value: "off" }, "Pasangan luluskan satu persatu"));
-    const prompts = h("textarea", { rows: 3, placeholder: "Satu cabaran setiap baris (pilihan)" }, (c?.prompts || []).join("\n"));
-    const owners = h("textarea", { rows: 2, placeholder: "E-mel Google pasangan, satu setiap baris" }, (existing?.owners || []).join("\n"));
-    const err = h("p", { class: "err center", role: "alert" }, "");
-    const group = (n, title, open, ...nodes) => {
-      const d = h("details", { class: "fgroup", open }, h("summary", {}, h("span", { class: "serif" }, `${n} · ${title}`), h("span", { class: "chev" }, icon("forward"))), h("div", { class: "fbody" }, ...nodes));
-      return d;
+  function remove(event) {
+    if (busy) return;
+    const names = event.config ? `${event.config.couple.first} & ${event.config.couple.second}` : event.slug;
+    const error = h("p", { class: "wk-error", role: "alert" });
+    const cancel = h("button", { class: "wk-btn", type: "button", onclick: () => dialog.close() }, t("Batal"));
+    const del = h("button", { class: "wk-btn-danger", type: "button" }, t("Padam majlis"));
+    dialog = uiDialog({ title: t("Padam majlis {name}?", { name: names }), description: `/${event.slug}`, alert: true, content: h("div", {}, h("p", {}, t("Rekod majlis, tetapan dan kenangan dipadam melalui tindakan Studio sedia ada. Media dibersihkan mengikut jadual pelayan; pemadaman ini tidak boleh diundur.")), error), actions: [cancel, del], onClose: () => dialog.el.remove() });
+    dialog.el.addEventListener("cancel", e => { if (busy) { e.preventDefault(); e.stopImmediatePropagation(); } }, { capture: true });
+    del.onclick = async () => {
+      if (busy) return; busy = true; del.disabled = cancel.disabled = true; dialog.el.querySelector('.wk-dialog-head button').disabled = true; del.textContent = t("Memadam…");
+      try { await store.adminDeleteEvent(event.slug); if (!alive()) return; cached = cached.filter(e => e.slug !== event.slug); dialog.close("deleted"); toast(t("Majlis dipadam")); renderList(); }
+      catch { if (alive()) { error.textContent = t("Tidak dapat memadam. Cuba lagi."); del.disabled = cancel.disabled = false; dialog.el.querySelector('.wk-dialog-head button').disabled = false; del.textContent = t("Cuba lagi"); } }
+      finally { busy = false; }
     };
-
-    const save = h("button", { class: "btn primary", onclick: async () => {
-      err.textContent = "";
-      const s = slug.value.trim().toLowerCase();
-      const ownerList = owners.value.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean);
-      if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(s)) return (err.textContent = "Slug: huruf kecil, nombor dan sengkang sahaja (2-41 aksara).");
-      if (!existing && RESERVED.includes(s)) return (err.textContent = "Slug itu dikhaskan. Pilih yang lain.");
-      if (![first, firstFull, second, secondFull].every((i) => i.value.trim())) return (err.textContent = "Isi semua nama pengantin.");
-      if (!date.value) return (err.textContent = "Pilih tarikh majlis.");
-      if (!ownerList.length || !ownerList.every((e) => /^\S+@\S+\.\S+$/.test(e))) return (err.textContent = "Masukkan sekurang-kurangnya satu e-mel pemilik yang sah.");
-      const config = {
-        couple: { first: first.value.trim(), second: second.value.trim(), firstFull: firstFull.value.trim(), secondFull: secondFull.value.trim() },
-        date: date.value, dateLabel: dateLabel(date.value),
-        package: pkg, accessDays: Number(days.value) || 14,
-        theme: { name: theme, ink: colors.ink.value, accent: colors.accent.value, soft: colors.soft.value, paper: colors.paper.value, layout: "framed" },
-        frames: ["polaroid", "themed", "strip-cream", "strip-maroon", "none"],
-        hashtag: hashtag.value.trim(), eventCode: code.value.trim().toUpperCase(),
-        prompts: prompts.value.split("\n").map((l) => l.trim()).filter(Boolean),
-        voiceMaxSeconds: 60, videoMaxSeconds: 15,
-        features: c?.features || {}
-      };
-      config.expiresAt = expiresAt(config);   // the upload Worker reads this to accept uploads and to clean up
-      const codes = [...new Set([codeKey(config.eventCode), codeKey(config.hashtag)].filter(Boolean))];
-      save.disabled = true; save.textContent = "Menyimpan…";
-      try {
-        await store.adminSaveEvent({ slug: s, config, owners: ownerList, codes, autoApprove: approve.value });
-        toast("Majlis disimpan");
-        list();
-      } catch (e) { console.error(e); err.textContent = "Tidak dapat menyimpan. Semak sambungan dan cuba lagi."; save.disabled = false; save.textContent = "Simpan majlis"; }
-    } }, "Simpan majlis");
-
-    show(
-      header(existing ? "Sunting majlis" : "Majlis baharu", list),
-      h("div", { class: "fstack" },
-        group(1, "Pasangan", true,
-          f("Pautan (/slug)", slug),
-          h("div", { class: "two" }, f("Panggilan 1", first), f("Nama penuh 1", firstFull)),
-          h("div", { class: "two" }, f("Panggilan 2", second), f("Nama penuh 2", secondFull)),
-          h("div", { class: "two" }, f("Tarikh", date), f("Kod majlis", code)),
-          f("Hashtag", hashtag)),
-        group(2, "Pakej", true, pkgCards, f("Hari akses", days)),
-        group(3, "Tema", true, themeCards,
-          h("button", { type: "button", class: "linkbtn", onclick: () => { colorRow.hidden = !colorRow.hidden; } }, "Laraskan warna (Dakwat · Aksen · Lembut · Kertas)"), colorRow),
-        group(4, "Kelulusan & cabaran", false, f("Kelulusan kenangan tetamu", approve), f("Cabaran tetamu", prompts)),
-        group(5, "Pemilik", false, f("E-mel Google untuk dashboard", owners))),
-      err, h("div", { class: "page-pad" }, save)
-    );
-    // an existing event: show the approval mode it has now
-    approve.value = existing ? "off" : "all";
-    if (existing) store.adminLoadSettings?.(existing.slug).then((s) => { approve.value = s.autoApprove || "off"; }).catch(() => {});
+    dialog.open({ initialFocus: cancel });
   }
-
-  start();
-  return root;
+  function form(event) {
+    existing = event; const c = event?.config;
+    model = { slug: event?.slug || "", first: c?.couple.first || "", firstFull: c?.couple.firstFull || "", second: c?.couple.second || "", secondFull: c?.couple.secondFull || "", date: c?.date || "", code: c?.eventCode || "", hashtag: c?.hashtag || "", days: c?.accessDays ?? 14, package: c?.package || "foto", theme: { ...(c?.theme || THEME_PRESETS["royal-gold"]) }, prompts: (c?.prompts || []).join("\n"), owners: (event?.owners || []).join("\n"), approval: event ? "" : "all", approvalState: event ? "loading" : "ready", error: "" };
+    renderForm(); window.scrollTo(0, 0); if (event) loadApproval(model, event.slug);
+  }
+  async function loadApproval(draft, slug) {
+    draft.approvalState = "loading"; renderForm();
+    try { const settings = await store.adminLoadSettings(slug); if (!alive() || model !== draft) return; if (!["off", "text", "all"].includes(settings.autoApprove)) throw Error("unknown_setting"); draft.approval = settings.autoApprove; draft.approvalState = "ready"; }
+    catch { if (!alive() || model !== draft) return; draft.approvalState = "failed"; }
+    if (alive() && model === draft) renderForm();
+  }
+  function renderForm() {
+    if (!model || !alive()) return; repaint = renderForm; const m = model;
+    const expiryPreview = h("p", { class: "wk-hint", role: "status" });
+    const updateExpiry = () => { if (!Number.isInteger(Number(m.days)) || Number(m.days) < 1 || Number(m.days) > 90) { expiryPreview.textContent = ""; return; } const at = expiresAt({ ...existing?.config, date: m.date, accessDays: Number(m.days) }); expiryPreview.textContent = Number.isFinite(at) ? t("Tamat akses berdasarkan tarikh majlis: {date}", { date: new Date(at).toLocaleDateString(document.documentElement.lang === "en" ? "en-MY" : "ms-MY", { timeZone: "Asia/Kuala_Lumpur" }) }) : ""; }; updateExpiry();
+    const field = (label, key, props = {}, hint = "") => {
+      const control = h(props.tag || "input", { class: "wk-input", id: `studio-${key}`, type: props.tag ? null : "text", ...props });
+      if (props.tag === "textarea") control.value = m[key]; else control.value = m[key];
+      control.addEventListener("input", e => { m[key] = e.target.value; if (["date", "days"].includes(key)) updateExpiry(); });
+      return h("div", { class: "wk-field" }, h("label", { for: control.id }, t(label)), control, hint ? h("p", { class: "wk-hint" }, t(hint)) : null);
+    };
+    const section = (id, title, ...nodes) => h("section", { class: "wk-studio-section", id, tabindex: -1 }, h("h2", {}, t(title)), ...nodes);
+    const heading = existing ? t("Sunting majlis") : t("Majlis baharu");
+    const form = h("form", { class: "wk-studio-form", novalidate: true });
+    const pkg = h("div", { class: "wk-studio-packages" }, Object.entries(PACKAGE_INFO).filter(([id])=>studioPackageAllowed(id,existing?.config?.package)).map(([id, plan]) => h("button", { type: "button", class: "wk-btn", "aria-pressed": String(m.package === id), onclick: () => { m.package = id; renderForm(); } }, plan.name, h("small", {}, `${plan.price} · ${t("Lalai {n} hari", { n: plan.days })}`))));
+    const useDefault = h("button", { class: "wk-btn", type: "button", disabled: !PACKAGE_INFO[m.package], onclick: () => { m.days = PACKAGE_INFO[m.package].days; renderForm(); } }, t("Gunakan lalai pakej: {n} hari", { n: PACKAGE_INFO[m.package]?.days ?? "—" }));
+    const presets = { ...THEME_PRESETS, ...LEGACY_THEME_PRESETS };
+    const themes = h("div", { class: "wk-studio-themes" }, Object.entries(presets).map(([id, palette]) => h("button", { type: "button", class: "wk-btn", "aria-pressed": String(m.theme.name === id), onclick: () => { m.theme = { ...m.theme, name: id, ink: palette.ink, accent: palette.accent, soft: palette.soft, paper: THEME_PAPER }; renderForm(); } }, h("i", { style: `background:${palette.ink};border-color:${palette.accent}` }), t(THEME_LABELS[id] || id))),
+      h("button", { type: "button", class: "wk-btn", "aria-pressed": String(m.theme.name === "custom" || !presets[m.theme.name]), onclick: () => { m.theme.name = "custom"; renderForm(); } }, t("Warna sendiri")));
+    const colours = h("div", { class: "wk-studio-colours" }, [["ink", "Dakwat"], ["accent", "Aksen"], ["soft", "Lembut"], ["paper", "Kertas"]].map(([key, label]) => { const input = h("input", { id: `studio-colour-${key}`, type: "color", value: m.theme[key], oninput: e => { m.theme[key] = e.target.value; m.theme.name = "custom"; themes.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed','false')); themes.lastElementChild.setAttribute('aria-pressed','true'); } }); return h("label", { for: input.id }, t(label), input); }));
+    const approve = h("select", { class: "wk-input", id: "studio-approval", disabled: m.approvalState !== "ready", onchange: e => { m.approval = e.target.value; } }, [["", "Memuatkan…"], ["off", "Semak sebelum dipaparkan"], ["text", "Ucapan teks sahaja dipaparkan automatik"], ["all", "Paparkan secara automatik"]].map(([value, label]) => h("option", { value, hidden: !value }, t(label)))); approve.value = m.approval;
+    const error = h("p", { class: "wk-error", role: "alert" }, t(m.error));
+    const save = h("button", { class: "wk-btn-primary wk-staff-primary", type: "submit", disabled: m.approvalState !== "ready" }, t("Simpan majlis"));
+    const fields = h("fieldset", { disabled: busy },
+      section("studio-couple", "Pasangan", field("Pautan (/slug)", "slug", { disabled: Boolean(existing), maxlength: existing ? undefined : 40 }, existing ? "Pautan sedia ada tidak boleh diubah. Kod QR kekal menggunakan pautan ini." : "Huruf kecil, nombor dan sengkang. Studio mengekalkan had medan 40 aksara dan senarai nama simpanan legasi."),
+        h("div", { class: "wk-studio-two" }, field("Panggilan 1", "first", { required: true }), field("Nama penuh 1", "firstFull", { required: true }), field("Panggilan 2", "second", { required: true }), field("Nama penuh 2", "secondFull", { required: true }))),
+      section("studio-date", "Tarikh dan kod", field("Tarikh", "date", { type: "date", required: true }), field("Kod majlis", "code", { autocapitalize: "characters" }, "Kod disimpan dalam huruf besar. Studio menyimpan carian kod dan hashtag; ia tidak menjamin kod unik."), field("Hashtag", "hashtag")),
+      section("studio-package", "Pakej dan akses", pkg, !PACKAGE_INFO[m.package] ? h("p", { class: "wk-hint" }, t("Pakej tersimpan: {name}. Pilihan percuma baharu tidak ditawarkan oleh Studio Firebase.", { name: packageName(m.package) })) : null,
+        field("Hari akses", "days", { type: "number", min: 1, max: 90, step: 1 }, "Memilih pakej tidak mengubah hari akses. Gunakan butang lalai hanya jika anda mahu menggantikannya."), useDefault, expiryPreview),
+      section("studio-theme", "Tema dan warna", h("details", {}, h("summary", {}, t("Pilih palet atau laraskan empat warna")), themes, colours), h("p", { class: "wk-hint" }, t("Warna dan ID tersimpan dikekalkan sehingga anda memilih atau mengubahnya."))),
+      section("studio-settings", "Kelulusan dan cabaran", h("label", { for: approve.id }, t("Kelulusan kenangan tetamu")), approve,
+        m.approvalState === "failed" ? h("div", { class: "wk-status", "data-tone": "bad" }, t("Tetapan kelulusan belum dimuatkan. Cuba lagi sebelum menyimpan supaya nilai lama tidak diganti."), h("button", { class: "wk-btn", type: "button", onclick: () => loadApproval(m, existing.slug) }, t("Cuba lagi"))) : null,
+        h("p", { class: "wk-hint" }, t("Hanya kiriman baharu terlibat. Menukar kelulusan tidak meluluskan kenangan menunggu atau mendedahkan kiriman peribadi.")), field("Cabaran tetamu", "prompts", { tag: "textarea", rows: 3 }, "Satu cabaran setiap baris (pilihan)")),
+      section("studio-owners", "Pemilik", field("E-mel Google untuk dashboard", "owners", { tag: "textarea", rows: 3 }, "Sekurang-kurangnya satu e-mel pemilik diperlukan. Kebenaran ini berasingan daripada akaun API.")),
+      error, h("div", { class: "wk-studio-save" }, h("button", { type: "button", class: "wk-btn", onclick: () => { if (!busy) { model = null; renderList(); } } }, t("Batal")), save));
+    form.append(fields);
+    form.addEventListener("submit", async e => {
+      e.preventDefault(); if (busy || m.approvalState !== "ready" || m !== model) return;
+      let payload; try { payload = studioPayload(m, existing); } catch (err) { const messages = { slug: "Pautan tidak sah atau dikhaskan.", names: "Isi semua nama pengantin, termasuk nama penuh.", date: "Pilih tarikh majlis.", owners: "Masukkan sekurang-kurangnya satu e-mel pemilik yang sah.", days: "Hari akses mesti nombor bulat antara 1 dan 90.", package: "Pakej Studio tidak sah.", approval: "Semak tetapan kelulusan." }; m.error = messages[err.message] || "Semak butiran majlis."; error.textContent = t(m.error); error.tabIndex = -1; error.focus(); return; }
+      m.error = ""; error.textContent = ""; busy = true; fields.disabled = true; save.textContent = t("Menyimpan…");
+      try { await store.adminSaveEvent(payload); if (!alive()) return; toast(t("Majlis disimpan")); busy = false; filter = studioState(payload.config); model = null; await load(); }
+      catch { if (alive() && model === m) { m.error = "Tidak dapat menyimpan. Semak sambungan dan cuba lagi."; error.textContent = t(m.error); fields.disabled = false; save.textContent = t("Simpan majlis"); } }
+      finally { busy = false; if (alive() && model === m) renderForm(); }
+    });
+    const sectionNav = h("nav", { class: "wk-studio-section-nav", "aria-label": t("Bahagian suntingan") }, [["studio-couple", "Pasangan"], ["studio-date", "Tarikh dan kod"], ["studio-package", "Pakej dan akses"], ["studio-theme", "Tema dan warna"], ["studio-settings", "Kelulusan dan cabaran"], ["studio-owners", "Pemilik"]].map(([id, label]) => h("a", { href: `#${id}`, onclick: e => { e.preventDefault(); const section = root.querySelector(`#${id}`); section?.focus({ preventScroll: true }); section?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" }); } }, t(label))));
+    mount(h("section", {}, h("div", { class: "wk-staff-title-row" }, h("h1", { class: "wk-page-title" }, heading), existing ? h("a", { class: "wk-btn", href: `/${existing.slug}`, target: "_blank", rel: "noopener" }, t("Pratonton tetamu"), " ↗") : null),
+      h("p", { class: "wk-status", "data-tone": "info" }, t("Studio legasi: nama penuh diperlukan, pautan sedia ada kekal, kod boleh diedit. Data ini tidak menggunakan had tiga kiriman percuma API.")), h("div", { class: "wk-studio-editor-layout" }, sectionNav, form)));
+  }
+  start(); return root;
 }

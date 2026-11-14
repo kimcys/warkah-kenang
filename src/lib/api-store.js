@@ -9,6 +9,7 @@ import { createSettingsQueue } from "./approval-setting.js";
 //
 // `base`, `fetch` and `storage` are injectable so the store can be tested against the real API without a browser.
 import { ALL_REACTIONS, DEFAULT_REACTION } from "./reactions.js";
+import { canonicalFrame, canonicalType } from "./memory-presentation.js";
 
 const SETTING_DEFAULTS = { autoApprove: "off", thanks: "", quiz: [] };
 const SETTING_KEYS = ["autoApprove", "thanks", "quiz", "prompts", "frames", "wall"];
@@ -37,7 +38,7 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
   const queueSettings = createSettingsQueue();
   const settings = new Map(); // slug -> { autoApprove, thanks, quiz }, taken from the event config
   const eventIds = new Map(); // slug -> event id, for events the signed-in user owns
-  let user = null;
+  let user = null, lastWeddings = null;
 
   const lsGet = (key, fallback) => { try { return JSON.parse(ls.getItem(key)) ?? fallback; } catch { return fallback; } };
   const lsSet = (key, value) => ls.setItem(key, JSON.stringify(value));
@@ -73,7 +74,7 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
   /** Cover photo addresses come from the API relative to the site; the app may be served from elsewhere in development. */
   const withCover = (e) => (e ? { ...e, ...(e.coverUrl ? { coverUrl: `${base}${e.coverUrl}` } : {}), ...(e.frameOverlayUrl ? { frameOverlayUrl: `${base}${e.frameOverlayUrl}` } : {}) } : e);
 
-  const toMemory = (slug) => (m) => ({ ...m, slug, mediaUrl: m.mediaUrl ? `${base}${m.mediaUrl}` : "" });
+  const toMemory = (slug) => (m) => ({ ...m, slug, ...(m.frameOverlayUrl ? { frameOverlayUrl: `${base}${m.frameOverlayUrl}` } : {}), mediaUrl: m.mediaUrl ? `${base}${m.mediaUrl}` : "" });
 
   async function pageAll(path) {
     const out = [];
@@ -129,7 +130,9 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
     },
 
     /* ----- the couple's weddings and events (the create-wedding screen) ----- */
-    async listWeddings() { return (await api("/api/weddings")).weddings.map((w) => ({ ...w, events: (w.events || []).map(withCover) })); },
+    async listWeddings() { const list = (await api("/api/weddings")).weddings.map((w) => ({ ...w, events: (w.events || []).map(withCover) })); lastWeddings = list; return list; },
+    /** The last list the API returned in this visit, so the next page can draw its menu before asking again. */
+    get lastWeddings() { return lastWeddings; },
     async createWedding(body) { return (await api("/api/weddings", { method: "POST", json: body })).wedding; },
     async createEvent(weddingId, body) {
       const event = (await api(`/api/weddings/${enc(weddingId)}/events`, { method: "POST", json: body })).event;
@@ -215,8 +218,9 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
 
     async addMemory(slug, memory, blob, { status = "", receipt = false } = {}) {
       const form = new FormData();
-      form.set("type", memory.type);
-      for (const k of ["name", "message", "frame", "prompt"]) if (memory[k]) form.set(k, String(memory[k]));
+      form.set("type", canonicalType(memory.type));
+      for (const k of ["name", "message", "frame", "prompt"]) if (memory[k]) form.set(k, String(k === "frame" && ["photo", "strip", "video", "boomerang"].includes(canonicalType(memory.type)) ? canonicalFrame(memory[k]) : memory[k]));
+      if (memory.presentation) form.set("presentation", JSON.stringify(memory.presentation));
       if (memory.captions) form.set("captions", String(memory.captions).slice(0, 600));
       if (memory.private) form.set("private", "1");
       // Made up once per send by the screen. If the answer is lost and the guest sends again, the server hands back the first copy.

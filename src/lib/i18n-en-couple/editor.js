@@ -14,5 +14,5 @@ export default {
   "Pemadaman kekal membuang pautan dan kenangan majlis ini.": "Deleting permanently removes this event’s link and memories.",
   "Butiran khusus untuk majlis ini. Perubahan disimpan secara automatik.": "Details for this event. Changes save automatically.",
   "Belum ada majlis": "No events yet",
-  "Kembali ke Majlis saya untuk mencipta majlis pertama anda.": "Return to My events to create your first event."
+  "Kembali ke Majlis saya untuk mencipta majlis anda.": "Return to My events to create your event."
 };

@@ -16,7 +16,7 @@ export function offerPrice(offer) {
   return { pay: money(offer.amountSen), full: offer.listPriceSen != null ? money(offer.listPriceSen) : "", isDifference };
 }
 
-const EXTRAS = [["boomerang", "Boomerang"], ["strip3", t("Jalur 1 hingga 6 gambar")], ["zip", t("Muat turun semua dalam satu ZIP")], ["reel", t("Video sorotan majlis")]];
+const EXTRAS = [["boomerang", "Boomerang"], ["strip3", "Jalur 1 hingga 6 gambar"], ["zip", "Muat turun semua dalam satu ZIP"], ["reel", "Video sorotan majlis"]];
 
 /** What the package includes, in words. */
 export function offerLines(offer) {
@@ -25,7 +25,7 @@ export function offerLines(offer) {
   lines.push(offer.photoCap == null ? t("Gambar tanpa had") : t("Sehingga {n} gambar", { n: offer.photoCap }));
   if (offer.videoMaxSeconds > 0) lines.push(t("Video sehingga {n} saat", { n: offer.videoMaxSeconds }));
   if (offer.voiceMaxSeconds > 0) lines.push(t("Nota suara sehingga {n} saat", { n: offer.voiceMaxSeconds }));
-  for (const [flag, label] of EXTRAS) if (offer.flags?.[flag]) lines.push(label);
+  for (const [flag, label] of EXTRAS) if (offer.flags?.[flag]) lines.push(t(label));
   return lines;
 }
 
@@ -35,7 +35,7 @@ const CHECKOUT_MESSAGES = {
   retry_later: t("Pembayaran anda sedang disediakan. Cuba lagi sebentar."),
   rate_limited: t("Terlalu banyak percubaan. Cuba lagi sebentar."),
   not_an_upgrade: t("Majlis ini sudah mempunyai pakej itu atau yang lebih tinggi."),
-  not_for_sale: t("Pakej itu belum boleh dibeli."),
+  not_for_sale: t("Pakej ini tidak ditawarkan untuk pembelian baharu."),
   invalid_package: t("Pakej itu tidak sah."),
   unauthorized: t("Sesi anda telah tamat. Sila log masuk semula.")
 };
@@ -115,12 +115,23 @@ export function parseRinggit(input) {
 }
 
 const GRANT_MESSAGES = {
-  not_an_upgrade: t("Majlis ini sudah mempunyai pakej itu atau yang lebih tinggi."),
-  not_for_sale: t("Pakej itu belum boleh dijual."),
-  invalid_package: t("Pakej itu tidak sah."),
-  invalid_input: t("Semak jumlah dan catatan."),
-  forbidden: t("Hanya admin boleh melakukan ini."),
-  unauthorized: t("Sesi telah tamat. Sila log masuk semula."),
-  not_found: t("Majlis perkahwinan itu tidak dijumpai.")
+  not_an_upgrade: "Majlis ini sudah mempunyai pakej itu atau yang lebih tinggi.",
+  not_for_sale: "Pakej ini tidak ditawarkan untuk pembelian baharu.",
+  invalid_package: "Pakej itu tidak sah.",
+  invalid_input: "Semak jumlah dan catatan.",
+  forbidden: "Hanya admin boleh melakukan ini.",
+  unauthorized: "Sesi telah tamat. Sila log masuk semula.",
+  not_found: "Majlis perkahwinan itu tidak dijumpai."
 };
-export const grantError = (err) => GRANT_MESSAGES[err?.code] || t("Tidak dapat mengaktifkan pakej. Semak sambungan dan cuba lagi.");
+export const grantError = (err) => t(GRANT_MESSAGES[err?.code] || "Tidak dapat mengaktifkan pakej. Semak sambungan dan cuba lagi.");
+
+/** Adapt real entitlement/offer fields for display. Missing fields use shared definitions;
+ * explicit null caps mean no package cap. Never derive personalized prices here. */
+export function billingPlan(terms = {}, fallback = {}) {
+  const result = { ...fallback, ...(terms.flags || {}) };
+  for (const [key, apiKey] of [["events", "eventSlots"], ["memoryCap", "memoryCap"], ["photoCap", "photoCap"], ["voiceS", "voiceMaxSeconds"], ["videoS", "videoMaxSeconds"], ["days", "accessDays"], ["frames", "framesCap"]]) {
+    if (Object.hasOwn(terms, apiKey)) result[key] = terms[apiKey];
+  }
+  if(Object.hasOwn(terms,"compareAtPriceSen"))result.compareAtRM=terms.compareAtPriceSen==null?null:terms.compareAtPriceSen/100;
+  return result;
+}

@@ -31,7 +31,7 @@ describe("what the legal text says matches the product", () => {
     for (const lang of ["ms", "en"] as const) {
       const terms = allText(docs("terms")[lang]);
       expect(terms).toContain(`RM${PACKAGES.foto.priceSen! / 100}`);
-      expect(terms).toContain(`RM${PACKAGES.penuh.priceSen! / 100}`);
+      expect(terms).toContain(`RM${PACKAGES.foto.compareAtPriceSen! / 100}`);
       expect(terms).toContain(`${PACKAGES.preview.accessDays} `);
       expect(terms).toContain(`${PACKAGES.foto.accessDays} `);
       expect(PACKAGES.foto.accessDays).toBe(PACKAGES.penuh.accessDays); // the text gives one number for both paid packages

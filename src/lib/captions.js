@@ -15,7 +15,7 @@ export function chunks(text, words = 7) {
 
 /** An overlay for `video` (append it next to the video). It follows playback with timeupdate. */
 export function captionOverlay(video, text) {
-  const parts = chunks(text);
+  let parts = chunks(text);
   const el = h("div", { class: "cc", "aria-live": "off", hidden: !parts.length });
   const show = () => {
     if (!parts.length || !video.duration) return;
@@ -25,6 +25,8 @@ export function captionOverlay(video, text) {
   video.addEventListener("timeupdate", show);
   video.addEventListener("loadedmetadata", show);
   video.addEventListener("seeked", show);
+  el.setText = value => { parts = chunks(value); if (!parts.length) el.textContent = ""; el.hidden = !parts.length; show(); };
+  el.destroy = () => { video.removeEventListener("timeupdate", show); video.removeEventListener("loadedmetadata", show); video.removeEventListener("seeked", show); };
   return el;
 }
 

@@ -1,0 +1,129 @@
+@import "./fonts.css";
+@import "./guest-components.css";
+@import "./owner.css";
+@import "./dashboard.css";
+@import "./memory-card.css";
+@import "./capture.css";
+@import "./strip-editor.css";
+@import "./submission.css";
+@import "./guest-journey.css";
+@import "./venue-tools.css";
+@import "./owner-tools.css";
+@import "./marketing.css";
+@import "./marketing-refresh.css";
+@import "./pricing-refine.css";
+@import "./cultural-showcase.css";
+@import "./staff.css";
+@import "./demo-v3.css";
+@import "./demo-v3-base.css";
+@import "./demo-v3-wall.css";
+@import "./demo-v3-create.css";
+@import "./demo-v3-quiz.css";
+@import "./demo-v3-owner.css";
+@import "./demo-v3-keepsake.css";
+@import "./demo-v3-report.css";
+@import "./demo-v3-standee.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Opt-in only. Do not alias --body/--serif or the event's stored theme variables. */
+@layer base {
+  .wk-ui {
+    --wk-font-sans: "Plus Jakarta Sans", "Noto Sans SC", "Noto Sans Tamil", "PingFang SC", "Microsoft YaHei", "Tamil MN", "Nirmala UI", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --wk-font-serif: "Warkah Display", "Noto Serif SC", "Noto Serif Tamil", "Songti SC", "Tamil MN", Georgia, serif;
+    --wk-action: #6B2119;
+    --wk-action-press: #561A14;
+    --wk-action-tint: #F3E4DF;
+    --wk-accent: #B98A3E;
+    --wk-focus: var(--wk-action);
+    font-family: var(--wk-font-sans);
+    font-size: 1rem;
+    line-height: 1.625;
+    color: #2B1B18;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .wk-ui[data-event-theme] {
+    --wk-action: var(--ink, #6B2119);
+    --wk-action-press: color-mix(in srgb, var(--ink, #6B2119) 85%, #000);
+    --wk-action-tint: color-mix(in srgb, var(--ink, #6B2119) 10%, #FBF7F0);
+    --wk-accent: var(--accent, #B98A3E);
+  }
+  .wk-ui, .wk-ui *, .wk-ui::before, .wk-ui::after, .wk-ui *::before, .wk-ui *::after {
+    box-sizing: border-box;
+    border-style: solid;
+    border-width: 0;
+  }
+  .wk-ui :where(h1, h2, h3, p) { margin: 0; }
+  .wk-ui :where(button, input, select, textarea) { font: inherit; color: inherit; }
+  .wk-ui :where(button) { text-transform: none; }
+  .wk-ui :where(button, a, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--wk-focus);
+    outline-offset: 3px;
+  }
+  .wk-ui [hidden] { display: none !important; }
+}
+
+@layer components {
+  .wk-ui .wk-btn, .wk-ui .wk-btn-primary, .wk-ui .wk-btn-danger {
+    @apply tw-min-h-control tw-text-label tw-leading-snug tw-text-center tw-whitespace-normal tw-no-underline tw-border tw-border-solid;
+    transition: background-color 120ms, border-color 120ms;
+  }
+  .wk-ui .wk-btn-primary { border-color: transparent; }
+  .wk-ui .wk-btn-danger { @apply tw-bg-status-bad tw-text-paper; border-color: transparent; }
+  .wk-ui .wk-btn-danger:hover { background: #702016; }
+  .wk-ui .wk-btn-quiet { @apply tw-bg-transparent tw-border-transparent tw-text-maroon; }
+  .wk-ui :is(.wk-btn, .wk-btn-primary, .wk-btn-danger):disabled { opacity: .55; cursor: not-allowed; }
+  .wk-ui .wk-input { @apply tw-border-solid tw-text-body tw-min-w-0; }
+  .wk-ui textarea.wk-input { min-height: 7rem; resize: vertical; }
+  .wk-ui .wk-input[aria-invalid="true"] { @apply tw-border-status-bad; }
+  .wk-ui .wk-error { @apply tw-text-support tw-text-status-bad; }
+  .wk-ui .wk-status { @apply tw-flex tw-flex-col tw-gap-1 tw-p-4 tw-rounded-card tw-text-support; }
+  .wk-ui .wk-status[data-tone="info"] { @apply tw-bg-status-info-bg tw-text-status-info; }
+  .wk-ui .wk-status[data-tone="ok"] { @apply tw-bg-status-ok-bg tw-text-status-ok; }
+  .wk-ui .wk-status[data-tone="wait"] { @apply tw-bg-status-wait-bg tw-text-status-wait; }
+  .wk-ui .wk-status[data-tone="bad"] { @apply tw-bg-status-bad-bg tw-text-status-bad; }
+  .wk-ui .wk-status[data-tone="muted"] { @apply tw-bg-status-muted-bg tw-text-status-muted; }
+  .wk-ui .wk-save { @apply tw-flex tw-flex-wrap tw-items-center tw-gap-3 tw-min-h-control; }
+  .wk-ui .wk-save-message { @apply tw-text-support tw-text-ink-2; }
+  .wk-ui .wk-save[data-state="error"] .wk-save-message { @apply tw-text-status-bad; }
+  .wk-ui .wk-save[data-state="saved"] .wk-save-message { @apply tw-text-status-ok; }
+  .wk-ui.wk-dialog {
+    @apply tw-max-w-[30rem] tw-max-h-[calc(100dvh-2rem)] tw-p-6 tw-rounded-overlay tw-bg-paper tw-shadow-overlay tw-overflow-auto;
+    width: calc(100% - 2rem);
+    margin: auto;
+  }
+  .wk-ui.wk-dialog::backdrop { background: rgb(30 20 18 / .55); }
+  .wk-ui .wk-dialog-head { @apply tw-flex tw-items-start tw-justify-between tw-gap-4 tw-mb-3; }
+  .wk-ui .wk-dialog-title { @apply tw-text-heading tw-font-bold; }
+  .wk-ui .wk-dialog-description { @apply tw-text-support tw-text-ink-2 tw-mb-4; }
+  .wk-ui .wk-dialog-actions { @apply tw-flex tw-flex-wrap tw-justify-end tw-gap-3 tw-mt-6; }
+  .wk-ui .wk-menu { @apply tw-relative tw-inline-block; }
+  .wk-ui .wk-menu-list {
+    @apply tw-absolute tw-right-0 tw-top-full tw-z-dialog tw-mt-2 tw-p-1.5 tw-rounded-card tw-bg-sheet tw-shadow-overlay tw-border tw-border-line;
+    width: max-content; max-width: min(22rem, calc(100vw - 2rem)); min-width: min(12rem, calc(100vw - 2rem));
+  }
+  .wk-ui .wk-menu-item { @apply tw-block tw-w-full tw-min-h-target tw-px-3 tw-py-2 tw-rounded-control tw-text-left tw-bg-transparent tw-text-support; }
+  .wk-ui .wk-menu-item:hover, .wk-ui .wk-menu-item:focus { @apply tw-bg-cream; }
+  .wk-ui .wk-menu-item:disabled { opacity: .55; cursor: not-allowed; }
+  .wk-ui .wk-page-title { @apply tw-font-serif tw-text-title tw-font-semibold; }
+  .wk-ui .wk-section-title { @apply tw-text-heading tw-font-bold; }
+
+  /* Development review page only. No existing screen adopts the root in Step 1. */
+  .wk-ui.wk-foundation { @apply tw-min-h-screen tw-bg-paper tw-p-6; }
+  .wk-ui .wk-foundation-inner { @apply tw-max-w-content tw-mx-auto tw-grid tw-gap-8; }
+  .wk-ui .wk-foundation-section { @apply tw-grid tw-gap-4 tw-pb-8 tw-border-b tw-border-line; }
+  .wk-ui .wk-foundation-row { @apply tw-flex tw-flex-wrap tw-items-center tw-gap-3; }
+  .wk-ui .wk-foundation-grid { @apply tw-grid tw-gap-6 md:tw-grid-cols-2; }
+}
+
+/* Respect the existing preference and OS request, without changing any legacy animation. */
+html[data-reduce-motion] .wk-ui *, html[data-reduce-motion] .wk-ui *::before, html[data-reduce-motion] .wk-ui *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wk-ui *, .wk-ui *::before, .wk-ui *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+#app:has(> .wk-foundation) { max-width: none; background: #FBF7F0; box-shadow: none; }

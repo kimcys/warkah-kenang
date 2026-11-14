@@ -1,0 +1,73 @@
+@layer components {
+ .wk-ui.wk-tool-page { background:#FBF7F0; padding:28px; color:#2B1B18; }
+ .wk-ui.wk-tool-page > .bar { padding:0 0 24px; gap:16px; flex-wrap:wrap; }
+ .wk-ui.wk-tool-page h1,.wk-ui.wk-tool-links h1 { font:500 2.5rem/1.2 var(--wk-font-serif); }
+ .wk-ui.wk-tool-page .qrs-panel { padding:24px 0; gap:24px; }
+ .wk-ui.wk-tool-page .qrs-tabs { padding:16px 0; gap:12px; flex-wrap:wrap; }
+ .wk-ui.wk-tool-page .qrs-tabs button { min-height:48px; padding:10px; }
+ .wk-ui.wk-tool-page .qrs-look,.wk-ui.wk-tool-page .qrs-size { background:#FFFDF9; box-shadow:none; padding:16px; }
+ .wk-ui.wk-tool-page .qrs { font-family:Jost,sans-serif; }
+ .wk-ui.wk-tool-page .qrs-stage { min-width:0; }
+ .wk-ui.wk-tool-page .album-cover { padding:40px 16px; }
+ .wk-ui.wk-tool-page .album-pics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+ .wk-ui.wk-tool-page .album-pics figure { margin:0; break-inside:avoid; }
+ .wk-ui.wk-tool-page figcaption { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; }
+ .wk-ui.wk-tool-page .rsec { padding:28px 0; border-top:1px solid #DDCFC2; }
+ .wk-ui.wk-tool-page .rstrip { gap:20px; flex-wrap:wrap; }
+ .wk-ui.wk-tool-page .rstrip { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .wk-ui.wk-tool-page .rstrip > div,.wk-ui.wk-tool-page .toprow > * { min-width:0; }
+ .wk-ui.wk-tool-page .toprow { flex-wrap:wrap; gap:12px; }
+ .wk-ui.wk-tool-page .tsub,.wk-ui.wk-tool-page .bar-axis span { white-space:normal; overflow-wrap:anywhere; }
+ .wk-ui.wk-tool-page .rbtns { flex-wrap:wrap; }
+ .wk-ui.wk-tool-page .rbtns input { width:100%; min-width:0; flex-basis:100%; padding:12px; font:inherit; }
+ .wk-ui.wk-tool-links { background:#FBF7F0; max-width:none; width:100%; padding:24px; }
+ .wk-ui.wk-tool-links .wk-tool-action { color:#FBF7F0; }
+ .wk-ui.wk-tool-links .wk-tool-action.light { color:var(--ink,#6B2119); }
+ .wk-ui.wk-tool-links .rd-acts { width:100%; margin:0; }
+ .wk-ui .rd-setup-collapse { margin:24px 0; }
+ .wk-ui .rd-setup-collapse > summary { min-height:44px; padding:12px 0; cursor:pointer; }
+ .wk-ui.wk-tool-links .wk-links-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:32px; align-items:start; }
+ .wk-ui.wk-tool-links .wk-links-details { display:grid; gap:20px; min-width:0; text-align:left; }
+ .wk-ui.wk-tool-links .wk-links-details label { display:grid; gap:8px; }
+ .wk-ui.wk-tool-links input { width:100%; min-width:0; padding:14px; font:inherit; border:1px solid #A98B74; border-radius:10px; background:#FFFDF9; }
+ .wk-ui.wk-tool-links .rd-stage { margin:0; }
+ .wk-ui.wk-venue-card { width:100%; display:grid; gap:14px; padding:20px; background:#FBF7F0; color:#2B1B18; border-radius:12px; min-width:0; }
+ .wk-ui.wk-venue-card .wk-memory-card { max-width:none; }
+ .wk-ui.wk-venue-card .wk-memory-kind,.wk-ui.wk-venue-card .wk-memory-sender { font-size:clamp(16px,1.5vw,30px); }
+ .wk-ui.wk-venue-card .wk-memory-viewport > :is(img,video) { max-height:32vh; width:100%; object-fit:contain; }
+ .wk-ui.wk-venue-card .wk-memory-card:is([data-type=video],[data-type=boomerang]) .wk-memory-viewport { height:32vh; aspect-ratio:auto; }
+ .wk-ui.wk-venue-card .wk-memory-wish,.wk-ui.wk-venue-card .wk-venue-caption { font:500 clamp(20px,2.4vw,46px)/1.5 var(--wk-font-serif); white-space:pre-wrap; margin:0; }
+ .wk-ui.wk-venue-card .wk-venue-page { text-align:right; margin:0; font-size:clamp(16px,1.3vw,26px); }
+ .wk-ui.wk-venue-card .wk-memory-context,.wk-ui.wk-venue-card .wk-memory-kind { display:none; }
+ .wk-venue .wk-ui.wk-venue-card { max-height:100%; overflow:auto; }
+ .wk-venue:has(.wk-ui) .wk-venue-feature > .wk-venue-card { height:70vh; max-height:calc(100dvh - 250px); grid-template-rows:minmax(0,1fr) auto auto; }
+ .wk-venue:has(.wk-ui) .wk-venue-feature .wk-memory-card { min-height:0; overflow:hidden; }
+ .wk-venue .wk-ui.wk-venue-card .wk-memory-card { gap:10px; }
+ .wk-venue:has(.wk-ui) .wk-venue-feature { width:min(1100px,90vw); max-height:75vh; display:block; margin:auto; }
+ .wk-venue:has(.wk-ui) .wk-venue-tile { background:transparent; overflow:auto; opacity:1; transform:none; }
+ .wk-venue:has(.wk-ui) .wk-venue-tile .wk-venue-card { min-height:100%; }
+ .wk-venue:has(.wk-ui) .wk-venue-tile .wk-memory-card .wk-memory-viewport { height:8vh; }
+ .wk-venue:has(.wk-ui) .wk-venue-tile .wk-memory-viewport > :is(img,video) { max-height:8vh; }
+ .wk-venue:has(.wk-ui) .wk-venue-tile .wk-venue-caption,.wk-venue:has(.wk-ui) .wk-venue-tile .wk-memory-wish { font-size:clamp(16px,1.3vw,26px); }
+ .wk-venue:has(.wk-ui) .wk-venue-table-reading { position:absolute; right:24px; top:90px; width:32%; max-height:65vh; z-index:4; }
+ .wk-venue:has(.wk-ui) .wk-venue-table-reading .wk-memory-card .wk-memory-viewport { height:20vh; }
+ .wk-venue:has(.wk-ui) .wk-venue-table-reading .wk-memory-viewport > :is(img,video) { max-height:20vh; }
+ .wk-venue:has(.wk-ui) .tvp .wk-memory-card { padding:8px; max-height:400px; overflow:hidden; }
+ .wk-venue:has(.wk-ui) .tvp .wk-memory-kind,.wk-venue:has(.wk-ui) .tvp .wk-memory-context { display:none; }
+ .wk-venue:has(.wk-ui) .tvp .wk-memory-wish { padding:8px; font-size:22px; max-height:250px; overflow:hidden; }
+ @media(max-width:900px) {
+  .wk-ui.wk-tool-links .wk-links-grid { grid-template-columns:minmax(0,1fr); }
+  .wk-ui.wk-tool-page { padding:20px 16px; }
+  .wk-ui.wk-tool-page .qrs-looks { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .wk-ui.wk-tool-page .album-pics { grid-template-columns:minmax(0,1fr); }
+ }
+ html[data-large] .wk-ui.wk-tool-links .wk-links-grid,html[data-large] .wk-ui.wk-tool-page .qrs-looks { grid-template-columns:minmax(0,1fr); }
+ html[data-large] .wk-ui.wk-tool-page .rstrip,html[data-large] .wk-ui.wk-tool-page .fav { grid-template-columns:minmax(0,1fr); }
+ @media print {
+  .wk-owner-header,.wk-owner-context,.wk-owner-rail { display:none!important; }
+  .wk-owner-shell,.wk-owner-layout,.wk-owner-content,.wk-owner-legacy { display:block!important; padding:0!important; margin:0!important; }
+  .wk-ui.wk-tool-page { padding:0; background:white; }
+  .wk-ui.wk-tool-page .management-trail { display:none; }
+  .wk-ui.wk-tool-page .qrs-stage { position:static; }
+ }
+}

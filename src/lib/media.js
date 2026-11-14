@@ -1,3 +1,4 @@
+import { checkAbort, wait, aborted } from "./capture-session.js";
 // Video message (up to 15 s, Company Profile) and boomerang (a short burst played forward then back, baked into a file
 // so every phone loops it the same way). Both end as one small video Blob; the wall only needs <video>.
 
@@ -9,37 +10,49 @@ export function pickVideoMime() {
 
 export const supportsRecording = () => Boolean(window.MediaRecorder && navigator.mediaDevices?.getUserMedia);
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const BASE_TYPE = (mime) => (mime || "video/webm").split(";")[0];
 
-/** Record `stream` until stop() or maxSeconds. Resolves { blob, seconds } through `done`. ~1.8 Mbps keeps 15 s near 3-4 MB. */
-export function startRecording(stream, { maxSeconds = 15, onTick = () => {} } = {}) {
+/** Real recording with finite duration, a rejecting error path, and cancellable callbacks.
+ * @param {MediaStream} stream
+ * @param {{maxSeconds?: number, onTick?: (seconds: number) => void, signal?: AbortSignal}} options
+ */
+export function startRecording(stream, { maxSeconds = 15, onTick = () => {}, signal } = {}) {
+  checkAbort(signal);
   const mime = pickVideoMime();
-  const recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 1_800_000 });   // no audioBitsPerSecond: Chrome's AAC encoder throws EncodingError at 64 kbps
-  const chunks = [];
-  const started = Date.now();
-  let tick;
-  const done = new Promise((resolve) => {
-    recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-    recorder.onstop = () => {
-      clearInterval(tick);
-      resolve({ blob: new Blob(chunks, { type: BASE_TYPE(recorder.mimeType || mime) }), seconds: Math.round((Date.now() - started) / 1000) });
-    };
-  });
-  recorder.start(500);
-  tick = setInterval(() => {
-    const s = (Date.now() - started) / 1000;
-    onTick(s);
-    if (s >= maxSeconds && recorder.state === "recording") recorder.stop();
-  }, 200);
-  return { stop: () => recorder.state === "recording" && recorder.stop(), done, recorder };
+  const recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 1_800_000 });
+  const chunks = [], started = Date.now();
+  let tick, settled = false, resolveDone, rejectDone;
+  const done = new Promise((resolve, reject) => { resolveDone = resolve; rejectDone = reject; });
+  const cleanup = () => { clearInterval(tick); signal?.removeEventListener("abort", cancel); recorder.ondataavailable = recorder.onstop = recorder.onerror = null; };
+  const fail = error => { if (settled) return; settled = true; cleanup(); try { if (recorder.state !== "inactive") recorder.stop(); } catch { /* encoder already stopped */ } rejectDone(error); };
+  const cancel = () => fail(aborted());
+  recorder.ondataavailable = e => { if (!settled && e.data.size) chunks.push(e.data); };
+  recorder.onerror = e => fail(e.error || new Error("Recording failed"));
+  recorder.onstop = () => {
+    if (settled) return;
+    const blob = new Blob(chunks, { type: BASE_TYPE(recorder.mimeType || mime) });
+    if (!blob.size) { fail(new Error("Empty recording")); return; }
+    settled = true; cleanup(); resolveDone({ blob, seconds: Math.round((Date.now() - started) / 1000) });
+  };
+  signal?.addEventListener("abort", cancel, { once: true });
+  try {
+    recorder.start(200);
+    tick = setInterval(() => {
+      if (settled) return;
+      const seconds = (Date.now() - started) / 1000; onTick(seconds);
+      if (seconds >= maxSeconds && recorder.state === "recording") recorder.stop();
+    }, 100);
+  } catch (error) { fail(error); }
+  return { stop: () => { if (!settled && recorder.state === "recording") recorder.stop(); }, cancel, done, recorder };
 }
 
 /**
  * Boomerang: grab `frames` frames from a playing <video> over about frames/fps seconds, then render
  * 0..n-1, n-2..1 into a canvas while recording it, so the file loops seamlessly.
  */
-export async function captureBoomerang(video, { frames = 18, fps = 12, maxSide = 720, mirror = false, onStage = () => {} } = {}) {
+export async function captureBoomerang(video, { frames = 18, fps = 12, maxSide = 720, mirror = false, onStage = () => {}, signal, shouldStop = () => false } = {}) {
+  checkAbort(signal);
+  if (!video.videoWidth || !video.videoHeight) throw new Error("Camera is not ready");
   const vw = video.videoWidth || 720;
   const vh = video.videoHeight || 960;
   const scale = Math.min(1, maxSide / Math.max(vw, vh));
@@ -48,34 +61,36 @@ export async function captureBoomerang(video, { frames = 18, fps = 12, maxSide =
   onStage("capture");
   const shots = [];
   for (let i = 0; i < frames; i++) {
+    checkAbort(signal);
+    if (i >= 2 && shouldStop()) break;
     const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
     const ctx = c.getContext("2d");
     if (mirror) { ctx.translate(w, 0); ctx.scale(-1, 1); }
     ctx.drawImage(video, 0, 0, w, h);
     shots.push(c);
-    await sleep(1000 / fps);
+    await wait(1000 / fps, signal);
   }
   onStage("encode");
   const out = Object.assign(document.createElement("canvas"), { width: w, height: h });
   const octx = out.getContext("2d");
   octx.drawImage(shots[0], 0, 0);
   const stream = out.captureStream(fps);
-  const mime = pickVideoMime();
-  const recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 2_000_000 });
-  const chunks = [];
-  const finished = new Promise((resolve) => {
-    recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-    recorder.onstop = () => resolve(new Blob(chunks, { type: BASE_TYPE(recorder.mimeType || mime) }));
-  });
-  recorder.start(200);
-  const order = [...shots.keys(), ...[...shots.keys()].slice(1, -1).reverse()];
-  for (const i of order) {
-    octx.drawImage(shots[i], 0, 0);
-    await sleep(1000 / fps);
+  let recording;
+  try {
+    recording = startRecording(stream, { maxSeconds: 30, signal });
+    // Observe abort/error immediately, including while frames are still being encoded.
+    recording.done.catch(() => {});
+    const order = [...shots.keys(), ...[...shots.keys()].slice(1, -1).reverse()];
+    for (const i of order) {
+      checkAbort(signal); octx.drawImage(shots[i], 0, 0);
+      await wait(1000 / fps, signal);
+    }
+    await wait(150, signal); recording.stop();
+    return (await recording.done).blob;
+  } finally {
+    recording?.cancel(); stream.getTracks().forEach(track => track.stop());
+    shots.forEach(canvas => { canvas.width = canvas.height = 0; });
   }
-  await sleep(150);
-  recorder.stop();
-  return finished;
 }
 
 /** File extension for an uploaded / downloaded clip. */

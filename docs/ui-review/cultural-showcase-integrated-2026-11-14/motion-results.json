@@ -1,0 +1,346 @@
+{
+  "states": [
+    {
+      "culture": "malay",
+      "event": "solemnisation",
+      "animations": [
+        {
+          "name": "wcs-op",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-wr",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-wl",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-wd",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-co",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-rise",
+          "iterations": "1",
+          "play": "running"
+        }
+      ]
+    },
+    {
+      "culture": "malay",
+      "event": "reception",
+      "animations": [
+        {
+          "name": "none",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "none",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "none",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "none",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "none",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-fan",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-rise",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-scale",
+          "iterations": "1",
+          "play": "running"
+        }
+      ]
+    },
+    {
+      "culture": "malay",
+      "event": "engagement",
+      "animations": [
+        {
+          "name": "none",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "none",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "none",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "none",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-wu",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-rise",
+          "iterations": "1",
+          "play": "running"
+        }
+      ]
+    },
+    {
+      "culture": "chinese",
+      "event": "tea",
+      "animations": [
+        {
+          "name": "wcs-op",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-scale",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-circ",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-wr",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-op",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-co",
+          "iterations": "1",
+          "play": "running"
+        }
+      ]
+    },
+    {
+      "culture": "chinese",
+      "event": "banquet",
+      "animations": [
+        {
+          "name": "none",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-depth",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-depth",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-depth",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-depth",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-circ",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-fan",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-wd",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-drop",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-co",
+          "iterations": "1",
+          "play": "running"
+        }
+      ]
+    },
+    {
+      "culture": "indian",
+      "event": "engagement",
+      "animations": [
+        {
+          "name": "wcs-op",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-co",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-wd",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-wu",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-scale",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-wd",
+          "iterations": "1",
+          "play": "running"
+        }
+      ]
+    },
+    {
+      "culture": "indian",
+      "event": "ceremony",
+      "animations": [
+        {
+          "name": "none",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-settle",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-wu",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-wd",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-wd",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-wd",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-co",
+          "iterations": "1",
+          "play": "running"
+        }
+      ]
+    },
+    {
+      "culture": "indian",
+      "event": "reception",
+      "animations": [
+        {
+          "name": "none",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-co",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-scale",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-scale",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-wd",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-rise",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-wd",
+          "iterations": "1",
+          "play": "running"
+        },
+        {
+          "name": "wcs-co",
+          "iterations": "1",
+          "play": "running"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    "Eight supplied normal-motion sequences are finite",
+    "Offscreen/hidden settle without replay",
+    "Existing stored-motion helper is observed dynamically",
+    "Animation-disabled final artwork remains visible"
+  ],
+  "errors": [],
+  "actualCSSAnimations": true,
+  "hardware": false
+}

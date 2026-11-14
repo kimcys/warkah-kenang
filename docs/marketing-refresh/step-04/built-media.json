@@ -1,0 +1,434 @@
+{
+  "builtBase": "http://127.0.0.1:5188",
+  "responses": [
+    {
+      "path": "/marketing-media/letter.cb2e62bd20.640.webp",
+      "bytes": 34808,
+      "width": 640,
+      "height": 320
+    },
+    {
+      "path": "/marketing-media/letter.fe85fff67b.1280.webp",
+      "bytes": 99636,
+      "width": 1280,
+      "height": 640
+    },
+    {
+      "path": "/marketing-media/print.a60b3e70e2.480.webp",
+      "bytes": 28046,
+      "width": 480,
+      "height": 600
+    },
+    {
+      "path": "/marketing-media/print.745f936e6c.960.webp",
+      "bytes": 66872,
+      "width": 960,
+      "height": 1200
+    },
+    {
+      "path": "/marketing-media/tv.8fca5f18ef.960.webp",
+      "bytes": 93158,
+      "width": 960,
+      "height": 538
+    },
+    {
+      "path": "/marketing-media/tv.e2654a4825.1360.webp",
+      "bytes": 132718,
+      "width": 1360,
+      "height": 762
+    },
+    {
+      "path": "/marketing-media/strip1.780dd43cd0.480.webp",
+      "bytes": 22556,
+      "width": 480,
+      "height": 480
+    },
+    {
+      "path": "/marketing-media/strip1.a20c4c2977.960.webp",
+      "bytes": 54270,
+      "width": 960,
+      "height": 960
+    },
+    {
+      "path": "/marketing-media/strip2.45f81cd381.480.webp",
+      "bytes": 21310,
+      "width": 480,
+      "height": 480
+    },
+    {
+      "path": "/marketing-media/strip2.05b3e5c97e.960.webp",
+      "bytes": 58648,
+      "width": 960,
+      "height": 960
+    },
+    {
+      "path": "/marketing-media/strip3.c2d0ad40bb.480.webp",
+      "bytes": 31648,
+      "width": 480,
+      "height": 480
+    },
+    {
+      "path": "/marketing-media/strip3.ac9ba1c519.960.webp",
+      "bytes": 87036,
+      "width": 960,
+      "height": 960
+    },
+    {
+      "path": "/marketing-media/strip4.aea458ac7c.480.webp",
+      "bytes": 19118,
+      "width": 480,
+      "height": 480
+    },
+    {
+      "path": "/marketing-media/strip4.bfc25a24c8.960.webp",
+      "bytes": 46542,
+      "width": 960,
+      "height": 960
+    },
+    {
+      "path": "/marketing-media/bw-steps.991a85add9.480.webp",
+      "bytes": 42502,
+      "width": 480,
+      "height": 720
+    },
+    {
+      "path": "/marketing-media/bw-steps.236b08dc8d.800.webp",
+      "bytes": 91728,
+      "width": 800,
+      "height": 1200
+    },
+    {
+      "path": "/marketing-media/cake.b86452720d.480.webp",
+      "bytes": 36098,
+      "width": 480,
+      "height": 720
+    },
+    {
+      "path": "/marketing-media/cake.df0b8cd077.800.webp",
+      "bytes": 68538,
+      "width": 800,
+      "height": 1200
+    },
+    {
+      "path": "/marketing-media/hands-close.267f972b74.480.webp",
+      "bytes": 31764,
+      "width": 480,
+      "height": 720
+    },
+    {
+      "path": "/marketing-media/hands-close.c59108c516.800.webp",
+      "bytes": 72844,
+      "width": 800,
+      "height": 1200
+    },
+    {
+      "path": "/marketing-media/hands-stage.ac2d0dbd38.480.webp",
+      "bytes": 39154,
+      "width": 480,
+      "height": 720
+    },
+    {
+      "path": "/marketing-media/hands-stage.be617a80b7.800.webp",
+      "bytes": 81882,
+      "width": 800,
+      "height": 1200
+    },
+    {
+      "path": "/marketing-media/park-sitting.e1f558ae57.480.webp",
+      "bytes": 48700,
+      "width": 480,
+      "height": 720
+    },
+    {
+      "path": "/marketing-media/park-sitting.84ee47b077.800.webp",
+      "bytes": 99930,
+      "width": 800,
+      "height": 1200
+    },
+    {
+      "path": "/marketing-media/park-standing.dc0effb203.480.webp",
+      "bytes": 21010,
+      "width": 480,
+      "height": 720
+    },
+    {
+      "path": "/marketing-media/park-standing.19157730ba.800.webp",
+      "bytes": 40802,
+      "width": 800,
+      "height": 1200
+    },
+    {
+      "path": "/marketing-media/pelamin-wide.b40937f54d.960.webp",
+      "bytes": 79704,
+      "width": 960,
+      "height": 640
+    },
+    {
+      "path": "/marketing-media/pelamin-wide.435d071bd8.1360.webp",
+      "bytes": 131948,
+      "width": 1360,
+      "height": 907
+    },
+    {
+      "path": "/marketing-media/sofa-kiss.267f972b74.480.webp",
+      "bytes": 31764,
+      "width": 480,
+      "height": 720
+    },
+    {
+      "path": "/marketing-media/sofa-kiss.c59108c516.800.webp",
+      "bytes": 72844,
+      "width": 800,
+      "height": 1200
+    },
+    {
+      "path": "/marketing-media/sofa-wide.9f823c1c95.960.webp",
+      "bytes": 96722,
+      "width": 960,
+      "height": 640
+    },
+    {
+      "path": "/marketing-media/sofa-wide.1508968f9b.1360.webp",
+      "bytes": 137022,
+      "width": 1360,
+      "height": 907
+    },
+    {
+      "path": "/marketing-media/standing.dc0effb203.480.webp",
+      "bytes": 21010,
+      "width": 480,
+      "height": 720
+    },
+    {
+      "path": "/marketing-media/standing.19157730ba.800.webp",
+      "bytes": 40802,
+      "width": 800,
+      "height": 1200
+    },
+    {
+      "path": "/demo-media/malay/baju-melayu-dress/hero.webp",
+      "bytes": 537642,
+      "width": 2400,
+      "height": 1600
+    },
+    {
+      "path": "/demo-media/malay/baju-melayu-dress/couple-1.webp",
+      "bytes": 223492,
+      "width": 1600,
+      "height": 2400
+    },
+    {
+      "path": "/demo-media/malay/baju-melayu-dress/couple-2.webp",
+      "bytes": 199668,
+      "width": 1600,
+      "height": 2400
+    },
+    {
+      "path": "/demo-media/malay/baju-melayu-dress/couple-3.webp",
+      "bytes": 427092,
+      "width": 1600,
+      "height": 2400
+    },
+    {
+      "path": "/demo-media/malay/baju-melayu-dress/family-1.webp",
+      "bytes": 379522,
+      "width": 2000,
+      "height": 1334
+    },
+    {
+      "path": "/demo-media/malay/baju-melayu-dress/family-2.webp",
+      "bytes": 462500,
+      "width": 2000,
+      "height": 1334
+    },
+    {
+      "path": "/demo-media/malay/baju-melayu-dress/family-3.webp",
+      "bytes": 536774,
+      "width": 2000,
+      "height": 1334
+    },
+    {
+      "path": "/demo-media/malay/baju-melayu-dress/decor.webp",
+      "bytes": 346804,
+      "width": 2000,
+      "height": 1334
+    },
+    {
+      "path": "/demo-media/malay/baju-melayu-dress/venue-1.webp",
+      "bytes": 771584,
+      "width": 2000,
+      "height": 3000
+    },
+    {
+      "path": "/demo-media/malay/baju-melayu-dress/venue-2.webp",
+      "bytes": 806738,
+      "width": 2000,
+      "height": 3000
+    },
+    {
+      "path": "/demo-media/malay/baju-melayu-dress/reception-1.webp",
+      "bytes": 187512,
+      "width": 2000,
+      "height": 1334
+    },
+    {
+      "path": "/demo-media/malay/baju-melayu-dress/reception-2.webp",
+      "bytes": 355966,
+      "width": 2000,
+      "height": 1334
+    },
+    {
+      "path": "/demo-media/malay/suit-dress/hero.webp",
+      "bytes": 374816,
+      "width": 2400,
+      "height": 1600
+    },
+    {
+      "path": "/demo-media/malay/suit-dress/couple-1.webp",
+      "bytes": 204546,
+      "width": 1600,
+      "height": 2400
+    },
+    {
+      "path": "/demo-media/malay/suit-dress/couple-2.webp",
+      "bytes": 201624,
+      "width": 1600,
+      "height": 2400
+    },
+    {
+      "path": "/demo-media/malay/suit-dress/couple-3.webp",
+      "bytes": 322718,
+      "width": 1600,
+      "height": 2400
+    },
+    {
+      "path": "/demo-media/malay/suit-dress/couple-4.webp",
+      "bytes": 289272,
+      "width": 1600,
+      "height": 2400
+    },
+    {
+      "path": "/demo-media/malay/suit-dress/couple-5.webp",
+      "bytes": 248992,
+      "width": 1600,
+      "height": 2400
+    },
+    {
+      "path": "/demo-media/malay/suit-dress/family-1.webp",
+      "bytes": 277404,
+      "width": 2000,
+      "height": 1334
+    },
+    {
+      "path": "/demo-media/malay/suit-dress/family-2.webp",
+      "bytes": 259222,
+      "width": 2000,
+      "height": 1334
+    },
+    {
+      "path": "/demo-media/malay/suit-dress/family-3.webp",
+      "bytes": 282294,
+      "width": 2000,
+      "height": 1334
+    },
+    {
+      "path": "/demo-media/malay/suit-dress/details.webp",
+      "bytes": 136934,
+      "width": 1600,
+      "height": 2400
+    },
+    {
+      "path": "/demo-media/malay/suit-dress/outdoor-1.webp",
+      "bytes": 153546,
+      "width": 2400,
+      "height": 1600
+    },
+    {
+      "path": "/demo-media/malay/suit-dress/outdoor-2.webp",
+      "bytes": 250832,
+      "width": 2400,
+      "height": 1600
+    },
+    {
+      "path": "/demo-media/cake.webp",
+      "bytes": 20010,
+      "width": 480,
+      "height": 720
+    },
+    {
+      "path": "/demo-media/cover.webp",
+      "bytes": 37202,
+      "width": 480,
+      "height": 720
+    },
+    {
+      "path": "/demo-media/garden.webp",
+      "bytes": 50786,
+      "width": 480,
+      "height": 720
+    },
+    {
+      "path": "/demo-media/steps.webp",
+      "bytes": 21106,
+      "width": 480,
+      "height": 720
+    }
+  ],
+  "missingAsset": {
+    "status": 200,
+    "contentType": "text/html",
+    "correctlyRejectedAsImage": true
+  },
+  "errors": [],
+  "localProfile": {
+    "width": 390,
+    "reducedMotion": true,
+    "layoutShiftSum": 0.045149708573717945,
+    "shifts": [
+      {
+        "value": 0.044974364983974356,
+        "recentInput": false,
+        "time": 159.69999980926514
+      },
+      {
+        "value": 0.00017534358974358974,
+        "recentInput": false,
+        "time": 1476.0999999046326
+      },
+      {
+        "value": 0.004258165064102564,
+        "recentInput": true,
+        "time": 1561.6999998092651
+      },
+      {
+        "value": 0.05922853645833333,
+        "recentInput": true,
+        "time": 1624.2999997138977
+      },
+      {
+        "value": 0.008951175,
+        "recentInput": true,
+        "time": 1626.4000000953674
+      }
+    ],
+    "durations": [
+      {
+        "mode": "photo",
+        "controlResponseMs": 31
+      },
+      {
+        "mode": "strip",
+        "controlResponseMs": 66
+      },
+      {
+        "mode": "voice",
+        "controlResponseMs": 65
+      },
+      {
+        "mode": "video",
+        "controlResponseMs": 17
+      }
+    ],
+    "note": "One headless local run, warm local disk and external fonts blocked. Not field Core Web Vitals, a Lighthouse score, mobile hardware or recording/encoding latency."
+  }
+}

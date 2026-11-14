@@ -7,7 +7,7 @@ const extOf = (blob, url) => {
   const fromUrl = /\.(jpg|webm|mp4|m4a|ogg)(?:$|\?)/i.exec(url || "")?.[1];
   if (fromUrl) return fromUrl.toLowerCase();
   const t = blob.type || "";
-  if (t.startsWith("image/")) return "jpg";
+  if (t.startsWith("image/")) return ({"image/png":"png","image/webp":"webp"})[t]||"jpg";
   if (t.includes("webm")) return "webm";
   if (t.includes("ogg")) return "ogg";
   return t.startsWith("video/") ? "mp4" : "m4a";
@@ -31,7 +31,7 @@ export async function buildKeepsakeZip({ event, memories, onProgress }) {
       continue;
     }
     if (!m.mediaUrl) continue;
-    const blob = await (await fetch(m.mediaUrl)).blob();
+    const response=await fetch(m.mediaUrl);if(!response.ok)throw new Error("media_download_failed");const blob = await response.blob();
     const folder = m.type === "voice" ? "suara" : m.type === "video" || m.type === "boomerang" ? "video" : "gambar";
     const name = `${folder}/${pad(++counters[folder])}-${safe(who)}.${extOf(blob, m.mediaUrl)}`;
     files.push({ name, data: blob, date });

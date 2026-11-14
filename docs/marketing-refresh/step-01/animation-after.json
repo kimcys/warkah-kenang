@@ -1,0 +1,1422 @@
+[
+  {
+    "key": "390-normal",
+    "marketing": {
+      ".hv-panel": {
+        "x": 0,
+        "y": 65,
+        "width": 390,
+        "height": 380,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".hv-env": {
+        "x": 84,
+        "y": 221,
+        "width": 222,
+        "height": 148,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(0.74, 0, 0, 0.74, 0, 0)",
+        "clipPath": "none"
+      },
+      ".hv-seal": {
+        "x": 160.95999145507812,
+        "y": 269.8399963378906,
+        "width": 68.08001708984375,
+        "height": 68.07998657226562,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".hv-env .cd": {
+        "x": 94.36000061035156,
+        "y": 229.8800048828125,
+        "width": 201.28001403808594,
+        "height": 131.72000122070312,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(251, 247, 240)",
+        "padding": "8px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".hv-env .fl": {
+        "x": 84,
+        "y": 221,
+        "width": 222,
+        "height": 85.83999633789062,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      }
+    },
+    "marketingStates": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "covered": {
+      ".ho-stage": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "clipPath": "none"
+      },
+      ".ho-env": {
+        "x": 30,
+        "y": 340,
+        "width": 330,
+        "height": 230,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".ho-seal": {
+        "x": 147,
+        "y": 416,
+        "width": 96,
+        "height": 96,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".ho-card": {
+        "x": 44,
+        "y": 352,
+        "width": 302,
+        "height": 206,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(251, 247, 240)",
+        "padding": "8px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".ho-flap": {
+        "x": 30,
+        "y": 340,
+        "width": 330,
+        "height": 132,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".gl-hero": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 540.15625,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(226, 214, 194)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      }
+    },
+    "coveredStates": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "done"
+    ],
+    "uncovered": {
+      ".gl-stage": {
+        "x": 0,
+        "y": 60,
+        "width": 390,
+        "height": 405,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "flex",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".env": {
+        "x": 33,
+        "y": 60,
+        "width": 324,
+        "height": 405,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".env-flap": {
+        "x": 33,
+        "y": 249,
+        "width": 324,
+        "height": 124.20001220703125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "clipPath": "none"
+      },
+      ".env-letter": {
+        "x": 54.599998474121094,
+        "y": 262.5,
+        "width": 280.79998779296875,
+        "height": 189,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "color(srgb 0.984314 0.971765 0.951373)",
+        "padding": "16px 12px 0px",
+        "border": "1px solid rgb(185, 138, 62)",
+        "display": "flex",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "clipPath": "none"
+      },
+      ".env-seal": {
+        "x": 159.89999389648438,
+        "y": 330,
+        "width": 70.20001220703125,
+        "height": 70.20001220703125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      }
+    },
+    "uncoveredState": {
+      "data-state": "out",
+      "data-flap": "open"
+    },
+    "postcard": {
+      ".ps-stage": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "clipPath": "none"
+      },
+      ".ps-print": {
+        "x": 68.79119110107422,
+        "y": 91.92171478271484,
+        "width": 252.4176025390625,
+        "height": 368.15655517578125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "grid",
+        "transform": "matrix(0.999391, -0.0348995, 0.0348995, 0.999391, 0, 0)",
+        "clipPath": "none"
+      },
+      ".ps-front": {
+        "x": 68.79119110107422,
+        "y": 91.92171478271484,
+        "width": 252.4176025390625,
+        "height": 368.15655517578125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".ps-back": {
+        "x": 68.79119110107422,
+        "y": 91.92171478271484,
+        "width": 252.4176025390625,
+        "height": 368.15655517578125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(251, 247, 240)",
+        "padding": "22px 20px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "flex",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".ps-mark": {
+        "x": 149.02755737304688,
+        "y": 255.19314575195312,
+        "width": 205.7421875,
+        "height": 205.74221801757812,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "2px solid rgb(107, 33, 25)",
+        "display": "flex",
+        "transform": "matrix(1.79562, -0.125562, 0.125562, 1.79562, 0, 0)",
+        "clipPath": "none"
+      },
+      ".ps-slot": {
+        "x": 40,
+        "y": 894,
+        "width": 310,
+        "height": 120,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(107, 33, 25)",
+        "padding": "22px 0px 0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "flex",
+        "transform": "matrix(1, 0, 0, 1, 0, 160)",
+        "clipPath": "none"
+      }
+    },
+    "postStates": [
+      "0",
+      "1",
+      "1-back",
+      "2-back",
+      "3-back",
+      "3-back"
+    ],
+    "timings": {
+      "send": [
+        [
+          1,
+          0
+        ],
+        [
+          "b",
+          260
+        ],
+        [
+          2,
+          700
+        ],
+        [
+          3,
+          1350
+        ]
+      ],
+      "open": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          420
+        ],
+        [
+          3,
+          1000
+        ],
+        [
+          4,
+          1620
+        ],
+        [
+          5,
+          1650
+        ],
+        [
+          "done",
+          2420
+        ]
+      ]
+    },
+    "errors": [],
+    "fixtureOnly": true
+  },
+  {
+    "key": "390-reduced",
+    "marketing": {
+      ".hv-panel": {
+        "x": 0,
+        "y": 65,
+        "width": 390,
+        "height": 380,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".hv-env": {
+        "x": 84,
+        "y": 221,
+        "width": 222,
+        "height": 148,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(0.74, 0, 0, 0.74, 0, 0)",
+        "clipPath": "none"
+      },
+      ".hv-seal": {
+        "x": 160.95999145507812,
+        "y": 269.8399963378906,
+        "width": 68.08001708984375,
+        "height": 68.07998657226562,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".hv-env .cd": {
+        "x": 94.36000061035156,
+        "y": 104.08000183105469,
+        "width": 201.28001403808594,
+        "height": 131.72000122070312,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(251, 247, 240)",
+        "padding": "8px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(1, 0, 0, 1, 0, -170)",
+        "clipPath": "none"
+      },
+      ".hv-env .fl": {
+        "x": 84,
+        "y": 135.16000366210938,
+        "width": 222,
+        "height": 85.83999633789062,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(1, 0, 0, -1, 0, 0)",
+        "clipPath": "none"
+      }
+    },
+    "marketingStates": [
+      "5"
+    ],
+    "covered": {
+      ".ho-stage": null,
+      ".ho-env": null,
+      ".ho-seal": null,
+      ".ho-card": null,
+      ".ho-flap": null,
+      ".gl-hero": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 540.15625,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(226, 214, 194)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      }
+    },
+    "coveredStates": [],
+    "uncovered": {
+      ".gl-stage": {
+        "x": 0,
+        "y": 60,
+        "width": 390,
+        "height": 405,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "flex",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".env": {
+        "x": 33,
+        "y": 60,
+        "width": 324,
+        "height": 405,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".env-flap": {
+        "x": 33,
+        "y": 249,
+        "width": 324,
+        "height": 124.20001220703125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "clipPath": "none"
+      },
+      ".env-letter": {
+        "x": 54.599998474121094,
+        "y": 262.5,
+        "width": 280.79998779296875,
+        "height": 189,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "color(srgb 0.984314 0.971765 0.951373)",
+        "padding": "16px 12px 0px",
+        "border": "1px solid rgb(185, 138, 62)",
+        "display": "flex",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "clipPath": "none"
+      },
+      ".env-seal": {
+        "x": 159.89999389648438,
+        "y": 330,
+        "width": 70.20001220703125,
+        "height": 70.20001220703125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      }
+    },
+    "uncoveredState": {
+      "data-state": "out",
+      "data-flap": "open"
+    },
+    "postcard": {
+      ".ps-stage": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "clipPath": "none"
+      },
+      ".ps-print": {
+        "x": 68.79119110107422,
+        "y": 91.92171478271484,
+        "width": 252.4176025390625,
+        "height": 368.15655517578125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "grid",
+        "transform": "matrix(0.999391, -0.0348995, 0.0348995, 0.999391, 0, 0)",
+        "clipPath": "none"
+      },
+      ".ps-front": {
+        "x": 68.79119110107422,
+        "y": 91.92171478271484,
+        "width": 252.4176025390625,
+        "height": 368.15655517578125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(9, 6, 5)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".ps-back": {
+        "x": 68.79119110107422,
+        "y": 91.92171478271484,
+        "width": 252.4176025390625,
+        "height": 368.15655517578125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(251, 247, 240)",
+        "padding": "22px 20px",
+        "border": "0px none rgb(9, 6, 5)",
+        "display": "flex",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".ps-mark": {
+        "x": 149.02755737304688,
+        "y": 255.19314575195312,
+        "width": 205.7421875,
+        "height": 205.74221801757812,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "2px solid rgb(107, 33, 25)",
+        "display": "flex",
+        "transform": "matrix(1.79562, -0.125562, 0.125562, 1.79562, 0, 0)",
+        "clipPath": "none"
+      },
+      ".ps-slot": {
+        "x": 40,
+        "y": 894,
+        "width": 310,
+        "height": 120,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(107, 33, 25)",
+        "padding": "22px 0px 0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "flex",
+        "transform": "matrix(1, 0, 0, 1, 0, 160)",
+        "clipPath": "none"
+      }
+    },
+    "postStates": [
+      "0",
+      "0"
+    ],
+    "timings": {
+      "send": [
+        [
+          1,
+          0
+        ],
+        [
+          "b",
+          260
+        ],
+        [
+          2,
+          700
+        ],
+        [
+          3,
+          1350
+        ]
+      ],
+      "open": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          420
+        ],
+        [
+          3,
+          1000
+        ],
+        [
+          4,
+          1620
+        ],
+        [
+          5,
+          1650
+        ],
+        [
+          "done",
+          2420
+        ]
+      ]
+    },
+    "errors": [],
+    "fixtureOnly": true
+  },
+  {
+    "key": "1440-normal",
+    "marketing": {
+      ".hv-panel": {
+        "x": 720,
+        "y": 65,
+        "width": 720,
+        "height": 832.109375,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".hv-env": {
+        "x": 930,
+        "y": 421.046875,
+        "width": 300,
+        "height": 200,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".hv-seal": {
+        "x": 1034,
+        "y": 487.046875,
+        "width": 92,
+        "height": 92,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".hv-env .cd": {
+        "x": 944,
+        "y": 433.046875,
+        "width": 272,
+        "height": 178,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(251, 247, 240)",
+        "padding": "8px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".hv-env .fl": {
+        "x": 930,
+        "y": 421.046875,
+        "width": 300,
+        "height": 116,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      }
+    },
+    "marketingStates": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "covered": {
+      ".ho-stage": {
+        "x": 525,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "clipPath": "none"
+      },
+      ".ho-env": {
+        "x": 555,
+        "y": 340,
+        "width": 330,
+        "height": 230,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".ho-seal": {
+        "x": 672,
+        "y": 416,
+        "width": 96,
+        "height": 96,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".ho-card": {
+        "x": 569,
+        "y": 352,
+        "width": 302,
+        "height": 206,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(251, 247, 240)",
+        "padding": "8px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".ho-flap": {
+        "x": 555,
+        "y": 340,
+        "width": 330,
+        "height": 132,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".gl-hero": {
+        "x": 0,
+        "y": 0,
+        "width": 754.28125,
+        "height": 844,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(226, 214, 194)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      }
+    },
+    "coveredStates": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "done"
+    ],
+    "uncovered": {
+      ".gl-stage": {
+        "x": 480,
+        "y": 60,
+        "width": 480,
+        "height": 405,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "flex",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".env": {
+        "x": 558,
+        "y": 60,
+        "width": 324,
+        "height": 405,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".env-flap": {
+        "x": 558,
+        "y": 249,
+        "width": 324,
+        "height": 124.20001220703125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "clipPath": "none"
+      },
+      ".env-letter": {
+        "x": 579.5999755859375,
+        "y": 262.5,
+        "width": 280.800048828125,
+        "height": 189,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "color(srgb 0.984314 0.971765 0.951373)",
+        "padding": "16px 12px 0px",
+        "border": "1px solid rgb(185, 138, 62)",
+        "display": "flex",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "clipPath": "none"
+      },
+      ".env-seal": {
+        "x": 684.9000244140625,
+        "y": 330,
+        "width": 70.199951171875,
+        "height": 70.20001220703125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      }
+    },
+    "uncoveredState": {
+      "data-state": "out",
+      "data-flap": "open"
+    },
+    "postcard": {
+      ".ps-stage": {
+        "x": 525,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "clipPath": "none"
+      },
+      ".ps-print": {
+        "x": 593.7911987304688,
+        "y": 91.92171478271484,
+        "width": 252.4176025390625,
+        "height": 368.15655517578125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "grid",
+        "transform": "matrix(0.999391, -0.0348995, 0.0348995, 0.999391, 0, 0)",
+        "clipPath": "none"
+      },
+      ".ps-front": {
+        "x": 593.7911987304688,
+        "y": 91.92171478271484,
+        "width": 252.4176025390625,
+        "height": 368.15655517578125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".ps-back": {
+        "x": 593.7911987304688,
+        "y": 91.92171478271484,
+        "width": 252.4176025390625,
+        "height": 368.15655517578125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(251, 247, 240)",
+        "padding": "22px 20px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "flex",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".ps-mark": {
+        "x": 674.027587890625,
+        "y": 255.19314575195312,
+        "width": 205.7421875,
+        "height": 205.74221801757812,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "2px solid rgb(107, 33, 25)",
+        "display": "flex",
+        "transform": "matrix(1.79562, -0.125562, 0.125562, 1.79562, 0, 0)",
+        "clipPath": "none"
+      },
+      ".ps-slot": {
+        "x": 565,
+        "y": 894,
+        "width": 310,
+        "height": 120,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(107, 33, 25)",
+        "padding": "22px 0px 0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "flex",
+        "transform": "matrix(1, 0, 0, 1, 0, 160)",
+        "clipPath": "none"
+      }
+    },
+    "postStates": [
+      "0",
+      "1",
+      "1-back",
+      "2-back",
+      "3-back",
+      "3-back"
+    ],
+    "timings": {
+      "send": [
+        [
+          1,
+          0
+        ],
+        [
+          "b",
+          260
+        ],
+        [
+          2,
+          700
+        ],
+        [
+          3,
+          1350
+        ]
+      ],
+      "open": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          420
+        ],
+        [
+          3,
+          1000
+        ],
+        [
+          4,
+          1620
+        ],
+        [
+          5,
+          1650
+        ],
+        [
+          "done",
+          2420
+        ]
+      ]
+    },
+    "errors": [],
+    "fixtureOnly": true
+  },
+  {
+    "key": "1440-reduced",
+    "marketing": {
+      ".hv-panel": {
+        "x": 720,
+        "y": 65,
+        "width": 720,
+        "height": 832.109375,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".hv-env": {
+        "x": 930,
+        "y": 421.046875,
+        "width": 300,
+        "height": 200,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".hv-seal": {
+        "x": 1034,
+        "y": 487.046875,
+        "width": 92,
+        "height": 92,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".hv-env .cd": {
+        "x": 944,
+        "y": 263.046875,
+        "width": 272,
+        "height": 178,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(251, 247, 240)",
+        "padding": "8px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(1, 0, 0, 1, 0, -170)",
+        "clipPath": "none"
+      },
+      ".hv-env .fl": {
+        "x": 930,
+        "y": 305.046875,
+        "width": 300,
+        "height": 116,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(1, 0, 0, -1, 0, 0)",
+        "clipPath": "none"
+      }
+    },
+    "marketingStates": [
+      "5"
+    ],
+    "covered": {
+      ".ho-stage": null,
+      ".ho-env": null,
+      ".ho-seal": null,
+      ".ho-card": null,
+      ".ho-flap": null,
+      ".gl-hero": {
+        "x": 0,
+        "y": 0,
+        "width": 754.28125,
+        "height": 844,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(226, 214, 194)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      }
+    },
+    "coveredStates": [],
+    "uncovered": {
+      ".gl-stage": {
+        "x": 480,
+        "y": 60,
+        "width": 480,
+        "height": 405,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "flex",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".env": {
+        "x": 558,
+        "y": 60,
+        "width": 324,
+        "height": 405,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".env-flap": {
+        "x": 558,
+        "y": 249,
+        "width": 324,
+        "height": 124.20001220703125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "clipPath": "none"
+      },
+      ".env-letter": {
+        "x": 579.5999755859375,
+        "y": 262.5,
+        "width": 280.800048828125,
+        "height": 189,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "color(srgb 0.984314 0.971765 0.951373)",
+        "padding": "16px 12px 0px",
+        "border": "1px solid rgb(185, 138, 62)",
+        "display": "flex",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "clipPath": "none"
+      },
+      ".env-seal": {
+        "x": 684.9000244140625,
+        "y": 330,
+        "width": 70.199951171875,
+        "height": 70.20001220703125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      }
+    },
+    "uncoveredState": {
+      "data-state": "out",
+      "data-flap": "open"
+    },
+    "postcard": {
+      ".ps-stage": {
+        "x": 525,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "block",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "clipPath": "none"
+      },
+      ".ps-print": {
+        "x": 593.7911987304688,
+        "y": 91.92171478271484,
+        "width": 252.4176025390625,
+        "height": 368.15655517578125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "grid",
+        "transform": "matrix(0.999391, -0.0348995, 0.0348995, 0.999391, 0, 0)",
+        "clipPath": "none"
+      },
+      ".ps-front": {
+        "x": 593.7911987304688,
+        "y": 91.92171478271484,
+        "width": 252.4176025390625,
+        "height": 368.15655517578125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "0px none rgb(9, 6, 5)",
+        "display": "block",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".ps-back": {
+        "x": 593.7911987304688,
+        "y": 91.92171478271484,
+        "width": 252.4176025390625,
+        "height": 368.15655517578125,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(251, 247, 240)",
+        "padding": "22px 20px",
+        "border": "0px none rgb(9, 6, 5)",
+        "display": "flex",
+        "transform": "none",
+        "clipPath": "none"
+      },
+      ".ps-mark": {
+        "x": 674.027587890625,
+        "y": 255.19314575195312,
+        "width": 205.7421875,
+        "height": 205.74221801757812,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgba(0, 0, 0, 0)",
+        "padding": "0px",
+        "border": "2px solid rgb(107, 33, 25)",
+        "display": "flex",
+        "transform": "matrix(1.79562, -0.125562, 0.125562, 1.79562, 0, 0)",
+        "clipPath": "none"
+      },
+      ".ps-slot": {
+        "x": 565,
+        "y": 894,
+        "width": 310,
+        "height": 120,
+        "font": "Jost, system-ui, sans-serif",
+        "fontSize": "16px",
+        "background": "rgb(107, 33, 25)",
+        "padding": "22px 0px 0px",
+        "border": "0px none rgb(43, 27, 24)",
+        "display": "flex",
+        "transform": "matrix(1, 0, 0, 1, 0, 160)",
+        "clipPath": "none"
+      }
+    },
+    "postStates": [
+      "0",
+      "0"
+    ],
+    "timings": {
+      "send": [
+        [
+          1,
+          0
+        ],
+        [
+          "b",
+          260
+        ],
+        [
+          2,
+          700
+        ],
+        [
+          3,
+          1350
+        ]
+      ],
+      "open": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          420
+        ],
+        [
+          3,
+          1000
+        ],
+        [
+          4,
+          1620
+        ],
+        [
+          5,
+          1650
+        ],
+        [
+          "done",
+          2420
+        ]
+      ]
+    },
+    "errors": [],
+    "fixtureOnly": true
+  }
+]

@@ -1,0 +1,196 @@
+/* Stage 2. Every rule opts into the owner namespace or .wk-ui; guest/ceremony CSS is untouched. */
+@layer components {
+  .wk-owner-shell { min-height: 100dvh; background: #FBF7F0; color: #2B1B18; }
+  .wk-ui.wk-owner-header, .wk-ui .wk-owner-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; min-height: 4.5rem; padding: .75rem 2rem; border-bottom: 1px solid #E6DACB; background: #FBF7F0; }
+  .wk-ui .wk-owner-brand { display: inline-flex; align-items: center; flex-shrink: 0; }
+  .wk-ui .wk-owner-brand .brand-lock { gap: 8px; }
+  .wk-ui .wk-owner-brand .brand-seal { width: 40px; height: 40px; }
+  .wk-ui .wk-owner-brand .brand-word { height: 25px; width: auto; }
+  .wk-ui .wk-owner-account { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .75rem; min-width: 0; }
+  .wk-ui .wk-owner-account .wk-menu > button { max-width: 18rem; overflow-wrap: anywhere; }
+  .wk-ui .wk-owner-user-label { display: none; }
+  .wk-ui .wk-owner-menu-email { padding: .75rem; font-size: .875rem; color: #5C4A3E; }
+  .wk-ui .wk-owner-link { color: var(--wk-action); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+  .wk-ui.wk-owner-context { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.5rem 2rem; border-bottom: 1px solid #E6DACB; }
+  .wk-ui .wk-owner-identity { flex: 1 1 24rem; min-width: 0; }
+  .wk-ui .wk-owner-crumb { font-size: .875rem; color: #6E5A4A; margin-bottom: .5rem; }
+  .wk-ui .wk-owner-names { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; }
+  .wk-ui .wk-owner-names h2 { font: 600 2rem/1.2 var(--wk-font-serif); }
+  .wk-ui .wk-owner-event-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: .75rem; }
+  .wk-ui .wk-owner-select { width: auto; max-width: 100%; min-width: min(20rem, 100%); }
+  .wk-ui .wk-owner-meta { font-size: .875rem; margin-top: .65rem; color: #5C4A3E; }
+  .wk-ui .wk-owner-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .wk-owner-layout { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); align-items: start; max-width: 100rem; margin: auto; }
+  .wk-ui.wk-owner-rail { padding: 1.5rem 1rem; border-right: 1px solid #E6DACB; min-width: 0; }
+  .wk-ui .wk-owner-sections, .wk-ui .wk-owner-tools { display: grid; gap: .25rem; }
+  .wk-ui .wk-owner-nav-link { display: flex; align-items: center; min-height: 3rem; padding: .6rem .85rem; border-radius: 8px; color: #5C4A3E; font-size: .875rem; font-weight: 600; text-decoration: none; }
+  .wk-ui .wk-owner-nav-link:hover { background: #F5EDE0; }
+  .wk-ui .wk-owner-nav-link[aria-current] { background: #F3E4DF; color: #6B2119; }
+  .wk-ui .wk-owner-tools { border-top: 1px solid #E6DACB; margin-top: 1rem; padding-top: 1rem; }
+  .wk-ui .wk-owner-tools summary { min-height: 2.75rem; padding: .5rem .85rem; cursor: pointer; font-size: .875rem; font-weight: 600; }
+  .wk-owner-content { min-width: 0; }
+  .wk-ui.wk-account-page { max-width: 80rem; width: 100%; margin: auto; padding: 2rem; container-type: inline-size; }
+  .wk-ui .wk-account-title { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+  .wk-ui .wk-account-title h1 { font: 600 2.75rem/1.15 var(--wk-font-serif); margin-right: auto; }
+  .wk-ui .wk-owner-row { display: flex; flex-wrap: wrap; gap: .85rem; align-items: center; }
+  .wk-ui .wk-owner-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .wk-ui .wk-owner-hint { font-size: .875rem; line-height: 1.6; color: #5C4A3E; }
+  .wk-ui .wk-owner-lead { line-height: 1.7; color: #5C4A3E; max-width: 65ch; }
+  .wk-ui .wk-owner-eyebrow { font-size: .8125rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #5C4A3E; }
+  .wk-ui .wk-owner-empty { display: grid; justify-items: start; gap: 1.5rem; padding: 2rem 0; max-width: 40rem; }
+  .wk-ui .wk-events-list, .wk-ui .wk-events-group { display: grid; gap: 1.5rem; }
+  .wk-ui .wk-events-list { gap: 3rem; }
+  .wk-ui .wk-event-card { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1.5rem; padding: 1.25rem 0; border-bottom: 1px solid #E6DACB; }
+  .wk-ui .wk-event-cover { width: 100%; height: 100%; min-height: 10rem; max-height: 14rem; object-fit: cover; border-radius: 10px; }
+  .wk-ui .wk-event-cover.empty { display: grid; place-items: center; background: #F5EDE0; }
+  .wk-ui .wk-event-description { min-width: 0; display: grid; align-content: center; justify-items: start; gap: .85rem; }
+  .wk-ui .wk-event-description h3 { font-size: 1.25rem; }
+  .wk-ui .wk-create-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0 0 2.5rem; gap: .75rem; }
+  .wk-ui .wk-create-steps button { width: 100%; height: 100%; font-size: .875rem; padding: .75rem; }
+  .wk-ui .wk-create-columns { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 3rem; align-items: start; }
+  .wk-ui .wk-create-form { display: grid; gap: 1.75rem; }
+  .wk-ui .wk-create-controls { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+  .wk-ui .wk-create-preview { position: sticky; top: 1rem; display: grid; gap: 1rem; min-width: 0; }
+  .wk-ui .wk-create-card { padding: 2.5rem 1.5rem; background: #FFFDF9; border: 1px solid #CDB88A; display: grid; gap: 1rem; text-align: center; justify-items: center; }
+  .wk-ui .wk-create-card h2 { font: 600 2.5rem/1.1 var(--wk-font-serif); }
+  .wk-ui .wk-owner-disclosure { border-top: 1px solid #E6DACB; padding-top: 1rem; }
+  .wk-ui .wk-owner-disclosure summary { min-height: 3rem; cursor: pointer; font-weight: 600; }
+  .wk-ui .wk-owner-disclosure[open] > :not(summary) { margin-top: 1rem; }
+  .wk-ui .wk-owner-ideas { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .wk-ui .wk-owner-ideas button { font-size: .875rem; }
+  .wk-ui .wk-crop-content { display: grid; gap: 1rem; }
+  .wk-ui .wk-owner-review { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1rem; margin: 0; }
+  .wk-ui .wk-owner-review dt { color: #5C4A3E; }
+  .wk-ui .wk-owner-review dd { margin: 0; }
+  .wk-ui.wk-signin { min-height: 100dvh; background: #FBF7F0; }
+  .wk-ui .wk-signin-columns { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr); min-height: calc(100dvh - 4.5rem); }
+  .wk-ui .wk-signin-body { width: 100%; max-width: 34rem; margin: 0 auto; padding: 3rem 2rem; display: grid; align-content: start; justify-items: stretch; gap: 1.75rem; }
+  .wk-ui .wk-signin-body h1 { font-size: 3rem; line-height: 1.05; }
+  .wk-ui .wk-signin-form { display: grid; gap: 1.25rem; }
+  .wk-ui .wk-signin-plan { padding: 3rem 2.5rem; background: #F5EDE0; border-left: 1px solid #E6DACB; display: grid; align-content: start; gap: 1.5rem; }
+  .wk-ui .wk-signin-plan ul { padding-left: 1.25rem; margin: 0; display: grid; gap: .75rem; }
+  .wk-ui.wk-owner-created { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin: 1.5rem 2rem 0; padding: 1rem; background: #EAEEDB; }
+
+  /* Adapt existing editor markup without removing its controls or the real iframe. */
+  .wk-ui.wk-editor .ed-main .panel { margin: 0; padding: 1.5rem 0; border: 0; border-top: 1px solid #E6DACB; background: transparent; box-shadow: none; }
+  .wk-ui.wk-editor .ed-main .panel:first-child { border-top: 0; }
+  .wk-ui.wk-editor .ed-main .wk-field { margin: 0; font-size: 1rem; }
+  .wk-ui.wk-editor .ed-main .wk-input { font: inherit; background: #FFFDF9; padding: .8rem 1rem; border: 1px solid #8F7B68; border-radius: 10px; }
+  .wk-ui.wk-editor .ed-intro h2 { font: 600 1.5rem/1.25 var(--wk-font-sans); }
+  .wk-ui.wk-editor .ed-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.5rem; padding: 0; border-bottom: 1px solid #E6DACB; }
+  .wk-ui.wk-editor .ed-tabs > button { flex: 0 0 auto; white-space: nowrap; border-radius: 0; border: 0; border-bottom: 3px solid transparent; background: transparent; min-height: 3.5rem; padding: .75rem 1rem; color: #5C4A3E; font: 600 1rem var(--wk-font-sans); }
+  .wk-ui.wk-editor .ed-tabs > button.on { color: #6B2119; border-bottom-color: #6B2119; }
+  .wk-ui.wk-editor .ed-palette-grid { gap: 1rem; }
+  .wk-ui.wk-editor .ed-palette { min-height: 5rem; padding: .85rem; border: 1px solid #E6DACB; border-radius: 10px; }
+  .wk-ui.wk-editor .ed-palette.on { background: #F3E4DF; border-color: #6B2119; }
+  .wk-ui.wk-editor .ed-fields, .wk-ui.wk-editor .ed-field-pair { gap: 1.5rem; }
+  .wk-ui.wk-editor .ed-undo { font-family: var(--wk-font-sans); }
+  .wk-ui.wk-editor .management-trail { padding: 0; margin: 0 0 1.5rem; }
+  .wk-ui.wk-account-page .btn { font-family: var(--wk-font-sans); min-height: 3rem; width: auto; }
+  .wk-ui.wk-account-page .page-pad { padding: 1.5rem 0; }
+  .wk-ui.wk-account-page > .field { margin: 1rem 0; }
+  .wk-ui.wk-account-page .serif { font-family: var(--wk-font-serif); }
+
+/* Only owner-decorated legacy pages suppress duplicate navigation. Their body stays intact. */
+.wk-owner-legacy > .adminpage { display: block; padding: 1.5rem 2rem; }
+.wk-owner-legacy > .adminpage > .adminhead, .wk-owner-legacy > .adminpage > .atabs { display: none; }
+.wk-owner-legacy > .page > .brandbar { display: none; }
+.wk-owner-legacy > .page { max-width: none; }
+#app:has(.wk-owner-shell), #app:has(.wk-signin) { max-width: none; box-shadow: none; background: #FBF7F0; }
+.acct .wk-owner-shell.wide { width: 100%; max-width: none; }
+@container (max-width: 42rem) {
+  .wk-ui .wk-owner-pair, .wk-ui.wk-editor .ed-field-pair { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1023px) {
+  .wk-owner-layout { grid-template-columns: minmax(0, 1fr); }
+  .wk-ui.wk-owner-rail { padding: .5rem 1rem; border-right: 0; border-bottom: 1px solid #E6DACB; position: sticky; top: 0; z-index: 20; background: #FBF7F0; }
+  .wk-ui .wk-owner-sections { display: flex; gap: .25rem; overflow: auto; scroll-padding: 1rem; }
+  .wk-ui .wk-owner-sections .wk-owner-nav-link { flex: none; }
+  .wk-ui .wk-owner-tools { margin-top: .25rem; padding-top: 0; border-top: 0; }
+  .wk-ui .wk-owner-tools[open] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wk-ui .wk-owner-tools summary { grid-column: 1 / -1; }
+  .wk-ui .wk-create-columns { grid-template-columns: minmax(0, 1fr); }
+  .wk-ui .wk-create-preview { position: static; max-width: 28rem; }
+}
+@media (max-width: 767px) {
+  .wk-ui.wk-owner-header, .wk-ui.wk-owner-context, .wk-ui.wk-account-page { padding: 1.25rem; }
+  .wk-ui .wk-owner-account { justify-content: flex-start; }
+  .wk-ui .wk-owner-account .wk-menu > button { max-width: 100%; }
+  .wk-ui .wk-owner-user-email { display: none; }
+  .wk-ui .wk-owner-user-label { display: inline; }
+  .wk-ui.wk-editor .ed-tabs > a { flex: 1 0 100%; margin-left: 0; }
+  .wk-ui.wk-editor .management-trail > span:last-child, .wk-ui.wk-editor .management-trail > span:nth-last-child(2) { display: none; }
+  .wk-ui .wk-owner-pair { grid-template-columns: minmax(0, 1fr); }
+  .wk-ui .wk-event-card { grid-template-columns: minmax(0, 1fr); }
+  .wk-ui .wk-event-cover { max-height: 12rem; }
+  .wk-ui .wk-create-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .wk-ui .wk-owner-review { grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+  .wk-ui .wk-owner-review dd { margin-bottom: 1rem; }
+  .wk-ui .wk-signin-columns { grid-template-columns: minmax(0, 1fr); }
+  .wk-ui .wk-signin-body, .wk-ui .wk-signin-plan { padding: 2rem 1.25rem; }
+  .wk-ui .wk-signin-body h1, .wk-ui .wk-account-title h1 { font-size: 2.25rem; }
+  .wk-ui .wk-signin-plan { border-left: 0; border-top: 1px solid #E6DACB; }
+  .wk-owner-legacy > .adminpage { padding: 1.25rem; }
+}
+
+}
+
+/* One-time code: one box per digit */
+.wk-ui .wk-otp { display: grid; gap: .6rem; }
+.wk-ui .wk-otp-label { margin: 0; font-weight: 600; }
+.wk-ui .wk-otp-cells { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; max-width: 26rem; }
+.wk-ui .wk-otp-cell { width: 100%; min-width: 0; height: 3.6rem; padding: 0; text-align: center; font: 600 1.6rem/1 "Plus Jakarta Sans", sans-serif; color: #2B1B18; background: #FFFDF9; border: 1.5px solid #CDBBA6; border-radius: 12px; caret-color: #6B2119; }
+.wk-ui .wk-otp-cell:focus { outline: none; border-color: #6B2119; box-shadow: 0 0 0 3px rgba(107, 33, 25, .18); }
+.wk-ui .wk-otp-cell[aria-invalid="true"] { border-color: #B3261E; }
+.wk-ui .wk-otp-cell:disabled { opacity: .6; }
+@media (max-width: 420px) { .wk-ui .wk-otp-cells { gap: .4rem; } .wk-ui .wk-otp-cell { height: 3.2rem; font-size: 1.4rem; } }
+
+/* Create wizard: optional full names, and the guest page address */
+.wk-ui .wk-create-fullnames { padding: 1rem 1.25rem; border: 1px solid #E6DACB; border-radius: 14px; background: #FFFDF9; }
+.wk-ui .wk-create-fullnames > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; min-height: 2.5rem; font-weight: 600; }
+.wk-ui .wk-create-fullnames > summary small { font-weight: 400; color: #71604F; }
+.wk-ui .wk-create-slug { display: flex; align-items: stretch; border: 1.5px solid #CDBBA6; border-radius: 12px; background: #FFFDF9; overflow: hidden; }
+.wk-ui .wk-create-slug:focus-within { border-color: #6B2119; box-shadow: 0 0 0 3px rgba(107, 33, 25, .15); }
+.wk-ui .wk-create-slug-host { display: flex; align-items: center; padding: 0 .9rem; background: #F3E9DA; color: #5C4A3E; font-size: .9rem; white-space: nowrap; border-right: 1px solid #E0D2BF; }
+.wk-ui .wk-create-slug .wk-input { border: 0; border-radius: 0; box-shadow: none; background: transparent; flex: 1; min-width: 0; }
+.wk-ui .wk-create-slug .wk-input:focus { outline: none; box-shadow: none; }
+.wk-ui .wk-create-address { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .6rem; margin: 0; padding: .85rem 1rem; border-left: 3px solid #B98A3E; border-radius: 0 10px 10px 0; background: #F8F1E6; font-size: .92rem; color: #3E2E28; overflow-wrap: anywhere; }
+.wk-ui .wk-create-address strong { font-weight: 600; } .wk-ui .wk-create-address b { color: #6B2119; } .wk-ui .wk-create-address i { font-style: normal; font-weight: 400; color: #71604F; }
+@media (max-width: 520px) { .wk-ui .wk-create-slug { flex-direction: column; } .wk-ui .wk-create-slug-host { padding: .5rem .9rem; border-right: 0; border-bottom: 1px solid #E0D2BF; } }
+.wk-ui .wk-create-fullnames > summary { list-style: none; cursor: pointer; }
+.wk-ui .wk-create-fullnames > summary::-webkit-details-marker { display: none; }
+.wk-ui .wk-create-fullnames > summary::before { content: "+"; display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #F5EDE0; color: #6B2119; font-weight: 700; line-height: 1; }
+.wk-ui .wk-create-fullnames[open] > summary::before { content: "−"; }
+
+/* Create wizard, step 1: the couple on a framed card with an ampersand between the two names */
+.wk-ui .wk-create-eyebrow { display: inline-flex; align-items: center; gap: .6rem; margin: 0 0 -.9rem; }
+.wk-ui .wk-create-eyebrow::before { content: ""; width: 1.75rem; height: 1px; background: #B98A3E; }
+.wk-ui .wk-create-couple { position: relative; display: grid; gap: 1.1rem; padding: 2.25rem 2rem 1.5rem; border: 1px solid #DCCDBB; border-radius: 18px; background: linear-gradient(180deg, #FFFDF9 0, #F8F1E6 100%); box-shadow: 0 22px 40px -30px rgba(43, 27, 24, .45); }
+.wk-ui .wk-create-couple::before { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(185, 138, 62, .45); border-radius: 12px; pointer-events: none; }
+.wk-ui .wk-create-orn { position: absolute; width: 14px; height: 14px; border: 2px solid #B98A3E; pointer-events: none; }
+.wk-ui .wk-create-orn.tl { top: 14px; left: 14px; border-right: 0; border-bottom: 0; border-top-left-radius: 6px; }
+.wk-ui .wk-create-orn.tr { top: 14px; right: 14px; border-left: 0; border-bottom: 0; border-top-right-radius: 6px; }
+.wk-ui .wk-create-orn.bl { bottom: 14px; left: 14px; border-right: 0; border-top: 0; border-bottom-left-radius: 6px; }
+.wk-ui .wk-create-orn.br { bottom: 14px; right: 14px; border-left: 0; border-top: 0; border-bottom-right-radius: 6px; }
+.wk-ui .wk-create-pair { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 1rem; align-items: end; }
+.wk-ui .wk-create-pair .wk-field { min-width: 0; }
+.wk-ui .wk-create-pair .wk-input { height: 3.4rem; font: 500 1.15rem "Plus Jakarta Sans", sans-serif; text-align: center; }
+.wk-ui .wk-create-pair label { text-align: center; display: block; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: #8A5A1F; }
+.wk-ui .wk-create-amp { align-self: end; display: grid; place-items: center; width: 3rem; height: 3.4rem; margin-bottom: 0; font: italic 500 2.2rem/1 "Warkah Display", Georgia, serif; color: #B98A3E; }
+.wk-ui .wk-create-tip { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: 0; font-size: .9rem; color: #5C4A3E; text-align: center; }
+.wk-ui .wk-create-tip .ico { width: 18px; height: 18px; color: #6B2119; flex: none; }
+.wk-ui .wk-create-card { border-color: #CDB88A; box-shadow: 0 22px 40px -30px rgba(43, 27, 24, .5); outline: 1px solid rgba(185, 138, 62, .45); outline-offset: -8px; }
+@media (max-width: 640px) {
+  .wk-ui .wk-create-couple { padding: 1.75rem 1.25rem 1.25rem; }
+  .wk-ui .wk-create-pair { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+  .wk-ui .wk-create-amp { height: 2rem; width: 100%; font-size: 1.8rem; }
+}
+
+/* Ubah butiran: the "Pratonton" panel is the original one (a phone frame with the real guest page). With the side menu beside it there is
+   only room for it next to the form on wide screens; below that it is its own tab, as on a phone. */
+@media (min-width: 980px) and (max-width: 1279px) {
+  .wk-ui.wk-editor .ed-ptab { display: inline-flex; align-items: center; justify-content: center; }
+  .wk-ui.wk-editor .ed-grid { display: block; }
+  .wk-ui.wk-editor .ed-aside { display: none; position: static; }
+  .wk-ui.wk-editor .ed-aside.show { display: block; }
+}

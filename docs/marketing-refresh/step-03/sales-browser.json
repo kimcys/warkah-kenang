@@ -1,0 +1,111 @@
+{
+  "checks": [
+    "16 public pricing/home layouts: RM0/79 payable, RM99 struck reference, no retired sales/selector/copy, comparison and 200% text",
+    "Homepage → pricing → real sign-in form request and invalid-code UI, using mocked OTP transport and no authentication bypass",
+    "Manual free→Premium offer shows reference separately; exact WhatsApp text/href pays RM79 and retains selected event",
+    "Existing Premium and legacy two-event accounts receive no repurchase/lower-package CTA"
+  ],
+  "layouts": [
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "path": "/"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "path": "/harga"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "path": "/"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "path": "/harga"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "path": "/"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "path": "/harga"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "path": "/"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "path": "/harga"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "path": "/"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "path": "/harga"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "path": "/"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "path": "/harga"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "path": "/"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "path": "/harga"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "path": "/"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "path": "/harga"
+    }
+  ],
+  "errors": [],
+  "fixtures": true,
+  "livePayment": false,
+  "liveBackend": false,
+  "customerWrites": false
+}

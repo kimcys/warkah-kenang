@@ -1,4 +1,5 @@
 import { createSettingsQueue } from "./approval-setting.js";
+import { studioPackageAllowed } from "./packages.js";
 // Firebase-backed store: Firestore documents + media in Cloudflare R2 through the upload Worker (workers/media).
 // Switched on when the VITE_FIREBASE_* values and VITE_MEDIA_UPLOAD_URL are set in .env (copy .env.example).
 //
@@ -95,6 +96,7 @@ export function createFirebaseStore() {
     },
 
     async addMemory(slug, memory, blob, { status = "", receipt = false } = {}) {
+      if(memory.private)throw Object.assign(new Error("Private submissions are unsupported"),{code:"invalid_input",status:400});
       const id = memory.clientId || crypto.randomUUID();
       let mediaPath;
       if (blob) {
@@ -107,6 +109,7 @@ export function createFirebaseStore() {
       const auto = !status && (mode === "all" || (mode === "text" && memory.type === "message"));
       const data = { type: memory.type, name: memory.name || "", message: memory.message || "", frame: memory.frame || "", prompt: memory.prompt || "", status: status || (auto ? "approved" : "pending"), createdAt: serverTimestamp(), expireAt: expireAtFor(slug) };
       if (mediaPath) data.mediaPath = mediaPath;
+      if (memory.presentation) data.presentation = memory.presentation;
       if (memory.captions) data.captions = String(memory.captions).slice(0, 600);   // video captions (typed or from speech recognition)
       if (memory.source) data.source = memory.source;
       try {
@@ -181,6 +184,8 @@ export function createFirebaseStore() {
       return { ...SETTING_DEFAULTS, ...(snap.exists() ? snap.data() : {}) };
     },
     async adminSaveEvent({ slug, config, owners, codes, autoApprove }) {
+      const existing = await getDoc(doc(db,"events",slug,"settings","event"));
+      if(!studioPackageAllowed(config.package,existing.exists()?existing.data().package:undefined))throw new Error("package_not_for_sale");
       const batch = writeBatch(db);
       if (autoApprove) batch.set(doc(db, "events", slug, "settings", "main"), { autoApprove }, { merge: true });
       batch.set(doc(db, "events", slug), { owners, updatedAt: serverTimestamp() }, { merge: true });

@@ -1,0 +1,100 @@
+/* /harga: one container width, a centred hero, clearer plan cards, tidy feature lists, comparison and payment panels. */
+.wk-market.pricing-page .site-wrap { max-width: 1160px; padding-inline: 24px; }
+.wk-market.pricing-page .site-sec { padding-block: clamp(56px, 8vw, 104px); }
+.wk-market.pricing-page .site-sec.tint { background: #F3E9DA; }
+.wk-market.pricing-page .site-sec:not(.page-top) .site-title { max-width: none; margin: 0 0 40px; text-align: left; }
+.wk-market.pricing-page .site-title .eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 12px; font: 600 .72rem/1 "Jost", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #8A5A1F; }
+.wk-market.pricing-page .site-title .eyebrow::before { content: ""; width: 28px; height: 1px; background: #B98A3E; }
+.wk-market.pricing-page .site-title h2 { margin: 0; font-size: clamp(1.9rem, 3.6vw, 2.9rem); color: #6B2119; }
+.wk-market.pricing-page .site-title .site-lead { margin: 14px 0 0; color: #5C4A3E; }
+
+/* hero */
+.wk-market.pricing-page .page-top { padding-top: clamp(40px, 6vw, 72px); background: radial-gradient(80% 60% at 50% 0, #F5EAD7 0, #FBF7F0 70%); }
+.wk-market.pricing-page .pr-hero { max-width: 860px; margin: 0 auto 44px; text-align: center; }
+.wk-market.pricing-page .pr-hero .eyebrow { justify-content: center; }
+.wk-market.pricing-page .pr-hero h1 { font-size: clamp(2.2rem, 5vw, 4rem); color: #6B2119; text-wrap: balance; }
+.wk-market.pricing-page .pr-hero .site-lead { margin: 18px auto 0; max-width: 40rem; font-size: 1.05rem; }
+.wk-market.pricing-page .pricing-actions { margin: 28px 0 22px; }
+.wk-market.pricing-page .pr-trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; margin: 0; padding: 0; list-style: none; font-size: .88rem; color: #5C4A3E; }
+.wk-market.pricing-page .pr-trust li { display: inline-flex; align-items: center; gap: 8px; }
+.wk-market.pricing-page .pr-trust .ico { width: 18px; height: 18px; color: #6B2119; }
+
+/* plan cards */
+.wk-market.pricing-page .plan-wrap { max-width: 980px; margin-inline: auto; gap: 20px; }
+.wk-market.pricing-page .wk-plan-two { gap: 28px; align-items: stretch; }
+.wk-market.pricing-page .plan-card { position: relative; padding: 34px 32px 30px; border: 1px solid #DCCDBB; border-radius: 20px; background: #FFFDF9; box-shadow: 0 1px 0 #fff inset, 0 18px 40px -28px rgba(43,27,24,.35); transition: transform .25s ease, box-shadow .25s ease; }
+.wk-market.pricing-page .plan-card:hover { transform: translateY(-3px); box-shadow: 0 24px 48px -26px rgba(43,27,24,.45); }
+.wk-market.pricing-page .plan-card.featured { border: 2px solid #6B2119; background: linear-gradient(180deg, #F8EBE6 0, #FFFDF9 62%); box-shadow: 0 28px 56px -30px rgba(107,33,25,.55); }
+.wk-market.pricing-page .plan-flag { padding: 5px 14px; font-size: .68rem; letter-spacing: .12em; background: #EFE3D1; color: #6B2119; border: 1px solid #DCCDBB; }
+.wk-market.pricing-page .plan-card.featured .plan-flag { background: #6B2119; color: #F5EDE0; border-color: #6B2119; }
+.wk-market.pricing-page .plan-card h3 { margin: 4px 0 0; font: 500 1.5rem/1.2 "Warkah Display", Georgia, serif; color: #2B1B18; }
+.wk-market.pricing-page .plan-price { gap: 8px 12px; margin: 0; }
+.wk-market.pricing-page .plan-price strong { font: 500 clamp(2.6rem, 4vw, 3.4rem)/1 "Warkah Display", Georgia, serif; color: #6B2119; }
+.wk-market.pricing-page .plan-price small { font-size: .85rem; color: #71604F; }
+.wk-market.pricing-page .plan-card > .pricing-note:first-of-type { margin: -6px 0 0; }
+.wk-market.pricing-page .paid-facts { margin: 6px 0 2px; gap: 0; border-top: 1px solid #E6DACB; }
+.wk-market.pricing-page .paid-facts > div { padding: 13px 0; border-bottom: 1px solid #E6DACB; align-items: baseline; }
+.wk-market.pricing-page .paid-facts dd { font-weight: 600; color: #2B1B18; }
+.wk-market.pricing-page .plan-card > .pricing-note:last-of-type { margin: 4px 0 8px; font-size: .84rem; }
+.wk-market.pricing-page .plan-card .btn { min-height: 52px; justify-content: center; }
+.wk-market.pricing-page .plan-wrap > .pricing-note { text-align: center; }
+
+/* shared features */
+.wk-market.pricing-page .paid-shared { padding: 32px 36px; border: 1px solid #DCCDBB; background: #FFFDF9; border-radius: 20px; }
+.wk-market.pricing-page .paid-shared .inc { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 20px; max-width: none; }
+.wk-market.pricing-page .paid-shared .inc li, .wk-market.pricing-page .access-card .inc li { align-items: center; padding: 12px 14px; border-radius: 12px; background: #F5EDE0; font-size: .92rem; font-weight: 500; }
+.wk-market.pricing-page .inc li .ico { width: 18px; height: 18px; color: #2F6B3A; }
+
+/* demo / free */
+.wk-market.pricing-page .access-grid { gap: 28px; }
+.wk-market.pricing-page .access-card { padding: 32px; border: 1px solid #DCCDBB; border-radius: 20px; background: #FFFDF9; gap: 14px; }
+.wk-market.pricing-page .access-card[data-access="free"] { border: 2px solid #6B2119; }
+.wk-market.pricing-page .access-card .eyebrow { font: 600 .72rem/1 "Jost", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #8A5A1F; }
+.wk-market.pricing-page .access-card h3 { font-size: 1.7rem; }
+.wk-market.pricing-page .access-card .inc { grid-template-columns: 1fr 1fr; gap: 10px; max-width: none; margin: 4px 0; width: 100%; }
+.wk-market.pricing-page .access-card .btn { min-height: 52px; }
+
+/* comparison */
+.wk-market.pricing-page .pricing-details { padding: 0; overflow: hidden; border: 1px solid #DCCDBB; border-radius: 20px; background: #FFFDF9; }
+.wk-market.pricing-page .pricing-details > summary { display: flex; align-items: center; justify-content: space-between; padding: 20px 28px; font: 600 1.05rem "Plus Jakarta Sans", sans-serif; color: #6B2119; list-style: none; }
+.wk-market.pricing-page .pricing-details > summary::-webkit-details-marker { display: none; }
+.wk-market.pricing-page .pricing-details > summary::after { content: "+"; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #F5EDE0; font-size: 1.3rem; line-height: 1; transition: transform .25s; }
+.wk-market.pricing-page .pricing-details[open] > summary::after { content: "−"; }
+.wk-market.pricing-page .pricing-comparison { padding: 0 28px 12px; }
+.wk-market.pricing-page .pricing-comparison-row { grid-template-columns: minmax(0, 1.1fr) minmax(0, 3fr); padding: 16px 0; }
+.wk-market.pricing-page .pricing-comparison-row:nth-child(even) { background: transparent; }
+.wk-market.pricing-page .pricing-comparison-row h3 { font-weight: 600; color: #2B1B18; }
+.wk-market.pricing-page .pricing-comparison-row dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wk-market.pricing-page .pricing-comparison-row dl > div { padding: 10px 14px; border-radius: 10px; background: #F8F1E6; }
+.wk-market.pricing-page .pricing-comparison-row dl > div[data-plan="foto"] { background: #F3E4DF; }
+.wk-market.pricing-page .pricing-comparison-row dt { margin: 0 0 4px; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+.wk-market.pricing-page .pricing-comparison-row dd { margin: 0; font-weight: 600; }
+.wk-market.pricing-page .inc-h { margin: 44px 0 16px; text-align: left; font: 500 1.5rem "Warkah Display", Georgia, serif; color: #2B1B18; }
+.wk-market.pricing-page section > .site-wrap > .inc { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; margin: 0; gap: 12px; }
+.wk-market.pricing-page section > .site-wrap > .inc li { padding: 14px 16px; border: 1px solid #E6DACB; border-radius: 12px; background: #FFFDF9; font-weight: 500; }
+
+/* payment */
+.wk-market.pricing-page .pricing-upgrade { max-width: 56rem; margin: 0 0 12px; padding: 16px 20px; border-left: 3px solid #B98A3E; border-radius: 0 12px 12px 0; background: #FFFDF9; color: #3E2E28; }
+.wk-market.pricing-page .wk-market-note { margin: 0 0 28px; font-size: .84rem; color: #71604F; }
+.wk-market.pricing-page .pz { max-width: none; margin: 0; }
+.wk-market.pricing-page .pz-panel { border-radius: 20px; padding: 32px; background: #FFFDF9; }
+
+/* faq */
+.wk-market.pricing-page .faq2 { max-width: 900px; }
+
+@media (max-width: 960px) {
+  .wk-market.pricing-page .paid-shared .inc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wk-market.pricing-page section > .site-wrap > .inc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .wk-market.pricing-page .site-wrap { padding-inline: 16px; margin-inline: 0; width: auto; }
+  .wk-market.pricing-page .plan-card { padding: 26px 22px; }
+  .wk-market.pricing-page .paid-shared { padding: 22px 18px; }
+  .wk-market.pricing-page .paid-shared .inc, .wk-market.pricing-page section > .site-wrap > .inc, .wk-market.pricing-page .access-card .inc { grid-template-columns: minmax(0, 1fr); }
+  .wk-market.pricing-page .access-card { padding: 24px 20px; }
+  .wk-market.pricing-page .pricing-details > summary { padding: 16px 18px; }
+  .wk-market.pricing-page .pricing-comparison { padding: 0 18px 8px; }
+  .wk-market.pricing-page .pricing-comparison-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .wk-market.pricing-page .pricing-comparison-row dl { grid-template-columns: minmax(0, 1fr); }
+  .wk-market.pricing-page .pz-panel { padding: 22px 18px; }
+}
