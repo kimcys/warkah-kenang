@@ -34,14 +34,17 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
   const gridCells = h('div', { class: 'wk-capture-grid-cells', 'aria-hidden': 'true' });
   const photo = h('img', { alt: t('Gambar dalam draf'), hidden: true });
   const overlay = h('div', { class: 'wk-capture-overlay', 'aria-hidden': 'true' });
-  const mat = h('div', { class: 'wk-capture-mat' }, h('div', { class: 'wk-capture-media' }, gridCells, liveCell, photo, overlay), h('div', { class: 'wk-capture-footer' }));
+  const pills = h('div', { class: 'wk-capture-pills' });
+  const mat = h('div', { class: 'wk-capture-mat' }, h('div', { class: 'wk-capture-media' }, gridCells, liveCell, photo, overlay, pills), h('div', { class: 'wk-capture-footer' }));
   const result = h('div', { class: 'wk-capture-result', hidden: true });
   const counter = h('div', { class: 'wk-capture-count', hidden: true, 'aria-live': 'assertive' });
   const status = h('div', { class: 'wk-capture-status', role: 'status' });
   const stageLabel = h('span', { class: 'wk-capture-tag' });
   const clock = h('span', { class: 'wk-capture-clock', 'aria-live': 'off' });
+  const timerPill = h('span', { class: 'wk-capture-tag wk-capture-timer', hidden: true }, icon('clock'), h('b', {}));
+  pills.append(stageLabel, timerPill);
   const flash = h('i', { class: 'wk-capture-flash', 'aria-hidden': 'true' });
-  const cameraStage = h('div', { class: 'wk-capture-stage' }, mat, result, flash, stageLabel, clock, counter, status);
+  const cameraStage = h('div', { class: 'wk-capture-stage' }, mat, result, flash, clock, counter, status);
   // restart a one-shot CSS animation (the flash, the print developing, the stage turning to another mode)
   const kick = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
   const modeIcons = { photo: 'camera', strip: 'strip', boomerang: 'boomerang', video: 'video' };
@@ -75,8 +78,11 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     const control=button(label,()=>openTool(key),{frame:'frame',layout:'strip',timer:'clock',look:'edit',more:'plus'}[key]);
     control.classList.add('wk-capture-tool');control.dataset.tool=key;control.setAttribute('aria-haspopup','dialog');return control;
   });rail.append(...panelButtons);
+  let railOpen=true;const railToggle=h('button',{type:'button',class:'wk-btn wk-capture-rail-toggle','aria-expanded':'true',onclick:()=>{railOpen=!railOpen;rail.dataset.open=String(railOpen);paintToggle();}});
+  const paintToggle=()=>{railToggle.setAttribute('aria-expanded',String(railOpen));railToggle.replaceChildren(icon('arrow'),t(railOpen?'Tutup':'Pilihan'));};
+  rail.dataset.open='true';paintToggle();rail.append(railToggle);
   const close=button('Kembali',()=>interrupt(onBack),'close');close.classList.add('wk-capture-close');
-  const settings=button('Pilihan kamera',()=>openTool('more'),'plus');settings.classList.add('wk-capture-settings');settings.setAttribute('aria-haspopup','dialog');
+  const settings=button('Pilihan kamera',()=>openTool('more'),'more');settings.classList.add('wk-capture-settings');settings.setAttribute('aria-haspopup','dialog');
   const top=h('header',{class:'wk-capture-header'},close,h('div',{class:'wk-capture-event'},h('h1',{},`${event.couple.first} & ${event.couple.second}`),h('p',{},[event.name,event.dateLabel].filter(Boolean).join(' · '))),settings);
   cameraStage.append(top,rail,tray,h('div',{class:'wk-capture-controls'},gallery,shutter,flip));
   const main = h('div', { class: 'wk-capture-main', id:'capture-panel', role:'tabpanel' }, cameraStage, modeBar, hint);
@@ -97,10 +103,15 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
       root.style.setProperty('--wk-capture-rail',`${probe.offsetHeight}px`);probe.remove();railMeasure=metric;
     }
     const media=mat.querySelector('.wk-capture-media');
-    if(state.type!=='strip'||!grid){media.style.width='';media.style.height='';return;}
     const css=getComputedStyle(mat),w=Math.max(1,mat.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)),height=Math.max(1,mat.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom));
+    if(state.type!=='strip'||!grid){
+      const vw=video.videoWidth,vh=video.videoHeight;
+      if(vw&&vh){const k=Math.min(w/vw,height/vh);media.style.width=`${Math.floor(vw*k)}px`;media.style.height=`${Math.floor(vh*k)}px`;}else{media.style.width='';media.style.height='';}
+      return;
+    }
     const scale=Math.min(w/grid.width,height/grid.height);media.style.width=`${grid.width*scale}px`;media.style.height=`${grid.height*scale}px`;
   }
+  video.addEventListener('loadedmetadata',()=>fitGrid());video.addEventListener('resize',()=>fitGrid());
   const resizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(fitGrid):null;
   resizeObserver?.observe(mat);resizeObserver?.observe(top);resizeObserver?.observe(rail);if(!resizeObserver)window.addEventListener('resize',fitGrid);
   function button(label, action, ico) { return h('button', { type:'button', class:'wk-btn', 'aria-label':t(label), onclick:action }, ico ? icon(ico) : null, t(label)); }
@@ -183,7 +194,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
           op.kind='recording';stage='recording';clock.textContent=mode==='video'?`0 / ${event.videoMaxSeconds||15}s`:t('Merakam…');paint();
           if (mode==='video') {
             speech=listen();
-            const rec=startRecording(video.srcObject,{signal:op.signal,maxSeconds:event.videoMaxSeconds||15,onTick:s=>{if(op.valid()&&!disposed)clock.textContent=`${s.toFixed(1)} / ${event.videoMaxSeconds||15}s`;}});
+            const rec=startRecording(video.srcObject,{signal:op.signal,maxSeconds:event.videoMaxSeconds||15,onTick:s=>{if(op.valid()&&!disposed){clock.textContent=`${s.toFixed(1)} / ${event.videoMaxSeconds||15}s`;shutter.style.setProperty('--p',String(Math.min(1,s/(event.videoMaxSeconds||15))));}}});
             op.stop=rec.stop;const result=await rec.done;
             if(!op.valid()||disposed)return;state.blob=result.blob;state.captions=speech.stop();speech=null;
           } else {
@@ -225,6 +236,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     tray.replaceChildren(...slots.map((shot,i)=>h('span',{class:'wk-capture-shot'+(i===active?' active':''),'data-shot-id':shot?.id||'','aria-label':t('Gambar {i}',{i:i+1})},shot?h('img',{src:shot.url,alt:''}):String(i+1))));tray.hidden=mode!=='strip';fitGrid();
 
     stageLabel.textContent=`${mode==='strip'&&active>=0?t('Gambar {i} / {n}',{i:active+1,n:state.stripCount}):t(labels[mode])} · ${t(FRAME_NAMES[state.frame]||'Tiada')}`;
+    timerPill.hidden=!state.timer;timerPill.lastChild.textContent=`${state.timer}s`;if(stage!=='recording')shutter.style.removeProperty('--p');
     clock.hidden=!['recording','encoding'].includes(stage);if(stage==='encoding')clock.textContent=t('Menyediakan klip…');
     const message=error|| (stage==='permission'?t(micNeeded?'Menyediakan kamera dan mikrofon…':'Menyediakan kamera…'):stage==='encoding'?t('Menyediakan klip…'):'');
     status.replaceChildren(...[message?h('p',{},message):null,error?button('Cuba lagi',()=>connect()):null].filter(Boolean));status.hidden=!message;
