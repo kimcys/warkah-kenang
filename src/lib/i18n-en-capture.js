@@ -45,5 +45,8 @@ export default {
   'Ambil gambar. Menukar bingkai tidak memadam draf.':'Take a photo. Changing the frame keeps your draft.',
   'Gambar sedia ada dikekalkan. Pilih bilangan sekurang-kurangnya jumlah gambar yang diambil.':'Existing photos are kept. Choose at least the number already taken.',
   'Main / Henti':'Play / Pause',
+  'Hanya bingkai yang dibenarkan pasangan disenaraikan, mengikut susunan mereka. Gambar anda kekal jika bingkai ditukar.':'Only frames the couple enabled are listed, in their order. Your photo stays if you change the frame.',
+  'Draf dalam lawatan ini':'Drafts in this visit',
+  'Tiada lagi':'None yet',
   'Gambar tidak dapat dibaca. Pilih gambar lain.':'This photo could not be read. Choose another photo.'
 };

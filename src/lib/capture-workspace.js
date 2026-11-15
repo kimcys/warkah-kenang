@@ -3,7 +3,7 @@ import { h, icon } from './dom.js';
 import { t, langSwitch } from './i18n.js';
 import { soundSwitch, play } from './sound.js';
 import { uiDialog } from './ui.js';
-import { FRAME_NAMES, framesFor, isStripFrame } from './frame-list.js';
+import { FRAME_NAMES, FRAME_BLURBS, framesFor, isStripFrame } from './frame-list.js';
 import { stripVars } from './strip-styles.js';
 import { layoutFor, layoutsFor } from './strip-layouts.js';
 import { memoryCard } from './memory-card.js';
@@ -186,8 +186,12 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     if(mode!=='strip') for(const label of ['Bilangan gambar','Susun atur']) context.append(h('label',{class:'wk-capture-reserved','aria-hidden':'true'},t(label),h('select',{disabled:true,tabindex:-1},h('option',{},'—'))));
     const timer=button('Pemasa',()=>{const choices=clip?[0,3,5]:[0,3,5,10];state.timer=choices[(choices.indexOf(state.timer)+1)%choices.length];save();paint();},'timer');timer.textContent=`${t('Pemasa')} · ${state.timer?`${state.timer}s`:t('Tiada')}`;timer.disabled=busy;
     const group=button('Kumpulan',()=>{state.group=!state.group;if(state.group&&state.timer<5)state.timer=clip?5:10;save();paint();},'users');group.setAttribute('aria-pressed',String(Boolean(state.group)));group.disabled=busy;
-    const toolNodes=[mode==='strip'?button('Sunting jalur',()=>interrupt(()=>onEditStrip?.())):null,h('h2',{},t('Pilihan kamera')),h('div',{class:'wk-capture-options'},timer,group),h('p',{},t('Draf disimpan dalam lawatan ini. Muat semula atau tutup halaman akan membuang draf yang belum dihantar.')),
-      ...CAPTURE_MODES.filter(id=>hasDraft(session.drafts[id])).map(id=>h('div',{class:'wk-capture-draft'},h('span',{},t(labels[id])),button(id===mode?'Buang draf':'Buka draf',()=>interrupt(()=>id===mode?discard():switchMode(id))))),
+    // desktop: the frames as a list of cards with a swatch and a few words (as on the capture board); a phone keeps the compact selector in the context row
+    const frameList=h('div',{class:'wk-capture-frames',role:'radiogroup','aria-label':t(mode==='strip'?'Kertas jalur':'Bingkai kenangan')},options.map(id=>h('button',{type:'button',class:'wk-capture-frame'+(id===state.frame?' on':''),role:'radio','aria-checked':String(id===state.frame),disabled:busy,'aria-label':t(FRAME_NAMES[id]),onclick:()=>{if(id===state.frame)return;state.frame=id;save();paint();}},
+      h('span',{class:'wk-capture-sw','data-frame':id,'aria-hidden':'true'}),h('span',{class:'wk-capture-fn'},h('strong',{},t(FRAME_NAMES[id])),FRAME_BLURBS[id]?h('small',{},t(FRAME_BLURBS[id])):null))));
+    const toolNodes=[mode==='strip'?button('Sunting jalur',()=>interrupt(()=>onEditStrip?.())):null,h('h2',{},t('Pilihan kamera')),h('p',{class:'wk-capture-eyebrow'},t(mode==='strip'?'Kertas jalur':'Bingkai kenangan')),frameList,h('p',{class:'wk-capture-note'},t('Hanya bingkai yang dibenarkan pasangan disenaraikan, mengikut susunan mereka. Gambar anda kekal jika bingkai ditukar.')),h('div',{class:'wk-capture-options'},timer,group),h('p',{},t('Draf disimpan dalam lawatan ini. Muat semula atau tutup halaman akan membuang draf yang belum dihantar.')),
+      h('p',{class:'wk-capture-eyebrow'},t('Draf dalam lawatan ini')),
+      ...CAPTURE_MODES.filter(id=>available(id)).map(id=>h('div',{class:'wk-capture-draft'},h('span',{},t(labels[id])),hasDraft(session.drafts[id])?button(id===mode?'Buang draf':'Buka draf',()=>interrupt(()=>id===mode?discard():switchMode(id))):h('span',{class:'wk-capture-none'},t('Tiada lagi')))),
       h('div',{class:'wk-capture-secondary'},button('Tulis ucapan',()=>interrupt(onWish),'pen'),button('Nota suara',()=>interrupt(onVoice),'mic')),
       done&&clip?button('Main / Henti',()=>{if(card?.media?.paused)card.media.play().catch(()=>{});else card?.pause();}):null];
     tools.replaceChildren(...toolNodes.filter(Boolean));
