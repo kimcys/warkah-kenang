@@ -21,8 +21,8 @@ describe.each(["privacy", "terms"] as const)("%s text", (kind) => {
     expect(en.sections.map((s) => (s.p?.length ?? 0) + (s.ul?.length ?? 0))).toEqual(ms.sections.map((s) => (s.p?.length ?? 0) + (s.ul?.length ?? 0)));
   });
   it("tells people how to reach us", () => {
-    expect(allText(ms)).toMatch(/017-265 5375/);
-    expect(allText(en)).toMatch(/017-265 5375/);
+    expect(allText(ms)).toMatch(/hello@warkah\.com\.my/);
+    expect(allText(en)).toMatch(/hello@warkah\.com\.my/);
   });
 });
 

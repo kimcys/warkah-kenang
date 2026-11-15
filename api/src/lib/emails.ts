@@ -43,7 +43,7 @@ function layout(preheader: string, body: string, origin = BRAND_ORIGIN): string 
     `<tr><td style="padding:8px 40px 32px;font-family:${SERIF};font-size:15px;line-height:22px;color:#2B1B18">Yang benar,<br><span style="font-style:italic;color:#6B2119">Pasukan Warkah Kenang</span></td></tr>` +
     `<tr><td bgcolor="#F7F1E7" style="background:#F7F1E7;border-top:1px solid #E0D4C0;padding:22px 40px;font-family:${SANS};font-size:12px;line-height:18px;color:#6B5A50" align="center">` +
     `<div style="font-family:${SERIF};font-size:13px;letter-spacing:2px;color:#6B2119;text-transform:uppercase;margin-bottom:8px">Warkah Kenang</div>` +
-    `Pertanyaan? WhatsApp 017-265 5375 &middot; <a href="${base}" style="color:#6B2119;text-decoration:underline">${escapeHtml(base.replace(/^https?:\/\//, ""))}</a><br>` +
+    `Pertanyaan? <a href="mailto:hello@warkah.com.my" style="color:#6B2119;text-decoration:underline">hello@warkah.com.my</a> &middot; <a href="${base}" style="color:#6B2119;text-decoration:underline">${escapeHtml(base.replace(/^https?:\/\//, ""))}</a><br>` +
     `E-mel ini dihantar secara automatik oleh Warkah Kenang. / This email was sent automatically by Warkah Kenang.` +
     `</td></tr></table></td></tr></table></body></html>`
   );
@@ -64,7 +64,7 @@ export function otpEmail(code: string, minutes: number): Content {
     `Kami menerima permintaan log masuk ke akaun Warkah Kenang anda. Kod pengesahan anda: ${code}\nSah selama ${minutes} minit. Jangan kongsi kod ini.\n\n` +
     `Your sign-in code: ${code}\nValid for ${minutes} minutes. Do not share it.\n\n` +
     `Jika anda tidak memintanya, abaikan e-mel ini. / If you did not request this, ignore this email.\n\n` +
-    `Yang benar,\nPasukan Warkah Kenang\nWhatsApp 017-265 5375`;
+    `Yang benar,\nPasukan Warkah Kenang\nhello@warkah.com.my`;
   const codeBox =
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 18px"><tr><td align="center" bgcolor="#FBF7F0" style="background:#FBF7F0;border:1px solid #B98A3E;padding:20px 12px">` +
     `<div style="font-family:${SANS};font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#6B5A50;margin-bottom:8px">Kod pengesahan / Verification code</div>` +

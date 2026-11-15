@@ -95,7 +95,7 @@ export function siteFooter({ go, rerender }) {
       h("div", {}, h("strong", {}, t("Laman")),
         link(go, "/", t("Utama")), link(go, "/harga", t("Harga")), link(go, "/privasi", t("Notis Privasi")), link(go, "/terma", t("Terma Perkhidmatan")), h("a", { href: "/demo?welcome", target: "_blank", rel: "noopener" }, t("Cuba demo"), " ↗"), link(go, "/app?intent=signin", t("Log masuk pasangan"))),
       h("div", {}, h("strong", {}, t("Hubungi kami")),
-        h("a", { href: whatsappLink("Salam, saya mahu tanya tentang Warkah Kenang."), target: "_blank", rel: "noopener" }, `WhatsApp ${phoneLabel}`),
+        h("a", { href: "mailto:hello@warkah.com.my" }, "hello@warkah.com.my"),
         h("p", { class: "fine" }, t("Pembayaran melalui WhatsApp dan pindahan bank buat masa ini. Kami aktifkan pakej anda selepas pembayaran diterima.")))));
 }
 
