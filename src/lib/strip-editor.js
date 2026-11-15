@@ -3,12 +3,13 @@ import {t,langSwitch} from './i18n.js';
 import {uiDialog} from './ui.js';
 import {stripModel} from './strip-draft.js';
 import {stripRenderer} from './strip-renderer.js';
-import {layoutsFor} from './strip-layouts.js';
+import {layoutsFor,layoutFor,stripGeometry} from './strip-layouts.js';
+import {stripStyle} from './strip-styles.js';
 import {FRAME_NAMES,framesFor,isStripFrame} from './frame-list.js';
 import {looks,shrink} from './frames.js';
 export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,onSend,onLanguage,onReview,failure,initialCount,canLook=true,canName=true}){
  const model=stripModel(draft,max),root=h('section',{class:'wk-ui wk-strip-editor','data-event-theme':''});
- let disposed=false,review=false,renderState='preparing',finalBlob=null,dialog=null,fileRevision=0,selectedCell=0,reading=false;
+ let disposed=false,controlTab='count',review=false,renderState='preparing',finalBlob=null,dialog=null,fileRevision=0,selectedCell=0,reading=false;
  const cleanups=new Set();
  const button=(label,action,props={})=>h('button',{type:'button',class:'wk-btn',onclick:action,...props},t(label));
  const canvasHost=h('div',{class:'wk-strip-canvas',role:'img','aria-label':t('Pratonton jalur')});
@@ -65,10 +66,29 @@ export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,
   const field=(label,select)=>h('label',{},t(label),select);
   const select=(label,value,options,change)=>h('select',{'aria-label':t(label),'data-focus':label,onchange:e=>change(e.target.value)},options.map(([id,text])=>h('option',{value:id,selected:String(id)===String(value)},text)));
   const paperIds=framesFor(event).filter(isStripFrame);
-  controls.replaceChildren(...[field('Bilangan gambar',select('Bilangan gambar',draft.stripCount,Array.from({length:max},(_,i)=>[i+1,String(i+1)]),value=>count(Number(value)))),
-   field('Susun atur',select('Susun atur',draft.stripLayout,layoutsFor(draft.stripCount).map(l=>[l.id,`${l.id} · ${t(l.name)}`]),value=>mutate(()=>model.set('stripLayout',value)))),
-   field('Kertas jalur',select('Kertas jalur',draft.frame,paperIds.map(id=>[id,t(FRAME_NAMES[id])]),value=>mutate(()=>model.set('frame',value)))),
-   canLook?field('Rupa',select('Rupa',draft.look||'none',looks(),value=>mutate(()=>model.set('look',value)))):null,
+  const theme=event.theme||{};
+  // 1. number of photos: six round buttons
+  const countGroup=h('div',{class:'wk-strip-group','data-g':'count'},h('h2',{},t('Bilangan gambar')),
+   h('div',{class:'wk-strip-count',role:'radiogroup','aria-label':t('Bilangan gambar')},...Array.from({length:max},(_,i)=>h('button',{type:'button',role:'radio','aria-checked':String(draft.stripCount===i+1),class:'wk-strip-n','data-focus':`count-${i+1}`,onclick:()=>count(i+1)},String(i+1)))),
+   h('p',{class:'wk-strip-note'},t('Lebih banyak gambar menambah ruang kosong untuk diisi. Kurang gambar tidak memadam: gambar lebihan diketepikan dahulu.')));
+  // 2. layout: small pictures of each layout that use the guest's own photos, in their order
+  const currentLayout=layoutFor(draft.stripCount,draft.stripLayout);
+  const layoutThumb=l=>{const g=stripGeometry(l,{width:1000,pad:0,gap:24});return h('span',{class:'wk-strip-lt',style:`aspect-ratio:${g.areaW/g.areaH};--sp:${stripStyle(draft.frame,theme).paper}`,'aria-hidden':'true'},...g.cells.map((c,i)=>{const shot=model.edit.slots[i];const url=shot?.url||shot?.src;return h('i',{style:`left:${c.x/g.areaW*100}%;top:${c.y/g.areaH*100}%;width:${c.w/g.areaW*100}%;height:${c.h/g.areaH*100}%;${url?`background-image:url("${url}")`:''}`});}));};
+  const layoutGroup=h('div',{class:'wk-strip-group','data-g':'layout'},h('h2',{},t('Susun atur')),
+   h('div',{class:'wk-strip-layouts',role:'radiogroup','aria-label':t('Susun atur')},...layoutsFor(draft.stripCount).map(l=>h('button',{type:'button',role:'radio','aria-checked':String(currentLayout.id===l.id),class:'wk-strip-lay','data-focus':`layout-${l.id}`,onclick:()=>{if(currentLayout.id!==l.id)mutate(()=>model.set('stripLayout',l.id));}},layoutThumb(l),h('strong',{},t(l.name))))),
+   h('p',{class:'wk-strip-note'},t('Susun atur menunjukkan gambar anda mengikut susunan semasa.')));
+  // 3. frame and paper: six papers in the row (the chosen one is always among them) and the rest in a sheet
+  const paperCard=(id,after)=>h('button',{type:'button',role:'radio','aria-checked':String(draft.frame===id),class:'wk-strip-paper','data-focus':`paper-${id}`,onclick:()=>{if(draft.frame!==id)mutate(()=>model.set('frame',id));after?.();}},h('i',{style:`background:${stripStyle(id,theme).paper}`,'aria-hidden':'true'}),h('span',{},t(FRAME_NAMES[id])));
+  const inline=paperIds.slice(0,6);if(!inline.includes(draft.frame)&&paperIds.includes(draft.frame))inline[5]=draft.frame;
+  const morePapers=()=>{const close=button('Tutup',()=>dialog.close('cancel'));showDialog('Semua kertas jalur',h('div',{class:'wk-strip-papers wk-strip-papers-all',role:'radiogroup','aria-label':t('Kertas jalur')},...paperIds.map(id=>paperCard(id,()=>dialog?.close('confirm')))),[close],()=>paint());};
+  const paperGroup=h('div',{class:'wk-strip-group','data-g':'paper'},h('h2',{},t('Bingkai & kertas')),
+   h('div',{class:'wk-strip-papers',role:'radiogroup','aria-label':t('Kertas jalur')},...inline.map(id=>paperCard(id))),
+   paperIds.length>6?h('button',{type:'button',class:'wk-btn wk-strip-more','data-focus':'more-papers',onclick:morePapers},t('Lagi kertas ({n})',{n:paperIds.length})):null,
+   h('p',{class:'wk-strip-note'},t('Menukar kertas atau susun atur mengekalkan gambar, susunan dan kapsyen anda.')));
+  const tabBtn=(id,label)=>h('button',{type:'button',role:'tab','aria-selected':String(controlTab===id),class:'wk-strip-ctab','data-focus':`ctab-${id}`,onclick:()=>{controlTab=id;paint();}},t(label));
+  root.dataset.ctab=controlTab;
+  controls.replaceChildren(...[h('div',{class:'wk-strip-ctabs',role:'tablist','aria-label':t('Kawalan jalur')},tabBtn('count','Bilangan gambar'),tabBtn('layout','Susun atur'),tabBtn('paper','Bingkai & kertas')),countGroup,layoutGroup,paperGroup,
+   canLook?h('div',{class:'wk-strip-group wk-strip-extra'},field('Rupa',select('Rupa',draft.look||'none',looks(),value=>mutate(()=>model.set('look',value))))):null,
    canName?h('label',{class:'wk-strip-check'},h('input',{type:'checkbox',checked:draft.onPhoto,'data-focus':'onPhoto',onchange:e=>mutate(()=>model.set('onPhoto',e.target.checked))}),t('Letak nama saya pada gambar')):null,
    button('Buat asal',()=>{fileRevision++;reading=false;mutate(()=>model.undo());},{disabled:!model.edit.history.length,'data-focus':'undo'})].filter(Boolean));
   selectedCell=Math.min(selectedCell,model.edit.slots.length-1);

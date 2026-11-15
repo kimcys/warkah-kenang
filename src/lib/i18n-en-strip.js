@@ -21,5 +21,13 @@ export default {
  'Diketepikan · tidak dihantar':'Set aside · not sent',
  'Gambar diketepikan':'Photo set aside', 'Letak semula':'Put back',
  'Buang daripada draf':'Remove from draft',
- '{done} daripada {n} gambar · satu jalur ialah satu kenangan':'{done} of {n} photos · one strip is one memory'
+ '{done} daripada {n} gambar · satu jalur ialah satu kenangan':'{done} of {n} photos · one strip is one memory',
+  'Lebih banyak gambar menambah ruang kosong untuk diisi. Kurang gambar tidak memadam: gambar lebihan diketepikan dahulu.':'More photos add empty spaces to fill. Fewer photos never delete: extra photos are set aside first.',
+  'Susun atur menunjukkan gambar anda mengikut susunan semasa.':'Layouts show your photos in their current order.',
+  'Menukar kertas atau susun atur mengekalkan gambar, susunan dan kapsyen anda.':'Changing paper or layout keeps your photos, their order and your caption.',
+  'Bingkai & kertas':'Frame & paper',
+  'Lagi kertas ({n})':'More papers ({n})',
+  'Semua kertas jalur':'All strip papers',
+  'Kawalan jalur':'Strip controls',
+  'Tutup':'Close'
 };
