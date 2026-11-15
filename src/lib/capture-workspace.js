@@ -33,7 +33,13 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
   const status = h('div', { class: 'wk-capture-status', role: 'status' });
   const stageLabel = h('span', { class: 'wk-capture-tag' });
   const clock = h('span', { class: 'wk-capture-clock', 'aria-live': 'off' });
-  const cameraStage = h('div', { class: 'wk-capture-stage' }, mat, result, stageLabel, clock, counter, status);
+  const flash = h('i', { class: 'wk-capture-flash', 'aria-hidden': 'true' });
+  const cameraStage = h('div', { class: 'wk-capture-stage' }, mat, result, flash, stageLabel, clock, counter, status);
+  // restart a one-shot CSS animation (the flash, the print developing, the stage turning to another mode)
+  const kick = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  const modeIcons = { photo: 'camera', strip: 'strip', boomerang: 'boomerang', video: 'video' };
+  let lastFrame = '', lastShots = 0;
+  new MutationObserver(() => { if (!counter.hidden && counter.textContent) kick(counter, 'tick'); }).observe(counter, { childList: true, characterData: true, subtree: true });
   const tray = h('div', { class: 'wk-capture-shots', 'aria-label': t('Gambar dalam draf') });
   const context = h('div', { class: 'wk-capture-context' });
   const hint = h('p', { class: 'wk-capture-hint', role: 'status' });
@@ -107,7 +113,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
   }
   async function switchMode(next) {
     if (disposed || state.type===next || !allowed(next)) return;
-    save(); operations.cancel(); restoreDraft(session,next,frames(next)[0] || 'none'); error=''; stage=''; paint(); await connect();
+    save(); operations.cancel(); restoreDraft(session,next,frames(next)[0] || 'none'); error=''; stage=''; lastFrame=''; lastShots=current().shots.length; paint(); kick(cameraStage,'swap'); await connect();
   }
   async function discard() {
     if (await ask('Buang draf ini?', [['continue','Simpan draf'],['discard','Buang draf']]) !== 'discard' || disposed) return;
@@ -131,7 +137,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
           const canvas=Object.assign(document.createElement('canvas'),{width:video.videoWidth,height:video.videoHeight}),ctx=canvas.getContext('2d');
           if (!canvas.width || !canvas.height) throw new Error('Camera not ready');
           if(state.facing==='user'){ctx.translate(canvas.width,0);ctx.scale(-1,1);} ctx.drawImage(video,0,0);
-          const url=canvas.toDataURL('image/jpeg',.9); if(onCaptured?.(url)) return; state.photos.push(url); state.clientId=null; state.presentationId=null; save(); op.saved=true; play('shutter');
+          const url=canvas.toDataURL('image/jpeg',.9); if(onCaptured?.(url)) return; state.photos.push(url); state.clientId=null; state.presentationId=null; save(); op.saved=true; play('shutter'); kick(flash,'go'); kick(mat,'develop');
         } else {
           op.kind='recording';stage='recording';clock.textContent=mode==='video'?`0 / ${event.videoMaxSeconds||15}s`:t('Merakam…');paint();
           if (mode==='video') {
@@ -157,7 +163,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     const mode=state.type,draft=current(),busy=Boolean(operations.current),done=complete();
     root.dataset.mode=mode;root.dataset.operation=operations.current?.kind || 'idle';
     main.setAttribute('aria-labelledby',`capture-mode-${mode}`);
-    tabs.forEach((tab,i)=>{const id=CAPTURE_MODES[i];tab.setAttribute('aria-selected',String(id===mode));tab.setAttribute('aria-disabled',String(!allowed(id)));tab.tabIndex=id===mode?0:-1;tab.textContent=t(labels[id])+(hasDraft(session.drafts[id])?' •':'');tab.setAttribute('aria-label',t(labels[id])+(hasDraft(session.drafts[id])?` · ${t('Draf disimpan dalam lawatan ini')}`:''));});
+    tabs.forEach((tab,i)=>{const id=CAPTURE_MODES[i];tab.setAttribute('aria-selected',String(id===mode));tab.setAttribute('aria-disabled',String(!allowed(id)));tab.tabIndex=id===mode?0:-1;tab.replaceChildren(...[icon(modeIcons[id]),h('span',{},t(labels[id])),hasDraft(session.drafts[id])?h('i',{class:'wk-capture-dot','aria-hidden':'true'}):null].filter(Boolean));tab.setAttribute('aria-label',t(labels[id])+(hasDraft(session.drafts[id])?` · ${t('Draf disimpan dalam lawatan ini')}`:''));});
     card?.dispose();card=null;if(clipUrl){URL.revokeObjectURL(clipUrl);clipUrl='';}result.replaceChildren();
     const clip=['video','boomerang'].includes(mode),last=draft.shots.at(-1);
     mat.hidden=clip&&done;result.hidden=!(clip&&done);
@@ -173,7 +179,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     const message=error|| (stage==='permission'?t(micNeeded?'Menyediakan kamera dan mikrofon…':'Menyediakan kamera…'):stage==='encoding'?t('Menyediakan klip…'):'');
     status.replaceChildren(...[message?h('p',{},message):null,error?button('Cuba lagi',()=>connect()):null].filter(Boolean));status.hidden=!message;
     const label=busy?(operations.current.kind==='countdown'?'Batal kira detik':operations.current.kind==='encoding'?'Menyediakan klip…':'Henti rakaman'):done?'Seterusnya':clip?'Mula rakam':'Ambil gambar';
-    shutter.textContent=t(label);shutter.setAttribute('aria-label',t(label));shutter.disabled=!allowed(mode)||(!ready&&!done)||stage==='permission'||stage==='encoding';
+    shutter.dataset.kind=busy?(operations.current.kind==='recording'?'stop':'busy'):done?'next':clip?'record':'photo';shutter.replaceChildren(h('i',{class:'wk-capture-core','aria-hidden':'true'}),...[h('span',{class:'wk-capture-shutter-label'},t(label)),done&&!busy?icon('arrow'):null].filter(Boolean));shutter.setAttribute('aria-label',t(label));shutter.title=t(label);shutter.disabled=!allowed(mode)||(!ready&&!done)||stage==='permission'||stage==='encoding';
     gallery.disabled=clip;gallery.title=clip?t('Import video dari galeri belum tersedia.'):'';flip.disabled=busy;gallery.setAttribute('aria-describedby','capture-hint');
     hint.id='capture-hint';hint.textContent=!available(mode)?t('Mod ini tidak tersedia untuk majlis ini.'):!allowed(mode)?t('Muat naik ditutup atau had kiriman dicapai.'):clip?t(done?'Draf klip disimpan. Semak sebelum menghantar.':mode==='boomerang'?'Boomerang tanpa bunyi. Tekan untuk rakam sekitar 1.5 saat.':'Video memerlukan mikrofon. Import video dari galeri belum tersedia.'):t(done?'Draf disimpan. Semak sebelum menghantar.':'Ambil gambar. Menukar bingkai tidak memadam draf.');
     const options=frames(mode),select=h('select',{'aria-label':t('Bingkai kenangan'),disabled:busy,onchange:e=>{state.frame=e.target.value;save();paint();}},options.map(id=>h('option',{value:id,selected:id===state.frame},t(FRAME_NAMES[id]))));
@@ -195,6 +201,8 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
       h('div',{class:'wk-capture-secondary'},button('Tulis ucapan',()=>interrupt(onWish),'pen'),button('Nota suara',()=>interrupt(onVoice),'mic')),
       done&&clip?button('Main / Henti',()=>{if(card?.media?.paused)card.media.play().catch(()=>{});else card?.pause();}):null];
     tools.replaceChildren(...toolNodes.filter(Boolean));
+    if(lastFrame&&lastFrame!==`${mode}:${state.frame}`)kick(mat,'reframe');lastFrame=`${mode}:${state.frame}`;
+    if(draft.shots.length>lastShots&&tray.lastElementChild)tray.lastElementChild.classList.add('fresh');lastShots=draft.shots.length;gallery.title=gallery.title||t('Muat naik gambar');flip.title=t('Tukar kamera');
     if (focusLabel && !focused.isConnected) [...root.querySelectorAll('[aria-label]')].find(el => el.getAttribute('aria-label') === focusLabel)?.focus({ preventScroll:true });
   }
   const refreshCapacity=async()=>{try{const value=await capacity?.();if(!disposed){limit=value;paint();}}catch{/* backend still enforces capacity */}};
