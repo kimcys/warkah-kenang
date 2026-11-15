@@ -1,6 +1,6 @@
 # Phone test checklist
 
-Address: **https://kenang.aimanhakimcy.com** (type the `https://`). Everything so far was tested in a desktop browser. Real phones are where camera, microphone, video, share sheets and weak
+Address: **https://kenang.warkah.com.my** (type the `https://`). Everything so far was tested in a desktop browser. Real phones are where camera, microphone, video, share sheets and weak
 signal behave differently, so this list is mostly about those.
 
 Tick as you go: `[ ]` not done, `[x]` works, `[!]` problem (write it down, see "How to report"). **Do the 20-minute smoke test first.** If any step in it fails, stop and tell me before doing the rest.
@@ -18,7 +18,7 @@ Tick as you go: `[ ]` not done, `[x]` works, `[!]` problem (write it down, see "
 Phone A, the couple:
 
 - [ ] 1. Open `/app`. A dark red sign-in screen with the title **Cipta kenangan majlis anda** and an email box.
-- [ ] 2. Enter the spare email, press **Hantar kod ke e-mel**. The code email arrives **in the inbox, not spam**, within about 2 minutes, from **Warkah Kenang** `hello@aimanhakimcy.com`, with the code in the subject.
+- [ ] 2. Enter the spare email, press **Hantar kod ke e-mel**. The code email arrives **in the inbox, not spam**, within about 2 minutes, from **Warkah Kenang** `hello@warkah.com.my`, with the code in the subject.
 - [ ] 3. Type the code, press **Log masuk**. The create form (**Majlis baharu**) opens.
 - [ ] 4. Fill in two names, pick a date with the phone's date picker, press **Cipta majlis**. The screen **Majlis anda sudah sedia** shows a QR code, a link, an event code and a hashtag.
 - [ ] 5. Press **Salin**. A "Pautan disalin" message appears, and pasting elsewhere gives the link.

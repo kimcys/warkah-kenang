@@ -4,7 +4,7 @@ compatibility_date = "2025-09-01"
 
 # The app's address. Cloudflare creates the DNS record and certificate for it (the zone is on this account). To move to another
 # domain later, change this and PUBLIC_ORIGIN below together.
-routes = [{ pattern = "warkah.com.my", custom_domain = true }]
+routes = [{ pattern = "kenang.warkah.com.my", custom_domain = true }]
 # One public address only: the app, its cookies, its emailed links and (later) CHIP's return URLs all use PUBLIC_ORIGIN, so the
 # *.workers.dev address and preview URLs are switched off. (Wrangler would turn them off anyway once a route is set.)
 workers_dev = false
@@ -22,7 +22,7 @@ bucket_name = "warkah-kenang-api-media"
 
 [vars]
 # Single place for the public hostname. Change this and the route below to move to the Warkah domain.
-PUBLIC_ORIGIN = "https://warkah.com.my"
+PUBLIC_ORIGIN = "https://kenang.warkah.com.my"
 
 # While online payment is off, couples are sent to this WhatsApp number to upgrade (digits only, with country code). Shown publicly in the app.
 CONTACT_WHATSAPP = "60172655375"

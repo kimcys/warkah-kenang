@@ -22,7 +22,7 @@ Source: `docs/Warkah Kenang final.zip` (Claude Design export, 700 files). The v2
 
 ## Decisions (confirmed by the user)
 
-1. **Demo couple date: 20.06.2026**, hashtag #AimanAlyana2026, real domain `kenang.aimanhakimcy.com` everywhere (the design's `warkah.web.app` is not used).
+1. **Demo couple date: 20.06.2026**, hashtag #AimanAlyana2026, real domain `kenang.warkah.com.my` everywhere (the design's `warkah.web.app` is not used).
 2. **Create wedding follows the design's one-question-at-a-time flow with today's fields**: both names (panggilan), event date (a native date input), venue (optional), event name, custom link (optional). No backend change.
 3. **Staff page keeps today's behaviour** this round: search by e-mel, link or id; e-mel only. No SMS, no phone or booking-code search.
 4. **Voice recording on laptops and phones.** Laptop uses the browser microphone with a permission prompt and a clear denied state, and the same 60 s limit. Needs a recording format that works in Safari (audio/mp4) and Chrome (audio/webm); server accepts both if it does not already (to check in Phase 7).

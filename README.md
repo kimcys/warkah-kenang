@@ -60,7 +60,7 @@ VITE_API=1 VITE_FIREBASE_API_KEY= VITE_FIREBASE_PROJECT_ID= VITE_MEDIA_UPLOAD_UR
 one origin, as they must in production (the API refuses cross-origin writes). Events in the API are signed in to with an emailed
 six-digit code; with `EMAIL_MODE=fake` the code is printed in the API terminal. Add `VITE_API=1` to `.env` to keep it on.
 
-Website photos at `/site` are proxied too. For a frontend-only preview, set `VITE_SITE_PHOTOS_PROXY=https://warkah.com.my`
+Website photos at `/site` are proxied too. For a frontend-only preview, set `VITE_SITE_PHOTOS_PROXY=https://kenang.warkah.com.my`
 to load public sample photos; API and guest uploads still use the local backend.
 
 Routes: `/app` (the couple creates a wedding and event, and upgrades at `/app/upgrade/<id>`; for now they pay by WhatsApp and an admin activates the package at `/app/admin`, see `docs/MANUAL-PAYMENTS.md`: new API only) · `/<slug>` landing · `/<slug>/create` · `/<slug>/wall` · `/<slug>/admin` (couple) · `/<slug>/report` (shareable summary).

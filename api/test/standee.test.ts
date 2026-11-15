@@ -43,12 +43,12 @@ import { printEnquiry } from "../../src/lib/standee.js";
 describe("printEnquiry", () => {
   const design = { ...defaultDesign(), template: "songket", size: "a4" };
   it("says what, how big, how many and where", () => {
-    const m = printEnquiry({ names: "Aiman & Alyana", design, qty: 25, url: "https://warkah.com.my/aiman-alyana" });
+    const m = printEnquiry({ names: "Aiman & Alyana", design, qty: 25, url: "https://kenang.warkah.com.my/aiman-alyana" });
     expect(m).toContain("Aiman & Alyana");
     expect(m).toContain("Songket");
     expect(m).toContain("A4");
     expect(m).toContain("kuantiti 25");
-    expect(m).toContain("https://warkah.com.my/aiman-alyana");
+    expect(m).toContain("https://kenang.warkah.com.my/aiman-alyana");
   });
   it("keeps the quantity sensible", () => {
     expect(printEnquiry({ names: "x", design, qty: 0, url: "u" })).toContain("kuantiti 1");

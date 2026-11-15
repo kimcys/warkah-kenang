@@ -45,7 +45,7 @@ is planted straight into the staging database with a ready-made session.
    cd api && npx wrangler deploy --var CHIP_ALLOW_TEST:true
    ```
 
-   `PUBLIC_ORIGIN` (already `https://kenang.aimanhakimcy.com`, a real reachable address) is where CHIP sends the couple back and calls for confirmation. `CHIP_ALLOW_TEST` lets a test-mode payment grant a package.
+   `PUBLIC_ORIGIN` (already `https://kenang.warkah.com.my`, a real reachable address) is where CHIP sends the couple back and calls for confirmation. `CHIP_ALLOW_TEST` lets a test-mode payment grant a package.
 
 2. Plant the test couple (prints a cookie valid for 2 hours; treat it like a password):
 

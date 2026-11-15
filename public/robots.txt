@@ -4,4 +4,4 @@ Disallow: /studio
 Disallow: /api/
 Disallow: /media/
 
-Sitemap: https://warkah.com.my/sitemap.xml
+Sitemap: https://kenang.warkah.com.my/sitemap.xml

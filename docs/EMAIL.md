@@ -1,7 +1,7 @@
 # Email (Resend)
 
-Status: **working against the live Resend service, from a verified domain (2026-10-27).** The domain `aimanhakimcy.com` is verified in Resend (DKIM at `resend._domainkey`,
-return-path at `send.`, both published in Cloudflare DNS) and staging sends sign-in codes from `Warkah Kenang <hello@aimanhakimcy.com>` with replies going to the admin's Gmail
+Status: **working against the live Resend service, from a verified domain (2026-10-27).** The domain `warkah.com.my` is verified in Resend (DKIM at `resend._domainkey`,
+return-path at `send.`, both published in Cloudflare DNS) and staging sends sign-in codes from `Warkah Kenang <hello@warkah.com.my>` with replies going to the admin's Gmail
 (`EMAIL_FROM` and `EMAIL_REPLY_TO` are secrets on the staging Worker). Resend accepted a sign-in code to a real address. It first went out from Resend's shared test sender
 (`onboarding@resend.dev`) and landed in spam, which is why the domain was verified. Not yet checked: where mail from the verified domain lands for other people's mailboxes, a DMARC
 record (none is published yet), and the daily reminder against live Resend.
@@ -34,7 +34,7 @@ package (upgrading really does lengthen the wall: memories get a new expiry). CH
 ## Setting it up
 
 1. Create a Resend account and **add and verify a sending domain** (Domains, then Add domain). Publish the DNS records Resend shows: SPF and DKIM
-   at least; add a DMARC record too. Wait until the domain says Verified. This needs the domain's DNS, so it depends on `aimanhakimcy.com` (or the Warkah
+   at least; add a DMARC record too. Wait until the domain says Verified. This needs the domain's DNS, so it depends on `warkah.com.my` (or the Warkah
    domain) being on Cloudflare.
 2. Create an API key with **Sending access** only (not Full access).
 3. Check it works, before it goes on the Worker:

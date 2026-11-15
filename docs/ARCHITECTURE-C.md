@@ -20,7 +20,7 @@ the UX in `docs/design/`.
 ## 2. Shape
 
 ```
-                 one origin, now https://kenang.aimanhakimcy.com (Warkah domain later)
+                 one origin, now https://kenang.warkah.com.my (Warkah domain later)
  Guest phone ──┐
  Couple (PWA) ─┼─►  Cloudflare Worker "kenang"
  Warkah staff ─┘      ├─ static assets   (Vite build: guest app + couple app)
@@ -153,14 +153,14 @@ Decided (2026-10-27):
 2. **Email: Resend.** Sender domain needs SPF and DKIM once the domain exists.
 3. **Guest URLs stay `/<slug>`.** Reserved slugs (`api`, `media`, `app`, `studio`, `w`, `join`, `assets`) are blocked at event creation.
 
-4. **Domain: park on `aimanhakimcy.com` for now** (staging and early use, e.g. `kenang.aimanhakimcy.com`). The Warkah
+4. **Domain: park on `warkah.com.my` for now** (staging and early use, e.g. `kenang.warkah.com.my`). The Warkah
    domain comes later. The hostname lives in one place (`PUBLIC_ORIGIN` in `api/wrangler.toml`, plus the Worker route),
    so moving is a config change. Cost of moving: sessions use a `__Host-` cookie bound to the origin, so everyone
    signs in again once, and Resend needs SPF/DKIM added on the new domain. Keep the old host redirecting until the last
    event created there has expired. Printed QR codes point at the hostname, so do not print customer QRs on the
    parked domain unless you are willing to keep it alive for the full access window.
 
-Requires from the owner (not done): the `aimanhakimcy.com` zone on the Cloudflare account (nameservers pointed to
+Requires from the owner (not done): the `warkah.com.my` zone on the Cloudflare account (nameservers pointed to
 Cloudflare), then `wrangler login`, `wrangler d1 create warkah-kenang`, and an R2 bucket for the API.
 
 Still open:
