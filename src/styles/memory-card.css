@@ -49,3 +49,8 @@
   .wk-ui.wk-memory-card.is-thumb .wk-memory-kind { font-size: .8rem; }
 }
 #app:has(> .wk-ui.wk-memory-review) { max-width: none; background: #FBF7F0; box-shadow: none; }
+
+@layer components {
+ .wk-ui .wk-review-reason { margin:8px 0 0; font-size:.88rem; line-height:1.5; color:#8A2D1F; }
+ .wk-ui .wk-review-reason[hidden] { display:none; }
+}

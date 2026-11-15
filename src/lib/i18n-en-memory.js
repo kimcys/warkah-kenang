@@ -8,5 +8,12 @@ export default {
   "Sari kata (teks anggaran)": "Subtitles (approximate text)",
   "{type} daripada {name}": "{type} from {name}",
   "Bingkai kenangan": "Memory frame",
-  "Kedudukan main balik": "Playback position"
+  "Kedudukan main balik": "Playback position",
+  "Menyediakan gambar…": "Preparing the picture…",
+  "Gambar tidak dapat disediakan. Cuba lagi.": "The picture could not be prepared. Try again.",
+  "Media belum tersedia.": "The media is not ready yet.",
+  "Kiriman peribadi tidak tersedia untuk majlis ini.": "Private submissions are not available for this event.",
+  "Masukkan nama anda untuk menghantar.": "Enter your name to send.",
+  "Tulis ucapan anda untuk menghantar.": "Write your wish to send.",
+  "Tandakan persetujuan untuk menghantar.": "Tick the consent box to send."
 };
