@@ -23,6 +23,8 @@ export default {
   "Laporan tidak dapat disediakan.": "The report could not be prepared.",
   "Kembali": "Back",
   "Laporan kenangan": "Memory report",
+  "Mengikut jenis": "By type",
+  "Pilih rupa dan saiz, tulis ayat anda, kemudian cetak atau simpan sebagai PDF untuk kedai cetak.": "Choose a design and size, write your wording, then print it or save it as a PDF for the print shop.",
   "Laporan Kenangan": "Memory Report",
   "Pautan ini aktif {n} hari lagi.": "This link stays active for {n} more days.",
   "Laporan kenangan {names}": "Memory report for {names}",

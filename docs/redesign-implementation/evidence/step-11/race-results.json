@@ -1,0 +1,11 @@
+{
+  "fixtureOnly": true,
+  "liveFirebase": false,
+  "realGrant": false,
+  "checks": [
+    "Stale search ignored; repeated submit/click plus Escape during pending grant cannot overlap or claim early success",
+    "Server denial overrides the signed-in API role presentation",
+    "Late Studio approval cannot overwrite a new form; language changes during a failed save preserve native fields and prevent duplicate saves",
+    "Studio route cleanup ignores a late list result after navigation"
+  ]
+}

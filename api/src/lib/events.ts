@@ -1,3 +1,4 @@
+import { NEW_EVENT_FRAMES } from "../../../shared/frames";
 import { isValidSlug } from "../../../shared/slugs";
 import { generateEventCode, hashtagFor, randomSuffix, slugify } from "./text";
 import { DEFAULT_SETTINGS, type EventRow, type WeddingRow } from "./rows";
@@ -35,7 +36,7 @@ export async function createEvent(db: D1Database, wedding: WeddingRow, input: Ne
             "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1, ?9 " +
             "WHERE (SELECT COUNT(*) FROM events WHERE wedding_id = ?2) < COALESCE((SELECT event_slots FROM entitlements WHERE wedding_id = ?2), 0)"
         )
-        .bind(id, wedding.id, slug, input.name, input.startsAt, hashtag, generateEventCode(), JSON.stringify(DEFAULT_SETTINGS), now)
+        .bind(id, wedding.id, slug, input.name, input.startsAt, hashtag, generateEventCode(), JSON.stringify({ ...DEFAULT_SETTINGS, frames: [...NEW_EVENT_FRAMES] }), now)
         .run();
       if (res.meta.changes === 0) return { ok: false, error: "event_limit" };
       const event = await db.prepare("SELECT * FROM events WHERE id = ?").bind(id).first<EventRow>();

@@ -1,0 +1,16 @@
+{
+  "regression": {
+    "files": 14,
+    "passed": 223,
+    "failed": 0
+  },
+  "captureRegressionTests": 14,
+  "foundationTests": 4,
+  "builds": "normal and API-enabled passed",
+  "typecheck": "passed",
+  "captureLayouts": 64,
+  "physicalDevices": false,
+  "runningBackendUploadsThisStep": false,
+  "deployed": false,
+  "newSchemaMigration": false
+}

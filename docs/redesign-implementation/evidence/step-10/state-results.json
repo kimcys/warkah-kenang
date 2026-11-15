@@ -1,0 +1,12 @@
+{
+  "fixtureOnly": true,
+  "realEmailDelivery": false,
+  "realPayment": false,
+  "checks": [
+    "Skip during envelope opening finishes immediately; demo opens a new tab and leaves marketing in place",
+    "Pending order is polled, then paid only after the confirmed mocked backend status; no activation/checkout writes",
+    "Late payment response cannot replace the newer language/request result",
+    "Incomplete and unavailable/unauthorized order links never imply payment",
+    "Provider-enabled checkout failure restores the real action and shows the API refusal; manual mode has no checkout"
+  ]
+}

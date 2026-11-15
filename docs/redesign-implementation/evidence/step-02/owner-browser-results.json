@@ -1,0 +1,469 @@
+{
+  "fixtureOnly": true,
+  "backendWrites": false,
+  "layouts": [
+    {
+      "label": "events",
+      "width": 390,
+      "lang": "ms",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "details",
+      "width": 390,
+      "lang": "ms",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "appearance",
+      "width": 390,
+      "lang": "ms",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events-editor",
+      "width": 390,
+      "lang": "ms",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events",
+      "width": 390,
+      "lang": "ms",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "details",
+      "width": 390,
+      "lang": "ms",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "appearance",
+      "width": 390,
+      "lang": "ms",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events-editor",
+      "width": 390,
+      "lang": "ms",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events",
+      "width": 390,
+      "lang": "ms",
+      "size": "200",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "details",
+      "width": 390,
+      "lang": "ms",
+      "size": "200",
+      "overflow": 1,
+      "scriptErrors": 0
+    },
+    {
+      "label": "appearance",
+      "width": 390,
+      "lang": "ms",
+      "size": "200",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events-editor",
+      "width": 390,
+      "lang": "ms",
+      "size": "200",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events",
+      "width": 390,
+      "lang": "en",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "details",
+      "width": 390,
+      "lang": "en",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "appearance",
+      "width": 390,
+      "lang": "en",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events-editor",
+      "width": 390,
+      "lang": "en",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events",
+      "width": 390,
+      "lang": "en",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "details",
+      "width": 390,
+      "lang": "en",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "appearance",
+      "width": 390,
+      "lang": "en",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events-editor",
+      "width": 390,
+      "lang": "en",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events",
+      "width": 390,
+      "lang": "en",
+      "size": "200",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "details",
+      "width": 390,
+      "lang": "en",
+      "size": "200",
+      "overflow": 1,
+      "scriptErrors": 0
+    },
+    {
+      "label": "appearance",
+      "width": 390,
+      "lang": "en",
+      "size": "200",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events-editor",
+      "width": 390,
+      "lang": "en",
+      "size": "200",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events",
+      "width": 1440,
+      "lang": "ms",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "details",
+      "width": 1440,
+      "lang": "ms",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "appearance",
+      "width": 1440,
+      "lang": "ms",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events-editor",
+      "width": 1440,
+      "lang": "ms",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events",
+      "width": 1440,
+      "lang": "ms",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "details",
+      "width": 1440,
+      "lang": "ms",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "appearance",
+      "width": 1440,
+      "lang": "ms",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events-editor",
+      "width": 1440,
+      "lang": "ms",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events",
+      "width": 1440,
+      "lang": "ms",
+      "size": "200",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "details",
+      "width": 1440,
+      "lang": "ms",
+      "size": "200",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "appearance",
+      "width": 1440,
+      "lang": "ms",
+      "size": "200",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events-editor",
+      "width": 1440,
+      "lang": "ms",
+      "size": "200",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events",
+      "width": 1440,
+      "lang": "en",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "details",
+      "width": 1440,
+      "lang": "en",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "appearance",
+      "width": 1440,
+      "lang": "en",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events-editor",
+      "width": 1440,
+      "lang": "en",
+      "size": "normal",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events",
+      "width": 1440,
+      "lang": "en",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "details",
+      "width": 1440,
+      "lang": "en",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "appearance",
+      "width": 1440,
+      "lang": "en",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events-editor",
+      "width": 1440,
+      "lang": "en",
+      "size": "large",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events",
+      "width": 1440,
+      "lang": "en",
+      "size": "200",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "details",
+      "width": 1440,
+      "lang": "en",
+      "size": "200",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "appearance",
+      "width": 1440,
+      "lang": "en",
+      "size": "200",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "events-editor",
+      "width": 1440,
+      "lang": "en",
+      "size": "200",
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "signin",
+      "width": 390,
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "empty",
+      "width": 390,
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "wizard-1",
+      "width": 390,
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "wizard-2",
+      "width": 390,
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "wizard-3",
+      "width": 390,
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "wizard-4",
+      "width": 390,
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "signin",
+      "width": 1440,
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "empty",
+      "width": 1440,
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "wizard-1",
+      "width": 1440,
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "wizard-2",
+      "width": 1440,
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "wizard-3",
+      "width": 1440,
+      "overflow": 0,
+      "scriptErrors": 0
+    },
+    {
+      "label": "wizard-4",
+      "width": 1440,
+      "overflow": 0,
+      "scriptErrors": 0
+    }
+  ],
+  "checks": [
+    "canonical routes and section-preserving event switching",
+    "failed save survives unrelated success, language changes and retained-value retry",
+    "OTP overlap protection, resend, locked-code errors and requested authorized destination",
+    "language switching cannot submit a second wedding while creation is pending",
+    "legacy Studio keeps the mounted sign-in view and existing Google handler"
+  ]
+}

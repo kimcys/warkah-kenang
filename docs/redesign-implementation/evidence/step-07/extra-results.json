@@ -1,0 +1,13 @@
+{
+  "fixtureOnly": true,
+  "actualIsolatedDemoStorage": true,
+  "realSyntheticMicrophone": true,
+  "legacyStandIn": true,
+  "backendWrites": false,
+  "checks": [
+    "Actual demo wishes persist only in this isolated browser; editing a received wish creates a new ID without replacing the original or issuing API writes",
+    "Real Chromium synthetic microphone recording plays in review; name/caption/separate transcript/privacy survive Back, then the actual multipart form carries the private consent/version and audio bytes",
+    "Isolated legacy Firebase stand-in shows no unsupported private control and explains public approval; no Firebase request is made",
+    "Receipt-write failure keeps confirmed visibility, reports undurable receipt, avoids another transport, and explicit device-recovery navigation opens the actual queue"
+  ]
+}

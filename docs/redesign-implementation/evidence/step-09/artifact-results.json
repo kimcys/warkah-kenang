@@ -1,0 +1,9 @@
+{
+  "fixtureOnly": true,
+  "realCanvas": true,
+  "guideWidth": 1000,
+  "guideHeight": 1250,
+  "alpha": 0,
+  "cardWidth": 1080,
+  "cardHeight": 2210
+}

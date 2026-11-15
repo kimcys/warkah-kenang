@@ -1,0 +1,13 @@
+{
+  "backend": "running isolated local Worker/D1/R2",
+  "localMigration": "0014 applied only to temporary test database",
+  "simulatedFailure": "lost client response after actual server acceptance",
+  "syntheticMemoriesCreated": 1,
+  "customerData": false,
+  "checks": [
+    "real accepted private clip survives a simulated lost client response, outbox reload/retry and PNG replacement without duplicate capacity",
+    "historical PNG bytes retained after replacement/removal; current URL invalidated; private overlay restricted to owner",
+    "running local backend streams the real recorded clip with retained custom frame, caption, transcript and playback controls"
+  ],
+  "errors": []
+}

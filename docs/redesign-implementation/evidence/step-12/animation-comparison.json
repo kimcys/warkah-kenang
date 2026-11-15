@@ -1,0 +1,8 @@
+{
+  "selectorCases": 88,
+  "differences": [],
+  "cases": 4,
+  "scriptErrors": [],
+  "borderNormalization": "Ignore color only on zero-width none borders",
+  "fixtureOnly": true
+}

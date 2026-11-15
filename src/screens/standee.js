@@ -7,6 +7,8 @@ import { kenangUrl } from "../lib/events.js";
 import { MAX, SIZES, TEMPLATES, draftKey, normalizeDesign, pageRule, printEnquiry, sheetDate } from "../lib/standee.js";
 import { phoneLabel, whatsappLink } from "../lib/site.js";
 import { t } from "../lib/i18n.js";
+import "../styles/qr-strip-designs.css";
+import "../styles/strip-fonts.css";
 
 // The QR designer, for the couple: 1 pick a look and a paper size, 2 the words, 3 check and print (or save as PDF for a print shop).
 // The draft is kept on this phone as it is edited. The sheet is built from the same function for the big preview, the small look
@@ -21,6 +23,11 @@ function loadDraft(slug) {
 /** The printable sheet. `design` is a normalized design; `qr` is a data URL. */
 export function sheetNode({ event, design, qr, url }) {
   return h("section", { class: `qrs tpl-${design.template} size-${design.size}` },
+    design.template === "qr-pos-udara-v1" ? h("img", {class:"qrs-post-seal",src:"/brand/seal.webp",alt:"","aria-hidden":"true"}) : null,
+    design.template === "qr-warta-pengantin-v1" ? h("div", {class:"qrs-masthead","aria-hidden":"true"}, "Warta Pengantin") : null,
+    design.template === "qr-pas-pelepasan-v1" ? h("div", {class:"qrs-pass-edge","aria-hidden":"true"}) : null,
+    design.template === "qr-tayangan-perdana-v1" ? h("div", {class:"qrs-clapper","aria-hidden":"true"}) : null,
+    design.template === "qr-lagu-kita-v1" ? h("div", {class:"qrs-music-track","aria-hidden":"true"}, h("i"), h("span",{},"‹   ◁   ▷   ▷   ›")) : null,
     h("div", { class: "qrs-frame" },
       h("div", { class: "qrs-in" },
         h("div", { class: "qrs-top" },

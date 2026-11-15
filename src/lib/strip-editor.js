@@ -1,3 +1,7 @@
+import {flowFeedback,completedStripKey} from "./flow-feedback.js";
+import rope from "../assets/guest-flow/tali.svg";
+import peg from "../assets/guest-flow/penyepit.svg";
+import { stripThumbnail } from "./strip-thumbnail.js";
 import {h,icon} from './dom.js';
 import {t,langSwitch} from './i18n.js';
 import {uiDialog} from './ui.js';
@@ -9,7 +13,9 @@ import {FRAME_NAMES,framesFor,isStripFrame} from './frame-list.js';
 import {looks,shrink} from './frames.js';
 export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,onSend,onLanguage,onReview,failure,initialCount,canLook=true,canName=true}){
  const model=stripModel(draft,max),root=h('section',{class:'wk-ui wk-strip-editor','data-event-theme':''});
- let disposed=false,controlTab='count',review=false,renderState='preparing',finalBlob=null,dialog=null,fileRevision=0,selectedCell=0,reading=false;
+ let disposed=false,controlTab=draft.editorUi?.tab||'paper',review=false,renderState='preparing',finalBlob=null,dialog=null,fileRevision=0,selectedCell=draft.editorUi?.cell||0,reading=false;
+ root.dataset.ornament=event.theme?.decoration||'minimal';
+ const feedback=flowFeedback(root,{ledger:draft.flowMilestones||=new Set()});
  const cleanups=new Set();
  const button=(label,action,props={})=>{const {ico,...rest}=props;return h('button',{type:'button',class:'wk-btn',onclick:action,...rest},ico?icon(ico):null,t(label));};
  const canvasHost=h('div',{class:'wk-strip-canvas',role:'img','aria-label':t('Pratonton jalur')});
@@ -26,17 +32,17 @@ export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,
  const editTools=h('div',{class:'wk-strip-edit-tools'},controls,h('h2',{},t('Gambar anda')),photoList,cellActions,aside);
  const actions=h('div',{class:'wk-strip-actions'},next,consent.top,send,consent.line);
  const heading=h('h1',{},t('Sunting jalur'));
- root.append(h('header',{class:'wk-strip-header'},button('Kembali',()=>{if(review){review=false;paint();request();}else onBack();}),heading,langSwitch(onLanguage)),h('div',{class:'wk-strip-columns'},h('div',{class:'wk-strip-preview'},h('div',{class:'wk-strip-line'},h('i',{class:'wk-strip-rope','aria-hidden':'true'}),h('i',{class:'wk-strip-peg','aria-hidden':'true'}),canvasHost),progress,captionPreview,status),h('div',{class:'wk-strip-tools'},editTools,fields,failure?.node||null,actions)));
+ root.append(h('header',{class:'wk-strip-header'},button('Kembali',()=>{if(review){review=false;paint();request();}else onBack();}),heading,langSwitch(onLanguage)),h('div',{class:'wk-strip-columns'},h('div',{class:'wk-strip-preview'},h('div',{class:'wk-strip-line'},h('img',{class:'wk-strip-rope',src:rope,alt:'','aria-hidden':'true'}),h('img',{class:'wk-strip-peg',src:peg,alt:'','aria-hidden':'true'}),canvasHost),progress,captionPreview,status),h('div',{class:'wk-strip-tools'},editTools,fields,failure?.node||null,actions)));
  if(failure?.primary)actions.append(button(failure.primary.label,failure.primary.run));
  if(failure?.secondary)actions.append(button(failure.secondary.label,failure.secondary.run));
- const renderer=stripRenderer({onPreview:canvas=>{if(!disposed)canvasHost.replaceChildren(canvas);},onState:result=>{if(disposed)return;renderState=result.state;finalBlob=result.blob;if(result.state==='ready'&&review&&onReview){onReview(result.blob);return;}status.textContent=t(reading?'Membaca gambar…':result.state==='preparing'?'Menyediakan jalur…':result.state==='failed'?'Jalur belum dapat disediakan. Draf anda masih disimpan. Cuba lagi.':result.state==='ready'?'Jalur sedia untuk dihantar.':'Pratonton sahaja. Fail akhir disediakan semasa semakan.');check();}});
+ const renderer=stripRenderer({onPreview:canvas=>{if(!disposed){canvasHost.replaceChildren(canvas);const key=completedStripKey(model.edit.slots);if(key)feedback.line(key,canvas,root.querySelector('.wk-strip-peg'));}},onState:result=>{if(disposed)return;renderState=result.state;finalBlob=result.blob;if(result.state==='ready'&&review&&onReview){onReview(result.blob);return;}status.textContent=t(reading?'Membaca gambar…':result.state==='preparing'?'Menyediakan jalur…':result.state==='failed'?'Jalur belum dapat disediakan. Draf anda masih disimpan. Cuba lagi.':result.state==='ready'?'Jalur sedia untuk dihantar.':'Pratonton sahaja. Fail akhir disediakan semasa semakan.');check();}});
  const retry=button('Cuba lagi',()=>request());status.after(retry);
- function sync(){model.sync();onChange(draft);}
+ function sync(){draft.editorUi={tab:controlTab,cell:selectedCell};model.sync();onChange(draft);}
  function changed(render=true){sync();captionPreview.textContent=draft.message||'';captionPreview.hidden=!draft.message?.trim();check();if(render)request();}
- function request(){if(disposed)return;renderer.request({shots:[...model.edit.slots],event,frame:draft.frame,look:draft.look,layout:draft.stripLayout,from:draft.onPhoto?draft.name.trim():'',final:review&&model.complete});}
- function check(){next.disabled=reading||!model.complete||!draft.name?.trim()||renderState==='failed';next.hidden=review;send.hidden=!review;send.disabled=reading||!review||renderState!=='ready'||!finalBlob||!model.complete||!draft.name?.trim()||!consent.ok();retry.hidden=renderState!=='failed';}
+ function request(){if(disposed)return;feedback.settle();renderer.request({shots:[...model.edit.slots],event,frame:draft.frame,look:draft.look,layout:draft.stripLayout,from:draft.onPhoto?draft.name.trim():'',final:review&&model.complete});}
+ function check(){next.disabled=reading||!model.complete||renderState==='failed';next.hidden=review;send.hidden=!review;send.disabled=reading||!review||renderState!=='ready'||!finalBlob||!model.complete||!draft.name?.trim()||!consent.ok();retry.hidden=renderState!=='failed';}
  function mutate(fn){fn();sync();paint();request();}
- function showDialog(title,content,actions,onClose){if(dialog)return;dialog=uiDialog({title:t(title),content,actions,alert:true,onClose:reason=>{const old=dialog;dialog=null;old?.el.remove();onClose?.(reason);}});dialog.open({initialFocus:actions[0]});}
+ function showDialog(title,content,actions,onClose){if(dialog)return;dialog=uiDialog({title:t(title),content,actions,alert:true,onClose:reason=>{const old=dialog;dialog=null;old?.el.remove();onClose?.(reason);}});dialog.el.classList.add('wk-strip-dialog');dialog.open({initialFocus:actions[0]});}
  function count(n){
   if(n===draft.stripCount)return;
   const filled=model.edit.slots.filter(Boolean);
@@ -78,14 +84,14 @@ export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,
    h('div',{class:'wk-strip-layouts',role:'radiogroup','aria-label':t('Susun atur')},...layoutsFor(draft.stripCount).map(l=>h('button',{type:'button',role:'radio','aria-checked':String(currentLayout.id===l.id),class:'wk-strip-lay','data-focus':`layout-${l.id}`,onclick:()=>{if(currentLayout.id!==l.id)mutate(()=>model.set('stripLayout',l.id));}},layoutThumb(l),h('strong',{},t(l.name))))),
    h('p',{class:'wk-strip-note'},t('Susun atur menunjukkan gambar anda mengikut susunan semasa.')));
   // 3. frame and paper: six papers in the row (the chosen one is always among them) and the rest in a sheet
-  const paperCard=(id,after)=>h('button',{type:'button',role:'radio','aria-checked':String(draft.frame===id),class:'wk-strip-paper','data-focus':`paper-${id}`,onclick:()=>{if(draft.frame!==id)mutate(()=>model.set('frame',id));after?.();}},h('i',{style:`background:${stripStyle(id,theme).paper}`,'aria-hidden':'true'}),h('span',{},t(FRAME_NAMES[id])));
-  const inline=paperIds.slice(0,6);if(!inline.includes(draft.frame)&&paperIds.includes(draft.frame))inline[5]=draft.frame;
+  const paperCard=(id,after)=>h('button',{type:'button',role:'radio','aria-checked':String(draft.frame===id),class:'wk-strip-paper','data-focus':`paper-${id}`,onclick:()=>{if(draft.frame!==id)mutate(()=>model.set('frame',id));after?.();}},stripThumbnail(id,event),h('span',{},t(FRAME_NAMES[id])));
+  const inline=paperIds;
   const morePapers=()=>{const close=button('Tutup',()=>dialog.close('cancel'));showDialog('Semua kertas jalur',h('div',{class:'wk-strip-papers wk-strip-papers-all',role:'radiogroup','aria-label':t('Kertas jalur')},...paperIds.map(id=>paperCard(id,()=>dialog?.close('confirm')))),[close],()=>paint());};
   const paperGroup=h('div',{class:'wk-strip-group','data-g':'paper'},h('h2',{},t('Bingkai & kertas')),
    h('div',{class:'wk-strip-papers',role:'radiogroup','aria-label':t('Kertas jalur')},...inline.map(id=>paperCard(id))),
    paperIds.length>6?h('button',{type:'button',class:'wk-btn wk-strip-more','data-focus':'more-papers',onclick:morePapers},t('Lagi kertas ({n})',{n:paperIds.length})):null,
    h('p',{class:'wk-strip-note'},t('Menukar kertas atau susun atur mengekalkan gambar, susunan dan kapsyen anda.')));
-  const tabBtn=(id,label)=>h('button',{type:'button',role:'tab','aria-selected':String(controlTab===id),class:'wk-strip-ctab','data-focus':`ctab-${id}`,onclick:()=>{controlTab=id;paint();}},t(label));
+  const tabBtn=(id,label)=>h('button',{type:'button',role:'tab','aria-selected':String(controlTab===id),class:'wk-strip-ctab','data-focus':`ctab-${id}`,tabindex:controlTab===id?0:-1,onclick:()=>{controlTab=id;paint();},onkeydown:e=>{const ids=['count','layout','paper'],i=ids.indexOf(id);const n=e.key==='Home'?0:e.key==='End'?2:e.key==='ArrowRight'?(i+1)%3:e.key==='ArrowLeft'?(i+2)%3:null;if(n!==null){e.preventDefault();controlTab=ids[n];paint();root.querySelector(`[data-focus=ctab-${controlTab}]`)?.focus();}}},t(label));
   root.dataset.ctab=controlTab;
   controls.replaceChildren(...[h('div',{class:'wk-strip-ctabs',role:'tablist','aria-label':t('Kawalan jalur')},tabBtn('count','Bilangan gambar'),tabBtn('layout','Susun atur'),tabBtn('paper','Bingkai & kertas')),countGroup,layoutGroup,paperGroup,
    canLook?h('div',{class:'wk-strip-group wk-strip-extra'},field('Rupa',select('Rupa',draft.look||'none',looks(),value=>mutate(()=>model.set('look',value))))):null,
@@ -104,8 +110,10 @@ export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,
   aside.replaceChildren(h('h2',{},t('Diketepikan · tidak dihantar')), ...model.edit.aside.map(shot=>h('article',{'data-aside-id':shot.id},h('img',{src:shot.url,alt:t('Gambar diketepikan')}),button('Letak semula',()=>mutate(()=>model.putBack(shot.id)),{disabled:!model.edit.slots.includes(null)&&model.edit.slots.length>=max}),button('Buang daripada draf',()=>mutate(()=>model.removeAside(shot.id))))));
   progress.textContent=t('{done} daripada {n} gambar · satu jalur ialah satu kenangan',{done:model.edit.slots.filter(Boolean).length,n:draft.stripCount});
   if(key&&!focused.isConnected)[...root.querySelectorAll('[data-focus]')].find(el=>el.getAttribute('data-focus')===key)?.focus({preventScroll:true});
+  const row=paperGroup.querySelector('.wk-strip-papers'),chosen=row.querySelector('[aria-checked=true]');
+  if(chosen&&row.scrollWidth>row.clientWidth){const left=chosen.offsetLeft-row.offsetLeft;if(left<row.scrollLeft||left+chosen.offsetWidth>row.scrollLeft+row.clientWidth)row.scrollLeft=Math.max(0,left-(row.clientWidth-chosen.offsetWidth)/2);}
   changed(false);
  }
- paint();request();if(initialCount)queueMicrotask(()=>{if(!disposed)count(initialCount);});
- return {el:root,dispose(){disposed=true;fileRevision++;renderer.dispose();dialog?.destroy();cleanups.forEach(fn=>fn());sync();}};
+ paint();request();if(Number.isInteger(initialCount)&&initialCount>=1&&initialCount<=max)queueMicrotask(()=>{if(!disposed)count(initialCount);});
+ return {el:root,dispose(){disposed=true;feedback.dispose();fileRevision++;renderer.dispose();consent.box?.removeEventListener('change',check);dialog?.destroy();cleanups.forEach(fn=>fn());sync();}};
 }

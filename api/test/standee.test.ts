@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX, SIZES, TEMPLATES, defaultDesign, draftKey, normalizeDesign, pageRule, sheetDate } from "../../src/lib/standee.js";
+import { MAX, SIZES, TEMPLATES, STRIP_QR_TEMPLATES, defaultDesign, draftKey, normalizeDesign, pageRule, sheetDate } from "../../src/lib/standee.js";
 
 describe("QR designer design", () => {
   it("keeps a valid design as it is", () => {
@@ -16,9 +16,16 @@ describe("QR designer design", () => {
     const d = normalizeDesign({ occasion: "x".repeat(500), tagline: "y".repeat(500), note: "z".repeat(500) });
     expect([d.occasion.length, d.tagline.length, d.note.length]).toEqual([MAX.occasion, MAX.tagline, MAX.note]);
   });
-  it("offers six looks and four paper sizes, each size the real paper", () => {
-    expect(TEMPLATES.map(([id]) => id)).toEqual(["klasik", "marun", "minimal", "botani", "songket", "kertas"]);
+  it("retains the six original looks and adds all eight strip companions with four real paper sizes", () => {
+    expect(TEMPLATES.slice(0,6).map(([id]) => id)).toEqual(["klasik", "marun", "minimal", "botani", "songket", "kertas"]);
+    expect(STRIP_QR_TEMPLATES.map(([id])=>id)).toEqual(['qr-pos-udara-v1','qr-warta-pengantin-v1','qr-pas-pelepasan-v1','qr-tiket-wayang-v1','qr-filem-negatif-v1','qr-tayangan-perdana-v1','qr-lagu-kita-v1','qr-polaroid-v1']);
+    expect(new Set(TEMPLATES.map(([id])=>id)).size).toBe(14);
     expect(SIZES.map((s: { id: string; w: number; h: number }) => [s.id, s.w, s.h])).toEqual([["a6", 105, 148], ["a5", 148, 210], ["a4", 210, 297], ["a3", 297, 420]]);
+  });
+  it.each(STRIP_QR_TEMPLATES)("round-trips the %s draft and print enquiry without replacing its wording", (id,label) => {
+    const d={...defaultDesign(),template:id,note:'Tetamu 林 தமிழ்',showSteps:false};
+    expect(normalizeDesign(d)).toEqual(d);
+    expect(printEnquiry({names:'A & B',design:d,qty:1,url:'https://example.test/event'})).toContain(label);
   });
   it("prints on the chosen paper with no margin", () => {
     expect(pageRule("a4")).toBe("@page { size: 210mm 297mm; margin: 0; }");
@@ -36,12 +43,12 @@ import { printEnquiry } from "../../src/lib/standee.js";
 describe("printEnquiry", () => {
   const design = { ...defaultDesign(), template: "songket", size: "a4" };
   it("says what, how big, how many and where", () => {
-    const m = printEnquiry({ names: "Aiman & Alyana", design, qty: 25, url: "https://kenang.aimanhakimcy.com/aiman-alyana" });
+    const m = printEnquiry({ names: "Aiman & Alyana", design, qty: 25, url: "https://warkah.com.my/aiman-alyana" });
     expect(m).toContain("Aiman & Alyana");
     expect(m).toContain("Songket");
     expect(m).toContain("A4");
     expect(m).toContain("kuantiti 25");
-    expect(m).toContain("https://kenang.aimanhakimcy.com/aiman-alyana");
+    expect(m).toContain("https://warkah.com.my/aiman-alyana");
   });
   it("keeps the quantity sensible", () => {
     expect(printEnquiry({ names: "x", design, qty: 0, url: "u" })).toContain("kuantiti 1");

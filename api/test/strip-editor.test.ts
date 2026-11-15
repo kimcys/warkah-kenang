@@ -2,6 +2,7 @@ import {describe,it,expect} from 'vitest';
 import {stripModel,stripDraft,reconcileStrip} from '../../src/lib/strip-draft.js';
 import {stripRenderer} from '../../src/lib/strip-renderer.js';
 import {STRIP_LAYOUTS} from '../../src/lib/strip-layouts.js';
+import {LIMITS} from '../../shared/limits';
 const shot=(id:string)=>({id,url:'data:'+id});
 const draft=(count=3)=>({shots:Array.from({length:count},(_,i)=>shot(String(i))),stripCount:count,stripLayout:'',frame:'strip-film',name:'林 தமிழ்',message:'Native caption',look:'none',onPhoto:false});
 describe('non-destructive strip model',()=>{
@@ -28,6 +29,42 @@ describe('non-destructive strip model',()=>{
 });
 const deferred=()=>{let resolve!:(v:any)=>void;const promise=new Promise<any>(r=>resolve=r);return{promise,resolve};};
 describe('latest strip rendering',()=>{
+ it('renders an immutable event/source snapshot while decoding is pending',async()=>{
+  const loaded=deferred(),states:any[]=[],drawn:any[]=[],decoded:string[]=[];
+  const event={couple:{first:'Original',second:'Names'},name:'Original event',theme:{ink:'#123456'}};
+  const source=shot('original');
+  const r=stripRenderer({ready:async()=>{},decode:(url:string)=>{decoded.push(url);return loaded.promise;},draw:(args:any)=>{drawn.push(args);return{width:args.width,height:100};},encode:async()=>new Blob(['jpeg']),onPreview:()=>{},onState:(state:any)=>states.push(state)});
+  r.request({shots:[source],event,frame:'strip-pos-udara-v1',layout:'1',final:true});
+  event.couple.first='Later';event.theme.ink='#FFFFFF';event.name='Changed';source.url='data:later';
+  loaded.resolve({width:100,height:100});await new Promise(resolve=>setTimeout(resolve,10));
+  expect(drawn).toHaveLength(2);
+  expect(decoded).toEqual(['data:original']);
+  expect(drawn[0].event).toEqual({couple:{first:'Original',second:'Names'},name:'Original event',theme:{ink:'#123456'}});
+  expect(states.at(-1).state).toBe('ready');r.dispose();
+ });
+ it.each(['throw','empty','large'])('releases final canvas after %s encoding failure and recovers using cached sources',async failure=>{
+  const states:any[]=[],canvases:any[]=[];let attempts=0,decodes=0;
+  const r=stripRenderer({ready:async()=>{},decode:async()=>{decodes++;return{width:100,height:100};},draw:(args:any)=>{const c={width:args.width,height:100};canvases.push(c);return c;},encode:async()=>{
+   if(++attempts===1){if(failure==='throw')throw Error('encode_failed');return failure==='empty'?new Blob([]):new Blob([new Uint8Array(LIMITS.imageBytes+1)]);}
+   return new Blob(['valid']);
+  },onPreview:()=>{},onState:(s:any)=>states.push(s)});
+  const options={shots:[shot('source')],event:{},frame:'strip-pos-udara-v1',layout:'1',final:true};
+  r.request(options);await new Promise(resolve=>setTimeout(resolve,10));
+  expect(states.at(-1).state).toBe('failed');expect(states.at(-1).blob).toBeNull();
+  expect(canvases[1]).toEqual({width:0,height:0});
+  r.request(options);await new Promise(resolve=>setTimeout(resolve,10));
+  expect(states.at(-1).state).toBe('ready');expect(decodes).toBe(1);
+  expect(canvases[3]).toEqual({width:0,height:0});r.dispose();
+ });
+ it('refuses empty final strips and ignores all requests after disposal',async()=>{
+  const states:any[]=[];let decodes=0;
+  const r=stripRenderer({ready:async()=>{},decode:async()=>{decodes++;return{};},draw:()=>{throw Error('must not draw');},onPreview:()=>{},onState:(s:any)=>states.push(s)});
+  const options={shots:[],event:{},frame:'strip-pos-udara-v1',layout:'1',final:true};
+  r.request(options);await new Promise(resolve=>setTimeout(resolve,10));
+  expect(states.at(-1).error.message).toBe('incomplete_strip');expect(decodes).toBe(0);
+  r.dispose();const count=states.length;expect(r.request(options)).toBeNull();
+  await Promise.resolve();expect(states).toHaveLength(count);
+ });
  it('coalesces superseded work, caches decodes and only encodes the latest review result',async()=>{
   const loaded=deferred(),states:any[]=[],drawn:any[]=[],decoded:string[]=[],encoded:any[]=[];
   const r=stripRenderer({ready:async()=>{},decode:async(src:string)=>{decoded.push(src);return loaded.promise;},draw:(a:any)=>{drawn.push(a);return {width:a.width,height:100};},encode:async(c:any)=>{encoded.push(c);return new Blob(['final']);},onPreview:()=>{},onState:(s:any)=>states.push(s)});

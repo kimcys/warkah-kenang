@@ -1,0 +1,172 @@
+{
+  "fixtureOnly": true,
+  "backendWrites": false,
+  "recordedMedia": true,
+  "states": [
+    {
+      "width": 390,
+      "lang": "ms",
+      "text": "normal",
+      "reduced": false,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "text": "normal",
+      "reduced": true,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "text": "200% and A+",
+      "reduced": false,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "text": "200% and A+",
+      "reduced": true,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "text": "normal",
+      "reduced": false,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "text": "normal",
+      "reduced": true,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "text": "200% and A+",
+      "reduced": false,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "text": "200% and A+",
+      "reduced": true,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "text": "normal",
+      "reduced": false,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "text": "normal",
+      "reduced": true,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "text": "200% and A+",
+      "reduced": false,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "text": "200% and A+",
+      "reduced": true,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "text": "normal",
+      "reduced": false,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "text": "normal",
+      "reduced": true,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "text": "200% and A+",
+      "reduced": false,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "text": "200% and A+",
+      "reduced": true,
+      "cards": 10,
+      "overflow": 0,
+      "poster": "real clip frame",
+      "playPause": true
+    }
+  ],
+  "checks": [
+    "16 combinations × ten cards: baked/raw stills, strips, video, boomerang, wish, voice and historical/missing custom overlays; native text and full wrapping",
+    "manual viewer uses shared card, arrows, Escape and restored focus",
+    "focused boomerang autoplay is explicit and suppressed under reduced motion; thumbnails stay paused"
+  ]
+}

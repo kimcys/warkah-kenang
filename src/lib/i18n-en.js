@@ -582,6 +582,7 @@ const BASE = {
   "Cabaran selesai: {done}/{n}": "Challenges done: {done}/{n}",
   "Tahniah! Anda dapat lencana Juara Cabaran.": "Congratulations! You earned the Challenge Champion badge.",
   "Kongsi ke Story": "Share to Story",
+  "Bagikan ke Instagram Story, WhatsApp Status atau mana-mana aplikasi Story. Atau simpan ke telefon anda.": "Share to Instagram Story, WhatsApp Status or any other Story app, or save it to your phone.",
   "Menyediakan video Story… {at}/{total} saat": "Preparing the Story video… {at}/{total} sec",
   "Menyediakan video Story… ia sepanjang klip.": "Preparing the Story video… it takes as long as the clip.",
   "Kad Story tidak dapat disediakan.": "Could not prepare the Story card.",

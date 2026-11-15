@@ -69,3 +69,13 @@
  }
 }
 #app:has(> .wk-ui.wk-strip-page) { max-width:none; padding:0; background:#FBF7F0; box-shadow:none; }
+
+/* Catalogue previews use the actual shared strip renderer, not paper-colour swatches. */
+.wk-ui .wk-designed-strip-thumb{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:3rem;height:5rem;overflow:hidden;background:#EFE4D2;border-radius:4px;font-size:.7rem}
+.wk-ui .wk-designed-strip-thumb img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.wk-ui .wk-strip-paper .wk-designed-strip-thumb{width:100%;height:5.5rem}
+/* Large text must wrap the heading without squeezing the close action. */
+.wk-ui.wk-strip-dialog .wk-dialog-head { display:flex; flex-wrap:wrap; }
+.wk-ui.wk-strip-dialog .wk-dialog-title { flex:1 1 12rem; min-width:min(100%,12rem); }
+.wk-ui.wk-strip-dialog .wk-dialog-head > button { flex:none; margin-left:auto; overflow-wrap:normal; }
+.wk-ui.wk-strip-editor .wk-strip-header h1 { flex:1 1 12rem; min-width:min(100%,12rem); }

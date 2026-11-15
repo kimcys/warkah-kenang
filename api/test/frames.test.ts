@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FRAMES, FRAME_IDS, effectiveFrames } from "../../shared/frames";
+import { DEFAULT_FRAMES, NEW_EVENT_FRAMES, FRAME_IDS, effectiveFrames } from "../../shared/frames";
 import * as app from "../../src/lib/frame-list.js";
 import { grantPackage } from "../src/lib/entitlements";
 import { harness, uniq } from "./helpers";
@@ -19,6 +19,7 @@ describe("frame list rule", () => {
   it("is the same in the app and the API", () => {
     expect(app.FRAME_IDS).toEqual([...FRAME_IDS]);
     expect(app.DEFAULT_FRAMES).toEqual([...DEFAULT_FRAMES]);
+    expect(app.NEW_EVENT_FRAMES).toEqual([...NEW_EVENT_FRAMES]);
     for (const [chosen, cap] of [[undefined, null], [undefined, 1], [["marun", "none", "marun", "bogus"], null], [["songket", "polaroid", "kertas"], 2], [[], 3], [["bogus"], null]] as const) {
       expect(app.effectiveFrames(chosen as string[] | undefined, cap), JSON.stringify([chosen, cap])).toEqual(effectiveFrames(chosen as string[] | undefined, cap));
     }
@@ -37,11 +38,27 @@ describe("an event's camera frames", () => {
   it("start with the full frame selection on paid and free packages", async () => {
     const h = harness();
     const paid = await setup(h, "foto");
-    expect((await config(h, paid.event.slug)).frameIds).toEqual([...DEFAULT_FRAMES]);
+    expect((await config(h, paid.event.slug)).frameIds).toEqual([...NEW_EVENT_FRAMES]);
     expect((await config(h, paid.event.slug)).framesCap).toBeNull();
     const free = await setup(h, "preview");
-    expect((await config(h, free.event.slug)).frameIds).toEqual([...DEFAULT_FRAMES]);
+    expect((await config(h, free.event.slug)).frameIds).toEqual([...NEW_EVENT_FRAMES]);
     expect((await config(h, free.event.slug)).framesCap).toBeNull();
+  });
+
+  it("preserves missing legacy defaults and accepts explicit new catalogue adoption without changing other settings", async () => {
+    const h = harness(); const { cookie, event } = await setup(h, "preview");
+    await env.DB.prepare("UPDATE events SET settings_json = ? WHERE id = ?").bind(JSON.stringify({ thanks: "Original", autoApprove: "off" }), event.id).run();
+    expect((await config(h, event.slug)).frameIds).toEqual([...DEFAULT_FRAMES]);
+    await h.call("PATCH", `/api/events/${event.id}`, { settings: { thanks: "Kept" } }, cookie);
+    expect((await config(h, event.slug)).frameIds).toEqual([...DEFAULT_FRAMES]);
+    const frames = ["custom", "strip-pos-udara-v1", "strip-film", "strip-polaroid-v1", "none"];
+    // Custom PNG ownership requirements are tested elsewhere; adopt a mixed list without inventing an overlay here.
+    frames.shift(); frames.unshift("polaroid");
+    expect((await h.call("PATCH", `/api/events/${event.id}`, { settings: { frames } }, cookie)).status).toBe(200);
+    expect((await config(h, event.slug)).frameIds).toEqual(frames);
+    const record = (await h.json(await h.call("GET", `/api/events/${event.id}`, undefined, cookie))).event;
+    expect(record.settings.thanks).toBe("Kept"); expect(record.settings.autoApprove).toBe("off");
+    expect((await h.call("PATCH", `/api/events/${event.id}`, { settings: { frames: ["strip-pos-udara-v1"] } }, cookie)).status).toBe(400);
   });
 
   it("are chosen and ordered by the couple, and guests get exactly that list", async () => {

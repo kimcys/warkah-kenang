@@ -1,0 +1,20 @@
+{
+  "apiTests": 158,
+  "apiSuites": 9,
+  "foundationTests": 4,
+  "productionBuild": "passed",
+  "apiBuild": "passed",
+  "apiTypecheck": "passed",
+  "marketingLayoutStates": 48,
+  "ownerLayoutStates": 60,
+  "supplementalJourneys": 5,
+  "submissionCeremonyCases": 12,
+  "animationSelectorCases": 88,
+  "unexpectedAnimationDifferences": 0,
+  "intentionalMarketingPositionHeightDifferences": 22,
+  "browserTransport": "isolated fixtures; controlled clock in polling/demo tests",
+  "physicalDeviceVerified": false,
+  "realEmailOrPaymentPerformed": false,
+  "customerDatabaseWrites": false,
+  "deployed": false
+}

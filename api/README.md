@@ -91,7 +91,7 @@ the wedding date, or the package changes. R2 files that lost their row (a crash 
 
 Done: health, schema (0001 to 0005), email-code sign-in, weddings, events, entitlements, public config, payments (CHIP), memories API
 (upload, list, moderation, reactions, comments, media, cleanup).
-Deployed to staging at `https://kenang.aimanhakimcy.com`: migrations 0001 to 0006 applied, secrets set, cron registered; see `../docs/HOSTING.md`.
+Deployed to staging at `https://warkah.com.my`: migrations 0001 to 0006 applied, secrets set, cron registered; see `../docs/HOSTING.md`.
 Sign-in and checkout fail closed there until the Resend and CHIP secrets are set.
 The CHIP adapter has **not been run against CHIP**. `npm run chip:check` (with a test key in `.dev.vars`) and the staging procedure in `../docs/CHIP.md` are how to prove it; `npm run test-couple` plants and removes a labelled test couple.
 The app side is `../src/lib/api-store.js` (store interface over these routes) and `../src/lib/router-store.js` (picks the backend per event).

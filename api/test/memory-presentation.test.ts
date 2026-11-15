@@ -7,6 +7,7 @@ import { createOutbox } from "../../src/lib/outbox.js";
 import { createApiStore } from "../../src/lib/api-store.js";
 import { cleanup } from "../src/lib/cleanup";
 import { grantPackage } from "../src/lib/entitlements";
+import { DESIGNED_STRIP_IDS } from "../../src/lib/strip-catalog.js";
 
 const appearance = snapshotPresentation({ couple: { first: "林", second: "தமிழ்" }, name: "Tea ceremony", date: "2027-01-15", theme: { ink: "#123456" } }, { type: "video" });
 async function setup() {
@@ -22,6 +23,32 @@ async function seedOverlay(h: ReturnType<typeof harness>, event: any, version = 
   return key;
 }
 describe("backward-compatible memory appearance", () => {
+  it("round-trips all designed strips as baked stills without changing retry identity or old queued artwork", async () => {
+    const { h, event, wedding } = await setup();
+    await grantPackage(env.DB, wedding.id, "foto", h.clock.now);
+    const store = createApiStore({ base: "https://kenang.test", fetch: ((url: string, init: RequestInit) => h.app.request(url, init, env)) as typeof fetch });
+    for (const frame of DESIGNED_STRIP_IDS) {
+      const clientId = crypto.randomUUID();
+      const presentation = snapshotPresentation({ couple: { first: "林", second: "தமிழ்" } }, { type: "strip", frame });
+      const memory = { clientId, type: "strip", name: "Guest", frame, message: "Caption 林 தமிழ்", presentation };
+      const receipt = await store.addMemory(event.slug, memory, jpeg(), { receipt: true });
+      const duplicate = await store.addMemory(event.slug, { ...memory, frame: "strip-film" }, jpeg(), { receipt: true });
+      expect(duplicate.id).toBe(receipt.id);
+      const row = await env.DB.prepare("SELECT frame, client_id, message, presentation_json FROM memories WHERE id=?").bind(receipt.id).first<any>();
+      expect(row.frame).toBe(frame); expect(row.client_id).toBe(clientId); expect(row.message).toBe(memory.message);
+      expect(memoryPresentation({ type: "strip", frame, presentation: JSON.parse(row.presentation_json) }).frame).toBe("none");
+    }
+    for (const frame of ["strip-film", DESIGNED_STRIP_IDS[0]]) {
+      const records = new Map<string, any>();
+      const adapter = { put: async (e: any) => { records.set(e.clientId, structuredClone(e)); }, all: async () => [...records.values()], remove: async (id: string) => { records.delete(id); } };
+      const entry = { clientId: crypto.randomUUID(), slug: event.slug, memory: { type: "strip", frame, message: "Original caption" }, blob: jpeg() };
+      await createOutbox(adapter).deliver(entry, async () => { throw new TypeError("offline"); });
+      await createOutbox(adapter).deliver({ ...entry, memory: { ...entry.memory, frame: DESIGNED_STRIP_IDS[3] } }, async (saved: any) => {
+        expect(saved.memory.frame).toBe(frame); expect(saved.memory.message).toBe("Original caption"); expect(saved.clientId).toBe(entry.clientId);
+        expect(await saved.blob.arrayBuffer()).toEqual(await entry.blob.arrayBuffer());return { id: "received", status: "pending" };
+      });
+    }
+  });
   it("does not double-frame legacy stills or invent a frame for old clips", () => {
     expect(memoryPresentation({ type: "photo", frame: "polaroid" }).baked).toBe(true);
     expect(memoryPresentation({ type: "strip", frame: "strip-film" }).frame).toBe("none");

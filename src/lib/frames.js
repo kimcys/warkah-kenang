@@ -1,3 +1,6 @@
+import { stripDesign } from "./strip-catalog.js";
+import { LIMITS } from '../../shared/limits.ts';
+import { drawDesignedStrip, stripDesignReady } from "./strip-designs.js";
 // Frames drawn on a canvas (no image files): a polaroid (one photo + caption) and a photo strip (1 or 2 photos
 // with the couple's names). Returns a JPEG blob, longest side <= 1600px, ready to upload.
 import { stripStyle, pageTheme } from "./strip-styles.js";
@@ -90,13 +93,22 @@ export async function plain({ photo }) {
  * lines, the couple's names underneath; cream or maroon paper. `layout` is a layout id; one that does not fit the photo count is ignored.
  */
 export async function strip({ photos, event, tone = "strip-cream", from, layout }) {
+  if (!Array.isArray(photos) || photos.length < 1 || photos.length > 6) throw new Error('invalid_strip_count');
   await fontsReady();
+  await stripDesignReady(tone);
   const imgs = await Promise.all(photos.map(loadImage));
-  return toBlob(drawStrip({ images: imgs, event, tone, from, layout }));
+  const canvas = drawStrip({ images: imgs, event, tone, from, layout });
+  try {
+    const blob = await toBlob(canvas);
+    if (!blob?.size) throw new Error('empty_render');
+    if (blob.size > LIMITS.imageBytes) throw new Error('image_too_large');
+    return blob;
+  } finally { canvas.width = canvas.height = 0; }
 }
 
 /** Shared geometry/paint for cached editing previews and the original full-size export. */
 export function drawStrip({ images: imgs, event, tone = "strip-cream", from, layout, width = W }) {
+  if (stripDesign(tone)) return drawDesignedStrip({ images: imgs, event, tone, from, layout, width });
   const sty = stripStyle(tone === "cream" ? "strip-cream" : tone === "maroon" ? "strip-maroon" : tone, { ...pageTheme(), ink: cssVar("--ink", "#6B2119"), accent: cssVar("--accent", "#B98A3E") });
   const pad = sty.holes ? 96 : 56;
   const geo = stripGeometry(layoutFor(imgs.length, layout), { width: W, pad, gap: 24 });
@@ -383,7 +395,7 @@ export function samplePhoto() {
 /** A frame drawn on the stand-in photo, as an image Blob, for the couple's picker. */
 export async function frameSample(id, event) {
   const photo = samplePhoto();
-  return renderFrame(id, { photos: id.startsWith("strip") ? [photo, photo] : [photo], event, from: "" });
+  return renderFrame(id, { photos: id.startsWith("strip") ? Array(stripDesign(id)?.photos || 2).fill(photo) : [photo], layout: stripDesign(id)?.photos === 4 ? "4v" : "3v", event, from: "" });
 }
 
 /* ---------- photo looks + stickers (applied to the photo before it goes into a frame) ---------- */

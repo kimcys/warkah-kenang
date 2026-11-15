@@ -32,6 +32,12 @@ Tests do not need `dist/` to exist.
 Guest URLs are `/<slug>`, so slugs must not collide with app routes or folders: `api`, `media`, `assets`, `brand`, `studio`, `join`
 and others are reserved (`shared/slugs.ts`). If you add a top-level folder under `public/`, add its name there.
 
+## Domain move to warkah.com.my (code changed, not deployed)
+
+`api/wrangler.toml` (`routes`, `PUBLIC_ORIGIN`), `api/src/lib/emails.ts` (`BRAND_ORIGIN`), `public/sitemap.xml` and `public/robots.txt` now point at **https://warkah.com.my**.
+Nothing is deployed from this repo until the steps in the move are done: the zone `warkah.com.my` must be on Cloudflare (nameservers changed at the registrar), the Resend domain
+must be verified for `warkah.com.my`, and the secret `EMAIL_FROM` must be changed to an address on it. The older text below describes the previous staging address `kenang.aimanhakimcy.com`.
+
 ## Staging
 
 Live at **https://kenang.aimanhakimcy.com** since 2026-10-27 (Worker `warkah-kenang-api`, D1 `warkah-kenang` in APAC, R2 `warkah-kenang-api-media`), with migrations 0001 to 0006 applied, the

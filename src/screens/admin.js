@@ -1,6 +1,8 @@
 import { DASHBOARD_SECTIONS, accountEventPath, dashboardPath, eventEditorPath, eventToolPath, guestPreviewPath, screenPreviewPath } from "../lib/dashboard-navigation.js";
 import { setupChecklist } from "../lib/setup-checklist.js";
 import { createSettingsAutosave } from "../lib/settings-editor.js";
+import { uiDialog } from "../lib/ui.js";
+import { DESIGNED_STRIP_IDS, LEGACY_STRIP_IDS, proposeStripAdoption } from "../lib/strip-catalog.js";
 import { createApprovalSetting } from "../lib/approval-setting.js";
 import { demoNotice } from "../lib/demo-notice.js";
 import { h, icon, toast } from "../lib/dom.js";
@@ -32,8 +34,10 @@ export function admin(ctx) {
   const store = getStore();
   if (!isSecured(ctx.slug)) return adminPage(ctx);
   let active = true; ctx.mount(() => { active = false; });
-  const root = h("main", { class: "page loading", "aria-label": t("Menyemak log masuk…") }, h("img", { class: "seal", src: "/brand/seal.webp", alt: "" }));
-  store.whenAuth(ctx.slug).then((user) => { if (active) root.replaceWith(user ? adminPage(ctx) : signInPage(ctx)); });
+  // Auth can resolve before the asynchronously loaded owner shell attaches this node.
+  // Keep a stable host: replaceWith on a detached loading node loses the resolved page.
+  const root = h("div", {}, h("main", { class: "page loading", "aria-label": t("Menyemak log masuk…") }, h("img", { class: "seal", src: "/brand/seal.webp", alt: "" })));
+  store.whenAuth(ctx.slug).then((user) => { if (active) root.replaceChildren(user ? adminPage(ctx) : signInPage(ctx)); });
   return root;
 }
 
@@ -825,13 +829,50 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
         thumb(id),
         h("div", { class: "frame-info" },
           h("strong", {}, t(FRAME_NAMES[id]), pos === 0 ? h("span", { class: "frame-first" }, t("Utama")) : null),
+          LEGACY_STRIP_IDS.includes(id) ? h("small", { class: "muted" }, t("Kertas lama · pilihan tersimpan dikekalkan")) : null,
           h("span", { class: "muted" }, t(FRAME_BLURBS[id])),
           null),
         h("div", { class: "btnrow" }, toggle,
           on ? h("button", { type: "button", "data-frame-action": "up", class: "iconbtn", "aria-label": t("Naikkan {name}", { name: t(FRAME_NAMES[id]) }), disabled: pos === 0, onclick: () => move(id, -1) }, "↑") : null,
           on ? h("button", { type: "button", "data-frame-action": "down", class: "iconbtn", "aria-label": t("Turunkan {name}", { name: t(FRAME_NAMES[id]) }), disabled: pos === frameDraft.length - 1, onclick: () => move(id, 1) }, "↓") : null));
     };
-    const available = h("details", { class: "settings-help settings-frame-library" }, h("summary", {}, t("Lihat semua 11 kertas jalur")), h("div", { class: "frame-grid" }));
+    const available = h("details", { class: "settings-help settings-frame-library" }, h("summary", {}, t("Lihat semua 8 rekaan jalur")), h("div", { class: "frame-grid" }));
+    const adopt = h("button", { type: "button", class: "btn light", onclick: () => {
+      const before = [...frameDraft];
+      let chosen = [...DESIGNED_STRIP_IDS];
+      const list = h("div", { class: "frame-grid" });
+      const proposal = h("ol");
+      const note = h("p", { role: "status" });
+      const apply = h("button", { type: "button", class: "btn primary", onclick: () => {
+        if (disposed || JSON.stringify(before) !== JSON.stringify(frameDraft) || editor.model.state.pending) {
+          note.textContent = t("Pilihan berubah. Tutup dan buka semula cadangan ini."); return;
+        }
+        const next = proposeStripAdoption(before, chosen);
+        if (cap !== null && next.length > cap) { note.textContent = t("Pilihan melebihi had bingkai majlis ini."); return; }
+        if (!next.some(id => !isStripFrame(id))) return;
+        frameDraft = next; draw(); queueFrames(); dialog.close("apply");
+      } }, t("Guna rekaan terpilih"));
+      function paintProposal() {
+        const focus = document.activeElement?.dataset.adoption;
+        list.replaceChildren(...DESIGNED_STRIP_IDS.map(id => h("div", {},
+          h("label", {}, h("input", { type: "checkbox", "data-adoption": id, checked: chosen.includes(id), onchange: e => {
+            chosen = e.target.checked ? [...chosen, id] : chosen.filter(item => item !== id); paintProposal();
+          } }), t(FRAME_NAMES[id])),
+          chosen.includes(id) ? h("button", { type: "button", "data-adoption": `${id}-up`, class: "btn light slim", disabled: chosen.indexOf(id) === 0,
+            "aria-label": t("Naikkan {name}", { name: t(FRAME_NAMES[id]) }), onclick: () => {
+              const at = chosen.indexOf(id); [chosen[at-1], chosen[at]] = [chosen[at], chosen[at-1]]; paintProposal();
+            } }, "↑") : null)));
+        proposal.replaceChildren(...proposeStripAdoption(before, chosen).map(id => h("li", {}, t(FRAME_NAMES[id]))));
+        apply.disabled = !chosen.length;
+        if (focus) list.querySelector(`[data-adoption="${focus}"]:not(:disabled)`)?.focus({ preventScroll: true });
+      }
+      const cancel = h("button", { type: "button", class: "btn light", onclick: () => dialog.close("cancel") }, t("Batal"));
+      const dialog = uiDialog({ title: t("Guna rekaan jalur baharu"), content: h("div", {},
+        h("p", {}, t("Cadangan sahaja. Pilihan lama diganti hanya selepas anda menekan Guna. Bingkai gambar tunggal dan kenangan sedia ada dikekalkan.")),
+        list, h("h3", {}, t("Susunan yang akan disimpan")), proposal, note), actions: [cancel, apply], onClose: () => dialog.destroy() });
+      paintProposal(); dialog.open({ initialFocus: cancel });
+      mount(() => dialog.destroy());
+    } }, t("Guna rekaan jalur baharu"));
     const selected = h("div", { class: "frame-grid settings-selected-frames" });
     const singlesLibrary = h("div", { class: "frame-grid settings-single-library" });
     const stripsLibrary = h("div", { class: "frame-grid settings-strip-library" });
@@ -839,7 +880,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
     const count = h("p", { class: "muted", role: "status" });
     const frameControls = h("fieldset", { class: "settings-controls" }, h("legend", {}, t("Bingkai yang tetamu boleh pilih")), count,
       h("h3", {}, t("Sedang digunakan")), selected, h("h3", {}, t("Bingkai gambar tunggal")), singlesLibrary,
-      h("h3", {}, t("Kertas jalur gambar")), stripsLibrary, available,
+      h("h3", {}, t("Kertas jalur gambar")), adopt, stripsLibrary, available,
       h("h3", {}, t("PNG rekaan anda")), customLibrary);
     function draw() {
       const focused = document.activeElement;
@@ -848,7 +889,9 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
       const hadFocus = focused && frameControls.contains(focused);
       selected.replaceChildren(...frameDraft.map(card));
       singlesLibrary.replaceChildren(...FRAME_IDS.filter(id => !isStripFrame(id) && id !== "custom" && !frameDraft.includes(id)).map(card));
-      const strips = FRAME_IDS.filter(id => isStripFrame(id) && !frameDraft.includes(id));
+      const strips = DESIGNED_STRIP_IDS.filter(id => !frameDraft.includes(id));
+      adopt.hidden = !frameDraft.some(id => LEGACY_STRIP_IDS.includes(id));
+      adopt.disabled = editor.model.state.pending;
       stripsLibrary.replaceChildren(...strips.slice(0, 3).map(card));
       available.hidden = strips.length <= 3;
       if (available.open) available.querySelector(".frame-grid").replaceChildren(...strips.slice(3).map(card));
@@ -864,6 +907,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
     available.addEventListener("toggle", () => { if (available.open) draw(); });
     editor.bind(state => {
       frameControls.disabled = overlayBusy;
+      adopt.disabled = state.pending;
       const changed = JSON.stringify(frameDraft) !== JSON.stringify(state.draft);
       frameDraft = [...state.draft];
       if (changed || !selected.childNodes.length) draw();

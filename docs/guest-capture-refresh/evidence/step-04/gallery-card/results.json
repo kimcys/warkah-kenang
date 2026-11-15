@@ -1,0 +1,8 @@
+{
+  "fixture": true,
+  "sharedViewerAndSheet": true,
+  "captionPreserved": true,
+  "keyboardTrapEscapeFocusReturn": true,
+  "routeCleanup": true,
+  "errors": []
+}

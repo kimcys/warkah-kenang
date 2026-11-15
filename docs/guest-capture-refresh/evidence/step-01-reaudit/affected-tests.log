@@ -1,0 +1,21 @@
+
+> test
+> vitest run test/frames.test.ts test/strip-catalog.test.ts test/strip-editor.test.ts test/strip-layouts.test.ts test/memory-presentation.test.ts test/settings-autosave.test.ts test/outbox.test.ts test/capture.test.ts
+
+
+ RUN  v5.0.5 /Users/hakimchica/Developments/Warkah/warkah-kenang/api
+
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+
+ Test Files  8 passed (8)
+      Tests  94 passed (94)
+   Start at  16:51:17
+   Duration  1.74s (transform 68%, setup 14%, tests 13%, import 3%, worker 2%)
+

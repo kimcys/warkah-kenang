@@ -1,0 +1,11 @@
+{
+  "fixtureOnly": true,
+  "backendWrites": false,
+  "syntheticCamera": true,
+  "realGalleryFiles": true,
+  "checks": [
+    "Existing filters/name-on-photo remain in the editor and survive camera return; all photo timers, Group and real facing flip work",
+    "Gallery replacement asks first, cancellation keeps the original, a real file reaches review, and one-photo strip stays in Strip mode",
+    "In-app navigation isolates two event drafts and restores the first without adopting its photos in the second"
+  ]
+}

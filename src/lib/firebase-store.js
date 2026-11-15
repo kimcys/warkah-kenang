@@ -1,3 +1,4 @@
+import { NEW_EVENT_FRAMES } from "./frame-list.js";
 import { createSettingsQueue } from "./approval-setting.js";
 import { studioPackageAllowed } from "./packages.js";
 // Firebase-backed store: Firestore documents + media in Cloudflare R2 through the upload Worker (workers/media).
@@ -187,6 +188,7 @@ export function createFirebaseStore() {
       const existing = await getDoc(doc(db,"events",slug,"settings","event"));
       if(!studioPackageAllowed(config.package,existing.exists()?existing.data().package:undefined))throw new Error("package_not_for_sale");
       const batch = writeBatch(db);
+      if (!existing.exists()) batch.set(doc(db, "events", slug, "settings", "main"), { frames: [...NEW_EVENT_FRAMES] }, { merge: true });
       if (autoApprove) batch.set(doc(db, "events", slug, "settings", "main"), { autoApprove }, { merge: true });
       batch.set(doc(db, "events", slug), { owners, updatedAt: serverTimestamp() }, { merge: true });
       batch.set(doc(db, "events", slug, "settings", "event"), JSON.parse(JSON.stringify({ ...config, slug })));

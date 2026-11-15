@@ -1,0 +1,227 @@
+
+> test
+> vitest run
+
+
+ RUN  v5.0.5 /Users/hakimchica/Developments/Warkah/warkah-kenang/api
+
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+ ❯ test/demo-readiness.test.ts (10 tests | 3 failed) 13ms
+   ❯ demo navigation and local identity (5)
+     × preserves flags, fragments and explicit pack changes without modifying real-event or external links 4ms
+     × filters personal receipts without losing another pack when saving a new receipt 2ms
+     × flushes only the selected context, retaining the original snapshot across selector changes and overlap 1ms
+Using secrets defined in .dev.vars
+ ❯ test/site-photos.test.ts (3 tests | 1 failed) 6ms
+   ❯ the website's photo list (3)
+     × names each file with a content hash, as a small webp the Worker will serve 2ms
+Using secrets defined in .dev.vars
+ ❯ test/owner-flow.test.ts (8 tests | 1 failed) 9ms
+   ❯ owner context and creation (4)
+     × translates validation feedback at use time after the owner changes language 4ms
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+ ❯ test/couple-i18n.test.ts (39 tests | 2 failed) 62ms
+   ❯ the couple's screens are fully translated (39)
+     × screens/report.js 6ms
+     × screens/standee.js 1ms
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/couple-i18n.test.ts > the couple's screens are fully translated > screens/report.js
+AssertionError: expected [ 'Mengikut jenis' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "Mengikut jenis",
++ ]
+
+ ❯ test/couple-i18n.test.ts:76:37
+     74|       expect(keys.filter((k) => k.includes("${")), "use {name} placeho…
+     75|       const missing = keys.filter((k) => k.trim().length > 1 && !(k in…
+     76|       expect([...new Set(missing)]).toEqual([]);
+       |                                     ^
+     77|     });
+     78|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  test/couple-i18n.test.ts > the couple's screens are fully translated > screens/standee.js
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "Pilih rupa dan saiz, tulis ayat anda, kemudian cetak atau simpan sebagai PDF untuk kedai cetak.",
++ ]
+
+ ❯ test/couple-i18n.test.ts:76:37
+     74|       expect(keys.filter((k) => k.includes("${")), "use {name} placeho…
+     75|       const missing = keys.filter((k) => k.trim().length > 1 && !(k in…
+     76|       expect([...new Set(missing)]).toEqual([]);
+       |                                     ^
+     77|     });
+     78|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  test/demo-readiness.test.ts > demo navigation and local identity > preserves flags, fragments and explicit pack changes without modifying real-event or external links
+AssertionError: expected '/demo?event=suit-dress&welcome=' to be '/demo?event=indian&welcome' // Object.is equality
+
+Expected: "/demo?event=indian&welcome"
+Received: "/demo?event=suit-dress&welcome="
+
+ ❯ test/demo-readiness.test.ts:61:66
+     59|   it('preserves flags, fragments and explicit pack changes without mod…
+     60|     expect(demoPath('/demo/create?recovery=1#receipt', 'suit-dress')).…
+     61|     expect(demoPath('/demo?event=indian&welcome', 'suit-dress')).toBe(…
+       |                                                                  ^
+     62|     expect(demoPath('/demo?event=__proto__', 'suit-dress')).toBe('/dem…
+     63|     expect(demoPath('/real-event/create', 'suit-dress')).toBe('/real-e…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  test/demo-readiness.test.ts > demo navigation and local identity > filters personal receipts without losing another pack when saving a new receipt
+AssertionError: expected [ 'suit', 'legacy' ] to deeply equal [ 'suit' ]
+
+- Expected
++ Received
+
+  [
+    "suit",
++   "legacy",
+  ]
+
+ ❯ test/demo-readiness.test.ts:80:81
+     78|     rememberMine(storage, 'demo', { id: 'legacy', message: 'Original' …
+     79|     rememberMine(storage, 'demo', { id: 'suit', demoVariant: 'suit-dre…
+     80|     expect(readMine(storage, 'demo', 1001, 'suit-dress').map((m: any) …
+       |                                                                                 ^
+     81|     expect(readMine(storage, 'demo', 1001, DEFAULT_DEMO_VARIANT).map((…
+     82|     expect(readMine(storage, 'demo', 1001, 'indian')).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  test/demo-readiness.test.ts > demo navigation and local identity > flushes only the selected context, retaining the original snapshot across selector changes and overlap
+AssertionError: expected [ 'old', 'suit' ] to deeply equal [ 'suit' ]
+
+- Expected
++ Received
+
+  [
++   "old",
+    "suit",
+  ]
+
+ ❯ test/demo-readiness.test.ts:104:40
+    102|     const selected = 'suit-dress';
+    103|     await box.flush('demo', send, { accept: e => matchesDemoVariant(e,…
+    104|     expect(calls.map(e => e.clientId)).toEqual(['suit']);
+       |                                        ^
+    105|     expect(rows.get('old').receipt).toBeUndefined();
+    106|     expect(rows.get('suit').memory.demoVariant).toBe('suit-dress');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  test/owner-flow.test.ts > owner context and creation > translates validation feedback at use time after the owner changes language
+AssertionError: expected 'That address is already taken. Try an…' to match /link/i
+
+- Expected:
+/link/i
+
++ Received:
+"That address is already taken. Try another."
+
+ ❯ test/owner-flow.test.ts:34:71
+     32|   });
+     33|   it("translates validation feedback at use time after the owner chang…
+     34|     try { setLang("en"); expect(errorMessage({ code: "slug_taken" })).…
+       |                                                                       ^
+     35|     finally { setLang("ms"); }
+     36|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  test/site-photos.test.ts > the website's photo list > names each file with a content hash, as a small webp the Worker will serve
+AssertionError: letter 1280: expected 196686 to be less than 153600
+ ❯ test/site-photos.test.ts:15:43
+     13|       for (const s of m.sizes) {
+     14|         expect(s.file, slot).toMatch(/^[a-z0-9-]+\.[0-9a-f]{10}\.\d+\.…
+     15|         expect(s.bytes, `${slot} ${s.w}`).toBeLessThan(150 * 1024); //…
+       |                                           ^
+     16|       }
+     17|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  4 failed | 58 passed (62)
+      Tests  7 failed | 869 passed (876)
+   Start at  22:24:44
+   Duration  8.46s (transform 53%, tests 28%, setup 11%, import 4%, worker 4%)
+
+    Isolate  62 workers spawned · ~778ms startup each (spawn + environment, per file)
+             at least ~2.93s faster with isolate: false — reuses workers across files instead of one per file
+

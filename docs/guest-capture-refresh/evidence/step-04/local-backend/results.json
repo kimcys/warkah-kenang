@@ -1,0 +1,107 @@
+{
+  "transport": "actual isolated local Worker/D1/R2 via configured Vite proxy",
+  "syntheticCamera": true,
+  "fixtureEntitlement": "only a fresh synthetic wedding in separate local D1; no roles/payment simulation",
+  "customerData": false,
+  "nativeShareDisabledToExerciseSupportedDownloadFallback": true,
+  "designs": [
+    {
+      "design": "pos-udara",
+      "type": "strip",
+      "frame": "strip-pos-udara-v1",
+      "bytes": 112552,
+      "width": 1000,
+      "height": 2121,
+      "captionRoundTrip": true,
+      "viewerBaked": true,
+      "downloadExactStoredBytes": true,
+      "receipt": "pending then owner-approved"
+    },
+    {
+      "design": "warta-pengantin",
+      "type": "strip",
+      "frame": "strip-warta-pengantin-v1",
+      "bytes": 392726,
+      "width": 1000,
+      "height": 2626,
+      "captionRoundTrip": true,
+      "viewerBaked": true,
+      "downloadExactStoredBytes": true,
+      "receipt": "pending then owner-approved"
+    },
+    {
+      "design": "pas-pelepasan",
+      "type": "strip",
+      "frame": "strip-pas-pelepasan-v1",
+      "bytes": 373396,
+      "width": 1000,
+      "height": 2487,
+      "captionRoundTrip": true,
+      "viewerBaked": true,
+      "downloadExactStoredBytes": true,
+      "receipt": "pending then owner-approved"
+    },
+    {
+      "design": "tiket-wayang",
+      "type": "strip",
+      "frame": "strip-tiket-wayang-v1",
+      "bytes": 422775,
+      "width": 1000,
+      "height": 2307,
+      "captionRoundTrip": true,
+      "viewerBaked": true,
+      "downloadExactStoredBytes": true,
+      "receipt": "pending then owner-approved"
+    },
+    {
+      "design": "filem-negatif",
+      "type": "strip",
+      "frame": "strip-filem-negatif-v1",
+      "bytes": 323449,
+      "width": 1000,
+      "height": 1916,
+      "captionRoundTrip": true,
+      "viewerBaked": true,
+      "downloadExactStoredBytes": true,
+      "receipt": "pending then owner-approved"
+    },
+    {
+      "design": "tayangan-perdana",
+      "type": "strip",
+      "frame": "strip-tayangan-perdana-v1",
+      "bytes": 352992,
+      "width": 1000,
+      "height": 2188,
+      "captionRoundTrip": true,
+      "viewerBaked": true,
+      "downloadExactStoredBytes": true,
+      "receipt": "pending then owner-approved"
+    },
+    {
+      "design": "lagu-kita",
+      "type": "strip",
+      "frame": "strip-lagu-kita-v1",
+      "bytes": 348873,
+      "width": 1000,
+      "height": 2239,
+      "captionRoundTrip": true,
+      "viewerBaked": true,
+      "downloadExactStoredBytes": true,
+      "receipt": "pending then owner-approved"
+    },
+    {
+      "design": "polaroid",
+      "type": "strip",
+      "frame": "strip-polaroid-v1",
+      "bytes": 202377,
+      "width": 1000,
+      "height": 1590,
+      "captionRoundTrip": true,
+      "viewerBaked": true,
+      "downloadExactStoredBytes": true,
+      "receipt": "pending then owner-approved"
+    }
+  ],
+  "freeCapChecked": true,
+  "scriptErrors": []
+}

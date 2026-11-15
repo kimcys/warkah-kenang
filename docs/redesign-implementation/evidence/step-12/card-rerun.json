@@ -1,0 +1,10 @@
+{
+  "states": 16,
+  "cards": 160,
+  "checks": [
+    "16 combinations \u00d7 ten cards: baked/raw stills, strips, video, boomerang, wish, voice and historical/missing custom overlays; native text and full wrapping",
+    "manual viewer uses shared card, arrows, Escape and restored focus",
+    "focused boomerang autoplay is explicit and suppressed under reduced motion; thumbnails stay paused"
+  ],
+  "out": "/private/tmp/warkah-step04/browser"
+}

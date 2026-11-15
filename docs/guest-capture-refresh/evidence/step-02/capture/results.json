@@ -1,0 +1,172 @@
+{
+  "fixtureOnly": true,
+  "backendWrites": false,
+  "capture": "real Chromium synthetic camera/microphone, real MediaRecorder/canvas boomerang",
+  "states": [
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "reduced": false,
+      "modes": 4,
+      "shutterMovement": 0,
+      "modeBarMovement": 0,
+      "scriptErrors": []
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "reduced": true,
+      "modes": 4,
+      "shutterMovement": 1,
+      "modeBarMovement": 1,
+      "scriptErrors": []
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "reduced": false,
+      "modes": 4,
+      "shutterMovement": 0,
+      "modeBarMovement": 0,
+      "scriptErrors": []
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "reduced": true,
+      "modes": 4,
+      "shutterMovement": 0,
+      "modeBarMovement": 0,
+      "scriptErrors": []
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "reduced": false,
+      "modes": 4,
+      "shutterMovement": 0,
+      "modeBarMovement": 0,
+      "scriptErrors": []
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "reduced": true,
+      "modes": 4,
+      "shutterMovement": 1,
+      "modeBarMovement": 1,
+      "scriptErrors": []
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "reduced": false,
+      "modes": 4,
+      "shutterMovement": 0,
+      "modeBarMovement": 0,
+      "scriptErrors": []
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "reduced": true,
+      "modes": 4,
+      "shutterMovement": 0,
+      "modeBarMovement": 0,
+      "scriptErrors": []
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "reduced": false,
+      "modes": 4,
+      "shutterMovement": 0,
+      "modeBarMovement": 0,
+      "scriptErrors": []
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "reduced": true,
+      "modes": 4,
+      "shutterMovement": 1,
+      "modeBarMovement": 1,
+      "scriptErrors": []
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "reduced": false,
+      "modes": 4,
+      "shutterMovement": 0,
+      "modeBarMovement": 0,
+      "scriptErrors": []
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "reduced": true,
+      "modes": 4,
+      "shutterMovement": 0,
+      "modeBarMovement": 0,
+      "scriptErrors": []
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "reduced": false,
+      "modes": 4,
+      "shutterMovement": 0,
+      "modeBarMovement": 0,
+      "scriptErrors": []
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "reduced": true,
+      "modes": 4,
+      "shutterMovement": 1,
+      "modeBarMovement": 1,
+      "scriptErrors": []
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "reduced": false,
+      "modes": 4,
+      "shutterMovement": 0,
+      "modeBarMovement": 0,
+      "scriptErrors": []
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "reduced": true,
+      "modes": 4,
+      "shutterMovement": 0,
+      "modeBarMovement": 0,
+      "scriptErrors": []
+    }
+  ],
+  "checks": [
+    "Photo/strip source IDs, independent frames, count changes, native caption/name and language remount retain drafts; one camera is reused and mic is not requested",
+    "Real video recording supports continue and stop-and-keep during a mode switch; clip frame/caption/subtitles survive review/back",
+    "Cancelled countdown and boomerang encoding cannot complete late or replace another mode; real forward/back boomerang produces a nonempty playable clip"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "fail": false,
+      "actualIndexedDB": true,
+      "noFalseReceipt": false,
+      "serverWrites": [],
+      "errors": []
+    },
+    {
+      "fail": true,
+      "actualIndexedDB": true,
+      "noFalseReceipt": true,
+      "serverWrites": [],
+      "errors": []
+    }
+  ],
+  "realDemoAdapter": true,
+  "storageFailureInjection": true
+}

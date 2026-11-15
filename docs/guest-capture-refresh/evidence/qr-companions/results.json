@@ -1,0 +1,46 @@
+{
+  "checks": [
+    {
+      "width": 390,
+      "selectedAll": 14
+    },
+    {
+      "width": 1440,
+      "selectedAll": 14
+    },
+    {
+      "printSizes": [
+        {
+          "id": "A6",
+          "width": 396.84375,
+          "height": 559.359375
+        },
+        {
+          "id": "A5",
+          "width": 559.359375,
+          "height": 793.6875
+        },
+        {
+          "id": "A4",
+          "width": 793.6875,
+          "height": 1122.515625
+        },
+        {
+          "id": "A3",
+          "width": 1122.515625,
+          "height": 1587.390625
+        }
+      ]
+    }
+  ],
+  "matrix": {
+    "templates": 14,
+    "sizes": 4,
+    "combinations": 56,
+    "failures": []
+  },
+  "draftSurvivesReload": true,
+  "realQr": true,
+  "errors": [],
+  "backendWrites": false
+}

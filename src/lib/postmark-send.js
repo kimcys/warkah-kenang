@@ -58,7 +58,7 @@ export function postmarkSend({ image = "", names = "", note = "", from = "", for
         if (finished) return;
         if (s === "b") { el.classList.add("back"); return; }
         if (s === 2) play("stamp");
-        if (s === 3) setTimeout(() => play("plop"), 480);
+        if (s === 3) timers.push(setTimeout(() => { if (!finished) play("plop"); }, 480));
         el.dataset.s = String(s);
       }, ms));
     }

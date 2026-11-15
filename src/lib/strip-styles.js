@@ -1,3 +1,4 @@
+import { stripDesign, DESIGNED_STRIP_IDS } from "./strip-catalog.js";
 // The photo-strip papers. Three follow the couple's theme (its main colour, its soft colour and its accent), the others are fixed colours; one is a film
 // strip with sprocket holes. The same table colours the live viewfinder board, the little previews and the finished strip (frames.js), so they always agree.
 // Each paper: paper (the strip itself), text (names), sub (date and "from"), line (the thin gold-like rule), cell (the empty places), holes (film only).
@@ -17,11 +18,15 @@ const FIXED = {
   "strip-gold": { paper: "#E3C98A", text: "#4A3512", sub: "#6B5328", line: "#8A6A2A" },
   "strip-film": { paper: "#161110", text: "#F5EDE0", sub: "#CDB88A", line: "#3A302C", holes: true }
 };
-export const STRIP_IDS = ["strip-cream", "strip-maroon", "strip-soft", "strip-accent", "strip-white", "strip-black", "strip-blush", "strip-sage", "strip-navy", "strip-gold", "strip-film"];
+export const LEGACY_STRIP_IDS = ["strip-cream", "strip-maroon", "strip-soft", "strip-accent", "strip-white", "strip-black", "strip-blush", "strip-sage", "strip-navy", "strip-gold", "strip-film"];
+
+export const STRIP_IDS = [...DESIGNED_STRIP_IDS, ...LEGACY_STRIP_IDS];
 
 /** `vars` is the theme: { ink, accent, soft, paper }. Cream takes the theme's ink for its names and its accent for the rule. */
 export function stripStyle(id, vars) {
   const v = { ink: "#6B2119", accent: "#B98A3E", soft: "#E0C9A0", paper: "#F5EDE0", ...vars };
+  const design = stripDesign(id);
+  if (design) { const dark = ["film", "premiere"].includes(design.key); return { paper: design.paper, text: dark ? "#F5EDE0" : "#6B2119", sub: dark ? "#D9C7B0" : "#5E4636", line: "#B98A3E", holes: false }; }
   if (THEME[id]) return { ...THEME[id](v), holes: false };
   const f = FIXED[id] || FIXED["strip-cream"];
   return { holes: false, ...f, text: f.text || v.ink, line: f.line || v.accent };

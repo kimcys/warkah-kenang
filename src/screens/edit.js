@@ -142,9 +142,7 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
       paletteStrip(chosen, wedding.theme), h("p", { class: "muted" }, t("Warna sedia ada dikekalkan. Pilih palet baharu hanya jika anda mahu menukarnya."))) : null;
   if (legacyNote) swatches.append(legacyNote);
   const allPalettes = ["royal-gold", ...REFERENCE_PALETTE_IDS];
-  const morePalettes = h("details", { class: "ed-disclosure" }, h("summary", {}, t("Lagi palet warna")), h("div", { class: "ed-palette-grid" }, ...allPalettes.slice(6).map(paletteRow)));
-  if (allPalettes.indexOf(chosen) >= 6) morePalettes.open = true;
-  swatches.append(h("div", { class: "ed-palette-grid" }, ...allPalettes.slice(0, 6).map(paletteRow)), morePalettes, paletteRow("custom"), customBox,
+  swatches.append(h("div", { class: "ed-palette-grid" }, ...allPalettes.map(paletteRow)), paletteRow("custom"), customBox,
     h("p", { class: "wk-owner-hint" }, t("Semua palet mengekalkan kertas krim putih pada halaman tetamu.")));
   const tErr = h("p", { class: "err center", role: "alert" });
   const saveTheme = () => {
@@ -170,21 +168,31 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
       h("a", { class: "btn light slim", href: `/w/${wedding.slug}`, target: "_blank", rel: "noopener" }, t("Buka"))));
 
   /* ---------- live preview: the real guest pages, in a phone frame ---------- */
-  let previewView = "welcome";
+  let previewView = ["welcome", "page", "wall"].includes(draft?.previewView) ? draft.previewView : "welcome";
   const selectedEvent = (wedding.events || []).find((e) => e.slug === eventSlug);
   const firstSlug = selectedEvent?.slug || (wedding.events || [])[0]?.slug;
   const frame = h("iframe", { class: "pv-frame", title: t("Pratonton halaman tetamu"), loading: "lazy" });
+  const previewScreen = h("div", { class: "pv-screen", "aria-busy": "true" }, frame);
+  const previewPhone = h("div", { class: "pv-phone" }, previewScreen);
+  // One actual 390px guest viewport, scaled to the measured screen rather than a fixed multiplier.
+  // Measuring the inner screen avoids bezel, border-box and hidden-tab sizing differences.
+  let previewDisposed = false;
+  const fitPreview = () => { const width = previewScreen.getBoundingClientRect().width; if (!previewDisposed && width > 0) frame.style.transform = `scale(${width / 390})`; };
+  const previewObserver = typeof ResizeObserver === "function" ? new ResizeObserver(fitPreview) : null;
+  previewObserver?.observe(previewScreen);
+  window.addEventListener("resize", fitPreview, { signal: scope.signal });
+  frame.addEventListener("load", () => { if (!previewDisposed) { previewScreen.setAttribute("aria-busy", "false"); fitPreview(); } }, { signal: scope.signal });
   const previewUrl = () => {
     const q = `?preview=1${previewView === "welcome" ? "&welcome=1" : ""}&t=${Date.now()}`;
     return `/${firstSlug}${previewView === "wall" ? "/wall" : ""}${q}`;
   };
-  const pvTabs = h("div", { class: "chips" });
+  const pvTabs = h("div", { class: "chips pv-views", role: "group", "aria-label": t("Pratonton halaman tetamu") });
   const drawPvTabs = () => pvTabs.replaceChildren(...[["welcome", t("Sambutan")], ["page", t("Halaman")], ["wall", t("Dinding")]].map(([id, label]) =>
-    h("button", { class: previewView === id ? "on" : "", "aria-pressed": String(previewView === id), onclick: () => { previewView = id; drawPvTabs(); reloadPreview(); } }, label)));
-  function reloadPreview() { if (firstSlug) { frame.src = previewUrl(); externalPreview.href = frame.src; } }
+    h("button", { type: "button", "data-preview-view": id, class: previewView === id ? "on" : "", "aria-pressed": String(previewView === id), onclick: () => { if (previewView === id) return; previewView = id; drawPvTabs(); pvTabs.querySelector(`[data-preview-view="${id}"]`)?.focus({ preventScroll: true }); reloadPreview(); } }, label)));
+  function reloadPreview() { if (firstSlug && !previewDisposed) { previewScreen.setAttribute("aria-busy", "true"); frame.src = previewUrl(); externalPreview.href = frame.src; fitPreview(); } }
   const externalPreview = h("a", { class: "link", href: firstSlug ? previewUrl() : "#", target: "_blank", rel: "noopener" }, t("Buka pratonton dalam tab baharu"));
   const previewPanel = firstSlug
-    ? h("section", { class: "panel" }, h("h2", { class: "serif" }, t("Pratonton")), h("p", { class: "muted" }, t("Halaman tetamu sebenar. Ia dikemas kini sebaik perubahan disimpan.")), pvTabs, externalPreview, h("div", { class: "pv-phone" }, frame))
+    ? h("section", { class: "panel pv-panel" }, h("h2", { class: "serif" }, t("Pratonton")), h("p", { class: "muted" }, t("Halaman tetamu sebenar. Ia dikemas kini sebaik perubahan disimpan.")), pvTabs, h("div", { class: "pv-tools" }, externalPreview, h("button", { type: "button", class: "pv-reload", onclick: reloadPreview }, icon("flip"), t("Muat semula"))), h("div", { class: "pv-stage" }, previewPhone))
     : null;
   drawPvTabs();
 
@@ -292,8 +300,7 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
   if (wedding.events?.length) panes.events.push(h("section", { class: "panel ed-hub" }, hubPanel));
   else panes.events.push(h("section", { class: "panel" }, intro(t("Belum ada majlis"), t("Kembali ke Majlis saya untuk mencipta majlis anda.")), h("a", { class: "link", href: "/app" }, t("Majlis saya"))));
   const tabBar = h("div", { class: "ed-tabs", role: "tablist", "aria-label": t("Ubah butiran") });
-  if (wedding.entitlement) panes.events.unshift(h("div", { class: "wk-owner-row" }, h("span", { class: "wk-owner-hint" }, t("Pakej membenarkan sehingga {n} majlis.", { n: wedding.entitlement.eventSlots })),
-    h("button", { type: "button", class: "wk-btn", disabled: wedding.events.length >= wedding.entitlement.eventSlots, onclick: () => go(`/app?addEvent=${encodeURIComponent(wedding.id)}`) }, t("Tambah majlis")),
+  if (wedding.entitlement) panes.events.unshift(h("div", { class: "wk-owner-row" }, h("button", { type: "button", class: "wk-btn", disabled: wedding.events.length >= wedding.entitlement.eventSlots, onclick: () => go(`/app?addEvent=${encodeURIComponent(wedding.id)}`) }, t("Tambah majlis")),
     h("a", { class: "wk-link", href: `/app/upgrade/${wedding.id}?event=${eventSlug}`, onclick: (e) => { e.preventDefault(); go(`/app/upgrade/${wedding.id}?event=${eventSlug}`); } }, t("Pakej anda"))));
   const body = h("div", { class: "ed-main", id: "editor-pane", role: "tabpanel" });
   const aside = h("aside", { class: "ed-aside" }, previewPanel);
@@ -316,6 +323,7 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
     body.replaceChildren(...(panes[activeTab] || []).filter(Boolean));
     aside.classList.toggle("show", activeTab === "preview");
     body.hidden = activeTab === "preview" && matchMedia("(max-width: 979px)").matches;
+    fitPreview();
   };
   drawTab();
   if (draft) {
@@ -335,10 +343,10 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
     undoBar));
   const main = editor.querySelector(".wk-account-page"); main?.classList.add("wk-editor");
   const disposePage = editor.cleanup;
-  editor.cleanup = () => { scope.abort(); saves.dispose(); clearTimeout(undoTimer); frame.src = "about:blank"; disposePage?.(); };
+  editor.cleanup = () => { previewDisposed = true; previewObserver?.disconnect(); scope.abort(); saves.dispose(); clearTimeout(undoTimer); frame.src = "about:blank"; disposePage?.(); };
   ctx.languageRefresh?.(async () => {
     await saves.idle();
-    const snapshot = { wedding: values(wf), events: Object.fromEntries([...eventDrafts].map(([id, read]) => [id, read()])), chosen, custom };
+    const snapshot = { wedding: values(wf), events: Object.fromEntries([...eventDrafts].map(([id, read]) => [id, read()])), chosen, custom, previewView };
     editView(ctx, weddingId, { tab: activeTab, eventSlug, returnTab, returnTo, draft: snapshot });
   });
   show(editor);

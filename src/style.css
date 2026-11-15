@@ -1343,7 +1343,10 @@ button.env-seal { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ty-wall { min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: 0.9375rem; color: var(--link); }
 .ty-wall > span:first-child { border-bottom: 1px solid var(--accent); padding-bottom: 2px; }
 .ty-left { font-size: 0.8125rem; color: var(--text2); }
-.ty-more { display: flex; gap: 22px; }
+.ty-more { display: grid; gap: 10px; width: 100%; justify-items: center; margin-top: 8px; }
+.ty-more-hint { margin: 0; text-align: center; font-size: 0.8125rem; color: var(--text2); max-width: 32ch; }
+.ty-more-row { display: flex; gap: 10px; width: 100%; }
+.ty-more-row .btn { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; }
 .ch-queue { display: grid; gap: 10px; }
 .ch-queue .hh-banner { margin: 4px 20px 0; }
 .hh-banner .acts { display: flex; gap: 18px; flex-wrap: wrap; }

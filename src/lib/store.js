@@ -104,9 +104,15 @@ export function createDemoStore() {
         if (memory.clientId) {
           const request = records.index("slug").getAll(slug);
           request.onsuccess = () => {
-            const existing = request.result.find((m) => m.clientId === memory.clientId);
-            if (existing) result = existing;
-            else records.add(record);
+            try {
+              const existing = request.result.find((m) => m.clientId === memory.clientId);
+              if (existing) result = existing;
+              else records.add(record);
+            } catch (error) {
+              // A synchronous quota/storage error in this callback must not become a false local receipt.
+              try { transaction.abort(); } catch { /* transaction already ended */ }
+              reject(error);
+            }
           };
         } else records.add(record);
         transaction.oncomplete = () => resolve(result);

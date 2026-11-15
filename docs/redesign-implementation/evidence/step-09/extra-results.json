@@ -1,0 +1,14 @@
+{
+  "fixtureOnly": true,
+  "mockedMetadata": true,
+  "actualRecordedFixtureClip": true,
+  "backendWrites": false,
+  "checks": [
+    "Actual recorded video remains muted; injected measured 15 s duration holds past 10 s; polling removes a newly private clip",
+    "Forbidden/missing media rejects ZIP and generated still export instead of saving an error response as an image",
+    "QR storage failure is explicit; page-session wording and step survive language replacement",
+    "Empty owner downloads and public album show honest empty states and disable unavailable output",
+    "QR generation failure gives a retry and recovers to the real generated code",
+    "Font-measured CJK/Tamil pages fit three lines, preserve original content and repaginate after width changes"
+  ]
+}

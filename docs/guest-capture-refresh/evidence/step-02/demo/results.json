@@ -1,0 +1,8 @@
+{
+  "realLocalDemo": true,
+  "mockedTransport": false,
+  "syntheticCamera": true,
+  "writes": [],
+  "errors": [],
+  "sixCounts": true
+}

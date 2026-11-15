@@ -1,0 +1,59 @@
+{
+  "fonts": [
+    {
+      "file": "caveat-ef288d2e.woff2",
+      "type": "font/woff2",
+      "bytes": 74572,
+      "decoded": true
+    },
+    {
+      "file": "cormorant-garamond-0a67996a.woff2",
+      "type": "font/woff2",
+      "bytes": 37776,
+      "decoded": true
+    },
+    {
+      "file": "cormorant-garamond-fdf0cb7b.woff2",
+      "type": "font/woff2",
+      "bytes": 39304,
+      "decoded": true
+    },
+    {
+      "file": "dm-mono-4f8610ae.woff2",
+      "type": "font/woff2",
+      "bytes": 8724,
+      "decoded": true
+    },
+    {
+      "file": "dm-mono-52cd60cd.woff2",
+      "type": "font/woff2",
+      "bytes": 8688,
+      "decoded": true
+    },
+    {
+      "file": "jost-7eb2e383.woff2",
+      "type": "font/woff2",
+      "bytes": 26588,
+      "decoded": true
+    },
+    {
+      "file": "libre-barcode-39.woff2",
+      "type": "font/woff2",
+      "bytes": 1296,
+      "decoded": true
+    },
+    {
+      "file": "unifrakturcook.woff2",
+      "type": "font/woff2",
+      "bytes": 16996,
+      "decoded": true
+    }
+  ],
+  "seal": {
+    "type": "image/webp",
+    "width": 320,
+    "height": 320
+  },
+  "forbidden": [],
+  "buildFiles": 283
+}

@@ -1,0 +1,16 @@
+
+> test:foundation
+> node --test test/redesign-css.test.mjs
+
+✔ compiled handoff styles and Tailwind defaults cannot reset unconverted screens (6.148083ms)
+✔ transform utilities work inside the scope without global Tailwind initializers (1.61475ms)
+✔ the full finite guest component layer compiles before screen migration (4.2935ms)
+✔ new fonts are local WOFF2 and cannot replace legacy Jost/Cormorant faces (5.004417ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1098.048583

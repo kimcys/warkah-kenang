@@ -1,0 +1,17 @@
+{
+  "apiTests": 246,
+  "apiSuites": 15,
+  "foundationTests": 4,
+  "productionBuild": "passed",
+  "apiBuild": "passed",
+  "apiTypecheck": "passed",
+  "venueTimingCases": 12,
+  "ownerLayoutStates": 40,
+  "extraChecks": 6,
+  "animationSelectorCases": 88,
+  "physicalDeviceVerified": false,
+  "runningBackendIntegrationThisStep": false,
+  "fixtureBrowserChecks": true,
+  "customerDataWrites": false,
+  "deployed": false
+}

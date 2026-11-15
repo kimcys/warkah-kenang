@@ -1,0 +1,13 @@
+{
+  "cases": [
+    {
+      "reduced": false,
+      "componentHarness": true
+    },
+    {
+      "reduced": true,
+      "componentHarness": true
+    }
+  ],
+  "routeLimitation": "Classic no-cover helper tested in isolation; current no-cover route uses gradient hero"
+}

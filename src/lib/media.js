@@ -1,3 +1,4 @@
+import { silenceForRecording } from "./sound.js";
 import { checkAbort, wait, aborted } from "./capture-session.js";
 // Video message (up to 15 s, Company Profile) and boomerang (a short burst played forward then back, baked into a file
 // so every phone loops it the same way). Both end as one small video Blob; the wall only needs <video>.
@@ -20,10 +21,11 @@ export function startRecording(stream, { maxSeconds = 15, onTick = () => {}, sig
   checkAbort(signal);
   const mime = pickVideoMime();
   const recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 1_800_000 });
+  const releaseSound=silenceForRecording();
   const chunks = [], started = Date.now();
   let tick, settled = false, resolveDone, rejectDone;
   const done = new Promise((resolve, reject) => { resolveDone = resolve; rejectDone = reject; });
-  const cleanup = () => { clearInterval(tick); signal?.removeEventListener("abort", cancel); recorder.ondataavailable = recorder.onstop = recorder.onerror = null; };
+  const cleanup = () => { releaseSound();clearInterval(tick); signal?.removeEventListener("abort", cancel); recorder.ondataavailable = recorder.onstop = recorder.onerror = null; };
   const fail = error => { if (settled) return; settled = true; cleanup(); try { if (recorder.state !== "inactive") recorder.stop(); } catch { /* encoder already stopped */ } rejectDone(error); };
   const cancel = () => fail(aborted());
   recorder.ondataavailable = e => { if (!settled && e.data.size) chunks.push(e.data); };

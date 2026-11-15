@@ -1,0 +1,155 @@
+
+> build:edge
+> VITE_API=1 vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 249 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/a2-BT-hN8dH.svg                 0.22 kB │ gzip:   0.18 kB
+dist/assets/a0-BZJxX-8G.svg                 0.23 kB │ gzip:   0.19 kB
+dist/assets/a1-DhdmwOxI.svg                 0.23 kB │ gzip:   0.19 kB
+dist/assets/a2-DKU7AprW.svg                 0.23 kB │ gzip:   0.19 kB
+dist/assets/a3-DUCFDLff.svg                 0.23 kB │ gzip:   0.19 kB
+dist/assets/a1-Cl4gKR7M.svg                 0.24 kB │ gzip:   0.19 kB
+dist/assets/a0-UwpgLfKe.svg                 0.24 kB │ gzip:   0.19 kB
+dist/assets/base-CDmONLRV.svg               0.35 kB │ gzip:   0.22 kB
+dist/assets/base-B3Z6wOm4.svg               0.35 kB │ gzip:   0.22 kB
+dist/assets/base-C9ZdKKfI.svg               0.35 kB │ gzip:   0.22 kB
+dist/assets/frame-BgvplN6n.svg              0.35 kB │ gzip:   0.24 kB
+dist/assets/base-CrOy5IOM.svg               0.35 kB │ gzip:   0.22 kB
+dist/assets/base-Cla1Gsb4.svg               0.35 kB │ gzip:   0.22 kB
+dist/assets/base-Bab9yUgp.svg               0.35 kB │ gzip:   0.22 kB
+dist/assets/frame-eZMEutib.svg              0.36 kB │ gzip:   0.24 kB
+dist/assets/base-Bmd1wFaT.svg               0.44 kB │ gzip:   0.28 kB
+dist/assets/base-tcie08iM.svg               0.44 kB │ gzip:   0.28 kB
+dist/assets/base-Ctkv6NAA.svg               0.44 kB │ gzip:   0.28 kB
+dist/assets/base-D-wJfppb.svg               0.44 kB │ gzip:   0.28 kB
+dist/assets/hem-1SVXTdxB.svg                0.57 kB │ gzip:   0.32 kB
+dist/assets/hem-Dp8dNl3E.svg                0.58 kB │ gzip:   0.32 kB
+dist/assets/base-BDEJwZVs.svg               0.59 kB │ gzip:   0.32 kB
+dist/assets/base-DJcUDopF.svg               0.59 kB │ gzip:   0.31 kB
+dist/assets/base-W7ADvjxN.svg               0.60 kB │ gzip:   0.32 kB
+dist/assets/base-BRW7uYZY.svg               0.60 kB │ gzip:   0.32 kB
+dist/assets/base-DpZivcbj.svg               0.61 kB │ gzip:   0.32 kB
+dist/assets/base-BGpRnkhL.svg               0.61 kB │ gzip:   0.32 kB
+dist/assets/gate-DKpDEboM.svg               0.63 kB │ gzip:   0.33 kB
+dist/assets/gate-C2o0hVvV.svg               0.63 kB │ gzip:   0.33 kB
+dist/assets/gate-Bkt8PX-L.svg               0.63 kB │ gzip:   0.33 kB
+dist/assets/gate-qmRANu94.svg               0.63 kB │ gzip:   0.33 kB
+dist/assets/hem-DRGHfQOa.svg                0.72 kB │ gzip:   0.38 kB
+dist/assets/hem-C6RbAKva.svg                0.72 kB │ gzip:   0.37 kB
+dist/assets/hem-Cd-Ft9vJ.svg                0.90 kB │ gzip:   0.31 kB
+dist/assets/arch-CnolcDUJ.svg               0.91 kB │ gzip:   0.35 kB
+dist/assets/arch-BHTIMe5F.svg               0.92 kB │ gzip:   0.36 kB
+dist/assets/hem-D2P7dCj5.svg                0.92 kB │ gzip:   0.41 kB
+dist/assets/hem-BYwB90iY.svg                0.93 kB │ gzip:   0.41 kB
+dist/assets/hem-BHyhpo8q.svg                0.94 kB │ gzip:   0.32 kB
+dist/assets/lanterns-Bd8sLuXK.svg           1.19 kB │ gzip:   0.33 kB
+dist/index.html                             1.54 kB │ gzip:   0.64 kB
+dist/assets/canopy-ji5xhOk3.svg             1.58 kB │ gzip:   0.40 kB
+dist/assets/borders-CZgqYfxS.svg            1.65 kB │ gzip:   0.48 kB
+dist/assets/halo-D4nb1IVv.svg               1.67 kB │ gzip:   0.49 kB
+dist/assets/halo-zboxuvqi.svg               1.69 kB │ gzip:   0.50 kB
+dist/assets/s3-BJUzE8mw.svg                 2.11 kB │ gzip:   0.40 kB
+dist/assets/s2-Ct7xPUf2.svg                 2.48 kB │ gzip:   0.38 kB
+dist/assets/strands-8GR3rTGt.svg            2.48 kB │ gzip:   0.39 kB
+dist/assets/canopy-BxJyQTLi.svg             2.52 kB │ gzip:   0.45 kB
+dist/assets/floor-D3OVH4aQ.svg              2.68 kB │ gzip:   0.39 kB
+dist/assets/toran-BpdmHyFr.svg              2.80 kB │ gzip:   0.67 kB
+dist/assets/s1-D1dqbbjM.svg                 2.81 kB │ gzip:   0.40 kB
+dist/assets/tepi-Zmuj_a8O.svg               2.89 kB │ gzip:   0.45 kB
+dist/assets/tepi-65u0lQnm.svg               2.89 kB │ gzip:   0.45 kB
+dist/assets/tepi-M6UPVbUR.svg               2.97 kB │ gzip:   0.48 kB
+dist/assets/tepi-ESnU5Oiy.svg               2.97 kB │ gzip:   0.48 kB
+dist/assets/halo-BdKwpXVT.svg               2.97 kB │ gzip:   0.72 kB
+dist/assets/halo-BkA9o_Xe.svg               3.01 kB │ gzip:   0.71 kB
+dist/assets/garland-jjBA4ESK.svg            3.18 kB │ gzip:   0.43 kB
+dist/assets/lanterns-lp113Pal.svg           3.44 kB │ gzip:   0.59 kB
+dist/assets/strands-D6m9-2nc.svg            3.57 kB │ gzip:   0.44 kB
+dist/assets/garl-BSRBvQzw.svg               3.99 kB │ gzip:   0.51 kB
+dist/assets/borders-CBUNlPIX.svg            4.06 kB │ gzip:   0.95 kB
+dist/assets/garland-BNI9k69Y.svg            4.06 kB │ gzip:   0.47 kB
+dist/assets/s3-CpDhHaKK.svg                 4.14 kB │ gzip:   0.56 kB
+dist/assets/dahan-bunga-D2NmeM8B.svg        4.29 kB │ gzip:   0.76 kB
+dist/assets/lat-CmgBLHXV.svg                4.29 kB │ gzip:   0.70 kB
+dist/assets/lat-CNvQAhwU.svg                4.30 kB │ gzip:   0.70 kB
+dist/assets/lat-1fQVwKY8.svg                4.30 kB │ gzip:   0.70 kB
+dist/assets/lat-B4vYxaUN.svg                4.54 kB │ gzip:   0.74 kB
+dist/assets/lat-C8Ty2l_S.svg                4.54 kB │ gzip:   0.74 kB
+dist/assets/lat-DJOdlWjd.svg                4.54 kB │ gzip:   0.74 kB
+dist/assets/strands-BF0RfNa2.svg            4.60 kB │ gzip:   0.56 kB
+dist/assets/pillars-CGeg5M_H.svg            5.11 kB │ gzip:   0.46 kB
+dist/assets/hem--F5WytmQ.svg                5.45 kB │ gzip:   0.69 kB
+dist/assets/hem-Bd0clLTZ.svg                5.45 kB │ gzip:   0.69 kB
+dist/assets/pillars-IG7YdC1h.svg            5.47 kB │ gzip:   0.50 kB
+dist/assets/hem-DM1WlKsy.svg                5.51 kB │ gzip:   0.74 kB
+dist/assets/hem-DL0W_Pj4.svg                5.51 kB │ gzip:   0.74 kB
+dist/assets/sprigs-T0sKfBF3.svg             5.89 kB │ gzip:   0.62 kB
+dist/assets/stems-C8chsQ8s.svg              6.24 kB │ gzip:   0.58 kB
+dist/assets/floor-DhYR8BBE.svg              6.35 kB │ gzip:   0.63 kB
+dist/assets/trims-DZeW8X2W.svg              6.50 kB │ gzip:   0.80 kB
+dist/assets/s2-DH9A_92R.svg                 6.72 kB │ gzip:   0.65 kB
+dist/assets/trims-Bg6Sog0x.svg              6.75 kB │ gzip:   0.83 kB
+dist/assets/strands-B2_L8GiT.svg            6.84 kB │ gzip:   0.69 kB
+dist/assets/wreath-CUArXxi8.svg             6.92 kB │ gzip:   0.97 kB
+dist/assets/trims-CxnmhqUt.svg              7.06 kB │ gzip:   0.87 kB
+dist/assets/trims-sXg9VRnN.svg              7.11 kB │ gzip:   0.84 kB
+dist/assets/trims-BKEfVQ0q.svg              7.39 kB │ gzip:   0.93 kB
+dist/assets/wreath-ObpS2rIG.svg             7.41 kB │ gzip:   1.02 kB
+dist/assets/trims-BIrkVWUk.svg              7.46 kB │ gzip:   0.88 kB
+dist/assets/wreath-BkmsYFi-.svg             7.79 kB │ gzip:   1.06 kB
+dist/assets/wreath-CRLM0GCx.svg             8.10 kB │ gzip:   1.10 kB
+dist/assets/toran-ClMsk95g.svg              8.52 kB │ gzip:   1.51 kB
+dist/assets/filig-BDsAKieH.svg              9.50 kB │ gzip:   1.03 kB
+dist/assets/stems-BsKlH-4f.svg             10.35 kB │ gzip:   0.66 kB
+dist/assets/screens-7wLbPNvD.svg           10.87 kB │ gzip:   0.87 kB
+dist/assets/sprigs-Bk0Krd9b.svg            11.74 kB │ gzip:   0.81 kB
+dist/assets/seal-D3__Ah18.mp3              11.77 kB
+dist/assets/s1-DXLXSKbA.svg                13.25 kB │ gzip:   1.06 kB
+dist/assets/peg-DLuTlIXT.mp3               13.57 kB
+dist/assets/bottom-band-CN8KpoJE.svg       15.28 kB │ gzip:   2.06 kB
+dist/assets/branch-Bg8IsXOI.svg            16.04 kB │ gzip:   1.04 kB
+dist/assets/branch-BmAmmWFx.svg            16.07 kB │ gzip:   1.07 kB
+dist/assets/wings-Bt5Gnmca.svg             16.18 kB │ gzip:   1.70 kB
+dist/assets/bottom-band-C-maRQiR.svg       17.17 kB │ gzip:   1.78 kB
+dist/assets/bottom-band-C0TLfcIZ.svg       17.32 kB │ gzip:   2.54 kB
+dist/assets/fan-Dyis4Ofh.svg               18.34 kB │ gzip:   1.49 kB
+dist/assets/fan-Cf-EIbtU.svg               18.60 kB │ gzip:   1.50 kB
+dist/assets/print-Cx9ccIdX.mp3             18.62 kB
+dist/assets/bottom-band-6xk4Z5fg.svg       21.57 kB │ gzip:   2.10 kB
+dist/assets/bottom-band-DghZUsmo.svg       23.42 kB │ gzip:   1.68 kB
+dist/assets/develop-v0p7Alfb.mp3           31.87 kB
+dist/assets/index-DBpiWaac.css            562.13 kB │ gzip:  99.53 kB
+dist/assets/brand-h_sAiCPT.js               0.29 kB │ gzip:   0.22 kB
+dist/assets/management-trail-BsceAXpy.js    0.50 kB │ gzip:   0.33 kB
+dist/assets/venue-reading-DzgIEsEn.js       0.67 kB │ gzip:   0.48 kB
+dist/assets/pricing-BMNIiaeV.js             0.67 kB │ gzip:   0.39 kB
+dist/assets/hub-LdWBGDbr.js                 1.66 kB │ gzip:   0.91 kB
+dist/assets/account-form-DA3o0RPm.js        3.59 kB │ gzip:   1.72 kB
+dist/assets/staff-model-8swDTh-R.js         3.86 kB │ gzip:   1.87 kB
+dist/assets/keepsake-CbZY-xE_.js            6.15 kB │ gzip:   2.47 kB
+dist/assets/setup-checklist-52dOsajo.js     7.67 kB │ gzip:   3.08 kB
+dist/assets/owner-shell-hcS7iLF4.js         7.86 kB │ gzip:   3.32 kB
+dist/assets/signin-B6emN6OZ.js              8.01 kB │ gzip:   3.54 kB
+dist/assets/site-photos-b7mIWqLK.js         8.24 kB │ gzip:   1.86 kB
+dist/assets/report-Sqj7Kqzx.js             10.19 kB │ gzip:   3.31 kB
+dist/assets/standee-BMyTmCGJ.js            11.43 kB │ gzip:   4.37 kB
+dist/assets/studio-CcWmT8Fd.js             14.35 kB │ gzip:   5.70 kB
+dist/assets/marketing-6pR28eaY.js          18.23 kB │ gzip:   6.59 kB
+dist/assets/slideshow-BNS_mPKD.js          20.63 kB │ gzip:   8.37 kB
+dist/assets/legal-D7gAaJnD.js              22.39 kB │ gzip:   8.42 kB
+dist/assets/qr-D3RyKDua.js                 25.68 kB │ gzip:  10.07 kB
+dist/assets/account-C6dFeuC4.js            66.49 kB │ gzip:  23.53 kB
+dist/assets/admin-Dhb0-mvc.js              76.84 kB │ gzip:  27.22 kB
+dist/assets/home-v2-Dpdqoeo0.js            82.00 kB │ gzip:  24.96 kB
+dist/assets/lamejs-BXjdIOCo.js            168.87 kB │ gzip:  58.43 kB
+dist/assets/index-C7ABdFnL.js             511.95 kB │ gzip: 174.51 kB
+dist/assets/firebase-store-NAr5_ewF.js    552.52 kB │ gzip: 166.31 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.00s

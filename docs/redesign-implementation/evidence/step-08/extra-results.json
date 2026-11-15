@@ -1,0 +1,12 @@
+{
+  "fixtureOnly": true,
+  "actualIsolatedDemoStorage": true,
+  "backendWrites": false,
+  "checks": [
+    "Covered keyboard opening cancels on event switch; another event gets its own opening; returning does not replay",
+    "No-cover keyboard opening cancels on event switch; another event gets its own opening; returning does not replay",
+    "no-memories: useful honest landing/gallery state without reopening uploads",
+    "closed: useful honest landing/gallery state without reopening uploads",
+    "Actual isolated demo comment/reaction storage survives reload without API writes; shared cards retain sample labels"
+  ]
+}

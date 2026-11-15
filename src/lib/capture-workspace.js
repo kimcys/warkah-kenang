@@ -1,7 +1,11 @@
+import {flowFeedback} from "./flow-feedback.js";
+import { captureGrid, captureSlots, activeCaptureCell } from "./capture-grid.js";
+import { reducedMotion, setReducedMotion } from "./motion.js";
+import { stripThumbnail } from "./strip-thumbnail.js";
 import { stripModel } from "./strip-draft.js";
 import { h, icon } from './dom.js';
 import { t, langSwitch } from './i18n.js';
-import { soundSwitch, play } from './sound.js';
+import { soundSwitch } from './sound.js';
 import { uiDialog } from './ui.js';
 import { FRAME_NAMES, FRAME_BLURBS, framesFor, isStripFrame } from './frame-list.js';
 import { stripVars } from './strip-styles.js';
@@ -16,7 +20,7 @@ import { listen } from './captions.js';
 
 const labels = { photo: 'Gambar', strip: 'Jalur gambar', boomerang: 'Boomerang', video: 'Video' };
 const looks = { none: 'none', warm: 'sepia(0.25) saturate(1.2) brightness(1.04)', bw: 'grayscale(1) contrast(1.1)', film: 'contrast(0.92) sepia(0.18) saturate(0.9)' };
-export function captureWorkspace({ event, session, mode, maxStrip, available, onBack, onNext, onGallery, onWish, onVoice, onLanguage, capacity, onEditStrip, targeted = false, onCaptured }) {
+export function captureWorkspace({ event, session, mode, maxStrip, available, onBack, onNext, onGallery, onWish, onVoice, onLanguage, capacity, onEditStrip, targeted = false, targetCell = null, onCaptured, onRecovery, canLook = true, canName = true }) {
   const state = session.state, source = cameraSource(), operations = captureOperations();
   let cancelReady=()=>{};
   let disposed = false, permission = 0, ready = false, stage = '', error = '', dialog = null, card = null, clipUrl = '', micNeeded = false, limit = null;
@@ -24,10 +28,13 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
   const allowed = m => available(m) && !limit?.closed && !limit?.allBlocked && !(limit?.photosBlocked && ['photo','strip'].includes(m));
   keepDraft(session, state); restoreDraft(session, mode, frames(mode)[0] || 'none'); session.view = 'camera';
   const root = h('section', { class: 'wk-ui wk-capture', 'data-event-theme': '' });
+  const feedback=flowFeedback(root);
   const video = h('video', { autoplay: true, muted: true, playsinline: true, 'aria-label': t('Pratonton kamera') }); video.muted = true;
+  const liveCell = h('div', { class: 'wk-capture-live-cell' }, video);
+  const gridCells = h('div', { class: 'wk-capture-grid-cells', 'aria-hidden': 'true' });
   const photo = h('img', { alt: t('Gambar dalam draf'), hidden: true });
   const overlay = h('div', { class: 'wk-capture-overlay', 'aria-hidden': 'true' });
-  const mat = h('div', { class: 'wk-capture-mat' }, h('div', { class: 'wk-capture-media' }, video, photo, overlay), h('div', { class: 'wk-capture-footer' }));
+  const mat = h('div', { class: 'wk-capture-mat' }, h('div', { class: 'wk-capture-media' }, gridCells, liveCell, photo, overlay), h('div', { class: 'wk-capture-footer' }));
   const result = h('div', { class: 'wk-capture-result', hidden: true });
   const counter = h('div', { class: 'wk-capture-count', hidden: true, 'aria-live': 'assertive' });
   const status = h('div', { class: 'wk-capture-status', role: 'status' });
@@ -39,7 +46,8 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
   const kick = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
   const modeIcons = { photo: 'camera', strip: 'strip', boomerang: 'boomerang', video: 'video' };
   let lastFrame = '', lastShots = 0;
-  new MutationObserver(() => { if (!counter.hidden && counter.textContent) kick(counter, 'tick'); }).observe(counter, { childList: true, characterData: true, subtree: true });
+  const countdownObserver = new MutationObserver(() => { if (!disposed && !counter.hidden && counter.textContent) kick(counter, 'tick'); });
+  countdownObserver.observe(counter, { childList: true, characterData: true, subtree: true });
   const tray = h('div', { class: 'wk-capture-shots', 'aria-label': t('Gambar dalam draf') });
   const context = h('div', { class: 'wk-capture-context' });
   const hint = h('p', { class: 'wk-capture-hint', role: 'status' });
@@ -60,13 +68,45 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     } }, t(labels[id])); return tab;
   }); modeBar.append(...tabs);
   const tools = h('aside', { class: 'wk-capture-tools' });
-  const main = h('div', { class: 'wk-capture-main', id:'capture-panel', role:'tabpanel' }, cameraStage, tray, context,
-    h('div', { class: 'wk-capture-controls' }, gallery, shutter, flip), modeBar, hint);
-  root.append(h('header', { class: 'wk-capture-header' }, button('Kembali', () => interrupt(onBack), 'back'), h('div', {class:'wk-capture-event'}, h('h1', {}, `${event.couple.first} & ${event.couple.second}`), h('p', {}, [event.name,event.dateLabel].filter(Boolean).join(' · '))), soundSwitch({ compact:true }), langSwitch(() => interrupt(onLanguage))), h('div', { class: 'wk-capture-columns' }, main, tools));
+  const rail = h('nav', { class: 'wk-capture-rail', 'aria-label':t('Pilihan kamera') });
+  const panelNames={frame:'Bingkai kenangan',layout:'Susun atur jalur',timer:'Pemasa',look:'Rupa',more:'Lagi pilihan'};
+  let sheet=null,sheetKey='',sheetBody=null,panels={},grid=null,railMeasure='';
+  const panelButtons = Object.entries(panelNames).map(([key,label])=>{
+    const control=button(label,()=>openTool(key),{frame:'frame',layout:'strip',timer:'clock',look:'edit',more:'plus'}[key]);
+    control.classList.add('wk-capture-tool');control.dataset.tool=key;control.setAttribute('aria-haspopup','dialog');return control;
+  });rail.append(...panelButtons);
+  const close=button('Kembali',()=>interrupt(onBack),'close');close.classList.add('wk-capture-close');
+  const settings=button('Pilihan kamera',()=>openTool('more'),'plus');settings.classList.add('wk-capture-settings');settings.setAttribute('aria-haspopup','dialog');
+  const top=h('header',{class:'wk-capture-header'},close,h('div',{class:'wk-capture-event'},h('h1',{},`${event.couple.first} & ${event.couple.second}`),h('p',{},[event.name,event.dateLabel].filter(Boolean).join(' · '))),settings);
+  cameraStage.append(top,rail,tray,h('div',{class:'wk-capture-controls'},gallery,shutter,flip));
+  const main = h('div', { class: 'wk-capture-main', id:'capture-panel', role:'tabpanel' }, cameraStage, modeBar, hint);
+  root.append(h('div', { class: 'wk-capture-columns' }, main, tools));
+  function closeTool(){sheet?.close('cancel');}
+  function openTool(key){
+    if(disposed||sheet||!panels[key])return;
+    sheetKey=key;sheetBody=h('div',{class:'wk-capture-sheet-body'},panels[key]);
+    sheet=uiDialog({title:t(panelNames[key]),content:sheetBody,onClose:()=>{const previous=sheet;sheet=null;sheetKey='';previous?.el.remove();if(!disposed)paint();}});
+    sheet.el.classList.add('wk-capture-sheet');root.append(sheet.el);sheet.open();panelButtons.forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.tool===key)));
+  }
+  function fitGrid(){
+    root.style.setProperty('--wk-capture-head',`${top.offsetHeight}px`);
+    const metric=`${rail.clientWidth}:${getComputedStyle(panelButtons[0]).fontSize}:${document.documentElement.lang}`;
+    if(root.isConnected&&metric!==railMeasure){
+      const probe=rail.cloneNode(true);probe.setAttribute('aria-hidden','true');probe.inert=true;probe.style.cssText='visibility:hidden;position:absolute;left:-10000px;top:0';
+      [...probe.children].forEach(el=>el.hidden=false);root.append(probe);
+      root.style.setProperty('--wk-capture-rail',`${probe.offsetHeight}px`);probe.remove();railMeasure=metric;
+    }
+    const media=mat.querySelector('.wk-capture-media');
+    if(state.type!=='strip'||!grid){media.style.width='';media.style.height='';return;}
+    const css=getComputedStyle(mat),w=Math.max(1,mat.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)),height=Math.max(1,mat.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom));
+    const scale=Math.min(w/grid.width,height/grid.height);media.style.width=`${grid.width*scale}px`;media.style.height=`${grid.height*scale}px`;
+  }
+  const resizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(fitGrid):null;
+  resizeObserver?.observe(mat);resizeObserver?.observe(top);resizeObserver?.observe(rail);if(!resizeObserver)window.addEventListener('resize',fitGrid);
   function button(label, action, ico) { return h('button', { type:'button', class:'wk-btn', 'aria-label':t(label), onclick:action }, ico ? icon(ico) : null, t(label)); }
   function save() { keepDraft(session,state); }
   const current = () => draftFor(session,state.type,state.frame);
-  const complete = () => !targeted && (['video','boomerang'].includes(state.type) ? Boolean(current().blob) : current().shots.length >= (state.type === 'strip' ? state.stripCount : 1));
+  const complete = () => !(targeted && state.type==='strip') && (['video','boomerang'].includes(state.type) ? Boolean(current().blob) : current().shots.length >= (state.type === 'strip' ? state.stripCount : 1));
   function ask(title, choices) {
     if (dialog || disposed) return Promise.resolve('continue');
     return new Promise(resolve => {
@@ -77,6 +117,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     });
   }
   async function interrupt(action) {
+    feedback.settle();closeTool();
     const op = operations.current;
     if (op) {
       const choices = op.kind === 'recording' ? [['continue','Teruskan rakaman'],['keep','Henti dan simpan klip'],['discard','Buang rakaman dan teruskan']] : op.kind === 'encoding' ? [['continue','Tunggu klip siap'],['discard','Buang dan teruskan']] : [['continue','Teruskan kira detik'],['discard','Henti kira detik dan teruskan']];
@@ -90,7 +131,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
   }
   async function connect() {
     cancelReady();
-    const token = ++permission; ready=false; error=''; micNeeded=state.type === 'video'; stage='permission'; paint();
+    feedback.settle();const token = ++permission; ready=false; error=''; micNeeded=state.type === 'video'; stage='permission'; paint();
     try {
       if (['video','boomerang'].includes(state.type) && !supportsRecording()) throw Object.assign(new Error('Unsupported'),{name:'RecordingUnsupported'});
       const stream = await source.ensure(state.facing, micNeeded);
@@ -137,7 +178,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
           const canvas=Object.assign(document.createElement('canvas'),{width:video.videoWidth,height:video.videoHeight}),ctx=canvas.getContext('2d');
           if (!canvas.width || !canvas.height) throw new Error('Camera not ready');
           if(state.facing==='user'){ctx.translate(canvas.width,0);ctx.scale(-1,1);} ctx.drawImage(video,0,0);
-          const url=canvas.toDataURL('image/jpeg',.9); if(onCaptured?.(url)) return; state.photos.push(url); state.clientId=null; state.presentationId=null; save(); op.saved=true; play('shutter'); kick(flash,'go'); kick(mat,'develop');
+          const url=canvas.toDataURL('image/jpeg',.9);if(!op.valid()||disposed)return; if(mode==='strip'&&onCaptured?.(url)) return; state.photos.push(url); state.clientId=null; state.presentationId=null; save(); op.saved=true;feedback.capture(current().shots.at(-1).id,flash,mat);
         } else {
           op.kind='recording';stage='recording';clock.textContent=mode==='video'?`0 / ${event.videoMaxSeconds||15}s`:t('Merakam…');paint();
           if (mode==='video') {
@@ -168,44 +209,65 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     const clip=['video','boomerang'].includes(mode),last=draft.shots.at(-1);
     mat.hidden=clip&&done;result.hidden=!(clip&&done);
     video.hidden=!clip && mode==='photo' && Boolean(last); photo.hidden=clip||mode!=='photo'||!last;
+    liveCell.hidden=mode==='photo'&&Boolean(last);
     if(last)photo.src=last.url;photo.style.filter=video.style.filter=looks[state.look]||'none';
     mat.dataset.frame=state.frame;mat.style.cssText=mode==='strip'?stripVars(state.frame,event.theme):'';
     overlay.replaceChildren(...(state.frame==='custom'&&event.frameOverlayUrl?[h('img',{src:event.frameOverlayUrl,alt:''})]:[]));
     mat.querySelector('.wk-capture-footer').textContent=state.frame==='none'||state.frame==='custom'?'':`${event.couple.first} & ${event.couple.second} · ${event.dateLabel||''}`;
     if(clip&&done){clipUrl=URL.createObjectURL(draft.blob);card=memoryCard({type:mode,mediaUrl:clipUrl,frame:state.frame,presentation:snapshotPresentation(event,{type:mode,frame:state.frame}),frameOverlayUrl:event.frameOverlayUrl,name:state.name},{event});result.append(card.el);}
-    tray.replaceChildren(...draft.shots.map((shot,i)=>h('img',{src:shot.url,alt:t('Gambar {i}',{i:i+1}),'data-shot-id':shot.id})));tray.style.visibility=mode==='strip'?'visible':'hidden';
-    stageLabel.textContent=`${t(labels[mode])} · ${mode==='strip'?`${draft.shots.length}/${state.stripCount} · `:''}${t(FRAME_NAMES[state.frame]||'Tiada')}`;
+    const slots=mode==='strip'?captureSlots(draft,state.stripCount):[];
+    const active=activeCaptureCell(slots,targetCell);
+    grid=mode==='strip'?captureGrid(event,state.frame,state.stripCount,state.stripLayout):null;
+    const place=c=>`left:${c.x*100}%;top:${c.y*100}%;width:${c.w*100}%;height:${c.h*100}%;transform:rotate(${c.angle}rad)`;
+    liveCell.style.cssText=grid&&active>=0?place(grid.cells[active]):'';
+    liveCell.hidden=(mode==='strip'&&active<0)||(mode==='photo'&&Boolean(last));
+    if(grid)gridCells.replaceChildren(...grid.cells.map((cell,i)=>h('div',{class:'wk-capture-grid-cell'+(i===active?' active':''),style:place(cell),'data-cell':i},slots[i]&&i!==active?h('img',{src:slots[i].url,alt:''}):h('span',{},t('Gambar {i}',{i:i+1})))));else gridCells.replaceChildren();
+    tray.replaceChildren(...slots.map((shot,i)=>h('span',{class:'wk-capture-shot'+(i===active?' active':''),'data-shot-id':shot?.id||'','aria-label':t('Gambar {i}',{i:i+1})},shot?h('img',{src:shot.url,alt:''}):String(i+1))));tray.hidden=mode!=='strip';fitGrid();
+
+    stageLabel.textContent=`${mode==='strip'&&active>=0?t('Gambar {i} / {n}',{i:active+1,n:state.stripCount}):t(labels[mode])} · ${t(FRAME_NAMES[state.frame]||'Tiada')}`;
     clock.hidden=!['recording','encoding'].includes(stage);if(stage==='encoding')clock.textContent=t('Menyediakan klip…');
     const message=error|| (stage==='permission'?t(micNeeded?'Menyediakan kamera dan mikrofon…':'Menyediakan kamera…'):stage==='encoding'?t('Menyediakan klip…'):'');
     status.replaceChildren(...[message?h('p',{},message):null,error?button('Cuba lagi',()=>connect()):null].filter(Boolean));status.hidden=!message;
     const label=busy?(operations.current.kind==='countdown'?'Batal kira detik':operations.current.kind==='encoding'?'Menyediakan klip…':'Henti rakaman'):done?'Seterusnya':clip?'Mula rakam':'Ambil gambar';
-    shutter.dataset.kind=busy?(operations.current.kind==='recording'?'stop':'busy'):done?'next':clip?'record':'photo';shutter.replaceChildren(h('i',{class:'wk-capture-core','aria-hidden':'true'}),...[h('span',{class:'wk-capture-shutter-label'},t(label)),done&&!busy?icon('arrow'):null].filter(Boolean));shutter.setAttribute('aria-label',t(label));shutter.title=t(label);shutter.disabled=!allowed(mode)||(!ready&&!done)||stage==='permission'||stage==='encoding';
+    shutter.dataset.kind=busy?(operations.current.kind==='recording'?'stop':'busy'):done?'next':clip?'record':'photo';shutter.replaceChildren(h('i',{class:'wk-capture-core','aria-hidden':'true'}),h('span',{class:'wk-capture-shutter-label'},t(label)),...(done&&!busy?[icon('arrow')]:[]));shutter.setAttribute('aria-label',t(label));shutter.title=t(label);shutter.disabled=!allowed(mode)||(!ready&&!done)||stage==='permission'||stage==='encoding';
     gallery.disabled=clip;gallery.title=clip?t('Import video dari galeri belum tersedia.'):'';flip.disabled=busy;gallery.setAttribute('aria-describedby','capture-hint');
     hint.id='capture-hint';hint.textContent=!available(mode)?t('Mod ini tidak tersedia untuk majlis ini.'):!allowed(mode)?t('Muat naik ditutup atau had kiriman dicapai.'):clip?t(done?'Draf klip disimpan. Semak sebelum menghantar.':mode==='boomerang'?'Boomerang tanpa bunyi. Tekan untuk rakam sekitar 1.5 saat.':'Video memerlukan mikrofon. Import video dari galeri belum tersedia.'):t(done?'Draf disimpan. Semak sebelum menghantar.':'Ambil gambar. Menukar bingkai tidak memadam draf.');
     const options=frames(mode),select=h('select',{'aria-label':t('Bingkai kenangan'),disabled:busy,onchange:e=>{state.frame=e.target.value;save();paint();}},options.map(id=>h('option',{value:id,selected:id===state.frame},t(FRAME_NAMES[id]))));
-    context.replaceChildren(h('label',{},t(mode==='strip'?'Kertas jalur':'Bingkai'),select));
+    const frameList=h('div',{class:'wk-capture-frames',role:'radiogroup','aria-label':t(mode==='strip'?'Kertas jalur':'Bingkai kenangan')},options.map(id=>h('button',{type:'button',class:'wk-capture-frame'+(id===state.frame?' on':''),role:'radio','aria-checked':String(id===state.frame),disabled:busy,'aria-label':t(FRAME_NAMES[id]),onclick:()=>{state.frame=id;save();paint();}},isStripFrame(id)?stripThumbnail(id,event):h('span',{class:'wk-capture-sw','data-frame':id,'aria-hidden':'true'}),h('span',{class:'wk-capture-fn'},h('strong',{},t(FRAME_NAMES[id])),h('small',{},t(FRAME_BLURBS[id]||''))))));
+    panels.frame=h('section',{class:'wk-capture-panel'},h('h2',{},t(mode==='strip'?'Kertas jalur':'Bingkai kenangan')),h('label',{},t('Bingkai kenangan'),select),frameList,h('p',{},t('Hanya bingkai yang dibenarkan pasangan disenaraikan, mengikut susunan mereka. Gambar anda kekal jika bingkai ditukar.')));
     if(mode==='strip'){
-      const count=h('select',{'aria-label':t('Bilangan gambar'),disabled:busy,onchange:e=>{const n=Number(e.target.value);if(n<draft.shots.length){save();onEditStrip?.(n);return;}const model=stripModel(draft,maxStrip);model.count(n);state.stripCount=model.draft.stripCount;state.stripLayout=model.draft.stripLayout;state.photos=model.draft.photos;save();paint();}},Array.from({length:maxStrip},(_,i)=>h('option',{value:i+1,selected:state.stripCount===i+1},String(i+1))));
-      context.append(h('label',{},t('Bilangan gambar'),count));
-      const layout=h('select',{'aria-label':t('Susun atur'),disabled:busy,onchange:e=>{state.stripLayout=e.target.value;save();}},layoutsFor(state.stripCount).map(l=>h('option',{value:l.id,selected:layoutFor(state.stripCount,state.stripLayout).id===l.id},t(l.name))));context.append(h('label',{},t('Susun atur'),layout));
-    }
-    if(mode!=='strip') for(const label of ['Bilangan gambar','Susun atur']) context.append(h('label',{class:'wk-capture-reserved','aria-hidden':'true'},t(label),h('select',{disabled:true,tabindex:-1},h('option',{},'—'))));
-    const timer=button('Pemasa',()=>{const choices=clip?[0,3,5]:[0,3,5,10];state.timer=choices[(choices.indexOf(state.timer)+1)%choices.length];save();paint();},'timer');timer.textContent=`${t('Pemasa')} · ${state.timer?`${state.timer}s`:t('Tiada')}`;timer.disabled=busy;
+      const count=h('select',{'aria-label':t('Bilangan gambar'),disabled:busy,onchange:e=>{const n=Number(e.target.value);if(n<draft.shots.length){interrupt(()=>onEditStrip?.(n));return;}const model=stripModel(draft,maxStrip);model.count(n);state.stripCount=model.draft.stripCount;state.stripLayout=model.draft.stripLayout;state.photos=model.draft.photos;save();paint();}},Array.from({length:maxStrip},(_,i)=>h('option',{value:i+1,selected:state.stripCount===i+1},String(i+1))));
+      const chooseLayout=id=>{state.stripLayout=id;save();paint();};
+      const layout=h('select',{'aria-label':t('Susun atur'),disabled:busy,onchange:e=>chooseLayout(e.target.value)},layoutsFor(state.stripCount).map(l=>h('option',{value:l.id,selected:layoutFor(state.stripCount,state.stripLayout).id===l.id},t(l.name))));
+      const layoutButtons=h('div',{class:'wk-capture-layouts'},...layoutsFor(state.stripCount).map(l=>{
+        const g=captureGrid(event,state.frame,state.stripCount,l.id);
+        return h('button',{type:'button',class:'wk-capture-layout',disabled:busy,'aria-pressed':String(g.layout===layoutFor(state.stripCount,state.stripLayout).id),onclick:()=>chooseLayout(l.id)},h('span',{class:'wk-capture-layout-icon',style:`aspect-ratio:${g.width/g.height}`,'aria-hidden':'true'},...g.cells.map(c=>h('i',{style:place(c)}))),t(l.name));
+      }));
+      context.replaceChildren(h('h2',{},t('Susun atur jalur')),h('label',{},t('Bilangan gambar'),count),h('label',{},t('Susun atur'),layout),layoutButtons,button('Sunting jalur',()=>interrupt(()=>onEditStrip?.()),'edit'));
+      panels.layout=context;
+    }else panels.layout=null;
+    const timers=clip?[0,3,5]:[0,3,5,10];
+    const timer=h('select',{'aria-label':t('Pemasa'),disabled:busy,onchange:e=>{state.timer=Number(e.target.value);save();paint();}},timers.map(n=>h('option',{value:n,selected:n===state.timer},n?`${n}s`:t('Tiada'))));
     const group=button('Kumpulan',()=>{state.group=!state.group;if(state.group&&state.timer<5)state.timer=clip?5:10;save();paint();},'users');group.setAttribute('aria-pressed',String(Boolean(state.group)));group.disabled=busy;
-    // desktop: the frames as a list of cards with a swatch and a few words (as on the capture board); a phone keeps the compact selector in the context row
-    const frameList=h('div',{class:'wk-capture-frames',role:'radiogroup','aria-label':t(mode==='strip'?'Kertas jalur':'Bingkai kenangan')},options.map(id=>h('button',{type:'button',class:'wk-capture-frame'+(id===state.frame?' on':''),role:'radio','aria-checked':String(id===state.frame),disabled:busy,'aria-label':t(FRAME_NAMES[id]),onclick:()=>{if(id===state.frame)return;state.frame=id;save();paint();}},
-      h('span',{class:'wk-capture-sw','data-frame':id,'aria-hidden':'true'}),h('span',{class:'wk-capture-fn'},h('strong',{},t(FRAME_NAMES[id])),FRAME_BLURBS[id]?h('small',{},t(FRAME_BLURBS[id])):null))));
-    const toolNodes=[mode==='strip'?button('Sunting jalur',()=>interrupt(()=>onEditStrip?.())):null,h('h2',{},t('Pilihan kamera')),h('p',{class:'wk-capture-eyebrow'},t(mode==='strip'?'Kertas jalur':'Bingkai kenangan')),frameList,h('p',{class:'wk-capture-note'},t('Hanya bingkai yang dibenarkan pasangan disenaraikan, mengikut susunan mereka. Gambar anda kekal jika bingkai ditukar.')),h('div',{class:'wk-capture-options'},timer,group),h('p',{},t('Draf disimpan dalam lawatan ini. Muat semula atau tutup halaman akan membuang draf yang belum dihantar.')),
-      h('p',{class:'wk-capture-eyebrow'},t('Draf dalam lawatan ini')),
-      ...CAPTURE_MODES.filter(id=>available(id)).map(id=>h('div',{class:'wk-capture-draft'},h('span',{},t(labels[id])),hasDraft(session.drafts[id])?button(id===mode?'Buang draf':'Buka draf',()=>interrupt(()=>id===mode?discard():switchMode(id))):h('span',{class:'wk-capture-none'},t('Tiada lagi')))),
-      h('div',{class:'wk-capture-secondary'},button('Tulis ucapan',()=>interrupt(onWish),'pen'),button('Nota suara',()=>interrupt(onVoice),'mic')),
-      done&&clip?button('Main / Henti',()=>{if(card?.media?.paused)card.media.play().catch(()=>{});else card?.pause();}):null];
-    tools.replaceChildren(...toolNodes.filter(Boolean));
+    panels.timer=h('section',{class:'wk-capture-panel'},h('h2',{},t('Pemasa')),h('label',{},t('Pemasa'),timer),group);
+    panels.look=h('section',{class:'wk-capture-panel'},h('h2',{},t('Rupa')),
+      canLook&&!clip?h('label',{},t('Rupa'),h('select',{'aria-label':t('Rupa'),disabled:busy,onchange:e=>{state.look=e.target.value;save();paint();}},Object.keys(looks).map((id,i)=>h('option',{value:id,selected:state.look===id},t(['Asal','Hangat','Hitam putih','Filem'][i]))))):null,
+      canName&&!clip?h('label',{},h('input',{type:'checkbox',checked:state.onPhoto,disabled:busy,onchange:e=>{state.onPhoto=e.target.checked;save();}}),t('Letak nama saya pada gambar')):null);
+    const language=langSwitch(()=>interrupt(onLanguage));
+    panels.more=h('section',{class:'wk-capture-panel'},h('h2',{},t('Lagi pilihan')),soundSwitch({compact:false}),language,
+      h('label',{},h('input',{type:'checkbox',checked:reducedMotion(),onchange:e=>setReducedMotion(e.target.checked)}),t('Kurangkan gerakan')),
+      h('p',{},t('Draf disimpan dalam lawatan ini. Muat semula atau tutup halaman akan membuang draf yang belum dihantar.')),
+      ...CAPTURE_MODES.filter(id=>available(id)).map(id=>h('div',{class:'wk-capture-draft'},h('span',{},t(labels[id])),hasDraft(session.drafts[id])?button(id===mode?'Buang draf':'Buka draf',()=>interrupt(()=>id===mode?discard():switchMode(id))):h('span',{},t('Tiada lagi')))),
+      h('div',{class:'wk-capture-secondary'},button('Tulis ucapan',()=>interrupt(onWish),'pen'),button('Nota suara',()=>interrupt(onVoice),'mic'),onRecovery?button('Muat naik menunggu',()=>interrupt(onRecovery),'clock'):null),
+      done&&clip?button('Main / Henti',()=>{if(card?.media?.paused)card.media.play().catch(()=>{});else card?.pause();}):null);
+    panelButtons.forEach(control=>{control.hidden=(control.dataset.tool==='layout'&&mode!=='strip')||(control.dataset.tool==='look'&&(clip||(!canLook&&!canName)));control.setAttribute('aria-expanded',String(Boolean(sheet&&sheetKey===control.dataset.tool)));});
+    tools.replaceChildren(...Object.values(panels).filter(Boolean));
+    if(sheet&&sheetBody){if(panels[sheetKey])sheetBody.replaceChildren(panels[sheetKey]);else closeTool();}
     if(lastFrame&&lastFrame!==`${mode}:${state.frame}`)kick(mat,'reframe');lastFrame=`${mode}:${state.frame}`;
     if(draft.shots.length>lastShots&&tray.lastElementChild)tray.lastElementChild.classList.add('fresh');lastShots=draft.shots.length;gallery.title=gallery.title||t('Muat naik gambar');flip.title=t('Tukar kamera');
-    if (focusLabel && !focused.isConnected) [...root.querySelectorAll('[aria-label]')].find(el => el.getAttribute('aria-label') === focusLabel)?.focus({ preventScroll:true });
+    if (focusLabel && !focused.isConnected) [...(sheet?.el||root).querySelectorAll('[aria-label]')].find(el => el.tagName===focused.tagName&&el.getAttribute('aria-label') === focusLabel)?.focus({ preventScroll:true });
   }
   const refreshCapacity=async()=>{try{const value=await capacity?.();if(!disposed){limit=value;paint();}}catch{/* backend still enforces capacity */}};
   const capacityTimer=setInterval(refreshCapacity,10000);refreshCapacity();paint();connect();
-  return {el:root, guard:()=>interrupt(()=>{}), dispose(){if(disposed)return;save();disposed=true;permission++;cancelReady();operations.cancel();dialog?.destroy();source.dispose();video.pause();video.srcObject=null;card?.dispose();if(clipUrl)URL.revokeObjectURL(clipUrl);clearInterval(capacityTimer);}};
+  return {el:root, guard:()=>interrupt(()=>{}), dispose(){if(disposed)return;save();disposed=true;feedback.dispose();permission++;cancelReady();operations.cancel();dialog?.destroy();sheet?.destroy();countdownObserver.disconnect();resizeObserver?.disconnect();if(!resizeObserver)window.removeEventListener('resize',fitGrid);source.dispose();video.pause();video.srcObject=null;card?.dispose();if(clipUrl)URL.revokeObjectURL(clipUrl);clearInterval(capacityTimer);}};
 }

@@ -1,0 +1,10 @@
+{
+  "fixtureOnly": true,
+  "backendWrites": false,
+  "checks": [
+    "/harga releases menu lock and scroll listener before guest navigation",
+    "/privasi releases menu lock and scroll listener before guest navigation",
+    "/terma releases menu lock and scroll listener before guest navigation"
+  ],
+  "errors": []
+}

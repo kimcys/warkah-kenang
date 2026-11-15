@@ -1,0 +1,75 @@
+{
+  "checks": [
+    {
+      "f": "develop-v0p7Alfb.mp3",
+      "mime": "audio/mpeg",
+      "duration": 2.4
+    },
+    {
+      "f": "peg-DLuTlIXT.mp3",
+      "mime": "audio/mpeg",
+      "duration": 1.3
+    },
+    {
+      "f": "print-Cx9ccIdX.mp3",
+      "mime": "audio/mpeg",
+      "duration": 1.7
+    },
+    {
+      "f": "seal-D3__Ah18.mp3",
+      "mime": "audio/mpeg",
+      "duration": 1.5
+    },
+    {
+      "f": "dahan-bunga-D2NmeM8B.svg",
+      "mime": "image/svg+xml",
+      "width": 240,
+      "height": 240
+    },
+    {
+      "title": "Tali",
+      "inlined": true,
+      "width": 480,
+      "height": 16
+    },
+    {
+      "title": "Penyepit kayu",
+      "inlined": true,
+      "width": 40,
+      "height": 110
+    },
+    {
+      "title": "Tekstur kertas",
+      "inlined": true,
+      "width": 400,
+      "height": 400
+    },
+    {
+      "title": "Hiasan sudut",
+      "inlined": true,
+      "width": 200,
+      "height": 200
+    },
+    {
+      "title": "Pembahagi",
+      "inlined": true,
+      "width": 240,
+      "height": 40
+    },
+    {
+      "title": "Bordur songket",
+      "inlined": true,
+      "width": 480,
+      "height": 60
+    },
+    {
+      "title": "Pucuk rebung",
+      "inlined": true,
+      "width": 480,
+      "height": 80
+    }
+  ],
+  "mp3Count": 4,
+  "svgCount": 8,
+  "excludedFilesAbsent": true
+}

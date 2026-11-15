@@ -12,7 +12,7 @@
   "name": "Majlis demo",
   "framesCap": null,
   "memoryCap": null,
-  "frameIds": ["polaroid", "strip-cream", "strip-sage", "themed"],
+  "frameIds": ["polaroid", "strip-pos-udara-v1", "strip-warta-pengantin-v1", "strip-pas-pelepasan-v1", "strip-tiket-wayang-v1", "strip-filem-negatif-v1", "strip-tayangan-perdana-v1", "strip-lagu-kita-v1", "strip-polaroid-v1", "themed"],
   "accessDays": 14,
   "theme": {
     "name": "royal-gold",

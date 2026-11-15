@@ -4,6 +4,7 @@ import { memoryReview } from "../lib/memory-review.js";
 import { claimCeremony, receiptCopy, privateCapability, newSubmissionCopy, validReceipt, immutableEntry } from "../lib/submission-contract.js";
 import { stripEditor } from "../lib/strip-editor.js";
 import { stripModel } from "../lib/strip-draft.js";
+import { silenceForRecording,unlockSound } from "../lib/sound.js";
 import { captureWorkspace } from "../lib/capture-workspace.js";
 import { captureSession, keepDraft, restoreDraft, receiveDraft, CAPTURE_MODES } from "../lib/capture-session.js";
 import { snapshotPresentation, clipFrames } from "../lib/memory-presentation.js";
@@ -52,6 +53,7 @@ async function thumbOf(blob) {
 // Create flow:  1 choose  2 shoot or pick  3 frame  4 send  5 thank you
 export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   const root = h("main", { class: "page flow" });
+  root.addEventListener('pointerdown',unlockSound,{capture:true});root.addEventListener('keydown',unlockSound,{capture:true});
   const contextKey = demoContextKey(slug, event.demoVariant);
   const acceptsEntry = entry => slug !== "demo" || matchesDemoVariant(entry, event.demoVariant);
   const setupTestFlow = new URLSearchParams(location.search).has("setup-test");
@@ -114,7 +116,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   const onOnline = () => { flushOutbox(); };
   window.addEventListener("online", onOnline);
   const retryTimer = setInterval(flushOutbox, 20000);
-  mount(() => { for (const clean of pickerCleanups) clean(); keepDraft(session, state);keepAux(); alive = false; epoch++; workspace?.dispose(); disposePreview(); stop(); recorder?.state === "recording" && recorder.stop(); window.removeEventListener("online", onOnline); clearInterval(retryTimer); root.querySelectorAll(".upload-recovery").forEach((el) => el.dispose?.()); });
+  mount(() => { root.removeEventListener('pointerdown',unlockSound,{capture:true});root.removeEventListener('keydown',unlockSound,{capture:true});for (const clean of pickerCleanups) clean(); keepDraft(session, state);keepAux(); alive = false; epoch++; workspace?.dispose(); disposePreview(); stop(); recorder?.state === "recording" && recorder.stop(); window.removeEventListener("online", onOnline); clearInterval(retryTimer); root.querySelectorAll(".upload-recovery").forEach((el) => el.dispose?.()); });
 
   const set = (...nodes) => { epoch++; workspace?.dispose(); workspace = null; disposePreview(); disposePreview = () => {}; root.querySelectorAll(".upload-recovery").forEach((el) => el.dispose?.()); root.className = "page flow"; root.replaceChildren(...[demoNotice(slug), setupTestFlow ? h("aside", { class: "setup-test-notice" }, h("strong", {}, t("Kiriman ujian majlis")), h("p", {}, slug === "demo" ? t("Kiriman ujian demo hanya disimpan dalam pelayar ini. Tetamu pada peranti lain tidak dapat melihatnya.") : autoApproved("photo") ? t("Gambar ujian awam akan terus dipaparkan kepada tetamu yang mempunyai akses ke dinding.") : t("Gambar ujian menunggu kelulusan dan belum boleh dilihat oleh tetamu lain.")), h("p", {}, t("Gunakan gambar dengan kapsyen. Had pakej dan kelulusan biasa masih terpakai; tiada kiriman dipadam secara automatik.")), setupReturn()) : null, ...nodes.flat()].filter(Boolean)); window.scrollTo(0, 0); };
   const header = (title, back, right) => h("header", { class: "bar" },
@@ -250,7 +252,8 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       capacity: async () => capacityView(await getStore().capacity?.(slug)),
       onBack: () => targetCell !== null ? stripStep() : choose(),
       onEditStrip: count => stripStep(count),
-      targeted: targetCell !== null,
+      targeted: targetCell !== null, targetCell, canLook:feature(event,"filters"),canName:feature(event,"nameOnPhoto"),
+      onRecovery: () => go(`/${slug}/create?recovery=1`),
       onCaptured: targetCell !== null ? url => {
         const model = stripModel(session.drafts.strip, maxStrip); model.replace(targetCell,url);
         state.photos = model.draft.photos; state.stripCount = model.draft.stripCount;
@@ -512,11 +515,12 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     const label = h("span", { class: "reclabel" }, t("Ketik untuk merakam"));
     const rec = h("button", { class: "recbtn", "aria-label": t("Mula rakam") }, h("i"));
     const next = h("button", { class: "btn primary", hidden: true, onclick: compose }, t("Seterusnya"));
+    let releaseVoiceSound=()=>{};
     let started = 0;
     let tick;
     rec.addEventListener("click", async () => {
       if (recorder?.state === "recording") { recorder.stop(); return; }
-      const token = epoch;rec.disabled=true;
+      unlockSound();const token = epoch;rec.disabled=true;
       if(!window.MediaRecorder){rec.disabled=false;toast(t("Pelayar ini tidak menyokong rakaman video. Cuba Chrome atau Safari terkini."));return;}
       try { const requested = await navigator.mediaDevices.getUserMedia({ audio: true }); if (!alive || token !== epoch) { requested.getTracks().forEach(track => track.stop()); return; } stream = requested; } catch {if(alive&&token===epoch){rec.disabled=false;toast(t("Mikrofon tidak dapat dibuka. Sila benarkan akses."));}return;}
       rec.disabled=false;
@@ -531,7 +535,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       recorder = new MediaRecorder(stream);
       recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
       recorder.onstop = () => {
-        clearInterval(tick); stop();
+        releaseVoiceSound();clearInterval(tick); stop();
         if (!alive || token !== epoch) return;
         const recorded=new Blob(chunks,{type:recorder.mimeType||"audio/mp4"});
         if(!recorded.size){label.textContent=t("Rakaman gagal. Draf sebelumnya disimpan. Cuba lagi.");rec.classList.remove("on");return;}state.blob=recorded;
@@ -539,8 +543,8 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
         player.src = URL.createObjectURL(state.blob); player.hidden = false;
         rec.classList.remove("on");rec.setAttribute("aria-label",t("Mula rakam")); label.textContent = t("Rakam semula"); next.hidden = false;
       };
-      recorder.onerror=()=>{clearInterval(tick);stop();if(alive&&token===epoch){rec.classList.remove("on");label.textContent=t("Rakaman gagal. Draf sebelumnya disimpan. Cuba lagi.");}};
-      try{recorder.start();}catch{stop();label.textContent=t("Rakaman gagal. Draf sebelumnya disimpan. Cuba lagi.");return;}
+      recorder.onerror=()=>{releaseVoiceSound();clearInterval(tick);stop();if(alive&&token===epoch){rec.classList.remove("on");label.textContent=t("Rakaman gagal. Draf sebelumnya disimpan. Cuba lagi.");}};
+      try{player.pause();releaseVoiceSound=silenceForRecording();recorder.start();}catch{releaseVoiceSound();stop();label.textContent=t("Rakaman gagal. Draf sebelumnya disimpan. Cuba lagi.");return;}
       started = Date.now();
       rec.classList.add("on");rec.setAttribute("aria-label",t("Henti rakaman")); label.textContent = t("Ketik untuk berhenti"); next.hidden = true; player.hidden = true;
       tick = setInterval(() => {
@@ -559,7 +563,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
         wave, clock, rec, label, player),
       bottom(next)
     );
-    disposePreview = () => { clearInterval(tick); if (recorder) { recorder.onstop = null; if (recorder.state === "recording") recorder.stop(); } if (player.src.startsWith("blob:")) URL.revokeObjectURL(player.src); };
+    disposePreview = () => { releaseVoiceSound();clearInterval(tick); if (recorder) { recorder.onstop = null; if (recorder.state === "recording") recorder.stop(); } if (player.src.startsWith("blob:")) URL.revokeObjectURL(player.src); };
     if(state.blob){player.src=URL.createObjectURL(state.blob);player.hidden=false;next.hidden=false;label.textContent=t("Rakam semula");}
     draw();
   }
@@ -567,6 +571,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   /* ---------- 4. send (wish card, voice note, video, boomerang) ---------- */
   function compose(frozen=false) { frozen=frozen===true;const back=state.type==="message"?choose:state.type==="voice"?voice:state.type==="photo"?frameStep:state.type==="strip"?stripStep:clipPreview;reviewMemory(frozen?choose:back,frozen); }
   function reviewMemory(back = choose, frozen = false) {
+    const readyIntent=!['review','compose','result'].includes(session.view);
     keepDraft(session,state);keepAux();session.view="review";session.reviewFrozen=frozen;stop();state.clientId ||= crypto.randomUUID();
     const type=state.type,canPrivate=privateCapability(getStore(),slug,type),consent=consentPart(autoApproved(type),canPrivate);
     const memory={type,name:state.name,message:state.message,captions:state.captions,private:Boolean(state.private),frame:type==="message"?state.tone:state.frame,
@@ -578,7 +583,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       return renderFrame(frame,{photos:await looked,event,from:values.name.trim(),layout});
     } : null;
     set();
-    const review=memoryReview({memory,blob:state.blob,event,consent,canPrivate,
+    const review=memoryReview({memory,blob:state.blob,event,consent,canPrivate,draftId:state.clientId,readyIntent,milestones:session.readyMilestones||=new Set(),
       frames:["video","boomerang"].includes(type)?clipFrames(event):[],tones:type==="message"?cardToneOptions():[],prepare,
       onChange: values => {state.name=values.name;state.message=values.message;state.captions=values.captions;state.private=values.private;
         if(type==="message")state.tone=values.frame;else state.frame=values.frame;
@@ -656,7 +661,9 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
           another,
           h("a", { class: "ty-wall", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, h("span", {}, t("Lihat kenangan tetamu")), left),
           share && (card || mine) ? h("div", { class: "ty-more" },
-            h("button", { class: "hh-link", onclick: async (e) => {
+            h("p", { class: "ty-more-hint" }, t("Bagikan ke Instagram Story, WhatsApp Status atau mana-mana aplikasi Story. Atau simpan ke telefon anda.")),
+            h("div", { class: "ty-more-row" },
+            h("button", { class: "btn primary ty-share", onclick: async (e) => {
               const btn = e.currentTarget; btn.disabled = true;
               try {
                 if (clipStory) {
@@ -667,9 +674,9 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
                   }
                 } else await shareOrSave(await storyCard({ event, image: card ? await messageCard(card) : mine, from }), "story.jpg", hashtagLine);
               } catch (err) { console.error(err); toast(t("Kad Story tidak dapat disediakan.")); }
-              btn.disabled = false; btn.textContent = t("Kongsi ke Story");
-            } }, t("Kongsi ke Story")),
-            h("button", { class: "hh-link", onclick: saveRaw }, t("Simpan"))) : null)));
+              btn.disabled = false; btn.replaceChildren(icon("share"), t("Kongsi ke Story"));
+            } }, icon("share"), t("Kongsi ke Story")),
+            h("button", { class: "btn light ty-save", onclick: saveRaw }, icon("download"), t("Simpan")))) : null)));
     root.className="page flow wk-ui wk-result-page";root.setAttribute("aria-busy","true");
     const resultEpoch=epoch;
     const current=()=>alive&&!disposed&&epoch===resultEpoch&&root.isConnected;

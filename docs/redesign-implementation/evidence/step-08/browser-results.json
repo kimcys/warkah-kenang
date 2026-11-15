@@ -1,0 +1,685 @@
+{
+  "fixtureOnly": true,
+  "backendWrites": false,
+  "checks": [
+    "Code not-found/value/language recovery; real event-picker route; exact recent-memory viewer, comments in context, native draft restoration and focus return",
+    "Gallery filter, exact item/arrows, real comment/reaction adapter calls, manual default, explicit shared-card slideshow/focus and quiz answers/caller through language",
+    "Private/pending local receipts show no unavailable full-media fetch or public interactions; switching events does not mix them",
+    "Sealed guest access remains sealed; device recovery opens without reopening gallery/capture"
+  ],
+  "layoutStates": 96,
+  "states": [
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "reduced": false,
+      "path": "/join"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "reduced": false,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event/quiz"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "reduced": true,
+      "path": "/join"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "reduced": true,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event/quiz"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "reduced": false,
+      "path": "/join"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "reduced": false,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event/quiz"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "reduced": true,
+      "path": "/join"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "reduced": true,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 390,
+      "lang": "ms",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event/quiz"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "reduced": false,
+      "path": "/join"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "reduced": false,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event/quiz"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "reduced": true,
+      "path": "/join"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "reduced": true,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event/quiz"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "reduced": false,
+      "path": "/join"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "reduced": false,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event/quiz"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "reduced": true,
+      "path": "/join"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "reduced": true,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event/quiz"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "reduced": false,
+      "path": "/join"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "reduced": false,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event/quiz"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "reduced": true,
+      "path": "/join"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "reduced": true,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event/quiz"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "reduced": false,
+      "path": "/join"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "reduced": false,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event/quiz"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "reduced": true,
+      "path": "/join"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "reduced": true,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 1440,
+      "lang": "ms",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event/quiz"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "reduced": false,
+      "path": "/join"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "reduced": false,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "reduced": false,
+      "path": "/review-event/quiz"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "reduced": true,
+      "path": "/join"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "reduced": true,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": false,
+      "reduced": true,
+      "path": "/review-event/quiz"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "reduced": false,
+      "path": "/join"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "reduced": false,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "reduced": false,
+      "path": "/review-event/quiz"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "reduced": true,
+      "path": "/join"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "reduced": true,
+      "path": "/w/review-couple"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event/wall"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event/create"
+    },
+    {
+      "width": 1440,
+      "lang": "en",
+      "large": true,
+      "reduced": true,
+      "path": "/review-event/quiz"
+    }
+  ]
+}

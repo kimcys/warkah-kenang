@@ -1,0 +1,36 @@
+{
+  "mode": "backend",
+  "transport": "running isolated Worker/D1/R2 through Vite proxy",
+  "results": [
+    {
+      "script": "check-owner-backend",
+      "exitCode": 0,
+      "elapsedMs": 4939,
+      "log": "/private/tmp/warkah-step12/logs/check-owner-backend.log"
+    },
+    {
+      "script": "check-dashboard-backend",
+      "exitCode": 0,
+      "elapsedMs": 4563,
+      "log": "/private/tmp/warkah-step12/logs/check-dashboard-backend.log"
+    },
+    {
+      "script": "check-memory-card-backend",
+      "exitCode": 0,
+      "elapsedMs": 1966,
+      "log": "/private/tmp/warkah-step12/logs/check-memory-card-backend.log"
+    },
+    {
+      "script": "check-submission-backend",
+      "exitCode": 0,
+      "elapsedMs": 3027,
+      "log": "/private/tmp/warkah-step12/logs/check-submission-backend.log"
+    },
+    {
+      "script": "check-guest-backend",
+      "exitCode": 0,
+      "elapsedMs": 2651,
+      "log": "/private/tmp/warkah-step12/logs/check-guest-backend.log"
+    }
+  ]
+}

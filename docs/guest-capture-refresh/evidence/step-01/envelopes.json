@@ -1,0 +1,55 @@
+{
+  "localUi": true,
+  "configFixturesForNoCover": true,
+  "backendWrites": false,
+  "classicRouteLimitation": "Current HEAD always supplies a gradient or demo fallback photo, making classic text landing unreachable; helper verified separately and unchanged.",
+  "checks": [
+    {
+      "surface": "marketing",
+      "reduced": false,
+      "finished": true
+    },
+    {
+      "surface": "covered guest",
+      "reduced": false,
+      "finished": true
+    },
+    {
+      "surface": "no-cover guest gradient fallback",
+      "reduced": false,
+      "finished": true
+    },
+    {
+      "surface": "classic text envelope helper (not current route)",
+      "reduced": false,
+      "states": [
+        "closed",
+        "lifting",
+        "open",
+        "out"
+      ]
+    },
+    {
+      "surface": "marketing",
+      "reduced": true,
+      "finished": true
+    },
+    {
+      "surface": "covered guest",
+      "reduced": true,
+      "finished": true
+    },
+    {
+      "surface": "no-cover guest gradient fallback",
+      "reduced": true,
+      "finished": true
+    },
+    {
+      "surface": "classic text envelope helper (not current route)",
+      "reduced": true,
+      "states": [
+        "out"
+      ]
+    }
+  ]
+}

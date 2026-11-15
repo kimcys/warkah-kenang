@@ -1,0 +1,11 @@
+{
+  "fixtureOnly": true,
+  "capture": "Chromium synthetic camera/microphone",
+  "demo": "real isolated browser storage",
+  "backendWrites": false,
+  "checks": [
+    "actual capture UI records a clip, offers enabled frame order, preserves frame/caption/subtitles through send and outbox reload",
+    "receipt-only private memory never requests or substitutes unavailable full media",
+    "old demo PNG asset migrates without memory rewrites; saved clip keeps immutable PNG after replacement/removal and reload without API writes"
+  ]
+}

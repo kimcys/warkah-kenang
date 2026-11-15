@@ -1,0 +1,10 @@
+{
+  "actualDeviceLocalDemo": true,
+  "actualDemoModes": 4,
+  "keyboardModeNavigation": true,
+  "evidenceFigures": 8,
+  "planningReader": true,
+  "scriptErrors": [],
+  "syntheticCamera": true,
+  "backendUploads": false
+}

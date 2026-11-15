@@ -21,7 +21,9 @@ export function rememberDemoVariant(value) {
 /** Legacy unassigned content belongs to the original collection, never every culture. */
 export function demoVariantOf(value) {
   const memory = value?.memory || value || {};
-  for (const variant of [memory.demoVariant, value?.demoVariant, memory.variant, value?.variant]) if (isDemoVariant(variant)) return variant;
+  // Preserve explicitly assigned historical contexts even when retired from the current selector.
+  // Retrying their immutable queues must never adopt the currently selected pack.
+  for (const variant of [memory.demoVariant, value?.demoVariant, memory.variant, value?.variant]) if (["suit-dress","baju-melayu-dress","chinese","indian"].includes(variant)) return variant;
   for (const variant of [DEFAULT_DEMO_VARIANT, "baju-melayu-dress"]) {
     if (String(memory.mediaUrl || "").startsWith(`/demo-media/malay/${variant}/`) || String(memory.id || "").startsWith(`demo-sample-${variant}-`)) return variant;
   }

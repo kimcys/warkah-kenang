@@ -1,0 +1,59 @@
+/* Companion stationery for the eight designed strips. The original six looks are untouched.
+   All decorations stay outside the black/white QR and its quiet zone; preview and print share this node. */
+.qrs[class*="tpl-qr-"] { background:#F5EDE0; color:#2B1B18; }
+.qrs[class*="tpl-qr-"] .qrs-frame { border-color:#6B2119; }
+.qrs[class*="tpl-qr-"] .qrs-in { border-color:#B59B7B; padding:6cqw 5cqw 3cqw; }
+.qrs[class*="tpl-qr-"] .qrs-top { width:100%; min-width:0; gap:1.5cqw; }
+.qrs[class*="tpl-qr-"] .qrs-names { font-size:7.2cqw; line-height:1.1; overflow-wrap:anywhere; color:inherit; }
+.qrs[class*="tpl-qr-"] :is(.qrs-eyebrow,.qrs-date,.qrs-code span,.qrs-code em,.qrs-credit) { color:inherit; }
+.qrs[class*="tpl-qr-"] .qrs-tag { font-size:3.8cqw; color:inherit; }
+.qrs[class*="tpl-qr-"] .qrs-steps { color:inherit; font-size:2.6cqw; gap:1.4cqw; }
+.qrs[class*="tpl-qr-"] .qrs-qrbox { flex:none; width:44%; padding:3cqw; background:#fff; border:.25cqw solid #B59B7B; box-sizing:content-box; }
+.qrs[class*="tpl-qr-"] .qrs-code { max-width:100%; overflow-wrap:anywhere; }
+.qrs[class*="tpl-qr-"] .qrs-code strong { color:inherit; }
+.qrs-post-seal,.qrs-masthead,.qrs-pass-edge,.qrs-clapper,.qrs-music-track { position:absolute; pointer-events:none; }
+/* Pos Udara: diagonally printed postal edging and the real wax seal. */
+.qrs.tpl-qr-pos-udara-v1 { background:repeating-linear-gradient(135deg,#6B2119 0 2cqw,#F5EDE0 2cqw 4cqw,#AD967C 4cqw 6cqw,#F5EDE0 6cqw 8cqw); }
+.qrs.tpl-qr-pos-udara-v1 .qrs-frame { inset:2.2cqw; border:0; background:#F5EDE0; }
+.qrs.tpl-qr-pos-udara-v1 .qrs-in { inset:2cqw; border:0; padding-bottom:9cqw; }
+.qrs.tpl-qr-pos-udara-v1 .qrs-names { font-family:'Warkah Strip Caveat',var(--serif); font-size:9cqw; }
+.qrs-post-seal { z-index:2; bottom:3.5cqw; right:5cqw; width:10cqw; height:10cqw; object-fit:contain; }
+/* Warta Pengantin: masthead and fine newspaper rules, rather than invented news. */
+.qrs.tpl-qr-warta-pengantin-v1 .qrs-frame { border:0; inset:4cqw; }
+.qrs.tpl-qr-warta-pengantin-v1 .qrs-in { inset:13cqw 0 0; border:0; border-top:.65cqw double #2B1B18; padding-top:3cqw; }
+.qrs-masthead { top:4cqw; left:4cqw; right:4cqw; color:#2B1B18; font:7.5cqw/1.2 'Warkah Strip UnifrakturCook',var(--serif); border-bottom:.65cqw double #2B1B18; padding-bottom:2cqw; }
+.qrs.tpl-qr-warta-pengantin-v1 .qrs-names { font-style:normal; font-size:6.8cqw; }
+/* Pas Pelepasan: a perforated pass stub. The small barcode is decoration only. */
+.qrs.tpl-qr-pas-pelepasan-v1 .qrs-frame { border:0; border-top:4cqw solid #6B2119; border-bottom:1cqw solid #6B2119; }
+.qrs.tpl-qr-pas-pelepasan-v1 .qrs-in { border:0; border-right:.3cqw dashed #AD967C; inset:0 12cqw 0 0; padding:4cqw 3cqw; }
+.qrs.tpl-qr-pas-pelepasan-v1 .qrs-names { font-family:'Warkah Strip DM Mono',var(--sans); font-size:5.5cqw; font-style:normal; }
+.qrs-pass-edge { right:6cqw; top:20cqw; bottom:20cqw; width:5cqw; background:repeating-linear-gradient(0deg,#2B1B18 0 .35cqw,transparent .35cqw .8cqw,#2B1B18 .8cqw 1.4cqw,transparent 1.4cqw 2cqw); }
+/* Tiket Wayang: dotted ticket perimeter with side notches. */
+.qrs.tpl-qr-tiket-wayang-v1 .qrs-frame { border:1cqw dotted #6B2119; }
+.qrs.tpl-qr-tiket-wayang-v1 .qrs-in { border:.25cqw solid #6B2119; }
+.qrs.tpl-qr-tiket-wayang-v1::before,.qrs.tpl-qr-tiket-wayang-v1::after { content:''; position:absolute; top:48%; width:5cqw; height:8cqw; border-radius:50%; background:#6B2119; }
+.qrs.tpl-qr-tiket-wayang-v1::before { left:-3cqw; }.qrs.tpl-qr-tiket-wayang-v1::after { right:-3cqw; }
+/* Filem Negatif: perforations sit on the film edges, never on the code. */
+.qrs.tpl-qr-filem-negatif-v1 { background:#1E1412; color:#F5EDE0; }
+.qrs.tpl-qr-filem-negatif-v1 .qrs-frame { inset:3cqw; border:0; background:linear-gradient(#1E1412,#1E1412) center/82% 100% no-repeat,repeating-linear-gradient(0deg,#F5EDE0 0 2.5cqw,transparent 2.5cqw 5cqw); }
+.qrs.tpl-qr-filem-negatif-v1 .qrs-in { inset:0 7cqw; border:0; padding-inline:1cqw; }
+.qrs.tpl-qr-filem-negatif-v1 .qrs-seal,.qrs.tpl-qr-tayangan-perdana-v1 .qrs-seal { filter:invert(1); }
+/* Tayangan Perdana: maroon stock with a clapper edge. */
+.qrs.tpl-qr-tayangan-perdana-v1 { background:#6B2119; color:#F5EDE0; }
+.qrs.tpl-qr-tayangan-perdana-v1 .qrs-frame { border:.5cqw solid #F5EDE0; inset:4cqw; }
+.qrs.tpl-qr-tayangan-perdana-v1 .qrs-in { inset:8cqw 1.5cqw 1.5cqw; border:0; padding-top:2cqw; }
+.qrs-clapper { left:4.5cqw; right:4.5cqw; top:4.5cqw; height:5cqw; background:repeating-linear-gradient(125deg,#F5EDE0 0 4cqw,#2B1B18 4cqw 8cqw); }
+/* Lagu Kita: an illustrated album sleeve, with no fake audio control. */
+.qrs.tpl-qr-lagu-kita-v1 .qrs-frame { border:0; }
+.qrs.tpl-qr-lagu-kita-v1 .qrs-in { inset:1cqw 1cqw 16cqw; border:.3cqw solid #6B2119; border-radius:3cqw; }
+.qrs.tpl-qr-lagu-kita-v1 .qrs-qrbox { border:2cqw solid #6B2119; border-radius:2cqw; }
+.qrs-music-track { bottom:5cqw; left:12cqw; right:12cqw; color:#6B2119; font:5cqw/1.5 var(--serif); }
+.qrs-music-track i { display:block; border-top:.3cqw solid #6B2119; position:relative; }
+.qrs-music-track i::before { content:''; position:absolute; width:1.5cqw; height:1.5cqw; border-radius:50%; background:#6B2119; left:30%; top:-.9cqw; }
+/* Polaroid: a slightly turned white print on cream paper. */
+.qrs.tpl-qr-polaroid-v1 { background:#EFE4D2; }
+.qrs.tpl-qr-polaroid-v1 .qrs-frame { border:.5cqw solid #6B2119; }
+.qrs.tpl-qr-polaroid-v1 .qrs-in { border:0; }
+.qrs.tpl-qr-polaroid-v1 .qrs-qrbox { width:45%; border:0; padding:3cqw 3cqw 8cqw; transform:rotate(-3deg); box-shadow:0 1cqw 2cqw #2B1B1826; }
+.qrs.tpl-qr-polaroid-v1 .qrs-names { font-family:'Warkah Strip Caveat',var(--serif); font-size:9cqw; }
+@media print { .qrs[class*="tpl-qr-"] { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }

@@ -1,0 +1,24 @@
+{
+  "fixtureOnly": true,
+  "syntheticColourSources": true,
+  "backendWrites": false,
+  "layouts": [
+    "1",
+    "2v",
+    "2h",
+    "3v",
+    "3l",
+    "3t",
+    "4g",
+    "4v",
+    "5a",
+    "5b",
+    "6g",
+    "6h"
+  ],
+  "papers": 11,
+  "combinations": 132,
+  "cellSamples": 484,
+  "realJpegEncodeDecode": true,
+  "failures": []
+}

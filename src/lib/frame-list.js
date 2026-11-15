@@ -1,6 +1,9 @@
+import { STRIP_DESIGNS } from "./strip-catalog.js";
 // The camera frames, as the app knows them. Keep in step with shared/frames.ts (a test checks the ids, the default list and the rule).
-export const FRAME_IDS = ["polaroid", "themed", "songket", "botani", "kertas", "marun", "minimal", "custom", "strip-cream", "strip-maroon", "strip-soft", "strip-accent", "strip-white", "strip-black", "strip-blush", "strip-sage", "strip-navy", "strip-gold", "strip-film", "none"];
+export const FRAME_IDS = ["polaroid", "themed", "songket", "botani", "kertas", "marun", "minimal", "custom", "strip-cream", "strip-maroon", "strip-soft", "strip-accent", "strip-white", "strip-black", "strip-blush", "strip-sage", "strip-navy", "strip-gold", "strip-film", "strip-pos-udara-v1", "strip-warta-pengantin-v1", "strip-pas-pelepasan-v1", "strip-tiket-wayang-v1", "strip-filem-negatif-v1", "strip-tayangan-perdana-v1", "strip-lagu-kita-v1", "strip-polaroid-v1", "none"];
 export const DEFAULT_FRAMES = ["polaroid", "themed", "strip-cream", "strip-maroon", "strip-soft", "strip-black", "strip-sage", "strip-film", "none"];
+export const NEW_EVENT_FRAMES = ["polaroid", "themed", "strip-pos-udara-v1", "strip-warta-pengantin-v1", "strip-pas-pelepasan-v1", "strip-tiket-wayang-v1", "strip-filem-negatif-v1", "strip-tayangan-perdana-v1", "strip-lagu-kita-v1", "strip-polaroid-v1", "none"];
+
 export const isStripFrame = (id) => String(id).startsWith("strip");
 
 /** Names in Bahasa Malaysia. Guest screens pass them through t(); the couple's dashboard shows them as they are. */
@@ -15,6 +18,8 @@ export const FRAME_BLURBS = {
   botani: "Ranting daun di tepi gambar", kertas: "Kertas bertekstur dengan bingkai berganda", marun: "Bingkai tebal dalam warna utama anda",
   minimal: "Putih bersih, nama kecil di bawah", custom: "Rekaan anda sendiri (PNG lutsinar)", "strip-cream": "1 hingga 6 gambar, kertas krim", "strip-maroon": "1 hingga 6 gambar, kertas warna utama tema", "strip-soft": "1 hingga 6 gambar, kertas warna lembut tema", "strip-accent": "1 hingga 6 gambar, kertas warna aksen tema", "strip-white": "1 hingga 6 gambar, kertas putih bersih", "strip-black": "1 hingga 6 gambar, kertas hitam dan garis emas", "strip-blush": "1 hingga 6 gambar, kertas merah jambu", "strip-sage": "1 hingga 6 gambar, kertas hijau sage", "strip-navy": "1 hingga 6 gambar, kertas biru tua", "strip-gold": "1 hingga 6 gambar, kertas emas lembut", "strip-film": "1 hingga 6 gambar, jalur filem berlubang", none: "Gambar sahaja, tanpa bingkai"
 };
+
+for (const d of STRIP_DESIGNS) { FRAME_NAMES[d.id] = d.name; FRAME_BLURBS[d.id] = d.description; }
 
 /** Same rule as effectiveFrames in shared/frames.ts. */
 export function effectiveFrames(chosen, cap) {

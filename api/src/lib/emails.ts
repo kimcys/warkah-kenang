@@ -12,7 +12,7 @@ export const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").trim();
 type Content = Omit<EmailMessage, "to">;
 
 /** Where the brand pictures live. They are public files of the site (public/brand), so any inbox can fetch them. */
-export const BRAND_ORIGIN = "https://kenang.aimanhakimcy.com";
+export const BRAND_ORIGIN = "https://warkah.com.my";
 const SERIF = "Georgia,'Times New Roman',Times,serif";
 const SANS = "Arial,Helvetica,sans-serif";
 

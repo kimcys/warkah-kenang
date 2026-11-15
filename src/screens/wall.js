@@ -1,3 +1,4 @@
+import {memoryCard} from "../lib/memory-card.js";
 import { demoNotice } from "../lib/demo-notice.js";
 import { recoveryLink } from "../lib/upload-recovery.js";
 import { h, icon, toast } from "../lib/dom.js";
@@ -135,13 +136,14 @@ export function openMemorySheet(m, { slug, event, moderate = false, onChange = (
     try { await store.removeMemory(slug, m.id); toast(t("Dipadam")); sheet.close(); onAction(); } catch (err) { console.error(err); toast(t("Tidak dapat memadam. Cuba lagi.")); }
   } }, t("Padam"));
   const actions = moderate ? h("div", { class: "btnrow sheet-actions" }, moderationActions(m.status).map((key) => (key === "delete" ? del() : act(key)))) : null;
+  const detailCard = !moderate&&!m.waiting ? memoryCard(m,{event}) : null;
   const sheet = openSheet(h("div", { class: "sheet-body" },
-    moderate ? moderationPreview(m) : null,
+    detailCard?.el || (moderate ? moderationPreview(m) : null),
     h("div", { class: "sheet-title" }, title, live ? total : null),
     actions,
     live ? grid : null, live ? h("div", { class: "sep" }) : null, list,
     moderate ? null : h("div", { class: "cform" }, h("div", { class: "cfields" }, name, text), send),
-    raw, story));
+    raw, story),{onClose:()=>detailCard?.dispose()});
   drawReactions();
   load();
   return sheet;
@@ -262,6 +264,7 @@ export function wall({ event, slug, go, rerender, mount }) {
   let filter = "all";
   let shown = CHUNK;
   let held = [];       // memories that arrived while the guest was reading further down: told about, never pushed in under their finger
+  let closeDetail=null;
   let view = [];       // what the table currently lists, for adding more prints as the guest scrolls
   let rendered = 0;
 
@@ -296,7 +299,7 @@ export function wall({ event, slug, go, rerender, mount }) {
       ...(refreshFailed && loaded ? [note("info", "alert", t("Tidak dapat menyemak kenangan baharu"), t("Dinding yang ada masih dipaparkan."), h("button", { type: "button", class: "hh-link", onclick: () => refresh() }, t("Cuba lagi")))] : []));
   };
 
-  const open = (m, tile) => openMemorySheet(m, { slug, event, onChange: (next) => { m.reactions = next.counts; if (next.comments !== undefined) m.commentCount = next.comments; tile?.react?.sync(next.counts, next.mine); } });
+  const open = (m, tile) => {closeDetail?.();const sheet=openMemorySheet(m, { slug, event, onChange: (next) => { m.reactions = next.counts; if (next.comments !== undefined) m.commentCount = next.comments; tile?.react?.sync(next.counts, next.mine); } });closeDetail=sheet.close;return sheet;};
 
   // A rope holds ROW prints and is wider than the screen: drag it sideways (a finger scrolls it; a mouse drags it and lets go with momentum).
   // The prints sag with the rope and lean a little with how fast it is moving.
@@ -343,7 +346,7 @@ export function wall({ event, slug, go, rerender, mount }) {
     if (closeLift) return;
     let activeIndex = start;
     const viewer = openMemoryViewer({
-      list: view, start, renderMedia: liftMedia, describe: subOf,
+      list: view, start, event, guest:true, renderCard:m=>m.waiting?{el:lineMedia(m),dispose(){}}:memoryCard(m,{event}), describe: subOf,
       renderActions: (memory, close) => {
         const react = !memory.waiting && feature(event, "reactions") !== false ? reactControl(memory, { slug }) : null;
         const comments = memory.waiting ? null : h("button", { type: "button", class: "pw-more-btn", onclick: () => { close(); open(memory, { react }); } }, icon("chat"), t("Komen"));
@@ -461,7 +464,7 @@ export function wall({ event, slug, go, rerender, mount }) {
   document.addEventListener("visibilitychange", visible);
   const watcher = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting) && rendered < view.length) { shown += CHUNK; fill(shown); } }, { rootMargin: "600px" }) : null;
   watcher?.observe(more);
-  mount?.(() => { closeLift?.(); rows?.disconnect(); clearInterval(timer); document.removeEventListener("visibilitychange", visible); watcher?.disconnect(); document.querySelector(".fan")?.remove(); });
+  mount?.(() => { closeDetail?.();closeLift?.(); rows?.disconnect(); clearInterval(timer); document.removeEventListener("visibilitychange", visible); watcher?.disconnect(); document.querySelector(".fan")?.remove(); });
   draw();
 
   return h("main", { class: "page wallpage pw" },

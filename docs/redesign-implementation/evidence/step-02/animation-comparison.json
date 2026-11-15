@@ -1,0 +1,8 @@
+{
+  "cases": 4,
+  "comparisons": 36,
+  "failures": [],
+  "normalization": "Ignore the colour of non-painted zero-width borders only",
+  "fonts": "Legacy external requests blocked; matching fallbacks",
+  "backend": "HTTP fixtures"
+}
