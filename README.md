@@ -4,9 +4,14 @@ Digital photobooth and memory wall for wedding guests. Guests scan a QR code at 
 upload a photo, put it in a polaroid or photo-strip frame, add a message or a voice note, and send. The couple
 approves what goes on the wall and downloads it afterwards.
 
-This is a separate app from [`warkah-engine`](../warkah-engine) (the invitation cards). They share the event
-slug (`events/<slug>`) and the Firebase project (`warkah-kad`), nothing else. Why separate: guest uploads, a
-camera/recorder UI, approvals and expiring storage do not belong in the static card build. See `docs/DECISIONS.md`.
+**Live at https://kenang.warkah.com.my** (contact: hello@warkah.com.my). One Cloudflare Worker serves the app (a Vite single-page
+app in plain JavaScript modules) and its API (Hono, with D1 for data and R2 for photos, video and audio). Sign-in codes and reminders
+are emailed through Resend from `hello@warkah.com.my`. The older Firebase path (`events/<slug>.json`, `firestore.rules`) still works
+for events the new API does not know.
+
+This is a separate app from [`warkah-engine`](../warkah-engine) (the invitation cards). They share the event slug and nothing else.
+Why separate: guest uploads, a camera/recorder UI, approvals and expiring storage do not belong in the static card build.
+See `docs/DECISIONS.md`.
 
 ## Packages
 
@@ -72,17 +77,56 @@ The local `.env` points at the real Firebase project. To try the flow without wr
 Copy `events/demo.json` to `events/<slug>.json` (same slug as the card in warkah-engine), set the names, date and
 theme colours. Later this moves to Firestore (`events/<slug>/kenang`) so a new client needs no redeploy.
 
-## Status
+## What it does today
 
-Built: guest flow end to end on a local demo store (IndexedDB), plus filters/stickers, themed frame, name on photo,
-prompts, hearts, share/save, slideshow (`/<slug>/slideshow`), QR standee (`/standee`), keepsake album (`/keepsake`),
-event-code entry (`/join`), couple dashboard with stats, bulk and auto-approve, thank-you note and memory lane.
-See `docs/DECISIONS.md` for what is built vs held. Not built yet, in order:
-1. Firebase store + security rules deployed (`firestore.rules` is written, project `warkah-kad` not created yet)
-2. Media storage + upload Worker (Cloudflare R2, `docs/STORAGE.md`)
-3. Couple sign-in (Firebase Auth, owners listed in `events/<slug>`), real approval
-4. Auto-expiry (done) (14 days) + deletion after ZIP
-5. Hook the card: `features.kenang` + button in warkah-engine
+**Guests** (no app, no account; they scan the QR code and open `/<slug>`)
+- A welcome screen in the couple's theme colours (with the couple's cover photo, or a drawn one if there is none), then **Cipta kenangan**:
+  a photo (selfie or upload), a **photo strip** of 1 to 6 pictures, a **boomerang**, a **video message** (15 s, with captions), a **voice note**
+  (60 s) or a written **wish**. Every text has a Bahasa Malaysia and an English version.
+- **Camera screen**: a rounded viewfinder on black with a thirds guide, a round white shutter that turns into a progress ring while
+  recording, a camera-snap sound, an options list in front of the picture (frame, strip layout, timer, look, more) that can be collapsed,
+  and the four modes along the bottom. A draft is kept per mode, so switching modes never loses a picture.
+- **Strip editor**: the strip hangs on a line; choose the number of pictures, the layout and the paper (designed papers such as Pos Udara,
+  Warta Pengantin, Tiket Wayang, Filem Negatif), retake any picture, then review.
+- **Review and send**: the card sits on a desk, a wax seal presses when it is ready, the send button says why it is disabled when it is,
+  and a postmark ceremony plays when it is sent. Motion and sound respect reduced-motion and the sound switch.
+- **After sending**: the memory (waiting for approval or on the wall), the event hashtag, **Kongsi ke Story** (the phone's share sheet:
+  Instagram Story, WhatsApp Status or any other app) and **Simpan** (save to the phone), and a way to send another.
+- A **wall** of approved memories with hearts and comments, a **quiz** about the couple (Teka Pengantin), and recovery of anything
+  that was not sent because the connection dropped (see Guest upload recovery below).
+
+**Couples** (sign in at `/app` with an emailed six-digit code)
+- **Majlis saya**: the account's weddings and events, and **Cipta majlis** (a short wizard: the couple, the event, date and place, and
+  an optional guest page address).
+- One dashboard per event, with one navigation (the shell's side menu): **Ringkasan**, **Persediaan** (setup checklist), **Semakan**
+  (approve, hide or delete), **Kuiz**, **Muat turun** (ZIP, voice notes, highlight reel) and **Tetapan** (approval, frames, thank-you
+  message, venue screen, couple photos). Tools: **Ubah butiran** (details, palette with all colours shown, event, live preview of the
+  welcome, page and wall), **Pautan & QR**, **Reka kod QR** (printable standee), **Album kenangan** (keepsake, print to PDF),
+  **Laporan kenangan** (shareable summary) and **Skrin majlis** (full-screen wall for a TV or projector).
+- Packages and payment: see Packages. Payment is manual for now (WhatsApp or bank transfer, then Warkah activates the package).
+
+**Warkah staff** use `/app/admin` (an account with the admin role) to activate packages; see `docs/MANUAL-PAYMENTS.md`.
+
+The public site (`/`, `/harga`, `/privasi`, `/terma`) has the home page, the pricing page and the legal pages; the contact address on
+all of them is hello@warkah.com.my. `/demo` is a browser-only sample event ("Aiman & Alyana", suit and dress) that needs no account.
+
+See `docs/DECISIONS.md` for what is built and what is held.
+
+## Releases
+
+Releases are made from `main`. Everything below runs from the repository root unless it says `api/`.
+
+```bash
+node --test test/*.test.mjs                       # app tests
+(cd api && npx vitest run)                        # API tests (a few older ones are known to be out of date)
+(cd api && npx wrangler d1 migrations apply warkah-kenang --remote)   # database changes, if there are new ones (now up to 0014)
+npm run deploy:edge                               # builds the app and deploys the Worker to kenang.warkah.com.my
+```
+
+Secrets are set with `npx wrangler secret put <NAME>` from `api/`: `OTP_PEPPER`, `RESEND_API_KEY`, `EMAIL_FROM`
+(`Warkah <hello@warkah.com.my>`) and `EMAIL_REPLY_TO`. The address and the sender domain are in `api/wrangler.toml` (`routes`,
+`PUBLIC_ORIGIN`) and `api/src/lib/emails.ts`. Hosting, DNS and email setup are in `docs/HOSTING.md` and `docs/EMAIL.md`.
+Never set `EMAIL_MODE` or `PAYMENT_MODE` on the deployed Worker.
 
 ## Guest demo
 
