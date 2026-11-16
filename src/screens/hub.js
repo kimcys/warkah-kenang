@@ -1,3 +1,4 @@
+import { ampNames } from "../lib/names.js";
 import { h } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { applyTheme } from "../lib/events.js";
@@ -39,7 +40,7 @@ export function hub({ go, slug, rerender }) {
       h("div", { class: "gl-bar" }, h("span", {}), langSwitch(rerender)),
       h("div", { class: "hb-top" },
         h("span", { class: "eb" }, t("Majlis perkahwinan")),
-        h("span", { class: "nm" }, wedding.partner1, " ", h("i", {}, "&"), " ", wedding.partner2),
+        h("span", { class: "nm" }, ...ampNames(wedding.partner1, wedding.partner2)),
         h("span", { class: "rl" }),
         h("p", {}, t("Pilih majlis yang anda hadiri."))),
       h("div", { class: "hb-list" }, events.map(card)));

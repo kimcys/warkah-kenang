@@ -1,3 +1,4 @@
+import { kindInfo } from "../../shared/event-kinds.ts";
 import { managementTrail } from "../lib/management-trail.js";
 import { managementReturnPath, dashboardPath, eventToolPath, accountEventPath } from "../lib/dashboard-navigation.js";
 import { h, icon, toast } from "../lib/dom.js";
@@ -6,7 +7,7 @@ import { editError, validateEventEdit, validateWeddingEdit } from "../lib/edit-f
 import { PALETTE_REFERENCES, REFERENCE_PALETTE_IDS, THEME_LABELS, THEME_PAPER, THEME_PRESETS, deriveTheme, inkProblem } from "../lib/themes.js";
 import { cropCover } from "./cover-crop.js";
 import { confirmDialog } from "../lib/confirm.js";
-import { t } from "../lib/i18n.js";
+import { t, getLang, setEventKind } from "../lib/i18n.js";
 import { uiSaveIndicator } from "../lib/ui.js";
 import { editorSaves } from "../lib/editor-saves.js";
 
@@ -30,6 +31,9 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
   }
   if (ctx.isActive?.() === false) return;
   if (!wedding) { show(page(header(t("Ubah butiran"), back), h("p", { class: "err center pad2" }, t("Majlis itu tidak dijumpai.")))); return; }
+  // The words on this page follow the kind of event ("Butiran pasangan" for a wedding, the host for anything else).
+  setEventKind(wedding.kind);
+  const twoNames = kindInfo(wedding.kind).twoNames;
   if (!(wedding.events || []).some((e) => e.slug === eventSlug)) eventSlug = wedding.events?.[0]?.slug;
   ctx.ownerContext?.({ weddings: [wedding], slug: eventSlug, section: "editor", returnTab, editTab: startTab });
 
@@ -76,7 +80,7 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
 
   /* ---------- the couple ---------- */
   const wf = {
-    partner1: field(t("Panggilan pengantin 1"), input({ type: "text", maxlength: 60, value: wedding.partner1 })),
+    partner1: field(twoNames ? t("Panggilan pengantin 1") : kindInfo(wedding.kind).nameLabel[getLang() === "en" ? "en" : "ms"], input({ type: "text", maxlength: 60, value: wedding.partner1 })),
     partner2: field(t("Panggilan pengantin 2"), input({ type: "text", maxlength: 60, value: wedding.partner2 })),
     partner1Full: field(t("Nama penuh 1 (pilihan)"), input({ type: "text", maxlength: 100, value: wedding.partner1Full || "" })),
     partner2Full: field(t("Nama penuh 2 (pilihan)"), input({ type: "text", maxlength: 100, value: wedding.partner2Full || "" })),
@@ -288,7 +292,7 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
   const TABS = [["details", t("Butiran")], ["look", t("Rupa")], ["events", t("Acara")], ["preview", t("Pratonton")]];
   const panes = {
     details: [h("section", { class: "panel" }, intro(t("Butiran pasangan"), t("Mulakan dengan nama, tarikh dan tempat. Perubahan disimpan secara automatik.")),
-      h("div", { class: "ed-fields" }, h("div", { class: "ed-field-pair" }, wf.partner1.node, wf.partner2.node), wf.weddingDate.node, wf.venue.node),
+      h("div", { class: "ed-fields" }, twoNames ? h("div", { class: "ed-field-pair" }, wf.partner1.node, wf.partner2.node) : wf.partner1.node, wf.weddingDate.node, wf.venue.node),
       wErr)],
     look: [h("section", { class: "panel" }, intro(t("Warna halaman tetamu"), t("Pilih satu palet atau gunakan warna sendiri. Lihat hasilnya di pratonton.")), swatches, tErr),
       eventSlug ? disclosure(t("Lagi kawalan rupa"), t("Bingkai, skrin majlis, ucapan terima kasih dan kod QR mempunyai kawalan sendiri."),

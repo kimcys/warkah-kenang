@@ -1,3 +1,4 @@
+import { displayNames } from "../lib/names.js";
 import { guestHeader } from '../lib/guest-shell.js';
 import { guestReturn } from '../lib/guest-navigation.js';
 import { memoryReview } from "../lib/memory-review.js";
@@ -73,7 +74,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   const pickerCleanups = new Set();
   const FRAMES = () => enabled.map((id) => [id, t(FRAME_NAMES[id])]);
   const isStrip = (f = state.frame) => f.startsWith("strip");
-  const names = `${event.couple.first} & ${event.couple.second}`;
+  const names = `${displayNames(event.couple.first, event.couple.second)}`;
   const hashtagLine = event.hashtag || "";
   // photo strips of 1 to 6 photos in several layouts on the paid packages; 2 photos on the others ("strip3" is the package flag's name)
   const maxStrip = feature(event, "strip3") ? STRIP_MAX : 2;

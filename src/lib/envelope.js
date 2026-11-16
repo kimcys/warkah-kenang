@@ -1,3 +1,4 @@
+import { displayNames, ampNames } from "./names.js";
 import { h } from "./dom.js";
 import { sequence, reducedMotion } from "./motion.js";
 
@@ -32,7 +33,8 @@ export const LINERS = { minimal: "plain", botanical: "botani", paper: "kertas", 
 export const linerFor = (_decoration) => "plain"; // page decorations are retired: the lining is always the plain one
 
 /** "Aiman" and "Alyana" as "A·A". */
-export const initialsOf = (first, second) => `${[...String(first || "")][0] || ""}·${[...String(second || "")][0] || ""}`.toUpperCase();
+// "A·A" for two names; one letter when there is one name (a birthday, a company), never a dangling dot.
+export const initialsOf = (first, second) => [first, second].map((n) => [...String(n || "").trim()][0] || "").filter(Boolean).join("·").toUpperCase();
 
 /** The flap takes 400 ms to close and 500 ms to open; the two faces swap halfway. */
 export const flapMs = (state) => (ENV_STATES[state].flap === 1 ? 400 : 500);
@@ -68,9 +70,9 @@ export function envelope({ initials = "", liner = "plain", state = "out", letter
   const content = letter.photo
     ? [h("div", { class: "env-photo" }, h("img", { src: letter.photo, srcset: letter.photoSrcset || null, sizes: letter.photoSrcset ? "240px" : null, alt: letter.photoAlt || "", draggable: "false" })),
        // names under the picture, or a short line of text when there are no names to show (a sample photo of a real couple)
-       h("span", { class: "env-names-s" }, first || second ? [first, " & ", second] : letter.caption || "")]
+       h("span", { class: "env-names-s" }, first || second ? displayNames(first, second) : letter.caption || "")]
     : [letter.eyebrow?.length ? h("span", { class: "env-eyebrow" }, [letter.eyebrow].flat().filter(Boolean).map((line) => h("span", {}, line))) : null,
-       h("span", { class: "env-names" }, first, " ", h("i", {}, "&"), " ", second),
+       h("span", { class: "env-names" }, ...ampNames(first, second)),
        h("span", { class: "env-rule" }),
        letter.line ? h("span", { class: "env-line" }, letter.line) : null];
   const seal = h(onSeal ? "button" : "div", { class: "env-seal", type: onSeal ? "button" : null, "aria-label": onSeal ? label : null, "aria-hidden": onSeal ? null : "true", onclick: onSeal || null },

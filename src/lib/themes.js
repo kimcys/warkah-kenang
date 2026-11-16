@@ -2,7 +2,7 @@ import { t } from "./i18n.js";
 import { PALETTE_REFERENCES, THEME_PAPER } from "../../shared/themes.ts";
 export { THEME_PAPER, THEME_PRESETS, LEGACY_THEME_PRESETS, REFERENCE_PALETTE_IDS, PALETTE_REFERENCES, DECORATIONS } from "../../shared/themes.ts";
 export const DECORATION_LABELS = { minimal: "Ringkas", botanical: "Botani", paper: "Kertas", songket: "Songket", floral: "Bunga", geometric: "Geometri", sparkle: "Kilau", lace: "Renda", waves: "Ombak" };
-export const THEME_LABELS = { ...Object.fromEntries(Object.entries(PALETTE_REFERENCES).map(([id, palette]) => [id, palette.label])), "royal-gold": "Emas diraja", lover: "Kasih", glasshouse: "Rumah kaca", "enchanted-garden": "Taman permai", midnight: "Tengah malam", terracotta: "Terakota", custom: "Warna sendiri" };
+export const THEME_LABELS = { ...Object.fromEntries(Object.entries(PALETTE_REFERENCES).map(([id, palette]) => [id, palette.label])), "royal-gold": "Original", lover: "Kasih", glasshouse: "Rumah kaca", "enchanted-garden": "Taman permai", midnight: "Tengah malam", terracotta: "Terakota", custom: "Warna sendiri" };
 
 /* ---------- the couple's own colours ---------- */
 const HEX = /^#[0-9a-fA-F]{6}$/;

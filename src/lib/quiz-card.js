@@ -1,3 +1,4 @@
+import { displayNames } from "./names.js";
 import { h, icon } from "./dom.js";
 import { t } from "./i18n.js";
 
@@ -12,6 +13,6 @@ export function quizCard({ event, count, go, compact = false }) {
     h("span", { class: "qc-tx" },
       h("small", {}, count === 1 ? t("1 soalan") : t("{n} soalan", { n: count })),
       h("strong", {}, t("Teka Pengantin")),
-      compact ? null : h("span", {}, t("Sejauh mana anda kenal {names}?", { names: `${first} & ${second}` }))),
+      compact ? null : h("span", {}, t("Sejauh mana anda kenal {names}?", { names: displayNames(first, second) }))),
     h("span", { class: "qc-go" }, t("Main"), icon("arrow")));
 }

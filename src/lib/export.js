@@ -1,3 +1,4 @@
+import { displayNames } from "./names.js";
 import { makeZip } from "./zip.js";
 import { messageCard, toneOf } from "./frames.js";
 
@@ -17,7 +18,7 @@ const extOf = (blob, url) => {
 export async function buildKeepsakeZip({ event, memories, onProgress }) {
   const approved = [...memories].filter((m) => m.status === "approved").sort((a, b) => a.createdAt - b.createdAt);
   const files = [];
-  const lines = [`Kenangan ${event.couple.firstFull} & ${event.couple.secondFull} · ${event.dateLabel}`, ""];
+  const lines = [`Kenangan ${displayNames(event.couple.firstFull, event.couple.second ? event.couple.secondFull : "")} · ${event.dateLabel}`, ""];
   const counters = { gambar: 0, video: 0, suara: 0, kad: 0 };
   for (const m of approved) {
     const date = new Date(m.createdAt);

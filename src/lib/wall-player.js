@@ -1,3 +1,4 @@
+import { displayNames } from "./names.js";
 import { h, icon } from "./dom.js";
 import { t } from "./i18n.js";
 import { reducedMotion } from "./motion.js";
@@ -22,7 +23,7 @@ export function openPlayer({ list, event, start = 0, tone = () => "cream", onClo
   const rm = reducedMotion();
   let i = Math.min(Math.max(0, start), list.length - 1);
   let paused = false; let timer = 0; let raf = 0; let started = 0; let elapsed = 0; let hold = 5000; let media = null; let muted = false; let ended = false; let closed = false;
-  const names = `${event.couple.first} & ${event.couple.second}`;
+  const names = `${displayNames(event.couple.first, event.couple.second)}`;
 
   const bg = h("div", { class: "wpl-bg" });
   const stage = h("div", { class: "wpl-stage" });

@@ -1,3 +1,4 @@
+import { displayNames } from "../lib/names.js";
 import { recoveryLink } from "../lib/upload-recovery.js";
 import { h } from "../lib/dom.js";
 import { t, langSwitch } from "../lib/i18n.js";
@@ -7,7 +8,7 @@ import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
 export function statusPage({ kind = "notfound", event, slug = event?.slug, go, rerender }) {
   const bar = h("div", { class: "gl-bar" }, h("span", {}), langSwitch(rerender || (() => location.reload())));
   if (kind === "sealed") {
-    const names = `${event.couple.first} & ${event.couple.second}`;
+    const names = `${displayNames(event.couple.first, event.couple.second)}`;
     const env = envelope({ initials: initialsOf(event.couple.first, event.couple.second), liner: linerFor(event.theme?.decoration), state: "returned", letter: { eyebrow: event.name, names: [event.couple.first, event.couple.second], line: "" } });
     env.play("close"); // the words are on the page from the start; the envelope seals beside them
     return h("main", { class: "st" }, bar,

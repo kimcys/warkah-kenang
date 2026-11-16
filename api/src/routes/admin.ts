@@ -1,3 +1,4 @@
+import { displayNames } from "../../../shared/event-kinds";
 import { Hono } from "hono";
 import * as v from "valibot";
 import { PACKAGES } from "../../../shared/packages";
@@ -25,7 +26,7 @@ async function describe(db: D1Database, w: Found) {
   const events = await db.prepare("SELECT slug, name FROM events WHERE wedding_id = ? AND deleted_at IS NULL ORDER BY created_at").bind(w.id).all<Pick<EventRow, "slug" | "name">>();
   return {
     id: w.id,
-    names: `${w.partner1} & ${w.partner2}`,
+    names: displayNames(w.partner1, w.partner2),
     weddingDate: w.wedding_date,
     ownerEmail: w.owner_email,
     createdAt: w.created_at,

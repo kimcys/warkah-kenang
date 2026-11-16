@@ -2,6 +2,7 @@
 // 720 x 1280 canvas and recorded with MediaRecorder, with a title card, the guest's name on each clip and an end card.
 // It runs in the couple's browser, in real time (a 2 minute reel takes 2 minutes) and needs the tab in the foreground;
 // no server, no ffmpeg download. Clips keep their own sound; boomerangs and photos are silent.
+import { displayNames } from "./names.js";
 import { pickVideoMime, supportsRecording } from "./media.js";
 import { fontsReady } from "./frames.js";
 
@@ -46,7 +47,7 @@ export async function buildReel({ event, clips, photos = [], maxSeconds = 120, o
   const paper = css("--paper", "#f4f1ec");
   const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
   const ctx = canvas.getContext("2d");
-  const names = `${event.couple.first} & ${event.couple.second}`;
+  const names = `${displayNames(event.couple.first, event.couple.second)}`;
 
   // Sound from the clips goes into the recording only if the browser lets audio run. The recorder holds back all video until
   // the audio track delivers its first samples, and an empty destination delivers none: a muted tone keeps audio flowing from

@@ -1,3 +1,4 @@
+import { displayNames } from "./names.js";
 import {flowFeedback} from "./flow-feedback.js";
 import { captureGrid, captureSlots, activeCaptureCell } from "./capture-grid.js";
 import { reducedMotion, setReducedMotion } from "./motion.js";
@@ -83,7 +84,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
   rail.dataset.open='true';paintToggle();rail.append(railToggle);
   const close=button('Kembali',()=>interrupt(onBack),'close');close.classList.add('wk-capture-close');
   const settings=button('Pilihan kamera',()=>openTool('more'),'more');settings.classList.add('wk-capture-settings');settings.setAttribute('aria-haspopup','dialog');
-  const top=h('header',{class:'wk-capture-header'},close,h('div',{class:'wk-capture-event'},h('h1',{},`${event.couple.first} & ${event.couple.second}`),h('p',{},[event.name,event.dateLabel].filter(Boolean).join(' · '))),settings);
+  const top=h('header',{class:'wk-capture-header'},close,h('div',{class:'wk-capture-event'},h('h1',{},`${displayNames(event.couple.first, event.couple.second)}`),h('p',{},[event.name,event.dateLabel].filter(Boolean).join(' · '))),settings);
   cameraStage.append(top,rail,tray,h('div',{class:'wk-capture-controls'},gallery,shutter,flip));
   const main = h('div', { class: 'wk-capture-main', id:'capture-panel', role:'tabpanel' }, cameraStage, modeBar, hint);
   root.append(h('div', { class: 'wk-capture-columns' }, main, tools));
@@ -224,7 +225,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     if(last)photo.src=last.url;photo.style.filter=video.style.filter=looks[state.look]||'none';
     mat.dataset.frame=state.frame;mat.style.cssText=mode==='strip'?stripVars(state.frame,event.theme):'';
     overlay.replaceChildren(...(state.frame==='custom'&&event.frameOverlayUrl?[h('img',{src:event.frameOverlayUrl,alt:''})]:[]));
-    mat.querySelector('.wk-capture-footer').textContent=state.frame==='none'||state.frame==='custom'?'':`${event.couple.first} & ${event.couple.second} · ${event.dateLabel||''}`;
+    mat.querySelector('.wk-capture-footer').textContent=state.frame==='none'||state.frame==='custom'?'':`${displayNames(event.couple.first, event.couple.second)} · ${event.dateLabel||''}`;
     if(clip&&done){clipUrl=URL.createObjectURL(draft.blob);card=memoryCard({type:mode,mediaUrl:clipUrl,frame:state.frame,presentation:snapshotPresentation(event,{type:mode,frame:state.frame}),frameOverlayUrl:event.frameOverlayUrl,name:state.name},{event});result.append(card.el);}
     const slots=mode==='strip'?captureSlots(draft,state.stripCount):[];
     const active=activeCaptureCell(slots,targetCell);

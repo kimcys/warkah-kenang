@@ -1,3 +1,4 @@
+import { ampNames } from "./names.js";
 import { h } from "./dom.js";
 import { reducedMotion } from "./motion.js";
 import { play as playSound } from "./sound.js";
@@ -28,7 +29,7 @@ export function heroOpen({ photo, srcset, alt = "", names = [], eyebrow = "", da
   const stage = h("div", { class: "ho-stage" },
     h("div", { class: "ho-top" },
       h("span", { class: "ho-eb" }, eyebrow),
-      h("span", { class: "ho-nm" }, first, " ", h("i", {}, "&"), " ", second),
+      h("span", { class: "ho-nm" }, ...ampNames(first, second)),
       h("span", { class: "ho-rule" }),
       h("span", { class: "ho-dt" }, dateLabel)),
     h("div", { class: "ho-env" },

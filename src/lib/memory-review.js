@@ -1,3 +1,4 @@
+import { displayNames } from "./names.js";
 import {h,icon} from './dom.js';
 import {flowFeedback} from './flow-feedback.js';
 import {t,langSwitch} from './i18n.js';
@@ -31,7 +32,7 @@ export function memoryReview({memory,blob,event,consent,canPrivate=false,frames=
  if(['voice','video'].includes(value.type)&&!canPrivate)fields.append(h('p',{},t('Kiriman peribadi tidak tersedia untuk majlis lama ini. Kiriman awam mengikut tetapan kelulusan majlis.')));
  consent.visibility?.(Boolean(value.private),false);const consentChanged=()=>{intent=true;check();};consent.box?.addEventListener('change',consentChanged);
  const seal=h('span',{class:'wk-review-seal','aria-hidden':'true'},h('img',{src:'/brand/seal-w.webp',alt:'',width:84,height:84}),h('i',{}));send.prepend(icon('envelope'));send.classList.add('wk-review-send');const readyLabel=h('p',{class:'wk-review-ready',role:'status',hidden:true},t('Sedia untuk dihantar'));
- root.append(h('header',{class:'wk-review-header'},button('Kembali',onBack),h('div',{},h('p',{},`${event.couple.first} & ${event.couple.second} · ${event.name||''}`),h('h1',{},t('Semak kenangan'))),langSwitch(onLanguage)),h('div',{class:'wk-review-columns'},h('div',{class:'wk-review-desk'},preview,seal,readyLabel),h('div',{class:'wk-review-tools'},fields,picker,privacy,status,button('Cuba lagi',regenerate),consent.top,send,reason,consent.line,onRetake?button(photo?'Ubah gambar':'Rakam semula',onRetake):null)));
+ root.append(h('header',{class:'wk-review-header'},button('Kembali',onBack),h('div',{},h('p',{},`${displayNames(event.couple.first, event.couple.second)} · ${event.name||''}`),h('h1',{},t('Semak kenangan'))),langSwitch(onLanguage)),h('div',{class:'wk-review-columns'},h('div',{class:'wk-review-desk'},preview,seal,readyLabel),h('div',{class:'wk-review-tools'},fields,picker,privacy,status,button('Cuba lagi',regenerate),consent.top,send,reason,consent.line,onRetake?button(photo?'Ubah gambar':'Rakam semula',onRetake):null)));
  const retry=status.nextElementSibling;retry.hidden=true;
  // Error retry stays separate from Send; preparing is not a receipt.
  draw();sync();

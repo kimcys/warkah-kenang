@@ -1,3 +1,4 @@
+import { displayNames } from "../lib/names.js";
 import { accountEventPath } from "../lib/dashboard-navigation.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { PRICING, ALL_PRICING } from "../lib/pricing.js";
@@ -39,7 +40,7 @@ export async function upgradeView(ctx, weddingId) {
   const manual = billing.payment?.online === false;
   const whatsapp = billing.payment?.whatsapp || "";
   const w = billing.wedding;
-  const names = w ? `${w.partner1} & ${w.partner2}` : "";
+  const names = w ? `${displayNames(w.partner1, w.partner2)}` : "";
 
   // ---- the page (v2.1): where you are, what each plan adds, a summary that follows your choice, and how it gets activated ----
   const cur = billingPlan(billing.entitlement, ALL_PRICING.find((x) => x.id === billing.entitlement?.package) || PRICING[0]);

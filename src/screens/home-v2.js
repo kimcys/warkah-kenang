@@ -8,7 +8,8 @@ import { play } from "../lib/sound.js";
 import { marketingExperience } from "../lib/marketing-experience.js";
 import { marketingMotion } from "../lib/marketing-motion.js";
 import { classicHow } from "../lib/marketing-how-classic.js";
-import { formatExplorer, coupleBenefits, weddingPhotography, marketingHeading } from "../lib/marketing-sections.js";
+import { formatExplorer, coupleBenefits, marketingHeading } from "../lib/marketing-sections.js";
+import { everyOccasion } from "../lib/marketing-occasions.js";
 import { siteHeader, siteFooter, pricingSummary, faqList } from "./marketing.js";
 
 const COUPLE = "Aiman & Alyana";
@@ -17,7 +18,7 @@ const rm = () => reducedMotion();
 
 function home(ctx) {
   const { go } = ctx, cleanups = [];
-  setPageMeta("Warkah Kenang: dinding kenangan majlis anda", t("Tetamu hantar gambar, video, ucapan dan nota suara melalui kod QR. Tanpa aplikasi. Mula percuma."));
+  setPageMeta("Warkah Kenang: dinding kenangan majlis anda", t("Untuk perkahwinan, hari jadi, rumah terbuka dan majlis korporat. Tetamu hantar gambar, video, ucapan dan nota suara melalui kod QR. Tanpa aplikasi. Mula percuma."));
   // ================= the letter hero =================
   function hero() {
     const words = t("Setiap majlis, kenangan yang bermakna.").split(" ");
@@ -25,7 +26,7 @@ function home(ctx) {
     const ink = inkLine(220); ink.classList.add("gold");
     const copy = h("div", { class: "hv-copy wk-market-copy" },
       h("span", { class: "hv-kick" }, icon("seal"), t("Dinding kenangan majlis")), h1, ink,
-      h("p", { class: "hv-lead" }, t("Tetamu imbas QR dan kongsi gambar, video, ucapan atau nota suara. Semua kenangan majlis anda, di satu tempat.")),
+      h("p", { class: "hv-lead" }, t("Untuk perkahwinan, hari jadi, rumah terbuka, majlis korporat dan banyak lagi. Tetamu imbas QR dan kongsi gambar, video, ucapan atau nota suara, semuanya di satu tempat.")),
       h("div", { class: "hv-cta" },
         h("a", { class: "hv-btn", href: "/app", onclick: (e) => { e.preventDefault(); go("/app"); } }, icon("plus"), t("Cipta majlis percuma")),
         h("a", { class: "hv-demo", href: "/demo?event=suit-dress&welcome", target: "_blank", rel: "noopener" }, icon("images"), t("Cuba demo"), " ↗"),
@@ -68,8 +69,8 @@ function home(ctx) {
   }
 
 
-  const heroEl=hero(), how=classicHow(),steps=how.el, experience=marketingExperience(), formats=formatExplorer(), benefits=coupleBenefits(ctx), weddings=weddingPhotography();
-  cleanups.push(how.cleanup,experience.cleanup,formats.cleanup,benefits.cleanup,weddings.cleanup);
+  const heroEl=hero(), how=classicHow(),steps=how.el, experience=marketingExperience(), formats=formatExplorer(), benefits=coupleBenefits(ctx), occasions=everyOccasion();
+  cleanups.push(how.cleanup,experience.cleanup,formats.cleanup,benefits.cleanup,occasions.cleanup);
   const pricing=pricingSummary(ctx);pricing.id="pricing";pricing.dataset.sec="pricing";
   const faq=faqList({compact:true});cleanups.push(()=>faq.cleanup?.());
   const questions=h("section",{class:"wk-ui mk-section mk-faq dwrap",id:"faq","data-sec":"faq"},marketingHeading("Sebelum anda bermula","Soalan lazim"),faq);
@@ -88,8 +89,8 @@ function home(ctx) {
       [...document.querySelectorAll(".site-head button")].find(b=>b.textContent===focus)?.focus({preventScroll:true});});
   };
   const header=siteHeader({...ctx,rerender},"home");
-  const order=[["hero",heroEl],["how",steps],["experiences",experience.el],["formats",formats.el],["setup",benefits.el],["weddings",weddings.el],["pricing",pricing],["faq",questions],["try",final]];
-  const revealMotion=marketingMotion();revealMotion.observe(order.filter(([id])=>id!=="hero"&&id!=="weddings").map(([,el])=>el));cleanups.push(()=>revealMotion.dispose());
+  const order=[["hero",heroEl],["occasions",occasions.el],["how",steps],["experiences",experience.el],["formats",formats.el],["setup",benefits.el],["pricing",pricing],["faq",questions],["try",final]];
+  const revealMotion=marketingMotion();revealMotion.observe(order.filter(([id])=>id!=="hero").map(([,el])=>el));cleanups.push(()=>revealMotion.dispose());
   const main=h("main",{class:"mk-home-main"},...order.map(([,el])=>el));
   const page=h("div",{class:"site-page hv dhome wk-market mk-refresh"},header,main,siteFooter({...ctx,rerender}));
   let raf=0,disposed=false;

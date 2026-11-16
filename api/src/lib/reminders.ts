@@ -1,3 +1,4 @@
+import { displayNames, kindOf } from "../../../shared/event-kinds";
 import { dateLabel, myDate } from "../../../shared/access";
 import type { EmailSender } from "./email";
 import { expiryReminderEmail, uploadsClosingEmail, type ReminderStage } from "./emails";
@@ -65,7 +66,8 @@ export async function sendExpiryReminders(env: Cloudflare.Env, sender: EmailSend
     const message = expiryReminderEmail({
       stage,
       daysLeft: Math.max(1, Math.ceil(untilClose / DAY)),
-      names: `${wedding.partner1} & ${wedding.partner2}`,
+      names: displayNames(wedding.partner1, wedding.partner2),
+      kind: kindOf(wedding.kind),
       eventName: event.name,
       closesOn: dateLabel(myDate(row.closes_at)),
       memories: row.n,
@@ -105,12 +107,12 @@ export async function sendUploadClosingReminders(env: Cloudflare.Env, sender: Em
   const lastDay = myDate(now - UPLOAD_WINDOW.daysAfter * DAY); // events whose majlis day is this many days ago close tonight
   const rows = await env.DB
     .prepare(
-      "SELECT e.*, w.partner1 AS w_p1, w.partner2 AS w_p2, w.owner_user_id AS w_owner, w.wedding_date AS w_date, w.created_at AS w_created, w.id AS w_id, ent.access_days AS ent_days, ent.package AS ent_package " +
+      "SELECT e.*, w.partner1 AS w_p1, w.partner2 AS w_p2, w.kind AS w_kind, w.owner_user_id AS w_owner, w.wedding_date AS w_date, w.created_at AS w_created, w.id AS w_id, ent.access_days AS ent_days, ent.package AS ent_package " +
         "FROM events e JOIN weddings w ON w.id = e.wedding_id JOIN entitlements ent ON ent.wedding_id = w.id " +
         "WHERE e.deleted_at IS NULL AND e.accepting_uploads = 1 AND COALESCE(date(e.starts_at / 1000 + 28800, 'unixepoch'), w.wedding_date) = ?"
     )
     .bind(lastDay)
-    .all<EventRow & { w_p1: string; w_p2: string; w_owner: string; w_date: string | null; w_created: number; w_id: string; ent_days: number; ent_package: string }>();
+    .all<EventRow & { w_p1: string; w_p2: string; w_kind: string; w_owner: string; w_date: string | null; w_created: number; w_id: string; ent_days: number; ent_package: string }>();
 
   for (const r of rows.results) {
     const keptUntil = eventExpiresAt(r, { wedding_date: r.w_date, created_at: r.w_created } as WeddingRow, r.ent_days);
@@ -122,7 +124,8 @@ export async function sendUploadClosingReminders(env: Cloudflare.Env, sender: Em
     const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ? AND status != 'rejected'").bind(r.id).first<{ n: number }>();
     const origin = env.PUBLIC_ORIGIN.replace(/\/$/, "");
     const message = uploadsClosingEmail({
-      names: `${r.w_p1} & ${r.w_p2}`,
+      names: displayNames(r.w_p1, r.w_p2),
+      kind: kindOf(r.w_kind),
       eventName: r.name,
       closesOn: dateLabel(myDate(now)), // it closes tonight
       keptUntil: dateLabel(myDate(keptUntil)),

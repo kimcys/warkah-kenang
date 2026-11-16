@@ -1,3 +1,4 @@
+import { displayNames, kindOf } from "../../../shared/event-kinds";
 import { PACKAGES, isPackageId, memoryCapFor } from "../../../shared/packages";
 import { coverUrl, frameOverlayUrl } from "./cover";
 import { effectiveFrames } from "../../../shared/frames";
@@ -64,6 +65,8 @@ export const weddingView = (w: WeddingRow, entitlement: EntitlementRow | null, e
   slug: w.slug,
   partner1: w.partner1,
   partner2: w.partner2,
+  kind: kindOf(w.kind),
+  names: displayNames(w.partner1, w.partner2),
   partner1Full: w.partner1_full,
   partner2Full: w.partner2_full,
   weddingDate: w.wedding_date,
@@ -92,6 +95,9 @@ export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, no
     slug: e.slug,
     name: e.name,
     couple: { first: w.partner1, second: w.partner2, firstFull: w.partner1_full ?? w.partner1, secondFull: w.partner2_full ?? w.partner2 },
+    // What is being celebrated (shared/event-kinds.ts) and the names as one line: "Aiman & Alyana", or one name for any other kind.
+    kind: kindOf(w.kind),
+    names: displayNames(w.partner1, w.partner2),
     date,
     dateLabel: date ? dateLabel(date) : "", // the app prints this directly
     venue: (settings.location as string) || w.venue, // the event's own place if the couple set one

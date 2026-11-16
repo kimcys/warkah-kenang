@@ -4,6 +4,8 @@ export interface WeddingRow {
   slug: string;
   partner1: string;
   partner2: string;
+  /** wedding | birthday | open_house | corporate | thanksgiving | other (shared/event-kinds.ts). */
+  kind: string;
   partner1_full: string | null;
   partner2_full: string | null;
   wedding_date: string | null;

@@ -1,3 +1,4 @@
+import { displayNames } from "../lib/names.js";
 import { venueCard } from '../lib/venue-card.js';
 import { venuePublic } from '../lib/venue-reading.js';
 import { memoryCard } from '../lib/memory-card.js';
@@ -259,7 +260,7 @@ export function slideshow({ event, slug, go, mount }) {
       h("img", { src: demoPhoto.src, srcset: demoPhoto.srcset, sizes: "50vw", width: demoPhoto.width, height: demoPhoto.height, alt: demoPhoto.alt }),
       h("figcaption", {}, "Aiman & Alyana")),
     h("span", { class: "ws-text" },
-      h("span", { class: "ws-names" }, `${event.couple.first} & ${event.couple.second}`),
+      h("span", { class: "ws-names" }, `${displayNames(event.couple.first, event.couple.second)}`),
       h("span", { class: "ws-date" }, [event.dateLabel, event.hashtag].filter(Boolean).join(" · ")),
       h("button", { class: "ws-go", type: "button" }, icon("play"), t("Mula paparan")),
       h("span", { class: "ws-hint" }, music ? t("Skrin penuh, kekal hidup dan muzik bermula") : t("Skrin penuh dan kekal hidup")),
@@ -284,7 +285,7 @@ export function slideshow({ event, slug, go, mount }) {
     stage,
     player,
     h("footer", { class: "slide-foot" },
-      h("div", { class: "fnames" }, h("strong", {}, `${event.couple.first} & ${event.couple.second}`), h("span", {}, [event.dateLabel, event.hashtag].filter(Boolean).join(" · "))),
+      h("div", { class: "fnames" }, h("strong", {}, `${displayNames(event.couple.first, event.couple.second)}`), h("span", {}, [event.dateLabel, event.hashtag].filter(Boolean).join(" · "))),
       wall.showTicker ? ticker : h("span", { class: "ticker" }),
       wall.showQr ? h("div", { class: "qrbox" }, h("span", {}, t("Imbas untuk"), h("br"), t("tambah kenangan")), h("div", { class: "qrframe" }, qr)) : null),
     overlay

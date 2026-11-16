@@ -1,3 +1,4 @@
+import { displayNames } from "./names.js";
 import { h } from "./dom.js";
 import { t } from "./i18n.js";
 import { reducedMotion } from "./motion.js";
@@ -33,7 +34,7 @@ export function tvArrival({ m, event, badge = "", target = null, onSettle }) {
   const G = KIND[kind];
   const rm = reducedMotion();
   const from = m.name || t("Tetamu");
-  const couple = `${event.couple.first} & ${event.couple.second}`;
+  const couple = `${displayNames(event.couple.first, event.couple.second)}`;
   const sub = kind === "wish" ? `${from} · ${t("UCAPAN")}` : kind === "voice" ? `${from} · ${t("NOTA SUARA")}` : kind === "video" ? `${from} · ${t("VIDEO")}` : `${from} · ${event.hashtag || ""}`;
   const words = kind === "voice" ? t("Nota suara daripada {name}", { name: from }) : m.message ? (kind === "wish" ? "" : `“${m.message}”`) : "";
 

@@ -1,3 +1,4 @@
+import { EVENT_KINDS } from "../../../shared/event-kinds";
 import type { Context } from "hono";
 import * as v from "valibot";
 import { DECORATIONS, THEME_NAMES } from "../../../shared/themes";
@@ -31,21 +32,27 @@ export const ThemeSchema = v.strictObject({
   decoration: v.optional(v.picklist(DECORATIONS))
 });
 
-export const CreateWeddingSchema = v.strictObject({
+const KindField = v.picklist(EVENT_KINDS);
+// A wedding has two names; any other kind has one (a person, a family or a company), so partner2 may be left out.
+const twoNamesFor = (kind: string | undefined, partner2: string | undefined | null) => (kind ?? "wedding") !== "wedding" || Boolean(partner2);
+
+export const CreateWeddingSchema = v.pipe(v.strictObject({
+  kind: v.optional(KindField),
   partner1: NameField,
-  partner2: NameField,
+  partner2: v.optional(text(60, 0)),
   partner1Full: v.optional(text(100)),
   partner2Full: v.optional(text(100)),
   weddingDate: v.optional(YmdField),
   venue: v.optional(text(120)),
   address: v.optional(text(200)),
   slug: v.optional(SlugField)
-});
+}), v.check((o) => twoNamesFor(o.kind, o.partner2), "a wedding needs two names"));
 
 export const PatchWeddingSchema = v.pipe(
   v.strictObject({
+    kind: v.optional(KindField),
     partner1: v.optional(NameField),
-    partner2: v.optional(NameField),
+    partner2: v.optional(text(60, 0)),
     partner1Full: v.optional(v.nullable(text(100))),
     partner2Full: v.optional(v.nullable(text(100))),
     weddingDate: v.optional(v.nullable(YmdField)),

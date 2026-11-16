@@ -1,6 +1,7 @@
 // Story format for a video message or boomerang: the clip played into a 720 x 1280 (9:16) canvas between the couple's names
 // and the hashtag, with the guest's captions, and recorded again with MediaRecorder. Like the highlight reel it runs in
 // the browser in real time (a 15 s clip takes about 15 s), so the caller shows progress.
+import { displayNames } from "./names.js";
 import { pickVideoMime, supportsRecording } from "./media.js";
 import { fontsReady } from "./frames.js";
 import { chunks } from "./captions.js";
@@ -97,7 +98,7 @@ export async function storyVideo({ event, clip, type = "video", from = "", capti
     b.fillStyle = g; b.fillRect(0, 0, W, H);
     b.textAlign = "center"; b.fillStyle = paper;
     b.font = "500 22px Jost, sans-serif"; b.fillText(t("MAJLIS PERKAHWINAN"), W / 2, 90);
-    b.font = "italic 500 72px 'Cormorant Garamond', Georgia, serif"; b.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, 180, W - 80);
+    b.font = "italic 500 72px 'Cormorant Garamond', Georgia, serif"; b.fillText(`${displayNames(event.couple.first, event.couple.second)}`, W / 2, 180, W - 80);
     b.fillStyle = "#f4a3b3"; b.font = "500 26px Jost, sans-serif"; b.fillText(event.dateLabel, W / 2, 225);
     b.fillStyle = paper; b.font = "500 32px Jost, sans-serif";
     if (event.hashtag) b.fillText(event.hashtag, W / 2, 1190, W - 80);

@@ -6,7 +6,6 @@ import { MARKETING_FORMATS, marketingPreviewState } from "./marketing-demo.js";
 import { openMemoryViewer } from "./memory-viewer.js";
 import { qrDataUrl } from "./qr.js";
 import { marketingMotion } from "./marketing-motion.js";
-export { weddingPhotography } from "./cultural-showcase.js";
 
 export function marketingHeading(eyebrow, title, body) {
   return h("header", { class: "mk-section-heading" }, h("p", { class: "mk-eyebrow" }, t(eyebrow)), h("h2", {}, t(title)), body ? h("p", {}, t(body)) : null);
@@ -85,8 +84,8 @@ export function coupleBenefits({ go }) {
   const qr=h("img",{alt:t("Kod QR untuk demo Suit + Dress"),width:168,height:168});
   const qrStatus=h("p",{role:"status"},t("Menyediakan kod QR…"));
   qrDataUrl(url,{size:336}).then(src=>{if(!disposed){qr.src=src;qrStatus.hidden=true;}}).catch(()=>{if(!disposed)qrStatus.textContent=t("Buka pautan demo jika kod QR belum tersedia.");});
-  const benefits=[["check","Semak sebelum dipaparkan","Pilih kelulusan automatik atau semak dahulu. Kiriman peribadi kekal untuk pengantin sahaja."],["qr","Kongsi QR","Satu pautan untuk tetamu. Reka kad QR dalam papan pemuka anda."],["download","Muat turun kenangan","Simpan gambar asal dan kenangan sebelum tempoh akses berakhir."]];
-  const el=h("section",{class:"wk-ui mk-section mk-benefits dwrap",id:"setup","data-sec":"setup"},marketingHeading("Untuk pasangan", "Majlis anda. Anda yang mengawalnya."),h("div",{class:"mk-benefits-grid"},h("div",{class:"mk-benefit-list"},benefits.map(([ico,heading,text])=>h("article",{},icon(ico),h("div",{},h("h3",{},t(heading)),h("p",{},t(text))))),h("a",{class:"mk-text-action",href:"/app",onclick:e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();go("/app");}},t("Cipta majlis percuma")," →")),h("div",{class:"mk-qr-card",id:"qr"},h("p",{class:"mk-eyebrow"},t("Imbas untuk cuba")),qr,qrStatus,h("p",{},"Aiman & Alyana"),h("a",{class:"mk-text-action",href:url,target:"_blank",rel:"noopener"},t("Buka demo yang sama")," ↗"),h("small",{},t("Demo sahaja · disimpan pada peranti anda.")))));
+  const benefits=[["check","Semak sebelum dipaparkan","Pilih kelulusan automatik atau semak dahulu. Kiriman peribadi kekal untuk anda sahaja."],["qr","Kongsi QR","Satu pautan untuk tetamu. Reka kad QR dalam papan pemuka anda."],["download","Muat turun kenangan","Simpan gambar asal dan kenangan sebelum tempoh akses berakhir."]];
+  const el=h("section",{class:"wk-ui mk-section mk-benefits dwrap",id:"setup","data-sec":"setup"},marketingHeading("Untuk tuan rumah", "Majlis anda. Anda yang mengawalnya."),h("div",{class:"mk-benefits-grid"},h("div",{class:"mk-benefit-list"},benefits.map(([ico,heading,text])=>h("article",{},icon(ico),h("div",{},h("h3",{},t(heading)),h("p",{},t(text))))),h("a",{class:"mk-text-action",href:"/app",onclick:e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();go("/app");}},t("Cipta majlis percuma")," →")),h("div",{class:"mk-qr-card",id:"qr"},h("p",{class:"mk-eyebrow"},t("Imbas untuk cuba")),qr,qrStatus,h("p",{},"Aiman & Alyana"),h("a",{class:"mk-text-action",href:url,target:"_blank",rel:"noopener"},t("Buka demo yang sama")," ↗"),h("small",{},t("Demo sahaja · disimpan pada peranti anda.")))));
   return{el,cleanup(){disposed=true;}};
 }
 

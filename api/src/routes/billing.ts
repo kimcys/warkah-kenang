@@ -1,3 +1,4 @@
+import { displayNames } from "../../../shared/event-kinds";
 import { Hono } from "hono";
 import * as v from "valibot";
 import { orderView, applyPayment, offersFor, pendingPayment, quote, startCheckout, type OrderRow } from "../lib/billing";
@@ -64,9 +65,9 @@ export function billingRoutes(getProvider: (env: Cloudflare.Env) => PaymentProvi
     await c.get("notifyAdmins")({
       kind: "admin_upgrade_request", ref: `${wedding.id}:${q.target}:${myDate(now)}`,
       content: adminNoticeEmail({
-        kind: "admin_upgrade_request", title: `Mahu naik taraf: ${wedding.partner1} & ${wedding.partner2}`,
-        intro: "Pasangan ini baru membuka mesej WhatsApp untuk naik taraf. Jangkakan mesej dan bayaran; aktifkan pakej selepas pembayaran diterima. / This couple just opened the WhatsApp upgrade message. Expect a message and a payment, then activate the package.",
-        rows: [["Pasangan / Couple", `${wedding.partner1} & ${wedding.partner2}`], ["Akaun / Account", user.email], ["Pakej diminta / Package", `${PACKAGES[q.target].label} (RM${(q.amountSen / 100).toFixed(2)})`]],
+        kind: "admin_upgrade_request", title: `Mahu naik taraf: ${displayNames(wedding.partner1, wedding.partner2)}`,
+        intro: "Pelanggan ini baru membuka mesej WhatsApp untuk naik taraf. Jangkakan mesej dan bayaran; aktifkan pakej selepas pembayaran diterima. / This customer just opened the WhatsApp upgrade message. Expect a message and a payment, then activate the package.",
+        rows: [["Nama / Name", displayNames(wedding.partner1, wedding.partner2)], ["Akaun / Account", user.email], ["Pakej diminta / Package", `${PACKAGES[q.target].label} (RM${(q.amountSen / 100).toFixed(2)})`]],
         buttonUrl: `${c.env.PUBLIC_ORIGIN.replace(/\/$/, "")}/app/admin`, buttonLabel: "Buka panel admin"
       })
     });
@@ -126,9 +127,9 @@ export function billingRoutes(getProvider: (env: Cloudflare.Env) => PaymentProvi
       if (info) await c.get("notifyAdmins")({
         kind: "admin_payment", ref: info.order_id,
         content: adminNoticeEmail({
-          kind: "admin_payment", title: `Bayaran diterima RM${(info.amount_sen / 100).toFixed(2)}: ${info.partner1} & ${info.partner2}`,
+          kind: "admin_payment", title: `Bayaran diterima RM${(info.amount_sen / 100).toFixed(2)}: ${displayNames(info.partner1, info.partner2)}`,
           intro: "Bayaran dalam talian telah disahkan dan pakej sudah diaktifkan secara automatik. / An online payment was confirmed and the package was activated automatically.",
-          rows: [["Pasangan / Couple", `${info.partner1} & ${info.partner2}`], ["Akaun / Account", info.email], ["Jumlah / Amount", `RM${(info.amount_sen / 100).toFixed(2)}`], ["Pakej / Package", info.sku.replace(/^package:/, "")], ["Pesanan / Order", info.order_id]],
+          rows: [["Nama / Name", displayNames(info.partner1, info.partner2)], ["Akaun / Account", info.email], ["Jumlah / Amount", `RM${(info.amount_sen / 100).toFixed(2)}`], ["Pakej / Package", info.sku.replace(/^package:/, "")], ["Pesanan / Order", info.order_id]],
           buttonUrl: `${c.env.PUBLIC_ORIGIN.replace(/\/$/, "")}/app/admin`, buttonLabel: "Buka panel admin"
         })
       });

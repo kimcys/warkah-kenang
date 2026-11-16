@@ -1,3 +1,4 @@
+import { displayNames, ampNames } from "../lib/names.js";
 import { demoNotice } from "../lib/demo-notice.js";
 import { recoveryLink } from "../lib/upload-recovery.js";
 import { h, icon, toast } from "../lib/dom.js";
@@ -5,7 +6,6 @@ import { getStore } from "../lib/store.js";
 import { t, langSwitch, getLang } from "../lib/i18n.js";
 import { timeLabel, longDate } from "../lib/when.js";
 import { quizFor } from "../lib/quiz.js";
-import { toneOf } from "../lib/frames.js";
 import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
 import { reducedMotion } from "../lib/motion.js";
 import { creditNode } from "../lib/credit.js";
@@ -14,6 +14,8 @@ import { quizCard } from "../lib/quiz-card.js";
 import { uploadsNotice, earlyNote } from "../lib/uploads-notice.js";
 import { heroOpen } from "../lib/hero-open.js";
 import { laptopComposer } from "../lib/laptop-composer.js";
+import { drawnCover } from "../lib/drawn-cover.js";
+import { print } from "../lib/guest-print.js";
 
 // Landing (what a guest sees after scanning the QR): the couple's letter on its envelope, one action under it, and the latest
 // memories as small prints. When the couple has turned the welcome on, the envelope is closed first and opens once per visit.
@@ -35,21 +37,17 @@ export function landing({ event, slug, go, rerender }) {
   const welcome = forced || !welcomed;
 
   // The demo has no cover of its own, so it shows the website's real photo; a couple's own page shows their cover or none.
-  const demoCover = slug === "demo" && !event.coverUrl ? { src: "/demo-media/cover.webp", srcset: null, alt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }) } : null;
+  const demoCover = slug === "demo" && !event.coverUrl ? { src: "/demo-media/cover.webp", srcset: null, alt: t("Gambar {names}", { names: `${displayNames(couple.first, couple.second)}` }) } : null;
   // With a cover photo the page opens on the photo itself (v2): the opening is the seal breaking and the photo growing to fill the top.
   // A couple with no cover photo gets the same page: the hero is a drawn panel in their own colours (no stock picture of someone else).
-  const plainCover = () => {
-    const th = event.theme || {}, ink = /^#[0-9a-f]{3,8}$/i.test(th.ink || "") ? th.ink : "#6B2119", acc = /^#[0-9a-f]{3,8}$/i.test(th.accent || "") ? th.accent : "#B98A3E";
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${ink}"/><stop offset="1" stop-color="${acc}" stop-opacity=".92"/></linearGradient><radialGradient id="r" cx=".3" cy=".22" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="900" height="1200" fill="url(#g)"/><rect width="900" height="1200" fill="url(#r)"/><g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2"><circle cx="450" cy="520" r="200"/><circle cx="450" cy="520" r="250"/><circle cx="450" cy="520" r="300"/><circle cx="450" cy="520" r="350"/></g></svg>`;
-    return { src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, srcset: null, alt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }) };
-  };
-  const photo = event.coverUrl ? { src: event.coverUrl, srcset: null, alt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }) } : demoCover ? { src: demoCover.src, srcset: demoCover.srcset, alt: demoCover.alt } : plainCover();
+  const plainCover = () => ({ src: drawnCover(event.theme), srcset: null, alt: t("Gambar {names}", { names: displayNames(couple.first, couple.second) }) });
+  const photo = event.coverUrl ? { src: event.coverUrl, srcset: null, alt: t("Gambar {names}", { names: `${displayNames(couple.first, couple.second)}` }) } : demoCover ? { src: demoCover.src, srcset: demoCover.srcset, alt: demoCover.alt } : plainCover();
   const classic = welcome && !photo; // the opening on an envelope of text, for a page with no photo
   const env = envelope({
     initials, liner: linerFor(event.theme?.decoration),
     state: welcome ? "closed" : "out",
     letter: photo
-      ? { photo: photo.src, photoSrcset: photo.srcset, photoAlt: t("Gambar {names}", { names: `${couple.first} & ${couple.second}` }), names: [couple.first, couple.second] }
+      ? { photo: photo.src, photoSrcset: photo.srcset, photoAlt: t("Gambar {names}", { names: `${displayNames(couple.first, couple.second)}` }), names: [couple.first, couple.second] }
       : { eyebrow, names: [couple.first, couple.second], line: event.welcome || t("Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.") },
     label: t("Buka warkah"), onSeal: welcome ? () => open() : null
   });
@@ -95,7 +93,7 @@ export function landing({ event, slug, go, rerender }) {
   // ---- the welcome opening ----
   const intro = classic ? h("div", { class: "gl-intro" },
     h("span", { class: "eb" }, eyebrow.map((line) => h("span", {}, line))), h("span", { class: "from" }, t("Sepucuk warkah daripada")),
-    h("span", { class: "nm" }, couple.first, " ", h("i", {}, "&"), " ", couple.second)) : null;
+    h("span", { class: "nm" }, ...ampNames(couple.first, couple.second))) : null;
   const skip = classic ? h("button", { class: "skip", onclick: () => open(true) }, t("Langkau")) : h("span", {});
   const openBtn = classic ? h("button", { class: "btn primary", onclick: () => open() }, t("Buka warkah")) : null;
   const overlay = classic ? h("div", { class: "gl-welcome" }, openBtn, h("span", { class: "hint" }, t("atau ketik meterai pada sampul")), creditNode(t("Kad oleh warkah"))) : null;
@@ -124,7 +122,7 @@ export function landing({ event, slug, go, rerender }) {
     const line = event.welcome || t("Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan.");
     const heroText = h("div", { class: "gl-hero-text" },
       h("span", { class: "eb" }, eyebrow.join(" · ")),
-      h("span", { class: "nm" }, couple.first, " ", h("i", {}, "&"), " ", couple.second),
+      h("span", { class: "nm" }, ...ampNames(couple.first, couple.second)),
       event.hashtag ? h("span", { class: "tg" }, event.hashtag) : null);
     const hero = h("header", { class: "gl-hero" },
       h("img", { class: "gl-hero-img", src: photo.src, srcset: photo.srcset || null, sizes: "(min-width: 480px) 480px, 100vw", alt: photo.alt, fetchpriority: "high", draggable: "false" }),
@@ -153,15 +151,4 @@ export function landing({ event, slug, go, rerender }) {
     h("div", { class: "gl-stage" }, intro, env.el),
     h("div", { class: "gl-under" }, body, overlay));
   return main;
-}
-
-// A small print for the "recent" row: a framed photo, a wish on maroon, a clip or a voice note.
-function print(m, onOpen) {
-  const who = h("div", { class: "who" }, m.sample ? `${t("Contoh")} · ${m.name || t("Tetamu")}` : m.name || t("Tetamu"));
-  let pic;
-  if (m.type === "photo" || m.type === "strip") pic = h("div", { class: "pic" }, h("img", { src: m.mediaUrl, alt: "", loading: "lazy" }));
-  else if (m.type === "video" || m.type === "boomerang") pic = h("div", { class: "pic clip" }, icon("play"));
-  else if (m.type === "voice") pic = h("div", { class: "pic clip" }, icon("mic"));
-  else pic = h("div", { class: `pic wish tone-${toneOf(m)}` }, `“${(m.message || "").slice(0, 70)}”`);
-  return h("button", { class: "gl-print", onclick: onOpen }, pic, m.type !== "message" && m.message ? h("span", { class: "memory-caption preview" }, m.message) : null, who);
 }

@@ -11,6 +11,7 @@ import { randomSuffix, slugify } from "../lib/text";
 import { CreateEventSchema, CreateWeddingSchema, PatchWeddingSchema, readJson } from "../lib/validate";
 import { eventView, weddingView } from "../lib/views";
 import { adminNoticeEmail } from "../lib/emails";
+import { displayNames, kindInfo, kindOf } from "../../../shared/event-kinds";
 import { dateLabel } from "../../../shared/access";
 
 const MAX_WEDDINGS_PER_USER = 3;
@@ -34,8 +35,9 @@ weddingRoutes.post("/", async (c) => {
   const db = c.env.DB;
   if (!(await allow(db, `wedding:create:${user.id}`, 10, HOUR, now))) return c.json({ error: "rate_limited" }, 429);
 
+  const kind = kindOf(body.kind);
   const explicit = body.slug !== undefined;
-  const base = explicit ? body.slug! : slugify(`${body.partner1}-${body.partner2}`).slice(0, 36).replace(/-+$/, "");
+  const base = explicit ? body.slug! : slugify(kind === "wedding" ? `${body.partner1}-${body.partner2}` : body.partner1).slice(0, 36).replace(/-+$/, "");
   const id = crypto.randomUUID();
 
   for (let attempt = 0; attempt < 6; attempt++) {
@@ -47,10 +49,10 @@ weddingRoutes.post("/", async (c) => {
       const [inserted] = await db.batch([
         db
           .prepare(
-            "INSERT INTO weddings (id, owner_user_id, slug, partner1, partner2, partner1_full, partner2_full, wedding_date, venue, address, theme_json, created_at) " +
-              "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12 WHERE (SELECT COUNT(*) FROM weddings WHERE owner_user_id = ?2) < ?13"
+            "INSERT INTO weddings (id, owner_user_id, slug, partner1, partner2, partner1_full, partner2_full, wedding_date, venue, address, theme_json, created_at, kind) " +
+              "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?14 WHERE (SELECT COUNT(*) FROM weddings WHERE owner_user_id = ?2) < ?13"
           )
-          .bind(id, user.id, slug, body.partner1, body.partner2, body.partner1Full ?? null, body.partner2Full ?? null, body.weddingDate ?? null, body.venue ?? null, body.address ?? null, JSON.stringify(DEFAULT_THEME), now, MAX_WEDDINGS_PER_USER),
+          .bind(id, user.id, slug, body.partner1, kind === "wedding" ? body.partner2 ?? "" : "", body.partner1Full ?? null, kind === "wedding" ? body.partner2Full ?? null : null, body.weddingDate ?? null, body.venue ?? null, body.address ?? null, JSON.stringify(DEFAULT_THEME), now, MAX_WEDDINGS_PER_USER, kind),
         grantStatement(db, id, "preview", now)
       ]);
       if (inserted.meta.changes === 0) return c.json({ error: "wedding_limit" }, 403);
@@ -59,9 +61,9 @@ weddingRoutes.post("/", async (c) => {
       await c.get("notifyAdmins")({
         kind: "admin_new_wedding", ref: id,
         content: adminNoticeEmail({
-          kind: "admin_new_wedding", title: `Pendaftaran baharu (percuma): ${body.partner1} & ${body.partner2}`,
-          intro: "Satu pasangan baharu telah mendaftar dengan pakej Percuma. / A new couple has signed up on the free package.",
-          rows: [["Pasangan / Couple", `${body.partner1} & ${body.partner2}`], ["Akaun / Account", user.email], ["Tarikh majlis / Date", body.weddingDate ? dateLabel(body.weddingDate) : "-"], ["Tempat / Venue", body.venue || "-"], ["Pakej / Package", "Percuma"]],
+          kind: "admin_new_wedding", title: `Pendaftaran baharu (percuma): ${displayNames(body.partner1, kind === "wedding" ? body.partner2 : "")}`,
+          intro: "Satu majlis baharu telah didaftarkan dengan pakej Percuma. / A new event has been registered on the free package.",
+          rows: [["Jenis majlis / Kind", `${kindInfo(kind).label.ms} / ${kindInfo(kind).label.en}`], ["Nama / Name", displayNames(body.partner1, kind === "wedding" ? body.partner2 : "")], ["Akaun / Account", user.email], ["Tarikh majlis / Date", body.weddingDate ? dateLabel(body.weddingDate) : "-"], ["Tempat / Venue", body.venue || "-"], ["Pakej / Package", "Percuma"]],
           buttonUrl: `${c.env.PUBLIC_ORIGIN.replace(/\/$/, "")}/app/admin`, buttonLabel: "Buka panel admin"
         })
       });
@@ -100,7 +102,8 @@ const COLUMNS = {
   partner2Full: "partner2_full",
   weddingDate: "wedding_date",
   venue: "venue",
-  address: "address"
+  address: "address",
+  kind: "kind"
 } as const;
 
 weddingRoutes.patch("/:id", async (c) => {
@@ -109,6 +112,12 @@ weddingRoutes.patch("/:id", async (c) => {
   if (!w) return c.json({ error: "not_found" }, 404);
   const body = await readJson(c, PatchWeddingSchema);
   if (!body) return c.json({ error: "invalid_input" }, 400);
+
+  // A wedding must keep two names; another kind keeps one. Checked on the row as it would be after the change.
+  const nextKind = kindOf(body.kind ?? w.kind);
+  const nextPartner2 = body.partner2 !== undefined ? body.partner2 : w.partner2;
+  if (nextKind === "wedding" && !String(nextPartner2 ?? "").trim()) return c.json({ error: "invalid_input" }, 400);
+  if (nextKind !== "wedding" && body.kind !== undefined) (body as Record<string, unknown>).partner2 = "";
 
   const sets: string[] = [];
   const values: unknown[] = [];

@@ -1,3 +1,4 @@
+import { displayNames, nameInitials } from "./names.js";
 import { stripDesign } from "./strip-catalog.js";
 import { LIMITS } from '../../shared/limits.ts';
 import { drawDesignedStrip, stripDesignReady } from "./strip-designs.js";
@@ -67,7 +68,7 @@ export async function polaroid({ photo, event, caption, from }) {
   const y = pad + photoH + 20;
   ctx.fillStyle = ink;
   ctx.font = "italic 500 57px 'Cormorant Garamond', Georgia, serif";
-  ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, y + 86, W - pad * 2);
+  ctx.fillText(`${displayNames(event.couple.first, event.couple.second)}`, W / 2, y + 86, W - pad * 2);
   ctx.fillStyle = "#7A6450";
   ctx.font = "500 22px Jost, sans-serif";
   const sub = [event.dateLabel, event.hashtag?.toUpperCase(), from && t("dari {name}", { name: from })].filter(Boolean).join("   ·   ");
@@ -134,7 +135,7 @@ export function drawStrip({ images: imgs, event, tone = "strip-cream", from, lay
   const top = H - nameBlock + 12;
   ctx.fillStyle = sty.text;
   ctx.font = "italic 500 67px 'Cormorant Garamond', Georgia, serif";
-  ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, top + 90, W - pad * 2);
+  ctx.fillText(`${displayNames(event.couple.first, event.couple.second)}`, W / 2, top + 90, W - pad * 2);
   ctx.fillStyle = sty.sub;
   ctx.font = "500 24px Jost, sans-serif";
   ctx.fillText([event.dateLabel, from && t("dari {name}", { name: from })].filter(Boolean).join("   ·   "), W / 2, top + 148, W - pad * 2);
@@ -245,7 +246,7 @@ export async function themed({ photo, event, from }) {
   ctx.textAlign = "center";
   ctx.fillStyle = theme === "royal-gold" ? ink : theme === "glasshouse" ? "#3c5a45" : ink;
   ctx.font = "italic 500 74px 'Cormorant Garamond', Georgia, serif";
-  ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, textTop + 112, W - pad * 2);
+  ctx.fillText(`${displayNames(event.couple.first, event.couple.second)}`, W / 2, textTop + 112, W - pad * 2);
   ctx.fillStyle = theme === "royal-gold" ? GOLD : ctx.fillStyle;
   ctx.font = "500 26px Jost, sans-serif";
   ctx.fillText(event.dateLabel, W / 2, textTop + 162);
@@ -323,7 +324,7 @@ export async function styled({ photo, event, from, style }) {
   ctx.textAlign = "center";
   ctx.fillStyle = light ? "#F5EDE0" : ink;
   ctx.font = `${style === "minimal" ? "500" : "italic 500"} ${style === "minimal" ? 58 : 74}px ${style === "minimal" ? "Jost, sans-serif" : "'Cormorant Garamond', Georgia, serif"}`;
-  ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, textTop + 108, W - pad * 2);
+  ctx.fillText(`${displayNames(event.couple.first, event.couple.second)}`, W / 2, textTop + 108, W - pad * 2);
   ctx.fillStyle = light ? soft : style === "minimal" ? "#8A7F72" : accent;
   ctx.font = "500 26px Jost, sans-serif";
   ctx.fillText(event.dateLabel, W / 2, textTop + 158);
@@ -429,7 +430,7 @@ export function applyLook(ctx, w, h, look) {
 }
 
 export function stickerOptions(event) {
-  const initials = `${event.couple.first[0]} & ${event.couple.second[0]}`;
+  const initials = `${nameInitials(event.couple.first, event.couple.second)}`;
   return [
     ["initials", initials], ["date", event.dateLabel],
     ...(event.hashtag ? [["hashtag", event.hashtag]] : []),
@@ -518,7 +519,7 @@ export async function messageCard({ event, name, message, tone = "cream" }) {
   ctx.fillText(t("UCAPAN UNTUK PENGANTIN"), W / 2, 160);
   ctx.fillStyle = c.ink;
   ctx.font = "italic 500 67px 'Cormorant Garamond', Georgia, serif";
-  ctx.fillText(`${event.couple.first} & ${event.couple.second}`, W / 2, 260, W - 200);
+  ctx.fillText(`${displayNames(event.couple.first, event.couple.second)}`, W / 2, 260, W - 200);
   ctx.fillStyle = c.line;
   ctx.font = "500 64px Jost, sans-serif";
   ctx.fillText("❝", W / 2, 380);
@@ -562,7 +563,7 @@ export async function storyCard({ event, image, from }) {
   ctx.font = "500 30px Jost, sans-serif";
   ctx.fillText(t("MAJLIS PERKAHWINAN"), SW / 2, 150);
   ctx.font = "italic 500 97px 'Cormorant Garamond', Georgia, serif";
-  ctx.fillText(`${event.couple.first} & ${event.couple.second}`, SW / 2, 290, SW - 120);
+  ctx.fillText(`${displayNames(event.couple.first, event.couple.second)}`, SW / 2, 290, SW - 120);
   ctx.fillStyle = cssVar("--soft", "#E0C9A0");
   ctx.font = "500 34px Jost, sans-serif";
   ctx.fillText(event.dateLabel, SW / 2, 350);

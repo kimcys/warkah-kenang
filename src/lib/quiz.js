@@ -1,3 +1,4 @@
+import { kindInfo } from "../../shared/event-kinds.ts";
 // "Guess the couple": the couple writes questions on their dashboard, one per line:
 //   Di mana kami berjumpa? | Kolej | Pejabat* | Kenduri
 // (the * marks the right answer). Stored in settings/main.quiz; the bundled demo can carry `quiz` in events/<slug>.json.
@@ -20,4 +21,5 @@ export function parseQuiz(text) {
 export const quizToText = (quiz = []) => quiz.map((x) => [x.q, ...x.options.map((o, i) => (i === x.answer ? `${o}*` : o))].join(" | ")).join("\n");
 
 /** The questions for an event: the couple's own, else the ones bundled with the event file. */
-export const quizFor = (event, settings) => (settings?.quiz?.length ? settings.quiz : event.quiz || []);
+// The couple quiz is about a couple, so only a wedding offers it (shared/event-kinds.ts); every other kind has none.
+export const quizFor = (event, settings) => (!kindInfo(event?.kind).quiz ? [] : settings?.quiz?.length ? settings.quiz : event.quiz || []);

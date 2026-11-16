@@ -45,7 +45,7 @@
   .wk-ui .wk-event-cover.empty { display: grid; place-items: center; background: #F5EDE0; }
   .wk-ui .wk-event-description { min-width: 0; display: grid; align-content: center; justify-items: start; gap: .85rem; }
   .wk-ui .wk-event-description h3 { font-size: 1.25rem; }
-  .wk-ui .wk-create-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0 0 2.5rem; gap: .75rem; }
+  .wk-ui .wk-create-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0 0 2.5rem; gap: .75rem; }
   .wk-ui .wk-create-steps button { width: 100%; height: 100%; font-size: .875rem; padding: .75rem; }
   .wk-ui .wk-create-columns { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 3rem; align-items: start; }
   .wk-ui .wk-create-form { display: grid; gap: 1.75rem; }
@@ -146,6 +146,16 @@
 @media (max-width: 420px) { .wk-ui .wk-otp-cells { gap: .4rem; } .wk-ui .wk-otp-cell { height: 3.2rem; font-size: 1.4rem; } }
 
 /* Create wizard: optional full names, and the guest page address */
+/* The first step: what is being celebrated. Large radio cards in the wizard's own paper, border and maroon. */
+.wk-ui .wk-create-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: .75rem; }
+.wk-ui .wk-create-kind { position: relative; display: grid; gap: .3rem; align-content: start; min-height: 6rem; padding: 1.1rem 1.25rem 1.1rem 3rem; border: 1.5px solid #CDBBA6; border-radius: 14px; background: #FFFDF9; cursor: pointer; transition: border-color .15s, box-shadow .15s, background-color .15s; }
+.wk-ui .wk-create-kind input { position: absolute; left: 1.1rem; top: 1.3rem; width: 1.1rem; height: 1.1rem; margin: 0; accent-color: #6B2119; }
+.wk-ui .wk-create-kind strong { font-weight: 600; color: #2B1B18; }
+.wk-ui .wk-create-kind span { font-size: .9rem; line-height: 1.4; color: #71604F; }
+.wk-ui .wk-create-kind:hover { border-color: #B98A3E; }
+.wk-ui .wk-create-kind:has(input:checked) { border-color: #6B2119; background: #FBF3EA; box-shadow: 0 0 0 3px rgba(107, 33, 25, .15); }
+.wk-ui .wk-create-kind:has(input:focus-visible) { outline: 2px solid #6B2119; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .wk-ui .wk-create-kind { transition: none; } }
 .wk-ui .wk-create-fullnames { padding: 1rem 1.25rem; border: 1px solid #E6DACB; border-radius: 14px; background: #FFFDF9; }
 .wk-ui .wk-create-fullnames > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; min-height: 2.5rem; font-weight: 600; }
 .wk-ui .wk-create-fullnames > summary small { font-weight: 400; color: #71604F; }

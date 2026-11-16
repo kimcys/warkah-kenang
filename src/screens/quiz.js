@@ -1,3 +1,4 @@
+import { displayNames } from "../lib/names.js";
 import { h, icon } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { quizFor } from "../lib/quiz.js";
@@ -48,7 +49,7 @@ export function quiz({ event, slug, go, rerender }) {
     try { if (score > prev) localStorage.setItem(bestKey, String(score)); } catch { /* private mode */ }
     const ratio = score / questions.length;
     const title = ratio === 1 ? t("Kawan baik sejati!") : ratio >= 0.6 ? t("Hebat! Anda rapat dengan pengantin.") : t("Ada lagi yang boleh dikenali.");
-    const text = ratio === 1 ? t("Anda kenal {names} dengan sangat baik.", { names: `${event.couple.first} & ${event.couple.second}` }) : t("Anda betul {score} daripada {n} soalan.", { score, n: questions.length });
+    const text = ratio === 1 ? t("Anda kenal {names} dengan sangat baik.", { names: `${displayNames(event.couple.first, event.couple.second)}` }) : t("Anda betul {score} daripada {n} soalan.", { score, n: questions.length });
     set("done",
       h("div", { class: "qdone" },
         h("p", { class: "gold-eyebrow" }, t("Skor anda")),

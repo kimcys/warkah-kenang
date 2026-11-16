@@ -1,5 +1,7 @@
 // Validation and wording for the couple's create-wedding screen (src/screens/account.js). Pure functions, so they are tested
 // without a browser. The server is the authority (api/src/lib/validate.ts); these checks give quick feedback and clear messages.
+import { kindInfo, kindOf } from "../../shared/event-kinds.ts";
+import { displayNames } from "./names.js";
 import { t } from "./i18n.js";
 
 /** Today's date in Malaysia time as YYYY-MM-DD. */
@@ -46,16 +48,19 @@ export function validateNewEvent(v, today, { requiredDate = false } = {}) {
 export function validateNewWedding(v, today) {
   /** @type {Record<string, string>} */
   const errors = {};
+  // What is being celebrated: a wedding needs two names, any other kind one (a person, a family or a company).
+  const kind = kindOf(v.kind);
+  const two = kindInfo(kind).twoNames;
   const partner1 = text(v.partner1);
-  const partner2 = text(v.partner2);
+  const partner2 = two ? text(v.partner2) : "";
   const partner1Full = text(v.partner1Full);
   const partner2Full = text(v.partner2Full);
   const weddingDate = text(v.weddingDate);
   const venue = text(v.venue);
-  required(errors, "partner1", partner1, 60, t("Isi panggilan pengantin."));
-  required(errors, "partner2", partner2, 60, t("Isi panggilan pengantin."));
+  required(errors, "partner1", partner1, 60, two ? t("Isi panggilan pengantin.") : t("Isi nama untuk majlis ini."));
+  if (two) required(errors, "partner2", partner2, 60, t("Isi panggilan pengantin."));
   optional(errors, "partner1Full", partner1Full, 100);
-  optional(errors, "partner2Full", partner2Full, 100);
+  if (two) optional(errors, "partner2Full", partner2Full, 100);
   optional(errors, "venue", venue, 120);
   checkDate(errors, "weddingDate", weddingDate, today, { requiredDate: true });
 
@@ -68,9 +73,9 @@ export function validateNewWedding(v, today) {
     errors,
     payload: {
       wedding: {
-        partner1, partner2, weddingDate,
+        kind, partner1, ...(two ? { partner2 } : {}), weddingDate,
         ...(partner1Full ? { partner1Full } : {}),
-        ...(partner2Full ? { partner2Full } : {}),
+        ...(two && partner2Full ? { partner2Full } : {}),
         ...(venue ? { venue } : {})
       },
       event: { name: event.payload.name, ...(event.payload.slug ? { slug: event.payload.slug } : {}) }
@@ -79,7 +84,7 @@ export function validateNewWedding(v, today) {
 }
 
 const MESSAGES = {
-  wedding_limit: "Anda sudah mencapai had majlis perkahwinan untuk akaun ini.",
+  wedding_limit: "Anda sudah mencapai had majlis untuk akaun ini.",
   event_limit: "Pakej ini sudah mencapai had bilangan majlis.",
   slug_taken: "Alamat itu sudah digunakan. Cuba alamat lain.",
   invalid_slug: "Alamat itu tidak sah atau dikhaskan. Guna huruf kecil, nombor dan sengkang, dan cuba yang lain.",
@@ -108,7 +113,7 @@ export function planLines(ent) {
 /** Everything the "your event is ready" view shows. */
 export function readySummary(wedding, event, origin) {
   return {
-    names: `${wedding.partner1} & ${wedding.partner2}`,
+    names: `${displayNames(wedding.partner1, wedding.partner2)}`,
     path: `/${event.slug}`,
     url: `${origin}/${event.slug}`,
     code: event.eventCode || "",

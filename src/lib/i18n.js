@@ -1,6 +1,7 @@
 // Two languages for guests: Bahasa Malaysia (the source text in the code) and English. t("Malay text") returns the
 // English version when the guest picked English; a missing translation falls back to the Malay text, so nothing breaks.
 // Placeholders: t("Gambar {n} / {m} diambil", { n: 1, m: 3 }). The couple's pages (dashboard, studio) stay in Malay.
+import { kindInfo } from "../../shared/event-kinds.ts";
 import { h } from "./dom.js";
 import EN from "./i18n-en.js";
 
@@ -18,8 +19,28 @@ export function setLang(next) {
 
 export function t(ms, vars) {
   let text = (lang === "en" && EN[ms]) || ms;
+  if (hostWords) text = hostWords(text); // before the values go in, so a name someone typed is never rewritten
   if (vars) for (const [k, v] of Object.entries(vars)) text = text.replaceAll(`{${k}}`, v);
   return text;
+}
+
+// The app's wording is written for weddings ("pengantin", "the couple"). On a page that belongs to another kind of event (a birthday,
+// an open house, a company dinner) those words are swapped for the host of that event, in both languages. Set by the router for each
+// page from the event it shows, and cleared on every other page, so wedding pages and the website read exactly as they always did.
+let hostWords = null;
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+export function setEventKind(kind) {
+  const info = kind && kind !== "wedding" ? kindInfo(kind) : null;
+  if (!info) { hostWords = null; return; }
+  const ms = info.host.ms, en = info.host.en.replace(/^the /, "");
+  const rules = [
+    [/majlis perkahwinan/g, "majlis"], [/Majlis perkahwinan/g, "Majlis"], [/\bperkahwinan\b/g, "majlis"], [/\bPerkahwinan\b/g, "Majlis"],
+    [/\bpengantin\b/g, ms], [/\bPengantin\b/g, cap(ms)], [/\bpasangan\b/g, ms], [/\bPasangan\b/g, cap(ms)],
+    [/\bthe bride and groom\b/g, `the ${en}`], [/\bThe bride and groom\b/g, `The ${en}`], [/\bnewlyweds\b/g, `${en}`],
+    [/\bcouple's\b/g, `${en}'s`], [/\bCouple's\b/g, `${cap(en)}'s`], [/\bcouples\b/g, `${en}s`], [/\bCouples\b/g, `${cap(en)}s`],
+    [/\bcouple\b/g, en], [/\bCouple\b/g, cap(en)], [/\bweddings\b/g, "events"], [/\bWeddings\b/g, "Events"], [/\bwedding\b/g, "event"], [/\bWedding\b/g, "Event"]
+  ];
+  hostWords = (text) => rules.reduce((out, [re, to]) => out.replace(re, to), text);
 }
 
 // Larger text for older guests: the whole page scales (rem units) and small print gets a floor. Remembered on this phone.

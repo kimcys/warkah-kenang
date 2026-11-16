@@ -1,3 +1,4 @@
+import { displayNames } from "../lib/names.js";
 import { accountEventPath, dashboardPath, eventLinksPath, eventEditorPath, eventToolPath, guestPreviewPath, screenPreviewPath, selectedEventIndex, ownedEvent } from "../lib/dashboard-navigation.js";
 import { setupChecklist } from "../lib/setup-checklist.js";
 import { setupEvent } from "../lib/setup-progress.js";
@@ -179,14 +180,14 @@ export function account({ go, path = [] }) {
       }),
       created && entries[start] ? setupChecklist({ event: setupEvent(entries[start].w, entries[start].e), settings: entries[start].e.settings, go, compact: true }) : null,
       ...weddings.filter((w) => !(w.events || []).length).map((w) => h("section", { class: "panel incomplete-event" },
-        h("h2", {}, `${w.partner1} & ${w.partner2}`), h("p", {}, t("Butiran pasangan sudah disimpan. Lengkapkan butiran majlis untuk membuka dashboard.")),
+        h("h2", {}, `${displayNames(w.partner1, w.partner2)}`), h("p", {}, t("Butiran pasangan sudah disimpan. Lengkapkan butiran majlis untuk membuka dashboard.")),
         h("button", { type: "button", class: "btn primary", onclick: () => eventForm(w) }, t("Lengkapkan majlis")))),
       weddings.length >= WEDDING_LIMIT
         // a full account is told so here, with a way to ask for more, instead of finding out after filling in the form
         ? h("div", { class: "page-pad" }, h("div", { class: "hh-banner info", role: "status" }, icon("alert"),
             h("span", { class: "msg" }, h("strong", {}, t("Had majlis perkahwinan dicapai")), h("span", {}, t("Satu akaun boleh mempunyai {n} majlis perkahwinan. Jika anda memerlukan lebih, hubungi kami.", { n: WEDDING_LIMIT }))),
             h("a", { class: "hh-link", href: whatsappLink(t("Salam, saya mahu tanya tentang lebih banyak majlis perkahwinan untuk akaun saya.")), target: "_blank", rel: "noopener" }, t("Hubungi Warkah"))))
-        : h("div", { class: "sh-new" }, h("button", { class: "btn light", onclick: () => weddingForm(weddings.length) }, icon("plus"), t("Cipta majlis perkahwinan baharu"))))));
+        : h("div", { class: "sh-new" }, h("button", { class: "btn light", onclick: () => weddingForm(weddings.length) }, icon("plus"), t("Cipta majlis baharu"))))));
   }
 
   /* ---------- create a wedding and its first event ---------- */
@@ -249,7 +250,7 @@ export function account({ go, path = [] }) {
     show(page(
       header(first ? t("Lengkapkan majlis") : t("Tambah majlis"), () => home()),
       notice ? h("p", { class: "err pad20" }, notice) : null,
-      h("p", { class: "muted pad20" }, `${wedding.partner1} & ${wedding.partner2}`),
+      h("p", { class: "muted pad20" }, `${displayNames(wedding.partner1, wedding.partner2)}`),
       f.name.node, f.date.node, f.slug.node, formErr, h("div", { class: "page-pad" }, save)));
   }
 

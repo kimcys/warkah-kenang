@@ -1,3 +1,4 @@
+import { displayNames } from "../lib/names.js";
 import { reducedMotion } from "../lib/motion.js";
 import { expiresAt } from "../lib/expiry.js";
 import { h, toast } from "../lib/dom.js";
@@ -61,7 +62,7 @@ export function studio({ go }) {
     mount(content); paintRows();
   }
   function card(event) {
-    const { slug, config: c, owners = [] } = event, names = c ? `${c.couple.first} & ${c.couple.second}` : slug;
+    const { slug, config: c, owners = [] } = event, names = c ? `${displayNames(c.couple.first, c.couple.second)}` : slug;
     const link = (label, path, preview = false) => h("a", { class: "wk-btn", href: path, target: preview ? "_blank" : null, rel: preview ? "noopener" : null, onclick: preview ? null : e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); go(path); } }, label, preview ? " ↗" : "");
     const menu = uiMenu({ label: "···", items: [
       { label: "Standee QR", onSelect: () => go(`/${slug}/standee`) },
@@ -78,7 +79,7 @@ export function studio({ go }) {
   }
   function remove(event) {
     if (busy) return;
-    const names = event.config ? `${event.config.couple.first} & ${event.config.couple.second}` : event.slug;
+    const names = event.config ? `${displayNames(event.config.couple.first, event.config.couple.second)}` : event.slug;
     const error = h("p", { class: "wk-error", role: "alert" });
     const cancel = h("button", { class: "wk-btn", type: "button", onclick: () => dialog.close() }, t("Batal"));
     const del = h("button", { class: "wk-btn-danger", type: "button" }, t("Padam majlis"));

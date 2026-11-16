@@ -1,3 +1,5 @@
+import { kindInfo } from "../../shared/event-kinds.ts";
+import { displayNames } from "../lib/names.js";
 import { DASHBOARD_SECTIONS, accountEventPath, dashboardPath, eventEditorPath, eventToolPath, guestPreviewPath, screenPreviewPath } from "../lib/dashboard-navigation.js";
 import { setupChecklist } from "../lib/setup-checklist.js";
 import { createSettingsAutosave } from "../lib/settings-editor.js";
@@ -45,7 +47,7 @@ export function admin(ctx) {
 function signInPage({ go, slug, event }, notOwner = "") {
   const target = location.pathname === `/${slug}/admin` ? `${location.pathname}${location.search}${location.hash}` : `/${slug}/admin`;
   return signInView({
-    eyebrow: () => t("Dashboard Pasangan"), title: () => event ? `${event.couple.first} & ${event.couple.second}` : t("Dashboard Pasangan"), error: notOwner,
+    eyebrow: () => t("Dashboard Pasangan"), title: () => event ? `${displayNames(event.couple.first, event.couple.second)}` : t("Dashboard Pasangan"), error: notOwner,
     emailCode: getStore().emailCode?.(slug), onDone: () => go(target),
     onSignIn: async () => { if (getStore().user) await getStore().signOut(); await getStore().signIn(); go(target); }
   });
@@ -66,6 +68,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
   try { const saved = sessionStorage.getItem(tabKey); if (saved) { tab = saved; sessionStorage.removeItem(tabKey); } } catch { /* private mode */ }
   const setupQuery = new URLSearchParams(location.search);
   if (["ringkasan", "persediaan", "semakan", "kuiz", "muat", "tetapan"].includes(setupQuery.get("tab"))) tab = setupQuery.get("tab");
+  if (tab === "kuiz" && !kindInfo(event.kind).quiz) tab = "ringkasan"; // the quiz is for weddings only
   let focusMemory = setupQuery.get("memory");
   let pendView = "pending";
   let stackMode = false; try { stackMode = sessionStorage.getItem(`kenang-stack-${slug}`) === "1"; } catch { /* private mode */ }
@@ -142,7 +145,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
   };
 
   /* ---------- tabs ---------- */
-  const TABS = () => DASHBOARD_SECTIONS.map(([id, label]) => [id, id === "semakan" && pending().length ? t("Semakan · {n}", { n: pending().length }) : t(label)]);
+  const TABS = () => DASHBOARD_SECTIONS.filter(([id]) => id !== "kuiz" || kindInfo(event.kind).quiz).map(([id, label]) => [id, id === "semakan" && pending().length ? t("Semakan · {n}", { n: pending().length }) : t(label)]);
   const freeAllowance = h("p", { class: "free-allowance", role: "status", hidden: event.memoryCap == null });
   const pendingShortcut = h("button", { type: "button", class: "approval-queue-link", onclick: () => openPending() });
   function openPending() {
@@ -1040,7 +1043,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
       try {
         const small = await shrink(url);
         const blob = await polaroid({ photo: small.url, event, caption: laneCaption.value.trim() });
-        await store.addMemory(slug, { type: "photo", name: `${event.couple.first} & ${event.couple.second}`, message: laneCaption.value.trim(), frame: "polaroid", source: "couple" }, blob, { status: "approved" });
+        await store.addMemory(slug, { type: "photo", name: `${displayNames(event.couple.first, event.couple.second)}`, message: laneCaption.value.trim(), frame: "polaroid", source: "couple" }, blob, { status: "approved" });
         laneCaption.value = ""; laneFile.value = ""; laneStatus.textContent = t("Ditambah ke dinding"); load();
       } catch { laneStatus.textContent = t("Gambar tidak dapat ditambah. Semak baki ruang dan tempoh akses. Kapsyen anda dikekalkan; cuba pilih gambar semula."); }
       finally { URL.revokeObjectURL(url); coupleBusy = false; laneCaption.disabled = false; refreshCoupleCapacity(); }
@@ -1115,7 +1118,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
         h("span", { class: "brandright" }, isSecured(slug) ? h("button", { class: "linkbtn", onclick: async () => { await store.signOut(); go("/app"); } }, t("Log keluar")) : null, langLinks())),
       h("header", { class: "bar" },
         h("a", { class: "admin-home-link", href: accountEventPath(slug), onclick: (e) => { e.preventDefault(); go(accountEventPath(slug)); } }, icon("back"), t("Majlis saya")),
-        h("h1", {}, `${event.couple.first} & ${event.couple.second}`, h("span", { class: "sub" }, [t("Dashboard majlis"), event.name, isSecured(slug) ? store.user?.email : t("Mod demo")].filter(Boolean).join(" · "))),
+        h("h1", {}, `${displayNames(event.couple.first, event.couple.second)}`, h("span", { class: "sub" }, [t("Dashboard majlis"), event.name, isSecured(slug) ? store.user?.email : t("Mod demo")].filter(Boolean).join(" · "))),
         h("span", { class: "pkg" }, packageName(event.package))),
       switcher, eventActions, editNotice, editError),
     h("div", { class: "approval-dashboard-status" }, demoNotice(slug), freeAllowance, pendingShortcut), tabsEl, body, modal, undoBar);

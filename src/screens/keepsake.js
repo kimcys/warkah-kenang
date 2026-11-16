@@ -1,3 +1,4 @@
+import { displayNames } from "../lib/names.js";
 import {venuePublic} from '../lib/venue-reading.js';
 import { managementTrail } from "../lib/management-trail.js";
 import { managementReturnPath } from "../lib/dashboard-navigation.js";
@@ -35,7 +36,7 @@ export function keepsake({ event, slug, go,mount }) {
     body.replaceChildren(...[
       h("section", { class: "album-cover" },
         h("p", { class: "eyebrow" }, t("ALBUM KENANGAN")),
-        h("h2", { class: "sheet-names" }, `${event.couple.firstFull||event.couple.first} & ${event.couple.secondFull||event.couple.second}`),
+        h("h2", { class: "sheet-names" }, `${displayNames(event.couple.firstFull||event.couple.first, event.couple.secondFull||(event.couple.second ? event.couple.second : ""))}`),
         h("p", { class: "sheet-date" }, event.dateLabel),
         h("p", { class: "muted" }, t("{p} gambar · {w} ucapan · {v} nota suara", { p: pics.length, w: words.length, v: voices.length }) + (clips.length ? t(" · {c} video (dalam ZIP)", { c: clips.length }) : ""))),
       !all.length?h("p",{role:"status"},t("Belum ada kenangan yang diluluskan.")):null,
@@ -48,7 +49,7 @@ export function keepsake({ event, slug, go,mount }) {
   const pagesOf = () => {
     const { pics, words, voices } = data, out = [];
     const names = new Set(data.all.filter((m) => m.source !== "couple" && (m.name || "").trim()).map((m) => m.name.trim().toLowerCase()));
-    const couple = `${event.couple.first} & ${event.couple.second}`;
+    const couple = `${displayNames(event.couple.first, event.couple.second)}`;
     out.push(h("div", { class: "v3-ks-page v3-ks-cover" },
       h("div", { class: "v3-ks-frame", "aria-hidden": "true" }),
       h("span", { class: "v3-eyebrow" }, t("ALBUM KENANGAN")),

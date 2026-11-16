@@ -1,3 +1,5 @@
+import { kindInfo } from "../../shared/event-kinds.ts";
+import { displayNames } from "./names.js";
 import { h, icon } from "./dom.js";
 import { t, langSwitch } from "./i18n.js";
 import { brandLock } from "./brand.js";
@@ -40,7 +42,7 @@ export function ownerShell({ content, weddings = [], slug, section, user, go, on
   const status = t({ soon: "Akan datang", live: "Sedang berlangsung", done: "Selesai" }[phaseOf(e)]);
   const select = h("select", { class: "wk-input wk-owner-select", id: "owner-event", "aria-label": t("Pilih majlis") });
   for (const wedding of weddings) {
-    const group = h("optgroup", { label: `${wedding.partner1} & ${wedding.partner2}` });
+    const group = h("optgroup", { label: `${displayNames(wedding.partner1, wedding.partner2)}` });
     for (const event of wedding.events || []) group.append(h("option", { value: event.slug, selected: event.slug === slug }, `${event.name} · ${dmy(event.date || wedding.weddingDate)}`));
     select.append(group);
   }
@@ -66,20 +68,22 @@ export function ownerShell({ content, weddings = [], slug, section, user, go, on
   if (demoEvent) {
     root.append(h("section", { class: "wk-ui wk-owner-context wk-owner-demo", "aria-label": t("Majlis terpilih") },
       h("div", { class: "wk-owner-identity" },
-        h("nav", { class: "v3-crumb wk-owner-crumb", "aria-label": t("Laluan") }, ownerLink(t("Majlis saya"), "/app", go, { className: "" }), h("span", { "aria-hidden": "true" }, "/"), h("span", { "aria-current": "page" }, `${w.partner1} & ${w.partner2}`)),
-        h("div", { class: "wk-owner-names" }, h("h1", { class: "v3-t-h1" }, `${w.partner1} & ${w.partner2}`), h("span", { class: "v3-tag v3-gold" }, packageName(w.entitlement?.package))),
+        h("nav", { class: "v3-crumb wk-owner-crumb", "aria-label": t("Laluan") }, ownerLink(t("Majlis saya"), "/app", go, { className: "" }), h("span", { "aria-hidden": "true" }, "/"), h("span", { "aria-current": "page" }, `${displayNames(w.partner1, w.partner2)}`)),
+        h("div", { class: "wk-owner-names" }, h("h1", { class: "v3-t-h1" }, `${displayNames(w.partner1, w.partner2)}`), h("span", { class: "v3-tag v3-gold" }, packageName(w.entitlement?.package))),
         h("p", { class: "v3-t-body wk-owner-meta" }, demoStatus())),
       h("div", { class: "wk-owner-actions" },
         h("a", { class: "v3-btn v3-btn-secondary", href: guestPreviewPath(slug), target: "_blank", rel: "noopener", "aria-label": t("{label} — dibuka dalam tab baharu", { label: t("Pratonton tetamu") }) }, t("Pratonton tetamu"), arrow()),
         ownerLink(t("Cipta majlis percuma"), "/app?intent=create", go, { className: "v3-btn v3-btn-primary" }))));
   } else
   root.append(h("section", { class: "wk-ui wk-owner-context", "aria-label": t("Majlis terpilih") },
-    h("div", { class: "wk-owner-identity" }, h("p", { class: "wk-owner-crumb" }, t("Majlis saya"), " / ", w.partner1, " & ", w.partner2),
-      h("div", { class: "wk-owner-names" }, h("h2", {}, `${w.partner1} & ${w.partner2}`), h("span", { class: "wk-chip wk-chip-muted" }, packageName(w.entitlement?.package))),
+    h("div", { class: "wk-owner-identity" }, h("p", { class: "wk-owner-crumb" }, t("Majlis saya"), " / ", displayNames(w.partner1, w.partner2)),
+      h("div", { class: "wk-owner-names" }, h("h2", {}, `${displayNames(w.partner1, w.partner2)}`), h("span", { class: "wk-chip wk-chip-muted" }, packageName(w.entitlement?.package))),
       demoEvent ? null : h("div", { class: "wk-owner-event-row" }, h("label", { for: select.id }, t("Majlis")), select),
       h("p", { class: "wk-owner-meta" }, [dmy(e.date || w.weddingDate), e.settings?.location || w.venue, status].filter(Boolean).join(" · "))),
     h("div", { class: "wk-owner-actions" }, demoEvent ? ownerLink(t("Cipta majlis percuma"), "/app?intent=create", go, { className: "wk-btn" }) : null, ownerLink(t("Pratonton tetamu"), guestPreviewPath(slug), go, { preview: true, className: "wk-btn" }))));
-  const sections = h("nav", { class: `wk-owner-sections${demoEvent ? " v3-rail" : ""}`, "aria-label": demoEvent ? "Dashboard" : t("Bahagian") }, ...DASHBOARD_SECTIONS.map(([id, label, ico]) => nav(t(label), dashboardPath(slug, id), section === id, false, ico)));
+  // The quiz is for weddings only, so another kind of event has no Kuiz section.
+  const SECTIONS = DASHBOARD_SECTIONS.filter(([id]) => id !== "kuiz" || kindInfo(w.kind).quiz);
+  const sections = h("nav", { class: `wk-owner-sections${demoEvent ? " v3-rail" : ""}`, "aria-label": demoEvent ? "Dashboard" : t("Bahagian") }, ...SECTIONS.map(([id, label, ico]) => nav(t(label), dashboardPath(slug, id), section === id, false, ico)));
   const toolItems = [...(demoEvent ? [] : [nav(t("Ubah butiran"), editHref, section === "editor"), nav(t("Pautan & QR"), eventLinksPath(slug), section === "links")]),
     ...[["standee", "Reka kod QR", "grid"], ["keepsake", "Album kenangan", "book"], ["report", "Laporan kenangan", "chart"]].map(([id, label, ico]) => nav(t(label), eventToolPath(slug, id, returnTab), section === id, false, ico)),
     nav(t("Skrin majlis"), screenPreviewPath(slug, returnTab), false, true, "tv"),
@@ -92,17 +96,17 @@ export function ownerShell({ content, weddings = [], slug, section, user, go, on
   root.append(h("div", { class: "wk-owner-layout" }, rail, body));
   const refresh = (nextWeddings) => {
     const next = ownedEvent(nextWeddings, slug); if (!next) return;
-    root.querySelector(".wk-owner-names :is(h1, h2)").textContent = `${next.w.partner1} & ${next.w.partner2}`;
-    root.querySelector(".wk-owner-crumb").textContent = `${t("Majlis saya")} / ${next.w.partner1} & ${next.w.partner2}`;
+    root.querySelector(".wk-owner-names :is(h1, h2)").textContent = `${displayNames(next.w.partner1, next.w.partner2)}`;
+    root.querySelector(".wk-owner-crumb").textContent = `${t("Majlis saya")} / ${displayNames(next.w.partner1, next.w.partner2)}`;
     root.querySelector(".wk-owner-meta").textContent = [dmy(next.e.date || next.w.weddingDate), next.e.settings?.location || next.w.venue, t({ soon: "Akan datang", live: "Sedang berlangsung", done: "Selesai" }[phaseOf(next.e)])].filter(Boolean).join(" · ");
     for (const option of select.options) { const event = next.w.events.find((event) => event.slug === option.value); if (event) option.textContent = `${event.name} · ${dmy(event.date || next.w.weddingDate)}`; }
   };
   const updateDashboard = ({ tab, pending, ready } = {}) => {
     sections.querySelectorAll("a").forEach((link, i) => {
-      const [id, label] = DASHBOARD_SECTIONS[i];
+      const [id, label] = SECTIONS[i];
       link.toggleAttribute("aria-current", false);
       if (id === tab) link.setAttribute("aria-current", "page");
-      link.replaceChildren(...(demoEvent ? [icon(DASHBOARD_SECTIONS[i][2])] : []), h("span", {}, t(label)));
+      link.replaceChildren(...(demoEvent ? [icon(SECTIONS[i][2])] : []), h("span", {}, t(label)));
       const count = id === "semakan" ? pending : id === "persediaan" ? ready : null;
       if (count !== null && count !== undefined) link.append(h("span", { class: demoEvent ? "wk-owner-count v3-cnt" : "wk-owner-count" }, String(count)));
     });

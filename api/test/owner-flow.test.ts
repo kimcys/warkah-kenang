@@ -20,14 +20,15 @@ describe("owner context and creation", () => {
     expect(ownerDestination(weddings, "tea", "https://example.test")).toBe("/app?event=tea");
     expect(editorTab("https://example.test")).toBe("details");
   });
-  it("covers every creation field in four steps and preserves native content", () => {
-    expect(CREATION_STEPS).toHaveLength(4);
+  it("covers every creation field in five steps (the kind first) and preserves native content", () => {
+    expect(CREATION_STEPS).toHaveLength(5);
+    expect(CREATION_STEPS[0]).toMatchObject({ id: "kind", keys: ["kind"] });
     const values = { partner1: "林美玲", partner2: "மீனாட்சி", partner1Full: "林美玲", partner2Full: "", weddingDate: "2027-02-01", eventName: "Old name", venue: "家", slug: "my-event", theme: { ink: "#123456" }, autoApprove: "off" };
     const next = chooseCeremonyName(values, "Tea Ceremony 敬茶");
     expect(next).toEqual({ ...values, eventName: "Tea Ceremony 敬茶" });
     expect(values.eventName).toBe("Old name");
     expect(validateNewWedding(next, "2026-11-09").payload.wedding.partner1).toBe("林美玲");
-    expect(CREATION_STEPS.flatMap((s: { keys: string[] }) => s.keys)).toEqual(expect.arrayContaining(["partner1", "partner2", "partner1Full", "partner2Full", "weddingDate", "eventName", "venue", "slug"]));
+    expect(CREATION_STEPS.flatMap((s: { keys: string[] }) => s.keys)).toEqual(expect.arrayContaining(["kind", "partner1", "partner2", "partner1Full", "partner2Full", "weddingDate", "eventName", "venue", "slug"]));
     expect(creationAllowance("2027-02-01")).toMatchObject({ plan: { eventSlots: 1, memoryCap: 3, accessDays: 3 }, closes: "04.02.2027" });
   });
   it("translates validation feedback at use time after the owner changes language", () => {

@@ -17,14 +17,14 @@ describe("validateNewWedding", () => {
     expect(r.ok).toBe(true);
     expect(r.errors).toEqual({});
     expect(r.payload).toEqual({
-      wedding: { partner1: "Aiman", partner2: "Alyana", weddingDate: "2027-02-20" },
+      wedding: { kind: "wedding", partner1: "Aiman", partner2: "Alyana", weddingDate: "2027-02-20" },
       event: { name: "Majlis Resepsi" }
     });
   });
 
   it("trims, drops empty optional fields and keeps the ones that are filled", () => {
     const r = validateNewWedding({ ...good, partner1: "  Aiman ", partner1Full: " Aiman Hakim ", partner2Full: "  ", venue: " Dewan ", slug: "  Aiman-Alyana " }, TODAY);
-    expect(r.payload.wedding).toEqual({ partner1: "Aiman", partner2: "Alyana", weddingDate: "2027-02-20", partner1Full: "Aiman Hakim", venue: "Dewan" });
+    expect(r.payload.wedding).toEqual({ kind: "wedding", partner1: "Aiman", partner2: "Alyana", weddingDate: "2027-02-20", partner1Full: "Aiman Hakim", venue: "Dewan" });
     expect(r.payload.event).toEqual({ name: "Majlis Resepsi", slug: "aiman-alyana" }); // lower-cased like the server does
   });
 
@@ -32,6 +32,15 @@ describe("validateNewWedding", () => {
     const r = validateNewWedding({}, TODAY);
     expect(r.ok).toBe(false);
     expect(Object.keys(r.errors).sort()).toEqual(["eventName", "partner1", "partner2", "weddingDate"]);
+  });
+
+  it("asks one name for any kind other than a wedding, and sends the kind", () => {
+    const r = validateNewWedding({ ...good, kind: "birthday", partner1: "Mei Ling", partner2: "ignored", partner2Full: "ignored" }, TODAY);
+    expect(r.ok).toBe(true);
+    expect(r.payload.wedding).toEqual({ kind: "birthday", partner1: "Mei Ling", weddingDate: "2027-02-20" });
+    const empty = validateNewWedding({ kind: "corporate" }, TODAY);
+    expect(Object.keys(empty.errors).sort()).toEqual(["eventName", "partner1", "weddingDate"]); // no second name asked
+    expect(validateNewWedding({ ...good, kind: "nonsense" }, TODAY).payload.wedding.kind).toBe("wedding");
   });
 
   it("enforces the same length limits as the server", () => {

@@ -1,3 +1,4 @@
+import { displayNames } from "../lib/names.js";
 import { managementTrail } from "../lib/management-trail.js";
 import { managementReturnPath } from "../lib/dashboard-navigation.js";
 import { browserSetupStorage, detailsFingerprint, saveSetup, setupLinks } from "../lib/setup-progress.js";
@@ -32,7 +33,7 @@ export function sheetNode({ event, design, qr, url }) {
       h("div", { class: "qrs-in" },
         h("div", { class: "qrs-top" },
           design.occasion ? h("span", { class: "qrs-eyebrow" }, design.occasion) : null,
-          h("h2", { class: "qrs-names" }, `${event.couple.first} & ${event.couple.second}`),
+          h("h2", { class: "qrs-names" }, `${displayNames(event.couple.first, event.couple.second)}`),
           event.date ? h("span", { class: "qrs-date" }, sheetDate(event.date)) : null),
         design.tagline ? h("p", { class: "qrs-tag" }, design.tagline) : null,
         h("div", { class: "qrs-qrbox" }, h("img", { class: "qrs-qr", src: qr, alt: "Kod QR kenangan" })),
@@ -121,7 +122,7 @@ export function standee({ event, slug, go,mount }) {
   function printForMe() {
     const qty = h("input", { type: "number", min: "1", max: "500", value: "10", inputmode: "numeric" });
     const link = h("a", { class: "btn light", target: "_blank", rel: "noopener" }, t("Tanya harga cetakan melalui WhatsApp"));
-    const update = () => { link.href = whatsappLink(printEnquiry({ names: `${event.couple.first} & ${event.couple.second}`, design, qty: qty.value, url })); };
+    const update = () => { link.href = whatsappLink(printEnquiry({ names: `${displayNames(event.couple.first, event.couple.second)}`, design, qty: qty.value, url })); };
     qty.addEventListener("input", update); update();
     return h("section", { class: "panel" },
       h("h2", { class: "serif" }, t("Cetak untuk saya")),

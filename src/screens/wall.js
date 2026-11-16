@@ -1,3 +1,4 @@
+import { displayNames } from "../lib/names.js";
 import {memoryCard} from "../lib/memory-card.js";
 import { demoNotice } from "../lib/demo-notice.js";
 import { recoveryLink } from "../lib/upload-recovery.js";
@@ -255,7 +256,7 @@ function lineTile(m, i, { fresh, lift }) {
 /* ---------- the wall ---------- */
 export function wall({ event, slug, go, rerender, mount }) {
   const store = getStore();
-  const names = `${event.couple.first} & ${event.couple.second}`;
+  const names = `${displayNames(event.couple.first, event.couple.second)}`;
   const uploadsOpen = event.uploadsOpen !== false;
   const hasChallenges = Boolean(feature(event, "prompts") && event.prompts?.length);
   const quizCount = quizFor(event, store.getSettings?.(slug)).length;

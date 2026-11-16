@@ -26,8 +26,8 @@ export function classicHow() {
     const st4 = [
       ["qr", t("Imbas"), t("Tetamu halakan kamera telefon ke kad di meja. Halaman majlis terbuka serta-merta.")],
       ["camera", t("Ambil gambar"), t("Kamera penuh skrin, terus dalam pelayar. Atau tulis ucapan, rakam suara atau video.")],
-      ["frame", t("Pilih bingkai"), t("Leret untuk tukar bingkai. Nama pasangan dan tarikh sudah tercetak.")],
-      ["postmark", t("Hantar"), t("Dicop pos dan masuk ke peti kenangan. Pasangan lulus, dan ia muncul di TV.")]
+      ["frame", t("Pilih bingkai"), t("Leret untuk tukar bingkai. Nama majlis dan tarikh sudah tercetak.")],
+      ["postmark", t("Hantar"), t("Dicop pos dan masuk ke peti kenangan. Tuan rumah lulus, dan ia muncul di TV.")]
     ];
     const mk = (a, sty, ...k) => h(a, { style: sty }, ...k);
     const frChip = FR.map(([n]) => h("span", { style: "height:30px;padding:0 12px;border-radius:15px;display:flex;align-items:center;font-size:11.5px;transition:background 300ms" }, n));

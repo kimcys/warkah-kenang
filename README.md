@@ -1,8 +1,9 @@
 # Warkah Kenang
 
-A digital photobooth and memory wall for weddings. Guests scan a QR code at the majlis and, with no app and no account, leave a photo,
-photo strip, boomerang, video message, voice note or wish. The couple approves what goes on the wall, shows it on a screen at the
-venue, and keeps everything afterwards as an album, a report and a download.
+A digital photobooth and memory wall for every kind of celebration: weddings of any culture, birthdays, open houses, company events,
+thanksgivings and more. Guests scan a QR code at the majlis and, with no app and no account, leave a photo, photo strip, boomerang, video
+message, voice note or wish. The host (a couple, a family or a company) approves what goes on the wall, shows it on a screen at the venue,
+and keeps everything afterwards as an album, a report and a download.
 
 **Live:** https://kenang.warkah.com.my · **Contact:** hello@warkah.com.my · **Try it:** `/demo` (a sample event, no account needed)
 
@@ -25,8 +26,8 @@ The interface is in Bahasa Malaysia with a complete English version (the BM / EN
 - A **wall** of approved memories with hearts and comments, a **quiz** about the couple (Teka Pengantin), and recovery of anything that
   could not be sent because the connection dropped.
 
-**Couples** sign in at `/app` with an emailed six-digit code.
-- **Majlis saya** lists their weddings and events; **Cipta majlis** is a short wizard (the couple, the event, date and place, and an
+**Hosts** (couples, families, companies) sign in at `/app` with an emailed six-digit code.
+- **Majlis saya** lists their events; **Cipta majlis** is a short wizard (the kind of event, the names, the event, date and place, and an
   optional guest page address).
 - Each event has one dashboard with one menu: **Ringkasan**, **Persediaan** (setup checklist), **Semakan** (approve, hide or delete),
   **Kuiz**, **Muat turun** (ZIP, voice notes, highlight reel) and **Tetapan** (approval, frames, thank-you message, venue screen,
@@ -116,7 +117,7 @@ All of them pass. The `scripts/check-*.mjs` files are browser checks that use an
 Releases are made from `main`. From the repository root:
 
 ```bash
-cd api && npx wrangler d1 migrations apply warkah-kenang --remote    # only when there are new migrations (now up to 0015)
+cd api && npx wrangler d1 migrations apply warkah-kenang --remote    # only when there are new migrations (now up to 0017)
 cd .. && npm run deploy:edge                                          # builds the app and deploys the Worker
 ```
 
@@ -130,6 +131,13 @@ cd .. && npm run deploy:edge                                          # builds t
 Hosting, email and payment details are in `docs/HOSTING.md`, `docs/EMAIL.md`, `docs/MANUAL-PAYMENTS.md` and `docs/CHIP.md`.
 
 ## Behaviour worth knowing
+
+**Kinds of event.** Every event has a kind: `wedding`, `birthday`, `open_house`, `corporate`, `thanksgiving` or `other`
+(`shared/event-kinds.ts`, stored in `weddings.kind`; the table keeps its old name and every id). A wedding has two names, any other kind
+one (a person, a family or a company). The guest page looks the same for every kind and the host only picks the colours; what changes is
+the wording: on an event's own pages the app's "pengantin" / "the couple" become "tuan rumah" / "the host" ("penganjur" / "the organiser"
+for corporate) through one layer in `t()` (`setEventKind` in `src/lib/i18n.js`, set by the router), so wedding pages read as before. The
+couple quiz is offered for weddings only. Names are always joined with `displayNames()`, never "A & ".
 
 **Approval.** Guests can only add memories as pending. The wall shows approved ones, and the couple decides. The couple can also
 approve automatically for written messages or for everything. Memories added by the couple are approved at once.

@@ -1,5 +1,6 @@
 // Checks and payloads for the couple's edit screen (src/screens/edit.js). Pure, so they are tested without a browser.
 // The server is the authority (api/src/lib/validate.ts); these give quick feedback in the couple's language.
+import { kindInfo } from "../../shared/event-kinds.ts";
 import { t } from "./i18n.js";
 
 const text = (v) => String(v ?? "").trim();
@@ -21,11 +22,13 @@ function checkDate(errors, key, value, saved, today, { required }) {
 export function validateWeddingEdit(v, saved, today) {
   /** @type {Record<string, string>} */
   const errors = {};
-  const partner1 = text(v.partner1), partner2 = text(v.partner2);
-  const partner1Full = text(v.partner1Full), partner2Full = text(v.partner2Full);
+  // A wedding keeps two names; any other kind of event has one (a person, a family or a company).
+  const two = kindInfo(saved?.kind).twoNames;
+  const partner1 = text(v.partner1), partner2 = two ? text(v.partner2) : "";
+  const partner1Full = text(v.partner1Full), partner2Full = two ? text(v.partner2Full) : "";
   const weddingDate = text(v.weddingDate), venue = text(v.venue), address = text(v.address);
-  if (!partner1) errors.partner1 = t("Isi panggilan pengantin."); else limit(errors, "partner1", partner1, 60);
-  if (!partner2) errors.partner2 = t("Isi panggilan pengantin."); else limit(errors, "partner2", partner2, 60);
+  if (!partner1) errors.partner1 = two ? t("Isi panggilan pengantin.") : t("Isi nama untuk majlis ini."); else limit(errors, "partner1", partner1, 60);
+  if (two) { if (!partner2) errors.partner2 = t("Isi panggilan pengantin."); else limit(errors, "partner2", partner2, 60); }
   limit(errors, "partner1Full", partner1Full, 100);
   limit(errors, "partner2Full", partner2Full, 100);
   limit(errors, "venue", venue, 120);
@@ -33,7 +36,7 @@ export function validateWeddingEdit(v, saved, today) {
   checkDate(errors, "weddingDate", weddingDate, saved?.weddingDate, today, { required: true });
   return {
     ok: Object.keys(errors).length === 0, errors,
-    payload: { partner1, partner2, partner1Full: partner1Full || null, partner2Full: partner2Full || null, weddingDate, venue: venue || null, address: address || null }
+    payload: { partner1, ...(two ? { partner2, partner2Full: partner2Full || null } : {}), partner1Full: partner1Full || null, weddingDate, venue: venue || null, address: address || null }
   };
 }
 

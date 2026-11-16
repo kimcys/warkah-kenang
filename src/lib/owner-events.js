@@ -1,3 +1,4 @@
+import { displayNames } from "./names.js";
 import { h } from "./dom.js";
 import { t } from "./i18n.js";
 import { packageName } from "./packages.js";
@@ -9,7 +10,7 @@ export function ownerEvents({ entries, acts, start = 0 }) {
   const root = h("div", { class: "wk-events-list" });
   const weddings = [...new Set(entries.map(({ w }) => w))];
   for (const w of weddings) {
-    const group = h("section", { class: "wk-events-group" }, h("div", { class: "wk-owner-row" }, h("h2", { class: "wk-section-title" }, `${w.partner1} & ${w.partner2}`), h("span", { class: "wk-chip wk-chip-muted" }, packageName(w.entitlement?.package))));
+    const group = h("section", { class: "wk-events-group" }, h("div", { class: "wk-owner-row" }, h("h2", { class: "wk-section-title" }, `${displayNames(w.partner1, w.partner2)}`), h("span", { class: "wk-chip wk-chip-muted" }, packageName(w.entitlement?.package))));
     for (const { e } of entries.filter((entry) => entry.w === w)) {
       const status = t({ soon: "Akan datang", live: "Sedang berlangsung", done: "Selesai" }[phaseOf(e)]);
       const card = h("article", { class: `wk-event-card${entries[start]?.e.slug === e.slug ? " selected" : ""}`, "data-event-slug": e.slug },

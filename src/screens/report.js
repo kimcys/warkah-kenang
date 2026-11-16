@@ -1,3 +1,4 @@
+import { displayNames } from "../lib/names.js";
 import {venuePublic} from '../lib/venue-reading.js';
 import { managementTrail } from "../lib/management-trail.js";
 import { managementReturnPath } from "../lib/dashboard-navigation.js";
@@ -19,7 +20,7 @@ export function report({ event, slug, go,mount }) {
   const v3 = slug === "demo";   // the accepted redesign (one report card: stats, bar charts, link) is for the demo only
   const link = `${location.origin}/${slug}/report`;
   const share = async () => {
-    if (navigator.share) { try { await navigator.share({ title: t("Laporan kenangan {names}", { names: `${event.couple.first} & ${event.couple.second}` }), url: link }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+    if (navigator.share) { try { await navigator.share({ title: t("Laporan kenangan {names}", { names: `${displayNames(event.couple.first, event.couple.second)}` }), url: link }); return; } catch (e) { if (e?.name === "AbortError") return; } }
     try{if(!navigator.clipboard?.writeText)throw new Error("clipboard_unavailable");await navigator.clipboard.writeText(link);toast(t("Pautan disalin"));}catch{toast(t("Pilih dan salin pautan laporan yang dipaparkan."));}
   };
   const copyLink = async () => { try{if(!navigator.clipboard?.writeText)throw new Error("clipboard_unavailable");await navigator.clipboard.writeText(link);toast(t("Pautan disalin"));}catch{toast(t("Pilih dan salin pautan laporan yang dipaparkan."));} };
@@ -141,7 +142,7 @@ export function report({ event, slug, go,mount }) {
     h("article", { class: "v3-card v3-rp-card" },
       h("div", { class: "v3-rp-title" },
         h("span", { class: "v3-eyebrow" }, t("Laporan Kenangan")),
-        h("h2", {}, `${event.couple.first} & ${event.couple.second}`),
+        h("h2", {}, `${displayNames(event.couple.first, event.couple.second)}`),
         h("span", { class: "v3-t-body v3-rp-date" }, dateLong),
         left !== null ? h("span", { class: "v3-t-meta" }, t("Pautan ini aktif {n} hari lagi.", { n: left })) : null),
       body));
@@ -150,12 +151,12 @@ export function report({ event, slug, go,mount }) {
     h("header", { class: "bar no-print" }, h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(managementReturnPath(slug, { returnTo: new URLSearchParams(location.search).get("returnTo"), returnTab: new URLSearchParams(location.search).get("returnTab"), setup: new URLSearchParams(location.search).has("setup") })) }, icon("back")), h("h1", {}, t("Laporan kenangan")), langLinks()),
     h("section", { class: "rhead" },
       h("p", { class: "eyebrow" }, t("Laporan Kenangan")),
-      h("h2", {}, `${event.couple.first} & ${event.couple.second}`),
+      h("h2", {}, `${displayNames(event.couple.first, event.couple.second)}`),
       h("p", { class: "rdate" }, dateLong),
       left !== null ? h("p", { class: "muted" }, t("Pautan ini aktif {n} hari lagi.", { n: left })) : null,
       h("div", { class: "rbtns no-print" },
         h("button", { class: "btn light slim", onclick: async () => {
-          if (navigator.share) { try { await navigator.share({ title: t("Laporan kenangan {names}", { names: `${event.couple.first} & ${event.couple.second}` }), url: link }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+          if (navigator.share) { try { await navigator.share({ title: t("Laporan kenangan {names}", { names: `${displayNames(event.couple.first, event.couple.second)}` }), url: link }); return; } catch (e) { if (e?.name === "AbortError") return; } }
           try{if(!navigator.clipboard?.writeText)throw new Error("clipboard_unavailable");await navigator.clipboard.writeText(link);toast(t("Pautan disalin"));}catch{toast(t("Pilih dan salin pautan laporan yang dipaparkan."));}
         } }, icon("share"), t("Kongsi")),
         h("button", { class: "btn light slim", onclick: () => window.print() }, icon("download"), t("Cetak")),h("input",{type:"text",readonly:true,value:link,"aria-label":t("Pautan laporan")}))),

@@ -93,7 +93,7 @@ export function siteFooter({ go, rerender }) {
         brandLock("maroon", "Warkah"),
         h("p", {}, t("Setiap jemputan, satu kenangan."))),
       h("div", {}, h("strong", {}, t("Laman")),
-        link(go, "/", t("Utama")), link(go, "/harga", t("Harga")), link(go, "/privasi", t("Notis Privasi")), link(go, "/terma", t("Terma Perkhidmatan")), h("a", { href: "/demo?welcome", target: "_blank", rel: "noopener" }, t("Cuba demo"), " ↗"), link(go, "/app?intent=signin", t("Log masuk pasangan"))),
+        link(go, "/", t("Utama")), link(go, "/harga", t("Harga")), link(go, "/privasi", t("Notis Privasi")), link(go, "/terma", t("Terma Perkhidmatan")), h("a", { href: "/demo?welcome", target: "_blank", rel: "noopener" }, t("Cuba demo"), " ↗"), link(go, "/app?intent=signin", t("Log masuk tuan rumah"))),
       h("div", {}, h("strong", {}, t("Hubungi kami")),
         h("a", { href: "mailto:hello@warkah.com.my" }, "hello@warkah.com.my"),
         h("p", { class: "fine" }, t("Pembayaran melalui WhatsApp dan pindahan bank buat masa ini. Kami aktifkan pakej anda selepas pembayaran diterima.")))),
@@ -112,7 +112,8 @@ const FAQ = () => [
   ["data", t("Berapa lama dinding aktif?"), t("Percuma aktif {free} hari selepas tarikh majlis. Premium aktif {paid} hari selepas tarikh majlis. Muat turun sebelum akses tamat; data dipadam mengikut jadual pembersihan.", { free: FREE_PLAN.days, paid: PAID_PLANS[0].days })],
   ["pay", t("Bagaimana membayar?"), t("Cipta majlis percuma dahulu. Pilih naik taraf dalam akaun, hubungi kami melalui WhatsApp dan buat pindahan bank menggunakan butiran yang kami berikan. Kami mengaktifkan pakej selepas pembayaran diterima.")],
   ["pay", t("Apa yang berlaku jika saya naik taraf?"), t("Naik taraf Percuma ke Premium ialah RM{n}, sekali bayar. Pautan dan kenangan yang masih disimpan kekal. Fail yang telah dipadam tidak dipulihkan dan suis kiriman yang ditutup kekal ditutup.", { n: upgradePriceRM("preview", "foto") })],
-  ["guest", t("Siapa yang boleh melihat kenangan?"), t("Tetamu yang mempunyai akses ke dinding boleh melihat kiriman awam yang diluluskan. Tetapan kelulusan pengantin menentukan bila kiriman baharu muncul. Kiriman peribadi kekal untuk pengantin sahaja.")]
+  ["plan", t("Boleh guna untuk majlis selain perkahwinan?"), t("Boleh. Semasa mencipta majlis, pilih jenisnya: perkahwinan, hari jadi, rumah terbuka, korporat, kesyukuran atau lain-lain. Halaman tetamu kelihatan sama untuk semua majlis dan anda memilih warnanya; perkataan seperti pengantin atau tuan rumah mengikut jenis majlis. Kuiz pasangan hanya untuk perkahwinan.")],
+  ["guest", t("Siapa yang boleh melihat kenangan?"), t("Tetamu yang mempunyai akses ke dinding boleh melihat kiriman awam yang diluluskan. Tetapan kelulusan tuan rumah menentukan bila kiriman baharu muncul. Kiriman peribadi kekal untuk tuan rumah sahaja.")]
 ];
 
 /* ---------- pricing: choose event count first, then inspect the shared features ---------- */
@@ -150,7 +151,7 @@ function paidFeatures() {
     shared("reel") ? t("Video sorotan majlis") : null
   ].filter(Boolean);
   return h("div", { class: "paid-shared" }, h("ul", { class: "inc" }, lines.map((line) => h("li", {}, icon("check"), line))),
-    h("p", { class: "pricing-note" }, t("Bingkai yang dilihat tetamu mengikut pilihan pengantin. Tempoh akses dikira berasingan daripada tarikh setiap majlis.")));
+    h("p", { class: "pricing-note" }, t("Bingkai yang dilihat tetamu mengikut pilihan tuan rumah. Tempoh akses dikira berasingan daripada tarikh setiap majlis.")));
 }
 
 function accessChoices({ go }) {
@@ -196,8 +197,8 @@ export function pricingSummary(ctx) {
 }
 
 const INCLUDED = () => [
-  t("Kod QR dan standee sedia cetak"), t("Kelulusan kenangan oleh pasangan"), t("Reaksi dan komen tetamu"),
-  t("Kuiz pasangan dan cabaran gambar"), t("Skrin persembahan di majlis"), t("Bahasa Melayu dan English"), t("Tiada aplikasi untuk tetamu")
+  t("Kod QR dan standee sedia cetak"), t("Kelulusan kenangan oleh tuan rumah"), t("Reaksi dan komen tetamu"),
+  t("Kuiz pasangan (perkahwinan) dan cabaran gambar"), t("Skrin persembahan di majlis"), t("Bahasa Melayu dan English"), t("Tiada aplikasi untuk tetamu")
 ];
 
 // "Soalan lazim": a search box and topic chips narrow the list, and the questions open one at a time with a smooth slide.

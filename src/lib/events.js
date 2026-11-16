@@ -1,3 +1,4 @@
+import { displayNames } from "./names.js";
 import { packageFeatures } from "./packages.js";
 import { DEFAULT_DEMO_VARIANT, DEMO_VARIANTS, currentDemoVariant } from "./demo-samples.js";
 import { demoPath } from "./demo-context.js";
@@ -71,24 +72,21 @@ export function resetTheme() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#6B2119");
 }
 
+/** The CSS custom properties a guest page gets from a palette. Older saved themes may have tinted paper; presentation always uses the shared cream. */
+export function themeVars(theme) {
+  const t = { ...theme, paper: THEME_PAPER };
+  // the rest of the palette (wax, buttons, rules, the page around the card) follows the same colours
+  return { "--ink": t.ink, "--accent": t.accent, "--soft": t.soft, "--paper": t.paper, "--c-maroon": t.ink, "--c-gold": t.accent, "--c-cream": t.paper,
+    "--body-bg": THEME_PAPER, "--seal-filter": sealFilter(t.ink), "--ctl-border": controlBorder(t.ink, t.paper) };
+}
+
 export function applyTheme(event) {
-  // Older saved themes may have tinted paper; presentation always uses the shared cream.
   const t = { ...event.theme, paper: THEME_PAPER };
   const r = document.documentElement.style;
-  r.setProperty("--ink", t.ink);
-  r.setProperty("--accent", t.accent);
-  r.setProperty("--soft", t.soft);
-  r.setProperty("--paper", t.paper);
-  // the rest of the palette (wax, buttons, rules, the page around the card) follows the same colours
-  r.setProperty("--c-maroon", t.ink);
-  r.setProperty("--c-gold", t.accent);
-  r.setProperty("--c-cream", t.paper);
-  r.setProperty("--body-bg", THEME_PAPER);
-  r.setProperty("--seal-filter", sealFilter(t.ink));
+  for (const [prop, value] of Object.entries(themeVars(event.theme))) r.setProperty(prop, value);
   delete document.body.dataset.deco;
-  r.setProperty("--ctl-border", controlBorder(t.ink, t.paper));
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.ink);
-  document.title = `${event.couple.first} & ${event.couple.second} · Kenangan`;
+  document.title = `${displayNames(event.couple.first, event.couple.second)} · Kenangan`;
 }
 
 const FEATURE_DEFAULTS = { filters: true, stickers: true, nameOnPhoto: true, reactions: true, prompts: true, share: true, slideshow: true };

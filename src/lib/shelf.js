@@ -1,3 +1,4 @@
+import { displayNames } from "./names.js";
 import { dashboardPath, eventEditorPath, guestPreviewPath, screenPreviewPath, wallPreviewPath } from "./dashboard-navigation.js";
 import { h, icon } from "./dom.js";
 import { t } from "./i18n.js";
@@ -33,7 +34,7 @@ export function shelf({ entries, acts, start = 0 }) {
       const on = i === sel;
       return h("button", { type: "button", class: `sh-card${on ? " on" : ""}${ph === "done" ? " done" : ""}`, "aria-pressed": String(on), "data-event-slug": e.slug, style: `--r:${tilt[i % 4]}deg;--i:${i}`, onclick: () => { sel = i; acts.select?.(e); draw(); root.querySelector(`[data-event-slug="${e.slug}"]`)?.focus({ preventScroll: true }); } },
         h("span", { class: "sh-cv" }, e.coverUrl ? h("img", { src: e.coverUrl, alt: "" }) : h("i", { class: "sh-none" }), ph === "live" ? h("img", { class: "sh-seal", src: "/brand/seal.webp", alt: "", width: 44, height: 44 }) : null),
-        h("span", { class: "sh-tx" }, h("small", {}, e.name), h("b", {}, `${w.partner1} & ${w.partner2}`)),
+        h("span", { class: "sh-tx" }, h("small", {}, e.name), h("b", {}, `${displayNames(w.partner1, w.partner2)}`)),
         h("span", { class: "sh-meta" }, h("span", {}, dmy(e.date) || "—"), h("span", { class: "sh-st" }, h("i", { style: `background:${dot}` }), label)));
     });
     const { w, e } = entries[sel] || {};
@@ -64,7 +65,7 @@ export function shelf({ entries, acts, start = 0 }) {
       acts.upgrade && acts.upgrade(w) ? [t("Naik taraf pakej"), "heart", () => acts.go(`/app/upgrade/${w.id}`)] : null
     ].filter(Boolean);
     return h("div", { class: "sh-detail" },
-      h("div", { class: "sh-top" }, ring, h("div", { class: "sh-who" }, h("b", {}, `${w.partner1} & ${w.partner2}`), h("span", {}, `${e.name} · ${dmy(e.date)}`), h("p", {}, line))),
+      h("div", { class: "sh-top" }, ring, h("div", { class: "sh-who" }, h("b", {}, `${displayNames(w.partner1, w.partner2)}`), h("span", {}, `${e.name} · ${dmy(e.date)}`), h("p", {}, line))),
       h("div", { class: "sh-primary-actions" },
         h("button", { type: "button", class: "sh-open", onclick: ctaGo }, icon(ctaIco), cta),
         h("button", { type: "button", class: "sh-open sh-edit", onclick: () => acts.go(eventEditorPath([w], e.slug, "ringkasan", "app")) }, icon("edit"), t("Ubah butiran"))),

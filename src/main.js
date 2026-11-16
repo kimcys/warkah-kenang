@@ -14,7 +14,7 @@ import { wall } from "./screens/wall.js";
 import { reducedMotion } from "./lib/motion.js";
 import { join } from "./screens/join.js";
 import { quiz } from "./screens/quiz.js";
-import { t } from "./lib/i18n.js";
+import { t, setEventKind } from "./lib/i18n.js";
 import { applyMotionPreference } from "./lib/motion.js";
 import { statusPage } from "./screens/status.js";
 import { marketingOn } from "./lib/site.js";
@@ -96,6 +96,7 @@ async function render() {
   const hold = Boolean(cached) && Boolean(app.querySelector(".wk-owner-shell"));
   if (!hold) app.replaceChildren();
   resetTheme(); // an event page applies its own colours again below
+  setEventKind(null); // and its own wording (a birthday says "tuan rumah", not "pengantin"); every other page reads as written
   // The accepted demo redesign (v3) applies to these demo screens only; real events keep their own theme.
   if (slug === "demo" && ["admin", "keepsake", "report", "standee"].includes(screen)) document.body.dataset.v3 = "demo"; else delete document.body.dataset.v3;
   document.body.dataset.hall = ""; // guest screens that have been restyled turn this on, so they follow the phone's dark setting
@@ -127,6 +128,7 @@ async function render() {
   if (!hold) app.append(h("main", { class: "page center loading", "aria-label": t("Memuatkan…") }, h("img", { class: "seal", src: "/brand/seal.webp", alt: "" })));
   const event = await loadEvent(slug, { fresh: screen === "admin" || new URLSearchParams(location.search).has("preview") }); // the couple's dashboard and its preview must see its own latest changes, not a page cached a few seconds ago
   if (token !== renderToken) return;   // the guest already moved on
+  setEventKind(event?.kind);
   if (!hold || !event) app.replaceChildren();
   const recoveryOnly = screen === "create" && new URLSearchParams(location.search).has("recovery");
   if (!event) {

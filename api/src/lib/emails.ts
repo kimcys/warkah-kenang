@@ -13,6 +13,8 @@ type Content = Omit<EmailMessage, "to">;
 
 /** Where the brand pictures live. They are public files of the site (public/brand), so any inbox can fetch them. */
 export const BRAND_ORIGIN = "https://kenang.warkah.com.my";
+/** The label of the names row: "Pasangan / Couple" for a wedding, "Tuan rumah / Host" for anything else. */
+const namesLabel = (kind?: string) => (!kind || kind === "wedding" ? "Pasangan / Couple" : "Tuan rumah / Host");
 const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 const INK = "#1F1A17";
 const MUTED = "#756B65";
@@ -97,6 +99,8 @@ export interface ExpiryReminder {
   dashboardUrl: string;
   /** Only for the free package: a way to keep the wall open longer. */
   upgradeUrl?: string;
+  /** What is being celebrated (shared/event-kinds.ts); only changes the label of the names row. Defaults to a wedding. */
+  kind?: string;
   /** Which reminder this is. Defaults to the last-days one. */
   stage?: ReminderStage;
   /** Whole days from now until the wall closes; shown in the "start" and "week" emails. */
@@ -157,7 +161,7 @@ export function expiryReminderEmail(r: ExpiryReminder): Content {
       para("Salam sejahtera,") +
       para(copy.bm) +
       facts([
-        ["Pasangan / Couple", escapeHtml(names)],
+        [namesLabel(r.kind), escapeHtml(names)],
         ["Majlis / Event", escapeHtml(event)],
         ["Disimpan hingga / Kept until", escapeHtml(r.closesOn)],
         ["Kenangan / Memories", escapeHtml(count)]
@@ -182,6 +186,8 @@ export interface UploadsClosing {
   dashboardUrl: string;
   /** The page guests open from the QR code, so the couple can pass it on once more. */
   guestUrl: string;
+  /** What is being celebrated; only changes the label of the names row. Defaults to a wedding. */
+  kind?: string;
 }
 
 /** To the couple, the morning of the last day guests can upload: it closes tonight, and what happens to the memories after that. */
@@ -206,7 +212,7 @@ export function uploadsClosingEmail(r: UploadsClosing): Content {
       para(escapeHtml(bm).replace(/\(([^)]*)\)/, "(<strong>$1</strong>)")) +
       para(escapeHtml(bm2)) +
       facts([
-        ["Pasangan / Couple", escapeHtml(names)],
+        [namesLabel(r.kind), escapeHtml(names)],
         ["Majlis / Event", escapeHtml(event)],
         ["Muat naik ditutup / Uploads close", `${escapeHtml(r.closesOn)}, 11:59 pm`],
         ["Disimpan hingga / Kept until", escapeHtml(r.keptUntil)],
