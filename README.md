@@ -1,227 +1,160 @@
 # Warkah Kenang
 
-Digital photobooth and memory wall for wedding guests. Guests scan a QR code at the majlis, take a selfie or
-upload a photo, put it in a polaroid or photo-strip frame, add a message or a voice note, and send. The couple
-approves what goes on the wall and downloads it afterwards.
+A digital photobooth and memory wall for weddings. Guests scan a QR code at the majlis and, with no app and no account, leave a photo,
+photo strip, boomerang, video message, voice note or wish. The couple approves what goes on the wall, shows it on a screen at the
+venue, and keeps everything afterwards as an album, a report and a download.
 
-**Live at https://kenang.warkah.com.my** (contact: hello@warkah.com.my). One Cloudflare Worker serves the app (a Vite single-page
-app in plain JavaScript modules) and its API (Hono, with D1 for data and R2 for photos, video and audio). Sign-in codes and reminders
-are emailed through Resend from `hello@warkah.com.my`. The older Firebase path (`events/<slug>.json`, `firestore.rules`) still works
-for events the new API does not know.
+**Live:** https://kenang.warkah.com.my · **Contact:** hello@warkah.com.my · **Try it:** `/demo` (a sample event, no account needed)
 
-This is a separate app from [`warkah-engine`](../warkah-engine) (the invitation cards). They share the event slug and nothing else.
-Why separate: guest uploads, a camera/recorder UI, approvals and expiring storage do not belong in the static card build.
-See `docs/DECISIONS.md`.
+The interface is in Bahasa Malaysia with a complete English version (the BM / EN switch is on every screen).
+
+## What it does
+
+**Guests** open `/<slug>` from the QR code.
+- A welcome screen in the couple's theme colours, with the couple's cover photo (or a drawn one if they have none).
+- **Cipta kenangan**, with four camera modes: **Gambar** (selfie or upload), **Jalur gambar** (a photo strip of 1 to 6 pictures),
+  **Boomerang** and **Video** (15 s, with captions), plus a **voice note** (60 s) and a written **wish**. A draft is kept per mode.
+- **Camera screen:** a rounded viewfinder on black with a thirds guide, a round white shutter (with a progress ring while recording),
+  a camera-snap sound, and an options list in front of the picture (frame, strip layout, timer, look, more) that can be collapsed.
+- **Strip editor:** the strip hangs on a line; pick the number of pictures, the layout and the paper (Pos Udara, Warta Pengantin,
+  Pas Pelepasan, Tiket Wayang, Filem Negatif, Tayangan Perdana, Lagu Kita, Polaroid and plain colours), retake any picture.
+- **Review and send:** the card sits on a desk, a wax seal presses when it is ready, the send button says why it is disabled when it is,
+  and a postmark ceremony plays when it is sent. Motion and sound respect reduced-motion and the sound switch.
+- **After sending:** the memory's status, the event hashtag, **Kongsi ke Story** (the phone's share sheet: Instagram Story, WhatsApp
+  Status or any other app), **Simpan** (save to the phone) and a way to send another.
+- A **wall** of approved memories with hearts and comments, a **quiz** about the couple (Teka Pengantin), and recovery of anything that
+  could not be sent because the connection dropped.
+
+**Couples** sign in at `/app` with an emailed six-digit code.
+- **Majlis saya** lists their weddings and events; **Cipta majlis** is a short wizard (the couple, the event, date and place, and an
+  optional guest page address).
+- Each event has one dashboard with one menu: **Ringkasan**, **Persediaan** (setup checklist), **Semakan** (approve, hide or delete),
+  **Kuiz**, **Muat turun** (ZIP, voice notes, highlight reel) and **Tetapan** (approval, frames, thank-you message, venue screen,
+  couple photos).
+- Tools: **Ubah butiran** (details, palette, events, and a live preview of the welcome, page and wall), **Pautan & QR**, **Reka kod QR**
+  (printable standee), **Album kenangan** (keepsake, print to PDF), **Laporan kenangan** (shareable summary) and **Skrin majlis**
+  (a full-screen wall for a TV or projector).
+
+**Warkah staff** use `/app/admin` (an account with the admin role) to activate paid packages. See `docs/MANUAL-PAYMENTS.md`.
+
+The public site is `/` (home), `/harga` (pricing), `/privasi` and `/terma`. Their contact address is hello@warkah.com.my.
 
 ## Packages
 
-| | Kenang Percuma (free) | Warkah Satu Majlis (RM79) | Warkah Dua Majlis (RM149) |
+| | Percuma (free) | Warkah Premium (RM79) | Warkah Dua Majlis (RM149) |
 |---|---|---|---|
 | Events per wedding | 1 | 1 | 2 |
-| Access after each event’s date | 3 days | 14 days | 14 days per event |
-| Total memories per event | 3 across all types | No package cap | No package cap |
-| Voice note | 60 s | 60 s | 60 s |
-| Camera frame selection | Full selection | Full selection | Full selection |
-| Video message | 15 s | 15 s | 15 s |
-| Photo strips of 1 to 6 photos, boomerang, ZIP, highlight reel | Yes | Yes | Yes |
+| Open after each event's date | 3 days | 14 days | 14 days per event |
+| Memories per event | 3 in total, across all types | no package cap | no package cap |
+| Voice note / video message | 60 s / 15 s | 60 s / 15 s | 60 s / 15 s |
+| Frames, strips of 1 to 6, boomerang, ZIP, highlight reel | all | all | all |
 
-Both paid packages have the same features; event count and price differ. Prices are one-time,
-with no subscription. The public page derives its data from `shared/packages.ts`; personal
-upgrade amounts come from the API’s billing offers. The published payment flow is WhatsApp
-and bank transfer followed by manual activation. The public page shows no separate regular
-or discount prices because these are not defined in billing.
+Every package has every feature; only the number of events, the price, the memory allowance and the access period differ. Prices are
+one-time, with no subscription. **Dua Majlis is not on sale at the moment**, but existing orders keep working. Payment is manual for
+now (WhatsApp or bank transfer, then Warkah activates the package).
 
-The browser-only demo is separate from a real free event. Both offer all features; real free
-events share three memory places across all guests and memory types, with three days of access
-after the event date. Explicit event settings remain intact. Migration 0013 enables all features
-for existing free entitlements without deleting memories or altering their access periods.
+The internal ids stay `preview`, `foto` and `penuh` because stored events and orders refer to them; only the names changed. The source
+of truth is `shared/packages.ts` (the app's copy is `src/lib/packages.js`).
 
-Internal ids stay `preview`, `foto` and `penuh` (existing events and orders store them); only the names changed. The API's
-source of truth is `shared/packages.ts`; the app's copy is `src/lib/packages.js`.
+## How it is built
 
-## Run
+- **App:** a Vite single-page app in plain JavaScript modules (no framework). Screens are in `src/screens`, shared code in `src/lib`,
+  styles in `src/style.css` and `src/styles`. All text is in BM, with English in `src/lib/i18n-en*.js`.
+- **API:** one Cloudflare Worker (Hono and Valibot) in `api/`, with a D1 database, an R2 bucket for photos, video and audio, and a daily
+  cleanup job (04:00 Malaysia time). It also serves the built app, so the app and API share one origin; the session cookie is
+  same-origin and cross-origin writes are refused.
+- **Email:** sign-in codes and reminders are sent through Resend from `hello@warkah.com.my`.
+- **Shared code:** `shared/` (packages, frames, slugs) is used by both the app and the API.
+- **Legacy path:** events the new API does not know fall back to Firebase (`events/<slug>.json`, `firestore.rules`, `workers/media`).
+  New events are created in the API.
+- **Demo:** `/demo` always uses the browser's own IndexedDB, even when an API is configured. Nothing is uploaded, and it never writes to
+  a live backend.
+
+Reserved first-path words (`app`, `api`, `media`, `harga`, `studio`, `join` and others) cannot be used as event addresses; the list is
+in `shared/slugs.ts`.
+
+## Run it locally
 
 ```bash
 npm install
-npm run dev          # http://localhost:5180/demo      (demo store: saved on this phone only)
+npm run dev                 # http://localhost:5180/demo (demo store: saved in this browser only)
 ```
 
-Camera and microphone need HTTPS or localhost. Open the demo on a phone through the dev server's network URL
-with a tunnel, or deploy to a Firebase preview channel.
+Camera and microphone need HTTPS or `localhost`. To try it on a phone, use a tunnel to the dev server.
 
-### Running against the new API (optional)
-
-The app can run next to the new backend in `api/`. Each event is served by whichever backend knows it: the API is asked first, and
-an event it does not know falls back to Firebase (or the demo store), so old and new events work side by side.
+To run the app against the real API locally:
 
 ```bash
-# terminal 1: the API (see api/README.md for .dev.vars and local migrations)
-cd api && npm run dev                                  # http://localhost:8787
-# terminal 2: the app, with the API on and Firebase off
-VITE_API=1 VITE_FIREBASE_API_KEY= VITE_FIREBASE_PROJECT_ID= VITE_MEDIA_UPLOAD_URL= npm run dev
+# 1. the API (local D1, fake emails: the sign-in code is printed in this terminal)
+cd api
+npm install
+cp .dev.vars.example .dev.vars        # sets OTP_PEPPER and EMAIL_MODE=fake (see api/README.md)
+npm run migrate:local
+npx wrangler dev --port 8788 --ip 127.0.0.1     # the default port is 8787
+
+# 2. the app, in another terminal, with the API on
+echo "VITE_API=1"                        >> .env.local
+echo "VITE_API_PROXY=http://127.0.0.1:8788" >> .env.local
+npm run dev
 ```
 
-`VITE_API=1` makes Vite proxy `/api` and `/media` to `VITE_API_PROXY` (default `http://localhost:8787`), so the app and the API share
-one origin, as they must in production (the API refuses cross-origin writes). Events in the API are signed in to with an emailed
-six-digit code; with `EMAIL_MODE=fake` the code is printed in the API terminal. Add `VITE_API=1` to `.env` to keep it on.
+`VITE_API=1` makes Vite proxy `/api`, `/media` and `/site` to `VITE_API_PROXY` so the app and API share one origin, as in production.
+To work without any backend, leave `VITE_API` out and blank the Firebase variables; you then get the demo store only.
 
-Website photos at `/site` are proxied too. For a frontend-only preview, set `VITE_SITE_PHOTOS_PROXY=https://kenang.warkah.com.my`
-to load public sample photos; API and guest uploads still use the local backend.
+To make an account an admin: `cd api && npm run make-admin -- <email>` (add `--remote` for the live database).
 
-Routes: `/app` (the couple creates a wedding and event, and upgrades at `/app/upgrade/<id>`; for now they pay by WhatsApp and an admin activates the package at `/app/admin`, see `docs/MANUAL-PAYMENTS.md`: new API only) · `/<slug>` landing · `/<slug>/create` · `/<slug>/wall` · `/<slug>/admin` (couple) · `/<slug>/report` (shareable summary).
-
-The local `.env` points at the real Firebase project. To try the flow without writing to it, blank the variables: `VITE_FIREBASE_API_KEY= VITE_FIREBASE_PROJECT_ID= VITE_MEDIA_UPLOAD_URL= npm run dev` (demo store, saved in the browser only).
-
-## Add a client
-
-Copy `events/demo.json` to `events/<slug>.json` (same slug as the card in warkah-engine), set the names, date and
-theme colours. Later this moves to Firestore (`events/<slug>/kenang`) so a new client needs no redeploy.
-
-## What it does today
-
-**Guests** (no app, no account; they scan the QR code and open `/<slug>`)
-- A welcome screen in the couple's theme colours (with the couple's cover photo, or a drawn one if there is none), then **Cipta kenangan**:
-  a photo (selfie or upload), a **photo strip** of 1 to 6 pictures, a **boomerang**, a **video message** (15 s, with captions), a **voice note**
-  (60 s) or a written **wish**. Every text has a Bahasa Malaysia and an English version.
-- **Camera screen**: a rounded viewfinder on black with a thirds guide, a round white shutter that turns into a progress ring while
-  recording, a camera-snap sound, an options list in front of the picture (frame, strip layout, timer, look, more) that can be collapsed,
-  and the four modes along the bottom. A draft is kept per mode, so switching modes never loses a picture.
-- **Strip editor**: the strip hangs on a line; choose the number of pictures, the layout and the paper (designed papers such as Pos Udara,
-  Warta Pengantin, Tiket Wayang, Filem Negatif), retake any picture, then review.
-- **Review and send**: the card sits on a desk, a wax seal presses when it is ready, the send button says why it is disabled when it is,
-  and a postmark ceremony plays when it is sent. Motion and sound respect reduced-motion and the sound switch.
-- **After sending**: the memory (waiting for approval or on the wall), the event hashtag, **Kongsi ke Story** (the phone's share sheet:
-  Instagram Story, WhatsApp Status or any other app) and **Simpan** (save to the phone), and a way to send another.
-- A **wall** of approved memories with hearts and comments, a **quiz** about the couple (Teka Pengantin), and recovery of anything
-  that was not sent because the connection dropped (see Guest upload recovery below).
-
-**Couples** (sign in at `/app` with an emailed six-digit code)
-- **Majlis saya**: the account's weddings and events, and **Cipta majlis** (a short wizard: the couple, the event, date and place, and
-  an optional guest page address).
-- One dashboard per event, with one navigation (the shell's side menu): **Ringkasan**, **Persediaan** (setup checklist), **Semakan**
-  (approve, hide or delete), **Kuiz**, **Muat turun** (ZIP, voice notes, highlight reel) and **Tetapan** (approval, frames, thank-you
-  message, venue screen, couple photos). Tools: **Ubah butiran** (details, palette with all colours shown, event, live preview of the
-  welcome, page and wall), **Pautan & QR**, **Reka kod QR** (printable standee), **Album kenangan** (keepsake, print to PDF),
-  **Laporan kenangan** (shareable summary) and **Skrin majlis** (full-screen wall for a TV or projector).
-- Packages and payment: see Packages. Payment is manual for now (WhatsApp or bank transfer, then Warkah activates the package).
-
-**Warkah staff** use `/app/admin` (an account with the admin role) to activate packages; see `docs/MANUAL-PAYMENTS.md`.
-
-The public site (`/`, `/harga`, `/privasi`, `/terma`) has the home page, the pricing page and the legal pages; the contact address on
-all of them is hello@warkah.com.my. `/demo` is a browser-only sample event ("Aiman & Alyana", suit and dress) that needs no account.
-
-See `docs/DECISIONS.md` for what is built and what is held.
-
-## Releases
-
-Releases are made from `main`. Everything below runs from the repository root unless it says `api/`.
+## Tests
 
 ```bash
-node --test test/*.test.mjs                       # app tests
-(cd api && npx vitest run)                        # API tests (a few older ones are known to be out of date)
-(cd api && npx wrangler d1 migrations apply warkah-kenang --remote)   # database changes, if there are new ones (now up to 0014)
-npm run deploy:edge                               # builds the app and deploys the Worker to kenang.warkah.com.my
+node --test test/*.test.mjs        # app tests
+cd api && npx vitest run           # API tests, in an isolated test Worker
 ```
 
-Secrets are set with `npx wrangler secret put <NAME>` from `api/`: `OTP_PEPPER`, `RESEND_API_KEY`, `EMAIL_FROM`
-(`Warkah <hello@warkah.com.my>`) and `EMAIL_REPLY_TO`. The address and the sender domain are in `api/wrangler.toml` (`routes`,
-`PUBLIC_ORIGIN`) and `api/src/lib/emails.ts`. Hosting, DNS and email setup are in `docs/HOSTING.md` and `docs/EMAIL.md`.
-Never set `EMAIL_MODE` or `PAYMENT_MODE` on the deployed Worker.
+A few API tests are out of date and fail (the removed culture packs, the old slug wording and a website photo-size limit); they do not
+affect the running app. The `scripts/check-*.mjs` files are browser checks that use an existing Playwright installation.
 
-## Guest demo
+## Release
 
-`/demo` always uses this browser's IndexedDB, even when Firebase or the API is configured.
-On first use it adds three labelled sample photos and a wish. A transaction marker prevents
-refreshes or concurrent tabs from adding duplicates, preserves existing submissions and
-interactions, and respects samples removed through the local dashboard. Only the exact
-`demo` slug is seeded. New demo submissions default to local auto-approval; saved settings
-are preserved. Sample photos and the demo cover are bundled in `public/demo-media`.
+Releases are made from `main`. From the repository root:
 
-Suitable approved voice/video recordings are not included. The demo explains this and lets
-visitors record their own instead. Demo actions do not upload media or write to a live backend.
+```bash
+cd api && npx wrangler d1 migrations apply warkah-kenang --remote    # only when there are new migrations (now up to 0014)
+cd .. && npm run deploy:edge                                          # builds the app and deploys the Worker
+```
 
-## Event setup checklist
+- **Address:** `api/wrangler.toml` (`routes` and `PUBLIC_ORIGIN`) and `api/src/lib/emails.ts` (`BRAND_ORIGIN`). They must change
+  together. Everything that builds a link (emails, QR codes, reminders, payment return URLs) uses `PUBLIC_ORIGIN`.
+- **Secrets** (set with `npx wrangler secret put <NAME>` from `api/`): `OTP_PEPPER`, `RESEND_API_KEY`, `EMAIL_FROM`
+  (`Warkah <hello@warkah.com.my>`) and `EMAIL_REPLY_TO`. Payment provider keys are added only when online payment is switched on.
+- Never set `EMAIL_MODE` or `PAYMENT_MODE` on the deployed Worker.
+- DNS is on Cloudflare (the registrar's nameservers point to it). The Resend records for `warkah.com.my` live in the same zone.
 
-After event creation and at `/<slug>/admin?tab=persediaan`, couples can check details,
-approval, a captioned test photo, QR preparation and an optional venue screen. Progress is
-stored per event in this browser (`kenang-setup-v1-<slug>`); it is not synced to other devices
-or written into event settings. No schema or package changes are required.
+Hosting, email and payment details are in `docs/HOSTING.md`, `docs/EMAIL.md`, `docs/MANUAL-PAYMENTS.md` and `docs/CHIP.md`.
 
-Checks use current saved details and approval mode plus explicit acknowledgements. Test
-photos use the normal guest upload, limits and moderation rules and must be received,
-opened and acknowledged; seeded samples do not count. Deleting a test photo invalidates
-its completion. QR opening/export requests are tracked separately from the couple's saved-file
-and physical-scan confirmations. The optional TV step requires playback to have started and
-a confirmation from the couple. Printed-code scans and physical display quality cannot be
-verified automatically by the app. Relevant changes to details, approval or layout invalidate
-prior confirmations. The venue remains optional, as in event editing.
+## Behaviour worth knowing
 
-### Guest upload recovery
+**Approval.** Guests can only add memories as pending. The wall shows approved ones, and the couple decides. The couple can also
+approve automatically for written messages or for everything. Memories added by the couple are approved at once.
 
-Authorized submissions are saved to `kenang-outbox` (IndexedDB) before transport. The snapshot
-includes the rendered file, sender, photo caption, separate timed video captions, consent version,
-client submission ID and setup-test intent. A reload retries that snapshot rather than edited
-content. The API and demo deduplicate by event and client ID. Duplicate requests recover their
-original receipt even after uploads close, and concurrent retries cannot consume another photo slot.
+**Free event allowance.** A free event keeps 3 memories in total, shared by all guests and all types (photo, strip, text, voice, video,
+boomerang). Pending, approved, hidden and private memories all count; comments, reactions, cover photos and custom frames do not.
+Deleting a memory frees a place, and a retry with the same client ID never uses a second place. After a free event's access period ends,
+the daily job removes its memories, media, comments, covers and frames; account, wedding, event and billing records stay. Server
+cleanup cannot remove copies already saved on devices.
 
-The selected event’s submission page checks every 20 seconds and on reconnection while open.
-Retries stop after 24 hours, respect rate-limit cooldowns, and stop on permanent refusals. This is
-not a background sync service: the wall/landing page links back to the event’s recovery list.
-Expired/blocked copies remain until explicit discard or browser storage removal; downloading a
-copy never removes it. Received records retain the receipt/text, without the original file, and
-show that moderation may subsequently change visibility. Discard only removes the local copy;
-it cannot undo a memory already accepted by the server. With unavailable/full storage, the page
-reports that recovery after closing is unavailable and retains the foreground retry snapshot.
+**Guest upload recovery.** A submission is saved in the browser (`kenang-outbox`, IndexedDB) before it is sent, and a reload retries
+that snapshot. The server deduplicates by event and client ID, so a retry returns the original receipt. The page retries every 20
+seconds and on reconnection for up to 24 hours, respects rate limits and stops on permanent refusals. Discarding a local copy cannot
+undo a memory the server already accepted. Legacy Firebase events cannot recover receipts, so automatic recovery is off for them.
 
-Foreground, manual and automatic sends share one transport per client ID. Web Locks serialize
-across tabs where supported; backend idempotency also protects browsers without Web Locks.
-Legacy Firebase events use stable document IDs to avoid duplicate documents, but their existing
-rules cannot recover pending receipts for guests. Automatic recovery is disabled for these events;
-no Firebase permissions or ownership rules were relaxed. `/demo` recovery stays in browser storage.
+**Setup checklist.** `/<slug>/admin?tab=persediaan` checks the details, approval mode, a captioned test photo, QR preparation and an
+optional venue screen. Progress is stored per event in the couple's browser (`kenang-setup-v1-<slug>`), not in the event itself.
 
-Expired or missing event links still offer local recovery (download/discard), without reopening
-new submissions. Receipts recovered after wall access expires carry an explicit closed-window
-state rather than claiming that other guests can currently view the memory.
+**Settings.** Submissions and approval, camera frames, the thank-you message, the venue screen and couple photos each have their own
+section. Approval saves at once; the others use Save, discard and retry. The cream paper colour is shared by all palettes.
 
-### Couple navigation
+## Documents
 
-Normal sign-in and completed event creation lead to `/app` (Majlis saya), with prominent dashboard and
-edit actions for the selected event. The six section links live inside its dashboard. Links & QR has its own owned-event route at
-`/app/links/<slug>`. The dashboard’s labelled My events action returns to the account shelf;
-editors and QR/album/report tools retain their management return location. Guest, wall,
-venue-screen and shared-wedding previews open in a separate tab. Mobile dashboard navigation
-shows all six sections without horizontal scrolling. See `docs/couple-navigation.md` for the
-route map, audit findings and distinction between event dashboards and Warkah staff admin.
-
-### Free event allowance and deletion
-
-`shared/packages.ts` defines all free features, a three-memory event-wide cap, and three days
-of access after the event’s date (end of day in Malaysia). `memoryCapFor` derives the allowance
-from the stored package ID, so older entitlement rows cannot bypass it. The API enforces the
-limit atomically for guest and couple submissions. Photo, strip, text, voice, video and boomerang
-each count as one memory. Pending, approved, hidden and private memories all count; comments,
-reactions, cover photos and custom frame overlays do not consume memory places. Explicitly
-deleting a memory frees a place. Retries with the same client ID do not consume another place.
-Existing events over the allowance keep their content but cannot accept more until space is
-freed or the package is upgraded. Paid prices, limits, event slots and 14-day access are unchanged.
-
-After a free event expires, the existing daily job (04:00 Malaysia time) removes memories,
-associated media, comments/reactions, cover photos and custom frame overlays. It also removes
-unreferenced files under that expired free event’s own memories/covers/frames prefixes. Failures
-leave retryable records/pointers, and the next job can finish interrupted cleanup. Account,
-wedding, event, billing and entitlement records remain. Paid-cover and soft-delete recovery
-retention remain as before. Server cleanup does not erase copies already saved on devices.
-Local `wrangler dev` does not automatically run scheduled jobs; deletion is exercised in the
-isolated test Worker, not against the developer’s existing uploaded content. Releases use
-`npm run deploy:edge` from `main`; migration 0013 enables the existing free entitlements without
-deleting memories or changing saved approval settings.
-
-
-### Couple settings
-
-The settings page groups controls by their purpose: submissions and approval, camera frames,
-thank-you message, venue screen and couple photos. Each section shows the last confirmed values;
-drafts have an unsaved marker. Approval saves immediately. Frames, venue-screen settings and the
-thank-you message use explicit Save changes, discard and retry controls. The cream paper colour
-is shared by all palettes, including custom colours. See `docs/settings-experience.md` for behaviour
-and validation details.
+`docs/DECISIONS.md` (what is built and why), `docs/ARCHITECTURE-C.md`, `docs/HOSTING.md`, `docs/EMAIL.md`, `docs/MANUAL-PAYMENTS.md`,
+`docs/CHIP.md`, `docs/STORAGE.md`, `docs/PHONE-TEST.md` (checklist for a real phone), `docs/LEGAL-REVIEW.md`,
+`docs/couple-navigation.md`, `docs/settings-experience.md` and `docs/palette-reference.md`. The API has its own `api/README.md`.
