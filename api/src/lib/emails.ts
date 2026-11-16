@@ -220,3 +220,28 @@ export function uploadsClosingEmail(r: UploadsClosing): Content {
   );
   return { subject, text, html, tags: [{ name: "kind", value: "uploads_closing" }] };
 }
+
+export interface AdminNoticeContent {
+  /** Short heading, also the subject. */
+  title: string;
+  /** One or two sentences, plain text. */
+  intro: string;
+  /** Label and value rows (values are escaped here). */
+  rows: [string, string][];
+  buttonUrl: string;
+  buttonLabel: string;
+  /** "admin_new_wedding" and so on, used as the mail tag. */
+  kind: string;
+}
+
+/** The same look as the couples' emails, for Warkah staff: what happened, who, and a button to the admin page. */
+export function adminNoticeEmail(r: AdminNoticeContent): Content {
+  const title = oneLine(r.title);
+  const rows = r.rows.map(([k, v]) => [k, oneLine(v)] as [string, string]);
+  const text = `${title}\n\n${r.intro}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${r.buttonLabel}: ${r.buttonUrl}\n`;
+  const html = layout(
+    title,
+    heading(escapeHtml(title)) + para(escapeHtml(r.intro)) + facts(rows.map(([k, v]) => [escapeHtml(k), escapeHtml(v)] as [string, string])) + cta(r.buttonUrl, r.buttonLabel, true) + small("Notis dalaman untuk pasukan Warkah. / Internal notice for the Warkah team.")
+  );
+  return { subject: title, text, html, tags: [{ name: "kind", value: r.kind }] };
+}

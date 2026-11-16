@@ -142,6 +142,11 @@ schedule. The couple's own uploads are not bound by it, and the couple can still
 `UPLOAD_WINDOW` in `shared/access.ts`. Emails to the owner: the morning after the event (how many days they have), a week before deletion
 (Premium), in the last days, and the morning of the last upload day ("uploads close tonight").
 
+**Notices to Warkah staff.** Every account with the admin role is emailed (from the same address, one email each) when a couple registers on
+the free package, when a couple taps the WhatsApp upgrade button (payment is by hand, so this is the only sign that one is coming) and when an
+online payment is confirmed. Each is sent once per sign-up / per wedding, package and day / per order, and never blocks or fails what it
+reports. To receive them, make the account an admin (`npm run make-admin`).
+
 **Free event allowance.** A free event keeps 3 memories in total, shared by all guests and all types (photo, strip, text, voice, video,
 boomerang). Pending, approved, hidden and private memories all count; comments, reactions, cover photos and custom frames do not.
 Deleting a memory frees a place, and a retry with the same client ID never uses a second place. After a free event's access period ends,

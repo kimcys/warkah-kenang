@@ -1,3 +1,4 @@
+import type { AdminNotice } from "./admin-notify";
 import type { Context, MiddlewareHandler } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { sha256Hex } from "./crypto";
@@ -13,7 +14,7 @@ export interface SessionUser {
 
 export type AppEnv = {
   Bindings: Cloudflare.Env;
-  Variables: { user: SessionUser; now: number };
+  Variables: { user: SessionUser; now: number; notifyAdmins: (notice: AdminNotice) => Promise<void> };
 };
 
 const COOKIE = "session"; // stored as __Host-session (Secure, Path=/, no Domain)

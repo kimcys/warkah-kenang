@@ -104,7 +104,7 @@ export async function upgradeView(ctx, weddingId) {
     let cta;
     if (manual) {
       const href = whatsapp ? whatsappUrl(whatsapp, msgFor(offer)) : "";
-      cta = href ? h("a", { class: "btn primary up-cta", href, target: "_blank", rel: "noopener", onclick: () => rememberPending(localStorage, weddingId, offer.package) }, icon("whatsapp"), t("Naik taraf melalui WhatsApp"))
+      cta = href ? h("a", { class: "btn primary up-cta", href, target: "_blank", rel: "noopener", onclick: () => { rememberPending(localStorage, weddingId, offer.package); api.requestUpgrade?.(weddingId, offer.package); } }, icon("whatsapp"), t("Naik taraf melalui WhatsApp"))
                  : h("p", { class: "muted center" }, t("Hubungi Warkah untuk naik taraf."));
     } else {
       cta = h("button", { class: "btn primary up-cta" }, icon("lock"), t("Pilih {label}", { label: offer.label }));

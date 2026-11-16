@@ -162,6 +162,8 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
     getBilling: (weddingId) => api(`/api/billing/weddings/${enc(weddingId)}`),
     /** Starts (or reuses) the unpaid checkout for a package. The result's `checkoutUrl` is where to send the couple. */
     startCheckout: (weddingId, pkg) => api("/api/billing/checkout", { method: "POST", json: { weddingId, package: pkg } }),
+    /** Tells Warkah staff that this couple just opened the WhatsApp upgrade message (payment is done by hand). Never blocks or fails the screen. */
+    requestUpgrade: (weddingId, pkg) => api("/api/billing/upgrade-request", { method: "POST", json: { weddingId, package: pkg } }).catch(() => null),
     getOrder: (orderId) => api(`/api/billing/orders/${enc(orderId)}`),
 
     /* ----- staff tools (admin accounts only) ----- */

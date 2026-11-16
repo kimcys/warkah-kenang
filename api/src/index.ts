@@ -3,6 +3,7 @@ import { senderFromEnv, type EmailSender } from "./lib/email";
 import { providerFromEnv, type PaymentProvider } from "./lib/payments";
 import { sameOriginOnly, type AppEnv } from "./lib/session";
 import { runDaily } from "./lib/daily";
+import { notifyAdmins } from "./lib/admin-notify";
 import { adminRoutes } from "./routes/admin";
 import { authRoutes } from "./routes/auth";
 import { billingRoutes } from "./routes/billing";
@@ -26,6 +27,12 @@ export function createApp(overrides: Partial<Deps> = {}) {
 
   app.use("*", async (c, next) => {
     c.set("now", deps.now());
+    // Tells the admin accounts about a sign-up, an upgrade request or a payment. On the deployed Worker it runs after the response is sent
+    // (waitUntil), so it never slows the couple down; without an execution context (tests) it is awaited. It never throws.
+    c.set("notifyAdmins", (notice) => {
+      const work = notifyAdmins(c.env, deps.email, notice, c.get("now"));
+      try { c.executionCtx.waitUntil(work); return Promise.resolve(); } catch { return work; }
+    });
     await next();
   });
   app.use("/api/*", sameOriginOnly);

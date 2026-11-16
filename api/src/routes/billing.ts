@@ -8,6 +8,9 @@ import { allow } from "../lib/ratelimit";
 import { requireUser, type AppEnv } from "../lib/session";
 import { readJson } from "../lib/validate";
 import { entitlementView } from "../lib/views";
+import { adminNoticeEmail } from "../lib/emails";
+import { PACKAGES } from "../../../shared/packages";
+import { myDate } from "../../../shared/access";
 
 const HOUR = 3_600_000;
 const CheckoutSchema = v.strictObject({ weddingId: v.pipe(v.string(), v.minLength(1), v.maxLength(64)), package: v.string() });
@@ -42,6 +45,32 @@ export function billingRoutes(getProvider: (env: Cloudflare.Env) => PaymentProvi
     const started = await startCheckout(db, provider, { weddingId: wedding.id, email: user.email, target: q.target, amountSen: q.amountSen, origin: c.env.PUBLIC_ORIGIN }, now);
     if (!started.ok) return c.json({ error: started.error }, started.error === "retry_later" ? 409 : started.error === "not_for_sale" ? 400 : 502);
     return c.json({ order: orderView(started.order), checkoutUrl: started.order.checkout_url, reused: started.reused }, started.reused ? 200 : 201);
+  });
+
+  // "Someone is about to pay": with payment done by hand (WhatsApp and a bank transfer) the app sees nothing else, so tapping the
+  // WhatsApp button tells the staff to expect a message. Once per wedding, package and day, whatever the number of taps.
+  billing.post("/upgrade-request", requireUser, async (c) => {
+    const db = c.env.DB;
+    const user = c.get("user");
+    const body = await readJson(c, CheckoutSchema);
+    if (!body) return c.json({ error: "invalid_input" }, 400);
+    const wedding = await ownedWedding(db, user, body.weddingId);
+    if (!wedding) return c.json({ error: "not_found" }, 404);
+    const now = c.get("now");
+    if (!(await allow(db, `upgrade-request:${user.id}`, 10, HOUR, now))) return c.json({ error: "rate_limited" }, 429);
+    const ent = await getEntitlement(db, wedding.id);
+    const q = quote(ent?.package ?? "preview", body.package);
+    if (!q.ok) return c.json({ error: q.error }, q.error === "not_an_upgrade" ? 409 : 400);
+    await c.get("notifyAdmins")({
+      kind: "admin_upgrade_request", ref: `${wedding.id}:${q.target}:${myDate(now)}`,
+      content: adminNoticeEmail({
+        kind: "admin_upgrade_request", title: `Mahu naik taraf: ${wedding.partner1} & ${wedding.partner2}`,
+        intro: "Pasangan ini baru membuka mesej WhatsApp untuk naik taraf. Jangkakan mesej dan bayaran; aktifkan pakej selepas pembayaran diterima. / This couple just opened the WhatsApp upgrade message. Expect a message and a payment, then activate the package.",
+        rows: [["Pasangan / Couple", `${wedding.partner1} & ${wedding.partner2}`], ["Akaun / Account", user.email], ["Pakej diminta / Package", `${PACKAGES[q.target].label} (RM${(q.amountSen / 100).toFixed(2)})`]],
+        buttonUrl: `${c.env.PUBLIC_ORIGIN.replace(/\/$/, "")}/app/admin`, buttonLabel: "Buka panel admin"
+      })
+    });
+    return c.json({ ok: true }, 202);
   });
 
   billing.get("/weddings/:id", requireUser, async (c) => {
@@ -88,6 +117,22 @@ export function billingRoutes(getProvider: (env: Cloudflare.Env) => PaymentProvi
     if (!verified) return c.json({ error: "unauthorized" }, 401);
 
     const result = await applyPayment(c.env.DB, verified, new TextDecoder().decode(raw), provider.allowTest, c.get("now"));
+    if (result === "granted") {
+      // A confirmed online payment: tell the staff who paid what (the package is already switched on).
+      const info = await c.env.DB
+        .prepare("SELECT o.id AS order_id, o.amount_sen, o.sku, w.partner1, w.partner2, u.email FROM orders o JOIN weddings w ON w.id = o.wedding_id JOIN users u ON u.id = w.owner_user_id WHERE o.id = ?")
+        .bind(verified.orderId)
+        .first<{ order_id: string; amount_sen: number; sku: string; partner1: string; partner2: string; email: string }>();
+      if (info) await c.get("notifyAdmins")({
+        kind: "admin_payment", ref: info.order_id,
+        content: adminNoticeEmail({
+          kind: "admin_payment", title: `Bayaran diterima RM${(info.amount_sen / 100).toFixed(2)}: ${info.partner1} & ${info.partner2}`,
+          intro: "Bayaran dalam talian telah disahkan dan pakej sudah diaktifkan secara automatik. / An online payment was confirmed and the package was activated automatically.",
+          rows: [["Pasangan / Couple", `${info.partner1} & ${info.partner2}`], ["Akaun / Account", info.email], ["Jumlah / Amount", `RM${(info.amount_sen / 100).toFixed(2)}`], ["Pakej / Package", info.sku.replace(/^package:/, "")], ["Pesanan / Order", info.order_id]],
+          buttonUrl: `${c.env.PUBLIC_ORIGIN.replace(/\/$/, "")}/app/admin`, buttonLabel: "Buka panel admin"
+        })
+      });
+    }
     return c.json({ ok: true, result });
   });
 

@@ -10,6 +10,8 @@ import { requireUser, type AppEnv } from "../lib/session";
 import { randomSuffix, slugify } from "../lib/text";
 import { CreateEventSchema, CreateWeddingSchema, PatchWeddingSchema, readJson } from "../lib/validate";
 import { eventView, weddingView } from "../lib/views";
+import { adminNoticeEmail } from "../lib/emails";
+import { dateLabel } from "../../../shared/access";
 
 const MAX_WEDDINGS_PER_USER = 3;
 const HOUR = 3_600_000;
@@ -53,6 +55,16 @@ weddingRoutes.post("/", async (c) => {
       ]);
       if (inserted.meta.changes === 0) return c.json({ error: "wedding_limit" }, 403);
       const row = await db.prepare("SELECT * FROM weddings WHERE id = ?").bind(id).first<WeddingRow>();
+      // Warkah staff are told about every new (free) sign-up. Best effort: the couple's sign-up never waits on or fails because of it.
+      await c.get("notifyAdmins")({
+        kind: "admin_new_wedding", ref: id,
+        content: adminNoticeEmail({
+          kind: "admin_new_wedding", title: `Pendaftaran baharu (percuma): ${body.partner1} & ${body.partner2}`,
+          intro: "Satu pasangan baharu telah mendaftar dengan pakej Percuma. / A new couple has signed up on the free package.",
+          rows: [["Pasangan / Couple", `${body.partner1} & ${body.partner2}`], ["Akaun / Account", user.email], ["Tarikh majlis / Date", body.weddingDate ? dateLabel(body.weddingDate) : "-"], ["Tempat / Venue", body.venue || "-"], ["Pakej / Package", "Percuma"]],
+          buttonUrl: `${c.env.PUBLIC_ORIGIN.replace(/\/$/, "")}/app/admin`, buttonLabel: "Buka panel admin"
+        })
+      });
       return c.json({ wedding: weddingView(row!, await entitlementOf(db, id), []) }, 201);
     } catch (err) {
       if (String((err as Error).message).includes("weddings.slug")) {

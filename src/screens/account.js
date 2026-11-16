@@ -133,8 +133,10 @@ export function account({ go, path = [] }) {
     }
     if (disposed) return;
     context = {}; languageRefresh = () => home();
+    // Warkah staff get a plain button to the admin pages here, not only the entry in the account menu.
+    const adminButton = currentUser?.role === "admin" ? h("button", { type: "button", class: "btn light slim wk-admin-link", onclick: () => go("/app/admin") }, icon("lock"), t("Admin Warkah")) : null;
     if (!weddings.length) {
-      show(page(header(t("Majlis saya")), h("section", { class: "wk-owner-empty" }, h("img", { src: "/brand/seal.webp", alt: "", width: 64, height: 64 }), h("h2", { class: "wk-page-title" }, t("Belum ada majlis")), h("p", {}, t("Mulakan dengan satu majlis percuma dan kongsi pautan dengan tetamu.")), h("button", { class: "wk-btn-primary", type: "button", onclick: () => weddingForm() }, t("Cipta majlis percuma")), h("a", { class: "wk-link", href: "/demo?welcome", target: "_blank", rel: "noopener" }, t("Cuba demo"))))); return;
+      show(page(header(t("Majlis saya"), null, adminButton), h("section", { class: "wk-owner-empty" }, h("img", { src: "/brand/seal.webp", alt: "", width: 64, height: 64 }), h("h2", { class: "wk-page-title" }, t("Belum ada majlis")), h("p", {}, t("Mulakan dengan satu majlis percuma dan kongsi pautan dengan tetamu.")), h("button", { class: "wk-btn-primary", type: "button", onclick: () => weddingForm() }, t("Cipta majlis percuma")), h("a", { class: "wk-link", href: "/demo?welcome", target: "_blank", rel: "noopener" }, t("Cuba demo"))))); return;
     }
     const entries = weddings.flatMap((w) => (w.events || []).map((e) => ({ w, e })));
     let selected = new URLSearchParams(location.search).get("event");
@@ -160,7 +162,7 @@ export function account({ go, path = [] }) {
     };
 
     show(wide(page(
-      header(t("Majlis saya")),
+      header(t("Majlis saya"), null, adminButton),
       h("p", { class: "muted pad20" }, t("Pilih majlis untuk membuka dashboard, menyemak kenangan atau mengubah tetapan.")),
       created ? h("p", { class: "banner", role: "status" }, t("Majlis anda telah dicipta. Buka Persediaan untuk menyemak butiran, kelulusan dan kod QR.")) : null,
       notice ? h("p", { class: "muted pad20" }, notice) : null,
