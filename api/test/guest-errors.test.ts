@@ -232,3 +232,22 @@ describe("capacityView: what the choose screen says about room", () => {
     }
   });
 });
+
+describe("the upload schedule, as the guest meets it", () => {
+  it("turns the server's three new refusals into final, explained messages", () => {
+    const err = (code: string) => Object.assign(new Error(code), { code, status: 403 });
+    expect(uploadError(err("uploads_not_yet"))).toMatchObject({ final: true, kind: "uploadsNotYet", text: expect.stringMatching(/belum dibuka/) });
+    expect(uploadError(err("uploads_ended"))).toMatchObject({ final: true, kind: "uploadsEnded", text: expect.stringMatching(/telah tamat/) });
+    expect(uploadError(err("early_limit"))).toMatchObject({ final: true, kind: "earlyLimit", text: expect.stringMatching(/pada hari majlis/) });
+  });
+
+  it("says why the choose screen is off, and counts down the day-before places", () => {
+    expect(capacityView({ open: false, phase: "not_yet" })).toMatchObject({ closed: true, note: expect.stringMatching(/belum dibuka/) });
+    expect(capacityView({ open: false, phase: "ended" })).toMatchObject({ closed: true, note: expect.stringMatching(/telah tamat/) });
+    expect(capacityView({ open: false })).toMatchObject({ closed: true, note: expect.stringMatching(/menutup muat naik/) }); // the couple's switch
+    expect(capacityView({ open: true, phase: "early", earlyLeft: 4 })).toMatchObject({ label: expect.stringMatching(/sebelum hari majlis/), labelVars: { n: 4 } });
+    expect(capacityView({ open: true, phase: "early", earlyLeft: 0 })).toMatchObject({ allBlocked: true, photosBlocked: true });
+    // a free event with 2 places left in all: the smaller number is the one shown
+    expect(capacityView({ open: true, phase: "early", earlyLeft: 8, memoryCap: 3, memoriesLeft: 2 })).toMatchObject({ labelVars: { n: 2 } });
+  });
+});

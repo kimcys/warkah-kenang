@@ -78,7 +78,7 @@ const RULES: Record<Exclude<MemoryType, "message">, MediaRule> = {
 
 export type CreateError =
   | "invalid_input" | "file_required" | "file_not_allowed" | "unsupported_media" | "too_large"
-  | "not_in_package" | "photo_limit" | "memory_limit" | "event_full";
+  | "not_in_package" | "photo_limit" | "memory_limit" | "event_full" | "early_limit";
 /** `duplicate`: this send was already received, and `memory` is the one stored the first time. */
 export type CreateResult = { ok: true; memory: MemoryRow; duplicate?: boolean } | { ok: false; error: CreateError };
 
@@ -105,7 +105,7 @@ export async function createMemory(
   env: Cloudflare.Env,
   ctx: EventContext,
   form: FormData,
-  opts: { owner: boolean; now: number }
+  opts: { owner: boolean; now: number; earlyCap?: number | null }
 ): Promise<CreateResult> {
   const raw: Record<string, string> = {};
   for (const k of ["type", "name", "message", "frame", "prompt", "captions", "private", "clientId", "consentVersion"]) {
@@ -183,13 +183,14 @@ export async function createMemory(
           "SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?17, ?18, ?19, ?21 " +
           "WHERE (SELECT COUNT(*) FROM memories WHERE event_id = ?2) < ?15 " +
           "AND (?20 IS NULL OR (SELECT COUNT(*) FROM memories WHERE event_id = ?2) < ?20) " +
+          "AND (?22 IS NULL OR (SELECT COUNT(*) FROM memories WHERE event_id = ?2 AND source = 'guest') < ?22) " +
           "AND (?3 NOT IN ('photo', 'strip') OR ?16 IS NULL OR (SELECT COUNT(*) FROM memories WHERE event_id = ?2 AND type IN ('photo', 'strip') AND status != 'rejected') < ?16)"
       )
       .bind(
         id, ctx.event.id, type, f.name ?? "", f.message ?? "", f.frame ?? "", f.prompt ?? "", mediaKey, f.captions ?? null,
         status, isPrivate ? 1 : 0, opts.owner ? "couple" : "guest", opts.now, eventExpiresAt(ctx.event, ctx.wedding, ctx.ent.access_days),
         LIMITS.maxMemoriesPerEvent, isPhoto ? ctx.ent.photo_cap : null, f.clientId ?? null,
-        opts.owner ? null : f.consentVersion ?? null, opts.owner || !f.consentVersion ? null : opts.now, memoryCap, presentation ? JSON.stringify(presentation) : null
+        opts.owner ? null : f.consentVersion ?? null, opts.owner || !f.consentVersion ? null : opts.now, memoryCap, presentation ? JSON.stringify(presentation) : null, opts.owner ? null : opts.earlyCap ?? null
       )
       .run();
     if (res.meta.changes === 0) {
@@ -197,6 +198,10 @@ export async function createMemory(
       // The first copy can fill the last slot while this copy is uploading. Capacity must not hide that confirmed receipt.
       const stored = await existingMemory(env.DB, ctx.event.id, f.clientId);
       if (stored) return { ok: true, memory: stored, duplicate: true };
+      if (!opts.owner && opts.earlyCap != null) {
+        const early = await env.DB.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ? AND source = 'guest'").bind(ctx.event.id).first<{ n: number }>();
+        if ((early?.n ?? 0) >= opts.earlyCap) return { ok: false, error: "early_limit" };
+      }
       if (memoryCap !== null) {
         const used = await env.DB.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ?").bind(ctx.event.id).first<{n:number}>();
         if ((used?.n ?? 0) >= memoryCap) return { ok: false, error: "memory_limit" };

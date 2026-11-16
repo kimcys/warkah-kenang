@@ -23,6 +23,7 @@ import { readMine, mergeMine } from "../lib/mine.js";
 import { openPlayer } from "../lib/wall-player.js";
 import { openMemoryViewer } from "../lib/memory-viewer.js";
 import { quizCard } from "../lib/quiz-card.js";
+import { uploadsNotice, earlyNote } from "../lib/uploads-notice.js";
 
 const isPhoto = (m) => m.type === "photo" || m.type === "strip";
 const isClip = (m) => m.type === "video" || m.type === "boomerang";
@@ -294,7 +295,8 @@ export function wall({ event, slug, go, rerender, mount }) {
   const note = (kind, iconName, title, body, action) => h("div", { class: `hh-banner ${kind}`, role: "status" }, icon(iconName), h("span", { class: "msg" }, h("strong", {}, title), body ? h("span", {}, body) : null), action || null);
   const drawBanner = () => {
     banner.replaceChildren(
-      ...(!uploadsOpen ? [note("info", "lock", t("Muat naik ditutup"), t("Pengantin telah menutup muat naik. Anda masih boleh melihat dinding dan memberi reaksi."))] : []),
+      ...(!uploadsOpen ? [note("info", "lock", uploadsNotice(event).title, uploadsNotice(event).text)] : []),
+      ...(earlyNote(event) ? [note("info", "clock", t("Sehari sebelum majlis"), earlyNote(event))] : []),
       ...(failed && !loaded ? [note("err", "alert", t("Tidak dapat memuatkan kenangan"), t("Semak sambungan anda."), h("button", { type: "button", class: "hh-link", onclick: () => { failed = false; drawBanner(); load(); } }, t("Cuba lagi")))] : []),
       ...(refreshFailed && loaded ? [note("info", "alert", t("Tidak dapat menyemak kenangan baharu"), t("Dinding yang ada masih dipaparkan."), h("button", { type: "button", class: "hh-link", onclick: () => refresh() }, t("Cuba lagi")))] : []));
   };

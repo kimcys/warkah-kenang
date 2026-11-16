@@ -26,6 +26,7 @@ import { brandLock } from "../lib/brand.js";
 import { todayMyt } from "../lib/account-form.js";
 import { reducedMotion } from "../lib/motion.js";
 import { readSetup, browserSetupStorage, setupStatus, setupLinks } from "../lib/setup-progress.js";
+import { uploadsNotice } from "../lib/uploads-notice.js";
 
 // The couple's page. Demo store: open to anyone on this phone. Firebase store: Google sign-in; the Firestore rules
 // only let the emails in events/<slug>.owners read pending items, so anyone else who signs in is told so.
@@ -211,7 +212,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
       : phase === "after" ? t("{n} hari selepas majlis", { n: gapDays(event.date, today) }) : t("Majlis sedang berlangsung");
     const full = event.memoryCap != null && loaded && all.length >= event.memoryCap;
     const ended = Number.isFinite(at) && at <= Date.now();
-    const headline = ended ? t("Akses majlis telah tamat. Simpan kenangan anda.") : full ? t("Ruang kiriman percuma sudah penuh.") : event.uploadsOpen === false ? t("Muat naik tetamu ditutup.") : waiting ? t("{n} kenangan menunggu anda.", { n: waiting }) : t("Tiada kenangan menunggu kelulusan.");
+    const headline = ended ? t("Akses majlis telah tamat. Simpan kenangan anda.") : full ? t("Ruang kiriman percuma sudah penuh.") : event.uploadsOpen === false ? (uploadsNotice(event)?.kind === "off" ? t("Muat naik tetamu ditutup.") : uploadsNotice(event).title + ".") : waiting ? t("{n} kenangan menunggu anda.", { n: waiting }) : t("Tiada kenangan menunggu kelulusan.");
     const sub = waiting ? t("Luluskan untuk dipaparkan di dinding majlis. Kiriman yang menunggu belum boleh dilihat oleh tetamu lain.")
       : phase === "after" && closeDate ? t("Dinding ditutup pada {date}. Muat turun sebelum itu.", { date: closeDate }) : t("Kenangan baharu akan muncul di sini.");
     const recent = ok.filter((m) => (m.type === "photo" || m.type === "strip") && m.mediaUrl).slice(0, 3);
@@ -251,7 +252,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
         ended ? h("button", { class: "btn primary", onclick: () => { tab = "muat"; render(); } }, t("Muat turun kenangan")) : full ? h("button", { class: "btn primary", onclick: openPending }, t("Semak ruang kiriman")) : waiting ? h("button", { class: "btn primary", onclick: openPending }, t("Semak {n} kenangan", { n: waiting })) : null),
       slug === "demo" && at === null ? null : h("div", { class: `banner${left !== null && left <= 3 ? " warn" : ""}` }, h("span", {}, at === null ? t("Majlis demo: tidak tamat tempoh") : t("Dinding aktif sehingga {date}", { date: closeDate })), at === null ? null : h("b", {}, t("{n} hari lagi", { n: left }))),
       event.uploadsOpen === false && at !== null && Date.now() <= at
-        ? h("div", { class: "banner warn" }, h("span", {}, t("Muat naik ditutup. Tetamu tidak boleh menghantar kenangan baharu.")), h("a", { class: "link", href: "#", onclick: (e) => { e.preventDefault(); tab = "tetapan"; render(); window.scrollTo(0, 0); } }, t("Buka tetapan")))
+        ? h("div", { class: "banner warn" }, h("span", {}, uploadsNotice(event)?.kind === "off" ? t("Muat naik ditutup. Tetamu tidak boleh menghantar kenangan baharu.") : `${uploadsNotice(event).title}. ${uploadsNotice(event).text}`), h("a", { class: "link", href: "#", onclick: (e) => { e.preventDefault(); tab = "tetapan"; render(); window.scrollTo(0, 0); } }, t("Buka tetapan")))
         : null,
       readiness(true),
       h("div", { class: "db-grid" }, waitPanel, tvPanel),
@@ -949,7 +950,8 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
       button.disabled = busy || expired || !supported; button.classList.toggle("danger", open);
     }
     draw();
-    return h("div", { class: "settings-upload-access" }, h("div", {}, h("h3", {}, t("Muat naik tetamu")), description), button, status);
+    const schedule = slug === "demo" ? null : h("p", { class: "muted" }, t("Tetamu boleh menghantar kenangan dari sehari sebelum majlis (paling banyak {n} kiriman hari itu), pada hari majlis tanpa had, dan sehingga dua hari selepas majlis. Selepas itu muat naik ditutup.", { n: event.uploadsEarlyCap ?? 10 }));
+    return h("div", { class: "settings-upload-access" }, h("div", {}, h("h3", {}, t("Muat naik tetamu")), description, schedule), button, status);
   }
 
   function submissionSummary() {

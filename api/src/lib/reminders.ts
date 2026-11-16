@@ -1,6 +1,8 @@
 import { dateLabel, myDate } from "../../../shared/access";
 import type { EmailSender } from "./email";
-import { expiryReminderEmail, type ReminderStage } from "./emails";
+import { expiryReminderEmail, uploadsClosingEmail, type ReminderStage } from "./emails";
+import { UPLOAD_WINDOW } from "../../../shared/access";
+import { eventExpiresAt } from "./views";
 import type { EntitlementRow, EventRow, WeddingRow } from "./rows";
 
 const DAY = 86_400_000;
@@ -92,4 +94,51 @@ async function claimLog(env: Cloudflare.Env, userId: string, kind: string, event
     .bind(id, userId, kind, eventId, providerId, now)
     .run();
   return res.meta.changes === 0 ? null : id;
+}
+
+/**
+ * Emails the couple the morning of the last day guests can upload (see UPLOAD_WINDOW): it closes tonight. It does not depend on there being
+ * memories (a couple with an empty wall needs it most), only on uploads being switched on and the event having a date. Once per event.
+ */
+export async function sendUploadClosingReminders(env: Cloudflare.Env, sender: EmailSender, now: number): Promise<ReminderResult> {
+  const out: ReminderResult = { sent: 0, skipped: 0, failed: 0 };
+  const lastDay = myDate(now - UPLOAD_WINDOW.daysAfter * DAY); // events whose majlis day is this many days ago close tonight
+  const rows = await env.DB
+    .prepare(
+      "SELECT e.*, w.partner1 AS w_p1, w.partner2 AS w_p2, w.owner_user_id AS w_owner, w.wedding_date AS w_date, w.created_at AS w_created, w.id AS w_id, ent.access_days AS ent_days, ent.package AS ent_package " +
+        "FROM events e JOIN weddings w ON w.id = e.wedding_id JOIN entitlements ent ON ent.wedding_id = w.id " +
+        "WHERE e.deleted_at IS NULL AND e.accepting_uploads = 1 AND COALESCE(date(e.starts_at / 1000 + 28800, 'unixepoch'), w.wedding_date) = ?"
+    )
+    .bind(lastDay)
+    .all<EventRow & { w_p1: string; w_p2: string; w_owner: string; w_date: string | null; w_created: number; w_id: string; ent_days: number; ent_package: string }>();
+
+  for (const r of rows.results) {
+    const keptUntil = eventExpiresAt(r, { wedding_date: r.w_date, created_at: r.w_created } as WeddingRow, r.ent_days);
+    if (now > keptUntil) { out.skipped++; continue; }
+    const owner = await env.DB.prepare("SELECT id, email FROM users WHERE id = ?").bind(r.w_owner).first<{ id: string; email: string }>();
+    if (!owner) { out.skipped++; continue; }
+    const claim = await claimLog(env, owner.id, "uploads_closing", r.id, now);
+    if (!claim) { out.skipped++; continue; }
+    const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ? AND status != 'rejected'").bind(r.id).first<{ n: number }>();
+    const origin = env.PUBLIC_ORIGIN.replace(/\/$/, "");
+    const message = uploadsClosingEmail({
+      names: `${r.w_p1} & ${r.w_p2}`,
+      eventName: r.name,
+      closesOn: dateLabel(myDate(now)), // it closes tonight
+      keptUntil: dateLabel(myDate(keptUntil)),
+      memories: count?.n ?? 0,
+      dashboardUrl: `${origin}/${r.slug}/admin`,
+      guestUrl: `${origin}/${r.slug}`
+    });
+    try {
+      const sent = await sender.send({ to: owner.email, ...message }, { idempotencyKey: `uploads-closing-${r.id}` });
+      await env.DB.prepare("UPDATE email_log SET provider_id = ? WHERE id = ?").bind(sent.id, claim).run();
+      out.sent++;
+    } catch (err) {
+      await env.DB.prepare("DELETE FROM email_log WHERE id = ?").bind(claim).run(); // tomorrow's run is too late to say "tonight", but it is retried today if the job runs again
+      console.error("uploads closing reminder failed", r.id, (err as Error).message);
+      out.failed++;
+    }
+  }
+  return out;
 }

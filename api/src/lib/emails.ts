@@ -170,3 +170,53 @@ export function expiryReminderEmail(r: ExpiryReminder): Content {
   );
   return { subject: copy.subject, text, html, tags: [{ name: "kind", value: copy.kind }] };
 }
+
+export interface UploadsClosing {
+  names: string;
+  eventName: string;
+  /** DD.MM.YYYY: the last day guests can upload (it closes at midnight that night). */
+  closesOn: string;
+  /** DD.MM.YYYY: when everything is deleted. */
+  keptUntil: string;
+  memories: number;
+  dashboardUrl: string;
+  /** The page guests open from the QR code, so the couple can pass it on once more. */
+  guestUrl: string;
+}
+
+/** To the couple, the morning of the last day guests can upload: it closes tonight, and what happens to the memories after that. */
+export function uploadsClosingEmail(r: UploadsClosing): Content {
+  const names = oneLine(r.names);
+  const event = oneLine(r.eventName);
+  const count = r.memories === 1 ? "1 kenangan" : `${r.memories} kenangan`;
+  const en = r.memories === 1 ? "1 memory" : `${r.memories} memories`;
+  const subject = `Muat naik tetamu ${names} ditutup malam ini`;
+  const bm = `Hari ini hari terakhir tetamu boleh menghantar kenangan untuk ${event}. Muat naik ditutup malam ini, 11:59 malam (${r.closesOn}). Setakat ini ada ${count}.`;
+  const bm2 = `Selepas itu dinding dan kenangan anda masih boleh dilihat dan dimuat turun sehingga ${r.keptUntil}, kemudian dipadam secara kekal.`;
+  const en1 = `Today is the last day guests can send memories for ${event}. Uploads close tonight at 11:59 pm (${r.closesOn}). So far there are ${en}.`;
+  const en2 = `After that, the wall and your memories can still be viewed and downloaded until ${r.keptUntil}, then they are deleted permanently.`;
+  const text =
+    `${subject}.\n\n${bm}\n${bm2}\n\n` +
+    `Hantar pautan tetamu sekali lagi jika perlu:\n${r.guestUrl}\n\nBuka dashboard anda:\n${r.dashboardUrl}\n\n---\n` +
+    `${en1}\n${en2}\nGuest link (share it once more if you like):\n${r.guestUrl}\nYour dashboard:\n${r.dashboardUrl}\n`;
+  const html = layout(
+    `Muat naik tetamu ditutup malam ini (${r.closesOn}).`,
+    heading("Muat naik tetamu ditutup malam ini") +
+      para("Salam sejahtera,") +
+      para(escapeHtml(bm).replace(/\(([^)]*)\)/, "(<strong>$1</strong>)")) +
+      para(escapeHtml(bm2)) +
+      facts([
+        ["Pasangan / Couple", escapeHtml(names)],
+        ["Majlis / Event", escapeHtml(event)],
+        ["Muat naik ditutup / Uploads close", `${escapeHtml(r.closesOn)}, 11:59 pm`],
+        ["Disimpan hingga / Kept until", escapeHtml(r.keptUntil)],
+        ["Kenangan / Memories", escapeHtml(count)]
+      ]) +
+      cta(r.dashboardUrl, "Buka dashboard anda", true) +
+      small(`Pautan tetamu: <a href="${escapeHtml(r.guestUrl)}" style="color:${MAROON}">${escapeHtml(r.guestUrl.replace(/^https?:\/\//, ""))}</a>`) +
+      rule +
+      label("In English") +
+      para(`${escapeHtml(en1)} ${escapeHtml(en2)}`, "font-size:14px;line-height:22px;")
+  );
+  return { subject, text, html, tags: [{ name: "kind", value: "uploads_closing" }] };
+}

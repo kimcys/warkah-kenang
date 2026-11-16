@@ -11,6 +11,7 @@ import { reducedMotion } from "../lib/motion.js";
 import { creditNode } from "../lib/credit.js";
 import { soundSwitch, play } from "../lib/sound.js";
 import { quizCard } from "../lib/quiz-card.js";
+import { uploadsNotice, earlyNote } from "../lib/uploads-notice.js";
 import { heroOpen } from "../lib/hero-open.js";
 import { laptopComposer } from "../lib/laptop-composer.js";
 
@@ -86,7 +87,8 @@ export function landing({ event, slug, go, rerender }) {
     recoveryLink({ slug, go }),
     closed ? null : h("a", { class: "btn light gl-browse", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, icon("images"), t("Lihat kenangan tetamu")),
     h("p", { class: "gl-browse-note" }, t(slug === "demo" ? "Cuba lihat kenangan contoh atau hantar kenangan anda sendiri." : "Kenangan yang diluluskan pengantin boleh dilihat oleh semua tetamu."), " ", t("Ketik gambar untuk lihat. Guna anak panah untuk gambar seterusnya, tanpa tayangan automatik.")),
-    closed ? h("div", { class: "gl-note" }, icon("lock"), h("span", {}, t("Pengantin telah menutup muat naik. Anda masih boleh melihat dinding dan memberi reaksi."))) : null,
+    closed ? h("div", { class: "gl-note" }, icon("lock"), h("span", {}, uploadsNotice(event)?.text || "")) : null,
+    earlyNote(event) ? h("div", { class: "gl-note" }, icon("clock"), h("span", {}, earlyNote(event))) : null,
     recent,
     hasQuiz ? quizCard({ event, count: hasQuiz, go: () => go(`/${slug}/quiz`) }) : null, tag);
 

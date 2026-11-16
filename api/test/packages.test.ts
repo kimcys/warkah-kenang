@@ -85,10 +85,12 @@ describe("what a couple sees", () => {
     expect(a.expiresAt).toBe(akad.event.expiresAt);
     expect(r.expiresAt).toBe(reception.event.expiresAt);
 
-    // Once the first event has ended, only the first closes; the second is still open.
+    // Once the first event has ended, only the first closes; the second has its own window, which has not opened yet (months away).
     h.clock.now = a.expiresAt + 1;
-    expect((await h.json(await h.call("GET", `/api/e/${akad.event.slug}`))).event.uploadsOpen).toBe(false);
-    expect((await h.json(await h.call("GET", `/api/e/${reception.event.slug}`))).event.uploadsOpen).toBe(true);
+    expect((await h.json(await h.call("GET", `/api/e/${akad.event.slug}`))).event).toMatchObject({ uploadsOpen: false, uploadsPhase: "ended" });
+    const second = (await h.json(await h.call("GET", `/api/e/${reception.event.slug}`))).event;
+    expect(second).toMatchObject({ uploadsOpen: false, uploadsPhase: "not_yet" });
+    expect(second.expiresAt).toBeGreaterThan(h.clock.now);
   });
 
   it("still gives each event its own window when the two are only a few days apart", async () => {

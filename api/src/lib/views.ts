@@ -2,7 +2,7 @@ import { PACKAGES, isPackageId, memoryCapFor } from "../../../shared/packages";
 import { coverUrl, frameOverlayUrl } from "./cover";
 import { effectiveFrames } from "../../../shared/frames";
 import { DEFAULT_THEME } from "../../../shared/themes";
-import { accessExpiresAt, dateLabel, myDate } from "../../../shared/access";
+import { UPLOAD_WINDOW, accessExpiresAt, dateLabel, myDate, uploadWindow } from "../../../shared/access";
 import { DEFAULT_SETTINGS, type EntitlementRow, type EventRow, type WeddingRow } from "./rows";
 
 /** A stored theme may be incomplete (an old row, a hand-made one): fill the gaps from the default so the guest page is never colourless. */
@@ -35,6 +35,8 @@ export const entitlementView = (e: EntitlementRow | null) =>
  * a wedding with two events months apart gets two separate windows instead of one shared one. An event with no date of its
  * own falls back to the wedding date, then to the day it was created.
  */
+export const eventDate = (e: EventRow, w: WeddingRow): string | null => (e.starts_at ? myDate(e.starts_at) : w.wedding_date) || null;
+
 export function eventExpiresAt(e: EventRow, w: WeddingRow, accessDays: number): number {
   const date = e.starts_at ? myDate(e.starts_at) : w.wedding_date;
   return date ? accessExpiresAt(date, accessDays) : e.created_at + accessDays * 86_400_000;
@@ -83,6 +85,7 @@ const FEATURE_DEFAULTS = { filters: true, stickers: true, nameOnPhoto: true, rea
 export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, now: number) {
   const date = e.starts_at ? myDate(e.starts_at) : w.wedding_date;
   const expiresAt = eventExpiresAt(e, w, ent.access_days);
+  const uploads = uploadWindow(date || null, now);
   const settings = { ...DEFAULT_SETTINGS, ...parse<Record<string, unknown>>(e.settings_json, {}) };
   const flags = parse<Record<string, boolean>>(ent.flags_json, {});
   return {
@@ -97,7 +100,12 @@ export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, no
     package: ent.package,
     accessDays: ent.access_days,
     expiresAt,
-    uploadsOpen: e.accepting_uploads === 1 && now <= expiresAt,
+    uploadsOpen: e.accepting_uploads === 1 && now <= expiresAt && (uploads.phase === "early" || uploads.phase === "open"),
+    // Why uploads are closed or limited, for the guest screens: "not_yet" | "early" | "open" | "ended", the dates (DD.MM.YYYY), and the early ceiling.
+    uploadsPhase: uploads.phase,
+    uploadsOpensOn: uploads.opensAt === null ? null : dateLabel(myDate(uploads.opensAt)),
+    uploadsClosesOn: uploads.closesAt === null ? null : dateLabel(myDate(uploads.closesAt)),
+    uploadsEarlyCap: UPLOAD_WINDOW.earlyCap,
     theme: themeOf(w.theme_json),
     frames: ["polaroid", "strip-cream", "strip-sage", "themed"], // the older field, ignored by the app; see frameIds
     // "custom" is the couple's own overlay: only offered while they have one uploaded

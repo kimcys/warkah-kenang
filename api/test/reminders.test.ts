@@ -250,7 +250,7 @@ describe("the Worker's scheduled handler (what Cloudflare's cron actually calls)
       await worker.scheduled(createScheduledController({ scheduledTime, cron: "0 20 * * *" }), { ...env, EMAIL_MODE: "fake" }, ctx);
       await waitOnExecutionContext(ctx);
     };
-    const reminderLines = () => log.mock.calls.map((c) => String(c[0])).filter((line) => line.includes("[fake email]") && line.includes(`to=${owner}`));
+    const reminderLines = () => log.mock.calls.map((c) => String(c[0])).filter((line) => line.includes("[fake email]") && line.includes(`to=${owner}`) && line.includes("ditutup pada"));
 
     await fire(closes - DAY);
     expect(reminderLines()).toHaveLength(1);

@@ -12,6 +12,7 @@ import { readJson } from "../lib/validate";
 
 const MINUTE = 60_000;
 const CREATE_STATUS: Record<CreateError, 400 | 403 | 413 | 415> = {
+  early_limit: 403,
   invalid_input: 400, file_required: 400, file_not_allowed: 400, unsupported_media: 415, too_large: 413,
   not_in_package: 403, photo_limit: 403, memory_limit: 403, event_full: 403
 };
@@ -56,8 +57,9 @@ guestMemoryRoutes.post("/e/:slug/memories", async (c) => {
   const stored = await existingMemory(db, ctx.event.id, form.get("clientId"));
   if (stored) return c.json({ memory: memoryView(stored, ctx.event.slug), duplicate: true, ...(win.expired ? { eventClosed: true } : {}) }, 200);
   if (win.expired) return c.json({ error: "expired" }, 410);
-  if (!win.open) return c.json({ error: "uploads_closed" }, 403);
-  const result = await createMemory(c.env, ctx, form, { owner: false, now });
+  // Why it is closed decides what the guest is told: the couple switched it off, it has not opened yet, or the schedule has ended.
+  if (!win.open) return c.json({ error: ctx.event.accepting_uploads !== 1 ? "uploads_closed" : win.phase === "not_yet" ? "uploads_not_yet" : win.phase === "ended" ? "uploads_ended" : "uploads_closed" }, 403);
+  const result = await createMemory(c.env, ctx, form, { owner: false, now, earlyCap: win.earlyCap });
   if (!result.ok) return c.json({ error: result.error }, CREATE_STATUS[result.error]);
   return c.json({ memory: memoryView(result.memory, ctx.event.slug), ...(result.duplicate ? { duplicate: true } : {}) }, result.duplicate ? 200 : 201);
 });
@@ -90,8 +92,13 @@ guestMemoryRoutes.get("/e/:slug/capacity", async (c) => {
     const used = await db.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ?").bind(ctx.event.id).first<{n:number}>();
     memoriesLeft = Math.max(0, memoryCap - (used?.n ?? 0));
   }
+  let earlyLeft: number | null = null;
+  if (win.earlyCap !== null) {
+    const used = await db.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ? AND source = 'guest'").bind(ctx.event.id).first<{ n: number }>();
+    earlyLeft = Math.max(0, win.earlyCap - (used?.n ?? 0));
+  }
   c.header("Cache-Control", "public, max-age=2, s-maxage=2"); // fresh enough to be useful, cheap enough for a crowd
-  return c.json({ open: win.open, photoCap: cap, photosLeft, ...(memoryCap !== null ? { memoryCap, memoriesLeft } : {}) });
+  return c.json({ open: win.open, phase: win.phase, ...(earlyLeft !== null ? { earlyLeft } : {}), photoCap: cap, photosLeft, ...(memoryCap !== null ? { memoryCap, memoriesLeft } : {}) });
 });
 
 /** A memory guests may interact with: approved, not private, in an event still inside its window. */

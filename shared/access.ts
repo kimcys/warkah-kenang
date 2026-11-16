@@ -14,3 +14,22 @@ export function dateLabel(ymd: string): string {
   const [y, m, d] = ymd.split("-");
   return `${d}.${m}.${y}`;
 }
+
+/**
+ * When guests may upload, relative to the majlis day (Malaysia time): the day before with a small ceiling, the day itself and the two
+ * days after without one. Outside that the wall stays viewable (until the package's access window ends) but nothing new is accepted.
+ * The couple's own uploads are not bound by this. Change the numbers here and everything (server, guest app, emails) follows.
+ */
+export const UPLOAD_WINDOW = { daysBefore: 1, earlyCap: 10, daysAfter: 2 } as const;
+
+export type UploadPhase = "not_yet" | "early" | "open" | "ended";
+
+/** The phase at `now` for an event on `dateYmd`. An event with no date has no schedule and is always "open". */
+export function uploadWindow(dateYmd: string | null, now: number): { phase: UploadPhase; opensAt: number | null; closesAt: number | null } {
+  if (!dateYmd) return { phase: "open", opensAt: null, closesAt: null };
+  const day = Date.parse(`${dateYmd}T00:00:00+08:00`);
+  const opensAt = day - UPLOAD_WINDOW.daysBefore * DAY;
+  const closesAt = Date.parse(`${dateYmd}T23:59:59+08:00`) + UPLOAD_WINDOW.daysAfter * DAY;
+  const phase: UploadPhase = now < opensAt ? "not_yet" : now < day ? "early" : now <= closesAt ? "open" : "ended";
+  return { phase, opensAt, closesAt };
+}

@@ -135,6 +135,13 @@ Hosting, email and payment details are in `docs/HOSTING.md`, `docs/EMAIL.md`, `d
 **Approval.** Guests can only add memories as pending. The wall shows approved ones, and the couple decides. The couple can also
 approve automatically for written messages or for everything. Memories added by the couple are approved at once.
 
+**When guests can upload.** Counted from the majlis day in Malaysia time: the **day before**, guests can send at most 10 memories in all
+(`earlyCap`); on the **majlis day** and the **two days after** there is no limit beyond the package; after that uploads are closed (guests
+can still view the wall and react until the access window ends, 3 days for Percuma and 14 for Premium). An event with no date has no
+schedule. The couple's own uploads are not bound by it, and the couple can still switch guest uploads off at any time. The numbers live in
+`UPLOAD_WINDOW` in `shared/access.ts`. Emails to the owner: the morning after the event (how many days they have), a week before deletion
+(Premium), in the last days, and the morning of the last upload day ("uploads close tonight").
+
 **Free event allowance.** A free event keeps 3 memories in total, shared by all guests and all types (photo, strip, text, voice, video,
 boomerang). Pending, approved, hidden and private memories all count; comments, reactions, cover photos and custom frames do not.
 Deleting a memory frees a place, and a retry with the same client ID never uses a second place. After a free event's access period ends,

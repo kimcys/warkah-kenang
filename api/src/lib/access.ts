@@ -16,7 +16,8 @@ export async function ownedEvent(db: D1Database, user: SessionUser, id: string):
 }
 
 import type { EntitlementRow } from "./rows";
-import { eventExpiresAt } from "./views";
+import { UPLOAD_WINDOW, uploadWindow } from "../../../shared/access";
+import { eventDate, eventExpiresAt } from "./views";
 
 export interface EventContext {
   event: EventRow;
@@ -45,5 +46,14 @@ export async function contextById(db: D1Database, eventId: string): Promise<Even
 export function windowState(ctx: EventContext, now: number) {
   const expiresAt = eventExpiresAt(ctx.event, ctx.wedding, ctx.ent.access_days);
   const expired = now > expiresAt;
-  return { expiresAt, expired, open: ctx.event.accepting_uploads === 1 && !expired };
+  // The guest schedule (shared/access.ts): the day before the majlis with a small ceiling, then the day itself and two days after. `open`
+  // is whether a guest may upload right now; the couple's own uploads only look at `expired`.
+  const { phase } = uploadWindow(eventDate(ctx.event, ctx.wedding), now);
+  const scheduled = phase === "early" || phase === "open";
+  return {
+    expiresAt, expired, phase,
+    open: ctx.event.accepting_uploads === 1 && !expired && scheduled,
+    /** The ceiling on guest memories while the phase is "early"; null otherwise. */
+    earlyCap: phase === "early" ? UPLOAD_WINDOW.earlyCap : null
+  };
 }

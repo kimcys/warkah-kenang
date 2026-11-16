@@ -17,7 +17,7 @@ const photo = (h: H, slug: string) => h.upload(`/api/e/${slug}/memories`, { type
 describe("the shared free-event allowance", () => {
   it("counts three mixed memories and refuses a fourth of any type", async () => {
     const h = harness(), { ev } = await event(h);
-    expect(await capacity(h, ev.slug)).toEqual({ open: true, photoCap: null, photosLeft: null, memoryCap: 3, memoriesLeft: 3 });
+    expect(await capacity(h, ev.slug)).toEqual({ open: true, phase: "open", photoCap: null, photosLeft: null, memoryCap: 3, memoriesLeft: 3 });
     await photo(h, ev.slug);
     await h.upload(`/api/e/${ev.slug}/memories`, { type: "message", message: "hi" }, null);
     await h.upload(`/api/e/${ev.slug}/memories`, { type: "voice", name: "A", private: "1" }, ogg());
@@ -39,7 +39,7 @@ describe("the shared free-event allowance", () => {
   });
   it("keeps the paid response compatible and without a package cap", async () => {
     const h = harness(), { ev } = await event(h, "foto");
-    expect(await capacity(h, ev.slug)).toEqual({ open: true, photoCap: null, photosLeft: null });
+    expect(await capacity(h, ev.slug)).toEqual({ open: true, phase: "open", photoCap: null, photosLeft: null });
   });
   it("reports the upload switch and expiry independently of the allowance", async () => {
     const h = harness(), { cookie, ev } = await event(h);

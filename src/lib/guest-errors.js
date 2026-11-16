@@ -10,6 +10,11 @@ const MSG = {
   busy: "Terlalu ramai menghantar serentak. Sila cuba lagi selepas seminit.",
   wallClosed: "Dinding majlis ini sudah ditutup, jadi kenangan baharu tidak lagi diterima.",
   uploadsClosed: "Pasangan telah menutup muat naik buat masa ini.",
+  uploadsNotYet: "Muat naik belum dibuka. Ia dibuka sehari sebelum majlis.",
+  uploadsEnded: "Tempoh muat naik majlis ini telah tamat.",
+  earlyLimit: "Sehari sebelum majlis hanya sedikit kiriman diterima. Sila hantar semula pada hari majlis.",
+  earlyLimitShort: "Had sebelum hari majlis dicapai",
+  earlyLeft: "Baki {n} kiriman sebelum hari majlis",
   memoryLimit: "Had kiriman majlis percuma telah dicapai. Anda masih boleh melihat kenangan, memberi reaksi dan komen.",
   memoriesLeft: "Baki {n} kiriman keseluruhan",
   memoryLimitShort: "Had kiriman percuma dicapai",
@@ -50,6 +55,9 @@ function reason(err) {
   if (code === "slow_down" || code === "rate_limited" || status === 429) return "busy";
   if (code === "expired" || status === 410) return "wallClosed";
   if (code === "uploads_closed") return "uploadsClosed";
+  if (code === "uploads_not_yet") return "uploadsNotYet";
+  if (code === "uploads_ended") return "uploadsEnded";
+  if (code === "early_limit") return "earlyLimit";
   if (code === "memory_limit") return "memoryLimit";
   if (code === "photo_limit") return "photoLimit";
   if (code === "event_full") return "wallFull";
@@ -64,12 +72,12 @@ function reason(err) {
 }
 
 /** Reasons where sending again cannot work, so the screen keeps the explanation and switches the button off. */
-const FINAL = new Set(["wallClosed", "uploadsClosed", "photoLimit", "memoryLimit", "wallFull", "notInPackage", "notFound", "authorization", "tooLarge", "unsupported", "incomplete"]);
+const FINAL = new Set(["wallClosed", "uploadsClosed", "uploadsNotYet", "uploadsEnded", "earlyLimit", "photoLimit", "memoryLimit", "wallFull", "notInPackage", "notFound", "authorization", "tooLarge", "unsupported", "incomplete"]);
 
 /** For a memory that failed to send: { text, final, kind }. `final` means trying again is pointless; `kind` is the reason in one word. */
 export function uploadError(err) {
   const r = reason(err);
-  const text = { memoryLimit: MSG.memoryLimit, network: MSG.network, busy: MSG.busy, wallClosed: MSG.wallClosed, uploadsClosed: MSG.uploadsClosed, photoLimit: MSG.photoLimit,
+  const text = { memoryLimit: MSG.memoryLimit, network: MSG.network, busy: MSG.busy, wallClosed: MSG.wallClosed, uploadsClosed: MSG.uploadsClosed, uploadsNotYet: MSG.uploadsNotYet, uploadsEnded: MSG.uploadsEnded, earlyLimit: MSG.earlyLimit, photoLimit: MSG.photoLimit,
     wallFull: MSG.wallFull, notInPackage: MSG.notInPackage, tooLarge: MSG.tooLarge, unsupported: MSG.unsupported, notFound: MSG.notFound,
     incomplete: MSG.incomplete, authorization: MSG.authorization, server: MSG.server }[r] ?? MSG.sendFailed;
   return { text, final: FINAL.has(r), kind: r };
@@ -101,7 +109,12 @@ export function reactionError(err) {
 export function capacityView(cap) {
   const none = { closed: false, photosBlocked: false, label: "", labelVars: {}, note: "" };
   if (!cap) return none;
-  if (cap.open === false) return { ...none, closed: true, photosBlocked: true, note: MSG.uploadsClosed };
+  if (cap.open === false) return { ...none, closed: true, photosBlocked: true, note: cap.phase === "not_yet" ? MSG.uploadsNotYet : cap.phase === "ended" ? MSG.uploadsEnded : MSG.uploadsClosed };
+  // The day before the majlis only a few memories are accepted in all. Whichever runs out first is what the guest is told.
+  if (typeof cap.earlyLeft === "number" && cap.earlyLeft <= (typeof cap.memoriesLeft === "number" ? cap.memoriesLeft : Infinity)) {
+    if (cap.earlyLeft <= 0) return { ...none, allBlocked: true, photosBlocked: true, label: MSG.earlyLimitShort, note: MSG.earlyLimit };
+    return { ...none, label: MSG.earlyLeft, labelVars: { n: cap.earlyLeft } };
+  }
   if (typeof cap.memoriesLeft === "number") {
     if (cap.memoriesLeft <= 0) return { ...none, allBlocked: true, photosBlocked: true, label: MSG.memoryLimitShort, note: MSG.memoryLimit };
     return { ...none, label: MSG.memoriesLeft, labelVars: { n: cap.memoriesLeft } };
