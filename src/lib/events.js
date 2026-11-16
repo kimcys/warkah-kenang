@@ -92,7 +92,7 @@ export function applyTheme(event) {
 }
 
 const FEATURE_DEFAULTS = { filters: true, stickers: true, nameOnPhoto: true, reactions: true, prompts: true, share: true, slideshow: true };
-// Package limits: every feature (video 15 s, 3-photo strips, boomerang, ZIP, highlight reel) is in both paid packages; they differ only in the number of events.
+// Package limits: every feature (video 30 s, 3-photo strips, boomerang, ZIP, highlight reel) is in both paid packages; they differ only in the number of events.
 // An event can still override any of them in `features`. Switching video on or off by hand still carries boomerang with it, as before.
 export const feature = (event, name) => ({ ...FEATURE_DEFAULTS, ...packageFeatures(event) })[name];
 

@@ -134,7 +134,7 @@ Money path (Phone A, then the admin):
 - [ ] Search finds the couple by part of their email, by their link, and by their wedding ID.
 - [ ] **Aktifkan Kenang Warkah** is pre-filled with **79**. The confirmation dialog works on a phone; after confirming, the card shows the new package.
 - [ ] The couple's phone shows **Kenang Warkah**; **Naik taraf pakej** now offers only **Penuh**, at **RM70** "beza harga (harga penuh RM149)".
-- [ ] **Video (mid package):** on Phone B record a 15-second video, add a caption, send, approve it on Phone A.
+- [ ] **Video (mid package):** on Phone B record a 30-second video, add a caption, send, approve it on Phone A.
   - [ ] It plays on the phone that recorded it, **and on the other phone** (record on Android and play on iPhone, then the reverse). **Report any that will not play.**
   - [ ] There is **no Boomerang** tile yet.
 - [ ] **Aktifkan Kenang Warkah Penuh** (amount 70): a **Boomerang** tile appears for the guest (the 3-photo strip is already there on Kenang Warkah); the dashboard's **Muat turun** has the ZIP and the highlight video. Try the highlight video on the phone: it records in real time and needs the screen kept on.

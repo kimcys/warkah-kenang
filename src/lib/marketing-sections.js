@@ -42,7 +42,7 @@ export function formatExplorer({ state = marketingPreviewState } = {}) {
     photo:["Foto", "Gambar, bingkai pilihan dan kapsyen anda, dalam satu kenangan."],
     strip:["Jalur gambar", "Gabungkan 1 hingga 6 foto. Satu jalur dikira sebagai satu kenangan."],
     boomerang:["Boomerang", "Rakam gerakan pendek yang berulang ke depan dan ke belakang."],
-    video:["Video", "Rakam ucapan atau suasana majlis, sehingga 15 saat."],
+    video:["Video", "Rakam ucapan atau suasana majlis, sehingga 30 saat."],
     message:["Ucapan", "Sampaikan doa atau kata-kata anda pada kad ucapan."],
     voice:["Nota suara", "Simpan suara dan ucapan anda, sehingga 60 saat."]
   };

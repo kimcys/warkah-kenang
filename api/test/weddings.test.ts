@@ -198,7 +198,7 @@ describe("public event config", () => {
       dateLabel: "12.12.2026",
       package: "preview",
       voiceMaxSeconds: 60,
-      videoMaxSeconds: 15,
+      videoMaxSeconds: 30,
       photoCap: null, memoryCap: 3,
       eventCode: event.eventCode,
       thanks: "",
@@ -224,7 +224,7 @@ describe("public event config", () => {
     const { event, wedding } = await setup(h);
     await grantPackage(env.DB, wedding.id, "foto", h.clock.now);
     const cfg = (await h.json(await h.call("GET", `/api/e/${event.slug}`))).event;
-    expect(cfg).toMatchObject({ package: "foto", videoMaxSeconds: 15, voiceMaxSeconds: 60, photoCap: null, features: { video: true, zip: true, strip3: true, reel: true } });
+    expect(cfg).toMatchObject({ package: "foto", videoMaxSeconds: 30, voiceMaxSeconds: 60, photoCap: null, features: { video: true, zip: true, strip3: true, reel: true } });
   });
 
   it("404s for unknown and deleted events", async () => {

@@ -37,8 +37,8 @@ export interface PackageDef {
 const all: PackageFlags = { zip: true, strip3: true, video: true, reel: true, boomerang: true };
 
 export const PACKAGES: Record<PackageId, PackageDef> = {
-  preview: { id: "preview", label: "Percuma", priceSen: 0, availableForSale: true, compareAtPriceSen: null, eventSlots: 1, photoCap: null, memoryCap: 3, videoMaxS: 15, voiceMaxS: 60, framesCap: null, accessDays: 3, flags: all },
-  foto: { id: "foto", label: "Warkah Premium", priceSen: 7900, availableForSale: true, compareAtPriceSen: 9900, eventSlots: 1, photoCap: null, memoryCap: null, videoMaxS: 15, voiceMaxS: 60, framesCap: null, accessDays: 14, flags: all },
+  preview: { id: "preview", label: "Percuma", priceSen: 0, availableForSale: true, compareAtPriceSen: null, eventSlots: 1, photoCap: null, memoryCap: 3, videoMaxS: 30, voiceMaxS: 60, framesCap: null, accessDays: 3, flags: all },
+  foto: { id: "foto", label: "Warkah Premium", priceSen: 7900, availableForSale: true, compareAtPriceSen: 9900, eventSlots: 1, photoCap: null, memoryCap: null, videoMaxS: 30, voiceMaxS: 60, framesCap: null, accessDays: 14, flags: all },
 };
 
 export const isPackageId = (v: string): v is PackageId => v in PACKAGES;

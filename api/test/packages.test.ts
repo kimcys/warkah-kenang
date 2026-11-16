@@ -15,8 +15,8 @@ describe("package definitions", () => {
   });
 
   it("lets every package upload 15 second video", () => {
-    expect(PACKAGES.preview.videoMaxS).toBe(15);
-    expect(PACKAGES.foto.videoMaxS).toBe(15);
+    expect(PACKAGES.preview.videoMaxS).toBe(30);
+    expect(PACKAGES.foto.videoMaxS).toBe(30);
     expect(PACKAGES.foto.flags.video).toBe(true);
     expect(PACKAGES.preview.flags.video).toBe(true);
   });
@@ -60,7 +60,7 @@ describe("what a couple sees", () => {
     const { cookie, wedding } = await weddingWithPackage(h, "foto");
     const { event } = await h.json(await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Majlis" }, cookie));
     const cfg = (await h.json(await h.call("GET", `/api/e/${event.slug}`))).event;
-    expect(cfg).toMatchObject({ package: "foto", videoMaxSeconds: 15, voiceMaxSeconds: 60, accessDays: 14 });
+    expect(cfg).toMatchObject({ package: "foto", videoMaxSeconds: 30, voiceMaxSeconds: 60, accessDays: 14 });
     expect(cfg.features).toMatchObject({ video: true, boomerang: true, strip3: true, zip: true, reel: true });
   });
 

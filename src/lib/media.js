@@ -1,6 +1,6 @@
 import { silenceForRecording } from "./sound.js";
 import { checkAbort, wait, aborted } from "./capture-session.js";
-// Video message (up to 15 s, Company Profile) and boomerang (a short burst played forward then back, baked into a file
+// Video message (up to 30 s) and boomerang (a short burst played forward then back, baked into a file
 // so every phone loops it the same way). Both end as one small video Blob; the wall only needs <video>.
 
 // Prefer mp4 (iPhone, newer Chrome), else webm.

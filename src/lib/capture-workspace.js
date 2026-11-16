@@ -191,10 +191,10 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
           if(state.facing==='user'){ctx.translate(canvas.width,0);ctx.scale(-1,1);} ctx.drawImage(video,0,0);
           const url=canvas.toDataURL('image/jpeg',.9);if(!op.valid()||disposed)return; if(mode==='strip'&&onCaptured?.(url)) return; state.photos.push(url); state.clientId=null; state.presentationId=null; save(); op.saved=true;feedback.capture(current().shots.at(-1).id,flash,mat);
         } else {
-          op.kind='recording';stage='recording';clock.textContent=mode==='video'?`0 / ${event.videoMaxSeconds||15}s`:t('Merakam…');paint();
+          op.kind='recording';stage='recording';clock.textContent=mode==='video'?`0 / ${event.videoMaxSeconds||30}s`:t('Merakam…');paint();
           if (mode==='video') {
             speech=listen();
-            const rec=startRecording(video.srcObject,{signal:op.signal,maxSeconds:event.videoMaxSeconds||15,onTick:s=>{if(op.valid()&&!disposed){clock.textContent=`${s.toFixed(1)} / ${event.videoMaxSeconds||15}s`;shutter.style.setProperty('--p',String(Math.min(1,s/(event.videoMaxSeconds||15))));}}});
+            const rec=startRecording(video.srcObject,{signal:op.signal,maxSeconds:event.videoMaxSeconds||30,onTick:s=>{if(op.valid()&&!disposed){clock.textContent=`${s.toFixed(1)} / ${event.videoMaxSeconds||30}s`;shutter.style.setProperty('--p',String(Math.min(1,s/(event.videoMaxSeconds||30))));}}});
             op.stop=rec.stop;const result=await rec.done;
             if(!op.valid()||disposed)return;state.blob=result.blob;state.captions=speech.stop();speech=null;
           } else {

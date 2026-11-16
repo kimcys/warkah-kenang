@@ -80,7 +80,7 @@ test-mode payments grant nothing unless `CHIP_ALLOW_TEST=true`; anything odd lea
 ## Memories
 
 Limits mirror the old backend (`../shared/limits.ts`): name 60, message 400, captions 600, comment name 40 and text 200, photo and
-voice 3 MB, video and boomerang 10 MB, seven reactions. Files are identified by their first bytes, not the browser's label.
+voice 3 MB, video and boomerang 15 MB, seven reactions. Files are identified by their first bytes, not the browser's label.
 Voice and video **duration** is not checked on the server (the app limits it while recording); the byte caps are the backstop.
 
 A daily cron (`src/lib/cleanup.ts`, 04:00 Malaysia time) deletes memories and their files once their event's window has ended, and

@@ -20,9 +20,9 @@ const post = (h:ReturnType<typeof harness>,slug:string,type:string,clientId=cryp
 describe("all-feature free events",()=>{
  it("includes paid media durations, every frame and every feature, with its own event window",async()=>{
   const {h,wedding,event}=await setup();
-  expect(wedding.entitlement).toMatchObject({package:"preview",memoryCap:3,photoCap:null,eventSlots:1,voiceMaxSeconds:60,videoMaxSeconds:15,framesCap:null,accessDays:3,flags:PACKAGES.foto.flags});
+  expect(wedding.entitlement).toMatchObject({package:"preview",memoryCap:3,photoCap:null,eventSlots:1,voiceMaxSeconds:60,videoMaxSeconds:30,framesCap:null,accessDays:3,flags:PACKAGES.foto.flags});
   const cfg=(await h.json(await h.call("GET",`/api/e/${event.slug}`))).event;
-  expect(cfg).toMatchObject({memoryCap:3,framesCap:null,voiceMaxSeconds:60,videoMaxSeconds:15,features:PACKAGES.foto.flags});
+  expect(cfg).toMatchObject({memoryCap:3,framesCap:null,voiceMaxSeconds:60,videoMaxSeconds:30,features:PACKAGES.foto.flags});
   expect(cfg.frameIds.length).toBeGreaterThan(1);
   expect(event.expiresAt).toBe(Date.parse("2027-01-18T23:59:59+08:00"));
  });

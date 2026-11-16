@@ -182,7 +182,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       const photoRow = (ico, label, sub, go) => (blocked ? row(ico, label, v.closed ? "" : t("Had dicapai"), null, true) : row(ico, label, sub, go));
       const voiceRow = row("mic", t("Nota suara"), t("Hingga {n} saat", { n: event.voiceMaxSeconds }), () => { stop(); voice(); }, (v.closed || v.allBlocked));
       const videoRow = feature(event, "video")
-        ? row("video", t("Video ringkas"), t("Hingga {n} saat", { n: event.videoMaxSeconds || 15 }), () => { stop(); clipCamera("video"); }, (v.closed || v.allBlocked))
+        ? row("video", t("Video ringkas"), t("Hingga {n} saat", { n: event.videoMaxSeconds || 30 }), () => { stop(); clipCamera("video"); }, (v.closed || v.allBlocked))
         : lock(t("Video ringkas"), t("Dalam pakej berbayar"));
       const boomRow = feature(event, "boomerang")
         ? row("loop", t("Boomerang"), t("Klip pendek ulang-alik"), () => { stop(); clipCamera("boomerang"); }, (v.closed || v.allBlocked))

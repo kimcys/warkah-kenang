@@ -52,7 +52,7 @@ export default {
   "Gambar, bingkai pilihan dan kapsyen anda, dalam satu kenangan.": "Your photo, chosen frame and caption, together in one memory.",
   "Gabungkan 1 hingga 6 foto. Satu jalur dikira sebagai satu kenangan.": "Combine 1 to 6 photos. One strip counts as one memory.",
   "Rakam gerakan pendek yang berulang ke depan dan ke belakang.": "Record a short moment that loops forwards and backwards.",
-  "Rakam ucapan atau suasana majlis, sehingga 15 saat.": "Record a wish or a moment at the event, up to 15 seconds.",
+  "Rakam ucapan atau suasana majlis, sehingga 30 saat.": "Record a wish or a moment at the event, up to 30 seconds.",
   "Sampaikan doa atau kata-kata anda pada kad ucapan.": "Leave a blessing or a few words on a wish card.",
   "Simpan suara dan ucapan anda, sehingga 60 saat.": "Keep your voice and wishes, up to 60 seconds.",
   "Cuba rakam dalam demo": "Try recording in the demo",

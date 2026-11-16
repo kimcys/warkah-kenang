@@ -19,7 +19,7 @@ export const LIMITS = {
   commentText: 200,
   imageBytes: 3 * 1024 * 1024,
   audioBytes: 3 * 1024 * 1024,
-  videoBytes: 10 * 1024 * 1024,
+  videoBytes: 15 * 1024 * 1024, // a 30 s clip recorded at about 1.8 Mbps is roughly 7 MB; this leaves room for an encoder that overshoots
   /** Hard stop per event, whatever the package, so a flood cannot run up storage. */
   maxMemoriesPerEvent: 5000,
   pageDefault: 60,

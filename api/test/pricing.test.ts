@@ -38,8 +38,8 @@ describe("consistent public package claims", () => {
     const limits = (p: typeof PAID_PLANS[number]) => ({ photoCap: p.photoCap, voiceS: p.voiceS, videoS: p.videoS, days: p.days, frames: p.frames, video: p.video, zip: p.zip, reel: p.reel, strip3: p.strip3, boomerang: p.boomerang });
     expect(PAID_PLANS.map((p) => p.events)).toEqual([1]);
     expect(PAID_PLANS[0].compareAtRM).toBe(99);
-    expect(limits(PAID_PLANS[0])).toMatchObject({voiceS:60,videoS:15,days:14,zip:true});
-    expect(FREE_PLAN).toMatchObject({ events: 1, memoryCap: 3, photoCap: null, voiceS: 60, videoS: 15, days: 3, frames: null, zip: true, reel: true, boomerang: true, strip3: true });
+    expect(limits(PAID_PLANS[0])).toMatchObject({voiceS:60,videoS:30,days:14,zip:true});
+    expect(FREE_PLAN).toMatchObject({ events: 1, memoryCap: 3, photoCap: null, voiceS: 60, videoS: 30, days: 3, frames: null, zip: true, reel: true, boomerang: true, strip3: true });
     expect(PRICING.every((p) => !("listRM" in p))).toBe(true);
   });
 

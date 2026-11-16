@@ -13,7 +13,7 @@ The interface is in Bahasa Malaysia with a complete English version (the BM / EN
 **Guests** open `/<slug>` from the QR code.
 - A welcome screen in the couple's theme colours, with the couple's cover photo (or a drawn one if they have none).
 - **Cipta kenangan**, with four camera modes: **Gambar** (selfie or upload), **Jalur gambar** (a photo strip of 1 to 6 pictures),
-  **Boomerang** and **Video** (15 s, with captions), plus a **voice note** (60 s) and a written **wish**. A draft is kept per mode.
+  **Boomerang** and **Video** (30 s, with captions), plus a **voice note** (60 s) and a written **wish**. A draft is kept per mode.
 - **Camera screen:** a rounded viewfinder on black with a thirds guide, a round white shutter (with a progress ring while recording),
   a camera-snap sound, and an options list in front of the picture (frame, strip layout, timer, look, more) that can be collapsed.
 - **Strip editor:** the strip hangs on a line; pick the number of pictures, the layout and the paper (Pos Udara, Warta Pengantin,
@@ -46,7 +46,7 @@ The public site is `/` (home), `/harga` (pricing), `/privasi` and `/terma`. Thei
 | Events per wedding | 1 | 1 |
 | Open after the event's date | 3 days | 14 days |
 | Memories per event | 3 in total, across all types | no package cap |
-| Voice note / video message | 60 s / 15 s | 60 s / 15 s |
+| Voice note / video message | 60 s / 30 s | 60 s / 30 s |
 | Frames, strips of 1 to 6, boomerang, ZIP, highlight reel | all | all |
 
 Both packages have every feature; only the price, the memory allowance and the access period differ. The price is one-time, with no
