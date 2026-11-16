@@ -31,14 +31,14 @@ export const PALETTE_REFERENCES = {
   "palette-lover": { label: "Lover", file: "IMG_5832.JPG", swatches: ["#F7EDD2", "#F8D1D4", "#F2C2D2", "#F8B9C2", "#D3C4D7", "#E9B5CC", "#F0A9CB", "#7AB6D8", "#DB6BA3"] },
   "palette-midnights": { label: "Midnights", file: "IMG_5833.JPG", swatches: ["#E3E5E0", "#BBB1A8", "#AC9794", "#6F9FAB", "#7992A6", "#60688D", "#635161", "#543B50", "#282735"] },
   "palette-speak-now": { label: "Speak Now", file: "IMG_5834.JPG", swatches: ["#A866A4", "#8A5897", "#954E88", "#643271", "#692A61", "#5A3761", "#542A5C", "#492934", "#47263B"] },
-  "palette-taylor-swift": { label: "Taylor Swift", file: "IMG_5835.JPG", swatches: ["#77C1B2", "#61B993", "#3CACD4", "#2FA39A", "#008B42", "#478789", "#006380", "#3E5D31", "#264E34"] },
-  "palette-reputation": { label: "Reputation", file: "IMG_5836.JPG", swatches: ["#F4F9FF", "#E4E3DE", "#D5D5D7", "#B5BAB6", "#A2A2A2", "#7F7D80", "#4F5054", "#3B3D3C", "#28282A"] },
+  "palette-taylor-swift": { label: "Debut", file: "IMG_5835.JPG", swatches: ["#77C1B2", "#61B993", "#3CACD4", "#2FA39A", "#008B42", "#478789", "#006380", "#3E5D31", "#264E34"] },
+  "palette-reputation": { label: "Rep", file: "IMG_5836.JPG", swatches: ["#F4F9FF", "#E4E3DE", "#D5D5D7", "#B5BAB6", "#A2A2A2", "#7F7D80", "#4F5054", "#3B3D3C", "#28282A"] },
   "palette-fearless": { label: "Fearless", file: "IMG_5837.JPG", swatches: ["#F5EBC8", "#EDE1A5", "#DFC990", "#ECD69D", "#C8A86B", "#C0A65C", "#C19652", "#91662F", "#6F4821"] },
   "palette-1989": { label: "1989", file: "IMG_5838.JPG", swatches: ["#BAC0CC", "#B6C8D4", "#D4D1C0", "#96B3D1", "#91AEBE", "#8B9CAC", "#7098BB", "#718495", "#527DAA"] },
   "palette-red": { label: "Red", file: "IMG_5839.JPG", swatches: ["#C6B1A0", "#B79476", "#CA4234", "#8A6749", "#94491F", "#A52A2F", "#7C2025", "#66362A", "#65232D"] },
   "palette-folklore": { label: "Folklore", file: "IMG_5840.JPG", swatches: ["#D1D6D0", "#C5C5C5", "#B1B2B6", "#AAAEAD", "#9B9A98", "#848587", "#837F7E", "#686868", "#3F3E3C"] },
-  "palette-showgirl": { label: "The Life of a Showgirl", file: "IMG_5841.JPG", swatches: ["#DCEBE4", "#AED2CE", "#BBDACA", "#FF894C", "#DB4834", "#66C0A4", "#698C6B", "#59734C", "#B92928"] },
-  "palette-poets-department": { label: "The Tortured Poets Department", file: "IMG_5842.JPG", swatches: ["#EFF0EA", "#D8CFC8", "#BDB7AB", "#96887B", "#A89A8F", "#837F7C", "#5B5A58", "#4E403D", "#33292A"] },
+  "palette-showgirl": { label: "TLOAS", file: "IMG_5841.JPG", swatches: ["#DCEBE4", "#AED2CE", "#BBDACA", "#FF894C", "#DB4834", "#66C0A4", "#698C6B", "#59734C", "#B92928"] },
+  "palette-poets-department": { label: "TTPD", file: "IMG_5842.JPG", swatches: ["#EFF0EA", "#D8CFC8", "#BDB7AB", "#96887B", "#A89A8F", "#837F7C", "#5B5A58", "#4E403D", "#33292A"] },
 } as const;
 
 /** Available in the picker. Saved weddings are never migrated automatically. */

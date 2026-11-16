@@ -10,14 +10,16 @@ The colour picker uses Royal Gold (unchanged), custom colours, and the twelve ni
 | IMG_5832 | Lover |
 | IMG_5833 | Midnights |
 | IMG_5834 | Speak Now |
-| IMG_5835 | Taylor Swift |
-| IMG_5836 | Reputation |
+| IMG_5835 | Debut |
+| IMG_5836 | Rep |
 | IMG_5837 | Fearless |
 | IMG_5838 | 1989 |
 | IMG_5839 | Red |
 | IMG_5840 | Folklore |
-| IMG_5841 | The Life of a Showgirl |
-| IMG_5842 | The Tortured Poets Department |
+| IMG_5841 | TLOAS |
+| IMG_5842 | TTPD |
+
+The names shown in the picker are short (Debut, Rep, TLOAS, TTPD); the stored ids (`palette-taylor-swift`, `palette-reputation`, `palette-showgirl`, `palette-poets-department`) are unchanged, so saved weddings keep their colours.
 
 New palette IDs use `palette-` so the reference Lover palette cannot accidentally replace the old saved `lover` theme. Old names remain valid on the API for saved weddings and undo, but are absent from the couple’s picker. Opening the editor does not save or migrate a theme. Existing legacy colours are shown as saved colours until the couple explicitly selects a replacement.
 

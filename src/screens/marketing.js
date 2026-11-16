@@ -96,7 +96,10 @@ export function siteFooter({ go, rerender }) {
         link(go, "/", t("Utama")), link(go, "/harga", t("Harga")), link(go, "/privasi", t("Notis Privasi")), link(go, "/terma", t("Terma Perkhidmatan")), h("a", { href: "/demo?welcome", target: "_blank", rel: "noopener" }, t("Cuba demo"), " ↗"), link(go, "/app?intent=signin", t("Log masuk pasangan"))),
       h("div", {}, h("strong", {}, t("Hubungi kami")),
         h("a", { href: "mailto:hello@warkah.com.my" }, "hello@warkah.com.my"),
-        h("p", { class: "fine" }, t("Pembayaran melalui WhatsApp dan pindahan bank buat masa ini. Kami aktifkan pakej anda selepas pembayaran diterima.")))));
+        h("p", { class: "fine" }, t("Pembayaran melalui WhatsApp dan pindahan bank buat masa ini. Kami aktifkan pakej anda selepas pembayaran diterima.")))),
+    // The business behind Warkah, as on its SSM registration certificate. The year is the current one, so it never goes stale.
+    h("div", { class: "site-wrap" }, h("div", { class: "foot-legal" },
+      h("p", {}, `© ${new Date().getFullYear()} Warkah · MYKARYA ENTERPRISE (202603296579)`))));
 }
 
 const section = (id, cls, ...kids) => h("section", { class: `site-sec ${cls || ""}`, id: id || null }, h("div", { class: "site-wrap" }, ...kids));
