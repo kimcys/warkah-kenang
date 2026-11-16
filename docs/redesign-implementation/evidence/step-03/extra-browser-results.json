@@ -1,9 +1,0 @@
-{
-  "fixtureOnly": true,
-  "checks": [
-    "stack mode keyboard decision with reduce motion",
-    "stack mode keyboard decision with no-preference motion",
-    "bulk hiding works on approved public memories and leaves private submissions separate",
-    "leaving after an autosave failure warns and cancelling preserves the draft"
-  ]
-}

@@ -1,7 +1,0 @@
-{
-  "selectorCases": 88,
-  "cases": 4,
-  "differences": [],
-  "fixtures": true,
-  "note": "Geometry/state/timing checks directly exercise original helpers; this is not a real upload or hardware test."
-}
