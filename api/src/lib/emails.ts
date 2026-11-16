@@ -13,49 +13,49 @@ type Content = Omit<EmailMessage, "to">;
 
 /** Where the brand pictures live. They are public files of the site (public/brand), so any inbox can fetch them. */
 export const BRAND_ORIGIN = "https://kenang.warkah.com.my";
-const SERIF = "Georgia,'Times New Roman',Times,serif";
-const SANS = "Arial,Helvetica,sans-serif";
+const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+const INK = "#1F1A17";
+const MUTED = "#756B65";
+const LINE = "#ECE7E2";
+const MAROON = "#6B2119";
 
 /**
- * The letterhead every email shares: a maroon band with the wax seal and the Warkah script wordmark, a gold rule, the message on white paper in a
- * formal serif, and a signed footer. Built with tables and inline styles because that is what mail programs render reliably. The pictures have
- * alt text, so the message reads the same with images switched off.
+ * The look every email shares: a plain white page, the Warkah wax seal at the top, the message in one clean sans-serif, and a quiet footer.
+ * Built with tables and inline styles because that is what mail programs render reliably. The seal has alt text, so the message reads the
+ * same with images switched off.
  */
 function layout(preheader: string, body: string, origin = BRAND_ORIGIN): string {
   const base = origin.replace(/\/$/, "");
   return (
     `<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Warkah Kenang</title></head>` +
-    `<body style="margin:0;padding:0;background:#EFE7DA">` +
+    `<body style="margin:0;padding:0;background:#FFFFFF">` +
     `<span style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${escapeHtml(preheader)}</span>` +
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EFE7DA"><tr><td align="center" style="padding:32px 12px">` +
-    `<table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background:#FFFFFF;border:1px solid #E0D4C0">` +
-    // letterhead
-    `<tr><td align="center" bgcolor="#6B2119" style="background:#6B2119;padding:30px 24px 24px">` +
-    `<img src="${base}/brand/email-seal.png" width="64" height="64" alt="" style="display:block;margin:0 auto 12px;border:0">` +
-    `<img src="${base}/brand/email-wordmark.png" width="150" alt="Warkah" style="display:block;margin:0 auto;border:0;height:auto">` +
-    `<div style="width:44px;height:1px;background:#B98A3E;margin:16px auto 12px;line-height:1px;font-size:1px">&nbsp;</div>` +
-    `<div style="font-family:${SERIF};font-style:italic;font-size:14px;line-height:20px;color:#E6D9C5">Dinding kenangan majlis anda</div>` +
-    `</td></tr>` +
-    `<tr><td bgcolor="#B98A3E" style="background:#B98A3E;height:3px;line-height:3px;font-size:1px">&nbsp;</td></tr>` +
-    // the letter
-    `<tr><td style="padding:36px 40px 12px;font-family:${SANS};font-size:15px;line-height:24px;color:#2B1B18">${body}</td></tr>` +
-    // signature and footer
-    `<tr><td style="padding:8px 40px 32px;font-family:${SERIF};font-size:15px;line-height:22px;color:#2B1B18">Yang benar,<br><span style="font-style:italic;color:#6B2119">Pasukan Warkah Kenang</span></td></tr>` +
-    `<tr><td bgcolor="#F7F1E7" style="background:#F7F1E7;border-top:1px solid #E0D4C0;padding:22px 40px;font-family:${SANS};font-size:12px;line-height:18px;color:#6B5A50" align="center">` +
-    `<div style="font-family:${SERIF};font-size:13px;letter-spacing:2px;color:#6B2119;text-transform:uppercase;margin-bottom:8px">Warkah Kenang</div>` +
-    `Pertanyaan? <a href="mailto:hello@warkah.com.my" style="color:#6B2119;text-decoration:underline">hello@warkah.com.my</a> &middot; <a href="${base}" style="color:#6B2119;text-decoration:underline">${escapeHtml(base.replace(/^https?:\/\//, ""))}</a><br>` +
-    `E-mel ini dihantar secara automatik oleh Warkah Kenang. / This email was sent automatically by Warkah Kenang.` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#FFFFFF"><tr><td align="center" style="padding:40px 20px 32px">` +
+    `<table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:480px">` +
+    `<tr><td align="center" style="padding:0 0 32px"><img src="${base}/brand/email-seal.png" width="76" height="76" alt="Warkah" style="display:block;margin:0 auto;border:0"></td></tr>` +
+    `<tr><td style="font-family:${SANS};font-size:15px;line-height:24px;color:${INK}">${body}` +
+    `<p style="margin:28px 0 0;font-family:${SANS};font-size:15px;line-height:22px;color:${INK}">Yang benar,<br><span style="color:${MUTED}">Pasukan Warkah Kenang</span></p></td></tr>` +
+    `<tr><td align="center" style="padding:36px 0 0"><div style="height:1px;line-height:1px;font-size:1px;background:${LINE}">&nbsp;</div></td></tr>` +
+    `<tr><td align="center" style="padding:20px 0 0;font-family:${SANS};font-size:12px;line-height:19px;color:${MUTED}">` +
+    `<a href="mailto:hello@warkah.com.my" style="color:${MUTED};text-decoration:underline">hello@warkah.com.my</a> &middot; <a href="${base}" style="color:${MUTED};text-decoration:underline">${escapeHtml(base.replace(/^https?:\/\//, ""))}</a><br>` +
+    `E-mel ini dihantar secara automatik oleh Warkah Kenang.<br>This email was sent automatically by Warkah Kenang.` +
     `</td></tr></table></td></tr></table></body></html>`
   );
 }
 
-const rule = `<div style="height:1px;background:#E0D4C0;line-height:1px;font-size:1px;margin:24px 0">&nbsp;</div>`;
-const heading = (t: string) => `<p style="margin:0 0 14px;font-family:${SERIF};font-size:22px;line-height:28px;color:#6B2119">${t}</p>`;
+const rule = `<div style="height:1px;line-height:1px;font-size:1px;background:${LINE};margin:26px 0">&nbsp;</div>`;
+const heading = (t: string) => `<p style="margin:0 0 18px;font-family:${SANS};font-size:21px;line-height:28px;font-weight:600;color:${INK}">${t}</p>`;
 const para = (t: string, style = "") => `<p style="margin:0 0 14px;${style}">${t}</p>`;
-const small = (t: string) => `<p style="margin:0 0 10px;font-size:13px;line-height:20px;color:#6B5A50">${t}</p>`;
-const cta = (url: string, label: string, primary: boolean) =>
-  `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 16px"><tr><td align="center" ${primary ? `bgcolor="#6B2119"` : ""} style="${primary ? "background:#6B2119;" : ""}border:1px solid #6B2119">` +
-  `<a href="${escapeHtml(url)}" style="display:inline-block;padding:13px 28px;font-family:${SERIF};font-size:15px;letter-spacing:.5px;text-decoration:none;color:${primary ? "#FBF6EE" : "#6B2119"}">${escapeHtml(label)}</a></td></tr></table>`;
+const small = (t: string) => `<p style="margin:0 0 10px;font-size:13px;line-height:20px;color:${MUTED}">${t}</p>`;
+const label = (t: string) => `<p style="margin:0 0 8px;font-size:11px;line-height:16px;letter-spacing:1.5px;text-transform:uppercase;color:${MUTED}">${t}</p>`;
+const cta = (url: string, text: string, primary: boolean) =>
+  `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 18px"><tr><td align="center" ${primary ? `bgcolor="${MAROON}"` : ""} style="${primary ? `background:${MAROON};` : ""}border:1px solid ${MAROON};border-radius:6px">` +
+  `<a href="${escapeHtml(url)}" style="display:inline-block;padding:12px 26px;font-family:${SANS};font-size:15px;font-weight:600;text-decoration:none;color:${primary ? "#FFFFFF" : MAROON}">${escapeHtml(text)}</a></td></tr></table>`;
+/** Label and value rows, with only hairlines between them. */
+const facts = (rows: [string, string][]) =>
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 20px;border-top:1px solid ${LINE}">` +
+  rows.map(([k, v]) => `<tr><td style="padding:10px 0;border-bottom:1px solid ${LINE};font-size:13px;color:${MUTED};width:42%">${k}</td><td style="padding:10px 0;border-bottom:1px solid ${LINE};font-size:14px;color:${INK}"><strong style="font-weight:600">${v}</strong></td></tr>`).join("") +
+  `</table>`;
 
 export function otpEmail(code: string, minutes: number): Content {
   const subject = `Kod log masuk Warkah Kenang: ${code}`;
@@ -66,9 +66,9 @@ export function otpEmail(code: string, minutes: number): Content {
     `Jika anda tidak memintanya, abaikan e-mel ini. / If you did not request this, ignore this email.\n\n` +
     `Yang benar,\nPasukan Warkah Kenang\nhello@warkah.com.my`;
   const codeBox =
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 18px"><tr><td align="center" bgcolor="#FBF7F0" style="background:#FBF7F0;border:1px solid #B98A3E;padding:20px 12px">` +
-    `<div style="font-family:${SANS};font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#6B5A50;margin-bottom:8px">Kod pengesahan / Verification code</div>` +
-    `<div style="font-family:${SERIF};font-size:38px;line-height:44px;letter-spacing:12px;font-weight:bold;color:#6B2119;padding-left:12px">${escapeHtml(code)}</div></td></tr></table>`;
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px"><tr><td align="center" style="border:1px solid ${LINE};border-radius:8px;padding:22px 12px">` +
+    `<div style="font-family:${SANS};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${MUTED};margin-bottom:10px">Kod pengesahan / Verification code</div>` +
+    `<div style="font-family:${SANS};font-size:36px;line-height:42px;letter-spacing:10px;font-weight:600;color:${INK};padding-left:10px">${escapeHtml(code)}</div></td></tr></table>`;
   const html = layout(
     `Kod anda: ${code}`,
     heading("Kod pengesahan log masuk") +
@@ -78,12 +78,15 @@ export function otpEmail(code: string, minutes: number): Content {
       para(`Sah selama ${minutes} minit. Jangan kongsi kod ini dengan sesiapa, termasuk pihak yang mengaku mewakili Warkah.`) +
       small("Jika anda tidak memintanya, abaikan e-mel ini. Akaun anda kekal selamat.") +
       rule +
-      `<p style="margin:0 0 8px;font-family:${SERIF};font-size:16px;color:#6B2119;font-style:italic">In English</p>` +
+      label("In English") +
       para(`Your Warkah Kenang sign-in code is shown above. Valid for ${minutes} minutes. Do not share it with anyone.`, "font-size:14px;line-height:22px;") +
       small("If you did not request this, you can ignore this email. Your account remains secure.")
   );
   return { subject, text, html, tags: [{ name: "kind", value: "otp" }] };
 }
+
+/** When in an event's life the reminder goes out: the day after the event, a week before the memories go, or in the last days. */
+export type ReminderStage = "start" | "week" | "final";
 
 export interface ExpiryReminder {
   names: string;
@@ -94,40 +97,76 @@ export interface ExpiryReminder {
   dashboardUrl: string;
   /** Only for the free package: a way to keep the wall open longer. */
   upgradeUrl?: string;
+  /** Which reminder this is. Defaults to the last-days one. */
+  stage?: ReminderStage;
+  /** Whole days from now until the wall closes; shown in the "start" and "week" emails. */
+  daysLeft?: number;
 }
 
+const unitBm = (n: number) => `${n} hari`;
+const unitEn = (n: number) => (n === 1 ? "1 day" : `${n} days`);
+
 export function expiryReminderEmail(r: ExpiryReminder): Content {
+  const stage = r.stage ?? "final";
   const names = oneLine(r.names);
-  const subject = `Dinding kenangan ${names} ditutup pada ${r.closesOn}`;
+  const event = oneLine(r.eventName);
+  const left = Math.max(1, r.daysLeft ?? 1);
   const count = r.memories === 1 ? "1 kenangan" : `${r.memories} kenangan`;
   const en = r.memories === 1 ? "1 memory" : `${r.memories} memories`;
+
+  // The words for each stage: subject, heading, one BM paragraph and one EN paragraph.
+  const copy = {
+    start: {
+      subject: `Kenangan ${names} disimpan sehingga ${r.closesOn}`,
+      title: "Kenangan anda sedia untuk dimuat turun",
+      preheader: `Majlis anda telah selesai. Muat turun kenangan sebelum ${r.closesOn}.`,
+      bm: `Majlis anda telah selesai dan dinding kenangan anda mempunyai ${count}. Semuanya disimpan sehingga <strong>${escapeHtml(r.closesOn)}</strong> (${unitBm(left)} lagi), kemudian dipadam secara kekal. Muat turun semasa masih ada masa.`,
+      en: `Your event is over and your memory wall has ${en}. Everything is kept until ${r.closesOn} (${unitEn(left)} left), then deleted permanently. Please download it while there is time.`,
+      kind: "expiry_start"
+    },
+    week: {
+      subject: `Tinggal ${unitBm(left)}: kenangan ${names} akan dipadam pada ${r.closesOn}`,
+      title: `Tinggal ${unitBm(left)} untuk memuat turun`,
+      preheader: `Kenangan anda akan dipadam pada ${r.closesOn}.`,
+      bm: `Dinding kenangan anda akan ditutup pada <strong>${escapeHtml(r.closesOn)}</strong>, iaitu ${unitBm(left)} lagi. Anda mempunyai ${count}. Selepas tarikh itu semuanya dipadam secara kekal.`,
+      en: `Your memory wall closes on ${r.closesOn}, in ${unitEn(left)}. You have ${en}. After that date everything is deleted permanently.`,
+      kind: "expiry_week"
+    },
+    final: {
+      subject: `Dinding kenangan ${names} ditutup pada ${r.closesOn}`,
+      title: "Notis penutupan dinding kenangan",
+      preheader: `Dinding ditutup pada ${r.closesOn}. Muat turun kenangan anda.`,
+      bm: `Dinding kenangan anda akan ditutup pada <strong>${escapeHtml(r.closesOn)}</strong>. Anda mempunyai ${count}. Selepas tarikh itu semuanya dipadam secara kekal.`,
+      en: `The memory wall closes on ${r.closesOn}. You have ${en}; after that date everything is deleted permanently. Please download your favourites before then.`,
+      kind: "expiry_reminder"
+    }
+  }[stage];
+
+  const textBm = copy.bm.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
   const text =
-    `Dinding kenangan ${names} (${oneLine(r.eventName)}) akan ditutup pada ${r.closesOn}.\n` +
-    `Anda mempunyai ${count}. Selepas tarikh itu semuanya dipadam.\n\n` +
+    `Dinding kenangan ${names} (${event}): ${copy.title}.\n` +
+    `${textBm}\n\n` +
     `Muat turun kenangan kegemaran anda sebelum itu:\n${r.dashboardUrl}\n` +
     (r.upgradeUrl ? `\nMahu simpan lebih lama? Naik taraf pakej:\n${r.upgradeUrl}\n` : "") +
     `\n---\n` +
-    `The memory wall for ${names} (${oneLine(r.eventName)}) closes on ${r.closesOn}.\n` +
-    `You have ${en}. After that date everything is deleted. Download your favourites before then:\n${r.dashboardUrl}\n` +
+    `${copy.en}\nDownload your favourites before then:\n${r.dashboardUrl}\n` +
     (r.upgradeUrl ? `Want to keep it longer? Upgrade your package:\n${r.upgradeUrl}\n` : "");
-  const row = (k: string, v: string) =>
-    `<tr><td style="padding:9px 14px;border-bottom:1px solid #E8DDCA;font-size:13px;color:#6B5A50;width:38%">${k}</td><td style="padding:9px 14px;border-bottom:1px solid #E8DDCA;font-size:14px;color:#2B1B18"><strong>${v}</strong></td></tr>`;
-  const details =
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 18px;background:#FBF7F0;border:1px solid #E0D4C0">` +
-    row("Pasangan / Couple", escapeHtml(names)) + row("Majlis / Event", escapeHtml(oneLine(r.eventName))) + row("Ditutup pada / Closes on", escapeHtml(r.closesOn)) + row("Kenangan / Memories", escapeHtml(count)) +
-    `</table>`;
   const html = layout(
-    `Dinding ditutup pada ${r.closesOn}. Muat turun kenangan anda.`,
-    heading("Notis penutupan dinding kenangan") +
+    copy.preheader,
+    heading(copy.title) +
       para("Salam sejahtera,") +
-      para(`Dinding kenangan anda akan ditutup pada <strong>${escapeHtml(r.closesOn)}</strong>. Anda mempunyai ${escapeHtml(count)}. Selepas tarikh itu semuanya dipadam secara kekal.`) +
-      details +
-      para("Sila muat turun kenangan kegemaran anda sebelum tarikh tersebut.") +
+      para(copy.bm) +
+      facts([
+        ["Pasangan / Couple", escapeHtml(names)],
+        ["Majlis / Event", escapeHtml(event)],
+        ["Disimpan hingga / Kept until", escapeHtml(r.closesOn)],
+        ["Kenangan / Memories", escapeHtml(count)]
+      ]) +
       cta(r.dashboardUrl, "Muat turun kenangan anda", true) +
-      (r.upgradeUrl ? para("Jika anda mahu menyimpannya lebih lama:") + cta(r.upgradeUrl, "Naik taraf pakej", false) : "") +
+      (r.upgradeUrl ? small("Mahu simpan lebih lama?") + cta(r.upgradeUrl, "Naik taraf pakej", false) : "") +
       rule +
-      `<p style="margin:0 0 8px;font-family:${SERIF};font-size:16px;color:#6B2119;font-style:italic">In English</p>` +
-      para(`The memory wall closes on ${escapeHtml(r.closesOn)}. You have ${escapeHtml(en)}; after that date everything is deleted permanently. Please download your favourites before then.`, "font-size:14px;line-height:22px;")
+      label("In English") +
+      para(escapeHtml(copy.en).replace(/&#39;/g, "'"), "font-size:14px;line-height:22px;")
   );
-  return { subject, text, html, tags: [{ name: "kind", value: "expiry_reminder" }] };
+  return { subject: copy.subject, text, html, tags: [{ name: "kind", value: copy.kind }] };
 }

@@ -4,6 +4,7 @@ import { LIMITS } from "../../shared/limits";
 import { cleanup } from "../src/lib/cleanup";
 import { grantPackage } from "../src/lib/entitlements";
 import { syncExpiry } from "../src/lib/events";
+import { GUEST_RATE } from "../src/routes/memories";
 import { harness, jpeg, mp4, ogg, png, uniq, webm } from "./helpers";
 
 type H = ReturnType<typeof harness>;
@@ -185,7 +186,7 @@ describe("guest upload", () => {
     const h = harness();
     const { event } = await setup(h, "foto");
     let last = 0;
-    for (let i = 0; i < 41; i++) last = (await guestPost(h, event.slug, { type: "message", message: `m${i}` })).status;
+    for (let i = 0; i <= GUEST_RATE.uploadIp; i++) last = (await guestPost(h, event.slug, { type: "message", message: `m${i}` })).status;
     expect(last).toBe(429);
   });
 });

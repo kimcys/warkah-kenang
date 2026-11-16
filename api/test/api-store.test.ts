@@ -1,5 +1,6 @@
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
+import { GUEST_RATE } from "../src/routes/memories";
 import { createApiStore } from "../../src/lib/api-store.js";
 import { grantPackage } from "../src/lib/entitlements";
 import { harness, jpeg, uniq } from "./helpers";
@@ -148,7 +149,7 @@ describe("a guest", () => {
     const { event: ev } = await setup(h, "foto");
     const guest = phone(h).store;
     let status = 0;
-    for (let i = 0; i < 41 && status !== 429; i++) {
+    for (let i = 0; i <= GUEST_RATE.uploadIp && status !== 429; i++) {
       try { await guest.addMemory(ev.slug, { type: "message", message: `m${i}` }); } catch (err: any) { status = err.status; }
     }
     expect(status).toBe(429);

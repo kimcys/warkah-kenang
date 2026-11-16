@@ -16,6 +16,11 @@ const CREATE_STATUS: Record<CreateError, 400 | 403 | 413 | 415> = {
   not_in_package: 403, photo_limit: 403, memory_limit: 403, event_full: 403
 };
 const ip = (req: Request) => req.headers.get("cf-connecting-ip") ?? "unknown";
+
+/** Guest allowances per minute. A venue's wifi puts hundreds of guests behind one address, so the per-address numbers are generous (a
+ *  load test with 300 guests on one address was refused 63-90% of the time at the old 40 / 120 / 20). The per-event and per-device numbers
+ *  are what stop a flood. */
+export const GUEST_RATE = { uploadIp: 300, uploadEvent: 1500, reactIp: 1200, reactDevice: 90, commentIp: 150 } as const;
 const DEVICE = v.pipe(v.string(), v.regex(/^[A-Za-z0-9-]{8,64}$/));
 
 /** Parses `?limit=&cursor=` without ever throwing. */
@@ -40,7 +45,7 @@ guestMemoryRoutes.post("/e/:slug/memories", async (c) => {
   if (!(c.req.header("content-type") ?? "").toLowerCase().startsWith("multipart/form-data")) return c.json({ error: "invalid_input" }, 400);
   // Per IP is generous because a venue's wifi puts many guests behind one address; per event stops floods from many IPs.
   const now = c.get("now");
-  if (!(await allow(db, `mem:ip:${ip(c.req.raw)}`, 40, MINUTE, now)) || !(await allow(db, `mem:event:${ctx.event.id}`, 600, MINUTE, now))) {
+  if (!(await allow(db, `mem:ip:${ip(c.req.raw)}`, GUEST_RATE.uploadIp, MINUTE, now)) || !(await allow(db, `mem:event:${ctx.event.id}`, GUEST_RATE.uploadEvent, MINUTE, now))) {
     c.header("Retry-After", "60");
     return c.json({ error: "slow_down" }, 429);
   }
@@ -108,7 +113,7 @@ guestMemoryRoutes.put("/e/:slug/memories/:id/reaction", async (c) => {
   const db = c.env.DB;
   const body = await readJson(c, ReactionSchema);
   if (!body) return c.json({ error: "invalid_input" }, 400);
-  if (!(await allow(db, `react:ip:${ip(c.req.raw)}`, 120, MINUTE, c.get("now")))) return c.json({ error: "slow_down" }, 429);
+  if (!(await allow(db, `react:ip:${ip(c.req.raw)}`, GUEST_RATE.reactIp, MINUTE, c.get("now"))) || !(await allow(db, `react:dev:${body.deviceId}`, GUEST_RATE.reactDevice, MINUTE, c.get("now")))) return c.json({ error: "slow_down" }, 429);
   const found = await publicMemory(c, c.req.param("slug"), c.req.param("id"));
   if (found === "expired") return c.json({ error: "expired" }, 410);
   if (!found) return c.json({ error: "not_found" }, 404);
@@ -147,7 +152,7 @@ guestMemoryRoutes.post("/e/:slug/memories/:id/comments", async (c) => {
   const db = c.env.DB;
   const body = await readJson(c, CommentSchema);
   if (!body) return c.json({ error: "invalid_input" }, 400);
-  if (!(await allow(db, `comment:ip:${ip(c.req.raw)}`, 20, MINUTE, c.get("now")))) return c.json({ error: "slow_down" }, 429);
+  if (!(await allow(db, `comment:ip:${ip(c.req.raw)}`, GUEST_RATE.commentIp, MINUTE, c.get("now")))) return c.json({ error: "slow_down" }, 429);
   const found = await publicMemory(c, c.req.param("slug"), c.req.param("id"));
   if (found === "expired") return c.json({ error: "expired" }, 410);
   if (!found) return c.json({ error: "not_found" }, 404);

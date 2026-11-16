@@ -1,11 +1,14 @@
 import { dateLabel, myDate } from "../../../shared/access";
 import type { EmailSender } from "./email";
-import { expiryReminderEmail } from "./emails";
+import { expiryReminderEmail, type ReminderStage } from "./emails";
 import type { EntitlementRow, EventRow, WeddingRow } from "./rows";
 
 const DAY = 86_400_000;
-/** A wall is reminded about when it closes within this long. The job runs daily, so each event is caught once. */
+/** The last-days reminder goes out when the wall closes within this long (a free event's window is only 3 days, so it gets one day). */
 export const REMINDER_WINDOW = 2 * DAY;
+export const FREE_REMINDER_WINDOW = 1 * DAY;
+/** The "a week left" reminder, only for packages that stay open longer than this. */
+export const WEEK_WINDOW = 7 * DAY;
 
 export interface ReminderResult {
   sent: number;
@@ -13,19 +16,25 @@ export interface ReminderResult {
   failed: number;
 }
 
+/** Each reminder is logged under its own kind, so it is sent once. "expiry_reminder" is the last-days one (its name predates the others). */
+const KIND: Record<ReminderStage, string> = { final: "expiry_reminder", week: "expiry_week", start: "expiry_start" };
+const KEY: Record<ReminderStage, (eventId: string) => string> = { final: (id) => `expiry-${id}`, week: (id) => `expiry-week-${id}`, start: (id) => `expiry-start-${id}` };
+
 /**
- * Emails the couple once, shortly before an event's wall closes and its memories are deleted, so nobody learns about it afterwards.
- * An event with nothing on its wall is not mentioned. The email_log row is claimed BEFORE sending (the unique index on kind and
- * ref makes that atomic), so overlapping runs cannot send twice; if the send fails the claim is released and tomorrow's run tries again.
+ * Emails the couple before an event's memories are deleted, so nobody learns about it afterwards: the morning after the event ("you have N
+ * days"), a week before the end, and in the last days. Only the most urgent reminder that applies is sent, and the less urgent ones are marked
+ * done, so a late first run never sends three at once. An event with nothing on its wall is not mentioned. The email_log row is claimed
+ * BEFORE sending (the unique index on kind and ref makes that atomic), so overlapping runs cannot send twice; if the send fails the claim is
+ * released and tomorrow's run tries again.
  */
 export async function sendExpiryReminders(env: Cloudflare.Env, sender: EmailSender, now: number): Promise<ReminderResult> {
   const out: ReminderResult = { sent: 0, skipped: 0, failed: 0 };
   const due = await env.DB
     .prepare(
       "SELECT event_id, MIN(expire_at) AS closes_at, COUNT(*) AS n FROM memories " +
-        "WHERE status != 'rejected' AND expire_at > ? AND expire_at <= ? GROUP BY event_id"
+        "WHERE status != 'rejected' AND expire_at > ? GROUP BY event_id"
     )
-    .bind(now, now + REMINDER_WINDOW)
+    .bind(now)
     .all<{ event_id: string; closes_at: number; n: number }>();
 
   for (const row of due.results) {
@@ -35,15 +44,25 @@ export async function sendExpiryReminders(env: Cloudflare.Env, sender: EmailSend
     const owner = wedding ? await env.DB.prepare("SELECT id, email FROM users WHERE id = ?").bind(wedding.owner_user_id).first<{ id: string; email: string }>() : null;
     if (!event || !wedding || !ent || !owner) { out.skipped++; continue; }
 
-    const logId = crypto.randomUUID();
-    const claim = await env.DB
-      .prepare("INSERT INTO email_log (id, user_id, kind, ref, provider_id, sent_at) VALUES (?, ?, 'expiry_reminder', ?, NULL, ?) ON CONFLICT DO NOTHING")
-      .bind(logId, owner.id, event.id, now)
-      .run();
-    if (claim.meta.changes === 0) { out.skipped++; continue; } // already reminded
+    // Which reminders apply now, most urgent first.
+    const untilClose = row.closes_at - now;
+    const eventEnded = now >= row.closes_at - ent.access_days * DAY; // the access window starts at the end of the majlis day
+    const applicable: ReminderStage[] = [];
+    if (untilClose <= (ent.access_days <= 3 ? FREE_REMINDER_WINDOW : REMINDER_WINDOW)) applicable.push("final");
+    if (ent.access_days > 7 && untilClose <= WEEK_WINDOW) applicable.push("week");
+    if (eventEnded) applicable.push("start");
+    if (!applicable.length) continue; // not time yet
+    const stage = applicable[0];
+
+    const claim = await claimLog(env, owner.id, KIND[stage], event.id, now);
+    if (!claim) { out.skipped++; continue; } // already reminded at this stage (or a more urgent one is waiting on it)
+    // The stages below this one are now pointless; mark them so they never fire later.
+    for (const lower of applicable.slice(1)) await claimLog(env, owner.id, KIND[lower], event.id, now, "superseded");
 
     const origin = env.PUBLIC_ORIGIN.replace(/\/$/, "");
     const message = expiryReminderEmail({
+      stage,
+      daysLeft: Math.max(1, Math.ceil(untilClose / DAY)),
       names: `${wedding.partner1} & ${wedding.partner2}`,
       eventName: event.name,
       closesOn: dateLabel(myDate(row.closes_at)),
@@ -52,14 +71,25 @@ export async function sendExpiryReminders(env: Cloudflare.Env, sender: EmailSend
       upgradeUrl: ent.package === "preview" ? `${origin}/app/upgrade/${wedding.id}` : undefined
     });
     try {
-      const sent = await sender.send({ to: owner.email, ...message }, { idempotencyKey: `expiry-${event.id}` });
-      await env.DB.prepare("UPDATE email_log SET provider_id = ? WHERE id = ?").bind(sent.id, logId).run();
+      const sent = await sender.send({ to: owner.email, ...message }, { idempotencyKey: KEY[stage](event.id) });
+      await env.DB.prepare("UPDATE email_log SET provider_id = ? WHERE id = ?").bind(sent.id, claim).run();
       out.sent++;
     } catch (err) {
-      await env.DB.prepare("DELETE FROM email_log WHERE id = ?").bind(logId).run(); // let the next run try again
+      await env.DB.prepare("DELETE FROM email_log WHERE id = ?").bind(claim).run(); // let the next run try again
+      for (const lower of applicable.slice(1)) await env.DB.prepare("DELETE FROM email_log WHERE kind = ? AND ref = ? AND provider_id = 'superseded'").bind(KIND[lower], event.id).run();
       console.error("expiry reminder failed", event.id, (err as Error).message);
       out.failed++;
     }
   }
   return out;
+}
+
+/** Claims a reminder for an event. Returns the log row's id, or null when that reminder was already claimed. */
+async function claimLog(env: Cloudflare.Env, userId: string, kind: string, eventId: string, now: number, providerId: string | null = null): Promise<string | null> {
+  const id = crypto.randomUUID();
+  const res = await env.DB
+    .prepare("INSERT INTO email_log (id, user_id, kind, ref, provider_id, sent_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING")
+    .bind(id, userId, kind, eventId, providerId, now)
+    .run();
+  return res.meta.changes === 0 ? null : id;
 }

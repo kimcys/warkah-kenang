@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { EmailMessage, EmailSender, SendOptions } from "../src/lib/email";
 import { grantPackage } from "../src/lib/entitlements";
 import { runDaily } from "../src/lib/daily";
-import { REMINDER_WINDOW, sendExpiryReminders } from "../src/lib/reminders";
+import { sendExpiryReminders } from "../src/lib/reminders";
 import worker from "../src/index";
 import { harness, uniq } from "./helpers";
 
@@ -69,14 +69,79 @@ describe("expiry reminders", () => {
     expect(mine.message.html).not.toContain("/app/upgrade/");
   });
 
-  it("waits until the wall is within two days of closing, and stops once it has closed", async () => {
+  it("waits until the event is over, and stops once the wall has closed", async () => {
     const h = harness();
-    const { closes, event } = await setup(h);
+    const { closes, event, owner } = await setup(h);
     const { sender, sent } = recorder();
-    expect((await sendExpiryReminders(env, sender, closes - REMINDER_WINDOW - 1000)).sent).toBe(0);
+    const eventEnd = closes - 3 * DAY; // a free wall stays open 3 days after the majlis day
+    expect((await sendExpiryReminders(env, sender, eventEnd - 1000)).sent).toBe(0); // the majlis is still on
     expect((await sendExpiryReminders(env, sender, closes + 1000)).sent).toBe(0); // too late: cleanup deletes it
-    expect(sent.filter((s) => s.options?.idempotencyKey === `expiry-${event.id}`)).toHaveLength(0);
-    expect((await sendExpiryReminders(env, sender, closes - REMINDER_WINDOW + 1000)).sent).toBeGreaterThanOrEqual(1);
+    expect(sent.filter((s) => s.message.to === owner)).toHaveLength(0);
+    expect((await sendExpiryReminders(env, sender, eventEnd + 1000)).sent).toBeGreaterThanOrEqual(1);
+    expect(sent.find((s) => s.options?.idempotencyKey === `expiry-start-${event.id}`)).toBeTruthy();
+  });
+
+  it("tells the couple the morning after the event how long they have", async () => {
+    const h = harness();
+    const { closes, event, owner, wedding } = await setup(h);
+    const { sender, sent } = recorder();
+    const morning = closes - 3 * DAY + 4 * 3600_000; // 04:00 the next day, when the daily job runs
+    await sendExpiryReminders(env, sender, morning);
+    const mine = sent.filter((s) => s.message.to === owner);
+    expect(mine).toHaveLength(1);
+    expect(mine[0].message.subject).toBe("Kenangan Aiman & Alyana disimpan sehingga 18.01.2027");
+    expect(mine[0].message.text).toContain("3 hari lagi");
+    expect(mine[0].message.text).toContain("3 kenangan");
+    expect(mine[0].message.text).toContain(`${env.PUBLIC_ORIGIN}/${event.slug}/admin`);
+    expect(mine[0].message.text).toContain(`/app/upgrade/${wedding.id}`);
+    expect(mine[0].message.tags).toEqual([{ name: "kind", value: "expiry_start" }]);
+    expect(mine[0].options).toEqual({ idempotencyKey: `expiry-start-${event.id}` });
+    await sendExpiryReminders(env, sender, morning + 3600_000);
+    expect(sent.filter((s) => s.message.to === owner)).toHaveLength(1); // once
+  });
+
+  it("gives Premium three reminders: the morning after, a week before, and the last days", async () => {
+    const h = harness();
+    const { closes, event, owner } = await setup(h, { pkg: "foto" }); // open 14 days after the majlis day
+    const { sender, sent } = recorder();
+    const mine = () => sent.filter((s) => s.message.to === owner);
+    await sendExpiryReminders(env, sender, closes - 14 * DAY + 4 * 3600_000);
+    await sendExpiryReminders(env, sender, closes - 10 * DAY); // nothing new between them
+    expect(mine().map((s) => s.message.tags![0].value)).toEqual(["expiry_start"]);
+    await sendExpiryReminders(env, sender, closes - 6.5 * DAY);
+    expect(mine()[1].message.subject).toBe("Tinggal 7 hari: kenangan Aiman & Alyana akan dipadam pada 29.01.2027");
+    expect(mine()[1].message.tags).toEqual([{ name: "kind", value: "expiry_week" }]);
+    expect(mine()[1].options).toEqual({ idempotencyKey: `expiry-week-${event.id}` });
+    await sendExpiryReminders(env, sender, closes - 6 * DAY); // still the same week: no repeat
+    await sendExpiryReminders(env, sender, closes - 1.5 * DAY);
+    expect(mine()[2].message.subject).toBe("Dinding kenangan Aiman & Alyana ditutup pada 29.01.2027");
+    await sendExpiryReminders(env, sender, closes - 0.5 * DAY);
+    expect(mine()).toHaveLength(3);
+    expect(mine().every((s) => !s.message.text.includes("/app/upgrade/"))).toBe(true);
+  });
+
+  it("sends a free event only the morning-after and last-day reminders (its wall is open just 3 days)", async () => {
+    const h = harness();
+    const { closes, owner } = await setup(h);
+    const { sender, sent } = recorder();
+    await sendExpiryReminders(env, sender, closes - 3 * DAY + 4 * 3600_000);
+    await sendExpiryReminders(env, sender, closes - 1.5 * DAY);
+    await sendExpiryReminders(env, sender, closes - 0.5 * DAY);
+    expect(sent.filter((s) => s.message.to === owner).map((s) => s.message.tags![0].value)).toEqual(["expiry_start", "expiry_reminder"]);
+  });
+
+  it("sends only the most urgent reminder when the job was late, never three at once", async () => {
+    const h = harness();
+    const { closes, event, owner } = await setup(h, { pkg: "foto" });
+    const { sender, sent } = recorder();
+    await sendExpiryReminders(env, sender, closes - DAY); // the first run happens in the last days
+    await sendExpiryReminders(env, sender, closes - DAY + 3600_000);
+    await sendExpiryReminders(env, sender, closes - 0.2 * DAY);
+    const mine = sent.filter((s) => s.message.to === owner);
+    expect(mine).toHaveLength(1);
+    expect(mine[0].message.tags).toEqual([{ name: "kind", value: "expiry_reminder" }]);
+    const rows = await env.DB.prepare("SELECT kind FROM email_log WHERE ref = ? ORDER BY kind").bind(event.id).all<{ kind: string }>();
+    expect(rows.results.map((r) => r.kind)).toEqual(["expiry_reminder", "expiry_start", "expiry_week"]); // the other two are marked done
   });
 
   it("says nothing about a wall with nothing on it, or only rejected items", async () => {

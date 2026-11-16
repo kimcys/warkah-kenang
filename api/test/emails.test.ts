@@ -32,6 +32,28 @@ describe("otpEmail", () => {
   });
 });
 
+describe("how every email looks", () => {
+  const all = [otpEmail("482913", 10), expiryReminderEmail({ names: "A & B", eventName: "Majlis", closesOn: "31.10.2026", memories: 3, dashboardUrl: "https://kenang.example/a/admin" })];
+
+  it("is a plain white page with the Warkah wax seal, and no coloured band", () => {
+    for (const m of all) {
+      expect(m.html).toContain('<body style="margin:0;padding:0;background:#FFFFFF">');
+      expect(m.html).toContain('/brand/email-seal.png" width="76"');
+      expect(m.html).toContain('alt="Warkah"');
+      expect(m.html).not.toMatch(/background:#(EFE7DA|F7F1E7|B98A3E)/i); // the old beige page, cream footer and gold rule
+      expect(m.html).not.toContain('bgcolor="#6B2119" style="background:#6B2119;padding'); // the old maroon letterhead
+    }
+  });
+
+  it("carries the contact address and the automatic-email note in both languages", () => {
+    for (const m of all) {
+      expect(m.html).toContain("hello@warkah.com.my");
+      expect(m.html).toContain("dihantar secara automatik");
+      expect(m.html).toContain("sent automatically");
+    }
+  });
+});
+
 describe("expiryReminderEmail", () => {
   const base = { names: "Aiman & Alyana", eventName: "Majlis Resepsi", closesOn: "31.10.2026", memories: 12, dashboardUrl: "https://kenang.example/aiman-alyana/admin" };
 
@@ -46,6 +68,25 @@ describe("expiryReminderEmail", () => {
     expect(m.text).toContain("https://kenang.example/aiman-alyana/admin");
     expect(m.html).toContain('href="https://kenang.example/aiman-alyana/admin"');
     expect(m.tags).toEqual([{ name: "kind", value: "expiry_reminder" }]);
+  });
+
+  it("has a different subject, wording and tag for each stage, in both languages", () => {
+    const start = expiryReminderEmail({ ...base, stage: "start", daysLeft: 14 });
+    expect(start.subject).toBe("Kenangan Aiman & Alyana disimpan sehingga 31.10.2026");
+    expect(start.text).toContain("14 hari lagi");
+    expect(start.text).toContain("14 days left");
+    expect(start.tags).toEqual([{ name: "kind", value: "expiry_start" }]);
+    const week = expiryReminderEmail({ ...base, stage: "week", daysLeft: 7 });
+    expect(week.subject).toBe("Tinggal 7 hari: kenangan Aiman & Alyana akan dipadam pada 31.10.2026");
+    expect(week.html).toContain("Tinggal 7 hari untuk memuat turun");
+    expect(week.tags).toEqual([{ name: "kind", value: "expiry_week" }]);
+    const last = expiryReminderEmail({ ...base, stage: "final" });
+    expect(last.subject).toBe(expiryReminderEmail(base).subject); // "final" is the default
+    for (const m of [start, week, last]) {
+      expect(m.html).toContain('href="https://kenang.example/aiman-alyana/admin"');
+      expect(m.text).toContain("https://kenang.example/aiman-alyana/admin");
+    }
+    expect(expiryReminderEmail({ ...base, stage: "start", daysLeft: 1 }).text).toContain("1 day left");
   });
 
   it("uses the singular for one memory", () => {

@@ -1,3 +1,4 @@
+import { GUEST_RATE } from "../src/routes/memories";
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import { LIMITS } from "../../shared/limits";
@@ -184,7 +185,7 @@ describe("the real server's refusals, as the guest would meet them", () => {
     const { ev } = await event(h, "foto");
     const store = guestStore(h);
     let failure = null;
-    for (let i = 0; i < 41 && !failure; i++) failure = await attempt(store.addMemory(ev.slug, { type: "message", name: "A", message: `m${i}` }));
+    for (let i = 0; i <= GUEST_RATE.uploadIp && !failure; i++) failure = await attempt(store.addMemory(ev.slug, { type: "message", name: "A", message: `m${i}` }));
     expect(uploadError(failure)).toMatchObject({ text: expect.stringMatching(/Terlalu ramai/), final: false });
   });
 
