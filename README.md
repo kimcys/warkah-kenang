@@ -41,20 +41,20 @@ The public site is `/` (home), `/harga` (pricing), `/privasi` and `/terma`. Thei
 
 ## Packages
 
-| | Percuma (free) | Warkah Premium (RM79) | Warkah Dua Majlis (RM149) |
-|---|---|---|---|
-| Events per wedding | 1 | 1 | 2 |
-| Open after each event's date | 3 days | 14 days | 14 days per event |
-| Memories per event | 3 in total, across all types | no package cap | no package cap |
-| Voice note / video message | 60 s / 15 s | 60 s / 15 s | 60 s / 15 s |
-| Frames, strips of 1 to 6, boomerang, ZIP, highlight reel | all | all | all |
+| | Percuma (free) | Warkah Premium (RM79) |
+|---|---|---|
+| Events per wedding | 1 | 1 |
+| Open after the event's date | 3 days | 14 days |
+| Memories per event | 3 in total, across all types | no package cap |
+| Voice note / video message | 60 s / 15 s | 60 s / 15 s |
+| Frames, strips of 1 to 6, boomerang, ZIP, highlight reel | all | all |
 
-Every package has every feature; only the number of events, the price, the memory allowance and the access period differ. Prices are
-one-time, with no subscription. **Dua Majlis is not on sale at the moment**, but existing orders keep working. Payment is manual for
-now (WhatsApp or bank transfer, then Warkah activates the package).
+Both packages have every feature; only the price, the memory allowance and the access period differ. The price is one-time, with no
+subscription. Payment is manual for now (WhatsApp or bank transfer, then Warkah activates the package).
 
-The internal ids stay `preview`, `foto` and `penuh` because stored events and orders refer to them; only the names changed. The source
-of truth is `shared/packages.ts` (the app's copy is `src/lib/packages.js`).
+The internal ids are `preview` (Percuma) and `foto` (Warkah Premium). An older id, `penuh`, stays defined in the code only so that
+events and orders that already stored it keep working; it is not offered to anyone. The source of truth is `shared/packages.ts` (the
+app's copy is `src/lib/packages.js`).
 
 ## How it is built
 

@@ -10,7 +10,7 @@ On the upgrade screen (`/app/upgrade/<wedding id>`), the packages and prices are
 talian belum dibuka...") and a button **Naik taraf melalui WhatsApp** for each package. It opens WhatsApp to **017-265 5375** with a message already written:
 
 ```
-Salam, saya mahu naik taraf pakej ke Warkah Satu Majlis (RM79) untuk majlis Hakim & Sarah.
+Salam, saya mahu naik taraf pakej ke Warkah Premium (RM79) untuk majlis Hakim & Sarah.
 Pautan majlis: https://<host>/hakim-sarah-majlis
 ID: 15519ed8-c786-4608-926b-20bdaba17154
 ```
@@ -22,7 +22,7 @@ The message carries the package, the price (the difference, if they already have
 1. Agree the amount with the couple and receive their payment (bank transfer, QR, whatever you use). **Check it has arrived before the next step.**
 2. Sign in to the app with your admin email and open **Admin** (top right of your first screen, or `/app/admin`).
 3. Search by the couple's email, their event link or the wedding id (or leave the box empty for the newest). Their current package is shown.
-4. For the package they paid for, check **Jumlah diterima (RM)** (it is filled with the right price: RM79, RM149, or RM70 for an upgrade from the mid package), optionally add a
+4. For the package they paid for, check **Jumlah diterima (RM)** (it is filled with the right price: RM79), optionally add a
    note (the bank reference is a good one), and press **Aktifkan**. Confirm.
 5. Tell the couple it is done. They see the new package straight away.
 

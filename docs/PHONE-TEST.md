@@ -55,7 +55,7 @@ Money path (Phone A, then the admin):
 ### A0. The public pages (any phone, no sign-in)
 - [ ] `/` shows the maroon home page: **Dinding kenangan majlis anda…**, the three steps, features, pricing cards and the FAQ. No sideways scrolling, nothing cut off, and the buttons are easy to hit.
 - [ ] **Cipta majlis percuma** goes to `/app`. **Lihat contoh dinding** opens the demo wall at `/demo`. **Log masuk** goes to `/app`.
-- [ ] `/harga` shows three plans (**Percuma**, **RM79**, **RM149**) and the comparison table (it scrolls sideways inside its own box on a narrow phone). The numbers match what the upgrade page and the admin offer.
+- [ ] `/harga` shows two plans (**Percuma** and **Warkah Premium, RM79**) and the comparison table (it scrolls sideways inside its own box on a narrow phone). The numbers match what the upgrade page and the admin offer.
 - [ ] The **BM / EN** switch changes the whole page. The FAQ items open and close.
 - [ ] **WhatsApp 017-265 5375** opens WhatsApp with a message written.
 - [ ] Footer links **Notis Privasi** (`/privasi`) and **Terma Perkhidmatan** (`/terma`) open readable pages on the phone, in Malay and English. The sign-in screen links to both, and the guest send screen has a small **Notis privasi** link under the consent box.
