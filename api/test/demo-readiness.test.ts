@@ -58,7 +58,7 @@ describe('demo catalog and existing records', () => {
 describe('demo navigation and local identity', () => {
   it('preserves flags, fragments and explicit pack changes without modifying real-event or external links', () => {
     expect(demoPath('/demo/create?recovery=1#receipt', 'suit-dress')).toBe('/demo/create?recovery=1&event=suit-dress#receipt');
-    expect(demoPath('/demo?event=indian&welcome', 'suit-dress')).toBe('/demo?event=indian&welcome');
+    expect(demoPath('/demo?event=baju-melayu-dress&welcome', 'suit-dress')).toBe('/demo?event=suit-dress&welcome='); // a retired pack in a link is replaced by the current one
     expect(demoPath('/demo?event=__proto__', 'suit-dress')).toBe('/demo?event=suit-dress');
     expect(demoPath('/real-event/create', 'suit-dress')).toBe('/real-event/create');
     expect(demoPath('https://outside.example/demo', 'suit-dress')).toBe('https://outside.example/demo');
@@ -77,10 +77,13 @@ describe('demo navigation and local identity', () => {
     const storage = { getItem: (key: string) => data.get(key) || null, setItem: (key: string, value: string) => data.set(key, value) };
     rememberMine(storage, 'demo', { id: 'legacy', message: 'Original' }, 1000);
     rememberMine(storage, 'demo', { id: 'suit', demoVariant: 'suit-dress', message: 'Native 林' }, 1000);
-    expect(readMine(storage, 'demo', 1001, 'suit-dress').map((m: any) => m.id)).toEqual(['suit']);
-    expect(readMine(storage, 'demo', 1001, DEFAULT_DEMO_VARIANT).map((m: any) => m.id)).toEqual(['legacy']);
-    expect(readMine(storage, 'demo', 1001, 'indian')).toEqual([]);
-    expect(JSON.parse(data.get('kenang-mine-demo')!)).toHaveLength(2);
+    rememberMine(storage, 'demo', { id: 'retired', demoVariant: 'baju-melayu-dress', message: 'From a retired pack' }, 1000);
+    // There is one pack now, so a receipt with no pack recorded belongs to it; a receipt from a retired pack stays kept but apart.
+    expect(readMine(storage, 'demo', 1001, 'suit-dress').map((m: any) => m.id).sort()).toEqual(['legacy', 'suit']);
+    expect(readMine(storage, 'demo', 1001, DEFAULT_DEMO_VARIANT).map((m: any) => m.id).sort()).toEqual(['legacy', 'suit']);
+    expect(readMine(storage, 'demo', 1001, 'baju-melayu-dress').map((m: any) => m.id)).toEqual(['retired']);
+    expect(readMine(storage, 'demo', 1001, 'no-such-pack')).toEqual([]);
+    expect(JSON.parse(data.get('kenang-mine-demo')!)).toHaveLength(3);
   });
   it('preserves demo context, consent, captions and setup identity through intentional new copies', () => {
     const source = { clientId: 'old', slug: 'demo', setupTest: true, memory: { demoVariant: 'suit-dress', type: 'photo', message: 'Original caption', consent: { version: 'v1' } }, blob: new Blob(['file']) };
@@ -95,7 +98,7 @@ describe('demo navigation and local identity', () => {
     const rows = new Map<string, any>();
     const box = createOutbox({ put: async (e: any) => { rows.set(e.clientId, e); }, all: async () => [...rows.values()], remove: async (id: string) => { rows.delete(id); } });
     const entry = (clientId: string, demoVariant?: string) => ({ clientId, slug: 'demo', createdAt: Date.now(), setupTest: true, memory: { demoVariant, type: 'message', name: 'Guest', message: 'Native 林', consent: { version: 'v1' } } });
-    await box.add(entry('old'));
+    await box.add(entry('old', 'baju-melayu-dress')); // queued under a pack that has since been retired: it must never be sent as the current one
     await box.add(entry('suit', 'suit-dress'));
     const calls: any[] = [];
     const send = async (e: any) => { calls.push(e); return { id: e.clientId, status: 'approved', local: true }; };

@@ -31,7 +31,7 @@ describe("owner context and creation", () => {
     expect(creationAllowance("2027-02-01")).toMatchObject({ plan: { eventSlots: 1, memoryCap: 3, accessDays: 3 }, closes: "04.02.2027" });
   });
   it("translates validation feedback at use time after the owner changes language", () => {
-    try { setLang("en"); expect(errorMessage({ code: "slug_taken" })).toMatch(/link/i); expect(editError({ code: "not_found" })).not.toMatch(/Majlis/); }
+    try { setLang("en"); expect(errorMessage({ code: "slug_taken" })).toMatch(/address is already taken/i); expect(editError({ code: "not_found" })).not.toMatch(/Majlis/); }
     finally { setLang("ms"); }
   });
 });

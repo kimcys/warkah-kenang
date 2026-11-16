@@ -109,8 +109,7 @@ node --test test/*.test.mjs        # app tests
 cd api && npx vitest run           # API tests, in an isolated test Worker
 ```
 
-A few API tests are out of date and fail (the removed culture packs, the old slug wording and a website photo-size limit); they do not
-affect the running app. The `scripts/check-*.mjs` files are browser checks that use an existing Playwright installation.
+All of them pass. The `scripts/check-*.mjs` files are browser checks that use an existing Playwright installation.
 
 ## Release
 

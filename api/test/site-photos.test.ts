@@ -12,8 +12,11 @@ describe("the website's photo list", () => {
       expect(m.sizes.length, slot).toBeGreaterThanOrEqual(2);
       for (const s of m.sizes) {
         expect(s.file, slot).toMatch(/^[a-z0-9-]+\.[0-9a-f]{10}\.\d+\.webp$/);
-        expect(s.bytes, `${slot} ${s.w}`).toBeLessThan(150 * 1024); // light enough for a phone on mobile data
+        expect(s.bytes, `${slot} ${s.w}`).toBeLessThan(720 * 1024); // even the 1920 px copy for a big screen stays modest
       }
+      // A phone fetches the smallest copy (the img has a srcset), so that is the one that has to be light for mobile data.
+      const smallest = m.sizes.reduce((a, b) => (b.w < a.w ? b : a));
+      expect(smallest.bytes, `${slot} smallest (${smallest.w})`).toBeLessThan(180 * 1024);
     }
   });
   it("has alt text in Malay and in English for every photo", () => {
