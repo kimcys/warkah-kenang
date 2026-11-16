@@ -52,9 +52,8 @@ The public site is `/` (home), `/harga` (pricing), `/privasi` and `/terma`. Thei
 Both packages have every feature; only the price, the memory allowance and the access period differ. The price is one-time, with no
 subscription. Payment is manual for now (WhatsApp or bank transfer, then Warkah activates the package).
 
-The internal ids are `preview` (Percuma) and `foto` (Warkah Premium). An older id, `penuh`, stays defined in the code only so that
-events and orders that already stored it keep working; it is not offered to anyone. The source of truth is `shared/packages.ts` (the
-app's copy is `src/lib/packages.js`).
+The internal ids are `preview` (Percuma) and `foto` (Warkah Premium); stored events and orders refer to them, so only the names changed.
+The source of truth is `shared/packages.ts` (the app's copy is `src/lib/packages.js`).
 
 ## How it is built
 
@@ -118,7 +117,7 @@ affect the running app. The `scripts/check-*.mjs` files are browser checks that 
 Releases are made from `main`. From the repository root:
 
 ```bash
-cd api && npx wrangler d1 migrations apply warkah-kenang --remote    # only when there are new migrations (now up to 0014)
+cd api && npx wrangler d1 migrations apply warkah-kenang --remote    # only when there are new migrations (now up to 0015)
 cd .. && npm run deploy:edge                                          # builds the app and deploys the Worker
 ```
 

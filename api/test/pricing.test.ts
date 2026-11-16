@@ -18,7 +18,7 @@ describe("the public pricing page", () => {
   });
 
   it("says an upgrade pays the difference", () => {
-    expect(upgradePriceRM("foto", "penuh")).toBeNull();
+    expect(upgradePriceRM("foto", "foto")).toBeNull();
     expect(upgradePriceRM("preview", "foto")).toBe(79);
   });
 
@@ -53,7 +53,7 @@ describe("consistent public package claims", () => {
   });
 
   it("allows the shared paid features in legacy defaults while preserving event entitlement overrides", () => {
-    for (const id of ["foto", "penuh"] as const) {
+    for (const id of ["foto"] as const) {
       expect(packageFeatures({ package: id })).toMatchObject(PACKAGES[id].flags);
       expect(PACKAGE_INFO[id]).toMatchObject({ name: PACKAGES[id].label, price: `RM${PACKAGES[id].priceSen! / 100}`, days: PACKAGES[id].accessDays });
     }

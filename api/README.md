@@ -61,7 +61,7 @@ Set with `npx wrangler secret put NAME`. Apply schema changes with `npx wrangler
 | `GET /api/e/:slug` | guest | public config in the shape of `events/*.json`; cached 10 s |
 | `GET /api/codes/:code` | guest | event code to slug, rate limited |
 
-Packages and limits live in `../shared/packages.ts` (Percuma and Warkah Premium, RM79; the old `penuh` id is kept only for stored events and orders). Access days are per event: each event expires that many days after its own date. Changing a package definition does not change entitlements already granted. Only `src/lib/entitlements.ts` writes the entitlements table, and
+Packages and limits live in `../shared/packages.ts` (Percuma and Warkah Premium, RM79). Access days are per event: each event expires that many days after its own date. Changing a package definition does not change entitlements already granted. Only `src/lib/entitlements.ts` writes the entitlements table, and
 no route accepts a package or limit field.
 
 ## Local payments

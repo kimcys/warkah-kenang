@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { POLL, checkoutError, isHttpUrl, money, offerLines, offerPrice, orderOutcome, pendingBanner, upgradeNote } from "../../src/lib/billing-view.js";
 
 const foto = { package: "foto", label: "Warkah Satu Majlis", listPriceSen: 7900, amountSen: 7900, eventSlots: 1, photoCap: null, videoMaxSeconds: 15, voiceMaxSeconds: 60, accessDays: 14, flags: { video: true, boomerang: false, zip: false, strip3: false, reel: false } };
-const penuh = { package: "penuh", label: "Warkah Dua Majlis", listPriceSen: 14900, amountSen: 14900, eventSlots: 2, photoCap: null, videoMaxSeconds: 15, voiceMaxSeconds: 60, accessDays: 14, flags: { video: true, boomerang: true, zip: true, strip3: true, reel: true } };
+const pricier = { package: "contoh", label: "Pakej Contoh", listPriceSen: 14900, amountSen: 14900, eventSlots: 2, photoCap: null, videoMaxSeconds: 15, voiceMaxSeconds: 60, accessDays: 14, flags: { video: true, boomerang: true, zip: true, strip3: true, reel: true } };
 
 describe("money", () => {
   it("prints whole ringgit plainly and keeps the sen when there are any", () => {
@@ -18,7 +18,7 @@ describe("money", () => {
 describe("offerPrice", () => {
   it("shows what to pay and flags an upgrade price that is less than the full price", () => {
     expect(offerPrice(foto)).toEqual({ pay: "RM79", full: "RM79", isDifference: false });
-    expect(offerPrice({ ...penuh, amountSen: 7000 })).toEqual({ pay: "RM70", full: "RM149", isDifference: true });
+    expect(offerPrice({ ...pricier, amountSen: 7000 })).toEqual({ pay: "RM70", full: "RM149", isDifference: true });
   });
 });
 
@@ -28,7 +28,7 @@ describe("offerLines", () => {
   });
 
   it("describes the top package: two events with their own windows, and every extra", () => {
-    expect(offerLines(penuh)).toEqual([
+    expect(offerLines(pricier)).toEqual([
       "2 majlis, setiap satu aktif 14 hari", "Gambar tanpa had", "Video sehingga 15 saat", "Nota suara sehingga 60 saat",
       "Boomerang", "Jalur 1 hingga 6 gambar", "Muat turun semua dalam satu ZIP", "Video sorotan majlis"
     ]);
@@ -112,12 +112,12 @@ describe("isHttpUrl: the app only follows plain web addresses to the payment pag
 
 describe("upgradeNote", () => {
   it("does not mention a price difference when every offer is at its full price (the free tier)", () => {
-    expect(upgradeNote([foto, penuh])).not.toMatch(/beza harga/);
-    expect(upgradeNote([foto, penuh])).toMatch(/pembayaran yang selamat/);
+    expect(upgradeNote([foto, pricier])).not.toMatch(/beza harga/);
+    expect(upgradeNote([foto, pricier])).toMatch(/pembayaran yang selamat/);
   });
 
   it("explains the difference when an offer is cheaper than its full price", () => {
-    expect(upgradeNote([{ ...penuh, amountSen: 7000 }])).toMatch(/hanya membayar beza harga/);
+    expect(upgradeNote([{ ...pricier, amountSen: 7000 }])).toMatch(/hanya membayar beza harga/);
   });
 });
 
@@ -155,7 +155,7 @@ describe("upgradeRequestMessage", () => {
   });
 
   it("says when the price is only the difference, and copes with no event yet", () => {
-    const m = upgradeRequestMessage({ names: "A & B", offer: { label: "Warkah Dua Majlis", amountSen: 7000, listPriceSen: 14900 }, weddingId: "w-9", eventSlug: undefined, origin: "https://x.test" });
+    const m = upgradeRequestMessage({ names: "A & B", offer: { label: "Pakej Contoh", amountSen: 7000, listPriceSen: 14900 }, weddingId: "w-9", eventSlug: undefined, origin: "https://x.test" });
     expect(m).toContain("(RM70, beza harga)");
     expect(m).not.toContain("Pautan majlis");
     expect(m.endsWith("ID: w-9")).toBe(true);

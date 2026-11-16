@@ -34,7 +34,6 @@ describe("what the legal text says matches the product", () => {
       expect(terms).toContain(`RM${PACKAGES.foto.compareAtPriceSen! / 100}`);
       expect(terms).toContain(`${PACKAGES.preview.accessDays} `);
       expect(terms).toContain(`${PACKAGES.foto.accessDays} `);
-      expect(PACKAGES.foto.accessDays).toBe(PACKAGES.penuh.accessDays); // the text gives one number for both paid packages
       expect(allText(docs("privacy")[lang])).toContain(`${PACKAGES.foto.accessDays} `);
     }
   });

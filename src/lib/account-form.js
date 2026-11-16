@@ -132,7 +132,7 @@ export function eventStatus(event, now = Date.now()) {
 }
 
 /** A package that has been asked for over WhatsApp but not yet activated (kept on this phone until it shows up on the wedding). */
-const RANK = { preview: 0, foto: 1, penuh: 2 };
+const RANK = { preview: 0, foto: 1 };
 export const pendingKey = (weddingId) => `kenang-pending-${weddingId}`;
 export function pendingActivation(storage, weddingId, current) {
   try {

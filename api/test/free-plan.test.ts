@@ -57,7 +57,7 @@ describe("all-feature free events",()=>{
   const cfg=(await h.json(await h.call("GET",`/api/e/${event.slug}`))).event;
   expect(cfg).toMatchObject({memoryCap:3,framesCap:null,voiceMaxSeconds:60,videoMaxSeconds:15,autoApprove:"text",expiresAt:event.expiresAt,features:{video:true,zip:true}});
   expect(await count(event.id)).toBe(4);expect((await post(h,event.slug,"photo")).status).toBe(403);
-  expect(PACKAGES.foto.priceSen).toBe(7900);expect(PACKAGES.penuh.priceSen).toBe(14900);
+  expect(PACKAGES.foto.priceSen).toBe(7900);
  });
  it("upgrading preserves the event and its memories, removes the trial allowance and extends retained-memory expiry",async()=>{
   const {h,wedding,event}=await setup();for(let i=0;i<3;i++)await post(h,event.slug,"message");

@@ -6,8 +6,8 @@ import { createApp } from "../src/index";
 import { harness, uniq } from "./helpers";
 
 type H = ReturnType<typeof harness>;
-const originalPenuh = PACKAGES.penuh.priceSen;
-afterEach(() => void (PACKAGES.penuh.priceSen = originalPenuh));
+const originalFoto = PACKAGES.foto.priceSen;
+afterEach(() => void (PACKAGES.foto.priceSen = originalFoto));
 
 /** A signed-in admin: sign in like anyone, then give the row the role (done from the command line in real life). */
 async function admin(h: H) {
@@ -36,7 +36,7 @@ describe("who may use the admin tools", () => {
     expect((await h.call("GET", "/api/admin/weddings")).status).toBe(401);
     expect((await h.call("POST", `/api/admin/weddings/${c.wedding.id}/grant`, { package: "foto" })).status).toBe(401);
     expect((await h.call("GET", "/api/admin/weddings", undefined, c.cookie)).status).toBe(403);
-    expect((await grant(h, c.cookie, c.wedding.id, { package: "penuh" })).status).toBe(403); // a couple cannot upgrade themselves
+    expect((await grant(h, c.cookie, c.wedding.id, { package: "foto" })).status).toBe(403); // a couple cannot upgrade themselves
     const ent = await env.DB.prepare("SELECT package FROM entitlements WHERE wedding_id = ?").bind(c.wedding.id).first<any>();
     expect(ent.package).toBe("preview");
   });
@@ -128,13 +128,12 @@ describe("activating a package after a manual payment", () => {
     expect((await env.DB.prepare("SELECT amount_sen FROM orders WHERE wedding_id = ?").bind(one.wedding.id).first<any>()).amount_sen).toBe(5000);
   });
 
-  it("refuses retired-package activation after Premium", async () => {
+  it("refuses a package that does not exist", async () => {
     const h = harness();
     const a = await admin(h);
     const c = await couple(h);
-    await grant(h, a.cookie, c.wedding.id, { package: "foto" });
-    const res = await grant(h,a.cookie,c.wedding.id,{package:"penuh"});
-    expect(res.status).toBe(400);expect(await h.json(res)).toEqual({error:"not_for_sale"});
+    const res = await grant(h,a.cookie,c.wedding.id,{package:"missing"});
+    expect(res.status).toBe(400);
   });
 
   it("will not repeat or reverse an upgrade", async () => {
@@ -210,8 +209,8 @@ describe("activating a package after a manual payment", () => {
     const h = harness();
     const a = await admin(h);
     const c = await couple(h);
-    PACKAGES.penuh.priceSen = null;
-    const res = await grant(h, a.cookie, c.wedding.id, { package: "penuh" });
+    PACKAGES.foto.priceSen = null;
+    const res = await grant(h, a.cookie, c.wedding.id, { package: "foto" });
     expect(res.status).toBe(400);
     expect(await h.json(res)).toEqual({ error: "not_for_sale" });
   });

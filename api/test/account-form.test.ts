@@ -138,9 +138,9 @@ describe("a package asked for over WhatsApp and not yet activated", () => {
   const store = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
   it("is remembered until the wedding has that package or better, or the couple closes the note", () => {
     const s = store();
-    rememberPending(s, "w1", "penuh", 5);
-    expect(pendingActivation(s, "w1", "foto")).toMatchObject({ package: "penuh" });
-    expect(pendingActivation(s, "w1", "penuh")).toBeNull(); // activated
+    rememberPending(s, "w1", "foto", 5);
+    expect(pendingActivation(s, "w1", "preview")).toMatchObject({ package: "foto" });
+    expect(pendingActivation(s, "w1", "foto")).toBeNull(); // activated
     expect(pendingActivation(s, "w1", "preview")).toBeNull(); // and it is forgotten
     rememberPending(s, "w2", "foto", 5);
     dismissPending(s, "w2");

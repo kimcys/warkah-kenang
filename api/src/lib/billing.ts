@@ -163,13 +163,13 @@ export async function applyPayment(db: D1Database, p: VerifiedPayment, rawPayloa
     return "ignored";
   }
   // One batch: mark paid, grant (upgrade only), mark the event processed. All or nothing.
-  await db.batch([
+  const [, grant] = await db.batch([
     db.prepare("UPDATE orders SET status = 'paid', paid_at = ?, provider_ref = COALESCE(provider_ref, ?) WHERE id = ? AND status != 'paid'").bind(now, p.providerRef, order.id),
     grantStatement(db, order.wedding_id, target, now, { onlyUpgrade: true }),
     markProcessed
   ]);
   const ent = await getEntitlement(db, order.wedding_id);
-  if (ent?.package === target) {
+  if (ent?.package === target && grant.meta.changes > 0) {
     await syncExpiry(db, order.wedding_id); // an upgrade can lengthen every event's window
     return "granted";
   }

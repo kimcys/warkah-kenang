@@ -25,7 +25,7 @@ function recorder(failures = 0) {
 }
 
 /** A wedding on 15 Jan 2027 (free package: the wall closes 3 days later), one event, and `memories` rows on it. */
-async function setup(h: H, { pkg = "preview" as "preview" | "foto" | "penuh", memories = 3, status = "approved" } = {}) {
+async function setup(h: H, { pkg = "preview" as "preview" | "foto", memories = 3, status = "approved" } = {}) {
   const cookie = await h.signIn(`rem-${uniq()}@example.com`);
   const { wedding } = await h.json(await h.call("POST", "/api/weddings", { partner1: "Aiman", partner2: "Alyana", weddingDate: "2027-01-15" }, cookie));
   if (pkg !== "preview") await grantPackage(env.DB, wedding.id, pkg, h.clock.now);
@@ -140,7 +140,8 @@ describe("expiry reminders", () => {
     const h = harness();
     const cookie = await h.signIn(`two-${uniq()}@example.com`);
     const { wedding } = await h.json(await h.call("POST", "/api/weddings", { partner1: "A", partner2: "B", weddingDate: "2027-01-15" }, cookie));
-    await grantPackage(env.DB, wedding.id, "penuh", h.clock.now);
+    await grantPackage(env.DB, wedding.id, "foto", h.clock.now);
+    await env.DB.prepare("UPDATE entitlements SET event_slots = 2 WHERE wedding_id = ?").bind(wedding.id).run(); // a second event, to test each event's own schedule
     const akad = (await h.json(await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Akad", date: "2027-01-15" }, cookie))).event;
     const resepsi = (await h.json(await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Resepsi", date: "2027-04-15" }, cookie))).event;
     for (const e of [akad, resepsi]) await env.DB.prepare("INSERT INTO memories (id, event_id, type, message, status, created_at, expire_at) VALUES (?, ?, 'message', 'x', 'approved', ?, ?)").bind(`m-${e.id}`, e.id, h.clock.now, e.expiresAt).run();

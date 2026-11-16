@@ -53,11 +53,11 @@ describe("weddings", () => {
   it("rejects any attempt to choose a package or limits", async () => {
     const h = harness();
     const cookie = await h.signIn(`e-${uniq()}@example.com`);
-    for (const extra of [{ package: "penuh" }, { eventSlots: 99 }, { entitlement: { photoCap: null } }]) {
+    for (const extra of [{ package: "foto" }, { eventSlots: 99 }, { entitlement: { photoCap: null } }]) {
       expect((await h.call("POST", "/api/weddings", couple(extra), cookie)).status).toBe(400);
     }
     const { wedding } = await h.json(await h.call("POST", "/api/weddings", couple(), cookie));
-    for (const extra of [{ package: "penuh" }, { eventSlots: 99 }, { accessDays: 999 }]) {
+    for (const extra of [{ package: "foto" }, { eventSlots: 99 }, { accessDays: 999 }]) {
       expect((await h.call("PATCH", `/api/weddings/${wedding.id}`, extra, cookie)).status).toBe(400);
     }
     const row = await env.DB.prepare("SELECT package, event_slots FROM entitlements WHERE wedding_id = ?").bind(wedding.id).first();
@@ -123,7 +123,7 @@ describe("events", () => {
   it("never lets simultaneous requests exceed the slots", async () => {
     const h = harness();
     const { cookie, wedding } = await newWedding(h);
-    await grantPackage(env.DB, wedding.id, "penuh", h.clock.now); // 2 slots; only billing code can do this
+    await grantPackage(env.DB, wedding.id, "foto", h.clock.now); await env.DB.prepare("UPDATE entitlements SET event_slots = 2 WHERE wedding_id = ?").bind(wedding.id).run(); // 2 slots; only billing code can do this
     const results = await Promise.all(["A", "B", "C", "D"].map((n) => h.call("POST", `/api/weddings/${wedding.id}/events`, { name: `Event ${n}` }, cookie)));
     const statuses = results.map((r) => r.status).sort();
     expect(statuses.filter((s) => s === 201)).toHaveLength(2);
@@ -135,7 +135,7 @@ describe("events", () => {
   it("validates chosen slugs and reports a taken one", async () => {
     const h = harness();
     const { cookie, wedding } = await newWedding(h);
-    await grantPackage(env.DB, wedding.id, "penuh", h.clock.now);
+    await grantPackage(env.DB, wedding.id, "foto", h.clock.now); await env.DB.prepare("UPDATE entitlements SET event_slots = 2 WHERE wedding_id = ?").bind(wedding.id).run();
     expect((await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "X", slug: "api" }, cookie)).status).toBe(400);
     const slug = `ev-${uniq()}`;
     expect((await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "X", slug }, cookie)).status).toBe(201);
@@ -219,12 +219,12 @@ describe("public event config", () => {
     expect((await h.json(await h.call("GET", `/api/e/${event.slug}`))).event.uploadsOpen).toBe(false);
   });
 
-  it("reflects the package: penuh turns on video and zip", async () => {
+  it("reflects the package: Premium has video and zip", async () => {
     const h = harness();
     const { event, wedding } = await setup(h);
-    await grantPackage(env.DB, wedding.id, "penuh", h.clock.now);
+    await grantPackage(env.DB, wedding.id, "foto", h.clock.now);
     const cfg = (await h.json(await h.call("GET", `/api/e/${event.slug}`))).event;
-    expect(cfg).toMatchObject({ package: "penuh", videoMaxSeconds: 15, voiceMaxSeconds: 60, photoCap: null, features: { video: true, zip: true, strip3: true, reel: true } });
+    expect(cfg).toMatchObject({ package: "foto", videoMaxSeconds: 15, voiceMaxSeconds: 60, photoCap: null, features: { video: true, zip: true, strip3: true, reel: true } });
   });
 
   it("404s for unknown and deleted events", async () => {

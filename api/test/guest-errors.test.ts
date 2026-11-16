@@ -102,7 +102,7 @@ describe("the real server's refusals, as the guest would meet them", () => {
       fetch: (fetchImpl ?? (((url: string, init: RequestInit = {}) => h.app.request(url, { ...init, headers: { ...(init.headers as object), "cf-connecting-ip": h.ip } }, env)) as unknown as typeof fetch))
     });
 
-  async function event(h: H, pkg: "preview" | "foto" | "penuh" = "preview") {
+  async function event(h: H, pkg: "preview" | "foto" = "preview") {
     const cookie = await h.signIn(`ge-${uniq()}@example.com`);
     const { wedding } = await h.json(await h.call("POST", "/api/weddings", { partner1: "A", partner2: "B", weddingDate: "2027-01-15" }, cookie));
     if (pkg !== "preview") await grantPackage(env.DB, wedding.id, pkg, h.clock.now);
@@ -166,7 +166,7 @@ describe("the real server's refusals, as the guest would meet them", () => {
 
   it("a wall at the hard ceiling", async () => {
     const h = harness();
-    const { ev } = await event(h, "penuh");
+    const { ev } = await event(h, "foto");
     const limits = LIMITS as { maxMemoriesPerEvent: number };
     const original = limits.maxMemoriesPerEvent;
     limits.maxMemoriesPerEvent = 1;
@@ -181,7 +181,7 @@ describe("the real server's refusals, as the guest would meet them", () => {
 
   it("sending too fast", async () => {
     const h = harness();
-    const { ev } = await event(h, "penuh");
+    const { ev } = await event(h, "foto");
     const store = guestStore(h);
     let failure = null;
     for (let i = 0; i < 41 && !failure; i++) failure = await attempt(store.addMemory(ev.slug, { type: "message", name: "A", message: `m${i}` }));

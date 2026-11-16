@@ -11,8 +11,8 @@ class StrictFake extends FakeProvider {
 }
 
 type H = ReturnType<typeof harness>;
-const originalPenuhPrice = PACKAGES.penuh.priceSen;
-afterEach(() => void (PACKAGES.penuh.priceSen = originalPenuhPrice));
+const originalFotoPrice = PACKAGES.foto.priceSen;
+afterEach(() => void (PACKAGES.foto.priceSen = originalFotoPrice));
 
 async function setup(h: H) {
   const cookie = await h.signIn(`pay-${uniq()}@example.com`);
@@ -84,10 +84,11 @@ describe("checkout", () => {
   it("will not sell an unpriced package, or one the wedding already has", async () => {
     const h = harness();
     const { cookie, wedding } = await setup(h);
-    PACKAGES.penuh.priceSen = null;
-    const res = await checkout(h, cookie, wedding.id, "penuh");
+    PACKAGES.foto.priceSen = null;
+    const res = await checkout(h, cookie, wedding.id, "foto");
     expect(res.status).toBe(400);
     expect(await h.json(res)).toEqual({ error: "not_for_sale" });
+    PACKAGES.foto.priceSen = originalFotoPrice;
     expect((await checkout(h, cookie, wedding.id, "preview")).status).toBe(400);
     await grantPackage(env.DB, wedding.id, "foto", h.clock.now);
     const again = await checkout(h, cookie, wedding.id, "foto");
@@ -95,12 +96,11 @@ describe("checkout", () => {
     expect(await h.json(again)).toEqual({ error: "not_an_upgrade" });
   });
 
-  it("refuses a new retired-package upgrade even for an existing Premium customer", async () => {
+  it("refuses a package that does not exist", async () => {
     const h = harness();
     const { cookie, wedding } = await setup(h);
-    await grantPackage(env.DB, wedding.id, "foto", h.clock.now);
-    const res = await checkout(h, cookie, wedding.id, "penuh");
-    expect(res.status).toBe(400); expect(await h.json(res)).toEqual({error:"not_for_sale"});
+    const res = await checkout(h, cookie, wedding.id, "missing");
+    expect(res.status).toBe(400);
   });
 
   it("marks the order failed and lets the user retry when the provider is down", async () => {
@@ -210,13 +210,13 @@ describe("payment webhook", () => {
     expect((await entitlementOf(wedding.id)).package).toBe("foto");
   });
 
-  it("never downgrades a wedding that already has a higher package", async () => {
+  it("never changes a wedding that already has Premium when a late payment arrives", async () => {
     const h = harness();
     const { wedding, order } = await ordered(h);
-    await grantPackage(env.DB, wedding.id, "penuh", h.clock.now);
+    await grantPackage(env.DB, wedding.id, "foto", h.clock.now);
     const res = await h.json(await webhook(h, paid(order)));
     expect(res.result).toBe("no_upgrade");
-    expect((await entitlementOf(wedding.id)).package).toBe("penuh");
+    expect((await entitlementOf(wedding.id)).package).toBe("foto");
     const row = await env.DB.prepare("SELECT status, note FROM orders WHERE id = ?").bind(order.id).first<any>();
     expect(row).toMatchObject({ status: "paid" });
     expect(row.note).toMatch(/paid_but_no_upgrade/);
@@ -267,25 +267,23 @@ describe("offers", () => {
     const b = await h.json(await h.call("GET", `/api/billing/weddings/${wedding.id}`, undefined, cookie));
     expect(b.offers.map((o: any) => o.package)).toEqual(["foto"]);
     expect(offerOf(b, "foto")).toMatchObject({ label: "Warkah Premium", listPriceSen: 7900, amountSen: 7900, eventSlots: 1, photoCap: null, videoMaxSeconds: 15, accessDays: 14, flags: { video: true, boomerang: true, zip: true } });
-    expect(offerOf(b, "foto").compareAtPriceSen).toBe(9900); expect(offerOf(b,"penuh")).toBeUndefined();
+    expect(offerOf(b, "foto").compareAtPriceSen).toBe(9900);
   });
 
-  it("charges only the difference for the higher package once the mid one is owned, and offers nothing at the top", async () => {
+  it("offers nothing once Premium is owned", async () => {
     const h = harness();
     const { cookie, wedding } = await setup(h);
     await grantPackage(env.DB, wedding.id, "foto", h.clock.now);
     const mid = await h.json(await h.call("GET", `/api/billing/weddings/${wedding.id}`, undefined, cookie));
     expect(mid.offers).toEqual([]);
-    await grantPackage(env.DB, wedding.id, "penuh", h.clock.now);
-    expect((await h.json(await h.call("GET", `/api/billing/weddings/${wedding.id}`, undefined, cookie))).offers).toEqual([]);
   });
 
   it("does not offer a package that is not for sale, and the offered amount is the one checkout charges", async () => {
     const h = harness();
     const { cookie, wedding } = await setup(h);
-    PACKAGES.penuh.priceSen = null;
-    expect((await h.json(await h.call("GET", `/api/billing/weddings/${wedding.id}`, undefined, cookie))).offers.map((o: any) => o.package)).toEqual(["foto"]);
-    PACKAGES.penuh.priceSen = originalPenuhPrice;
+    PACKAGES.foto.priceSen = null;
+    expect((await h.json(await h.call("GET", `/api/billing/weddings/${wedding.id}`, undefined, cookie))).offers).toEqual([]);
+    PACKAGES.foto.priceSen = originalFotoPrice;
     const b = await h.json(await h.call("GET", `/api/billing/weddings/${wedding.id}`, undefined, cookie));
     for (const o of b.offers) {
       const fresh = harness();

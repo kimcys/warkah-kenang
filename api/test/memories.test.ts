@@ -9,7 +9,7 @@ import { harness, jpeg, mp4, ogg, png, uniq, webm } from "./helpers";
 type H = ReturnType<typeof harness>;
 
 /** A wedding on 15 Jan 2027, one event, the couple signed in. The test clock is 15 Jan 2027, so the window is open. */
-async function setup(h: H, pkg: "preview" | "foto" | "penuh" = "preview", settings: object = {}) {
+async function setup(h: H, pkg: "preview" | "foto" = "preview", settings: object = {}) {
   const cookie = await h.signIn(`mem-${uniq()}@example.com`);
   const { wedding } = await h.json(await h.call("POST", "/api/weddings", { partner1: "Aiman", partner2: "Alyana", weddingDate: "2027-01-15" }, cookie));
   if (pkg !== "preview") await grantPackage(env.DB, wedding.id, pkg, h.clock.now);
@@ -85,7 +85,7 @@ describe("guest upload", () => {
 
   it("accepts the formats the app produces", async () => {
     const h = harness();
-    const { event } = await setup(h, "penuh");
+    const { event } = await setup(h, "foto");
     expect((await photo(h, event.slug, {}, png())).status).toBe(201);
     expect((await guestPost(h, event.slug, { type: "strip" }, jpeg())).status).toBe(201);
     expect((await guestPost(h, event.slug, { type: "voice" }, webm("audio/webm"))).status).toBe(201);
@@ -98,7 +98,7 @@ describe("guest upload", () => {
 
   it("enforces size limits per kind and requires a file for media types", async () => {
     const h = harness();
-    const { event } = await setup(h, "penuh");
+    const { event } = await setup(h, "foto");
     const big = (n: number) => new File([new Uint8Array(n)], "a.jpg", { type: "image/jpeg" });
     expect((await photo(h, event.slug, {}, jpeg(LIMITS.imageBytes + 1))).status).toBe(413);
     expect((await guestPost(h, event.slug, { type: "voice" }, ogg(LIMITS.audioBytes + 1))).status).toBe(413);
@@ -131,7 +131,7 @@ describe("guest upload", () => {
     expect((await guestPost(h, mid.event.slug, { type: "video" }, mp4("video/mp4"))).status).toBe(201);
     expect((await guestPost(h, mid.event.slug, { type: "boomerang" }, mp4("video/mp4"))).status).toBe(201); // both paid packages have every feature
 
-    const top = await setup(h, "penuh");
+    const top = await setup(h, "foto");
     expect((await guestPost(h, top.event.slug, { type: "boomerang" }, mp4("video/mp4"))).status).toBe(201);
   });
 
@@ -166,7 +166,7 @@ describe("guest upload", () => {
 
   it("has a hard ceiling per event whatever the package", async () => {
     const h = harness();
-    const { event } = await setup(h, "penuh");
+    const { event } = await setup(h, "foto");
     const limits = LIMITS as { maxMemoriesPerEvent: number };
     const original = limits.maxMemoriesPerEvent;
     limits.maxMemoriesPerEvent = 2;
@@ -183,7 +183,7 @@ describe("guest upload", () => {
 
   it("slows down a flood from one address", async () => {
     const h = harness();
-    const { event } = await setup(h, "penuh");
+    const { event } = await setup(h, "foto");
     let last = 0;
     for (let i = 0; i < 41; i++) last = (await guestPost(h, event.slug, { type: "message", message: `m${i}` })).status;
     expect(last).toBe(429);
@@ -222,7 +222,7 @@ describe("private blessings", () => {
 describe("public list", () => {
   it("lists approved memories newest first, with reaction counts, and pages with a cursor", async () => {
     const h = harness();
-    const { cookie, event } = await setup(h, "penuh");
+    const { cookie, event } = await setup(h, "foto");
     const ids: string[] = [];
     for (let i = 0; i < 5; i++) {
       h.clock.now += 1000;
@@ -371,7 +371,7 @@ describe("reactions and comments", () => {
 describe("couple's moderation", () => {
   it("lists by status and approves, rejects and un-approves in bulk", async () => {
     const h = harness();
-    const { cookie, event } = await setup(h, "penuh");
+    const { cookie, event } = await setup(h, "foto");
     const ids: string[] = [];
     for (let i = 0; i < 4; i++) {
       h.clock.now += 1000;
@@ -475,7 +475,7 @@ describe("expiry and cleanup", () => {
 
   it("purges an event deleted more than 30 days ago but keeps its slot used", async () => {
     const h = harness();
-    const { cookie, wedding, event } = await setup(h, "penuh", { autoApprove: "all" });
+    const { cookie, wedding, event } = await setup(h, "foto", { autoApprove: "all" });
     await photo(h, event.slug);
     // Keep the memory's own window open far into the future, so only the deleted-event rule can remove it.
     await env.DB.prepare("UPDATE memories SET expire_at = ? WHERE event_id = ?").bind(h.clock.now + 1e12, event.id).run();

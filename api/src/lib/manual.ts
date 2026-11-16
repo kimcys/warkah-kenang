@@ -40,7 +40,7 @@ export async function grantManually(
       .prepare(
         "INSERT INTO orders (id, wedding_id, sku, amount_sen, currency, status, provider, idempotency_key, created_at, paid_at, note) " +
           "SELECT ?1, ?2, ?3, ?4, 'MYR', 'paid', 'manual', ?5, ?6, ?6, ?7 " +
-          "WHERE (CASE (SELECT package FROM entitlements WHERE wedding_id = ?2) WHEN 'preview' THEN 0 WHEN 'foto' THEN 1 WHEN 'penuh' THEN 2 ELSE 99 END) < ?8"
+          "WHERE (CASE (SELECT package FROM entitlements WHERE wedding_id = ?2) WHEN 'preview' THEN 0 WHEN 'foto' THEN 1 ELSE 99 END) < ?8"
       )
       .bind(orderId, wedding.id, `package:${q.target}`, amountSen, `manual:${orderId}`, now, note, PACKAGE_RANK[q.target]),
     grantStatement(db, wedding.id, q.target, now, { onlyUpgrade: true })

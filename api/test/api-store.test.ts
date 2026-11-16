@@ -31,7 +31,7 @@ async function signInStore(h: H, store: ReturnType<typeof phone>["store"], email
 }
 
 /** A wedding with one event, created straight through the API, plus the couple's email so a test can sign in as them. */
-async function setup(h: H, pkg: "preview" | "foto" | "penuh" = "foto", settings: object = {}) {
+async function setup(h: H, pkg: "preview" | "foto" = "foto", settings: object = {}) {
   const cookie = await h.signIn(`own-${uniq()}@example.com`);
   const { wedding } = await h.json(await h.call("POST", "/api/weddings", { partner1: "Aiman", partner2: "Alyana", weddingDate: "2027-01-15" }, cookie));
   if (pkg !== "preview") await grantPackage(env.DB, wedding.id, pkg, h.clock.now);
@@ -145,7 +145,7 @@ describe("a guest", () => {
 
   it("is told to slow down with a 429, which the upload screen turns into its 'too many at once' message", async () => {
     const h = harness();
-    const { event: ev } = await setup(h, "penuh");
+    const { event: ev } = await setup(h, "foto");
     const guest = phone(h).store;
     let status = 0;
     for (let i = 0; i < 41 && status !== 429; i++) {
@@ -254,7 +254,7 @@ describe("the couple", () => {
 
   it("reads more than one page of memories", async () => {
     const h = harness();
-    const { event: ev, email } = await setup(h, "penuh");
+    const { event: ev, email } = await setup(h, "foto");
     const now = h.clock.now;
     const eventId = ev.id;
     const rows = Array.from({ length: 130 }, (_, i) => env.DB.prepare("INSERT INTO memories (id, event_id, type, message, status, created_at, expire_at) VALUES (?, ?, 'message', ?, 'approved', ?, ?)").bind(`pg-${String(i).padStart(3, "0")}`, eventId, `m${i}`, now + i, now + 1e10));

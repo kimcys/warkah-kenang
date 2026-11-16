@@ -268,7 +268,7 @@ export function account({ go, path = [] }) {
   function ready(wedding, event) {
     context = { weddings: [wedding], slug: event.slug, section: "links" }; languageRefresh = () => ready(wedding, event);
     const s = readySummary(wedding, event, location.origin);
-    const full = ["foto", "penuh"].includes(wedding.entitlement?.package);
+    const full = wedding.entitlement?.package === "foto";
     const links = {
       setup: () => go(dashboardPath(event.slug, "persediaan")), print: () => go(eventToolPath(event.slug, "standee", "ringkasan", "links")), guest: guestPreviewPath(event.slug), tv: screenPreviewPath(event.slug, "ringkasan", "links"),
       edit: () => go(eventEditorPath([wedding], event.slug, "ringkasan", "links")), dashboard: () => go(dashboardPath(event.slug)), upgrade: wedding.entitlement && !full ? () => go(`/app/upgrade/${wedding.id}`) : null

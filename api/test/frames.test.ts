@@ -6,7 +6,7 @@ import { grantPackage } from "../src/lib/entitlements";
 import { harness, uniq } from "./helpers";
 
 type H = ReturnType<typeof harness>;
-async function setup(h: H, pkg: "preview" | "foto" | "penuh") {
+async function setup(h: H, pkg: "preview" | "foto") {
   const cookie = await h.signIn(`fr-${uniq()}@example.com`);
   const { wedding } = await h.json(await h.call("POST", "/api/weddings", { partner1: "A", partner2: "B", weddingDate: "2027-01-15" }, cookie));
   if (pkg !== "preview") await grantPackage(env.DB, wedding.id, pkg, h.clock.now);
@@ -75,7 +75,7 @@ describe("an event's camera frames", () => {
 
   it("refuse unknown, duplicate, empty and strip-only lists", async () => {
     const h = harness();
-    const { cookie, event } = await setup(h, "penuh");
+    const { cookie, event } = await setup(h, "foto");
     for (const frames of [["bogus"], ["polaroid", "polaroid"], [], ["strip-cream", "strip-maroon"]]) {
       expect((await h.call("PATCH", `/api/events/${event.id}`, { settings: { frames } }, cookie)).status, JSON.stringify(frames)).toBe(400);
     }

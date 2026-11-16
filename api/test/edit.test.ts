@@ -61,7 +61,7 @@ describe("editing through the real API", () => {
     const h = harness();
     const cookie = await h.signIn(`ed-${uniq()}@example.com`);
     const { wedding: w } = await h.json(await h.call("POST", "/api/weddings", { partner1: "A", partner2: "B", weddingDate: "2027-01-15" }, cookie));
-    await grantPackage(env.DB, w.id, "penuh", h.clock.now);
+    await grantPackage(env.DB, w.id, "foto", h.clock.now); await env.DB.prepare("UPDATE entitlements SET event_slots = 2 WHERE wedding_id = ?").bind(w.id).run();
     const { event } = await h.json(await h.call("POST", `/api/weddings/${w.id}/events`, { name: "Akad" }, cookie));
     return { h, cookie, w, event };
   }
@@ -95,7 +95,7 @@ describe("editing through the real API", () => {
   });
 
   it("deletes an event: the guest link stops, the list drops it, and the slot is not given back", async () => {
-    const { h, cookie, w, event } = await couple(); // penuh has 2 slots
+    const { h, cookie, w, event } = await couple(); // this wedding has 2 event slots
     expect((await h.call("DELETE", `/api/events/${event.id}`, undefined, cookie)).status).toBe(200);
     expect((await h.call("GET", `/api/e/${event.slug}`)).status).toBe(404);
     expect((await h.json(await h.call("GET", `/api/weddings/${w.id}`, undefined, cookie))).wedding.events).toHaveLength(0);
@@ -203,7 +203,7 @@ describe("one link for the whole wedding", () => {
     const h = harness();
     const cookie = await h.signIn(`hub-${uniq()}@example.com`);
     const { wedding } = await h.json(await h.call("POST", "/api/weddings", { partner1: "Aiman", partner2: "Alyana", weddingDate: "2027-01-15" }, cookie));
-    await grantPackage(env.DB, wedding.id, "penuh", h.clock.now);
+    await grantPackage(env.DB, wedding.id, "foto", h.clock.now); await env.DB.prepare("UPDATE entitlements SET event_slots = 2 WHERE wedding_id = ?").bind(wedding.id).run();
     const a = (await h.json(await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Resepsi", date: "2027-01-16" }, cookie))).event;
     const b = (await h.json(await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Akad", date: "2027-01-14" }, cookie))).event;
     await h.call("PATCH", `/api/events/${b.id}`, { settings: { time: "10:00", location: "Masjid" } }, cookie);

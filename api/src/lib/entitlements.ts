@@ -16,7 +16,7 @@ export function grantStatement(
   const p = PACKAGES[packageId];
   // onlyUpgrade: an existing row is replaced only by a higher package (payments must never downgrade).
   const guard = opts.onlyUpgrade
-    ? " WHERE (CASE entitlements.package WHEN 'preview' THEN 0 WHEN 'foto' THEN 1 WHEN 'penuh' THEN 2 ELSE 99 END) < ?11"
+    ? " WHERE (CASE entitlements.package WHEN 'preview' THEN 0 WHEN 'foto' THEN 1 ELSE 99 END) < ?11"
     : "";
   const stmt = db
     .prepare(
