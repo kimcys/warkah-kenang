@@ -9,27 +9,38 @@ import { drawnCover } from "./drawn-cover.js";
 import { print } from "./guest-print.js";
 import { marketingHeading } from "./marketing-sections.js";
 import { sitePhoto } from "./site-photos.js";
+import occasionPhotos from "./occasion-photos.json";
 import { themeVars } from "./events.js";
 import { THEME_LABELS, THEME_PRESETS } from "./themes.js";
 import { EVENT_KINDS, kindInfo } from "../../shared/event-kinds.ts";
 import { ampNames, displayNames } from "./names.js";
 
 /** One example per kind: a made-up event (names, title, date, greeting) and two wishes from its guests. Names vary across kinds on purpose. */
+const BASE = "/marketing-media/";
+
 const SAMPLES = () => ({
   wedding: { hashtag: "#AimanAlyana", voice: "Aina", title: t("Majlis Resepsi"), names: ["Aiman", "Alyana"], date: "20.06.2027", greeting: t("Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan."),
     wishes: [["Mak Long", t("Semoga bahagia hingga ke Jannah.")], ["Danish", t("Tahniah! Majlis paling meriah tahun ini.")]] },
-  birthday: { hashtag: "#MeiLing30", voice: "Kak Yin", title: t("Hari Jadi ke-30"), names: ["Mei Ling"], date: "14.03.2027", greeting: t("Terima kasih kerana meraikan bersama. Tinggalkan ucapan atau gambar!"),
-    wishes: [["Siew Wen", t("Selamat hari jadi! Semoga tahun ini lebih ceria.")], ["Arif", t("Kek paling sedap malam ini. Selamat hari jadi!")]] },
-  open_house: { hashtag: "#DeepavaliRajan", voice: "Uncle Muthu", title: t("Rumah Terbuka Deepavali"), names: ["Keluarga Rajan"], date: "08.11.2026", greeting: t("Selamat datang ke rumah kami. Kongsi gambar kegemaran anda hari ini."),
-    wishes: [["Puan Salmah", t("Terima kasih atas jamuan yang hebat!")], ["Kevin", t("Selamat Deepavali! Rumah paling meriah.")]] },
-  corporate: { hashtag: "#MalamTahunan", voice: "Encik Lim", title: t("Makan Malam Tahunan"), names: ["Syarikat Contoh"], date: "05.12.2026", greeting: t("Terima kasih atas setahun yang luar biasa. Kongsi detik malam ini."),
-    wishes: [["Farah", t("Persembahan pasukan IT memang terbaik!")], ["Jason", t("Bangga menjadi sebahagian daripada pasukan ini.")]] },
-  thanksgiving: { hashtag: "#AqiqahAisyah", voice: "Tok Wan", title: t("Majlis Aqiqah Aisyah"), names: ["Keluarga Hakim"], date: "17.01.2027", greeting: t("Terima kasih kerana sudi hadir dan mendoakan anak kami."),
-    wishes: [["Mak Su", t("Semoga Aisyah membesar menjadi anak yang solehah.")], ["Hafiz", t("Tahniah! Comelnya si kecil.")]] },
+  birthday: { hashtag: "#SofeaSetahun", voice: "Kak Yin", title: t("Hari Jadi Pertama"), names: ["Sofea"], date: "14.03.2027", greeting: t("Terima kasih kerana meraikan bersama. Tinggalkan ucapan atau gambar!"),
+    wishes: [["Siew Wen", t("Selamat hari jadi! Semoga tahun ini lebih ceria.")], ["Arif", t("Tahniah! Comelnya si kecil.")]] },
+  open_house: { hashtag: "#RayaRahman", voice: "Uncle Muthu", title: t("Rumah Terbuka Aidilfitri"), names: ["Keluarga Rahman"], date: "08.04.2026", greeting: t("Selamat datang ke rumah kami. Kongsi gambar kegemaran anda hari ini."),
+    wishes: [["Mei Ling", t("Terima kasih atas jamuan yang hebat!")], ["Kevin", t("Selamat Hari Raya! Rumah paling meriah.")]] },
+  corporate: { hashtag: "#JamuanTahunan", voice: "Encik Lim", title: t("Jamuan Tahunan Syarikat"), names: ["Syarikat Contoh"], date: "05.12.2026", greeting: t("Terima kasih atas setahun yang luar biasa. Kongsi detik hari ini."),
+    wishes: [["Farah", t("Makanan hari ini memang terbaik!")], ["Jason", t("Bangga menjadi sebahagian daripada pasukan ini.")]] },
+  thanksgiving: { hashtag: "#SyukurKeluargaHakim", voice: "Tok Wan", title: t("Majlis Kesyukuran"), names: ["Keluarga Hakim"], date: "17.01.2027", greeting: t("Terima kasih kerana sudi hadir dan meraikan bersama kami."),
+    wishes: [["Mak Su", t("Semoga keluarga ini sentiasa diberkati.")], ["Ravi", t("Terima kasih atas kuih yang sedap!")]] },
   other: { hashtag: "#Reunion2006", voice: "Cikgu Rosnah", title: t("Reunion Kelas 2006"), names: ["Kelas 5 Sains"], date: "22.08.2026", greeting: t("Dua puluh tahun kemudian. Kongsi gambar dulu dan kini!"),
     wishes: [["Nurul", t("Rindu zaman sekolah!")], ["Ravi", t("Jumpa lagi tahun depan, semua.")]] }
 });
 
+
+/** The cover photo for a kind other than a wedding (made by scripts/occasion-photos.py), or null: that kind then shows the drawn cover. */
+function occasionPhoto(kind) {
+  const m = occasionPhotos[kind];
+  if (!m) return null;
+  const big = m.sizes[m.sizes.length - 1];
+  return { src: BASE + big.file, srcset: m.sizes.map((s) => `${BASE}${s.file} ${s.w}w`).join(", ") };
+}
 
 // Session-only, so a language switch keeps what the visitor picked.
 export const occasionState = { kind: "wedding", palette: "royal-gold" };
@@ -83,10 +94,10 @@ export function everyOccasion({ state = occasionState } = {}) {
       h("p", { class: "mk-occ-note" }, icon("check"), h("span", {}, t("Reka letak sama untuk setiap majlis. Anda pilih warnanya."))));
 
     // The phone: the guest page exactly as a guest sees it after opening the warkah (the same gl-* page, cover, buttons and "recent" prints),
-    // with this example's words, in the chosen palette. A wedding shows real wedding photographs; any other kind the cover drawn in its
-    // colours, which is what a host without a photo of their own gets.
+    // with this example's words, in the chosen palette. Each kind shows a real photo of that kind of event as the cover; "other" shows the
+    // cover drawn in the palette's colours, which is what a host without a photo of their own gets.
     const theme = THEME_PRESETS[state.palette];
-    const photo = info.id === "wedding" ? sitePhoto("sofa-kiss") : null;
+    const photo = info.id === "wedding" ? sitePhoto("sofa-kiss") : occasionPhoto(info.id);
     const screen = h("div", { class: "mk-occ-screen", "aria-hidden": "true" });
     for (const [prop, value] of Object.entries(themeVars(theme))) screen.style.setProperty(prop, value);
     const recent = info.id === "wedding"

@@ -1,0 +1,70 @@
+{
+  "birthday": {
+    "alt": "Keluarga bergambar bersama kek hari jadi di hadapan hiasan belon merah jambu",
+    "sizes": [
+      {
+        "w": 640,
+        "h": 508,
+        "file": "occ-birthday.7b7ef6e5e4.640.webp",
+        "bytes": 36986
+      },
+      {
+        "w": 1000,
+        "h": 793,
+        "file": "occ-birthday.a4bae0c1c5.1000.webp",
+        "bytes": 72354
+      }
+    ]
+  },
+  "open_house": {
+    "alt": "Tetamu mengambil juadah di dewan rumah terbuka Hari Raya",
+    "sizes": [
+      {
+        "w": 640,
+        "h": 512,
+        "file": "occ-open-house.4c249e070f.640.webp",
+        "bytes": 97840
+      },
+      {
+        "w": 1000,
+        "h": 800,
+        "file": "occ-open-house.164676c832.1000.webp",
+        "bytes": 204492
+      }
+    ]
+  },
+  "corporate": {
+    "alt": "Staf beratur mengambil makanan di jamuan pejabat",
+    "sizes": [
+      {
+        "w": 640,
+        "h": 512,
+        "file": "occ-corporate.2079b4c49b.640.webp",
+        "bytes": 69672
+      },
+      {
+        "w": 1000,
+        "h": 799,
+        "file": "occ-corporate.43f715915c.1000.webp",
+        "bytes": 132816
+      }
+    ]
+  },
+  "thanksgiving": {
+    "alt": "Keluarga dan sahabat menjamu kuih di ruang tamu",
+    "sizes": [
+      {
+        "w": 640,
+        "h": 513,
+        "file": "occ-thanksgiving.979cb6c13f.640.webp",
+        "bytes": 105822
+      },
+      {
+        "w": 850,
+        "h": 681,
+        "file": "occ-thanksgiving.ce289f88f7.850.webp",
+        "bytes": 179254
+      }
+    ]
+  }
+}

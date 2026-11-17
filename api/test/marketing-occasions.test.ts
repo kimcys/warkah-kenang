@@ -24,8 +24,8 @@ describe("the 'Satu warkah untuk setiap majlis' section", () => {
     for (const word of ["Melayu", "Cina", "India", "Malay", "Chinese", "Indian"]) expect(occasions, word).not.toContain(`"${word}"`);
     expect(occasions).toContain("Reka letak sama untuk setiap majlis. Anda pilih warnanya.");
   });
-  it("shows the real guest page (drawn cover, buttons, recent prints), with real photos only for weddings", () => {
-    expect(occasions).toMatch(/const photo = info\.id === "wedding" \? sitePhoto\(/);
+  it("shows the real guest page (cover, buttons, recent prints), with a real photo for each kind that has one", () => {
+    expect(occasions).toMatch(/const photo = info\.id === "wedding" \? sitePhoto\("sofa-kiss"\) : occasionPhoto\(info\.id\)/);
     expect(occasions).toContain("drawnCover(theme)"); // the same cover a guest page draws when the host has no photo
     expect(occasions).toContain('from "./guest-print.js"'); // the same "recent" prints as the guest page
     expect(occasions).toContain('class: "gl gl-photo mk-occ-page"');
