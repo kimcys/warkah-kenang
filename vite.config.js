@@ -12,7 +12,8 @@ export default defineConfig(({ mode }) => {
   // presents the target's origin, which is what the browser's own origin will be once the app and API share one host.
   const viaProxy = { target, changeOrigin: true, configure: (proxy) => proxy.on("proxyReq", (req) => { if (req.getHeader("origin")) req.setHeader("origin", target); }) };
   return {
-    plugins:[publicAssetCleanup(JSON.parse(readFileSync(new URL("./src/lib/site-photos.json",import.meta.url),"utf8")))],
+    // Photos listed in either manifest ship; any other file in public/marketing-media is a reference copy and is dropped from the build.
+    plugins:[publicAssetCleanup(Object.assign({}, ...["site-photos","occasion-photos"].map((m)=>JSON.parse(readFileSync(new URL(`./src/lib/${m}.json`,import.meta.url),"utf8")))))],
     server: { host: true, port: 5180, proxy: env.VITE_API ? {
       "/api": viaProxy, "/media": viaProxy,
       // Website photos also live in R2. A public photo host can be used for frontend-only previews.

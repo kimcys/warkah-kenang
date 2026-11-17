@@ -21,7 +21,7 @@ const BASE = "/marketing-media/";
 const SAMPLES = () => ({
   wedding: { hashtag: "#AimanAlyana", voice: "Aina", title: t("Majlis Resepsi"), names: ["Aiman", "Alyana"], date: "20.06.2027", greeting: t("Tinggalkan sepatah doa atau sekeping gambar untuk kami simpan."),
     wishes: [["Mak Long", t("Semoga bahagia hingga ke Jannah.")], ["Danish", t("Tahniah! Majlis paling meriah tahun ini.")]] },
-  birthday: { hashtag: "#SofeaSetahun", voice: "Kak Yin", title: t("Hari Jadi Pertama"), names: ["Sofea"], date: "14.03.2027", greeting: t("Terima kasih kerana meraikan bersama. Tinggalkan ucapan atau gambar!"),
+  birthday: { hashtag: "#DelishaSetahun", voice: "Kak Yin", title: t("Hari Jadi Pertama"), names: ["Delisha"], date: "14.03.2027", greeting: t("Terima kasih kerana meraikan bersama. Tinggalkan ucapan atau gambar!"),
     wishes: [["Siew Wen", t("Selamat hari jadi! Semoga tahun ini lebih ceria.")], ["Arif", t("Tahniah! Comelnya si kecil.")]] },
   open_house: { hashtag: "#RayaRahman", voice: "Uncle Muthu", title: t("Rumah Terbuka Aidilfitri"), names: ["Keluarga Rahman"], date: "08.04.2026", greeting: t("Selamat datang ke rumah kami. Kongsi gambar kegemaran anda hari ini."),
     wishes: [["Mei Ling", t("Terima kasih atas jamuan yang hebat!")], ["Kevin", t("Selamat Hari Raya! Rumah paling meriah.")]] },

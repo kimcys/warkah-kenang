@@ -20,3 +20,8 @@ test('every non-wedding kind except "other" has a local, metadata-free cover pho
     }
   }
 });
+
+test('the build keeps the occasion photos (vite prunes marketing-media files missing from its manifests)', async () => {
+  const config = await readFile(new URL('../vite.config.js', import.meta.url), 'utf8');
+  assert.match(config, /"occasion-photos"/);
+});

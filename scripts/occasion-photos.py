@@ -5,7 +5,7 @@ originals: crops each to the phone cover's shape (5:4), resizes to two widths wi
 camera or dates) and names each file with a hash of its content. Writes the files to public/marketing-media/ and the list of them to
 src/lib/occasion-photos.json. The originals are never committed.
 
-    python3 scripts/occasion-photos.py [folder-with-the-originals]      default: the repo root
+    python3 scripts/occasion-photos.py [folder-with-the-originals]      default: ../warkah-photos-originals/occasions
 
 Crops are boxes (x0, y0, x1, y1) as fractions of the picture after rotating it upright; check a new crop by eye before using it.
 """
@@ -13,7 +13,7 @@ import hashlib, json, os, sys
 from PIL import Image, ImageOps
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-ORIG = sys.argv[1] if len(sys.argv) > 1 else ROOT
+ORIG = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "..", "warkah-photos-originals", "occasions")
 OUT = os.path.join(ROOT, "public", "marketing-media")
 MANIFEST = os.path.join(ROOT, "src", "lib", "occasion-photos.json")
 
