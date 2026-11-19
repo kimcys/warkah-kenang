@@ -1,3 +1,5 @@
+import { stripDesign } from "../lib/strip-catalog.js";
+import { stripThumbnail } from "../lib/strip-thumbnail.js";
 import { displayNames } from "../lib/names.js";
 import { guestHeader } from '../lib/guest-shell.js';
 import { guestReturn } from '../lib/guest-navigation.js';
@@ -11,11 +13,10 @@ import { captureSession, keepDraft, restoreDraft, receiveDraft, CAPTURE_MODES } 
 import { snapshotPresentation, clipFrames } from "../lib/memory-presentation.js";
 import { memoryCard } from "../lib/memory-card.js";
 import { browserSetupStorage, recordSetupTest, setupLinks } from "../lib/setup-progress.js";
-import { demoNotice } from "../lib/demo-notice.js";
 import { confirmDialog } from "../lib/confirm.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
-import { renderFrame, shrink, decorate, looks, stickerOptions, messageCard, storyCard, cardToneOptions } from "../lib/frames.js";
+import { renderFrame, shrink, decorate, stickerOptions, messageCard, storyCard, cardToneOptions } from "../lib/frames.js";
 import { feature } from "../lib/events.js";
 import { shareOrSave } from "../lib/share.js";
 import { clipExt } from "../lib/media.js";
@@ -23,7 +24,7 @@ import { t, langSwitch } from "../lib/i18n.js";
 import { doneHere, markDone } from "../lib/challenges.js";
 import { storyVideo, canStoryVideo } from "../lib/story-video.js";
 import { marketingOn } from "../lib/site.js";
-import { FRAME_NAMES, framesFor, isStripFrame } from "../lib/frame-list.js";
+import { FRAME_NAMES, framesFor, isStripFrame, SELFIE_FRAMES } from "../lib/frame-list.js";
 import { stripVars, isFilm } from "../lib/strip-styles.js";
 import { STRIP_MAX, defaultLayoutFor, layoutFor, layoutsFor, normalizedCells, stripGeometry } from "../lib/strip-layouts.js";
 import { capacityView, uploadError } from "../lib/guest-errors.js";
@@ -119,7 +120,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   const retryTimer = setInterval(flushOutbox, 20000);
   mount(() => { root.removeEventListener('pointerdown',unlockSound,{capture:true});root.removeEventListener('keydown',unlockSound,{capture:true});for (const clean of pickerCleanups) clean(); keepDraft(session, state);keepAux(); alive = false; epoch++; workspace?.dispose(); disposePreview(); stop(); recorder?.state === "recording" && recorder.stop(); window.removeEventListener("online", onOnline); clearInterval(retryTimer); root.querySelectorAll(".upload-recovery").forEach((el) => el.dispose?.()); });
 
-  const set = (...nodes) => { epoch++; workspace?.dispose(); workspace = null; disposePreview(); disposePreview = () => {}; root.querySelectorAll(".upload-recovery").forEach((el) => el.dispose?.()); root.className = "page flow"; root.replaceChildren(...[demoNotice(slug), setupTestFlow ? h("aside", { class: "setup-test-notice" }, h("strong", {}, t("Kiriman ujian majlis")), h("p", {}, slug === "demo" ? t("Kiriman ujian demo hanya disimpan dalam pelayar ini. Tetamu pada peranti lain tidak dapat melihatnya.") : autoApproved("photo") ? t("Gambar ujian awam akan terus dipaparkan kepada tetamu yang mempunyai akses ke dinding.") : t("Gambar ujian menunggu kelulusan dan belum boleh dilihat oleh tetamu lain.")), h("p", {}, t("Gunakan gambar dengan kapsyen. Had pakej dan kelulusan biasa masih terpakai; tiada kiriman dipadam secara automatik.")), setupReturn()) : null, ...nodes.flat()].filter(Boolean)); window.scrollTo(0, 0); };
+  const set = (...nodes) => { epoch++; workspace?.dispose(); workspace = null; disposePreview(); disposePreview = () => {}; root.querySelectorAll(".upload-recovery").forEach((el) => el.dispose?.()); root.className = "page flow"; root.replaceChildren(...[setupTestFlow ? h("aside", { class: "setup-test-notice" }, h("strong", {}, t("Kiriman ujian majlis")), h("p", {}, slug === "demo" ? t("Kiriman ujian demo hanya disimpan dalam pelayar ini. Tetamu pada peranti lain tidak dapat melihatnya.") : autoApproved("photo") ? t("Gambar ujian awam akan terus dipaparkan kepada tetamu yang mempunyai akses ke dinding.") : t("Gambar ujian menunggu kelulusan dan belum boleh dilihat oleh tetamu lain.")), h("p", {}, t("Gunakan gambar dengan kapsyen. Had pakej dan kelulusan biasa masih terpakai; tiada kiriman dipadam secara automatik.")), setupReturn()) : null, ...nodes.flat()].filter(Boolean)); window.scrollTo(0, 0); };
   const header = (title, back, right) => h("header", { class: "bar" },
     h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: back }, icon("back")),
     h("h1", {}, title),
@@ -239,7 +240,8 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
         h("span", { class: "lt", "aria-hidden": "true" }, normalizedCells(l).map((c) => h("i", { style: `left:${(c.x * 100).toFixed(1)}%;top:${(c.y * 100).toFixed(1)}%;width:${(c.w * 100).toFixed(1)}%;height:${(c.h * 100).toFixed(1)}%` }))));
     }));
   };
-  const frameThumb = (key, label, on, fn) => h("button", { class: `fthumb${on ? " on" : ""}`, "aria-pressed": String(on), onclick: fn }, h("i", { class: `ft ${key}${isStrip(key) ? " stripx" : ""}${isFilm(key) ? " film" : ""}`, style: isStrip(key) ? stripVars(key) : null }), h("span", {}, label));
+  // Designed papers show a real miniature (drawn by the strip renderer); the plain frames keep their small swatch.
+  const frameThumb = (key, label, on, fn) => h("button", { class: `fthumb${on ? " on" : ""}${stripDesign(key) ? " designed" : ""}`, "aria-pressed": String(on), onclick: fn }, stripDesign(key) ? stripThumbnail(key, event, { count: state.type === "photo" ? 1 : null }) : h("i", { class: `ft ${key}${isStrip(key) ? " stripx" : ""}${isFilm(key) ? " film" : ""}`, style: isStrip(key) ? stripVars(key) : null }), h("span", {}, label));
 
   /* ---------- 2a. camera ---------- */
   // The frame is picked here, before the shot, and drawn over the live view (matte, border, names) so the guest sees
@@ -253,14 +255,14 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       capacity: async () => capacityView(await getStore().capacity?.(slug)),
       onBack: () => targetCell !== null ? stripStep() : choose(),
       onEditStrip: count => stripStep(count),
-      targeted: targetCell !== null, targetCell, canLook:feature(event,"filters"),canName:feature(event,"nameOnPhoto"),
+      targeted: targetCell !== null, targetCell, canLook:false,canName:feature(event,"nameOnPhoto"),
       onRecovery: () => go(`/${slug}/create?recovery=1`),
       onCaptured: targetCell !== null ? url => {
         const model = stripModel(session.drafts.strip, maxStrip); model.replace(targetCell,url);
         state.photos = model.draft.photos; state.stripCount = model.draft.stripCount;
         stripStep(); return true;
       } : null,
-      onNext: mode => { keepDraft(session,state); if (["photo","strip"].includes(mode)) frameStep(); else clipPreview(); },
+      onNext: mode => { keepDraft(session,state); state.swafoto = mode === "photo"; if (mode === "photo" && !SELFIE_FRAMES.includes(state.frame)) state.frame = "polaroid"; if (["photo","strip"].includes(mode)) frameStep(); else clipPreview(); },
       onGallery: () => pick(state.type === "strip"),
       onWish: () => { keepDraft(session,state); enterAux("message"); compose(); },
       onVoice: () => { keepDraft(session,state); voice(); },
@@ -291,7 +293,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     state.stripCount = state.photos.length; state.stripLayout = layoutFor(state.stripCount, state.stripLayout).id;
     if (state.photos.length > 1 && !isStrip()) state.frame = enabled.find(isStripFrame) || "strip-cream";
     if (state.type === "photo" && isStrip()) state.frame = enabled.find((f) => !isStripFrame(f)) || "polaroid";
-    keepDraft(session, state); frameStep();
+    state.swafoto = false; keepDraft(session, state); frameStep();
   }
 
   function pick(multiple = true) {
@@ -356,13 +358,13 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     const draft=session.drafts.strip, consent=consentPart(autoApproved("strip")), failure=problemBanner(state.sendError);
     state.sendError=null;
     set();
-    const editor=stripEditor({draft,event,max:maxStrip,initialCount,consent,failure,canLook:feature(event,"filters"),canName:feature(event,"nameOnPhoto"),
+    const editor=stripEditor({draft,event,max:maxStrip,initialCount,consent,failure,canLook:false,canName:feature(event,"nameOnPhoto"),
       onChange: d => { for(const key of ["photos","stripCount","stripLayout","frame","look","onPhoto","name","message"]) state[key]=d[key]; },
       onBack: () => camera("strip"),onRetake: index => camera("strip",index),onLanguage:rerender,
       onReview: blob => {state.blob=blob;reviewMemory(stripStep);},
       onSend: (blob,record) => {state.blob=blob;begin(record,stripStep);}
     });
-    root.className="page flow wk-ui wk-strip-page";root.replaceChildren(...[demoNotice(slug),editor.el].filter(Boolean));
+    root.className="page flow wk-ui wk-strip-page";root.replaceChildren(editor.el);
     disposePreview=editor.dispose;
   }
 
@@ -385,7 +387,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       return drawing = drawing.then(async () => {
       if (!alive || epoch !== drawEpoch) return;
       const from = state.onPhoto ? state.name.trim() : "";
-      const looked = await Promise.all(state.photos.map((p) => decorate(p, { look: state.look, stickers: state.stickers, event })));
+      const looked = await Promise.all(state.photos.map((p) => decorate(p, { look: "none", stickers: state.stickers, event })));
       if (!alive || epoch !== drawEpoch) return;
       const blob = await renderFrame(state.frame, { photos: looked, event, from, layout: state.stripLayout });
       if (!alive || epoch !== drawEpoch) return;
@@ -398,7 +400,8 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     };
     const many = state.photos.length > 1;
     const stripOptions = FRAMES().filter(([k]) => isStrip(k));
-    const options = state.type === "strip" ? (stripOptions.length ? stripOptions : [["strip-cream", t("Cream Strip")]]) : FRAMES().filter(([k]) => !isStrip(k));
+    // A selfie ("Ambil swafoto") offers the white Polaroid and the single-photo strip designs; a photo from the gallery keeps the frames the host offers.
+    const options = state.type === "strip" ? (stripOptions.length ? stripOptions : [["strip-cream", t("Cream Strip")]]) : state.swafoto ? SELFIE_FRAMES.map((id) => [id, t(FRAME_NAMES[id])]) : FRAMES().filter(([k]) => !isStrip(k));
     if (!options.some(([k]) => k === state.frame)) state.frame = options[0][0];
 
     // tabs: Bingkai | Rupa | Pelekat | Susun (strips only)
@@ -411,15 +414,12 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     const nameField = feature(event, "nameOnPhoto") ? h("label", { class: "hh-onphoto" },
       h("input", { type: "checkbox", checked: state.onPhoto, onchange: (e) => { state.onPhoto = e.target.checked; nameInput.hidden = !state.onPhoto; draw(); } }),
       h("span", {}, t("Letak nama saya pada gambar"))) : null;
-    const lookRow = h("div", { class: "hh-chips" }, looks().map(([k, label]) =>
-      h("button", { type: "button", class: state.look === k ? "on" : "", "aria-pressed": String(state.look === k), onclick: (e) => { state.look = k; [...e.currentTarget.parentNode.children].forEach((b) => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); }); e.currentTarget.classList.add("on"); e.currentTarget.setAttribute("aria-pressed", "true"); draw(); } }, label)));
     const stickerRow = h("div", { class: "hh-chips" }, stickerOptions(event).map(([k, text]) =>
       h("button", { type: "button", class: state.stickers.includes(k) ? "on" : "", "aria-pressed": String(state.stickers.includes(k)), onclick: (e) => {
         state.stickers = state.stickers.includes(k) ? state.stickers.filter((x) => x !== k) : [...state.stickers, k];
         e.currentTarget.classList.toggle("on"); e.currentTarget.setAttribute("aria-pressed", String(state.stickers.includes(k))); draw();
       } }, text)));
     const tabs = [["frame", t("Bingkai"), h("div", {}, frameRow, nameField, nameInput)],
-      ...(feature(event, "filters") ? [["look", t("Rupa"), lookRow]] : []),
       // stickers are no longer offered to guests
 
       ...(many && layoutsFor(state.photos.length).length > 1 ? [["layout", t("Susun"), layoutRow]] : [])];
@@ -577,7 +577,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     const type=state.type,canPrivate=privateCapability(getStore(),slug,type),consent=consentPart(autoApproved(type),canPrivate);
     const memory={type,name:state.name,message:state.message,captions:state.captions,private:Boolean(state.private),frame:type==="message"?state.tone:state.frame,
       presentation:frozen&&state.presentation?state.presentation:snapshotPresentation(event,{type,frame:state.frame})};
-    const sources=[...state.photos],look=state.look,stickers=[...state.stickers],frame=state.frame,layout=state.stripLayout;
+    const sources=[...state.photos],look="none",stickers=[...state.stickers],frame=state.frame,layout=state.stripLayout;
     let looked;
     const prepare=!frozen&&["photo","strip"].includes(type)&&state.onPhoto ? async values => {
       looked ||= Promise.all(sources.map(photo=>decorate(photo,{look,stickers,event})));
@@ -596,7 +596,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       onSend: (values,blob) => {state.name=values.name.trim();state.message=values.message.trim();state.captions=(values.captions||"").trim();state.private=Boolean(values.private);state.blob=blob;
         try{localStorage.setItem("kenang-name",state.name);}catch{}consent.commit();begin(consent.record(),()=>reviewMemory(back,frozen));}
     });
-    root.className="page flow wk-ui wk-review-page";root.replaceChildren(...[demoNotice(slug),review.el].filter(Boolean));disposePreview=review.dispose;
+    root.className="page flow wk-ui wk-review-page";root.replaceChildren(review.el);disposePreview=review.dispose;
   }
   async function editNewCopy(entry) {
     if(!await confirmDialog({title:t("Sediakan sebagai kenangan baharu?"),text:t(entry.receipt?"Kiriman asal sudah diterima dan tidak diubah. Salinan baharu menggunakan ID baharu dan satu lagi ruang kiriman.":"Salinan asal dan cubaan semulanya kekal. Salinan baharu menggunakan ID baharu dan boleh menggunakan satu lagi ruang kiriman."),confirmLabel:t("Cipta salinan baharu")}))return;

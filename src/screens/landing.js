@@ -1,5 +1,4 @@
 import { displayNames, ampNames } from "../lib/names.js";
-import { demoNotice } from "../lib/demo-notice.js";
 import { recoveryLink } from "../lib/upload-recovery.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
@@ -79,12 +78,11 @@ export function landing({ event, slug, go, rerender }) {
     : h("button", { class: "btn primary", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Cipta kenangan"));
   const body = h("div", { class: `gl-body${classic ? " pending" : ""}`, inert: classic ? true : null },
     when ? h("p", { class: "gl-when" }, when) : null,
-    demoNotice(slug, { details: true }),
     event.memoryCap != null ? h("p", { class: "gl-browse-note" }, t("Majlis percuma · had {n} kiriman keseluruhan untuk semua tetamu, bukan setiap tetamu.", { n: event.memoryCap })) : null,
     primary,
     recoveryLink({ slug, go }),
     closed ? null : h("a", { class: "btn light gl-browse", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, icon("images"), t("Lihat kenangan tetamu")),
-    h("p", { class: "gl-browse-note" }, t(slug === "demo" ? "Cuba lihat kenangan contoh atau hantar kenangan anda sendiri." : "Kenangan yang diluluskan pengantin boleh dilihat oleh semua tetamu."), " ", t("Ketik gambar untuk lihat. Guna anak panah untuk gambar seterusnya, tanpa tayangan automatik.")),
+    h("p", { class: "gl-browse-note" }, t("Kenangan yang diluluskan pengantin boleh dilihat oleh semua tetamu."), " ", t("Ketik gambar untuk lihat. Guna anak panah untuk gambar seterusnya, tanpa tayangan automatik.")),
     closed ? h("div", { class: "gl-note" }, icon("lock"), h("span", {}, uploadsNotice(event)?.text || "")) : null,
     earlyNote(event) ? h("div", { class: "gl-note" }, icon("clock"), h("span", {}, earlyNote(event))) : null,
     recent,

@@ -1,6 +1,5 @@
 import { displayNames } from "../lib/names.js";
 import {memoryCard} from "../lib/memory-card.js";
-import { demoNotice } from "../lib/demo-notice.js";
 import { recoveryLink } from "../lib/upload-recovery.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
@@ -158,7 +157,7 @@ const ROW = 9; // prints on one rope
 const CHUNK = 27; // how many prints are put on the table at a time; more are added as the guest scrolls down
 
 const ownReceipt = (m) => m.private ? t("Resit: untuk pengantin sahaja") : m.status === "pending" ? t("Resit: menunggu kelulusan") : t("Salinan kiriman anda pada peranti ini");
-const subOf = (m) => (m.sample ? t("Contoh kenangan") : m.waiting ? ownReceipt(m) : m.mine ? t("Baru · anda") : m.source === "couple" && m.message ? m.message : ago(m.createdAt));
+const subOf = (m) => (m.waiting ? ownReceipt(m) : m.mine ? t("Baru · anda") : m.source === "couple" && m.message ? m.message : ago(m.createdAt));
 
 // The reaction control on a print: one tap sends a heart (tap again to take it back); press and hold opens the fan of all of them.
 // The memory sheet has every reaction as a plain button too, for anyone who cannot hold.
@@ -249,7 +248,7 @@ function lineTile(m, i, { fresh, lift }) {
   const label = m.waiting ? ownReceipt(m) : (m.name || t("Tetamu"));
   const tile = h("button", { type: "button", class: `pr line${m.mine ? " mine" : ""}${m.waiting ? " waiting" : ""}${fresh ? " fresh" : ""}${m.type === "message" ? " plain" : ""}`, style: `--tilt:${TILTS[i % TILTS.length]}deg;--sd:${(-((i * 0.7) % 3.4)).toFixed(2)}s`,
     "aria-label": `${label}${m.waiting ? "" : `, ${subOf(m)}`}`, onclick: () => lift(i) },
-    h("i", { class: "peg", "aria-hidden": "true" }), lineMedia(m), m.type !== "message" && m.message ? h("span", { class: "memory-caption preview" }, m.message) : null, h("span", { class: "pr-name" }, m.waiting ? t("Kiriman anda") : `${m.sample ? t("Contoh") + " · " : ""}${m.name || t("Tetamu")}`));
+    h("i", { class: "peg", "aria-hidden": "true" }), lineMedia(m), m.type !== "message" && m.message ? h("span", { class: "memory-caption preview" }, m.message) : null, h("span", { class: "pr-name" }, m.waiting ? t("Kiriman anda") : `${m.name || t("Tetamu")}`));
   return tile;
 }
 
@@ -476,7 +475,6 @@ export function wall({ event, slug, go, rerender, mount }) {
       h("h1", {}, t("Dinding Kenangan"), countLine),
       h("button", { class: "iconbtn", "aria-label": t("Tayangan slaid"), onclick: () => playAll(0) }, icon("play"))),
     h("div", { class: "lang-row" }, soundSwitch({ compact: true }), langSwitch(rerender)),
-    demoNotice(slug, { details: true }),
     recoveryLink({ slug, go }),
     tabWrap, tools, quizCount ? h("div", { class: "pw-quizrow" }, quizCard({ event, count: quizCount, go: () => leave(`/${slug}/quiz`), compact: true })) : null, banner, chip, live, grid, more,
     uploadsOpen ? h("div", { class: "walledge" }, h("button", { class: "btn primary", onclick: () => leave(`/${slug}/create`) }, icon("camera"), t("Tambah kenangan"))) : null);

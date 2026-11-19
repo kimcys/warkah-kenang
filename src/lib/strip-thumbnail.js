@@ -7,15 +7,15 @@ import { t } from './i18n.js';
 
 const cache = new Map();
 /** Small actual-renderer thumbnail, with empty numbered cells (never presented as a guest photograph). */
-export function stripThumbnail(id, event) {
+export function stripThumbnail(id, event, { count = null } = {}) {
   const host=h('span',{class:'wk-designed-strip-thumb','aria-hidden':'true'});
-  const key=JSON.stringify([id,stripIdentity(event),event?.theme]);
+  const key=JSON.stringify([id,stripIdentity(event),event?.theme,count]);
   if(!cache.has(key)){
     if(cache.size>=24)cache.delete(cache.keys().next().value);
     const job=(async()=>{
       await fontsReady();await stripDesignReady(id);
-      const count=stripDesign(id)?.photos||3;
-      const canvas=drawStrip({images:Array(count).fill(null),event,tone:id,layout:count===4?'4v':'3v',width:128});
+      const n=count||stripDesign(id)?.photos||3;
+      const canvas=drawStrip({images:Array(n).fill(null),event,tone:id,layout:n===1?'1':n===4?'4v':'3v',width:128});
       const url=canvas.toDataURL('image/png');canvas.width=canvas.height=0;return url;
     })().catch(error=>{cache.delete(key);throw error;});
     cache.set(key,job);

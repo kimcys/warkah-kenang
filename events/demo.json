@@ -50,7 +50,7 @@
     "video": true
   },
   "permanent": true,
-  "videoMaxSeconds": 15,
+  "videoMaxSeconds": 30,
   "quiz": [
     {
       "q": "Di mana Aiman dan Alyana pertama kali berjumpa?",

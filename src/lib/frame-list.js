@@ -6,6 +6,9 @@ export const NEW_EVENT_FRAMES = ["polaroid", "themed", "strip-pos-udara-v1", "st
 
 export const isStripFrame = (id) => String(id).startsWith("strip");
 
+/** Frames for a selfie ("Ambil swafoto"): the white Polaroid first, then single-photo versions of the designed strips that suit one picture. */
+export const SELFIE_FRAMES = ["polaroid", "strip-pos-udara-v1", "strip-tiket-wayang-v1", "strip-filem-negatif-v1", "strip-photograph-v1", "strip-receipt-v1", "strip-stamps-v1", "strip-magazine-v1", "strip-capture-v1", "strip-admit-v1", "strip-tayangan-perdana-v1", "strip-lagu-kita-v1", "strip-warta-pengantin-v1"];
+
 /** Frame names: single-photo frames in Bahasa Malaysia (shown through t()); photo strips are named in English in both languages. */
 export const FRAME_NAMES = {
   polaroid: "Polaroid", themed: "Tema", songket: "Songket", botani: "Botani", kertas: "Kertas", marun: "Marun", minimal: "Minimal", custom: "Bingkai sendiri",
@@ -14,7 +17,7 @@ export const FRAME_NAMES = {
 
 /** What each frame looks like, in a few words, for the couple's picker. */
 export const FRAME_BLURBS = {
-  polaroid: "Kad krim dengan nama anda berdua di bawah", themed: "Mengikut warna dan tema kad anda", songket: "Jalur tenunan emas di atas dan bawah",
+  polaroid: "Cetakan putih klasik, nama ditulis tangan di bawah", themed: "Mengikut warna dan tema kad anda", songket: "Jalur tenunan emas di atas dan bawah",
   botani: "Ranting daun di tepi gambar", kertas: "Kertas bertekstur dengan bingkai berganda", marun: "Bingkai tebal dalam warna utama anda",
   minimal: "Putih bersih, nama kecil di bawah", custom: "Rekaan anda sendiri (PNG lutsinar)", "strip-cream": "1 hingga 6 gambar, kertas krim", "strip-maroon": "1 hingga 6 gambar, kertas warna utama tema", "strip-soft": "1 hingga 6 gambar, kertas warna lembut tema", "strip-accent": "1 hingga 6 gambar, kertas warna aksen tema", "strip-white": "1 hingga 6 gambar, kertas putih bersih", "strip-black": "1 hingga 6 gambar, kertas hitam dan garis emas", "strip-blush": "1 hingga 6 gambar, kertas merah jambu", "strip-sage": "1 hingga 6 gambar, kertas hijau sage", "strip-navy": "1 hingga 6 gambar, kertas biru tua", "strip-gold": "1 hingga 6 gambar, kertas emas lembut", "strip-film": "1 hingga 6 gambar, jalur filem berlubang", none: "Gambar sahaja, tanpa bingkai"
 };

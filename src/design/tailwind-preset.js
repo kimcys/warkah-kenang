@@ -22,7 +22,7 @@ export default {
         // guest camera surround (dark only around live media; theme paper stays cream)
         camera: { DEFAULT: '#1E1412', 2: '#2B1F1C', line: '#4A3A35', text: '#CDBFB2' },
         // memory-card frames (presentation only; already-framed legacy stills are never re-framed)
-        frame: { polaroid: '#FBF7F0', minimal: '#FFFFFF', botanical: '#E3EAD7', maroon: '#6B2119', songket: '#6B2119' },
+        frame: { polaroid: '#FFFFFF', minimal: '#FFFFFF', botanical: '#E3EAD7', maroon: '#6B2119', songket: '#6B2119' },
         paper2: { sage: '#CBD5BF' }, // sample strip paper; real papers come from the event's enabled list
         status: {
           ok: '#3F4A1E', 'ok-bg': '#EAEEDB',          // published, saved, active

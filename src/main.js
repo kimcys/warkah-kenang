@@ -2,6 +2,7 @@ import "./style.css";
 import "./styles/redesign.css";
 import "./styles/guest-capture-layout.css";
 import "./styles/guest-capture-stage.css";
+import "./styles/audit-polish.css";
 import { loadEvent, applyTheme, resetTheme } from "./lib/events.js";
 import { play } from "./lib/sound.js";
 import { h } from "./lib/dom.js";

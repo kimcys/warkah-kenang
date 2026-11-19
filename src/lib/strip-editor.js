@@ -39,7 +39,7 @@ export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,
  const retry=button('Cuba lagi',()=>request());status.after(retry);
  function sync(){draft.editorUi={tab:controlTab,cell:selectedCell};model.sync();onChange(draft);}
  function changed(render=true){sync();captionPreview.textContent=draft.message||'';captionPreview.hidden=!draft.message?.trim();check();if(render)request();}
- function request(){if(disposed)return;feedback.settle();renderer.request({shots:[...model.edit.slots],event,frame:draft.frame,look:draft.look,layout:draft.stripLayout,from:draft.onPhoto?draft.name.trim():'',final:review&&model.complete});}
+ function request(){if(disposed)return;feedback.settle();renderer.request({shots:[...model.edit.slots],event,frame:draft.frame,look:'none',layout:draft.stripLayout,from:draft.onPhoto?draft.name.trim():'',final:review&&model.complete});}
  function check(){next.disabled=reading||!model.complete||renderState==='failed';next.hidden=review;send.hidden=!review;send.disabled=reading||!review||renderState!=='ready'||!finalBlob||!model.complete||!draft.name?.trim()||!consent.ok();retry.hidden=renderState!=='failed';}
  function mutate(fn){fn();sync();paint();request();}
  function showDialog(title,content,actions,onClose){if(dialog)return;dialog=uiDialog({title:t(title),content,actions,alert:true,onClose:reason=>{const old=dialog;dialog=null;old?.el.remove();onClose?.(reason);}});dialog.el.classList.add('wk-strip-dialog');dialog.open({initialFocus:actions[0]});}

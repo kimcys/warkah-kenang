@@ -1,0 +1,121 @@
+/* Design audit of the guest and marketing pages: visual refinements only. Nothing here changes what a control does, only how a page
+   reads: hierarchy, alignment, spacing and finish. Loaded last, so it can settle earlier layers without editing them. */
+
+/* --- Privacy and Terms: real section hierarchy ------------------------------------------------------------------------------------ */
+body .site-sec.legal section h2 { font-size: 1.5rem; line-height: 1.25; margin: 34px 0 12px; letter-spacing: -0.005em; }
+body .site-sec.legal .legal-paper > section + section:has(> h2) { border-top: 1px solid color-mix(in srgb, var(--ink, #6B2119) 14%, transparent); }
+body .site-sec.legal section h2 .ico { width: 20px; height: 20px; opacity: .85; }
+body .site-sec.legal section p, body .site-sec.legal section li { max-width: 68ch; }
+
+/* --- Guest "Cipta kenangan": back button and tools share the top row; the title gets its own line ---------------------------------- */
+body .page.flow > .bar:has(> .hd-tools) { flex-wrap: wrap; row-gap: 10px; padding-bottom: 6px; }
+body .page.flow > .bar:has(> .hd-tools) > .hd-tools { margin-left: auto; }
+body .page.flow > .bar:has(> .hd-tools) > h1 { order: 3; flex: 1 0 100%; font-size: 2rem; line-height: 1.1; }
+/* The seal's pulse ring stays inside its card instead of spilling past the edge. */
+body .ch-hero { overflow: hidden; isolation: isolate; }
+
+/* --- Guest wall: the sound / language tools sit under the title instead of floating on their own line ---------------------------- */
+body .wallpage > .lang-row { justify-content: flex-start; padding: 0 20px 10px 76px; margin-top: -6px; }
+/* The category tabs scroll sideways; fade the edge so it is clear there is more. */
+body .pw-tabwrap .pw-tabs { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); scrollbar-width: none; }
+body .pw-tabwrap .pw-tabs::-webkit-scrollbar { display: none; }
+
+/* --- Home: the FAQ sits on the page grid beside its heading on wide screens (it was centred off the heading's left edge) ----------- */
+@media (min-width: 1000px) {
+  body .wk-market.mk-refresh .mk-faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: 72px; align-items: start; }
+  body .wk-market.mk-refresh .mk-faq > :first-child { position: sticky; top: 110px; }
+  body .wk-market.mk-refresh .mk-faq .faq2 { max-width: none; margin: 0; width: 100%; }
+}
+
+/* --- Guest prints (wall and guest home): captions clamp cleanly to three lines (another layer had turned the clamp off, leaving a stray "…") -------- */
+body .memory-caption.preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; white-space: normal; overflow: hidden; text-align: center; line-height: 1.4; max-height: calc(3 * 1.4em + 3px); padding-bottom: 3px; }
+
+/* --- Status pages (not found, sealed, closed): the empty ring holds the Warkah seal, and the message sits in the optical centre ---- */
+body .st-body { justify-content: center; padding-top: 48px; padding-bottom: 14vh; max-width: 34rem; }
+body .st-ring { width: 84px; height: 84px; margin-bottom: 10px; }
+body .st-ring::after { inset: 10px; border: 0; background: url("/brand/seal.webp") center / contain no-repeat; filter: drop-shadow(0 6px 10px rgb(60 20 15 / .18)); }
+body .st-body h1 { text-wrap: balance; }
+body .st-body .lead { color: var(--text2, #5E4A40); max-width: 30ch; }
+
+/* --- Quiz: lettered answers (A, B, C) so the choices read as a question card, not a form --------------------------------------- */
+body .quiz .opts { counter-reset: opt; }
+body .quiz .opt { justify-content: flex-start; gap: 14px; transition: transform .15s ease, border-color .15s ease, background .15s ease; }
+body .quiz .opt::before { counter-increment: opt; content: counter(opt, upper-alpha); flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 600 .8rem/1 var(--f-body, sans-serif); color: var(--ink, #6B2119); background: color-mix(in srgb, var(--ink, #6B2119) 9%, transparent); }
+body .quiz .opt.right::before, body .quiz .opt.wrong::before { color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); }
+body .quiz .opt:not(:disabled):hover { border-color: var(--ink, #6B2119); }
+body .quiz .opt:not(:disabled):active { transform: scale(.985); }
+@media (prefers-reduced-motion: reduce) { body .quiz .opt { transition: none; } body .quiz .opt:not(:disabled):active { transform: none; } }
+
+/* --- Wish review: before the guest types, the card shows ruled writing lines (it was a blank tilted strip that looked broken) ------ */
+body .wk-review-preview .wk-memory-wish:empty { min-height: 92px; background: repeating-linear-gradient(to bottom, transparent 0 29px, rgb(185 138 62 / .38) 29px 30px) content-box, #FFFDF8; }
+/* The "what is still needed" line is a hint, not an error: calm paper tone and a gold dot instead of alarm pink and red. */
+body .wk-ui .wk-review-reason { background: color-mix(in srgb, var(--ink, #6B2119) 5%, #FFFDF8); color: var(--text2, #5E4A40); border: 1px dashed color-mix(in srgb, var(--ink, #6B2119) 22%, transparent); }
+body .wk-ui .wk-review-reason::before { background: #B98A3E; }
+
+/* --- Camera: the tool labels on the viewfinder stay readable over bright photos (soft shadow under the words and icons) ----------- */
+body .wk-capture-tools :is(h2, span, button) { text-shadow: 0 1px 2px rgb(0 0 0 / .55), 0 0 12px rgb(0 0 0 / .35); }
+body .wk-capture-tools svg { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); }
+
+/* --- Quiz card (guest home and wall): the icon's pulse ring stays inside the card ------------------------------------------------ */
+body .qc { overflow: hidden; isolation: isolate; }
+
+/* --- Polaroid: white like the real instant print (camera mat, frame picker thumbnail, live overlay) ------------------------------ */
+body .wk-ui.wk-capture .wk-capture-mat[data-frame=polaroid] { background: #FDFDFB; color: #26201C; padding: 5.8% 5.8% 0; }
+body .wk-ui.wk-capture .wk-capture-mat[data-frame=polaroid] .wk-capture-footer { min-height: 18%; font: 600 1.25rem/1.2 'Warkah Strip Caveat', cursive; }
+body .frame-ov.polaroid { border-color: #FDFDFB; box-shadow: none; }
+body .frame-ov.polaroid .nm { color: #26201C; font-family: 'Warkah Strip Caveat', cursive; }
+body .ft.polaroid { background: #FDFDFB; }
+body .wk-ui.wk-memory-card .wk-memory-frame[data-frame=polaroid] { background: #FFFFFF; }
+body .wk-ui.wk-capture .wk-capture-sw[data-frame=polaroid] { background: linear-gradient(#9aa7b3,#6d7b88) 50% 18% / 80% 62% no-repeat, #FFFFFF; border-color: #E4E0DA; }
+
+/* --- Strip layout picker ("Susun atur jalur"): photo count as round buttons, layouts as small strips in the chosen paper --------- */
+body .wk-ui.wk-capture .wk-capture-sheet .wk-capture-context > h2 { display: none; }
+body .wk-ui.wk-capture .wk-capture-context { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+body .wk-ui.wk-capture .wk-capture-context > * { grid-column: 1 / -1; }
+body .wk-ui .wk-capture-sublabel { margin: 6px 0 0; font: 600 .72rem/1.2 var(--wk-font-sans, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: #8A6F5E; }
+body .wk-ui .wk-capture-counts { display: flex; gap: 8px; flex-wrap: wrap; }
+body .wk-ui .wk-capture-count-n { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid #D9C7B4; background: #FFFDF9; color: #3E2C26; font: 600 1rem/1 var(--wk-font-sans, sans-serif); display: grid; place-items: center; cursor: pointer; transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease; }
+body .wk-ui .wk-capture-count-n:hover:not(:disabled) { border-color: #6B2119; transform: translateY(-1px); }
+body .wk-ui .wk-capture-count-n[aria-checked=true] { background: #6B2119; border-color: #6B2119; color: #FFFDF9; box-shadow: 0 6px 14px -8px rgb(107 33 25 / .8); }
+body .wk-ui.wk-capture .wk-capture-layouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 12px; }
+body .wk-ui.wk-capture .wk-capture-layout { position: relative; display: grid; grid-template-rows: 132px auto; justify-items: center; align-items: center; gap: 10px; min-height: 0; padding: 14px 10px 12px; border: 1.5px solid #E3D6C7; border-radius: 16px; background: #FFFDF9; color: #3E2C26; outline: 0; cursor: pointer; transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease, background .18s ease; }
+body .wk-ui.wk-capture .wk-capture-layout:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 20px -14px rgb(43 27 24 / .5); border-color: #C9A97F; }
+body .wk-ui.wk-capture .wk-capture-layout[aria-checked=true] { border-color: #6B2119; background: #FBF3EE; box-shadow: 0 0 0 3px rgb(107 33 25 / .12); }
+body .wk-ui.wk-capture .wk-capture-layout:focus-visible { box-shadow: 0 0 0 3px #FFFDF9, 0 0 0 5px #6B2119; }
+body .wk-ui .wk-capture-layout-paper { display: grid; place-items: center; height: 100%; max-width: 100%; aspect-ratio: auto; padding: 8px; border-radius: 3px; background: var(--sp, #F5EDE0); box-shadow: 0 1px 2px rgb(43 27 24 / .18), 0 6px 14px -8px rgb(43 27 24 / .45); box-sizing: border-box; }
+body .wk-ui.wk-capture .wk-capture-layout-icon { position: relative; display: block; height: 100%; width: auto; max-width: 96px; max-height: 116px; }
+body .wk-ui.wk-capture .wk-capture-layout-icon i { position: absolute; display: grid; place-items: center; background: #D9CBB8 center / cover no-repeat; border-radius: 1.5px; font: 600 .7rem/1 var(--wk-font-sans, sans-serif); font-style: normal; color: #6E5A4C; }
+body .wk-ui.wk-capture .wk-capture-layout-icon i.has { color: transparent; }
+body .wk-ui .wk-capture-layout-name { font: 500 .82rem/1.25 var(--wk-font-sans, sans-serif); text-align: center; }
+body .wk-ui .wk-capture-layout-tick { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #6B2119; color: #FFFDF9; }
+body .wk-ui .wk-capture-layout-tick svg { width: 13px; height: 13px; }
+@media (prefers-reduced-motion: reduce) { body .wk-ui .wk-capture-count-n, body .wk-ui.wk-capture .wk-capture-layout { transition: none; } body .wk-ui.wk-capture .wk-capture-layout:hover:not(:disabled), body .wk-ui .wk-capture-count-n:hover:not(:disabled) { transform: none; } }
+
+/* --- Strip editor ("Sunting jalur"): layout and paper cards match the camera picker (same card, paper and tick) ----------------- */
+body .wk-ui.wk-strip-editor .wk-strip-layouts { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+body .wk-ui.wk-strip-editor .wk-strip-lay { position: relative; grid-template-rows: 112px auto; align-items: center; align-content: stretch; padding: 14px 10px 12px; border: 1.5px solid #E3D6C7; border-radius: 16px; background: #FFFDF9; }
+body .wk-ui.wk-strip-editor .wk-strip-lay[aria-checked=true] { border: 1.5px solid #6B2119; background: #FBF3EE; padding: 14px 10px 12px; box-shadow: 0 0 0 3px rgb(107 33 25 / .12); }
+body .wk-ui.wk-strip-editor .wk-strip-lay[aria-checked=true]::after { content: ""; position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; background: #6B2119 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFDF9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 13px no-repeat; }
+body .wk-ui.wk-strip-editor .wk-strip-lt { max-width: 5.2rem; max-height: 6.6rem; padding: 7px; border: 0; border-radius: 3px; box-shadow: 0 1px 2px rgb(43 27 24 / .18), 0 6px 14px -8px rgb(43 27 24 / .45); }
+body .wk-ui.wk-strip-editor .wk-strip-lt i { border-radius: 1.5px; }
+body .wk-ui.wk-strip-editor .wk-strip-lay strong { font-weight: 500; }
+body .wk-ui.wk-strip-editor .wk-strip-paper { border-radius: 16px; border: 1.5px solid #E3D6C7; }
+body .wk-ui.wk-strip-editor .wk-strip-paper[aria-checked=true] { border: 1.5px solid #6B2119; background: #FBF3EE; box-shadow: 0 0 0 3px rgb(107 33 25 / .12); }
+body .wk-ui .wk-strip-paper .wk-designed-strip-thumb { height: 8.5rem; background: transparent; }
+body .wk-ui .wk-designed-strip-thumb img { filter: drop-shadow(0 4px 8px rgb(43 27 24 / .25)); }
+
+/* --- Frame step: frame choices as cards with a real miniature; the selected one gets the maroon ring and tick ------------------- */
+body .framebar.light { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x proximity; scrollbar-width: none; }
+body .framebar.light::-webkit-scrollbar { display: none; }
+body .framebar.light .fthumb { position: relative; width: 84px; flex: none; gap: 8px; padding: 10px 6px 8px; border: 1.5px solid #E3D6C7; border-radius: 14px; background: #FFFDF9; color: #3E2C26; font: 500 .72rem/1.2 var(--wk-font-sans, sans-serif); text-align: center; scroll-snap-align: start; transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+body .framebar.light .fthumb:hover { transform: translateY(-2px); border-color: #C9A97F; }
+body .framebar.light .fthumb.on { border-color: #6B2119; background: #FBF3EE; color: #6B2119; box-shadow: 0 0 0 3px rgb(107 33 25 / .12); }
+body .framebar.light .fthumb .ft { width: 46px; height: 58px; border-radius: 3px; border: 1px solid #E4E0DA; box-shadow: 0 4px 8px -4px rgb(43 27 24 / .35); }
+body .framebar.light .fthumb.on .ft { border: 1px solid #E4E0DA; }
+body .framebar.light .fthumb .ft.polaroid { background: linear-gradient(#9aa7b3, #6d7b88) 50% 18% / 80% 58% no-repeat, #FFFFFF; }
+body .framebar.light .fthumb .wk-designed-strip-thumb { width: 46px; height: 58px; background: transparent; }
+@media (prefers-reduced-motion: reduce) { body .framebar.light .fthumb { transition: none; } body .framebar.light .fthumb:hover { transform: none; } }
+body .framebar.light .fthumb .wk-designed-strip-thumb { display: flex; align-items: center; justify-content: center; width: 46px; height: 58px; flex: none; overflow: hidden; }
+body .framebar.light .fthumb .wk-designed-strip-thumb img { display: block; width: auto; height: auto; max-width: 46px; max-height: 58px; object-fit: contain; filter: drop-shadow(0 3px 5px rgb(43 27 24 / .3)); }
+body .wk-ui.wk-capture .wk-capture-frame { min-height: 96px; }
+body .wk-ui.wk-capture .wk-capture-sw[data-frame=polaroid] { width: 48px; height: 58px; box-shadow: 0 3px 6px -3px rgb(43 27 24 / .35); }

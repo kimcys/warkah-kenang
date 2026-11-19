@@ -48,35 +48,41 @@ function wrapText(ctx, text, maxWidth) {
 
 const toBlob = (canvas) => new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.88));
 
-/** Polaroid: cream card, the photo inside a gold hairline, the couple's names in italic serif and the date underneath. */
+/**
+ * Polaroid, as the real instant print: white card, a square photo with narrow even borders and the deep bottom margin, where the
+ * names are written by hand in dark ink with the date and caption underneath. Proportions follow the classic 88 x 107 mm print.
+ */
 export async function polaroid({ photo, event, caption, from }) {
   await fontsReady();
+  try { await document.fonts?.load("600 72px 'Warkah Strip Caveat'"); } catch { /* the cursive fallback is used */ }
   const img = await loadImage(photo);
-  const ink = cssVar("--ink", "#6B2119");
-  const gold = cssVar("--accent", "#B98A3E");
-  const pad = 52;
-  const photoH = Math.round((W - pad * 2 - 20) * 1.12);
-  const H = pad + photoH + 20 + 250;
+  const side = Math.round(W * 0.058), photoW = W - side * 2, photoH = photoW;
+  const H = Math.round(W * 107 / 88);
   const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#FBF3E4";
-  ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = "#CDB88A"; ctx.lineWidth = 2; ctx.strokeRect(1, 1, W - 2, H - 2);
-  ctx.strokeStyle = gold; ctx.lineWidth = 2; ctx.strokeRect(pad, pad, W - pad * 2, photoH + 20);
-  cover(ctx, img, pad + 10, pad + 10, W - pad * 2 - 20, photoH);
-  ctx.textAlign = "center";
-  const y = pad + photoH + 20;
-  ctx.fillStyle = ink;
-  ctx.font = "italic 500 57px 'Cormorant Garamond', Georgia, serif";
-  ctx.fillText(`${displayNames(event.couple.first, event.couple.second)}`, W / 2, y + 86, W - pad * 2);
-  ctx.fillStyle = "#7A6450";
+  // Paper: white with the faintest warm grain, like the card stock.
+  ctx.fillStyle = "#FDFDFB"; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 2600; i++) { ctx.fillStyle = `rgba(120,110,95,${0.025 + ((i * 37) % 7) / 220})`; ctx.fillRect((i * 7919) % W, (i * 104729) % H, 1.6, 1.6); }
+  cover(ctx, img, side, side, photoW, photoH);
+  // The photo sits slightly into the card: a hairline inner shadow on its edge.
+  ctx.strokeStyle = "rgba(0,0,0,.10)"; ctx.lineWidth = 2; ctx.strokeRect(side + 1, side + 1, photoW - 2, photoH - 2);
+  const y0 = side + photoH, room = H - y0;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#26201C";
+  const names = displayNames(event.couple.first, event.couple.second);
+  let size = 78; ctx.font = `600 ${size}px 'Warkah Strip Caveat', 'Caveat', cursive`;
+  while (ctx.measureText(names).width > W - side * 3 && size > 40) { size -= 4; ctx.font = `600 ${size}px 'Warkah Strip Caveat', 'Caveat', cursive`; }
+  ctx.save(); ctx.translate(W / 2, y0 + room * (caption ? 0.30 : 0.38)); ctx.rotate(-0.012); ctx.fillText(names, 0, 0, W - side * 2); ctx.restore();
+  ctx.fillStyle = "#8A8178";
   ctx.font = "500 22px Jost, sans-serif";
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "3px";
   const sub = [event.dateLabel, event.hashtag?.toUpperCase(), from && t("dari {name}", { name: from })].filter(Boolean).join("   ·   ");
-  ctx.fillText(sub, W / 2, y + 134, W - pad * 2);
+  ctx.fillText(sub, W / 2, y0 + room * (caption ? 0.56 : 0.70), W - side * 2);
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   if (caption) {
-    ctx.fillStyle = "#3E2C26";
-    ctx.font = "italic 500 32px 'Cormorant Garamond', Georgia, serif";
-    wrapText(ctx, `“${caption}”`, W - pad * 3).slice(0, 2).forEach((line, i) => ctx.fillText(line, W / 2, y + 188 + i * 38));
+    ctx.fillStyle = "#3A322C";
+    ctx.font = "500 40px 'Warkah Strip Caveat', 'Caveat', cursive";
+    wrapText(ctx, caption, W - side * 3).slice(0, 2).forEach((line, i) => ctx.fillText(line, W / 2, y0 + room * 0.78 + i * 42));
   }
   return toBlob(canvas);
 }
