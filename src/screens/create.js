@@ -398,7 +398,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     };
     const many = state.photos.length > 1;
     const stripOptions = FRAMES().filter(([k]) => isStrip(k));
-    const options = state.type === "strip" ? (stripOptions.length ? stripOptions : [["strip-cream", t("Strip krim")]]) : FRAMES().filter(([k]) => !isStrip(k));
+    const options = state.type === "strip" ? (stripOptions.length ? stripOptions : [["strip-cream", t("Cream Strip")]]) : FRAMES().filter(([k]) => !isStrip(k));
     if (!options.some(([k]) => k === state.frame)) state.frame = options[0][0];
 
     // tabs: Bingkai | Rupa | Pelekat | Susun (strips only)

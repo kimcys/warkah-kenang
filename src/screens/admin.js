@@ -4,7 +4,7 @@ import { DASHBOARD_SECTIONS, accountEventPath, dashboardPath, eventEditorPath, e
 import { setupChecklist } from "../lib/setup-checklist.js";
 import { createSettingsAutosave } from "../lib/settings-editor.js";
 import { uiDialog } from "../lib/ui.js";
-import { DESIGNED_STRIP_IDS, LEGACY_STRIP_IDS, proposeStripAdoption } from "../lib/strip-catalog.js";
+import { DESIGNED_STRIP_IDS, LEGACY_STRIP_IDS, STARTER_STRIP_IDS, proposeStripAdoption } from "../lib/strip-catalog.js";
 import { createApprovalSetting } from "../lib/approval-setting.js";
 import { demoNotice } from "../lib/demo-notice.js";
 import { h, icon, toast } from "../lib/dom.js";
@@ -840,10 +840,10 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
           on ? h("button", { type: "button", "data-frame-action": "up", class: "iconbtn", "aria-label": t("Naikkan {name}", { name: t(FRAME_NAMES[id]) }), disabled: pos === 0, onclick: () => move(id, -1) }, "↑") : null,
           on ? h("button", { type: "button", "data-frame-action": "down", class: "iconbtn", "aria-label": t("Turunkan {name}", { name: t(FRAME_NAMES[id]) }), disabled: pos === frameDraft.length - 1, onclick: () => move(id, 1) }, "↓") : null));
     };
-    const available = h("details", { class: "settings-help settings-frame-library" }, h("summary", {}, t("Lihat semua 8 rekaan jalur")), h("div", { class: "frame-grid" }));
+    const available = h("details", { class: "settings-help settings-frame-library" }, h("summary", {}, t("Lihat semua {n} rekaan jalur", { n: DESIGNED_STRIP_IDS.length })), h("div", { class: "frame-grid" }));
     const adopt = h("button", { type: "button", class: "btn light", onclick: () => {
       const before = [...frameDraft];
-      let chosen = [...DESIGNED_STRIP_IDS];
+      let chosen = [...STARTER_STRIP_IDS];
       const list = h("div", { class: "frame-grid" });
       const proposal = h("ol");
       const note = h("p", { role: "status" });

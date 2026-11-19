@@ -1,15 +1,15 @@
 import { STRIP_DESIGNS } from "./strip-catalog.js";
 // The camera frames, as the app knows them. Keep in step with shared/frames.ts (a test checks the ids, the default list and the rule).
-export const FRAME_IDS = ["polaroid", "themed", "songket", "botani", "kertas", "marun", "minimal", "custom", "strip-cream", "strip-maroon", "strip-soft", "strip-accent", "strip-white", "strip-black", "strip-blush", "strip-sage", "strip-navy", "strip-gold", "strip-film", "strip-pos-udara-v1", "strip-warta-pengantin-v1", "strip-pas-pelepasan-v1", "strip-tiket-wayang-v1", "strip-filem-negatif-v1", "strip-tayangan-perdana-v1", "strip-lagu-kita-v1", "strip-polaroid-v1", "none"];
+export const FRAME_IDS = ["polaroid", "themed", "songket", "botani", "kertas", "marun", "minimal", "custom", "strip-cream", "strip-maroon", "strip-soft", "strip-accent", "strip-white", "strip-black", "strip-blush", "strip-sage", "strip-navy", "strip-gold", "strip-film", "strip-pos-udara-v1", "strip-warta-pengantin-v1", "strip-pas-pelepasan-v1", "strip-tiket-wayang-v1", "strip-filem-negatif-v1", "strip-tayangan-perdana-v1", "strip-lagu-kita-v1", "strip-polaroid-v1", "strip-receipt-v1", "strip-stamps-v1", "strip-photograph-v1", "strip-torn-v1", "strip-library-v1", "strip-lace-v1", "strip-favourite-v1", "strip-gingham-v1", "strip-save-point-v1", "strip-stripes-v1", "strip-confetti-v1", "strip-passport-v1", "strip-hearts-v1", "strip-washi-v1", "strip-admit-v1", "strip-magazine-v1", "strip-moment-v1", "strip-letters-v1", "strip-our-story-v1", "strip-capture-v1", "strip-happy-v1", "strip-series-v1", "none"];
 export const DEFAULT_FRAMES = ["polaroid", "themed", "strip-cream", "strip-maroon", "strip-soft", "strip-black", "strip-sage", "strip-film", "none"];
 export const NEW_EVENT_FRAMES = ["polaroid", "themed", "strip-pos-udara-v1", "strip-warta-pengantin-v1", "strip-pas-pelepasan-v1", "strip-tiket-wayang-v1", "strip-filem-negatif-v1", "strip-tayangan-perdana-v1", "strip-lagu-kita-v1", "strip-polaroid-v1", "none"];
 
 export const isStripFrame = (id) => String(id).startsWith("strip");
 
-/** Names in Bahasa Malaysia. Guest screens pass them through t(); the couple's dashboard shows them as they are. */
+/** Frame names: single-photo frames in Bahasa Malaysia (shown through t()); photo strips are named in English in both languages. */
 export const FRAME_NAMES = {
   polaroid: "Polaroid", themed: "Tema", songket: "Songket", botani: "Botani", kertas: "Kertas", marun: "Marun", minimal: "Minimal", custom: "Bingkai sendiri",
-  "strip-cream": "Strip krim", "strip-maroon": "Strip warna tema", "strip-soft": "Strip tema lembut", "strip-accent": "Strip aksen tema", "strip-white": "Strip putih", "strip-black": "Strip hitam", "strip-blush": "Strip merah jambu", "strip-sage": "Strip hijau sage", "strip-navy": "Strip biru tua", "strip-gold": "Strip emas", "strip-film": "Strip filem", none: "Tiada"
+  "strip-cream": "Cream Strip", "strip-maroon": "Theme Colour Strip", "strip-soft": "Soft Theme Strip", "strip-accent": "Theme Accent Strip", "strip-white": "White Strip", "strip-black": "Black Strip", "strip-blush": "Pink Strip", "strip-sage": "Sage Strip", "strip-navy": "Navy Strip", "strip-gold": "Gold Strip", "strip-film": "Film Strip", none: "Tiada"
 };
 
 /** What each frame looks like, in a few words, for the couple's picker. */

@@ -94,7 +94,7 @@ try{
  assert.equal(await dialog.locator('input[type=checkbox]').count(),8);
  await dialog.getByRole('button',{name:'Batal',exact:true}).click();assert.equal(patches,0);
  assert.equal(await adoption.evaluate(el=>el===document.activeElement),true);
- await adoption.click();await dialog.getByRole('checkbox',{name:'Lagu Kita',exact:true}).uncheck();
+ await adoption.click();await dialog.getByRole('checkbox',{name:'Our Song',exact:true}).uncheck();
  failSave=true;await dialog.getByRole('button',{name:'Guna rekaan terpilih',exact:true}).click();
  await p.getByText('Simpanan belum disahkan. Pilihan anda dikekalkan; cuba simpan semula.',{exact:true}).waitFor();
  assert.equal(patches,1);assert.deepEqual(fixture.wedding.events[0].settings.frames,['polaroid','themed','strip-cream','none']);
@@ -114,8 +114,8 @@ try{
  const shots=()=>p.locator('.wk-strip-cell').evaluateAll(els=>els.map(el=>el.dataset.shotId));const before=await shots();
  await p.locator('input[autocomplete=name]').fill('Tetamu 林 தமிழ்');await p.locator('textarea').fill('Kapsyen asli kekal.');
  const paperTab=p.getByRole('tab',{name:'Bingkai & kertas',exact:true});if(await paperTab.isVisible())await paperTab.click();
- const firstPaper=p.getByRole('radio',{name:'Pos Udara',exact:true});await firstPaper.click();
- await p.getByRole('radio',{name:'Warta Pengantin',exact:true}).click();
+ const firstPaper=p.getByRole('radio',{name:'Airmail',exact:true});await firstPaper.click();
+ await p.getByRole('radio',{name:'Newspaper',exact:true}).click();
  assert.deepEqual(await shots(),before);assert.equal(await p.locator('textarea').inputValue(),'Kapsyen asli kekal.');
  await p.getByRole('button',{name:'Semak kenangan',exact:true}).click();await p.locator('.wk-memory-review-page').waitFor();
  const reviewText=await p.locator('.wk-memory-review-page textarea').first().inputValue();assert.equal(reviewText,'Kapsyen asli kekal.');
@@ -132,7 +132,7 @@ try{
  await fp.goto(base+'/review-event/create');const fc=fp.waitForEvent('filechooser');await fp.getByRole('button',{name:/Muat naik gambar/}).click();await(await fc).setFiles(photoUrls.slice(0,3).map(url=>'public'+url));
  await fp.getByText('Jalur belum dapat disediakan. Draf anda masih disimpan. Cuba lagi.',{exact:true}).waitFor();
  const failedIds=await fp.locator('.wk-strip-cell').evaluateAll(els=>els.map(el=>el.dataset.shotId));
- await fp.getByRole('tab',{name:'Bingkai & kertas',exact:true}).click();await fp.getByRole('radio',{name:'Pos Udara',exact:true}).click();
+ await fp.getByRole('tab',{name:'Bingkai & kertas',exact:true}).click();await fp.getByRole('radio',{name:'Airmail',exact:true}).click();
  await fp.waitForFunction(()=>document.querySelector('.wk-strip-status')?.textContent.startsWith('Pratonton sahaja.'));
  assert.deepEqual(await fp.locator('.wk-strip-cell').evaluateAll(els=>els.map(el=>el.dataset.shotId)),failedIds);
  await fp.locator('input[autocomplete=name]').fill('林美玲 தமிழ்');await fp.locator('textarea').fill('Kapsyen kekal — native text.');

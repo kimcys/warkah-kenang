@@ -3,7 +3,7 @@
 import { STRIP_DESIGNS } from "./strip-catalog.js";
 
 /** Existing draft identities stay valid; designed-strip companions are additional print looks. */
-export const STRIP_QR_TEMPLATES = STRIP_DESIGNS.map(({id,name}) => [id.replace(/^strip-/, "qr-"), name]);
+export const STRIP_QR_TEMPLATES = STRIP_DESIGNS.filter(d => d.qr).map(({id,name}) => [id.replace(/^strip-/, "qr-"), name]);
 export const TEMPLATES = [["klasik", "Klasik"], ["marun", "Marun"], ["minimal", "Minimal"], ["botani", "Botani"], ["songket", "Songket"], ["kertas", "Kertas"], ...STRIP_QR_TEMPLATES];
 
 /** Paper sizes in millimetres. The sheet is drawn at exactly this shape and scales with the page, so print matches the preview. */

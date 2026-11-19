@@ -12,7 +12,7 @@
   "name": "Majlis demo",
   "framesCap": null,
   "memoryCap": null,
-  "frameIds": ["polaroid", "strip-pos-udara-v1", "strip-warta-pengantin-v1", "strip-pas-pelepasan-v1", "strip-tiket-wayang-v1", "strip-filem-negatif-v1", "strip-tayangan-perdana-v1", "strip-lagu-kita-v1", "strip-polaroid-v1", "themed"],
+  "frameIds": ["polaroid", "strip-pos-udara-v1", "strip-warta-pengantin-v1", "strip-pas-pelepasan-v1", "strip-tiket-wayang-v1", "strip-filem-negatif-v1", "strip-tayangan-perdana-v1", "strip-lagu-kita-v1", "strip-polaroid-v1", "strip-receipt-v1", "strip-stamps-v1", "strip-photograph-v1", "strip-torn-v1", "strip-library-v1", "strip-lace-v1", "strip-favourite-v1", "strip-gingham-v1", "strip-save-point-v1", "strip-stripes-v1", "strip-confetti-v1", "strip-passport-v1", "strip-hearts-v1", "strip-washi-v1", "strip-admit-v1", "strip-magazine-v1", "strip-moment-v1", "strip-letters-v1", "strip-our-story-v1", "strip-capture-v1", "strip-happy-v1", "strip-series-v1", "themed"],
   "accessDays": 14,
   "theme": {
     "name": "royal-gold",

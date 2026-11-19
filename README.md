@@ -17,8 +17,11 @@ The interface is in Bahasa Malaysia with a complete English version (the BM / EN
   **Boomerang** and **Video** (30 s, with captions), plus a **voice note** (60 s) and a written **wish**. A draft is kept per mode.
 - **Camera screen:** a rounded viewfinder on black with a thirds guide, a round white shutter (with a progress ring while recording),
   a camera-snap sound, and an options list in front of the picture (frame, strip layout, timer, look, more) that can be collapsed.
-- **Strip editor:** the strip hangs on a line; pick the number of pictures, the layout and the paper (Pos Udara, Warta Pengantin,
-  Pas Pelepasan, Tiket Wayang, Filem Negatif, Tayangan Perdana, Lagu Kita, Polaroid and plain colours), retake any picture.
+- **Strip editor:** the strip hangs on a line; pick the number of pictures, the layout and the paper, retake any picture. Strip papers
+  are named in English: the first eight (Airmail, Newspaper, Boarding Pass, Cinema Ticket, Film Negative, Premiere, Our Song, Polaroid,
+  offered to new events) and 22 more a host can add in Settings (Receipt, Postage Stamps, Photograph, Torn Paper, Library Card, Vintage
+  Lace, Favourite Moment, Gingham, Save Point, Candy Stripes, Confetti, Passport Stamp, Sweethearts, Washi Tape, Admit One, Magazine,
+  The Moment, Cut-out Letters, Our Story, Capture Today, Happy Moment, Photo Series), plus the older plain colours.
 - **Review and send:** the card sits on a desk, a wax seal presses when it is ready, the send button says why it is disabled when it is,
   and a postmark ceremony plays when it is sent. Motion and sound respect reduced-motion and the sound switch.
 - **After sending:** the memory's status, the event hashtag, **Kongsi ke Story** (the phone's share sheet: Instagram Story, WhatsApp

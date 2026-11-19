@@ -50,7 +50,12 @@
  .wk-ui.wk-strip-editor .wk-strip-paper i { flex:none; width:1.6rem; height:1.9rem; border-radius:4px; border:1px solid #B9A78F; }
  .wk-ui.wk-strip-editor .wk-strip-more { margin-top:12px; }
  .wk-ui.wk-strip-editor .wk-strip-extra label { max-width:22rem; }
- .wk-ui.wk-dialog .wk-strip-papers-all { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+ .wk-ui.wk-dialog .wk-strip-papers-all { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; }
+/* In the "all papers" sheet each card is the strip preview with its name underneath (side by side left the name a sliver). */
+.wk-ui.wk-dialog .wk-strip-papers-all .wk-strip-paper { flex-direction:column; align-items:stretch; text-align:center; padding:10px 8px; }
+.wk-ui.wk-dialog .wk-strip-papers-all .wk-strip-paper[aria-checked=true] { padding:9px 7px; }
+.wk-ui.wk-dialog .wk-strip-papers-all .wk-designed-strip-thumb { height:9rem; }
+.wk-ui.wk-dialog .wk-strip-papers-all .wk-strip-paper > span:last-child { overflow-wrap:normal; word-break:normal; }
  .wk-ui.wk-dialog .wk-strip-paper { display:flex; align-items:center; gap:10px; min-height:44px; padding:8px 10px; text-align:left; background:#FFFDF9; border:1px solid #DDCFC2; border-radius:12px; color:#2B1B18; font:600 .88rem/1.25 var(--wk-font-sans); }
  .wk-ui.wk-dialog .wk-strip-paper[aria-checked=true] { border:2px solid #6B2119; background:#F3E4DF; padding:7px 9px; }
  .wk-ui.wk-dialog .wk-strip-paper i { flex:none; width:1.6rem; height:1.9rem; border-radius:4px; border:1px solid #B9A78F; }
