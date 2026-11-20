@@ -18,6 +18,7 @@ export const receiptLabel = (receipt) => labels[receiptState(receipt)];
 
 export function recoveryLink({ slug, go, demoVariant = currentDemoVariant() }) {
   const root = h("div", { class: "upload-recovery-link", hidden: true });
+  if (slug === "demo") return root; // the demo looks like a real event: no device-receipts shortcut
   outbox().read(slug).then(({ entries }) => {
     entries = entries.filter(entry => slug !== 'demo' || matchesDemoVariant(entry, demoVariant));
     if (!entries.length) return;

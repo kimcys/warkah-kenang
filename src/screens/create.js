@@ -65,7 +65,8 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   const enabled = framesFor(event);
   const stripEnabled = enabled.some(isStripFrame);
   let disposePreview = () => {};
-  const session = captureSession(contextKey, { photos: [], frame: enabled.find((f) => !isStripFrame(f)) || "polaroid", name: rememberedName, message: "", consent: false, facing: "user", timer: 0, group: false, tone: "cream", look: "none", stickers: [], onPhoto: false, prompt: "", stripCount: 2, stripLayout: "", captions: "" });
+  const session = captureSession(contextKey, { photos: [], frame: SELFIE_FRAMES[0], // a selfie starts with no frame; other modes pick their own default
+    name: rememberedName, message: "", consent: false, facing: "user", timer: 0, group: false, tone: "cream", look: "none", stickers: [], onPhoto: false, prompt: "", stripCount: 2, stripLayout: "", captions: "" });
   const state = session.state;
   session.ceremonies ||= new Set(); session.aux ||= {};
   const keepAux = () => { if (["message","voice"].includes(state.type) && !state.captureReceived) session.aux[state.type] = {name:state.name,message:state.message,captions:state.captions,tone:state.tone,private:state.private,blob:state.blob,clientId:state.clientId}; };
@@ -256,13 +257,13 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       onBack: () => targetCell !== null ? stripStep() : choose(),
       onEditStrip: count => stripStep(count),
       targeted: targetCell !== null, targetCell, canLook:false,canName:feature(event,"nameOnPhoto"),
-      onRecovery: () => go(`/${slug}/create?recovery=1`),
+      onRecovery: slug === "demo" ? null : () => go(`/${slug}/create?recovery=1`),
       onCaptured: targetCell !== null ? url => {
         const model = stripModel(session.drafts.strip, maxStrip); model.replace(targetCell,url);
         state.photos = model.draft.photos; state.stripCount = model.draft.stripCount;
         stripStep(); return true;
       } : null,
-      onNext: mode => { keepDraft(session,state); state.swafoto = mode === "photo"; if (mode === "photo" && !SELFIE_FRAMES.includes(state.frame)) state.frame = "polaroid"; if (["photo","strip"].includes(mode)) frameStep(); else clipPreview(); },
+      onNext: mode => { keepDraft(session,state); state.swafoto = mode === "photo"; if (mode === "photo" && !SELFIE_FRAMES.includes(state.frame)) state.frame = SELFIE_FRAMES[0]; if (["photo","strip"].includes(mode)) frameStep(); else clipPreview(); },
       onGallery: () => pick(state.type === "strip"),
       onWish: () => { keepDraft(session,state); enterAux("message"); compose(); },
       onVoice: () => { keepDraft(session,state); voice(); },
@@ -400,7 +401,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     };
     const many = state.photos.length > 1;
     const stripOptions = FRAMES().filter(([k]) => isStrip(k));
-    // A selfie ("Ambil swafoto") offers the white Polaroid and the single-photo strip designs; a photo from the gallery keeps the frames the host offers.
+    // A selfie ("Ambil swafoto") offers no frame (first), the white Polaroid and the single-photo strip designs; a photo from the gallery keeps the frames the host offers.
     const options = state.type === "strip" ? (stripOptions.length ? stripOptions : [["strip-cream", t("Cream Strip")]]) : state.swafoto ? SELFIE_FRAMES.map((id) => [id, t(FRAME_NAMES[id])]) : FRAMES().filter(([k]) => !isStrip(k));
     if (!options.some(([k]) => k === state.frame)) state.frame = options[0][0];
 

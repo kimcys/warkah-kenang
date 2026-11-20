@@ -6,8 +6,8 @@ export const NEW_EVENT_FRAMES = ["polaroid", "themed", "strip-pos-udara-v1", "st
 
 export const isStripFrame = (id) => String(id).startsWith("strip");
 
-/** Frames for a selfie ("Ambil swafoto"): the white Polaroid first, then single-photo versions of the designed strips that suit one picture. */
-export const SELFIE_FRAMES = ["polaroid", "strip-pos-udara-v1", "strip-tiket-wayang-v1", "strip-filem-negatif-v1", "strip-photograph-v1", "strip-receipt-v1", "strip-stamps-v1", "strip-magazine-v1", "strip-capture-v1", "strip-admit-v1", "strip-tayangan-perdana-v1", "strip-lagu-kita-v1", "strip-warta-pengantin-v1"];
+/** Frames for a selfie ("Ambil swafoto"): no frame first (the default), then the white Polaroid, then single-photo versions of the designed strips that suit one picture. */
+export const SELFIE_FRAMES = ["none", "polaroid", "strip-pos-udara-v1", "strip-tiket-wayang-v1", "strip-filem-negatif-v1", "strip-photograph-v1", "strip-receipt-v1", "strip-stamps-v1", "strip-magazine-v1", "strip-capture-v1", "strip-admit-v1", "strip-tayangan-perdana-v1", "strip-lagu-kita-v1", "strip-warta-pengantin-v1"];
 
 /** Frame names: single-photo frames in Bahasa Malaysia (shown through t()); photo strips are named in English in both languages. */
 export const FRAME_NAMES = {

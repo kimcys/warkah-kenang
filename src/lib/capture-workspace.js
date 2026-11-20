@@ -27,7 +27,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
   // A selfie (photo mode) is always the white Polaroid; strips and clips keep the frames the host offers.
   const enabled = framesFor(event), frames = m => m === 'photo' ? SELFIE_FRAMES : enabled.filter(id => m === 'strip' ? isStripFrame(id) : !isStripFrame(id));
   const allowed = m => available(m) && !limit?.closed && !limit?.allBlocked && !(limit?.photosBlocked && ['photo','strip'].includes(m));
-  keepDraft(session, state); restoreDraft(session, mode, frames(mode)[0] || 'none'); if (mode === 'photo' && !SELFIE_FRAMES.includes(state.frame)) state.frame = 'polaroid'; state.look = 'none'; session.view = 'camera';
+  keepDraft(session, state); restoreDraft(session, mode, frames(mode)[0] || 'none'); if (mode === 'photo' && !SELFIE_FRAMES.includes(state.frame)) state.frame = SELFIE_FRAMES[0]; state.look = 'none'; session.view = 'camera';
   const root = h('section', { class: 'wk-ui wk-capture', 'data-event-theme': '' });
   const feedback=flowFeedback(root);
   const video = h('video', { autoplay: true, muted: true, playsinline: true, 'aria-label': t('Pratonton kamera') }); video.muted = true;

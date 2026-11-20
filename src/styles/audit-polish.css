@@ -119,3 +119,5 @@ body .framebar.light .fthumb .wk-designed-strip-thumb { display: flex; align-ite
 body .framebar.light .fthumb .wk-designed-strip-thumb img { display: block; width: auto; height: auto; max-width: 46px; max-height: 58px; object-fit: contain; filter: drop-shadow(0 3px 5px rgb(43 27 24 / .3)); }
 body .wk-ui.wk-capture .wk-capture-frame { min-height: 96px; }
 body .wk-ui.wk-capture .wk-capture-sw[data-frame=polaroid] { width: 48px; height: 58px; box-shadow: 0 3px 6px -3px rgb(43 27 24 / .35); }
+body .wk-ui.wk-capture .wk-capture-sw[data-frame=none] { width: 48px; height: 58px; border-radius: 3px; background: linear-gradient(160deg, #a9b6c1, #6d7b88); border: 0; box-shadow: 0 3px 6px -3px rgb(43 27 24 / .35); }
+body .framebar.light .fthumb .ft.none { background: linear-gradient(160deg, #a9b6c1, #6d7b88); border: 0; }
