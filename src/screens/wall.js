@@ -389,7 +389,7 @@ export function wall({ event, slug, go, rerender, mount }) {
     const mine = readMine(localStorage, slug);
     const merged = mergeMine(items, mine);
     const live_ = merged.items;
-    const waiting = merged.waiting.map((e) => ({ ...e, waiting: true }));
+    const waiting = slug === "demo" ? [] : merged.waiting.map((e) => ({ ...e, waiting: true })); // the demo shows no device receipts
     countLine.textContent = `${names} · ${t("{n} kenangan", { n: live_.length })}`;
     const list = [["all", t("Semua")], ["photo", t("Foto")], ["message", t("Ucapan")], ...(hasChallenges ? [["challenge", t("Cabaran")]] : []), ["video", t("Video")], ["voice", t("Suara")], ["lane", t("Imbas kembali")]]
       .filter(([k]) => k !== "lane" || live_.some((m) => m.source === "couple"));

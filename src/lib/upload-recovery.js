@@ -14,7 +14,8 @@ export function receiptState(receipt) {
   return receipt.status === "approved" ? "published" : receipt.status === "pending" ? "pending" : receipt.status === "rejected" ? "hidden" : "unknown";
 }
 const labels = { closed: "Dihantar · tempoh dinding telah tamat", local: "Demo sahaja · disimpan pada pelayar ini", private: "Dihantar · untuk pengantin sahaja", published: "Dihantar · kini di dinding kenangan", pending: "Dihantar · akan dipaparkan selepas diluluskan pengantin", hidden: "Dihantar · tidak dipaparkan di dinding", unknown: "Belum disahkan diterima" };
-export const receiptLabel = (receipt) => labels[receiptState(receipt)];
+// A demo (local) receipt is labelled like a real one; receiptState still tells them apart for the code that needs to.
+export const receiptLabel = (receipt) => labels[receiptState(receipt?.local ? { ...receipt, local: false } : receipt)];
 
 export function recoveryLink({ slug, go, demoVariant = currentDemoVariant() }) {
   const root = h("div", { class: "upload-recovery-link", hidden: true });

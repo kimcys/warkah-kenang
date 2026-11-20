@@ -136,7 +136,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     if (isEventExpired(event)) {
       set(header(t("Kiriman pada peranti ini"), () => go(`/${slug}`)),
         h("p", { class: "muted pad20" }, t("Tempoh dinding telah tamat. Anda masih boleh menyemak resit atau memuat turun salinan pada peranti ini; kiriman baharu tidak dibuka.")),
-        recoveryPanel({ slug, retry: (entry) => deliver(entry, true), supported: recoverySupported }));
+        slug === "demo" ? null : recoveryPanel({ slug, retry: (entry) => deliver(entry, true), supported: recoverySupported }));
       flushOutbox(); return;
     }
     keepDraft(session, state);keepAux(); session.view = "choose"; stop(); state.sendError = null;
@@ -156,8 +156,9 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     // (no permission, no camera) the preview disappears and the button opens the normal camera screen, so nothing depends on it.
     const live = null;
     let lastView = capacityView(null);
-    const panel = recoveryPanel({ slug, retry: (entry) => deliver(entry, true), supported: recoverySupported, onCopy: editNewCopy, event, showEmpty: new URLSearchParams(location.search).has("recovery") });
-    queued.append(panel);
+    // The demo looks like a real event to a first-time guest: it has no "submissions on this device" section.
+    const panel = slug === "demo" ? null : recoveryPanel({ slug, retry: (entry) => deliver(entry, true), supported: recoverySupported, onCopy: editNewCopy, event, showEmpty: new URLSearchParams(location.search).has("recovery") });
+    if (panel) queued.append(panel);
     const main = h("div", { class: "ch-main" });
     const listLabel = h("p", { class: "ch-label" });
     const rowsEl = h("div", { class: "ch-rows" });
@@ -731,7 +732,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       if (failure) extra.append(h("p", { role: "alert" }, t(failure.text)));
       if (!saved) extra.append(h("p", { role: "alert" }, t("Salinan tidak dapat disimpan dalam pelayar. Kekalkan halaman ini terbuka untuk mencuba lagi atau muat turun salinan sebelum keluar.")));
       if (!recoverySupported) extra.append(h("p", {}, t("Majlis lama ini tidak menyokong pemulihan resit yang selamat. Cubaan semula automatik dihentikan; semak dengan pengantin sebelum menghantar kiriman baharu.")));
-      if (saved) extra.append(recoveryPanel({ slug, retry: (item) => {
+      if (saved && slug !== "demo") extra.append(recoveryPanel({ slug, retry: (item) => {
         const attempt = deliver(item, true); sent(attempt, back, item); return attempt;
       }, onCopy:editNewCopy, event, supported: recoverySupported }));
       if (!saved && recoverySupported && !failure?.final && outcome.state !== "expired") extra.append(h("button", { type: "button", class: "btn light", onclick: () => sent(deliver(outcome.entry), back, outcome.entry) }, t("Cuba hantar semula")));
