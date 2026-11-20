@@ -1,3 +1,5 @@
+import {cassetteArt} from './cassette-art.js';
+import {wishNote} from './wish-note.js';
 import { displayNames } from "./names.js";
 import { h } from "./dom.js";
 import { t } from "./i18n.js";
@@ -41,11 +43,11 @@ export function tvArrival({ m, event, badge = "", target = null, onSettle }) {
   // ---- the memory itself ----
   let body; let media = null; let audio = null;
   if (kind === "photo") body = h("div", { class: "tva-photo" }, h("img", { src: m.mediaUrl, alt: "" }));
-  else if (kind === "wish") body = h("div", { class: "tva-wishbox" }, h("img", { class: "tva-wishseal", src: "/brand/seal-w.webp", alt: "" }), h("span", { class: "tva-wishtxt" }, `“${m.message || ""}”`));
+  else if (kind === "wish") body = wishNote({message:m.message,tone:m.frame,className:"tva-wishbox"});
   else if (kind === "voice") {
-    const bars = Array.from({ length: 28 }, (_, i) => h("span", { style: `height:${30 + ((i * 37) % 60)}px;--bd:${(0.7 + (i % 5) * 0.13).toFixed(2)}s;--bl:${(-(i % 7) * 0.1).toFixed(1)}s` }));
-    body = h("div", { class: "tva-voice" }, h("span", { class: "tva-vlabel" }, t("Nota suara")), h("div", { class: "tva-bars" }, bars), h("div", { class: "tva-track" }, h("i", {})));
-    if (m.mediaUrl) audio = new Audio(m.mediaUrl);
+    body=h("div",{class:"tva-voice wk-cassette-arrival","data-playback":"stopped"},cassetteArt({name:m.name}).el);
+    if(m.mediaUrl){audio=new Audio(m.mediaUrl);for(const key of ['playing','pause','waiting','ended','error'])audio.addEventListener(key,()=>{body.dataset.playback=key==='playing'?'playing':'stopped';});}
+
   } else {
     // a clip plays; a sample (the website's demo has no video file) is a still picture that drifts slowly
     media = m.mediaUrl && !m.posterUrl ? h("video", { src: m.mediaUrl, muted: true, autoplay: true, playsinline: true, loop: m.type === "boomerang" }) : h("img", { class: "tva-still", src: m.posterUrl || m.mediaUrl || "", alt: "" });

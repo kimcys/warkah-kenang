@@ -1,3 +1,4 @@
+import {wishNote} from '../lib/wish-note.js';
 import { kindInfo } from "../../shared/event-kinds.ts";
 import { displayNames } from "../lib/names.js";
 import { DASHBOARD_SECTIONS, accountEventPath, dashboardPath, eventEditorPath, eventToolPath, guestPreviewPath, screenPreviewPath } from "../lib/dashboard-navigation.js";
@@ -195,7 +196,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
   const gapDays = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
   const oldestFirst = () => [...pending()].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   function waitingMedia(m) {
-    if (m.type === "message") return h("div", { class: `wait-wish tone-${toneOf(m)}` }, `\u201c${m.message || ""}\u201d`);
+    if (m.type === "message") return wishNote({message:m.message,tone:toneOf(m),className:"wait-wish"});
     if (m.type === "photo" || m.type === "strip") return h("div", { class: "wait-pic" }, h("img", { src: m.mediaUrl, alt: "" }));
     if (m.type === "video" || m.type === "boomerang") return h("div", { class: "wait-pic dark" }, h("video", { src: m.mediaUrl, controls: true, playsinline: true, preload: "metadata" }));
     return h("div", { class: "wait-voice" }, icon("voice"), h("audio", { src: m.mediaUrl, controls: true, preload: "metadata" }));

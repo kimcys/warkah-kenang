@@ -1,3 +1,6 @@
+import {cassettePlayer} from '../lib/cassette-player.js';
+import {cassetteArt} from '../lib/cassette-art.js';
+import {wishNote} from '../lib/wish-note.js';
 import { displayNames } from "../lib/names.js";
 import {memoryCard} from "../lib/memory-card.js";
 import { recoveryLink } from "../lib/upload-recovery.js";
@@ -48,16 +51,8 @@ const canStory = (m, event) => feature(event, "share") && (isPhoto(m) || m.type 
 
 // voice note: a play button, a little waveform that fills as it plays, and the length
 function voiceRow(m) {
-  const audio = h("audio", { src: m.mediaUrl, preload: "none" });
-  const bars = [8, 14, 20, 12, 22, 16, 10, 18, 24, 14, 8, 12, 18, 10, 6, 8].map((v) => h("i", { style: `height:${v}px` }));
-  const len = h("span", { class: "dur" }, "");
-  const btn = h("button", { class: "playbtn", "aria-label": t("Main"), onclick: () => (audio.paused ? audio.play() : audio.pause()) }, icon("play"));
-  audio.addEventListener("play", () => btn.replaceChildren(icon("stop")));
-  audio.addEventListener("pause", () => btn.replaceChildren(icon("play")));
-  audio.addEventListener("ended", () => { btn.replaceChildren(icon("play")); bars.forEach((b) => b.classList.remove("on")); });
-  audio.addEventListener("loadedmetadata", () => { if (isFinite(audio.duration)) len.textContent = `0:${String(Math.round(audio.duration)).padStart(2, "0")}`; });
-  audio.addEventListener("timeupdate", () => { const n = Math.floor((audio.currentTime / (audio.duration || 1)) * bars.length); bars.forEach((b, i) => b.classList.toggle("on", i < n)); });
-  return h("div", { class: "voice" }, btn, h("div", { class: "vbars" }, bars), len, audio);
+  const cassette=cassettePlayer({src:m.mediaUrl,name:m.name});
+  cassette.el.cleanup=()=>cassette.dispose();return cassette.el;
 }
 
 
@@ -68,8 +63,8 @@ function moderationPreview(m) {
   const wrap = (...kids) => h("div", { class: "sheet-media" }, ...kids);
   if (isPhoto(m)) return wrap(h("img", { src: m.mediaUrl, alt: "" }), m.message ? h("p", { class: "sheet-caption" }, m.message) : null);
   if (isClip(m)) return wrap(h("video", { src: m.mediaUrl, controls: true, playsinline: true, preload: "metadata" }), m.message ? h("p", { class: "sheet-caption" }, m.message) : null);
-  if (m.type === "voice") return wrap(h("audio", { src: m.mediaUrl, controls: true, preload: "metadata" }));
-  return wrap(h("blockquote", { class: `sheet-wish tone-${toneOf(m)}` }, `“${m.message || ""}”`));
+  if (m.type === "voice") return wrap(voiceRow(m));
+  return wrap(wishNote({message:m.message,tone:toneOf(m),className:"sheet-wish"}));
 }
 
 const MOD = { approve: [t("Luluskan"), t("Diluluskan"), "approved"], reject: [t("Tolak"), t("Ditolak"), "rejected"], hide: [t("Sembunyikan"), t("Disembunyikan"), "rejected"] };
@@ -137,7 +132,7 @@ export function openMemorySheet(m, { slug, event, moderate = false, onChange = (
     try { await store.removeMemory(slug, m.id); toast(t("Dipadam")); sheet.close(); onAction(); } catch (err) { console.error(err); toast(t("Tidak dapat memadam. Cuba lagi.")); }
   } }, t("Padam"));
   const actions = moderate ? h("div", { class: "btnrow sheet-actions" }, moderationActions(m.status).map((key) => (key === "delete" ? del() : act(key)))) : null;
-  const detailCard = !moderate&&!m.waiting ? memoryCard(m,{event}) : null;
+  const detailCard = (!moderate||isClip(m))&&!m.waiting ? memoryCard(m,{event}) : null;
   const sheet = openSheet(h("div", { class: "sheet-body" },
     detailCard?.el || (moderate ? moderationPreview(m) : null),
     h("div", { class: "sheet-title" }, title, live ? total : null),
@@ -223,14 +218,15 @@ const ropeSvg = () => {
 function lineMedia(m) {
   if (m.waiting) {
     if (isPhoto(m)) return h("div", { class: "pr-pic" }, m.thumb ? h("img", { src: m.thumb, alt: "" }) : null);
-    if (m.type === "message") return h("div", { class: `pr-wish tone-${m.frame || "cream"}` }, `“${m.message || ""}”`);
+    if (m.type === "message") return wishNote({message:m.message,tone:m.frame,className:"pr-wish",compact:true});
+    if(m.type==="voice")return h("div",{class:"pr-pic wk-cassette-thumb"},cassetteArt({name:m.name,compact:true}).el);
     return h("div", { class: "pr-pic face" }, icon(m.type === "voice" ? "voice" : "video"));
   }
   if (m.type === "strip") return h("div", { class: "pr-pic strip" }, h("img", { src: m.mediaUrl, alt: "", loading: "lazy" }));
   if (isPhoto(m)) return h("div", { class: "pr-pic" }, h("img", { src: m.mediaUrl, alt: "", loading: "lazy" }));
-  if (isClip(m)) return h("div", { class: "pr-pic face" }, icon(m.type === "boomerang" ? "boomerang" : "video"));
-  if (m.type === "voice") return h("div", { class: "pr-pic face" }, icon("voice"));
-  return h("div", { class: `pr-wish tone-${toneOf(m)}` }, `“${m.message}”`);
+  if (isClip(m)) return h("div", { class: "pr-pic face wk-clip-thumb" }, icon(m.type === "boomerang" ? "boomerang" : "video"));
+  if (m.type === "voice") return h("div", {class:"pr-pic wk-cassette-thumb"},cassetteArt({name:m.name,compact:true}).el);
+  return wishNote({message:m.message,tone:toneOf(m),className:"pr-wish",compact:true});
 }
 
 // the big picture when a print is lowered: the whole photo, the clip with its controls, the voice note's player, the wish at reading size
@@ -241,12 +237,12 @@ function liftMedia(m) {
     ? h("video", { src: m.mediaUrl, autoplay: true, loop: true, muted: true, playsinline: true })
     : h("video", { src: m.mediaUrl, controls: true, playsinline: true, preload: "metadata" }));
   if (m.type === "voice") return h("div", { class: "pr-voice big" }, voiceRow(m));
-  return h("div", { class: `pr-wish big tone-${toneOf(m)}` }, `“${m.message}”`);
+  return wishNote({message:m.message,tone:toneOf(m),className:"pr-wish big"});
 }
 
 function lineTile(m, i, { fresh, lift }) {
   const label = m.waiting ? ownReceipt(m) : (m.name || t("Tetamu"));
-  const tile = h("button", { type: "button", class: `pr line${m.mine ? " mine" : ""}${m.waiting ? " waiting" : ""}${fresh ? " fresh" : ""}${m.type === "message" ? " plain" : ""}`, style: `--tilt:${TILTS[i % TILTS.length]}deg;--sd:${(-((i * 0.7) % 3.4)).toFixed(2)}s`,
+  const tile = h("button", { type: "button", class: `pr line${m.mine ? " mine" : ""}${m.waiting ? " waiting" : ""}${fresh ? " fresh" : ""}${m.type === "message" ? " plain" : m.type === "voice" ? " audio-note" : ""}`, style: `--tilt:${TILTS[i % TILTS.length]}deg;--sd:${(-((i * 0.7) % 3.4)).toFixed(2)}s`,
     "aria-label": `${label}${m.waiting ? "" : `, ${subOf(m)}`}`, onclick: () => lift(i) },
     h("i", { class: "peg", "aria-hidden": "true" }), lineMedia(m), m.type !== "message" && m.message ? h("span", { class: "memory-caption preview" }, m.message) : null, h("span", { class: "pr-name" }, m.waiting ? t("Kiriman anda") : `${m.name || t("Tetamu")}`));
   return tile;

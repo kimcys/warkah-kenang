@@ -17,17 +17,16 @@ import { cameraSource } from './camera-source.js';
 import { captureOperations, CAPTURE_MODES, draftFor, keepDraft, restoreDraft, hasDraft, clearDraft } from './capture-session.js';
 import { startRecording, captureBoomerang, supportsRecording } from './media.js';
 import { runCountdown } from './countdown.js';
-import { listen } from './captions.js';
 
 const labels = { photo: 'Gambar', strip: 'Jalur gambar', boomerang: 'Boomerang', video: 'Video' };
 export function captureWorkspace({ event, session, mode, maxStrip, available, onBack, onNext, onGallery, onWish, onVoice, onLanguage, capacity, onEditStrip, targeted = false, targetCell = null, onCaptured, onRecovery, canLook = true, canName = true }) {
   const state = session.state, source = cameraSource(), operations = captureOperations();
   let cancelReady=()=>{};
   let disposed = false, permission = 0, ready = false, stage = '', error = '', dialog = null, card = null, clipUrl = '', micNeeded = false, limit = null;
-  // A selfie (photo mode) is always the white Polaroid; strips and clips keep the frames the host offers.
-  const enabled = framesFor(event), frames = m => m === 'photo' ? SELFIE_FRAMES : enabled.filter(id => m === 'strip' ? isStripFrame(id) : !isStripFrame(id));
+  // Photos and strips use their catalogues; clips are always unframed.
+  const enabled = framesFor(event), frames = m => m === 'photo' ? SELFIE_FRAMES : m === 'strip' ? enabled.filter(isStripFrame) : ['none'];
   const allowed = m => available(m) && !limit?.closed && !limit?.allBlocked && !(limit?.photosBlocked && ['photo','strip'].includes(m));
-  keepDraft(session, state); restoreDraft(session, mode, frames(mode)[0] || 'none'); if (mode === 'photo' && !SELFIE_FRAMES.includes(state.frame)) state.frame = SELFIE_FRAMES[0]; state.look = 'none'; session.view = 'camera';
+  keepDraft(session, state); restoreDraft(session, mode, frames(mode)[0] || 'none'); if (mode === 'photo' && !SELFIE_FRAMES.includes(state.frame)) state.frame = SELFIE_FRAMES[0]; if(['video','boomerang'].includes(mode))state.frame='none'; state.look = 'none'; session.view = 'camera';
   const root = h('section', { class: 'wk-ui wk-capture', 'data-event-theme': '' });
   const feedback=flowFeedback(root);
   const video = h('video', { autoplay: true, muted: true, playsinline: true, 'aria-label': t('Pratonton kamera') }); video.muted = true;
@@ -166,7 +165,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
   }
   async function switchMode(next) {
     if (disposed || state.type===next || !allowed(next)) return;
-    save(); operations.cancel(); restoreDraft(session,next,frames(next)[0] || 'none'); error=''; stage=''; lastFrame=''; lastShots=current().shots.length; paint(); kick(cameraStage,'swap'); await connect();
+    save(); operations.cancel(); restoreDraft(session,next,frames(next)[0] || 'none'); if(['video','boomerang'].includes(next))state.frame='none'; error=''; stage=''; lastFrame=''; lastShots=current().shots.length; paint(); kick(cameraStage,'swap'); await connect();
   }
   async function discard() {
     if (await ask('Buang draf ini?', [['continue','Simpan draf'],['discard','Buang draf']]) !== 'discard' || disposed) return;
@@ -181,7 +180,6 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     const op=operations.begin('countdown'), mode=state.type;
     op.mode=mode;op.before={photos:[...state.photos],blob:state.blob,captions:state.captions,clientId:state.clientId,presentationId:state.presentationId,presentation:state.presentation};
     op.done=(async()=>{
-      let speech=null;
       try {
         stage=state.timer?'countdown':'';paint();
         await runCountdown(state.timer,counter,{signal:op.signal,loud:state.group,onTick:()=>{}});
@@ -194,10 +192,9 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
         } else {
           op.kind='recording';stage='recording';clock.textContent=mode==='video'?`0 / ${event.videoMaxSeconds||30}s`:t('Merakam…');paint();
           if (mode==='video') {
-            speech=listen();
             const rec=startRecording(video.srcObject,{signal:op.signal,maxSeconds:event.videoMaxSeconds||30,onTick:s=>{if(op.valid()&&!disposed){clock.textContent=`${s.toFixed(1)} / ${event.videoMaxSeconds||30}s`;shutter.style.setProperty('--p',String(Math.min(1,s/(event.videoMaxSeconds||30))));}}});
             op.stop=rec.stop;const result=await rec.done;
-            if(!op.valid()||disposed)return;state.blob=result.blob;state.captions=speech.stop();speech=null;
+            if(!op.valid()||disposed)return;state.blob=result.blob;state.captions='';
           } else {
             let stop=false;op.stop=()=>{stop=true;};
             const blob=await captureBoomerang(video,{signal:op.signal,mirror:state.facing==='user',shouldStop:()=>stop,onStage:s=>{if(op.valid()&&!disposed){stage=s==='encode'?'encoding':'recording';op.kind=stage;paint();}}});
@@ -206,7 +203,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
           state.clientId=null;state.presentationId=null;save();op.saved=true;
         }
       } catch(err) { if(err.name!=='AbortError' && op.valid()&&!disposed){op.failed=true;error=t('Rakaman gagal. Draf sebelumnya disimpan. Cuba lagi.');} }
-      finally { speech?.stop(); if(op.valid()&&!disposed){operations.finish(op);stage='';paint();} }
+      finally { if(op.valid()&&!disposed){operations.finish(op);stage='';paint();} }
     })();
     await op.done;
   }

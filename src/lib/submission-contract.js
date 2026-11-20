@@ -19,3 +19,9 @@ export function receiptCopy(receipt){
  if(receipt.status==='rejected')return {title:'Kenangan tidak dipaparkan',body:'Kenangan ini tidak boleh dilihat oleh tetamu lain.',state:'hidden'};
  return {title:'Menunggu kelulusan pengantin',body:'Tetamu lain belum boleh melihatnya. Ia akan muncul selepas diluluskan pengantin.',state:'pending'};
 }
+
+/** New guest drafts only. Never apply this to persisted outbox entries or received memories. */
+export function publicGuestDraft(memory) {
+ const clip = ['video','boomerang'].includes(memory.type);
+ return {...memory, private:false, ...(['voice','video','boomerang'].includes(memory.type)?{captions:''}:{}), ...(clip?{frame:'none'}:{})};
+}

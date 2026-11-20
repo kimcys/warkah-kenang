@@ -1,3 +1,5 @@
+import {WISH_TONES,drawWishPaper,wishTone} from './wish-note.js';
+import {fullTextLines} from './text-lines.js';
 import { displayNames, nameInitials } from "./names.js";
 import { stripDesign } from "./strip-catalog.js";
 import { LIMITS } from '../../shared/limits.ts';
@@ -494,58 +496,29 @@ export async function shrink(srcUrl, max = 1600) {
 
 /* ---------- guestbook cards: a written wish with no photo, drawn as a card ---------- */
 // Tones are shared with the CSS classes `tone-<key>` that style the same card on the wall and in the album.
-export const CARD_TONES = {
-  cream: { bg: "#FBF3E4", ink: "#4A3524", line: "#CDB88A" },
-  maroon: { bg: "#6B2119", ink: "#F5EDE0", line: "#B98A3E" },
-  taupe: { bg: "#E9DCCD", ink: "#3E2C26", line: "#A88D72" },
-  night: { bg: "#2B1B18", ink: "#F5EDE0", line: "#B98A3E" },
-  sage: { bg: "#E6EFE4", ink: "#2F4A2A", line: "#7EA787" },   // older cards
-  rose: { bg: "#FBE9EE", ink: "#7A2E48", line: "#E08AA5" }    // older cards
-};
+export const CARD_TONES = WISH_TONES;
 export const cardToneOptions = () => [["cream", t("Krim")], ["maroon", t("Marun")], ["taupe", t("Taupe")], ["night", t("Malam")]];
 export const toneOf = (m) => (CARD_TONES[m.frame] ? m.frame : "cream");
 
 /** The wish as a shareable card image (1000 x 1250 JPEG). */
-export async function messageCard({ event, name, message, tone = "cream" }) {
+export async function messageCard({ event = {}, name, message, tone = "cream" }) {
   await fontsReady();
-  const c = CARD_TONES[tone] || CARD_TONES.cream;
-  const H = 1250;
+  const c = CARD_TONES[wishTone(tone)], H = 1250;
   const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = c.bg;
-  ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = c.line;
-  ctx.lineWidth = 4;
-  ctx.strokeRect(50, 50, W - 100, H - 100);
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(68, 68, W - 136, H - 136);
-  ctx.textAlign = "center";
-  ctx.fillStyle = c.line;
-  ctx.font = "500 26px Jost, sans-serif";
-  ctx.fillText(t("UCAPAN UNTUK PENGANTIN"), W / 2, 160);
-  ctx.fillStyle = c.ink;
-  ctx.font = "italic 500 67px 'Cormorant Garamond', Georgia, serif";
-  ctx.fillText(`${displayNames(event.couple.first, event.couple.second)}`, W / 2, 260, W - 200);
-  ctx.fillStyle = c.line;
-  ctx.font = "500 64px Jost, sans-serif";
-  ctx.fillText("❝", W / 2, 380);
-  // shrink the type until the wish fits the card
-  let size = 50;
-  let lines;
-  do {
-    ctx.font = `italic ${size}px Lora, serif`;
-    lines = wrapText(ctx, message, W - 240);
-    size -= 3;
-  } while (lines.length * (size + 24) > 520 && size > 24);
-  ctx.fillStyle = c.ink;
-  const lh = size + 3 + 18;
-  const top = 470 + (520 - lines.length * lh) / 2;
-  lines.forEach((line, i) => ctx.fillText(line, W / 2, top + i * lh + size));
-  ctx.fillStyle = c.line;
-  ctx.font = "500 30px Jost, sans-serif";
-  ctx.fillText(`— ${name || t("Tetamu")}`, W / 2, 1060, W - 200);
-  ctx.font = "400 24px Jost, sans-serif";
-  ctx.fillText([event.dateLabel, event.hashtag].filter(Boolean).join("  ·  "), W / 2, 1130, W - 200);
+  ctx.fillStyle = "#FBF7F0";ctx.fillRect(0,0,W,H);
+  await drawWishPaper(ctx,{x:22,y:20,width:W-44,height:H-40,tone});
+  ctx.fillStyle=c.ink;ctx.textAlign='center';ctx.textBaseline='top';
+  const couple=event.couple||{};
+  ctx.font="500 32px 'Cormorant Garamond',Georgia,serif";
+  const title=fullTextLines(ctx,displayNames(couple.first||'',couple.second||''),W-220);
+  let y=285;for(const line of title){ctx.fillText(line,W/2,y);y+=40;}
+  let size=48,lines,lh,room=650-(y-325);
+  do{ctx.font=`500 ${size}px 'Cormorant Garamond','Noto Serif SC','Noto Serif Tamil',Georgia,serif`;lines=fullTextLines(ctx,message,W-240);lh=size*1.5;if(lines.length*lh<=room||size<=22)break;size-=2;}while(true);
+  y+=35+Math.max(0,(room-lines.length*lh)/2);for(const line of lines){ctx.fillText(line,W/2,y);y+=lh;}
+  ctx.font='500 28px Jost,sans-serif';let footer=1025;
+  for(const line of fullTextLines(ctx,`— ${name||t("Tetamu")}`,W-230)){ctx.fillText(line,W/2,footer);footer+=36;}
+  ctx.font='400 23px Jost,sans-serif';for(const line of fullTextLines(ctx,[event.dateLabel,event.hashtag].filter(Boolean).join(' · '),W-240)){ctx.fillText(line,W/2,footer+26);footer+=30;}
   return toBlob(canvas);
 }
 

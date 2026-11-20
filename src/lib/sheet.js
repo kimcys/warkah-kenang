@@ -10,7 +10,7 @@ export function openSheet(content,{onClose=()=>{}}={}) {
   const overlay = h("div", { class: "scrim", onclick: (e) => { if (e.target === overlay) close(); } }, panel);
   const onKey = (e) => { if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();}else if(e.key==='Tab'){const controls=[...panel.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea,select,a[href],video[controls],audio[controls]')].filter(n=>n.getClientRects().length);const i=controls.indexOf(document.activeElement);if(!controls.length){e.preventDefault();panel.focus();}else if(e.shiftKey&&(i<=0)){e.preventDefault();controls.at(-1).focus();}else if(!e.shiftKey&&(i<0||i===controls.length-1)){e.preventDefault();controls[0].focus();}} };
   function close() {
-    if(closed)return;closed=true;cancelAnimationFrame(raf);panel.querySelectorAll("audio,video").forEach(m=>m.pause());onClose();
+    if(closed)return;closed=true;cancelAnimationFrame(raf);panel.querySelectorAll("audio,video").forEach(m=>m.pause());panel.querySelectorAll(".wk-cassette-player").forEach(n=>n.cleanup?.());onClose();
     document.removeEventListener("keydown", onKey);
     overlay.remove();
     document.body.classList.remove("noscroll");

@@ -57,10 +57,10 @@ describe("backward-compatible memory appearance", () => {
     expect(canonicalType("boom")).toBe("boomerang"); expect(canonicalFrame("botanical")).toBe("botani"); expect(canonicalFrame("maroon")).toBe("marun");
   });
   it("keeps enabled ordering/guest selection and immutable identity/colour", () => {
-    expect(clipFrames({ frameIds: ["none", "strip-film", "polaroid", "botani"] })).toEqual(["none", "polaroid", "botani"]);
+    expect(clipFrames({ frameIds: ["none", "strip-film", "polaroid", "botani"] })).toEqual(["none"]);
     const memory = { type: "video", frame: "botani", presentation: appearance };
     expect(memoryPresentation(memory, { theme: { ink: "#FF0000" }, couple: { first: "Changed" } }).snapshot).toEqual(appearance);
-    expect(memoryPresentation(memory).frame).toBe("botani");
+    expect(memoryPresentation(memory).frame).toBe("none");
     expect(presentationOf({ ...appearance, style: { ...appearance.style, ink: "url(evil)" } })).toBeNull();
   });
   it("round-trips through the API adapter without changing captions or submission identity", async () => {

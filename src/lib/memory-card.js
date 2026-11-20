@@ -1,7 +1,10 @@
-import { h } from "./dom.js";
+import {cassettePlayer} from './cassette-player.js';
+import {cassetteArt} from './cassette-art.js';
+import {wishNote} from './wish-note.js';
+import {clipFilm} from './clip-film.js';
+import { h, icon } from "./dom.js";
 import { t } from "./i18n.js";
 import { reducedMotion } from "./motion.js";
-import { captionOverlay } from "./captions.js";
 import { memoryPresentation } from "./memory-presentation.js";
 
 const playing = new Set();
@@ -24,18 +27,19 @@ export function memoryCard(memory, { event = {}, size = "full", autoplay = false
   const status = h("p", { class: "wk-memory-status", role: "status" });
   const root = h("article", { class: `wk-ui wk-memory-card ${size === "thumb" ? "is-thumb" : "is-full"}`, "aria-labelledby": sender.id, "data-type": type, "data-legacy": String(p.legacy), "data-render-version": p.snapshot.v }, title);
   for (const [key, colour] of Object.entries(p.snapshot.style)) root.style.setProperty(`--mc-${key}`, colour);
-  let media = null, cc = null, ccButton = null, transcript = null, textBody = null;
+  let media = null, cassette = null, art = null, film = null, textBody = null;
   let transport = null;
   if (type === "message") {
-    textBody = h("blockquote", { class: "wk-memory-wish", "data-tone": ["cream", "maroon", "taupe", "night"].includes(value.frame) ? value.frame : "cream" }); root.append(textBody);
+    const note=wishNote({tone:value.frame,className:"wk-memory-wish",compact:size==="thumb"});textBody=note.querySelector(".wk-wish-text");root.append(note);
   } else if (limited) {
+    if(type==="voice"){art=cassetteArt({name:value.name,compact:true});root.append(art.el);}
     if (["photo", "strip"].includes(type) && value.thumb) root.append(h("img", { class: "wk-memory-receipt-thumb", src: value.thumb, alt: t("Kenangan") }));
     root.append(h("p", { class: "wk-memory-warning" }, t("Salinan ini hanya mempunyai resit atau gambar kecil. Media penuh tidak tersedia pada peranti ini.")));
   } else if (type === "voice") {
-    media = h("audio", { src: value.mediaUrl || "", controls: true, preload: "metadata", "aria-label": t("Nota suara") }); root.append(media);
+    if(size==="thumb"){art=cassetteArt({name:value.name,compact:true});root.append(art.el);}else{cassette=cassettePlayer({src:value.mediaUrl||"",name:value.name});media=cassette.media;root.append(cassette.el);}
   } else {
     if (clip) {
-      media = h("video", { src: value.mediaUrl || "", playsinline: true, controls: size !== "thumb" && p.frame !== "custom", preload: size === "thumb" ? "metadata" : "auto", loop: type === "boomerang", "aria-label": t(names[type]) });
+      media = h("video", { src: value.mediaUrl || "", playsinline: true, preload: size === "thumb" ? "metadata" : "auto", loop: type === "boomerang", "aria-label": t(names[type]) });
       media.muted = type === "boomerang";
       // Real frame from this clip only. Canvas failure leaves the native first frame, never a sample photo.
       const poster = () => {
@@ -51,7 +55,6 @@ export function memoryCard(memory, { event = {}, size = "full", autoplay = false
       media.addEventListener("loadedmetadata", () => { if (size === "thumb" && !media.currentTime) try { media.currentTime = Math.min(.01, media.duration || .01); } catch { /* native first frame */ } });
       if (type === "boomerang") media.addEventListener("volumechange", () => { if (!media.muted) media.muted = true; });
       viewport.append(media);
-      if (size !== "thumb") { cc = captionOverlay(media, value.captions || ""); viewport.append(cc); }
       if (size !== "thumb") {
         const playback = h("button", { class: "wk-btn", type: "button", onclick: () => { if (media.paused) media.play().catch(() => { status.textContent = t("Media tidak dapat dimainkan. Cuba muat semula atau simpan fail asal."); }); else media.pause(); } }, t("Main"));
         const sound = type === "video" ? h("button", { class: "wk-btn", type: "button", "aria-pressed": "true", onclick: () => { media.muted = !media.muted; } }, t("Bunyi")) : null;
@@ -59,17 +62,20 @@ export function memoryCard(memory, { event = {}, size = "full", autoplay = false
         const seek = h("input", { type: "range", min: 0, max: 1, step: .01, value: 0, disabled: true, "aria-label": t("Kedudukan main balik"), oninput: e => { media.currentTime = Number(e.target.value); } });
         const clock = n => Number.isFinite(n) ? `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, "0")}` : "—";
         const sync = () => {
-          playback.textContent = t(media.paused ? "Main" : "Henti"); playback.setAttribute("aria-label", `${t(media.paused ? "Main" : "Henti")} ${t(names[type])}`);
+          if(playback.dataset.paused!==String(media.paused)){playback.replaceChildren(icon(media.paused?'play':'pause'),t(media.paused?'Main':'Jeda'));playback.dataset.paused=String(media.paused);}
+          playback.setAttribute("aria-label", `${t(media.paused ? "Main" : "Jeda")} ${t(names[type])}`);
           sound?.setAttribute("aria-pressed", String(!media.muted));
           time.textContent = `${clock(media.currentTime)} / ${clock(media.duration)}`;
           seek.disabled = !Number.isFinite(media.duration); if (!seek.disabled) { seek.max = media.duration; seek.value = media.currentTime; }
         };
         for (const name of ["play", "pause", "timeupdate", "loadedmetadata", "durationchange", "volumechange"]) media.addEventListener(name, sync);
-        transport = h("div", { class: "wk-memory-transport" }, playback, sound, time, seek); sync();
-        ccButton = h("button", { class: "wk-btn", type: "button", "aria-pressed": "true", onclick: () => { const show = ccButton.getAttribute("aria-pressed") !== "true"; ccButton.setAttribute("aria-pressed", String(show)); cc.hidden = !show; } }, t("Sari kata anggaran"));
+        const full=typeof media.requestFullscreen==='function'||typeof media.webkitEnterFullscreen==='function'?h('button',{class:'wk-btn',type:'button','aria-label':t('Skrin penuh'),onclick:()=>{try{const request=media.requestFullscreen?media.requestFullscreen():media.webkitEnterFullscreen();request?.catch?.(()=>{status.textContent=t('Gunakan kawalan video pelayar untuk skrin penuh.');});}catch{status.textContent=t('Gunakan kawalan video pelayar untuk skrin penuh.');}}},icon('expand')):null;
+        const native=h('button',{class:'wk-film-native',type:'button','aria-pressed':'false',onclick:()=>{media.controls=!media.controls;native.setAttribute('aria-pressed',String(media.controls));}},t('Kawalan video pelayar'));
+        transport = h("div", { class: "wk-memory-transport" }, playback, sound, full, time, seek,native); sync();
       }
     } else viewport.append(h("img", { src: value.mediaUrl || "", alt: imageAlt ?? (value.message || t("Kenangan")), loading: size === "thumb" ? "lazy" : "eager", draggable: "false" }));
     frame.append(viewport);
+    if(clip)film=clipFilm(frame,viewport,media,{type,compact:size==='thumb'});
     if (p.frame === "custom" && !p.baked) {
       if (p.overlayUrl) viewport.append(h("img", { class: "wk-memory-overlay", src: p.overlayUrl, alt: "", "aria-hidden": "true" }));
       else root.append(h("p", { class: "wk-memory-warning" }, t("Bingkai asal tidak tersedia. Media asal masih boleh dilihat.")));
@@ -77,14 +83,12 @@ export function memoryCard(memory, { event = {}, size = "full", autoplay = false
     if (!p.baked && p.frame !== "none" && p.frame !== "custom") frame.append(h("div", { class: "wk-memory-identity", "aria-label": t("Butiran majlis") }, h("strong", {}, p.snapshot.identity.names), h("span", {}, [p.snapshot.identity.event, p.snapshot.identity.date].filter(Boolean).join(" · "))));
     root.append(frame);
   }
-  if (transport) root.append(transport);
+  if (transport) frame.append(transport);
   root.append(sender, caption, info);
   if (!p.baked && (["none", "custom"].includes(p.frame) || !visual)) {
     const context = [p.snapshot.identity.event, p.snapshot.identity.date].filter(Boolean).join(" · ");
     if (context) root.append(h("p", { class: "wk-memory-context" }, context));
   }
-  if (ccButton) root.append(ccButton);
-  if ((clip || type === "voice") && size !== "thumb" && !limited) { transcript = h("details", { class: "wk-memory-transcript" }, h("summary", {}, t(type === "voice" ? "Transkrip (teks anggaran)" : "Sari kata (teks anggaran)")), h("p")); root.append(transcript); }
   root.append(status);
   if (media) {
     media.addEventListener("play", () => { for (const other of playing) if (other !== media) other.pause(); playing.add(media); });
@@ -94,16 +98,14 @@ export function memoryCard(memory, { event = {}, size = "full", autoplay = false
   }
   function update(patch = {}) {
     value = { ...value, ...patch };
+    cassette?.update({name:value.name});art?.update({name:value.name});
     sender.textContent = t("{type} daripada {name}", { type: t(names[type] || "Kenangan"), name: value.name || t("Tetamu") });
     if (textBody) textBody.textContent = value.message || "";
     caption.textContent = value.message || ""; caption.hidden = type === "message" || !String(value.message || "").trim();
     info.textContent = value.private ? t("Untuk pengantin sahaja") : value.waiting ? t("Salinan kiriman anda pada peranti ini") : ""; info.hidden = !value.private && !value.waiting;
-    if (cc) { cc.setText?.(value.captions || ""); if (ccButton?.getAttribute("aria-pressed") === "false") cc.hidden = true; }
-    if (ccButton) ccButton.hidden = !value.captions;
-    if (transcript) { transcript.hidden = !value.captions; transcript.querySelector("p").textContent = value.captions || ""; }
   }
   update();
   // No moving gallery thumbnails, no video/voice autoplay and no autoplay under reduced motion.
   if (media && clip && type === "boomerang" && size !== "thumb" && autoplay && active && !reducedMotion()) queueMicrotask(() => { if (!disposed) media.play().catch(() => {}); });
-  return { el: root, media, update, get posterUrl() { return posterUrl; }, pause: () => media?.pause(), dispose() { disposed = true; media?.pause(); playing.delete(media); cc?.destroy?.(); if (posterUrl) URL.revokeObjectURL(posterUrl); } };
+  return { el: root, media, update, get posterUrl() { return posterUrl; }, pause: () => cassette?cassette.pause():media?.pause(), dispose() { disposed = true; film?.dispose();cassette?.dispose();media?.pause(); playing.delete(media); if (posterUrl) URL.revokeObjectURL(posterUrl); } };
 }

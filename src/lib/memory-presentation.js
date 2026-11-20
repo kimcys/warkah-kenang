@@ -1,5 +1,5 @@
 import { presentationOf } from "../../shared/presentation.ts";
-import { FRAME_IDS, framesFor, isStripFrame } from "./frame-list.js";
+import { FRAME_IDS } from "./frame-list.js";
 
 export const canonicalType = type => type === "boom" ? "boomerang" : type;
 export const canonicalFrame = frame => ({ botanical: "botani", maroon: "marun", paper: "kertas", theme: "themed" })[frame] || frame;
@@ -15,10 +15,10 @@ export function memoryPresentation(memory, event = {}) {
   // Existing uploaded stills are already composed. Known sample photos are the explicit exception.
   const baked = snapshot ? snapshot.baked : ["photo", "strip"].includes(type) && !memory.sample;
   const stored = canonicalFrame(memory.frame);
-  const frame = baked ? "none" : FRAME_IDS.includes(stored) ? stored : "none";
+  const frame = baked || ["video", "boomerang"].includes(type) ? "none" : FRAME_IDS.includes(stored) ? stored : "none";
   return { type, frame, baked, snapshot: snapshot || snapshotPresentation(event, { type, baked }), legacy: !snapshot,
     // An old/current event URL cannot promise historical custom framing.
     overlayUrl: snapshot?.overlayVersion ? memory.frameOverlayUrl || "" : "" };
 }
-/** The guest can choose any enabled single frame; never substitute one event default for the full list. */
-export function clipFrames(event) { return framesFor(event).filter(id => !isStripFrame(id)); }
+/** Clips have no decorative frame, independently of the event's photo/strip catalogue. */
+export function clipFrames(_event = {}) { return ["none"]; }

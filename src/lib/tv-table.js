@@ -1,3 +1,5 @@
+import {cassetteArt} from './cassette-art.js';
+import {wishNote} from './wish-note.js';
 import { h, icon } from "./dom.js";
 import { t } from "./i18n.js";
 import { toneOf } from "./frames.js";
@@ -24,8 +26,8 @@ export function tvPrint(m) {
   let face;
   if (isPhoto(m)) face = h("div", { class: "tvp-pic" }, h("img", { src: m.mediaUrl, alt: "" }));
   else if (isClip(m)) face = h("div", { class: "tvp-pic dark" }, icon(m.type === "boomerang" ? "boomerang" : "video"));
-  else if (m.type === "voice") face = h("div", { class: "tvp-pic dark" }, icon("voice"));
-  else face = h("div", { class: `tvp-pic wish tone-${toneOf(m)}` }, `“${m.message || ""}”`);
+  else if (m.type === "voice") face = h("div", {class:"tvp-pic wk-cassette-thumb"},cassetteArt({name:m.name,compact:true}).el);
+  else face = wishNote({message:m.message,tone:toneOf(m),className:"tvp-pic wish",compact:true});
   return [face, h("span", { class: "tvp-name" }, name)];
 }
 

@@ -1,0 +1,7 @@
+import{describe,it,expect}from'vitest';import{cassetteState,audioDuration,audioTime}from'../../src/lib/cassette-state.js';
+const media=(patch={})=>({paused:true,ended:false,currentTime:0,readyState:4,error:null,duration:8,...patch});
+describe('real-media cassette states',()=>{
+ it('has no decorative playing state before genuine playback',()=>{expect(cassetteState(media())).toBe('stopped');expect(cassetteState(media(),{requested:true})).toBe('loading');expect(cassetteState(media({paused:false,readyState:1}))).toBe('loading');expect(cassetteState(media({paused:false}))).toBe('playing');});
+ it('freezes at pause, waiting, end and failure',()=>{expect(cassetteState(media({currentTime:3}))).toBe('paused');expect(cassetteState(media({paused:false}),{buffering:true})).toBe('loading');expect(cassetteState(media({ended:true,currentTime:8}))).toBe('ended');expect(cassetteState(media({error:{code:4}}))).toBe('error');expect(cassetteState(media(),{failed:true})).toBe('error');expect(cassetteState(media(),{available:false})).toBe('unavailable');});
+ it('never invents a duration from infinity, NaN or a progress guess',()=>{expect(audioDuration(media())).toBe(8);for(const duration of[Infinity,NaN,0,-1])expect(audioDuration(media({duration}))).toBeNull();expect(audioTime(Infinity)).toBe('—:—');expect(audioTime(NaN)).toBe('—:—');expect(audioTime(65.9)).toBe('1:05');expect(audioTime(0)).toBe('0:00');});
+});

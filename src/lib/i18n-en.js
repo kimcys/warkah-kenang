@@ -1,3 +1,4 @@
+import audio from './i18n-en-audio.js';
 import staff from "./i18n-en-staff.js";
 import marketing from "./i18n-en-marketing.js";
 import venue from './i18n-en-venue.js';
@@ -930,7 +931,7 @@ const BASE = {
 };
 
 // the guest pages' own wording wins where a word is in both
-export default { ...foundation, ...couple, ...BASE, ...upload, ...memory, ...capture, ...strip, ...submission, ...guest, ...venue, ...marketing, ...staff,
+export default { ...audio, ...foundation, ...couple, ...BASE, ...upload, ...memory, ...capture, ...strip, ...submission, ...guest, ...venue, ...marketing, ...staff,
   "Boleh guna untuk majlis selain perkahwinan?": "Can I use it for events other than weddings?",
   "Boleh. Semasa mencipta majlis, pilih jenisnya: perkahwinan, hari jadi, rumah terbuka, korporat, kesyukuran atau lain-lain. Halaman tetamu kelihatan sama untuk semua majlis dan anda memilih warnanya; perkataan seperti pengantin atau tuan rumah mengikut jenis majlis. Kuiz pasangan hanya untuk perkahwinan.": "Yes. When you create an event, choose its kind: wedding, birthday, open house, corporate, thanksgiving or other. The guest page looks the same for every event and you choose its colours; words such as couple or host follow the kind of event. The couple quiz is for weddings only.",
 };

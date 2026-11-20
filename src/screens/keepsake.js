@@ -1,3 +1,4 @@
+import {wishNote} from '../lib/wish-note.js';
 import { displayNames } from "../lib/names.js";
 import {venuePublic} from '../lib/venue-reading.js';
 import { managementTrail } from "../lib/management-trail.js";
@@ -41,7 +42,7 @@ export function keepsake({ event, slug, go,mount }) {
         h("p", { class: "muted" }, t("{p} gambar · {w} ucapan · {v} nota suara", { p: pics.length, w: words.length, v: voices.length }) + (clips.length ? t(" · {c} video (dalam ZIP)", { c: clips.length }) : ""))),
       !all.length?h("p",{role:"status"},t("Belum ada kenangan yang diluluskan.")):null,
       pics.length ? h("section", { class: "album-pics" }, pics.map((m) => h("figure", {}, h("img", { src: m.mediaUrl, alt: "" }), m.message ? h("figcaption", {}, m.message) : null))) : null,
-      words.length ? h("section", { class: "album-words" }, h("h3", { class: "serif" }, t("Ucapan tetamu")), words.map((m) => h("blockquote", { class: `tone-${toneOf(m)}` }, h("span", { class: "orn", "aria-hidden": "true" }, "“"), h("p", {}, m.message), h("cite", {}, `— ${m.name || t("Tetamu")}`)))) : null,
+      words.length ? h("section", { class: "album-words" }, h("h3", { class: "serif" }, t("Ucapan tetamu")), words.map((m) => wishNote({message:m.message,tone:toneOf(m),by:`— ${m.name || t("Tetamu")}`}))) : null,
       voices.length ? h("section", { class: "album-words" }, h("h3", { class: "serif" }, t("Nota suara")), h("p", { class: "muted" }, voices.map((m) => m.name || t("Tetamu")).join(", "))) : null
     ].filter(Boolean));
   };
@@ -59,9 +60,9 @@ export function keepsake({ event, slug, go,mount }) {
       names.size ? h("p", { class: "v3-t-lead v3-ks-lead" }, t("Doa, gambar dan suara daripada {n} tetamu yang menyayangi kami.", { n: names.size })) : null));
     if (inc.pics) for (let i = 0; i < pics.length; i += 3) out.push(h("div", { class: "v3-ks-page v3-ks-pics" },
       pics.slice(i, i + 3).map((m, k) => h("figure", { class: k === 0 ? "wide" : "" }, h("img", { src: m.mediaUrl, alt: "", loading: "lazy" }), h("figcaption", {}, [m.message, m.name].filter(Boolean).join(" · "))))));
-    if (inc.words) for (let i = 0; i < words.length; i += 3) out.push(h("div", { class: "v3-ks-page v3-ks-words" },
+    if (inc.words) for (let i = 0; i < words.length; i += 1) out.push(h("div", { class: "v3-ks-page v3-ks-words" },
       i === 0 ? h("h3", { class: "v3-t-h3" }, t("Ucapan tetamu")) : null,
-      words.slice(i, i + 3).map((m) => h("blockquote", {}, h("p", { class: "v3-serif" }, `“${m.message}”`), h("footer", {}, `— ${m.name || t("Tetamu")}`)))));
+      words.slice(i, i + 1).map((m) => wishNote({message:m.message,tone:toneOf(m),by:`— ${m.name || t("Tetamu")}`}))));
     if (inc.voices && voices.length) out.push(h("div", { class: "v3-ks-page v3-ks-words" }, h("h3", { class: "v3-t-h3" }, t("Nota suara")), h("p", { class: "v3-t-body" }, voices.map((m) => m.name || t("Tetamu")).join(", "))));
     return out;
   };

@@ -1,16 +1,17 @@
+import {cassettePlayer} from '../lib/cassette-player.js';
 import { stripDesign } from "../lib/strip-catalog.js";
 import { stripThumbnail } from "../lib/strip-thumbnail.js";
 import { displayNames } from "../lib/names.js";
 import { guestHeader } from '../lib/guest-shell.js';
 import { guestReturn } from '../lib/guest-navigation.js';
 import { memoryReview } from "../lib/memory-review.js";
-import { claimCeremony, receiptCopy, privateCapability, newSubmissionCopy, validReceipt, immutableEntry } from "../lib/submission-contract.js";
+import { publicGuestDraft, claimCeremony, receiptCopy, privateCapability, newSubmissionCopy, validReceipt, immutableEntry } from "../lib/submission-contract.js";
 import { stripEditor } from "../lib/strip-editor.js";
 import { stripModel } from "../lib/strip-draft.js";
 import { silenceForRecording,unlockSound } from "../lib/sound.js";
 import { captureWorkspace } from "../lib/capture-workspace.js";
 import { captureSession, keepDraft, restoreDraft, receiveDraft, CAPTURE_MODES } from "../lib/capture-session.js";
-import { snapshotPresentation, clipFrames } from "../lib/memory-presentation.js";
+import { snapshotPresentation } from "../lib/memory-presentation.js";
 import { memoryCard } from "../lib/memory-card.js";
 import { browserSetupStorage, recordSetupTest, setupLinks } from "../lib/setup-progress.js";
 import { confirmDialog } from "../lib/confirm.js";
@@ -344,6 +345,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
 
   // Show sending immediately, then confirm the saved status. Failed sends keep the same client id for a safe retry.
   function begin(consent, back) {
+    Object.assign(state,publicGuestDraft(state));
     const type = state.type;
     const isPhoto = type === "photo" || type === "strip";
     const frame = isPhoto || ["video", "boomerang"].includes(type) ? state.frame : type === "message" ? state.tone : "";
@@ -514,7 +516,8 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     const wave = h("div", { class: "wave", "aria-hidden": "true" }, levels.map(() => h("i")));
     const draw = () => [...wave.children].forEach((b, i) => { b.style.height = `${6 + levels[i] * 60}px`; b.classList.toggle("on", levels[i] > 0); });
     const clock = h("div", { class: "bigclock" }, h("span", {}, "0:00"), h("small", {}, ` / ${fmt(max)}`));
-    const player = h("audio", { controls: true, hidden: true });
+    const player = h("audio", { controls: true });
+    const voicePreview=cassettePlayer({audio:player,name:state.name});voicePreview.el.hidden=true;
     const label = h("span", { class: "reclabel" }, t("Ketik untuk merakam"));
     const rec = h("button", { class: "recbtn", "aria-label": t("Mula rakam") }, h("i"));
     const next = h("button", { class: "btn primary", hidden: true, onclick: compose }, t("Seterusnya"));
@@ -543,13 +546,13 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
         const recorded=new Blob(chunks,{type:recorder.mimeType||"audio/mp4"});
         if(!recorded.size){label.textContent=t("Rakaman gagal. Draf sebelumnya disimpan. Cuba lagi.");rec.classList.remove("on");return;}state.blob=recorded;
         if(player.src.startsWith("blob:"))URL.revokeObjectURL(player.src);
-        player.src = URL.createObjectURL(state.blob); player.hidden = false;
+        player.src = URL.createObjectURL(state.blob); voicePreview.el.hidden = false;
         rec.classList.remove("on");rec.setAttribute("aria-label",t("Mula rakam")); label.textContent = t("Rakam semula"); next.hidden = false;
       };
       recorder.onerror=()=>{releaseVoiceSound();clearInterval(tick);stop();if(alive&&token===epoch){rec.classList.remove("on");label.textContent=t("Rakaman gagal. Draf sebelumnya disimpan. Cuba lagi.");}};
       try{player.pause();releaseVoiceSound=silenceForRecording();recorder.start();}catch{releaseVoiceSound();stop();label.textContent=t("Rakaman gagal. Draf sebelumnya disimpan. Cuba lagi.");return;}
       started = Date.now();
-      rec.classList.add("on");rec.setAttribute("aria-label",t("Henti rakaman")); label.textContent = t("Ketik untuk berhenti"); next.hidden = true; player.hidden = true;
+      rec.classList.add("on");rec.setAttribute("aria-label",t("Henti rakaman")); label.textContent = t("Ketik untuk berhenti"); next.hidden = true; voicePreview.el.hidden = true;
       tick = setInterval(() => {
         const s = Math.round((Date.now() - started) / 1000);
         clock.firstChild.textContent = fmt(s);
@@ -563,11 +566,11 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       header(t("Nota suara"), choose),
       h("div", { class: "voicebox" },
         h("p", { class: "lead" }, t("Ucapkan doa atau pesanan anda. Maksimum satu minit.")),
-        wave, clock, rec, label, player),
+        wave, clock, rec, label, voicePreview.el),
       bottom(next)
     );
-    disposePreview = () => { releaseVoiceSound();clearInterval(tick); if (recorder) { recorder.onstop = null; if (recorder.state === "recording") recorder.stop(); } if (player.src.startsWith("blob:")) URL.revokeObjectURL(player.src); };
-    if(state.blob){player.src=URL.createObjectURL(state.blob);player.hidden=false;next.hidden=false;label.textContent=t("Rakam semula");}
+    disposePreview = () => { voicePreview.dispose();releaseVoiceSound();clearInterval(tick); if (recorder) { recorder.onstop = null; if (recorder.state === "recording") recorder.stop(); } if (player.src.startsWith("blob:")) URL.revokeObjectURL(player.src); };
+    if(state.blob){player.src=URL.createObjectURL(state.blob);voicePreview.el.hidden=false;next.hidden=false;label.textContent=t("Rakam semula");}
     draw();
   }
 
@@ -576,7 +579,8 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   function reviewMemory(back = choose, frozen = false) {
     const readyIntent=!['review','compose','result'].includes(session.view);
     keepDraft(session,state);keepAux();session.view="review";session.reviewFrozen=frozen;stop();state.clientId ||= crypto.randomUUID();
-    const type=state.type,canPrivate=privateCapability(getStore(),slug,type),consent=consentPart(autoApproved(type),canPrivate);
+    Object.assign(state,publicGuestDraft(state));
+    const type=state.type,consent=consentPart(autoApproved(type));
     const memory={type,name:state.name,message:state.message,captions:state.captions,private:Boolean(state.private),frame:type==="message"?state.tone:state.frame,
       presentation:frozen&&state.presentation?state.presentation:snapshotPresentation(event,{type,frame:state.frame})};
     const sources=[...state.photos],look="none",stickers=[...state.stickers],frame=state.frame,layout=state.stripLayout;
@@ -586,8 +590,8 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       return renderFrame(frame,{photos:await looked,event,from:values.name.trim(),layout});
     } : null;
     set();
-    const review=memoryReview({memory,blob:state.blob,event,consent,canPrivate,draftId:state.clientId,readyIntent,milestones:session.readyMilestones||=new Set(),
-      frames:["video","boomerang"].includes(type)?clipFrames(event):[],tones:type==="message"?cardToneOptions():[],prepare,
+    const review=memoryReview({memory,blob:state.blob,event,consent,draftId:state.clientId,readyIntent,milestones:session.readyMilestones||=new Set(),
+      tones:type==="message"?cardToneOptions():[],prepare,
       onChange: values => {state.name=values.name;state.message=values.message;state.captions=values.captions;state.private=values.private;
         if(type==="message")state.tone=values.frame;else state.frame=values.frame;
         state.presentation=values.presentation;state.presentationId=state.clientId;keepDraft(session,state);keepAux();},
