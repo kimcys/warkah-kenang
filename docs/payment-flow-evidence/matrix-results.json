@@ -1,0 +1,29 @@
+{
+  "passed": 23,
+  "checks": [
+    "home shows paid, failed and pending per wedding",
+    "status CTA opens the originating wedding",
+    "390x844 payment CTA fully visible without scrolling",
+    "event menu opens with keyboard",
+    "plan comparison opens with keyboard",
+    "English payment CTA preserves actual price",
+    "A+ retains wedding destination",
+    "320px at 200% root text has no horizontal overflow",
+    "320px large-text payment button remains reachable",
+    "390px at 200% root text has no horizontal overflow",
+    "390px large-text payment button remains reachable",
+    "1440px at 200% root text has no horizontal overflow",
+    "1440px large-text payment button remains reachable",
+    "checkout failure re-enables payment and keeps the same wedding",
+    "pending checkout prioritizes status without a fresh pay button",
+    "pending check retains original order identity",
+    "Premium owner is not asked to pay again",
+    "manual-payment fallback remains truthful",
+    "unavailable billing keeps free access without invented price",
+    "reduced-motion checkout remains immediately readable",
+    "result status failure offers a working same-order retry",
+    "late billing response cannot replace the next event status",
+    "no uncaught browser errors"
+  ],
+  "errors": []
+}

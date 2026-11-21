@@ -1,3 +1,4 @@
+import { localChipTest } from "../lib/payments/local-test";
 import { displayNames } from "../../../shared/event-kinds";
 import { Hono } from "hono";
 import * as v from "valibot";
@@ -43,7 +44,7 @@ export function billingRoutes(getProvider: (env: Cloudflare.Env) => PaymentProvi
     if (!q.ok) return c.json({ error: q.error }, q.error === "invalid_package" ? 400 : q.error === "not_for_sale" ? 400 : 409);
     const provider = getProvider(c.env); // fails closed before anything is created
 
-    const started = await startCheckout(db, provider, { weddingId: wedding.id, email: user.email, target: q.target, amountSen: q.amountSen, origin: c.env.PUBLIC_ORIGIN }, now);
+    const started = await startCheckout(db, provider, { weddingId: wedding.id, email: user.email, target: q.target, amountSen: q.amountSen, origin: c.env.PUBLIC_ORIGIN, ...(localChipTest(c.env)?{callbackOrigin:null}:{}) }, now);
     if (!started.ok) return c.json({ error: started.error }, started.error === "retry_later" ? 409 : started.error === "not_for_sale" ? 400 : 502);
     return c.json({ order: orderView(started.order), checkoutUrl: started.order.checkout_url, reused: started.reused }, started.reused ? 200 : 201);
   });
@@ -84,7 +85,7 @@ export function billingRoutes(getProvider: (env: Cloudflare.Env) => PaymentProvi
     const whatsapp = /^\d{8,15}$/.test(c.env.CONTACT_WHATSAPP ?? "") ? c.env.CONTACT_WHATSAPP! : null;
     return c.json({
       // online: a payment provider is set up, so the app can send the couple to pay. Otherwise payment is manual: they WhatsApp us.
-      payment: { online: providerConfigured(c.env), whatsapp },
+      payment: { online: providerConfigured(c.env), whatsapp, ...(c.env.PAYMENT_MODE==="chip-test"?{testMode:true,provider:"chip"}:{}) },
       wedding: { id: wedding.id, partner1: wedding.partner1, partner2: wedding.partner2, events: events.results },
       entitlement: entitlementView(ent),
       offers: offersFor(ent?.package ?? "preview"),
@@ -99,7 +100,31 @@ export function billingRoutes(getProvider: (env: Cloudflare.Env) => PaymentProvi
     const order = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(c.req.param("id")).first<OrderRow>();
     const wedding = order ? await ownedWedding(db, c.get("user"), order.wedding_id) : null;
     if (!order || !wedding) return c.json({ error: "not_found" }, 404);
-    return c.json({ order: orderView(order), entitlement: entitlementView(await getEntitlement(db, wedding.id)) });
+    return c.json({ order: orderView(order), entitlement: entitlementView(await getEntitlement(db, wedding.id)), ...(localChipTest(c.env)?{payment:{testMode:true}}:{}) });
+  });
+
+  // Local CHIP sandbox cannot receive a public callback. The signed-in OWNER can ask
+  // the server to retrieve the recorded purchase directly; no browser status is trusted.
+  billing.post("/orders/:id/refresh", requireUser, async c=>{
+    if(!localChipTest(c.env))return c.json({error:"not_found"},404);
+    const db=c.env.DB,now=c.get("now"),user=c.get("user");
+    const order=await db.prepare("SELECT * FROM orders WHERE id = ?").bind(c.req.param("id")).first<OrderRow>();
+    const wedding=order?await ownedWedding(db,user,order.wedding_id):null;
+    if(!order||!wedding)return c.json({error:"not_found"},404);
+    if(!(await allow(db,`chip-refresh:${order.id}`,60,60_000,now)))return c.json({error:"rate_limited"},429);
+    if(order.provider!=="chip")return c.json({error:"wrong_provider"},409);
+    let result="unchanged";
+    if(order.status==="pending"&&order.provider_ref){
+      const provider=getProvider(c.env);
+      if(provider.name!=="chip"||!provider.allowTest||!provider.retrievePayment)return c.json({error:"payment_not_configured"},503);
+      let verified;
+      try{verified=await provider.retrievePayment(order.provider_ref);}catch{return c.json({error:"provider_unreachable"},502);}
+      if(!verified||verified.orderId!==order.id||verified.providerRef!==order.provider_ref)return c.json({error:"payment_mismatch"},502);
+      if(!verified.isTest)return c.json({error:"test_payment_required"},409);
+      result=await applyPayment(db,verified,JSON.stringify({source:"local-chip-retrieve",...verified}),true,now);
+    }
+    const current=await db.prepare("SELECT * FROM orders WHERE id = ?").bind(order.id).first<OrderRow>();
+    return c.json({order:orderView(current!),entitlement:entitlementView(await getEntitlement(db,wedding.id)),payment:{testMode:true},result});
   });
 
   // Called by the payment provider, not by a browser: no session, no Origin header.

@@ -165,6 +165,7 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
     /** Tells Warkah staff that this couple just opened the WhatsApp upgrade message (payment is done by hand). Never blocks or fails the screen. */
     requestUpgrade: (weddingId, pkg) => api("/api/billing/upgrade-request", { method: "POST", json: { weddingId, package: pkg } }).catch(() => null),
     getOrder: (orderId) => api(`/api/billing/orders/${enc(orderId)}`),
+    refreshOrder: (orderId) => api(`/api/billing/orders/${enc(orderId)}/refresh`, {method:"POST"}),
 
     /* ----- staff tools (admin accounts only) ----- */
     adminSearch: async (q) => (await api(`/api/admin/weddings?q=${enc(q)}`)).weddings,

@@ -6,7 +6,7 @@ export interface CheckoutInput {
   successRedirect: string;
   failureRedirect: string;
   /** Server-to-server URL the provider calls when the payment completes. */
-  callbackUrl: string;
+  callbackUrl?: string;
 }
 
 export interface Checkout {
@@ -31,6 +31,8 @@ export interface PaymentProvider {
   /** Whether provider test-mode payments may grant packages. */
   readonly allowTest: boolean;
   createCheckout(input: CheckoutInput): Promise<Checkout>;
+  /** Server-authenticated lookup, used only by the owner-authorized local sandbox refresh. */
+  retrievePayment?(providerRef: string): Promise<VerifiedPayment | null>;
   /** Returns null when the request cannot be authenticated (answer 401). Throws if the provider cannot be reached (answer 5xx so it retries). */
   verifyWebhook(rawBody: ArrayBuffer, headers: Headers): Promise<VerifiedPayment | null>;
 }

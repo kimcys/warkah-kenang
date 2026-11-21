@@ -6,7 +6,7 @@ import { play } from "../lib/sound.js";
 import { t } from "../lib/i18n.js";
 import { packageName } from "../lib/packages.js";
 import { planLines, isSignedOut, rememberPending } from "../lib/account-form.js";
-import { billingPlan, POLL, checkoutError, formatPhone, isHttpUrl, offerLines, offerPrice, orderOutcome, pendingBanner, upgradeNote, upgradeRequestMessage, whatsappUrl } from "../lib/billing-view.js";
+import { billingPlan, POLL, checkoutError, formatPhone, isHttpUrl, offerLines, offerPrice, orderOutcome, upgradeNote, upgradeRequestMessage, whatsappUrl } from "../lib/billing-view.js";
 
 // The upgrade screen (/app/upgrade/<weddingId>) and the page the payment provider sends the couple back to
 // (/app/billing/success|failed?order=<id>). Both run inside the account page (account.js), which passes its helpers in `ctx`.
@@ -37,7 +37,9 @@ export async function upgradeView(ctx, weddingId) {
   if (!active()) return;
   ctx.languageRefresh?.(() => upgradeView(ctx, weddingId));
   // No payment provider yet: the couple contacts us on WhatsApp, pays us directly, and an admin activates the package.
-  const manual = billing.payment?.online === false;
+  const testMode = billing.payment?.testMode === true;
+  const paymentReady = billing.payment?.online !== false;
+  const manual = !paymentReady && !testMode;
   const whatsapp = billing.payment?.whatsapp || "";
   const w = billing.wedding;
   const names = w ? `${displayNames(w.partner1, w.partner2)}` : "";
@@ -99,55 +101,71 @@ export async function upgradeView(ctx, weddingId) {
     }));
   };
 
+  const pending = billing.pendingPayment?.status === "pending" ? billing.pendingPayment : null;
   const summary = (offer) => {
     const price = offerPrice(offer); const err = h("p", { class: "err center", role: "alert" });
     const messageField = h("textarea", { class: "wk-input wk-upgrade-message", readonly: true, rows: 5, "aria-label": t("Mesej WhatsApp dalam Bahasa Malaysia") }, msgFor(offer));
+    const payLabel=()=>t("Bayar {amount} melalui CHIP",{amount:price.pay});
     let cta;
-    if (manual) {
+    if (pending?.id && !manual) {
+      cta = h("button", { type: "button", class: "btn primary up-cta", onclick: () => go(`/app/billing/success?order=${encodeURIComponent(pending.id)}`) }, icon("clock"), t("Semak status bayaran"));
+    } else if (manual) {
       const href = whatsapp ? whatsappUrl(whatsapp, msgFor(offer)) : "";
       cta = href ? h("a", { class: "btn primary up-cta", href, target: "_blank", rel: "noopener", onclick: () => { rememberPending(localStorage, weddingId, offer.package); api.requestUpgrade?.(weddingId, offer.package); } }, icon("whatsapp"), t("Naik taraf melalui WhatsApp"))
                  : h("p", { class: "muted center" }, t("Hubungi Warkah untuk naik taraf."));
     } else {
-      cta = h("button", { class: "btn primary up-cta" }, icon("lock"), t("Pilih {label}", { label: offer.label }));
+      cta = h("button", { type:"button", class: "btn primary up-cta", disabled:!paymentReady }, icon("lock"), payLabel());
       cta.addEventListener("click", async () => {
         err.textContent = ""; cta.disabled = true; cta.lastChild.textContent = t("Membuka halaman pembayaran…");
-        try { const started = await api.startCheckout(weddingId, offer.package); pay(started.checkoutUrl); } catch (e) {
+        try { const started = await api.startCheckout(weddingId, offer.package); if(!active())return;pay(started.checkoutUrl); } catch (e) {
+          if (!active()) return;
           if (isSignedOut(e)) return signIn();
-          console.error(e); err.textContent = checkoutError(e); cta.disabled = false; cta.lastChild.textContent = t("Pilih {label}", { label: offer.label });
+          console.error(e); err.textContent = checkoutError(e); cta.disabled = false; cta.lastChild.textContent = payLabel();
         }
       });
     }
     return h("aside", { class: "up-sum", "aria-live": "polite" },
-      h("p", { class: "up-eye" }, t("Ringkasan naik taraf")),
+      h("span", { class: "wk-payment-badge" }, icon(pending ? "clock" : "lock"), t(pending ? "Bayaran belum disahkan" : "Premium belum aktif")),
+      h("p", { class: "up-eye" }, t("Ringkasan bayaran")),
       h("strong", { class: "up-sn" }, offer.label),
       h("div", { class: "up-pay" }, h("span", {}, t("Anda bayar")), h("b", {}, price.pay)),
       planOf(offer).compareAtRM ? h("p",{class:"up-note"},t("Harga rujukan RM{n}",{n:planOf(offer).compareAtRM})):null,
       price.isDifference ? h("p", { class: "up-note" }, t("Anda hanya membayar beza harga daripada pakej semasa.")) : null,
       h("p", { class: "up-note" }, t("Bayar sekali, tiada langganan.")),
+      testMode?h("p",{class:"up-note wk-chip-test",role:"status"},t("Mod ujian CHIP — tiada wang sebenar dibayar.")):null,
+      !paymentReady&&testMode?h("p",{class:"err",role:"alert"},t("Pembayaran ujian belum disediakan. Semak tetapan server lokal.")):null,
+      pending ? h("p", { class: "up-note" }, t("Anda sudah membuka pembayaran. Semak status dahulu; tidak perlu buat pesanan baharu.")) : null,
       cta, err,
+      !manual?h("p",{class:"up-note"},t("Pakej diaktifkan selepas CHIP mengesahkan bayaran.")):null,
+      h("p", { class: "wk-payment-benefits" }, t("Tanpa had kiriman pakej · {days} hari selepas majlis", { days: planOf(offer).days })),
+      pending && isHttpUrl(pending.checkoutUrl) && !manual ? h("button", { type: "button", class: "wk-payment-resume", onclick: () => pay(pending.checkoutUrl) }, t("Teruskan pesanan sedia ada")) : null,
       manual && whatsapp ? h("button", { type: "button", class: "up-copy", onclick: () => copyMsg(msgFor(offer), messageField) }, icon("copy"), t("Salin mesej")) : null,
       manual ? messageField : null,
       manual ? h("ol", { class: "up-steps" },
         h("li", {}, h("span", {}, "1"), t("Hantar mesej WhatsApp")), h("li", {}, h("span", {}, "2"), t("Bayar melalui pindahan bank")), h("li", {}, h("span", {}, "3"), t("Kami aktifkan pakej anda"))) : null);
   };
 
-  const banner = pendingBanner(billing.pendingPayment);
   function draw() {
     const offer = offers.find((o) => o.package === chosen);
-    const pick = null;
     stage.replaceChildren(
+      h("section", { class: "up-hero wk-payment-intro" },
+        h("p", { class: "up-eye" }, names || t("Majlis anda")),
+        h("p", {}, t("Majlis ini masih dalam pakej Percuma. Bayar sekali untuk lebih ruang dan masa.")),
+        h("ol", { class: "wk-payment-steps", "aria-label": t("Langkah pembayaran") },
+          ...[t("Semak pakej"), t(manual ? "Hubungi Warkah" : "Bayar di CHIP"), t("Premium aktif")].map((label, i) => h("li", { "aria-current": i === 0 ? "step" : null }, h("span", {}, String(i + 1)), label)))),
+      offer ? summary(offer) : null,
       h("div", { class: "up-main" },
-        h("section", { class: "up-hero" }, h("p", { class: "up-eye" }, names || t("Majlis anda")), h("h2", {}, t("Pilih pakej anda")), h("p", {}, t("Naik taraf mengekalkan pautan, kod QR dan kenangan yang masih disimpan.")), journey()),
-        banner ? h("section", { class: "up-banner" }, h("p", {}, banner.text), h("button", { class: "btn light", onclick: () => { try { pay(banner.url); } catch (e) { console.error(e); } } }, t("Teruskan pembayaran"))) : null,
         manual && offers.length ? h("p", { class: "up-info" }, icon("whatsapp"), t("Pembayaran dalam talian belum dibuka. Untuk naik taraf, hubungi kami di WhatsApp{phone}. Kami akan mengaktifkan pakej anda selepas pembayaran diterima.", { phone: formatPhone(whatsapp) ? ` (${formatPhone(whatsapp)})` : "" })) : null,
-        pick,
-        h("div", { class: "up-plans", role: "group", "aria-label": t("Pakej") }, PRICING.map(p => { const o = offers.find(o => o.package === p.id); return o ? planCard(o) : h("button", { type: "button", class: "up-plan unavailable", disabled: true }, h("strong", {}, p.name), h("span", {}, p.id === cur.id ? t("Pakej semasa") : t("Bukan tawaran naik taraf"))); })),
-        h("h3", { class: "up-h" }, t("Apa yang berubah")), offer ? unlock(offer) : null),
-      offer ? summary(offer) : null);
+        h("details", { class: "wk-payment-compare", open: matchMedia("(min-width: 761px)").matches },
+          h("summary", {}, t("Bandingkan Percuma dan Premium")),
+          journey(),
+          h("div", { class: "up-plans", role: "group", "aria-label": t("Pakej") }, PRICING.map(p => { const o = offers.find(o => o.package === p.id); return o ? planCard(o) : h("div", { class: "up-plan unavailable" }, h("strong", {}, p.name), h("span", {}, p.id === cur.id ? t("Pakej semasa") : t("Bukan tawaran naik taraf"))); })),
+          h("h3", { class: "up-h" }, t("Apa yang berubah")), offer ? unlock(offer) : null),
+        h("p", { class: "wk-payment-reassure" }, icon("check"), t("Pautan, kod QR dan kenangan yang masih disimpan kekal."))));
   }
   if (offers.length) draw();
   show(wide(page(
-    header(t("Naik taraf pakej"), back),
+    header(t(offers.length ? "Bayaran Premium" : "Pakej anda"), back),
     offers.length ? stage : h("section", { class: "up-hero" }, h("p", { class: "up-eye" }, names), h("h2", {}, packageName(billing.entitlement?.package)), h("p", { class: "muted" }, t(cur.id==="penuh"?"Pakej Dua Majlis sedia ada dikekalkan. Kedua-dua majlis dan akses anda tidak berubah.":"Anda sudah menggunakan Premium. Tiada naik taraf diperlukan.")), items(planLines(billing.entitlement))))));
 }
 
@@ -156,15 +174,20 @@ export async function resultView(ctx, kind, orderId) {
   const { api, go, show, page, header, waiting, signIn, view } = ctx;
   const toHome = () => go("/app");
   ctx.languageRefresh?.(() => resultView(ctx, kind, orderId));
+  let testMode=false;
+  const testNotice=()=>testMode?h("p",{class:"wk-chip-test",role:"status"},t("Mod ujian CHIP — tiada wang sebenar dibayar.")):null;
   const title = kind === "success" ? t("Pembayaran") : t("Pembayaran tidak selesai");
-  const done = (heading, ...nodes) => show(page(header(title), h("section", { class: "panel wk-payment-result" }, h("h2", { class: "serif" }, heading), ...nodes),
+  const done = (heading, ...nodes) => show(page(header(title), h("section", { class: "panel wk-payment-result" }, testNotice(), h("h2", { class: "serif" }, heading), ...nodes),
     h("div", { class: "page-pad" }, h("button", { class: "btn primary", onclick: toHome }, t("Kembali ke majlis saya")))));
   if (!orderId) return done(t("Pesanan tidak dijumpai"), h("p", { class: "muted" }, t("Pautan ini tidak lengkap.")));
 
   show(waiting(title));
   for (let attempt = 1; ; attempt++) {
     let res;
-    try { res = await api.getOrder(orderId); if (!active()) return; } catch (e) {
+    try { res = await api.getOrder(orderId); if (!active()) return;
+      testMode=res.payment?.testMode===true;
+      if(testMode&&res.order?.status==="pending"&&api.refreshOrder){res=await api.refreshOrder(orderId);if(!active())return;}
+    } catch (e) {
       if (!active()) return;
       if (isSignedOut(e)) return signIn();
       if (e.status === 404) return done(t("Pesanan tidak dijumpai"), h("p", { class: "muted" }, t("Pesanan ini bukan milik akaun ini, atau sudah tiada.")));
@@ -183,20 +206,20 @@ export async function resultView(ctx, kind, orderId) {
     if (outcome.state === "waiting") {
       if (attempt >= POLL.attempts) {
         return show(page(header(title),
-          h("section", { class: "panel wk-payment-result" }, h("h2", { class: "serif" }, t("Pembayaran anda sedang disahkan")),
+          h("section", { class: "panel wk-payment-result" }, testNotice(), h("h2", { class: "serif" }, t("Pembayaran anda sedang disahkan")),
             h("p", { class: "muted" }, t("Ini kadangkala mengambil masa beberapa minit. Anda tidak perlu membayar lagi. Pakej anda akan dikemas kini dengan sendirinya selepas pembayaran disahkan."))),
           h("div", { class: "fstack" },
             h("button", { class: "btn primary", onclick: () => resultView(ctx, kind, orderId) }, t("Semak semula")),
             h("button", { class: "btn light", onclick: toHome }, t("Kembali ke majlis saya")))));
       }
-      show(page(header(title), h("section", { class: "panel wk-payment-result" }, h("h2", { class: "serif" }, t("Mengesahkan pembayaran anda…")), h("p", { class: "muted" }, t("Sila jangan tutup halaman ini.")))));
+      show(page(header(title), h("section", { class: "panel wk-payment-result" }, testNotice(), h("h2", { class: "serif" }, t("Mengesahkan pembayaran anda…")), h("p", { class: "muted" }, t("Sila jangan tutup halaman ini.")))));
       await sleep(POLL.intervalMs);
       if (!view.isConnected || !active()) return; // the couple went elsewhere
       continue;
     }
     if (outcome.state === "unfinished") {
       return show(page(header(title),
-        h("section", { class: "panel wk-payment-result" }, h("h2", { class: "serif" }, t("Pembayaran belum selesai")), h("p", { class: "muted" }, t("Anda belum dicaj. Anda boleh meneruskan pembayaran yang sama."))),
+        h("section", { class: "panel wk-payment-result" }, testNotice(), h("h2", { class: "serif" }, t("Pembayaran belum selesai")), h("p", { class: "muted" }, t("Bayaran belum disahkan. Anda boleh menyemak atau meneruskan pesanan yang sama."))),
         h("div", { class: "fstack" },
           outcome.url ? h("button", { class: "btn primary", onclick: () => { try { pay(outcome.url); } catch (e) { console.error(e); } } }, t("Teruskan pembayaran")) : null,
           h("button", { class: "btn light", onclick: retry }, t("Pilih pakej semula")),
@@ -204,7 +227,7 @@ export async function resultView(ctx, kind, orderId) {
     }
     if (outcome.state === "refunded") return done(t("Pembayaran ini telah dikembalikan"), h("p", { class: "muted" }, t("Jika anda mempunyai soalan, sila hubungi Warkah.")));
     return show(page(header(title),
-      h("section", { class: "panel wk-payment-result" }, h("h2", { class: "serif" }, t("Pembayaran tidak berjaya")),
+      h("section", { class: "panel wk-payment-result" }, testNotice(), h("h2", { class: "serif" }, t("Pembayaran tidak berjaya")),
         h("p", { class: "muted" }, t("Pakej anda tidak berubah. Jika anda telah dicaj, sila hubungi Warkah dan kami akan menyemaknya."))),
       h("div", { class: "fstack" }, h("button", { class: "btn primary", onclick: retry }, t("Cuba lagi")), h("button", { class: "btn light", onclick: toHome }, t("Kembali ke majlis saya")))));
   }

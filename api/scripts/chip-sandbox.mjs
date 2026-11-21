@@ -13,7 +13,7 @@ const { CHIP_API_KEY, CHIP_BRAND_ID, CHIP_BASE_URL = "https://gate.chip-in.asia/
 const args = process.argv.slice(2);
 const waitForPayment = args.includes("--pay");
 const email = args.find((a) => a.includes("@")) ?? "chip-sandbox-test@example.com";
-const callback = args.find((a) => a.startsWith("--callback="))?.slice(11) ?? "https://example.com/chip-callback-test";
+const callback = args.find((a) => a.startsWith("--callback="))?.slice(11) ?? undefined;
 const AMOUNT = 100; // RM1.00, in sen
 
 if (!CHIP_API_KEY || !CHIP_BRAND_ID) {
@@ -48,7 +48,7 @@ try {
 }
 
 console.log("\n== create a purchase with the real adapter");
-const provider = new ChipProvider({ apiKey: CHIP_API_KEY, brandId: CHIP_BRAND_ID, baseUrl: CHIP_BASE_URL });
+const provider = new ChipProvider({ apiKey: CHIP_API_KEY, brandId: CHIP_BRAND_ID, baseUrl: CHIP_BASE_URL, requireTest: true });
 const orderId = crypto.randomUUID();
 let checkout;
 try {
@@ -71,7 +71,7 @@ check("reference is our order id", p.reference === orderId, p.reference);
 check("amount is in sen (RM1 = 100)", p.purchase?.total === AMOUNT, String(p.purchase?.total));
 check("currency is MYR", p.purchase?.currency === "MYR", p.purchase?.currency);
 check("it starts unpaid and maps to 'pending'", chipStatus(p.status) === "pending", `${p.status} -> ${chipStatus(p.status)}`);
-check("the webhook URL was stored at the top level (not inside purchase)", p.success_callback === callback || p.success_callback === undefined, String(p.success_callback));
+check(callback ? "the webhook URL was stored at the top level (not inside purchase)" : "no unreachable local webhook is configured", callback ? p.success_callback === callback : p.success_callback == null || p.success_callback === "");
 
 if (!waitForPayment) {
   console.log(`\nTo test a payment: open this link and use the sandbox "simulate payment" option, then run again with --pay:\n${checkout.checkoutUrl}`);

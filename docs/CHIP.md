@@ -1,96 +1,67 @@
-# CHIP sandbox test
+# CHIP payments: local sandbox
 
-Status: **on hold: payment is manual for now (`docs/MANUAL-PAYMENTS.md`) until a business bank account and CHIP merchant account exist.** The CHIP adapter has never run against CHIP. It is built from CHIP's documentation and tested against a fake CHIP (and, for the
-signature, against a real RSA key pair in the tests). This page is how to prove it against the real service. Nothing in it needs a live key.
+The CHIP test checkout is available locally. Production remains on its existing manual payment configuration until a separately approved live rollout. Never install test credentials or test fulfilment flags on production.
 
-## What you need
+## Start locally
 
-From the CHIP merchant portal, <https://portal.chip-in.asia/collect/developers/api-keys>, in **test mode**:
+Store credentials in the ignored `api/.dev.vars`, never in frontend variables or tracked files:
 
-- a **secret key** (`CHIP_API_KEY`) and your **brand id** (`CHIP_BRAND_ID`).
-
-Keep them out of chat and out of git. Put them in `api/.dev.vars` (gitignored, your editor), and on staging set them with
-`npx wrangler secret put CHIP_API_KEY` / `CHIP_BRAND_ID`, which prompt for the value.
-
-## What the docs already settled
-
-- Create: `POST https://gate.chip-in.asia/api/v1/purchases/`, bearer secret key, prices in sen, `success_callback` at the top level.
-- Retrieve: `GET .../purchases/{id}/` gives `status`, `purchase.total`, `purchase.currency`, `reference`, `is_test`.
-- `GET .../public_key/` returns a JSON string holding a `-----BEGIN PUBLIC KEY-----` PEM, which is what the adapter imports.
-- Callbacks carry `X-Signature` (base64 RSA PKCS#1 v1.5 over SHA-256 of the raw body); they can arrive more than once, up to 8 retries over 36 hours.
-- In test mode the hosted payment page lets you **simulate a successful payment**: no real bank, no card.
-
-## Stage 1: what can be checked without a public URL
-
-```bash
-cd api
-npm run chip:check              # creates a RM1 test purchase and checks everything that does not need a payment
-npm run chip:check -- --pay     # also waits while you simulate the payment, then checks the paid purchase
+```dotenv
+CHIP_API_KEY=<CHIP test secret key>
+CHIP_BRAND_ID=<your Brand ID>
+PAYMENT_MODE=chip-test
+CHIP_ALLOW_TEST=true
+PUBLIC_ORIGIN=http://localhost:5193
 ```
 
-It uses the **real adapter** (`src/lib/payments/chip.ts`) and checks: the public key is the format the adapter imports and WebCrypto accepts it;
-the request the adapter builds is accepted; the purchase is `is_test`; `reference`, amount (sen) and currency come back as we sent them; a new
-purchase maps to `pending`; and after payment it maps to `paid`. It **stops at once if the key turns out to be live**. It prints the raw CHIP
-status names it saw, so any we have not mapped show up.
+Keep the existing local `OTP_PEPPER` and use `EMAIL_MODE=fake` for console-delivered local OTPs. These are real expiring OTP/session flows; there is no fixed-code bypass. Do not share console logs containing OTPs.
 
-## Stage 2: staging, with CHIP's real signed callback
+To receive actual login emails locally instead, add your Resend sending key and verified sender to the same ignored file:
 
-Only CHIP can sign a callback, so this needs CHIP to reach the Worker. Sign-in is not available on staging yet (no email provider), so a test couple
-is planted straight into the staging database with a ready-made session.
+```dotenv
+RESEND_API_KEY=<your Resend sending key>
+EMAIL_FROM="Warkah Kenang <warkah@warkah.com.my>"
+EMAIL_REPLY_TO=warkah@warkah.com.my
+```
 
-1. Build and deploy staging with the test settings. `--var` lasts only for that deploy:
+Remove `EMAIL_MODE=fake` and restart `npm run dev:chip`. Production Worker secrets are not automatically available to Wrangler locally. The runner reports whether email uses Resend, console-only delivery or missing configuration, without printing credentials. Real Resend delivery is independent of CHIP test mode: payments still use the sandbox.
 
-   ```bash
-   npm run build:edge
-   cd api && npx wrangler deploy --var CHIP_ALLOW_TEST:true
-   ```
+From the repository root:
 
-   `PUBLIC_ORIGIN` (already `https://kenang.warkah.com.my`, a real reachable address) is where CHIP sends the couple back and calls for confirmation. `CHIP_ALLOW_TEST` lets a test-mode payment grant a package.
+```sh
+npm run dev:chip
+```
 
-2. Plant the test couple (prints a cookie valid for 2 hours; treat it like a password):
+Open <http://localhost:5193/app>. Request a login code and read that code in the local API terminal. Create an isolated test wedding, open its package page, and choose **Bayar RM79 melalui CHIP**. Use CHIP's **test simulation** controls only. The local payment page is explicitly marked test mode; no real bank/card payment is needed.
 
-   ```bash
-   npm run test-couple -- plant --remote
-   ```
+This command applies migrations **locally**, starts Vite on 5193 and Wrangler on 8793, and uses `api/.wrangler/chip-local` for separate D1/R2 state. It never runs deployment or remote migrations. Existing regular local/production data is not reused. The public site-photo proxy retrieves existing public photography only.
 
-3. Start a checkout as that couple, then open the link and simulate the payment:
+## Payment flow and authority
 
-   ```bash
-   curl -s -X POST "$STAGING/api/billing/checkout" -H "Cookie: <the cookie>" -H 'Content-Type: application/json' \
-     -d '{"weddingId":"chip-e2e-wedding","package":"foto"}'        # prints checkoutUrl and the order id
-   ```
+1. An authenticated owner requests checkout. The server determines the payable amount: RM79 / 7900 sen. RM99 is reference pricing only.
+2. The server uses its secret key to create the hosted CHIP purchase. Explicit local test mode refuses a purchase without `is_test: true` before returning a checkout link.
+3. CHIP sends the browser back to the order result URL. A successful redirect alone does not activate anything.
+4. Localhost cannot receive CHIP's internet callback. In this mode only, the signed-in owner can request `POST /api/billing/orders/:id/refresh`. The server retrieves the **recorded purchase** directly from CHIP, checks purchase/order identity, test status, amount and currency, then uses the existing idempotent fulfilment path.
+5. Only an authoritative paid result activates Premium. Pending, failed, mismatched and inaccessible purchases do not. Repeated checks do not create repeated grants.
 
-4. **Expect, within seconds:** CHIP calls `/api/billing/webhook/chip`; the order becomes `paid` and the wedding's package `foto`:
+The refresh endpoint is disabled outside explicit loopback `chip-test` configuration. Browser request bodies cannot select payment status or amount. An existing unpaid checkout is reused only for the same provider and valid amount; an old fake-provider checkout is not sent to CHIP.
 
-   ```bash
-   curl -s "$STAGING/api/billing/orders/<order id>" -H "Cookie: <the cookie>"      # status paid, entitlement.package foto
-   npx wrangler tail                                                                # POST /api/billing/webhook/chip 200
-   npx wrangler d1 execute warkah-kenang --remote --command "SELECT provider_event_id, processed_at IS NOT NULL AS done FROM payment_events"
-   ```
+For publicly reachable live deployments, the existing signed CHIP webhook remains authoritative: RSA PKCS#1 v1.5 / SHA-256 verification of the raw `X-Signature` body, followed by a server-side purchase retrieval. Local refresh does not bypass production webhook authentication.
 
-   That one result proves the signature check, the re-fetch from CHIP, the amount and currency checks and the grant, on the real service.
+Closing the local result page means it cannot poll. Reopen the order result to check it again. Local sandbox does not demonstrate unattended callback delivery or real-money settlement.
 
-5. **A forged callback is refused:**
+## Diagnostic probe
 
-   ```bash
-   curl -s -X POST "$STAGING/api/billing/webhook/chip" -H 'X-Signature: AAAA' -H 'Content-Type: application/json' -d '{"id":"7a1f3c52-9d0e-4f6b-8a2c-1e5d4b3a2c10"}'   # 401
-   ```
+```sh
+npm --prefix api run chip:check
+```
 
-6. **Test payments must not grant packages in production.** Deploy again **without** `CHIP_ALLOW_TEST`, plant and pay a second time: the order must stay
-   `pending` with the note `test_payment_rejected` and the package must not change. This is the guard that stops a test payment from ever unlocking
-   a real wedding.
+This creates a separate **RM1 test purchase**, checks provider responses/public key/amount/currency/reference and does not activate an app package. The application checkout uses RM79. Never confuse the probe purchase with the application order.
 
-7. Clean up: `npm run test-couple -- cleanup --remote`, then a normal `npm run deploy:edge` so the test `--var`s are gone. Delete the secrets if you do not want
-   test keys left on the Worker (`npx wrangler secret delete CHIP_API_KEY`).
+## Before a live rollout
 
-## What could still differ from the docs (watch for these)
+Use a separate authorized staging environment with its own data and HTTPS callback to verify actual signed CHIP delivery, duplicates, cancelled payments and delayed/closed-tab outcomes. Do not use the production wedding database as staging. Live credentials, enabled payment methods, provider settings and updated public payment wording require a separate rollout. Do not deploy `PAYMENT_MODE=chip-test`, `PAYMENT_MODE=fake`, console email or `CHIP_ALLOW_TEST=true` to production.
 
-- A status name CHIP uses that we have not mapped (Stage 1 prints the raw name).
-- Whether CHIP retries or re-signs differently than described, or sends the signature in a different header (step 4 would show a 401 on a real callback).
-- Whether your CHIP brand has FPX and cards switched on for the payment page.
-- How CHIP behaves when a purchase is paid after the couple closed the tab (the success page already waits, and the webhook is what grants the package).
+Refund events are recorded for review; they do not automatically remove entitlements or send refunds. Current access/expiry and closed-upload rules remain unchanged.
 
-## Before real money
-
-Use a **live** key only with `CHIP_ALLOW_TEST` unset, `PUBLIC_ORIGIN` set to the live origin, and the test in step 6 passing. Refund handling beyond flagging the order is
-not built: a refund marks the order `refunded` with the note `refund_needs_review` and leaves the package for a person to decide.
+Provider references: [CHIP API](https://developer.chip-in.asia/api.html), [CHIP webhook verification](https://blog.chip-in.asia/chip-api-webhooks/). Verification results and limitations are in `docs/chip-local-verification.md`.

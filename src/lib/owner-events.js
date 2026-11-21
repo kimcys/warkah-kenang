@@ -1,3 +1,4 @@
+import { ownerPaymentNotice } from "./owner-payment.js";
 import { displayNames } from "./names.js";
 import { h } from "./dom.js";
 import { t } from "./i18n.js";
@@ -6,11 +7,12 @@ import { phaseOf } from "./shelf.js";
 import { ownerLink } from "./owner-shell.js";
 import { dashboardPath, eventEditorPath, guestPreviewPath } from "./dashboard-navigation.js";
 
-export function ownerEvents({ entries, acts, start = 0 }) {
+export function ownerEvents({ entries, acts, start = 0, billing = new Map() }) {
   const root = h("div", { class: "wk-events-list" });
   const weddings = [...new Set(entries.map(({ w }) => w))];
   for (const w of weddings) {
     const group = h("section", { class: "wk-events-group" }, h("div", { class: "wk-owner-row" }, h("h2", { class: "wk-section-title" }, `${displayNames(w.partner1, w.partner2)}`), h("span", { class: "wk-chip wk-chip-muted" }, packageName(w.entitlement?.package))));
+    group.append(ownerPaymentNotice(w, billing.get(w.id), acts.go));
     for (const { e } of entries.filter((entry) => entry.w === w)) {
       const status = t({ soon: "Akan datang", live: "Sedang berlangsung", done: "Selesai" }[phaseOf(e)]);
       const card = h("article", { class: `wk-event-card${entries[start]?.e.slug === e.slug ? " selected" : ""}`, "data-event-slug": e.slug },
@@ -21,8 +23,7 @@ export function ownerEvents({ entries, acts, start = 0 }) {
       card.addEventListener("click", () => acts.select?.(e), { capture: true }); group.append(card);
     }
     group.append(h("div", { class: "wk-owner-row" }, h("button", { type: "button", class: "wk-btn", disabled: !acts.canAdd(w), onclick: () => acts.addEvent(w) }, t("Tambah majlis")),
-      !acts.canAdd(w) ? h("span", { class: "wk-owner-hint" }, t("Pakej ini sudah mencapai had bilangan majlis.")) : null,
-      acts.upgrade(w) ? ownerLink(t("Naik taraf pakej"), `/app/upgrade/${w.id}`, acts.go) : null));
+      !acts.canAdd(w) ? h("span", { class: "wk-owner-hint" }, t("Pakej ini sudah mencapai had bilangan majlis.")) : null));
     root.append(group);
   }
   return root;

@@ -1,3 +1,4 @@
+import { ownerPaymentNotice } from "./owner-payment.js";
 import { kindInfo } from "../../shared/event-kinds.ts";
 import { displayNames } from "./names.js";
 import { h, icon } from "./dom.js";
@@ -17,7 +18,7 @@ export function ownerLink(label, href, go, { preview = false, className = "wk-ow
 }
 
 /** A shared management spine. Legacy contents stay outside .wk-ui until their own migration. */
-export function ownerShell({ content, weddings = [], slug, section, user, go, onSignOut, onLanguageChange = () => location.reload(), editTab = "details", returnTab = "ringkasan", created = false, demoEvent } = {}) {
+export function ownerShell({ content, weddings = [], slug, section, user, go, onSignOut, onLanguageChange = () => location.reload(), editTab = "details", returnTab = "ringkasan", created = false, demoEvent, getBilling } = {}) {
   const found = demoEvent ? { w: { partner1: demoEvent.couple.first, partner2: demoEvent.couple.second, entitlement: { package: demoEvent.package } }, e: demoEvent } : ownedEvent(weddings, slug);
   const menu = user ? uiMenu({ label: user.email, items: [
     { label: t("Majlis saya"), onSelect: () => go(slug ? accountEventPath(slug) : "/app") },
@@ -33,11 +34,27 @@ export function ownerShell({ content, weddings = [], slug, section, user, go, on
   const header = h("header", { class: `wk-ui wk-owner-header${demoEvent ? " v3-hdr" : ""}` }, ownerLink(brandLock(), "/app", go, { className: "wk-owner-brand" }),
     h("div", { class: "wk-owner-account" }, ownerLink(t("Majlis saya"), slug ? accountEventPath(slug) : "/app", go), langSwitch(onLanguageChange), menu?.el));
   const body = h("div", { class: "wk-owner-content" }, content);
-  const root = h("div", { class: "wk-owner-shell" }, header);
+  const root = h("div", { class: `wk-owner-shell${section === "upgrade" ? " wk-owner-checkout" : ""}` }, header);
   // Closing (not removing) the account menu: the old page can stay on screen until the next one is ready, and it must still look whole.
-  const cleanup = () => menu?.close(false);
+  let disposed = false, paymentRun = 0;
+  const cleanup = () => { disposed = true; paymentRun++; menu?.close(false); };
   if (!found) { root.append(body); return { el: root, body, cleanup }; }
   const { w, e } = found;
+  const paymentHost = h("div", { class: "wk-ui wk-owner-payment", "aria-live": "polite" });
+  const updatePayment = (wedding) => {
+    if (demoEvent || section === "upgrade") return;
+    const run = ++paymentRun;
+    paymentHost.replaceChildren(ownerPaymentNotice(wedding, null, go));
+    if (getBilling) Promise.resolve().then(() => getBilling(wedding.id)).then(billing => {
+      if (!disposed && run === paymentRun) {
+        paymentHost.replaceChildren(ownerPaymentNotice(wedding, billing, go));
+        const badge = root.querySelector(".wk-owner-names .wk-chip");
+        if (badge && billing.entitlement?.package) badge.textContent = packageName(billing.entitlement.package);
+      }
+    }).catch(() => { /* Keep confirmed plan and the link to retry billing; never infer payment failure. */ });
+  };
+  updatePayment(w);
+
   const dmy = (value) => value ? value.split("-").reverse().join(".") : "";
   const status = t({ soon: "Akan datang", live: "Sedang berlangsung", done: "Selesai" }[phaseOf(e)]);
   const select = h("select", { class: "wk-input wk-owner-select", id: "owner-event", "aria-label": t("Pilih majlis") });
@@ -93,9 +110,17 @@ export function ownerShell({ content, weddings = [], slug, section, user, go, on
     : h("details", { class: "wk-owner-tools", open: matchMedia("(min-width: 1024px)").matches || ["editor", "links", "standee", "keepsake", "report"].includes(section) }, h("summary", {}, t("Alatan majlis")), ...toolItems);
   const rail = h("aside", { class: "wk-ui wk-owner-rail" }, sections, tools);
   if (created) body.prepend(h("div", { class: "wk-ui wk-owner-created", role: "status" }, h("p", {}, t("Majlis dicipta. Seterusnya, semak dalam Persediaan.")), ownerLink(t("Mulakan persediaan"), dashboardPath(slug, "persediaan"), go, { className: "wk-btn-primary" })));
-  root.append(h("div", { class: "wk-owner-layout" }, rail, body));
+  if (!demoEvent && section !== "upgrade") root.append(paymentHost);
+  if (section === "upgrade") {
+    // Keep event navigation available without placing the full dashboard above payment.
+    const tools = h("details", { class: "wk-checkout-tools" }, h("summary", {}, t("Menu majlis")), root.querySelector(".wk-owner-context"), rail);
+    root.append(tools, body);
+  } else root.append(h("div", { class: "wk-owner-layout" }, rail, body));
   const refresh = (nextWeddings) => {
     const next = ownedEvent(nextWeddings, slug); if (!next) return;
+    updatePayment(next.w);
+    const badge = root.querySelector(".wk-owner-names .wk-chip");
+    if (badge) badge.textContent = packageName(next.w.entitlement?.package);
     root.querySelector(".wk-owner-names :is(h1, h2)").textContent = `${displayNames(next.w.partner1, next.w.partner2)}`;
     root.querySelector(".wk-owner-crumb").textContent = `${t("Majlis saya")} / ${displayNames(next.w.partner1, next.w.partner2)}`;
     root.querySelector(".wk-owner-meta").textContent = [dmy(next.e.date || next.w.weddingDate), next.e.settings?.location || next.w.venue, t({ soon: "Akan datang", live: "Sedang berlangsung", done: "Selesai" }[phaseOf(next.e)])].filter(Boolean).join(" · ");

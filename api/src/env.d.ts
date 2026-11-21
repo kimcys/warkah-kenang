@@ -20,7 +20,7 @@ declare namespace Cloudflare {
     CHIP_BRAND_ID?: string;
     /** "true" lets CHIP test-mode purchases grant packages (staging). Never set in production. */
     CHIP_ALLOW_TEST?: string;
-    /** "fake" uses the in-process fake provider. Local development only; never set on a deployed Worker. */
+    /** "chip-test" requires real CHIP test keys and a loopback PUBLIC_ORIGIN. "fake" is for fixtures only. Never deploy either mode. */
     PAYMENT_MODE?: string;
     TEST_MIGRATIONS: import("cloudflare:test").D1Migration[];
   }

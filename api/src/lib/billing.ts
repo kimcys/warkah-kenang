@@ -55,7 +55,7 @@ const pendingFor = (db: D1Database, weddingId: string, sku: string) =>
 export async function startCheckout(
   db: D1Database,
   provider: PaymentProvider,
-  args: { weddingId: string; email: string; target: PackageId; amountSen: number; origin: string },
+  args: { weddingId: string; email: string; target: PackageId; amountSen: number; origin: string; callbackOrigin?: string | null },
   now: number
 ): Promise<StartResult> {
   if (!PACKAGES[args.target]?.availableForSale || !PACKAGES[args.target].priceSen) return { ok: false, error: "not_for_sale" };
@@ -63,8 +63,8 @@ export async function startCheckout(
   const existing = await pendingFor(db, args.weddingId, sku);
   if (existing) {
     const fresh = now - existing.created_at < FRESH_MS;
-    if (fresh && existing.amount_sen === args.amountSen && existing.checkout_url) return { ok: true, order: existing, reused: true };
-    if (fresh && !existing.checkout_url && now - existing.created_at < 60_000) return { ok: false, error: "retry_later" };
+    if (fresh && existing.provider === provider.name && existing.amount_sen === args.amountSen && existing.checkout_url) return { ok: true, order: existing, reused: true };
+    if (fresh && existing.provider === provider.name && !existing.checkout_url && now - existing.created_at < 60_000) return { ok: false, error: "retry_later" };
     await db.prepare("UPDATE orders SET status = 'expired' WHERE id = ? AND status = 'pending'").bind(existing.id).run();
   }
 
@@ -89,7 +89,7 @@ export async function startCheckout(
       email: args.email,
       successRedirect: `${args.origin}/app/billing/success?order=${id}`,
       failureRedirect: `${args.origin}/app/billing/failed?order=${id}`,
-      callbackUrl: `${args.origin}/api/billing/webhook/${provider.name}`
+      callbackUrl: args.callbackOrigin===null?undefined:`${args.callbackOrigin??args.origin}/api/billing/webhook/${provider.name}`
     });
   } catch (err) {
     console.error(err);

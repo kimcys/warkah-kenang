@@ -4,6 +4,8 @@ export interface ChipConfig {
   apiKey: string;
   brandId: string;
   allowTest?: boolean;
+  /** Explicit local test mode refuses any purchase not marked is_test by CHIP. */
+  requireTest?: boolean;
   baseUrl?: string;
   /** Injected in tests. */
   fetch?: typeof fetch;
@@ -24,7 +26,7 @@ export function chipStatus(raw: string): VerifiedPayment["status"] {
 const b64ToBytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
 /**
- * CHIP Collect (https://docs.chip-in.asia/chip-collect). Verified against their docs, NOT yet against a live sandbox.
+ * CHIP Collect (https://docs.chip-in.asia/chip-collect). Uses the real hosted checkout API; see docs/CHIP.md for recorded sandbox verification boundaries.
  * Two independent checks guard every payment: the X-Signature on the callback (RSA PKCS#1 v1.5, SHA-256, raw body) and a
  * server-to-server GET of the purchase using our secret key. Only the second one's data is ever trusted.
  */
@@ -61,8 +63,9 @@ export class ChipProvider implements PaymentProvider {
       })
     });
     if (!res.ok) throw new Error(`chip_create_${res.status}`);
-    const body = (await res.json()) as { id?: unknown; checkout_url?: unknown };
+    const body = (await res.json()) as { id?: unknown; checkout_url?: unknown; is_test?: unknown };
     if (typeof body.id !== "string" || typeof body.checkout_url !== "string") throw new Error("chip_create_bad_response");
+    if(this.cfg.requireTest && body.is_test!==true) throw new Error("chip_test_mode_required");
     return { providerRef: body.id, checkoutUrl: body.checkout_url };
   }
 
@@ -104,11 +107,17 @@ export class ChipProvider implements PaymentProvider {
     }
     if (typeof id !== "string" || !UUID.test(id)) return null;
 
+    return this.retrievePayment(id);
+  }
+
+  async retrievePayment(id: string): Promise<VerifiedPayment | null> {
+    if(!UUID.test(id))return null;
     const res = await this.f(`${this.base}/purchases/${id}/`, { headers: this.headers() });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`chip_retrieve_${res.status}`);
     const p = (await res.json()) as any;
     if (p?.id !== id || typeof p.reference !== "string") return null;
+    if(this.cfg.requireTest && p.is_test!==true)throw new Error("chip_test_mode_required");
 
     const raw_status = String(p.status);
     const status = chipStatus(raw_status);
