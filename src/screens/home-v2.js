@@ -92,7 +92,8 @@ function home(ctx) {
   const order=[["hero",heroEl],["occasions",occasions.el],["how",steps],["experiences",experience.el],["formats",formats.el],["setup",benefits.el],["pricing",pricing],["faq",questions],["try",final]];
   const revealMotion=marketingMotion();revealMotion.observe(order.filter(([id])=>id!=="hero").map(([,el])=>el));cleanups.push(()=>revealMotion.dispose());
   const main=h("main",{class:"mk-home-main"},...order.map(([,el])=>el));
-  const page=h("div",{class:"site-page hv dhome wk-market mk-refresh"},header,main,siteFooter({...ctx,rerender}));
+  const footer=siteFooter({...ctx,rerender});cleanups.push(()=>footer.cleanup?.());
+  const page=h("div",{class:"site-page hv dhome wk-market mk-refresh"},header,main,footer);
   let raf=0,disposed=false;
   const track=()=>{raf=0;let active="hero";for(const[key,el]of order)if(el.getBoundingClientRect().top<innerHeight*.4)active=key;header.setActive?.(active==="experiences"?experience.panel:active);};
   const scroll=()=>{if(!raf)raf=requestAnimationFrame(track);};

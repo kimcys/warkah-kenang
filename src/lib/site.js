@@ -1,8 +1,8 @@
-import { formatPhone } from "./billing-view.js";
+import BUSINESS from "../../shared/business.json";
 
 // Public-site facts. The WhatsApp number is already shown to every couple on the upgrade page; the server holds the same value (CONTACT_WHATSAPP).
-export const WHATSAPP = "60172655375";
-export const phoneLabel = formatPhone(WHATSAPP);
+export const WHATSAPP = BUSINESS.whatsapp;
+export const phoneLabel = BUSINESS.phoneLabel;
 export const whatsappLink = (message) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
 
 /** The public home and pricing pages only exist where the new API does (the couple's sign-up lives there). */

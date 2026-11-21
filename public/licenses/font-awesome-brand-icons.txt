@@ -1,0 +1,8 @@
+Instagram, Threads, TikTok, email and WhatsApp SVG icons supplied by the site owner.
+Font Awesome Free v7.3.1 by @fontawesome — https://fontawesome.com
+Copyright 2026 Fonticons, Inc.
+SVG icons are licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+License: https://creativecommons.org/licenses/by/4.0/
+Font Awesome licensing: https://fontawesome.com/license/free
+Modifications: fill changed from black to currentColor; accessibility attributes added.
+Brand marks remain the trademarks of their respective owners. Links do not imply endorsement.

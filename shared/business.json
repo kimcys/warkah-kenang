@@ -1,0 +1,15 @@
+{
+  "name": "MYKARYA ENTERPRISE",
+  "registration": "202603296579",
+  "registrationAlternate": "CA0430576-M",
+  "address": "12-9 CASSIA RESIDENCE @ LAMAN VIEW, PERSIARAN LAMAN VIEW, 63000 CYBERJAYA, SELANGOR, MALAYSIA",
+  "email": "hello@warkah.com.my",
+  "whatsapp": "601165335375",
+  "phoneLabel": "011-6533 5375",
+  "origin": "https://kenang.warkah.com.my",
+  "social": [
+    {"id":"instagram","label":"Instagram","url":"https://www.instagram.com/warkahmy"},
+    {"id":"threads","label":"Threads","url":"https://www.threads.com/@warkahmy"},
+    {"id":"tiktok","label":"TikTok","url":"https://www.tiktok.com/@warkah.my"}
+  ]
+}

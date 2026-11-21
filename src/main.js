@@ -1,3 +1,4 @@
+import { policyKind } from "./lib/policy-routes.js";
 import "./style.css";
 import "./styles/redesign.css";
 import "./styles/guest-capture-layout.css";
@@ -106,9 +107,10 @@ async function render() {
   if (slug === "demo" && ["admin", "keepsake", "report", "standee"].includes(screen)) document.body.dataset.v3 = "demo"; else delete document.body.dataset.v3;
   document.body.dataset.hall = ""; // guest screens that have been restyled turn this on, so they follow the phone's dark setting
   document.title = "Warkah Kenang";
-  document.body.classList.toggle("site", marketingOn && (path === "/" || ["harga", "privasi", "terma"].includes(slug)));
+  const policy=policyKind(path);
+  document.body.classList.toggle("site", marketingOn && (path === "/" || slug === "harga" || Boolean(policy)));
   if (marketingOn && path === "/") { const { home } = await import("./screens/home-v2.js"); if (token !== renderToken) return; const homePage = home({ go, rerender: render }); app.append(homePage); current.cleanup = () => homePage.cleanup?.(); return; }
-  if (marketingOn && (slug === "privasi" || slug === "terma")) { const { privacyPage, termsPage } = await import("./screens/legal.js"); if (token !== renderToken) return; const page = (slug === "privasi" ? privacyPage : termsPage)({ go, rerender: render }); app.append(page); current.cleanup = () => page.cleanup?.(); return; }
+  if (marketingOn && policy) { const { policyPage } = await import("./screens/legal.js"); if (token !== renderToken) return; const page = policyPage({ go, rerender: render },policy); app.append(page); current.cleanup = () => page.cleanup?.(); return; }
   if (marketingOn && slug === "harga") { const { pricing } = await import("./screens/marketing.js"); if (token !== renderToken) return; const page = pricing({ go, rerender: render }); app.append(page); current.cleanup = () => page.cleanup?.(); return; }
   if (marketingOn && slug === "w" && screen) { document.body.dataset.hall = "auto"; const { hub } = await import("./screens/hub.js"); if (token !== renderToken) return; const page=hub({ go, slug: screen, rerender: render,mount:fn=>{const previous=current.cleanup;current.cleanup=()=>{previous?.();fn?.();};} });app.append(page); return; }
   if (slug === "papan" && import.meta.env.DEV && new URLSearchParams(location.search).has("foundation")) {

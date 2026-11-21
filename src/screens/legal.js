@@ -1,40 +1,33 @@
-import { reducedMotion } from "../lib/motion.js";
-import { h, icon } from "../lib/dom.js";
-import { getLang, t } from "../lib/i18n.js";
-import { LEGAL, LEGAL_UPDATED_LABEL } from "../lib/legal-content.js";
-import { setPageMeta } from "../lib/site.js";
-import { siteFooter, siteHeader } from "./marketing.js";
+import { reducedMotion } from '../lib/motion.js';
+import { h, icon } from '../lib/dom.js';
+import { getLang, t } from '../lib/i18n.js';
+import { LEGAL, LEGAL_UPDATED_LABEL } from '../lib/legal-content.js';
+import { POLICY_ROUTES } from '../lib/policy-routes.js';
+import { socialLinks } from '../lib/social-links.js';
+import BUSINESS from '../../shared/business.json';
+import { setPageMeta } from '../lib/site.js';
+import { siteFooter, siteHeader } from './marketing.js';
 
-// /privasi (privacy notice) and /terma (terms of service): the text lives in src/lib/legal-content.js in both languages; the BM | EN
-// switch in the top bar chooses. They share the public site's header and footer.
-function legalPage(ctx, kind) {
-  const lang = getLang() === "en" ? "en" : "ms";
-  const doc = LEGAL[kind][lang];
-  const other = kind === "privacy" ? "/terma" : "/privasi";
-  setPageMeta(`${doc.title}: Warkah Kenang`, doc.intro.slice(0, 160));
-  // the headings get a small icon each (the wording itself is unchanged), and a list at the top jumps to a section
-  const ICONS = kind === "privacy" ? ["user", "photo", "check", "eye", "share", "link", "clock", "lock", "edit", "heart", "undo"] : ["seal", "user", "check", "photo", "whatsapp", "undo", "clock", "lock", "eye", "hide", "close", "place", "whatsapp"];
-  const ico = (i) => ICONS[i % ICONS.length];
-  const numbered = doc.sections.map((s, i) => ({ s, i })).filter(({ s }) => s.h);
-  const header = siteHeader(ctx, kind);
-  const page = h("div", { class: "site-page wk-market wk-ui" },
-    header,
-    h("main", { class: "site-sec legal" }, h("div", { class: "site-wrap legal-wrap" },
-      h("article", { class: "legal-paper" },
-        h("img", { class: "legal-seal", src: "/brand/seal.webp", alt: "", width: 72, height: 72 }),
-        h("h1", {}, doc.title),
-        h("p", { class: "legal-date" }, `${t("Dikemas kini")}: ${LEGAL_UPDATED_LABEL[lang]}`),
-        h("p", { class: "legal-intro" }, doc.intro),
-        numbered.length > 2 ? h("nav", { class: "legal-toc", "aria-label": t("Kandungan") }, h("ol", {}, numbered.map(({ s, i }) => h("li", {}, h("a", { href: `#${s.id}`, onclick: (e) => { e.preventDefault(); document.getElementById(s.id)?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" }); } }, icon(ico(i)), h("span", {}, s.h)))))) : null,
-        ...doc.sections.map((s, i) => h("section", { id: s.id },
-          s.h ? h("h2", {}, icon(ico(i)), s.h) : null,
-          ...(s.p || []).map((text) => h("p", {}, text)),
-          s.ul ? h("ul", {}, s.ul.map((item) => h("li", {}, item))) : null)),
-        h("p", { class: "legal-other" }, h("a", { href: other, onclick: (e) => { e.preventDefault(); ctx.go(other); } }, kind === "privacy" ? t("Baca Terma Perkhidmatan") : t("Baca Notis Privasi")))))),
-    siteFooter(ctx));
-  page.cleanup = () => header.cleanup?.();
-  return page;
+// Four public policies share the existing BM/EN header, paper layout and footer.
+export function policyPage(ctx,kind){
+ const lang=getLang()==='en'?'en':'ms',doc=LEGAL[kind][lang];
+ setPageMeta(`${doc.title}: Warkah Kenang`,doc.intro.slice(0,160));
+ const labels={privacy:t('Notis Privasi'),terms:t('Terma & Syarat'),refund:t('Polisi Bayaran Balik'),contact:t('Hubungi kami')};
+ const icons=['user','photo','check','eye','share','link','clock','lock','edit','heart','undo'];
+ const header=siteHeader(ctx,kind);
+ const toc=h('nav',{class:'legal-toc','aria-label':t('Kandungan')},h('ol',{},doc.sections.filter(s=>s.h).map((s,i)=>h('li',{},h('a',{href:`#${s.id}`,onclick:e=>{e.preventDefault();document.getElementById(s.id)?.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});}},icon(icons[i%icons.length]),h('span',{},s.h))))));
+ const actions=kind==='contact'?h('div',{class:'legal-contact-actions'},
+  h('a',{class:'mk-button',href:`https://wa.me/${BUSINESS.whatsapp}`,target:'_blank',rel:'noopener noreferrer'},icon('whatsapp'),`WhatsApp ${BUSINESS.phoneLabel}`),
+  h('a',{class:'mk-text-action',href:`mailto:${BUSINESS.email}`},BUSINESS.email),socialLinks()):null;
+ const sections=doc.sections.map((s,i)=>h('section',{id:s.id},
+  s.h?h('h2',{},icon(icons[i%icons.length]),s.h):null,
+  ...(s.p||[]).map(text=>h('p',{},text)),s.ul?h('ul',{},s.ul.map(item=>h('li',{},item))):null));
+ const related=h('nav',{class:'legal-other','aria-label':t('Polisi Warkah')},Object.entries(POLICY_ROUTES).filter(([key])=>key!==kind).map(([key,href])=>h('a',{href,onclick:e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();ctx.go(href);}},labels[key])));
+ const article=h('article',{class:'legal-paper'},h('img',{class:'legal-seal',src:'/brand/seal.webp',alt:'',width:72,height:72}),
+  h('h1',{},doc.title),h('p',{class:'legal-date'},`${t('Dikemas kini')}: ${LEGAL_UPDATED_LABEL[lang]}`),h('p',{class:'legal-intro'},doc.intro),actions,toc,...sections,related);
+ const footer=siteFooter(ctx);
+ const page=h('div',{class:'site-page wk-market wk-ui'},header,h('main',{class:'site-sec legal'},h('div',{class:'site-wrap legal-wrap'},article)),footer);
+ page.cleanup=()=>{header.cleanup?.();footer.cleanup?.();};return page;
 }
-
-export const privacyPage = (ctx) => legalPage(ctx, "privacy");
-export const termsPage = (ctx) => legalPage(ctx, "terms");
+export const privacyPage=ctx=>policyPage(ctx,'privacy');
+export const termsPage=ctx=>policyPage(ctx,'terms');

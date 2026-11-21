@@ -201,4 +201,11 @@ export default {
   "Contoh Warkah": "Warkah sample",
   "Contoh · ucapan ilustrasi.": "Sample · illustrative wish.",
   "Contoh · rakaman sebenar dibekalkan pemilik. Tekan Main untuk memainkan.": "Sample · real recordings supplied by the owner. Press Play to listen or watch.",
+  "Terma & Syarat": "Terms & Conditions",
+  "Polisi Bayaran Balik": "Refund Policy",
+  "Polisi Warkah": "Warkah policies",
+  "Warkah oleh {name}": "Warkah by {name}",
+  "Hubungi Warkah": "Contact Warkah",
+  "E-mel Warkah": "Warkah email",
+  "Ada soalan? Hubungi kami melalui WhatsApp atau e-mel.": "Have a question? Contact us through WhatsApp or email.",
 };

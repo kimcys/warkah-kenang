@@ -7,10 +7,10 @@ import legalSource from "../../src/screens/legal.js?raw";
 import marketingSource from "../../src/screens/marketing.js?raw";
 
 type Section = { id: string; h: string; p?: string[]; ul?: string[] };
-const docs = (kind: "privacy" | "terms") => ({ ms: LEGAL[kind].ms as { title: string; intro: string; sections: Section[] }, en: LEGAL[kind].en as { title: string; intro: string; sections: Section[] } });
+const docs = (kind: "privacy" | "terms" | "refund" | "contact") => ({ ms: LEGAL[kind].ms as { title: string; intro: string; sections: Section[] }, en: LEGAL[kind].en as { title: string; intro: string; sections: Section[] } });
 const allText = (d: { intro: string; sections: Section[] }) => [d.intro, ...d.sections.flatMap((s) => [s.h, ...(s.p ?? []), ...(s.ul ?? [])])].join("\n");
 
-describe.each(["privacy", "terms"] as const)("%s text", (kind) => {
+describe.each(["privacy", "terms", "refund", "contact"] as const)("%s text", (kind) => {
   const { ms, en } = docs(kind);
   it("has the same sections in Malay and English, none empty", () => {
     expect(en.sections.map((s) => s.id)).toEqual(ms.sections.map((s) => s.id));

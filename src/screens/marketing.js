@@ -1,3 +1,8 @@
+import { floatingContact } from "../lib/floating-contact.js";
+import { contactLinks } from "../lib/contact-links.js";
+import BUSINESS from "../../shared/business.json";
+import { POLICY_ROUTES } from "../lib/policy-routes.js";
+import { socialLinks } from "../lib/social-links.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { langSwitch, t } from "../lib/i18n.js";
 import { PRICING, PAID_PLANS, FREE_PLAN, upgradePriceRM } from "../lib/pricing.js";
@@ -87,19 +92,24 @@ export function siteHeader({ go, rerender }, current) {
 }
 
 export function siteFooter({ go, rerender }) {
-  return h("footer", { class: "site-foot wk-ui wk-market-footer" },
+  const contact=floatingContact();
+  const footer=h("footer", { class: "site-foot wk-ui wk-market-footer" },
     h("div", { class: "site-wrap foot-grid" },
       h("div", {},
-        brandLock("maroon", "Warkah"),
-        h("p", {}, t("Setiap jemputan, satu kenangan."))),
+        h("div", {class:"foot-brand"},
+          brandLock("maroon", "warkah."),
+          h("p", {class:"foot-brand-by"}, `by ${BUSINESS.name}`)),
+        h("p", {}, t("Setiap jemputan, satu kenangan.")),socialLinks()),
       h("div", {}, h("strong", {}, t("Laman")),
-        link(go, "/", t("Utama")), link(go, "/harga", t("Harga")), link(go, "/privasi", t("Notis Privasi")), link(go, "/terma", t("Terma Perkhidmatan")), h("a", { href: "/demo?welcome", target: "_blank", rel: "noopener" }, t("Cuba demo"), " ↗"), link(go, "/app?intent=signin", t("Log masuk tuan rumah"))),
+        link(go, "/", t("Utama")), link(go, "/harga", t("Harga")), link(go, POLICY_ROUTES.privacy, t("Notis Privasi")), link(go, POLICY_ROUTES.terms, t("Terma & Syarat")), link(go, POLICY_ROUTES.refund, t("Polisi Bayaran Balik")), link(go, POLICY_ROUTES.contact, t("Hubungi kami")), h("a", { href: "/demo?welcome", target: "_blank", rel: "noopener" }, t("Cuba demo"), " ↗"), link(go, "/app?intent=signin", t("Log masuk tuan rumah"))),
       h("div", {}, h("strong", {}, t("Hubungi kami")),
-        h("a", { href: "mailto:hello@warkah.com.my" }, "hello@warkah.com.my"),
+        ...contactLinks().reverse(),
         h("p", { class: "fine" }, t("Pembayaran melalui WhatsApp dan pindahan bank buat masa ini. Kami aktifkan pakej anda selepas pembayaran diterima.")))),
     // The business behind Warkah, as on its SSM registration certificate. The year is the current one, so it never goes stale.
     h("div", { class: "site-wrap" }, h("div", { class: "foot-legal" },
-      h("p", {}, `© ${new Date().getFullYear()} Warkah · MYKARYA ENTERPRISE (202603296579)`))));
+      h("p", {}, `© ${new Date().getFullYear()} Warkah · ${BUSINESS.name} (${BUSINESS.registration} / ${BUSINESS.registrationAlternate})`))),contact.el);
+  footer.cleanup=()=>contact.dispose();
+  return footer;
 }
 
 const section = (id, cls, ...kids) => h("section", { class: `site-sec ${cls || ""}`, id: id || null }, h("div", { class: "site-wrap" }, ...kids));
@@ -281,6 +291,7 @@ export function pricing(ctx) {
   const header = siteHeader(ctx, "harga");
   const payment = paySteps(ctx);
   const questions = faqList();
+  const footer=siteFooter(ctx);
   const page = h("div", { class: "site-page pricing-page wk-market wk-ui" },
     header,
     section("", "page-top", h("div", { class: "site-title pr-hero" }, h("p", { class: "eyebrow" }, t("Harga")),
@@ -296,7 +307,7 @@ export function pricing(ctx) {
     section("", "tint", heading(t("Cara membayar"), t("Cipta dahulu, naik taraf apabila bersedia"), t("Pembayaran pakej buat masa ini melalui WhatsApp dan pindahan bank. Kami mengaktifkan pakej selepas pembayaran diterima.")),
       h("p", { class: "pricing-upgrade" }, t("Naik taraf Percuma ke Premium ialah RM{n}, sekali bayar. Pautan dan kenangan yang masih disimpan kekal. Fail yang telah dipadam tidak dipulihkan dan suis kiriman yang ditutup kekal ditutup.", { n: upgradePriceRM("preview", "foto") })), h("p", { class: "wk-market-note" }, t("Ilustrasi sahaja — tiada pembayaran atau pengaktifan berlaku di sini.")), payment),
     section("", "", heading(t("Soalan lazim"), t("Sebelum anda mula")), questions),
-    siteFooter(ctx));
-  page.cleanup = () => { header.cleanup?.(); payment.cleanup?.(); questions.cleanup?.(); };
+    footer);
+  page.cleanup = () => { header.cleanup?.(); payment.cleanup?.(); questions.cleanup?.(); footer.cleanup?.(); };
   return page;
 }

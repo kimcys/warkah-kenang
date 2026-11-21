@@ -130,3 +130,54 @@
 .wk-ui .wk-buying .up-rows { background: transparent; border-radius: 0; border-inline: 0; }
 .wk-ui .wk-buying .up-new { border-radius: 6px; }
 .wk-market .wk-market-open-controls[data-opening] { opacity: 1 !important; pointer-events: auto !important; background: #FBF7F0; border-radius: 12px; }
+/* Public policies and local social artwork; keep the existing footer composition. */
+.wk-market-footer .wk-social-links,.wk-market .legal-contact-actions .wk-social-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:18px;}
+.wk-market-footer .wk-social-links a,.wk-market .legal-contact-actions .wk-social-links a{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0;padding:8px 0;line-height:1.4;}
+.wk-market .wk-social-icon{display:inline-flex;flex:0 0 22px;width:22px;height:22px;}
+.wk-market .wk-social-icon svg{display:block;width:100%;height:100%;fill:currentColor;}
+.wk-market-footer :is(a,p),.wk-market .legal-paper :is(a,p,li){overflow-wrap:anywhere;}
+.wk-market .legal-other{display:flex;flex-wrap:wrap;gap:12px 24px;border-top:1px solid #DCCDBB;padding-top:24px;margin-top:32px;}
+.wk-market .legal-other a{padding-block:8px;}
+.wk-market .legal-contact-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin:24px 0;}
+.wk-market .legal-contact-actions .wk-social-links{flex-basis:100%;margin:0;}
+.wk-market :is(.legal-other,.legal-contact-actions,.wk-social-links) a:focus-visible{outline:3px solid #B98A3E;outline-offset:4px;border-radius:4px;}
+@media(max-width:420px){.wk-market-footer .wk-social-links{gap:8px 12px;}.wk-market .legal-contact-actions .mk-button{white-space:normal;}}
+
+.wk-market-footer .foot-brand-by{margin:8px 0 18px;font-size:.875rem;line-height:1.5;letter-spacing:.02em;}
+
+.wk-market-footer .foot-brand{display:flex;flex-direction:column;align-items:flex-start;}
+/* Contact actions use supplied local icons and the real W seal. Public surfaces only. */
+.wk-market-footer .wk-contact-link,.wk-ui.wk-dialog.wk-contact-dialog .wk-contact-link{display:flex;align-items:center;gap:10px;min-height:44px;line-height:1.5;}
+.wk-market-footer .wk-contact-icon,.wk-ui.wk-dialog.wk-contact-dialog .wk-contact-icon{display:inline-flex;flex:0 0 22px;width:22px;height:22px;}
+.wk-market-footer .wk-contact-icon svg,.wk-ui.wk-dialog.wk-contact-dialog .wk-contact-icon svg{display:block;width:100%;height:100%;}
+.wk-market-footer .wk-contact-value,.wk-ui.wk-dialog.wk-contact-dialog .wk-contact-value{min-width:0;overflow-wrap:anywhere;}
+.wk-market-footer .wk-contact-launcher{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;width:64px;height:64px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;cursor:pointer;}
+.wk-market-footer .wk-contact-launcher img{display:block;width:64px;height:64px;max-width:none;filter:drop-shadow(0 4px 6px #2B1B1838);}
+.wk-market-footer .wk-contact-launcher:focus-visible{outline:3px solid #B98A3E;outline-offset:5px;}
+.wk-market-footer{padding-bottom:calc(100px + env(safe-area-inset-bottom));}
+.wk-ui.wk-dialog.wk-contact-dialog{position:fixed;inset:auto max(20px,env(safe-area-inset-right)) calc(98px + env(safe-area-inset-bottom)) auto;width:min(300px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 130px);margin:0;padding:16px;overflow:auto;border:1px solid #DCCDBB;border-radius:16px;background:#FBF7F0;color:#2B1B18;box-shadow:0 12px 48px #2B1B1833;text-align:left;}
+.wk-ui.wk-dialog.wk-contact-dialog::backdrop{background:#2B1B1826;}
+.wk-ui.wk-dialog.wk-contact-dialog .wk-dialog-title{font-family:var(--wk-font-serif);font-size:1.125rem;line-height:1.3;}
+.wk-ui.wk-dialog.wk-contact-dialog .wk-dialog-description{font-size:.75rem;line-height:1.6;color:#6B5A50;}
+.wk-ui.wk-dialog.wk-contact-dialog .wk-contact-options{display:grid;gap:8px;}
+.wk-ui.wk-dialog.wk-contact-dialog .wk-contact-link{padding:9px 10px;min-height:48px;font-size:.8125rem;background:#F5EDE0;color:#6B2119;border:1px solid #E7D8C4;border-radius:10px;text-decoration:none;}
+.wk-ui.wk-dialog.wk-contact-dialog .wk-contact-value{display:grid;gap:2px;}
+.wk-ui.wk-dialog.wk-contact-dialog .wk-contact-channel{font-size:.6875rem;color:#6B5A50;}
+.wk-ui.wk-dialog.wk-contact-dialog .wk-contact-link:focus-visible{outline:3px solid #B98A3E;outline-offset:3px;}
+.wk-ui.wk-dialog.wk-contact-dialog .wk-dialog-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;}
+.wk-ui.wk-dialog.wk-contact-dialog .wk-dialog-title{flex:1 1 120px;min-width:0;overflow-wrap:normal;word-break:normal;}
+.wk-ui.wk-dialog.wk-contact-dialog .wk-dialog-head button{flex:0 0 auto;white-space:nowrap;min-height:44px;padding:8px 10px;font-size:.75rem;}
+
+/* Animate the seal image so the button's actual tap target stays still. */
+.wk-market-footer .wk-contact-launcher img{animation:wk-contact-seal-float 5.6s ease-in-out infinite;}
+.wk-market-footer .wk-contact-launcher:is(:hover,:focus-visible,[aria-expanded="true"],[data-contact-motion="paused"]) img{animation-play-state:paused;}
+.wk-ui.wk-dialog.wk-contact-dialog[open]{animation:wk-contact-panel-rise 380ms cubic-bezier(.2,.7,.3,1) both;}
+@keyframes wk-contact-seal-float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+@keyframes wk-contact-panel-rise{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+[data-reduce-motion] .wk-market-footer .wk-contact-launcher img,[data-reduce-motion] .wk-ui.wk-dialog.wk-contact-dialog[open]{animation:none!important;transform:none!important;opacity:1!important;}
+@media(prefers-reduced-motion:reduce){.wk-market-footer .wk-contact-launcher img,.wk-ui.wk-dialog.wk-contact-dialog[open]{animation:none!important;transform:none!important;opacity:1!important;}}
+
+.wk-ui.wk-dialog.wk-contact-dialog .wk-dialog-head .wk-contact-close{display:grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:#6B2119;box-shadow:none;}
+.wk-ui.wk-dialog.wk-contact-dialog .wk-contact-close .ic{width:20px;height:20px;}
+.wk-ui.wk-dialog.wk-contact-dialog .wk-contact-close:hover{background:#F5EDE0;}
+.wk-ui.wk-dialog.wk-contact-dialog .wk-contact-close:focus-visible{outline:2px solid #B98A3E;outline-offset:2px;}

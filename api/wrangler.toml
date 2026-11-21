@@ -25,7 +25,7 @@ bucket_name = "warkah-kenang-api-media"
 PUBLIC_ORIGIN = "https://kenang.warkah.com.my"
 
 # While online payment is off, couples are sent to this WhatsApp number to upgrade (digits only, with country code). Shown publicly in the app.
-CONTACT_WHATSAPP = "60172655375"
+CONTACT_WHATSAPP = "601165335375"
 
 # Daily cleanup at 20:00 UTC = 04:00 Malaysia time: removes data past its access window.
 [triggers]
