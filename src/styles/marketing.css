@@ -181,3 +181,39 @@
 .wk-ui.wk-dialog.wk-contact-dialog .wk-contact-close .ic{width:20px;height:20px;}
 .wk-ui.wk-dialog.wk-contact-dialog .wk-contact-close:hover{background:#F5EDE0;}
 .wk-ui.wk-dialog.wk-contact-dialog .wk-contact-close:focus-visible{outline:2px solid #B98A3E;outline-offset:2px;}
+
+/* Payment decision first; comparison is optional on phones. */
+.wk-ui .wk-buying { grid-template-columns:minmax(0,1fr) minmax(290px,.8fr); gap:1.75rem 3rem; margin-top:0; align-items:start; }
+.wk-ui .wk-buying .wk-payment-intro { grid-column:1; grid-row:1; }
+.wk-ui .wk-buying .up-main { grid-column:1; grid-row:2; min-width:0; }
+.wk-ui .wk-buying .up-sum { grid-column:2; grid-row:1 / span 2; top:1rem; border:1px solid #CDB38C; box-shadow:0 12px 35px #44261B08; }
+.wk-ui .wk-buying .up-sum .up-eye { margin-top:1.25rem; }
+.wk-ui .wk-payment-badge { display:inline-flex; gap:.5rem; align-items:center; font-size:.8125rem; font-weight:600; color:#75471B; background:#F5E9D2; padding:.4rem .7rem; border-radius:30px; }
+.wk-ui .wk-payment-badge svg { width:1rem; height:1rem; }
+.wk-ui .wk-payment-benefits { margin:.85rem 0; font-size:.875rem; line-height:1.6; color:#5C4A3E; }
+.wk-ui .wk-payment-steps { display:flex; flex-wrap:wrap; list-style:none; padding:0; margin:1.5rem 0 0; gap:.75rem 1.25rem; }
+.wk-ui .wk-payment-steps li { display:flex; align-items:center; gap:.45rem; font-size:.8125rem; color:#695246; }
+.wk-ui .wk-payment-steps li span { display:grid; place-items:center; width:1.5rem; height:1.5rem; border-radius:50%; background:#EBDDCA; flex-shrink:0; }
+.wk-ui .wk-payment-steps [aria-current] { color:#6B2119; font-weight:600; }
+.wk-ui .wk-payment-steps [aria-current] span { background:#6B2119; color:white; }
+.wk-ui .wk-payment-compare { border-top:1px solid #DCCDBB; padding-top:1rem; }
+.wk-ui .wk-payment-compare > summary { min-height:44px; padding:.5rem 0; font-size:1rem; font-weight:600; cursor:pointer; }
+.wk-ui .wk-payment-reassure { display:flex; align-items:flex-start; gap:.65rem; margin-top:1.5rem; color:#5C4A3E; font-size:.9rem; line-height:1.7; }
+.wk-ui .wk-payment-reassure svg { flex:0 0 1.2rem; margin-top:.2rem; }
+.wk-ui .wk-payment-resume { display:block; width:100%; padding:.75rem; text-decoration:underline; text-underline-offset:3px; font-size:.875rem; color:#6B2119; }
+.wk-ui .wk-buying .up-hero, .wk-ui .wk-buying .up-plan, .wk-ui .wk-buying .up-sum { animation:none; opacity:1; transform:none; }
+@media(max-width:760px) {
+ .wk-ui .wk-buying { grid-template-columns:minmax(0,1fr); gap:1.25rem; }
+ .wk-ui .wk-buying .wk-payment-intro, .wk-ui .wk-buying .up-main, .wk-ui .wk-buying .up-sum { grid-column:1; grid-row:auto; }
+ .wk-ui .wk-buying .up-sum { position:static; padding:1.25rem; }
+ .wk-ui .wk-buying .wk-payment-intro h2 { font-size:1.75rem; line-height:1.2; }
+ .wk-ui .wk-buying .up-sum .up-eye { margin-top:.85rem; }
+ .wk-ui .wk-buying .up-sum .up-pay { margin:.75rem 0; }
+ .wk-ui .wk-buying .up-sum .up-cta { min-height:3.25rem; margin-top:.75rem; font-size:1rem; }
+}
+@media(max-width:760px) {
+ .wk-ui .wk-payment-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; margin-top:1rem; }
+ .wk-ui .wk-payment-steps li { align-items:flex-start; font-size:.75rem; line-height:1.45; }
+ .wk-ui .wk-buying .up-sum { gap:.5rem; }
+ .wk-ui .wk-buying .up-sum .up-pay { margin:.5rem 0; }
+}

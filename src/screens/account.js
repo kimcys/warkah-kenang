@@ -7,7 +7,7 @@ import { getStore } from "../lib/store.js";
 import { packageName } from "../lib/packages.js";
 import { WEDDING_LIMIT, dismissPending, errorMessage, eventStatus, isSignedOut, pendingActivation, readySummary, todayMyt, validateNewEvent, validateNewWedding } from "../lib/account-form.js";
 import { signInView } from "./signin.js";
-import { pendingBanner } from "../lib/billing-view.js";
+import { ownerPaymentNotice } from "../lib/owner-payment.js";
 import { resultView, upgradeView } from "./billing.js";
 import { staffView } from "./staff.js";
 import { editView } from "./edit.js";
@@ -43,7 +43,7 @@ export function account({ go, path = [] }) {
   const page = (...nodes) => {
     if (modern) {
       const content = h("main", { class: "wk-ui wk-account-page" }, ...nodes);
-      const shell = ownerShell({ content, ...context, user: currentUser, go, onSignOut: () => signOut.click(), onLanguageChange: () => languageRefresh() });
+      const shell = ownerShell({ content, ...context, getBilling: api?.getBilling?.bind(api), user: currentUser, go, onSignOut: () => signOut.click(), onLanguageChange: () => languageRefresh() });
       currentShell = shell;
       shell.el.cleanup = () => { shell.cleanup(); nodes.forEach((node) => node?.cleanup?.()); };
       return shell.el;
@@ -156,21 +156,15 @@ export function account({ go, path = [] }) {
         h("button", { class: "hh-link", onclick: (ev) => { dismissPending(localStorage, w.id); ev.currentTarget.closest(".hh-banner").remove(); } }, t("Tutup")));
     };
 
-    /** The unfinished-payment banner, shown on the wedding it belongs to. */
-    const pendingRow = (b) => {
-      const banner = pendingBanner(b?.pendingPayment);
-      return banner ? h("div", { class: "hh-banner info" }, icon("alert"), h("span", { class: "msg" }, banner.text), h("a", { class: "hh-link", href: banner.url }, t("Teruskan"))) : null;
-    };
-
     show(wide(page(
       header(t("Majlis saya"), null, adminButton),
       h("p", { class: "muted pad20" }, t("Pilih majlis untuk membuka dashboard, menyemak kenangan atau mengubah tetapan.")),
       created ? h("p", { class: "banner", role: "status" }, t("Majlis anda telah dicipta. Buka Persediaan untuk menyemak butiran, kelulusan dan kod QR.")) : null,
       notice ? h("p", { class: "muted pad20" }, notice) : null,
       // the notes that belong to a wedding (an unfinished payment, a package waiting to be switched on), then the shelf of its events
-      h("div", { class: "fstack cards" }, ...weddings.flatMap((w) => [pendingRow(billing.get(w.id)), waitingNote(w)]).filter(Boolean)),
+      h("div", { class: "fstack cards" }, ...weddings.flatMap((w) => [waitingNote(w)]).filter(Boolean)),
       ownerEvents({
-        entries, start,
+        entries, start, billing,
         acts: {
           go, ready: (_w, e) => go(eventLinksPath(e.slug)),
           select: (e) => { if (created && e.slug !== entries[start]?.e.slug) view.querySelector(".setup-checklist.compact")?.remove(); history.replaceState(history.state, "", accountEventPath(e.slug)); try { sessionStorage.setItem("kenang-account-event", e.slug); } catch { /* private mode */ } },
@@ -180,7 +174,7 @@ export function account({ go, path = [] }) {
       }),
       created && entries[start] ? setupChecklist({ event: setupEvent(entries[start].w, entries[start].e), settings: entries[start].e.settings, go, compact: true }) : null,
       ...weddings.filter((w) => !(w.events || []).length).map((w) => h("section", { class: "panel incomplete-event" },
-        h("h2", {}, `${displayNames(w.partner1, w.partner2)}`), h("p", {}, t("Butiran pasangan sudah disimpan. Lengkapkan butiran majlis untuk membuka dashboard.")),
+        h("h2", {}, `${displayNames(w.partner1, w.partner2)}`), ownerPaymentNotice(w, billing.get(w.id), go), h("p", {}, t("Butiran pasangan sudah disimpan. Lengkapkan butiran majlis untuk membuka dashboard.")),
         h("button", { type: "button", class: "btn primary", onclick: () => eventForm(w) }, t("Lengkapkan majlis")))),
       weddings.length >= WEDDING_LIMIT
         // a full account is told so here, with a way to ask for more, instead of finding out after filling in the form

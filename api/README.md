@@ -64,6 +64,10 @@ Set with `npx wrangler secret put NAME`. Apply schema changes with `npx wrangler
 Packages and limits live in `../shared/packages.ts` (Percuma and Warkah Premium, RM79). Access days are per event: each event expires that many days after its own date. Changing a package definition does not change entitlements already granted. Only `src/lib/entitlements.ts` writes the entitlements table, and
 no route accepts a package or limit field.
 
+## Local OTP delivery
+
+`EMAIL_MODE=fake` logs codes in the local terminal without sending email. To use the real inbox, remove that setting and add `RESEND_API_KEY`, `EMAIL_FROM="Warkah Kenang <warkah@warkah.com.my>"` and `EMAIL_REPLY_TO=warkah@warkah.com.my` to ignored `.dev.vars`, then restart. Verify the domain in the sending key's Resend team. Production secrets do not automatically load locally. See [email setup](../docs/EMAIL.md) and [live OTP repair](../docs/otp-live-verification.md).
+
 ## Local payments
 
 With `PAYMENT_MODE=fake`, create a checkout, then simulate the provider:
@@ -92,7 +96,7 @@ the wedding date, or the package changes. R2 files that lost their row (a crash 
 Done: health, schema (0001 to 0005), email-code sign-in, weddings, events, entitlements, public config, payments (CHIP), memories API
 (upload, list, moderation, reactions, comments, media, cleanup).
 Deployed to staging at `https://kenang.warkah.com.my`: migrations 0001 to 0006 applied, secrets set, cron registered; see `../docs/HOSTING.md`.
-Sign-in and checkout fail closed there until the Resend and CHIP secrets are set.
+Production OTP delivery was repaired through a secret-only Resend configuration update on 21 November 2026; requests are accepted again. See `../docs/otp-live-verification.md`. Checkout still fails closed when an online provider is not configured.
 The CHIP adapter has **not been run against CHIP**. `npm run chip:check` (with a test key in `.dev.vars`) and the staging procedure in `../docs/CHIP.md` are how to prove it; `npm run test-couple` plants and removes a labelled test couple.
 The app side is `../src/lib/api-store.js` (store interface over these routes) and `../src/lib/router-store.js` (picks the backend per event).
 Verified in a real browser (guest upload, emailed-code sign-in, moderation, reactions, comments, settings) against a local Worker.

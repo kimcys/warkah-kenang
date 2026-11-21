@@ -1,10 +1,20 @@
 # Email (Resend)
 
-Status: **working against the live Resend service, from a verified domain (2026-10-27).** The domain `warkah.com.my` is verified in Resend (DKIM at `resend._domainkey`,
-return-path at `send.`, both published in Cloudflare DNS) and staging sends sign-in codes from `Warkah Kenang <hello@warkah.com.my>` with replies going to the admin's Gmail
-(`EMAIL_FROM` and `EMAIL_REPLY_TO` are secrets on the staging Worker). Resend accepted a sign-in code to a real address. It first went out from Resend's shared test sender
-(`onboarding@resend.dev`) and landed in spam, which is why the domain was verified. Not yet checked: where mail from the verified domain lands for other people's mailboxes, a DMARC
-record (none is published yet), and the daily reminder against live Resend.
+Status (21 November 2026): **production OTP requests are accepted by Resend again** after a secret-only configuration repair. The sender is `Warkah Kenang <warkah@warkah.com.my>` and replies go to `warkah@warkah.com.my`. Real requests through the live login endpoint returned HTTP 200; actual inbox/spam placement still needs recipient confirmation. See [the verification record](otp-live-verification.md).
+
+The sending domain must be verified in the Resend team that owns the sending key. Merely having matching Cloudflare DNS or a Verified domain in another team does not establish access for that key. Existing root MX points to Google and was left intact. Production credentials are Cloudflare secrets, not source files.
+
+## Real email during local onboarding
+
+Local `EMAIL_MODE=fake` prints expiring OTPs to the terminal and does not deliver to an inbox. For actual Resend sending, store these values in ignored `api/.dev.vars` and remove `EMAIL_MODE=fake`:
+
+```dotenv
+RESEND_API_KEY=<your Resend sending key>
+EMAIL_FROM="Warkah Kenang <warkah@warkah.com.my>"
+EMAIL_REPLY_TO=warkah@warkah.com.my
+```
+
+Restart the local API after updating the file. A deployed Worker's secrets are not loaded by local Wrangler automatically. Never prefix the key with `VITE_` or commit it. No fixed OTP or authentication bypass is used.
 
 ## What we send
 
@@ -14,7 +24,7 @@ record (none is published yet), and the daily reminder against live Resend.
 | Expiry reminder | Once per event, when its wall closes within 2 days and it has at least one memory; the daily cron (04:00 Malaysia time) | `src/lib/reminders.ts` |
 
 Both are Malay with an English block. The reminder goes to the wedding's owner, links to the dashboard, and offers an upgrade only on the free
-package (upgrading really does lengthen the wall: memories get a new expiry). CHIP sends its own payment receipt, so we send none.
+package (upgrading really does lengthen the wall: memories get a new expiry). No additional application payment receipt is sent by these templates.
 
 ## How sending behaves (`src/lib/email.ts`)
 
