@@ -16,8 +16,8 @@ export const marketingSamples = () => [
 /** Shared real frame presentation, with concise photo descriptions and responsive crops.
  * Compact marketing surfaces omit repeated event/type chrome; the full viewer keeps it.
  */
-export function marketingCard(memory, { event = marketingSampleEvent(), compact = false, imageOnly = false, viewer = false } = {}) {
-  const card = memoryCard(memory, { event, imageAlt: memory.alt || sitePhoto(memory.slot)?.alt || t("Kenangan contoh") });
+export function marketingCard(memory, { event = marketingSampleEvent(), compact = false, imageOnly = false, viewer = false, mediaOptions = {} } = {}) {
+  const card = memoryCard(memory, { ...mediaOptions, event, imageAlt: memory.alt || sitePhoto(memory.slot)?.alt || t("Kenangan contoh") });
   if (compact) card.el.querySelector(".wk-memory-kind")?.remove();
   if (compact) card.el.querySelector(".wk-memory-identity")?.remove();
   if (imageOnly) for (const cls of [".wk-memory-sender", ".wk-memory-caption", ".wk-memory-info", ".wk-memory-status"]) card.el.querySelector(cls)?.remove();

@@ -1,10 +1,11 @@
+import sampleMedia from "../../shared/marketing-samples.json";
 import { h, icon } from "./dom.js";
 import { t } from "./i18n.js";
 import { sitePhoto } from "./site-photos.js";
 import { marketingCard, marketingSampleEvent } from "./marketing-experience.js";
 import { MARKETING_FORMATS, marketingPreviewState } from "./marketing-demo.js";
 import { openMemoryViewer } from "./memory-viewer.js";
-import { qrDataUrl } from "./qr.js";
+import { qrPlacementShowcase } from "./qr-placement-showcase.js";
 import { marketingMotion } from "./marketing-motion.js";
 
 export function marketingHeading(eyebrow, title, body) {
@@ -17,7 +18,7 @@ export function guestSteps() {
     h("ol", {}, steps.map(([ico, title, text], i) => h("li", {}, h("span", { class: "mk-step-number" }, `0${i+1}`), icon(ico), h("h3", {}, t(title)), h("p", {}, t(text))))));
 }
 
-/** Only real stills and a real strip composition are available. No simulated playback. */
+/** Real owner-supplied samples; presentation only, never submission or publication. */
 export function formatExplorer({ state = marketingPreviewState } = {}) {
   const motion=marketingMotion();
   let disposed = false, generation = 0, card, stripUrl = "", stripPromise, viewer;
@@ -62,30 +63,34 @@ export function formatExplorer({ state = marketingPreviewState } = {}) {
       }
       if(disposed||token!==generation)return;
       card=marketingCard(memory,{event,compact:true});
-      const open=h("button",{type:"button",class:"mk-text-action",onclick:()=>{viewer=openMemoryViewer({list:[memory],sample:true,event,renderCard:m=>marketingCard(m,{event,viewer:true})});}},t("Buka kenangan"));
+      const open=h("button",{type:"button",class:"mk-text-action",onclick:()=>{card?.pause();viewer=openMemoryViewer({list:[memory],sample:true,event,renderCard:m=>marketingCard(m,{event,viewer:true})});}},t("Buka kenangan"));
       preview.replaceChildren(card.el,open);
       if(user)motion.change(preview);
-      note.textContent=t("Contoh · gambar sebenar dan kapsyen ilustrasi.");
+      note.textContent=t(type==="message"?"Contoh · ucapan ilustrasi.":"Contoh · gambar sebenar dan kapsyen ilustrasi.");
     }else{
-      preview.replaceChildren(h("div",{class:"mk-format-empty"},icon(MARKETING_FORMATS.find(([id])=>id===type)[2]),h("p",{},t("Rakaman contoh belum disediakan."))));
-      note.textContent=t("Tiada fail untuk dimainkan. Cuba rakam sendiri dalam demo; kamera dan mikrofon hanya diminta di sana.");capture.hidden=false;
+      const asset=sampleMedia[type],url=file=>`/marketing-samples/${file}`;
+      const memory={id:`format-${type}`,type,sample:true,frame:"none",mediaUrl:url(asset.primary.file),name:"Warkah",message:""};
+      const mediaOptions={preload:"none",poster:asset.poster?url(asset.poster.file):undefined,aspectRatio:asset.width/asset.height,
+        sources:type==="voice"?[asset.primary,asset.fallback].map(a=>({src:url(a.file),type:a.mime})):[]};
+      const sampleEvent={name:t("Contoh Warkah"),settings:{}};
+      card=marketingCard(memory,{event:sampleEvent,compact:true,mediaOptions});
+      const open=h("button",{type:"button",class:"mk-text-action",onclick:()=>{card?.pause();viewer=openMemoryViewer({list:[memory],sample:true,event:sampleEvent,renderCard:m=>marketingCard(m,{event:sampleEvent,viewer:true,mediaOptions})});}},t("Buka kenangan"));
+      preview.replaceChildren(card.el,open);
+      note.textContent=t("Contoh · rakaman sebenar dibekalkan pemilik. Tekan Main untuk memainkan.");capture.hidden=false;
       if(user)motion.change(preview);
+
     }
   }
   const panel=h("div",{class:"mk-format-panel",id:"format-panel",role:"tabpanel"},preview,h("div",{class:"mk-format-copy"},title,description,frameField,note,capture));
   const el=h("section",{class:"wk-ui mk-section mk-formats dwrap",id:"formats","data-sec":"formats"},marketingHeading("Cara anda berkongsi", "Enam cara meninggalkan kenangan."),h("div",{class:"mk-format-tabs",role:"tablist","aria-label":t("Jenis kenangan")},...tabs),panel);
+  const onHidden=()=>{if(document.hidden){card?.pause();viewer?.close();}};
+  document.addEventListener("visibilitychange",onHidden);
+  const observer=typeof IntersectionObserver==="function"?new IntersectionObserver(entries=>{if(!disposed&&!entries[0]?.isIntersecting)card?.pause();}):null;
+  observer?.observe(preview);
   select(state.format,false);
-  return {el,cleanup(){disposed=true;++generation;motion.dispose();card?.dispose();viewer?.close();if(stripUrl)URL.revokeObjectURL(stripUrl);}};
+  return {el,cleanup(){disposed=true;++generation;document.removeEventListener("visibilitychange",onHidden);observer?.disconnect();motion.dispose();card?.dispose();viewer?.close();if(stripUrl)URL.revokeObjectURL(stripUrl);}};
 }
 
 export function coupleBenefits({ go }) {
-  let disposed=false;
-  const url=`${location.origin}/demo?event=suit-dress&welcome`;
-  const qr=h("img",{alt:t("Kod QR untuk demo Suit + Dress"),width:168,height:168});
-  const qrStatus=h("p",{role:"status"},t("Menyediakan kod QR…"));
-  qrDataUrl(url,{size:336}).then(src=>{if(!disposed){qr.src=src;qrStatus.hidden=true;}}).catch(()=>{if(!disposed)qrStatus.textContent=t("Buka pautan demo jika kod QR belum tersedia.");});
-  const benefits=[["check","Semak sebelum dipaparkan","Pilih kelulusan automatik atau semak dahulu. Kiriman peribadi kekal untuk anda sahaja."],["qr","Kongsi QR","Satu pautan untuk tetamu. Reka kad QR dalam papan pemuka anda."],["download","Muat turun kenangan","Simpan gambar asal dan kenangan sebelum tempoh akses berakhir."]];
-  const el=h("section",{class:"wk-ui mk-section mk-benefits dwrap",id:"setup","data-sec":"setup"},marketingHeading("Untuk tuan rumah", "Majlis anda. Anda yang mengawalnya."),h("div",{class:"mk-benefits-grid"},h("div",{class:"mk-benefit-list"},benefits.map(([ico,heading,text])=>h("article",{},icon(ico),h("div",{},h("h3",{},t(heading)),h("p",{},t(text))))),h("a",{class:"mk-text-action",href:"/app",onclick:e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();go("/app");}},t("Cipta majlis percuma")," →")),h("div",{class:"mk-qr-card",id:"qr"},h("p",{class:"mk-eyebrow"},t("Imbas untuk cuba")),qr,qrStatus,h("p",{},"Aiman & Alyana"),h("a",{class:"mk-text-action",href:url,target:"_blank",rel:"noopener"},t("Buka demo yang sama")," ↗"),h("small",{},t("Demo sahaja · disimpan pada peranti anda.")))));
-  return{el,cleanup(){disposed=true;}};
+  return qrPlacementShowcase({go,heading:marketingHeading("Untuk tuan rumah", "Majlis anda. Anda yang mengawalnya.")});
 }
-

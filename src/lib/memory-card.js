@@ -3,7 +3,7 @@ import {cassetteArt} from './cassette-art.js';
 import {wishNote} from './wish-note.js';
 import {clipFilm} from './clip-film.js';
 import { h, icon } from "./dom.js";
-import { t } from "./i18n.js";
+import { t, getLang } from "./i18n.js";
 import { reducedMotion } from "./motion.js";
 import { memoryPresentation } from "./memory-presentation.js";
 
@@ -13,7 +13,7 @@ const names = { photo: "Foto", strip: "Jalur gambar", boomerang: "Boomerang", vi
 /** One presentation, no transport or publication logic. Call dispose on replacement/unmount.
  * Native media controls retain seeking, sound, pause and platform playback support.
  */
-export function memoryCard(memory, { event = {}, size = "full", autoplay = false, active = true, imageAlt } = {}) {
+export function memoryCard(memory, { event = {}, size = "full", autoplay = false, active = true, imageAlt, preload, poster: suppliedPoster, aspectRatio, sources = [] } = {}) {
   let value = { ...memory }, disposed = false, posterUrl = "";
   const p = memoryPresentation(value, event), type = p.type, id = crypto.randomUUID();
   const visual = ["photo", "strip", "video", "boomerang"].includes(type), clip = ["video", "boomerang"].includes(type);
@@ -36,14 +36,14 @@ export function memoryCard(memory, { event = {}, size = "full", autoplay = false
     if (["photo", "strip"].includes(type) && value.thumb) root.append(h("img", { class: "wk-memory-receipt-thumb", src: value.thumb, alt: t("Kenangan") }));
     root.append(h("p", { class: "wk-memory-warning" }, t("Salinan ini hanya mempunyai resit atau gambar kecil. Media penuh tidak tersedia pada peranti ini.")));
   } else if (type === "voice") {
-    if(size==="thumb"){art=cassetteArt({name:value.name,compact:true});root.append(art.el);}else{cassette=cassettePlayer({src:value.mediaUrl||"",name:value.name});media=cassette.media;root.append(cassette.el);}
+    if(size==="thumb"){art=cassetteArt({name:value.name,compact:true});root.append(art.el);}else{cassette=cassettePlayer({src:value.mediaUrl||"",name:value.name,preload:preload??"metadata",sources});media=cassette.media;root.append(cassette.el);}
   } else {
     if (clip) {
-      media = h("video", { src: value.mediaUrl || "", playsinline: true, preload: size === "thumb" ? "metadata" : "auto", loop: type === "boomerang", "aria-label": t(names[type]) });
+      media = h("video", { src: value.mediaUrl || "", playsinline: true, preload: preload ?? (size === "thumb" ? "metadata" : "auto"), poster:suppliedPoster, loop: type === "boomerang", "aria-label": t(names[type]) });
       media.muted = type === "boomerang";
       // Real frame from this clip only. Canvas failure leaves the native first frame, never a sample photo.
       const poster = () => {
-        if (disposed || posterUrl || !media.videoWidth) return;
+        if (disposed || suppliedPoster || posterUrl || !media.videoWidth) return;
         try {
           const canvas = document.createElement("canvas"), ratio = Math.min(1, 640 / media.videoWidth);
           canvas.width = media.videoWidth * ratio; canvas.height = media.videoHeight * ratio;
@@ -62,8 +62,8 @@ export function memoryCard(memory, { event = {}, size = "full", autoplay = false
         const seek = h("input", { type: "range", min: 0, max: 1, step: .01, value: 0, disabled: true, "aria-label": t("Kedudukan main balik"), oninput: e => { media.currentTime = Number(e.target.value); } });
         const clock = n => Number.isFinite(n) ? `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, "0")}` : "—";
         const sync = () => {
-          if(playback.dataset.paused!==String(media.paused)){playback.replaceChildren(icon(media.paused?'play':'pause'),t(media.paused?'Main':'Jeda'));playback.dataset.paused=String(media.paused);}
-          playback.setAttribute("aria-label", `${t(media.paused ? "Main" : "Jeda")} ${t(names[type])}`);
+          if(playback.dataset.paused!==String(media.paused)){playback.replaceChildren(icon(media.paused?'play':'pause'),(media.paused?t('Main'):getLang()==='en'?'Pause':t('Hentikan')));playback.dataset.paused=String(media.paused);}
+          playback.setAttribute("aria-label", `${(media.paused?t('Main'):getLang()==='en'?'Pause':t('Hentikan'))} ${t(names[type])}`);
           sound?.setAttribute("aria-pressed", String(!media.muted));
           time.textContent = `${clock(media.currentTime)} / ${clock(media.duration)}`;
           seek.disabled = !Number.isFinite(media.duration); if (!seek.disabled) { seek.max = media.duration; seek.value = media.currentTime; }
@@ -75,7 +75,7 @@ export function memoryCard(memory, { event = {}, size = "full", autoplay = false
       }
     } else viewport.append(h("img", { src: value.mediaUrl || "", alt: imageAlt ?? (value.message || t("Kenangan")), loading: size === "thumb" ? "lazy" : "eager", draggable: "false" }));
     frame.append(viewport);
-    if(clip)film=clipFilm(frame,viewport,media,{type,compact:size==='thumb'});
+    if(clip){film=clipFilm(frame,viewport,media,{type,compact:size==='thumb'});if(aspectRatio)frame.style.setProperty('--wk-film-ratio',String(aspectRatio));}
     if (p.frame === "custom" && !p.baked) {
       if (p.overlayUrl) viewport.append(h("img", { class: "wk-memory-overlay", src: p.overlayUrl, alt: "", "aria-hidden": "true" }));
       else root.append(h("p", { class: "wk-memory-warning" }, t("Bingkai asal tidak tersedia. Media asal masih boleh dilihat.")));

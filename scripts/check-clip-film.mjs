@@ -30,9 +30,9 @@ try{
   await p.evaluate(()=>{window.__card.dispose();window.__card.media.dispatchEvent(new Event('playing'));});assert.equal(await film.getAttribute('data-film-motion'),'still');
   results.push({width,type,reduced,ratio,realPlayback:true,pauseFreezes:true,disposal:true});
  }
- // Original supplied recording is reference-only: verify native seek/mute without shipping it.
+ // Use the approved compatible sample to verify real native seek/mute; the old reference MOV is not browser-portable.
  await p.emulateMedia({reducedMotion:'no-preference'});await p.setViewportSize({width:320,height:1000});
- await p.evaluate(async()=>{window.__card.dispose();const{memoryCard}=await import('/src/lib/memory-card.js');window.__card=memoryCard({type:'video',name:'Reference playback check',mediaUrl:'/ScreenRecording_11-20-2026%2022-53-27_1.MP4',frame:'none'});document.querySelector('#film-test').replaceChildren(window.__card.el);});
+ await p.evaluate(async()=>{window.__card.dispose();const{memoryCard}=await import('/src/lib/memory-card.js');window.__card=memoryCard({type:'video',name:'Reference playback check',mediaUrl:'/marketing-samples/'+(await (await fetch('/shared/marketing-samples.json')).json()).video.primary.file,frame:'none'});document.querySelector('#film-test').replaceChildren(window.__card.el);});
  await p.waitForFunction(()=>Number.isFinite(window.__card.media.duration));
  await p.locator('.wk-memory-transport input').evaluate(e=>{e.value=2;e.dispatchEvent(new Event('input',{bubbles:true}));});await p.waitForFunction(()=>Math.abs(window.__card.media.currentTime-2)<.2);
  await p.locator('.wk-memory-transport button').nth(1).click();assert(await p.evaluate(()=>window.__card.media.muted));
@@ -41,8 +41,8 @@ try{
  await p.locator('.wk-memory-transport button').first().click();await p.waitForFunction(()=>window.__card.media.currentTime>2.1);
  assert.equal(await p.locator('.wk-clip-film-belt').first().evaluate(e=>getComputedStyle(e).animationName),'none');assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.screenshot({path:out+'/large-text.png',fullPage:true});
  await p.evaluate(()=>{document.documentElement.removeAttribute('data-reduce-motion');document.documentElement.style.fontSize='';document.querySelector('#film-test').style.marginTop='2000px';scrollTo(0,0);});await p.waitForFunction(()=>document.querySelector('.wk-clip-film').dataset.filmMotion==='still');
- results.push({originalReferencePlayback:true,seek:true,mute:true,nativeFallback:true,storedReducedMotion:true,largeText:true,offscreen:true});
+ results.push({approvedSamplePlayback:true,seek:true,mute:true,nativeFallback:true,storedReducedMotion:true,largeText:true,offscreen:true});
  await p.evaluate(async()=>{window.__card.dispose();document.querySelector('#film-test').style.marginTop='';scrollTo(0,0);const{openPlayer}=await import('/src/lib/wall-player.js');window.__slides=openPlayer({list:[{id:'test',type:'boomerang',name:'Test clip',mediaUrl:window.__testClips.landscape}],event:{couple:{first:'A',second:'B'}}});});
  await p.locator('.wpl .wk-clip-film').waitFor();await p.waitForFunction(()=>document.querySelector('.wpl video')?.paused===false);assert.equal(await p.locator('.wpl .wk-memory-transport:visible').count(),0);await p.evaluate(()=>{window.__slideMedia=document.querySelector('.wpl video');window.__slides.close();});assert(await p.evaluate(()=>window.__slideMedia.paused));results.push({explicitSlideshow:true,existingTransportRetained:true,closeDisposes:true});
- assert.deepEqual(errors,[]);await writeFile(out+'/results.json',JSON.stringify({results,syntheticTestClips:true,productionMediaAdded:false,physicalPhones:false},null,2));console.log(JSON.stringify({passed:results.length,out}));await context.close();
+ assert.deepEqual(errors,[]);await writeFile(out+'/results.json',JSON.stringify({results,syntheticTestClips:true,productionMediaAdded:true,physicalPhones:false},null,2));console.log(JSON.stringify({passed:results.length,out}));await context.close();
 }finally{await browser.close();}

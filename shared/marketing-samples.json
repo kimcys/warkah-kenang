@@ -1,0 +1,45 @@
+{
+  "voice": {
+    "duration": 7.0535,
+    "primary": {
+      "file": "voice.2f0961f5becc.m4a",
+      "mime": "audio/mp4",
+      "bytes": 60070
+    },
+    "fallback": {
+      "file": "voice.f1bd6737e27a.opus",
+      "mime": "audio/ogg",
+      "bytes": 17050
+    }
+  },
+  "video": {
+    "duration": 14.998,
+    "width": 540,
+    "height": 960,
+    "primary": {
+      "file": "video.d05c93b95601.mp4",
+      "mime": "video/mp4",
+      "bytes": 1857075
+    },
+    "poster": {
+      "file": "video-poster.3551ecb0c0bd.webp",
+      "mime": "image/webp",
+      "bytes": 126000
+    }
+  },
+  "boomerang": {
+    "duration": 1.933333,
+    "width": 540,
+    "height": 720,
+    "primary": {
+      "file": "boomerang.320e7d7b2a39.mp4",
+      "mime": "video/mp4",
+      "bytes": 250698
+    },
+    "poster": {
+      "file": "boomerang-poster.011ee4dd0691.webp",
+      "mime": "image/webp",
+      "bytes": 61936
+    }
+  }
+}

@@ -1,0 +1,885 @@
+{
+  "scope": "Static review of BM translation keys and matching production source. Not an exhaustive runtime acceptance audit.",
+  "catalogueEntries": 2570,
+  "findings": [
+    {
+      "term": "Nyahsenyap",
+      "suggestion": "Buka bunyi",
+      "priority": "Utama",
+      "catalogueMatches": 1,
+      "examples": [
+        {
+          "text": "Nyahsenyap audio",
+          "locations": [
+            {
+              "file": "src/lib/cassette-player.js",
+              "line": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Nyahpilih",
+      "suggestion": "Batalkan pilihan",
+      "priority": "Utama",
+      "catalogueMatches": 1,
+      "examples": [
+        {
+          "text": "Nyahpilih semua",
+          "locations": [
+            {
+              "file": "src/lib/review.js",
+              "line": 7
+            },
+            {
+              "file": "src/screens/admin.js",
+              "line": 466
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Keterlihatan",
+      "suggestion": "Siapa boleh lihat",
+      "priority": "Utama",
+      "catalogueMatches": 1,
+      "examples": [
+        {
+          "text": "Status ini ialah resit sewaktu kiriman diterima. Pengantin boleh mengubah keterlihatan selepas itu.",
+          "locations": [
+            {
+              "file": "src/lib/upload-recovery.js",
+              "line": 68
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Kedudukan main balik",
+      "suggestion": "Pilih bahagian rakaman",
+      "priority": "Utama",
+      "catalogueMatches": 1,
+      "examples": [
+        {
+          "text": "Kedudukan main balik",
+          "locations": [
+            {
+              "file": "src/lib/cassette-player.js",
+              "line": 10
+            },
+            {
+              "file": "src/lib/memory-card.js",
+              "line": 62
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Kelantangan audio",
+      "suggestion": "Kuat bunyi",
+      "priority": "Utama",
+      "catalogueMatches": 1,
+      "examples": [
+        {
+          "text": "Kelantangan audio",
+          "locations": [
+            {
+              "file": "src/lib/cassette-player.js",
+              "line": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Pemulihan",
+      "suggestion": "Cuba hantar semula / Dapatkan semula kiriman, mengikut tindakan sebenar",
+      "priority": "Utama",
+      "catalogueMatches": 2,
+      "examples": [
+        {
+          "text": "Majlis lama ini tidak menyokong pemulihan resit yang selamat. Cubaan semula automatik dihentikan; semak dengan pengantin sebelum menghantar kiriman baharu.",
+          "locations": [
+            {
+              "file": "src/lib/upload-recovery.js",
+              "line": 53
+            },
+            {
+              "file": "src/screens/create.js",
+              "line": 738
+            }
+          ]
+        },
+        {
+          "text": "Cara pemulihan berfungsi",
+          "locations": [
+            {
+              "file": "src/lib/upload-recovery.js",
+              "line": 51
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Palet",
+      "suggestion": "Pilihan warna",
+      "priority": "Utama",
+      "catalogueMatches": 6,
+      "examples": [
+        {
+          "text": "Pilih satu palet atau gunakan warna sendiri. Lihat hasilnya di pratonton.",
+          "locations": [
+            {
+              "file": "src/screens/edit.js",
+              "line": 297
+            }
+          ]
+        },
+        {
+          "text": "Warna sedia ada dikekalkan. Pilih palet baharu hanya jika anda mahu menukarnya.",
+          "locations": [
+            {
+              "file": "src/screens/edit.js",
+              "line": 146
+            }
+          ]
+        },
+        {
+          "text": "Lagi palet warna",
+          "locations": []
+        },
+        {
+          "text": "Semua palet mengekalkan kertas krim putih pada halaman tetamu.",
+          "locations": [
+            {
+              "file": "src/screens/edit.js",
+              "line": 150
+            }
+          ]
+        },
+        {
+          "text": "Palet warna",
+          "locations": [
+            {
+              "file": "src/lib/marketing-occasions.js",
+              "line": 84
+            }
+          ]
+        },
+        {
+          "text": "Pilih palet atau laraskan empat warna",
+          "locations": [
+            {
+              "file": "src/screens/studio.js",
+              "line": 135
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Legasi",
+      "suggestion": "Versi lama",
+      "priority": "Utama",
+      "catalogueMatches": 4,
+      "examples": [
+        {
+          "text": "Urus majlis legasi yang disimpan di Firebase. Pakej akaun API diaktifkan melalui alat Aktifkan pakej.",
+          "locations": [
+            {
+              "file": "src/screens/studio.js",
+              "line": 48
+            }
+          ]
+        },
+        {
+          "text": "Studio legasi: nama penuh diperlukan, pautan sedia ada kekal, kod boleh diedit. Data ini tidak menggunakan had tiga kiriman percuma API.",
+          "locations": [
+            {
+              "file": "src/screens/studio.js",
+              "line": 152
+            }
+          ]
+        },
+        {
+          "text": "Studio Firebase legasi. Senarai dan perubahan ini menggunakan kebenaran Firebase. Simpan dan padam tidak mempunyai sejarah audit e-mel yang sama seperti pengaktifan API.",
+          "locations": [
+            {
+              "file": "src/lib/staff-shell.js",
+              "line": 12
+            }
+          ]
+        },
+        {
+          "text": "Huruf kecil, nombor dan sengkang. Studio mengekalkan had medan 40 aksara dan senarai nama simpanan legasi.",
+          "locations": [
+            {
+              "file": "src/screens/studio.js",
+              "line": 130
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Respons",
+      "suggestion": "Maklumat yang diterima",
+      "priority": "Utama",
+      "catalogueMatches": 1,
+      "examples": [
+        {
+          "text": "Tarikh, akses dinding dan pembersihan: tidak diketahui dalam respons ini.",
+          "locations": [
+            {
+              "file": "src/screens/staff.js",
+              "line": 55
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Diterbitkan",
+      "suggestion": "Dipaparkan kepada tetamu, hanya jika status sebenar membenarkannya",
+      "priority": "Utama",
+      "catalogueMatches": 4,
+      "examples": [
+        {
+          "text": "Kiriman baharu dihentikan. Kenangan yang sudah diterbitkan masih boleh dilihat sepanjang tempoh akses.",
+          "locations": [
+            {
+              "file": "src/screens/admin.js",
+              "line": 952
+            }
+          ]
+        },
+        {
+          "text": "Mesej ini tidak menukar status kiriman. Tetamu masih melihat sama ada kiriman menunggu, peribadi atau diterbitkan.",
+          "locations": [
+            {
+              "file": "src/screens/admin.js",
+              "line": 1034
+            }
+          ]
+        },
+        {
+          "text": "Diterbitkan selepas muat naik berjaya. Buang melalui Semakan.",
+          "locations": [
+            {
+              "file": "src/screens/admin.js",
+              "line": 652
+            }
+          ]
+        },
+        {
+          "text": "Belum disahkan diterima. Kiriman ini tidak dianggap telah diterbitkan.",
+          "locations": [
+            {
+              "file": "src/lib/upload-recovery.js",
+              "line": 69
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Diserahkan",
+      "suggestion": "Diberikan / disimpan untuk, ikut maksud asal",
+      "priority": "Utama",
+      "catalogueMatches": 1,
+      "examples": [
+        {
+          "text": "Terima kasih kerana meraikan kami. Semua kenangan telah diserahkan kepada {names}.",
+          "locations": []
+        }
+      ]
+    },
+    {
+      "term": "Resit",
+      "suggestion": "Bukti kiriman diterima, hanya bagi resit kiriman; kekalkan resit bayaran dan reka bentuk resit",
+      "priority": "Konteks",
+      "catalogueMatches": 15,
+      "examples": [
+        {
+          "text": "Penghantar selepas resit diterima.",
+          "locations": [
+            {
+              "file": "src/screens/admin.js",
+              "line": 650
+            }
+          ]
+        },
+        {
+          "text": "Tempoh dinding telah tamat. Anda masih boleh menyemak resit atau memuat turun salinan pada peranti ini; kiriman baharu tidak dibuka.",
+          "locations": [
+            {
+              "file": "src/screens/create.js",
+              "line": 139
+            }
+          ]
+        },
+        {
+          "text": "Resit: untuk pengantin sahaja",
+          "locations": [
+            {
+              "file": "src/screens/wall.js",
+              "line": 154
+            }
+          ]
+        },
+        {
+          "text": "Resit: menunggu kelulusan",
+          "locations": [
+            {
+              "file": "src/screens/wall.js",
+              "line": 154
+            }
+          ]
+        },
+        {
+          "text": "Majlis lama ini tidak menyokong pemulihan resit yang selamat. Cubaan semula automatik dihentikan; semak dengan pengantin sebelum menghantar kiriman baharu.",
+          "locations": [
+            {
+              "file": "src/lib/upload-recovery.js",
+              "line": 53
+            },
+            {
+              "file": "src/screens/create.js",
+              "line": 738
+            }
+          ]
+        },
+        {
+          "text": "Status ini ialah resit sewaktu kiriman diterima. Pengantin boleh mengubah keterlihatan selepas itu.",
+          "locations": [
+            {
+              "file": "src/lib/upload-recovery.js",
+              "line": 68
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Peranti",
+      "suggestion": "Telefon atau komputer; jangan anggap semua pengguna menggunakan telefon",
+      "priority": "Konteks",
+      "catalogueMatches": 30,
+      "examples": [
+        {
+          "text": "Demo tanpa pendaftaran disimpan pada peranti ini sahaja. Majlis percuma ialah majlis sebenar dengan semua ciri, tetapi terhad kepada {n} kiriman keseluruhan dan akses {days} hari selepas majlis.",
+          "locations": [
+            {
+              "file": "src/screens/marketing.js",
+              "line": 110
+            }
+          ]
+        },
+        {
+          "text": "Demo ialah contoh pada peranti ini sahaja. Majlis percuma sebenar turut mempunyai semua ciri, dengan had kiriman dan tempoh akses.",
+          "locations": [
+            {
+              "file": "src/screens/marketing.js",
+              "line": 161
+            }
+          ]
+        },
+        {
+          "text": "Majlis percuma: semua ciri, {n} kiriman keseluruhan dan akses {days} hari selepas majlis. Demo tanpa pendaftaran disimpan pada peranti ini sahaja.",
+          "locations": []
+        },
+        {
+          "text": "Kemajuan ini disimpan dalam pelayar pada peranti ini sahaja dan tidak disegerakkan ke peranti lain. Membuka halaman tidak bermakna langkah sudah diuji.",
+          "locations": [
+            {
+              "file": "src/lib/setup-checklist.js",
+              "line": 49
+            }
+          ]
+        },
+        {
+          "text": "Kiriman ujian demo hanya disimpan dalam pelayar ini. Tetamu pada peranti lain tidak dapat melihatnya.",
+          "locations": [
+            {
+              "file": "src/lib/setup-checklist.js",
+              "line": 65
+            },
+            {
+              "file": "src/screens/create.js",
+              "line": 125
+            }
+          ]
+        },
+        {
+          "text": "Demo tidak memerlukan pendaftaran dan semua kiriman, reaksi serta komen disimpan dalam pelayar pada peranti ini sahaja. Majlis percuma ialah majlis sebenar dalam akaun anda, dengan had pakej percuma. Mencuba demo tidak membuka ciri berbayar pada majlis percuma.",
+          "locations": []
+        }
+      ]
+    },
+    {
+      "term": "Storan",
+      "suggestion": "Ruang simpanan",
+      "priority": "Konteks",
+      "catalogueMatches": 3,
+      "examples": [
+        {
+          "text": "Kemajuan belum disimpan. Storan pelayar tidak tersedia atau penuh. Cuba lagi selepas membenarkan storan.",
+          "locations": [
+            {
+              "file": "src/lib/setup-checklist.js",
+              "line": 15
+            }
+          ]
+        },
+        {
+          "text": "Cubaan semula automatik berjalan apabila halaman hantar majlis ini terbuka dan talian pulih, dengan semakan setiap 20 saat. Had masa cubaan semula ialah 24 jam. Selepas itu, salinan kekal sehingga anda membuangnya atau storan pelayar dipadam.",
+          "locations": [
+            {
+              "file": "src/lib/upload-recovery.js",
+              "line": 51
+            }
+          ]
+        },
+        {
+          "text": "Storan pelayar tidak tersedia atau penuh. Kiriman baharu mungkin tidak dapat dipulihkan selepas halaman ditutup.",
+          "locations": [
+            {
+              "file": "src/lib/upload-recovery.js",
+              "line": 54
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Disegerakkan",
+      "suggestion": "Dikemas kini bersama pada telefon atau komputer lain; jangan janjikan ciri yang tiada",
+      "priority": "Konteks",
+      "catalogueMatches": 1,
+      "examples": [
+        {
+          "text": "Kemajuan ini disimpan dalam pelayar pada peranti ini sahaja dan tidak disegerakkan ke peranti lain. Membuka halaman tidak bermakna langkah sudah diuji.",
+          "locations": [
+            {
+              "file": "src/lib/setup-checklist.js",
+              "line": 49
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Giliran paparan",
+      "suggestion": "Susunan kenangan yang akan dipaparkan",
+      "priority": "Konteks",
+      "catalogueMatches": 1,
+      "examples": [
+        {
+          "text": "Sertakan kiriman teks dalam giliran paparan.",
+          "locations": [
+            {
+              "file": "src/screens/admin.js",
+              "line": 728
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Pratonton",
+      "suggestion": "Lihat dulu / Lihat paparan",
+      "priority": "Pilihan gaya",
+      "catalogueMatches": 25,
+      "examples": [
+        {
+          "text": "Simpan dahulu, kemudian muat semula skrin yang sudah dibuka. Pratonton dibuka dalam tab baharu; tekan Mula pada TV atau projektor.",
+          "locations": []
+        },
+        {
+          "text": "Pratonton mesej",
+          "locations": [
+            {
+              "file": "src/screens/admin.js",
+              "line": 1033
+            }
+          ]
+        },
+        {
+          "text": "Pilih satu palet atau gunakan warna sendiri. Lihat hasilnya di pratonton.",
+          "locations": [
+            {
+              "file": "src/screens/edit.js",
+              "line": 297
+            }
+          ]
+        },
+        {
+          "text": "Pratonton skrin majlis",
+          "locations": [
+            {
+              "file": "src/lib/shelf.js",
+              "line": 62
+            },
+            {
+              "file": "src/screens/admin.js",
+              "line": 264
+            }
+          ]
+        },
+        {
+          "text": "Buka pratonton dalam tab baharu",
+          "locations": [
+            {
+              "file": "src/screens/edit.js",
+              "line": 197
+            }
+          ]
+        },
+        {
+          "text": "Pratonton belum dibuka. Uji susun atur dan tempoh pada skrin yang akan digunakan.",
+          "locations": [
+            {
+              "file": "src/lib/setup-checklist.js",
+              "line": 80
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Pelayar",
+      "suggestion": "Browser (contohnya Chrome atau Safari) pada sebutan pertama, jika kata pinjaman dibenarkan",
+      "priority": "Pilihan gaya",
+      "catalogueMatches": 35,
+      "examples": [
+        {
+          "text": "Kawalan video pelayar",
+          "locations": [
+            {
+              "file": "src/lib/memory-card.js",
+              "line": 73
+            }
+          ]
+        },
+        {
+          "text": "Gunakan kawalan video pelayar untuk skrin penuh.",
+          "locations": [
+            {
+              "file": "src/lib/memory-card.js",
+              "line": 72
+            }
+          ]
+        },
+        {
+          "text": "Audio tidak dapat dimainkan. Cuba lagi atau gunakan kawalan pelayar.",
+          "locations": [
+            {
+              "file": "src/lib/cassette-player.js",
+              "line": 2
+            }
+          ]
+        },
+        {
+          "text": "Kawalan audio pelayar",
+          "locations": [
+            {
+              "file": "src/lib/cassette-player.js",
+              "line": 12
+            }
+          ]
+        },
+        {
+          "text": "Gunakan pautan video atau senarai main YouTube. Pelayar mungkin memerlukan sentuhan untuk memainkan audio.",
+          "locations": [
+            {
+              "file": "src/screens/admin.js",
+              "line": 721
+            }
+          ]
+        },
+        {
+          "text": "Mod demo: perubahan disimpan dalam pelayar ini sahaja.",
+          "locations": [
+            {
+              "file": "src/screens/admin.js",
+              "line": 1073
+            },
+            {
+              "file": "src/screens/memory-card-review.js",
+              "line": 13
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Swafoto",
+      "suggestion": "Selfie, jika kata pinjaman dibenarkan",
+      "priority": "Pilihan gaya",
+      "catalogueMatches": 4,
+      "examples": [
+        {
+          "text": "Tunjuk 3 langkah (Imbas, Swafoto, Hantar)",
+          "locations": [
+            {
+              "file": "src/screens/standee.js",
+              "line": 103
+            }
+          ]
+        },
+        {
+          "text": "Ambil swafoto",
+          "locations": [
+            {
+              "file": "src/lib/frame-list.js",
+              "line": 9
+            },
+            {
+              "file": "src/screens/create.js",
+              "line": 156
+            }
+          ]
+        },
+        {
+          "text": "Swafoto",
+          "locations": [
+            {
+              "file": "src/screens/create.js",
+              "line": 199
+            },
+            {
+              "file": "src/screens/standee.js",
+              "line": 40
+            }
+          ]
+        },
+        {
+          "text": "Swafoto berbingkai",
+          "locations": []
+        }
+      ]
+    },
+    {
+      "term": "Pemasa",
+      "suggestion": "Kira detik sebelum gambar diambil, untuk kawalan kamera sahaja",
+      "priority": "Pilihan gaya",
+      "catalogueMatches": 2,
+      "examples": [
+        {
+          "text": "Rapatkan semua dalam bingkai. Pemasa {n} saat untuk kumpulan.",
+          "locations": []
+        },
+        {
+          "text": "Pemasa",
+          "locations": [
+            {
+              "file": "src/lib/capture-workspace.js",
+              "line": 75
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Kapsyen",
+      "suggestion": "Pesanan tambahan / Teks gambar, ikut konteks; jangan ubah teks pengguna",
+      "priority": "Pilihan gaya",
+      "catalogueMatches": 30,
+      "examples": [
+        {
+          "text": "Skrin majlis memainkan kenangan secara automatik. Galeri tetamu kekal manual, dengan kapsyen, reaksi dan komen.",
+          "locations": [
+            {
+              "file": "src/screens/admin.js",
+              "line": 742
+            }
+          ]
+        },
+        {
+          "text": "Gambar tidak dapat ditambah. Kapsyen anda dikekalkan; cuba pilih gambar semula.",
+          "locations": []
+        },
+        {
+          "text": "Kiriman ujian diterima. Buka gambar, baca kapsyen dan sahkan semakan anda.",
+          "locations": [
+            {
+              "file": "src/lib/setup-checklist.js",
+              "line": 37
+            }
+          ]
+        },
+        {
+          "text": "Kiriman ini tiada kapsyen. Hantar gambar ujian dengan kapsyen; kiriman lama tidak dipadam secara automatik.",
+          "locations": [
+            {
+              "file": "src/lib/setup-checklist.js",
+              "line": 38
+            }
+          ]
+        },
+        {
+          "text": "Hantar satu gambar ujian dengan kapsyen melalui aliran tetamu biasa. Kandungan contoh tidak dikira.",
+          "locations": [
+            {
+              "file": "src/lib/setup-checklist.js",
+              "line": 39
+            }
+          ]
+        },
+        {
+          "text": "Lihat gambar dan kapsyen ujian",
+          "locations": [
+            {
+              "file": "src/lib/setup-checklist.js",
+              "line": 43
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Nisbah",
+      "suggestion": "Contoh saiz seperti 1000 × 1250; kekalkan nisbah teknikal dalam panduan cetak",
+      "priority": "Konteks",
+      "catalogueMatches": 2,
+      "examples": [
+        {
+          "text": "Saiz mesti nisbah 4:5, lebar 600 hingga 2500 piksel (cth. 1000 × 1250).",
+          "locations": [
+            {
+              "file": "src/screens/admin.js",
+              "line": 793
+            }
+          ]
+        },
+        {
+          "text": "Muat naik PNG lutsinar 1000 × 1250 piksel (nisbah 4:5), maksimum 1.5 MB. Bahagian tengah mesti lutsinar.",
+          "locations": [
+            {
+              "file": "src/screens/admin.js",
+              "line": 805
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "term": "Susun atur",
+      "suggestion": "Susunan gambar / Susunan paparan",
+      "priority": "Pilihan gaya",
+      "catalogueMatches": 11,
+      "examples": [
+        {
+          "text": "Susun atur pada TV atau projektor",
+          "locations": [
+            {
+              "file": "src/screens/admin.js",
+              "line": 725
+            }
+          ]
+        },
+        {
+          "text": "Pratonton belum dibuka. Uji susun atur dan tempoh pada skrin yang akan digunakan.",
+          "locations": [
+            {
+              "file": "src/lib/setup-checklist.js",
+              "line": 80
+            }
+          ]
+        },
+        {
+          "text": "Susun atur",
+          "locations": [
+            {
+              "file": "src/lib/capture-workspace.js",
+              "line": 75
+            },
+            {
+              "file": "src/lib/marketing-experience.js",
+              "line": 97
+            },
+            {
+              "file": "src/lib/strip-editor.js",
+              "line": 83
+            },
+            {
+              "file": "src/screens/admin.js",
+              "line": 651
+            },
+            {
+              "file": "src/screens/create.js",
+              "line": 240
+            }
+          ]
+        },
+        {
+          "text": "Susun atur, tempo dan muzik paparan automatik.",
+          "locations": [
+            {
+              "file": "src/screens/admin.js",
+              "line": 651
+            }
+          ]
+        },
+        {
+          "text": "Tayangan automatik di TV atau projektor. Pengantin memilih susun atur dan tempoh setiap kenangan di dashboard.",
+          "locations": []
+        },
+        {
+          "text": "Pilih susun atur jalur, dari 1 hingga 6 gambar.",
+          "locations": []
+        }
+      ]
+    },
+    {
+      "term": "Pengesahan",
+      "suggestion": "Sahkan / Semakan, bergantung pada tindakan",
+      "priority": "Konteks",
+      "catalogueMatches": 4,
+      "examples": [
+        {
+          "text": "Medan dan pengesahan",
+          "locations": [
+            {
+              "file": "src/screens/foundation.js",
+              "line": 42
+            }
+          ]
+        },
+        {
+          "text": "Tiada mesej tambahan. Pengesahan kiriman biasa masih dipaparkan.",
+          "locations": [
+            {
+              "file": "src/screens/admin.js",
+              "line": 1027
+            }
+          ]
+        },
+        {
+          "text": "Disimpan serta-merta. Menutup muat naik meminta pengesahan.",
+          "locations": [
+            {
+              "file": "src/screens/admin.js",
+              "line": 647
+            }
+          ]
+        },
+        {
+          "text": "Status berdasarkan tarikh dan tamat akses tersimpan. Ia bukan pengesahan pembayaran, suis kiriman atau bahawa fail masih disimpan. Status pembersihan tidak direkodkan di sini.",
+          "locations": [
+            {
+              "file": "src/screens/studio.js",
+              "line": 61
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "status": "Implemented context-specific everyday BM copy in 163 exact-key overrides. Hentikan now displays Henti; Audio dihentikan displays Audio berhenti. English and user values preserved."
+}

@@ -1,9 +1,11 @@
 // Two languages for guests: Bahasa Malaysia (the source text in the code) and English. t("Malay text") returns the
-// English version when the guest picked English; a missing translation falls back to the Malay text, so nothing breaks.
+// English version when the guest picked English. Reviewed everyday BM copy is applied to exact source keys before user values.
+// Missing translations fall back to the source text.
 // Placeholders: t("Gambar {n} / {m} diambil", { n: 1, m: 3 }). The couple's pages (dashboard, studio) stay in Malay.
 import { kindInfo } from "../../shared/event-kinds.ts";
 import { h } from "./dom.js";
 import EN from "./i18n-en.js";
+import MS from "./i18n-ms-plain.js";
 
 const KEY = "kenang-lang";
 let lang = "ms";
@@ -18,7 +20,7 @@ export function setLang(next) {
 }
 
 export function t(ms, vars) {
-  let text = (lang === "en" && EN[ms]) || ms;
+  let text = lang === "en" ? (EN[ms] || ms) : (Object.hasOwn(MS, ms) ? MS[ms] : ms);
   if (hostWords) text = hostWords(text); // before the values go in, so a name someone typed is never rewritten
   if (vars) for (const [k, v] of Object.entries(vars)) text = text.replaceAll(`{${k}}`, v);
   return text;

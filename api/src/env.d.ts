@@ -1,6 +1,7 @@
 declare namespace Cloudflare {
   interface Env {
     DB: D1Database;
+    ASSETS?: Fetcher;
     MEDIA: R2Bucket;
     PUBLIC_ORIGIN: string;
     /** WhatsApp number (digits, with country code) couples contact to upgrade while online payment is off. */

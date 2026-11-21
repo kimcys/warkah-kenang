@@ -1,3 +1,4 @@
+import { marketingSampleRoutes } from "./routes/marketing-samples";
 import { Hono } from "hono";
 import { senderFromEnv, type EmailSender } from "./lib/email";
 import { providerFromEnv, type PaymentProvider } from "./lib/payments";
@@ -59,6 +60,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
   app.route("/api", publicRoutes);
   app.route("/media", mediaRoutes);
   app.route("/site", siteRoutes);
+  app.route("/marketing-samples", marketingSampleRoutes);
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));
   app.onError((err, c) => {

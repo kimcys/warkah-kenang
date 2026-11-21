@@ -36,8 +36,9 @@ crons = ["0 20 * * *"]
 # like the Firebase rewrite did; only /api, /media and /site (the website's photos in R2) run the Worker's code first.
 [assets]
 directory = "../dist"
+binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*", "/media/*", "/site/*"]
+run_worker_first = ["/api/*", "/media/*", "/site/*", "/marketing-samples/*"]
 
 [observability]
 enabled = true
