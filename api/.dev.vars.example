@@ -4,3 +4,11 @@ EMAIL_MODE=fake
 PAYMENT_MODE=fake
 # Where the payment provider sends the couple back to, and calls back. The fake provider ignores it; set it to your local address to follow the redirects.
 # PUBLIC_ORIGIN=http://localhost:8787
+
+# For actual local OTP delivery, remove EMAIL_MODE=fake above and set:
+# RESEND_API_KEY=your-resend-sending-key
+# EMAIL_FROM="Warkah Kenang <warkah@warkah.com.my>"
+# EMAIL_REPLY_TO=warkah@warkah.com.my
+# Verify warkah.com.my in the same Resend team that owns the key.
+# Production Worker secrets do not automatically load into local Wrangler.
+# Never commit actual keys or prefix them with VITE_.

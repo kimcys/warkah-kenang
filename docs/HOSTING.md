@@ -34,7 +34,7 @@ and others are reserved (`shared/slugs.ts`). If you add a top-level folder under
 
 ## Live at kenang.warkah.com.my (2026-11-15)
 
-The app is deployed at **https://kenang.warkah.com.my** (Cloudflare account of the project owner, Worker `warkah-kenang-api`; remote migrations up to 0014 applied). The zone `warkah.com.my` is on that account with its nameservers set at Exabytes. Resend sends from `Warkah <hello@warkah.com.my>` (`EMAIL_FROM` secret; the domain's DKIM and `send` records are verified). The earlier addresses `kenang.aimanhakimcy.com` and the bare `warkah.com.my` are not routed to the app.
+The app is deployed at **https://kenang.warkah.com.my** (Cloudflare account of the project owner, Worker `warkah-kenang-api`; remote migrations up to 0014 applied). The zone `warkah.com.my` is on that account with its nameservers set at Exabytes. Resend sends from `Warkah Kenang <warkah@warkah.com.my>` with replies to `warkah@warkah.com.my` after the 21 November 2026 secret-only OTP repair. See [verification](otp-live-verification.md). The earlier addresses `kenang.aimanhakimcy.com` and the bare `warkah.com.my` are not routed to the app.
 
 ## Staging
 

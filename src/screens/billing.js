@@ -6,7 +6,7 @@ import { play } from "../lib/sound.js";
 import { t } from "../lib/i18n.js";
 import { packageName } from "../lib/packages.js";
 import { planLines, isSignedOut, rememberPending } from "../lib/account-form.js";
-import { billingPlan, POLL, checkoutError, formatPhone, isHttpUrl, offerLines, offerPrice, orderOutcome, pendingBanner, upgradeNote, upgradeRequestMessage, whatsappUrl } from "../lib/billing-view.js";
+import { billingPlan, POLL, checkoutError, formatPhone, isHttpUrl, offerLines, offerPrice, orderOutcome, upgradeNote, upgradeRequestMessage, whatsappUrl } from "../lib/billing-view.js";
 
 // The upgrade screen (/app/upgrade/<weddingId>) and the page the payment provider sends the couple back to
 // (/app/billing/success|failed?order=<id>). Both run inside the account page (account.js), which passes its helpers in `ctx`.
@@ -99,55 +99,69 @@ export async function upgradeView(ctx, weddingId) {
     }));
   };
 
+  const pending = billing.pendingPayment?.status === "pending" ? billing.pendingPayment : null;
   const summary = (offer) => {
     const price = offerPrice(offer); const err = h("p", { class: "err center", role: "alert" });
     const messageField = h("textarea", { class: "wk-input wk-upgrade-message", readonly: true, rows: 5, "aria-label": t("Mesej WhatsApp dalam Bahasa Malaysia") }, msgFor(offer));
+    const payLabel=()=>t("Bayar {amount}",{amount:price.pay});
     let cta;
-    if (manual) {
+    if (pending?.id && !manual) {
+      cta = h("button", { type: "button", class: "btn primary up-cta", onclick: () => go(`/app/billing/success?order=${encodeURIComponent(pending.id)}`) }, icon("clock"), t("Semak status bayaran"));
+    } else if (manual) {
       const href = whatsapp ? whatsappUrl(whatsapp, msgFor(offer)) : "";
       cta = href ? h("a", { class: "btn primary up-cta", href, target: "_blank", rel: "noopener", onclick: () => { rememberPending(localStorage, weddingId, offer.package); api.requestUpgrade?.(weddingId, offer.package); } }, icon("whatsapp"), t("Naik taraf melalui WhatsApp"))
                  : h("p", { class: "muted center" }, t("Hubungi Warkah untuk naik taraf."));
     } else {
-      cta = h("button", { class: "btn primary up-cta" }, icon("lock"), t("Pilih {label}", { label: offer.label }));
+      cta = h("button", { type:"button", class: "btn primary up-cta" }, icon("lock"), payLabel());
       cta.addEventListener("click", async () => {
         err.textContent = ""; cta.disabled = true; cta.lastChild.textContent = t("Membuka halaman pembayaran…");
-        try { const started = await api.startCheckout(weddingId, offer.package); pay(started.checkoutUrl); } catch (e) {
+        try { const started = await api.startCheckout(weddingId, offer.package); if(!active())return;pay(started.checkoutUrl); } catch (e) {
+          if (!active()) return;
           if (isSignedOut(e)) return signIn();
-          console.error(e); err.textContent = checkoutError(e); cta.disabled = false; cta.lastChild.textContent = t("Pilih {label}", { label: offer.label });
+          console.error(e); err.textContent = checkoutError(e); cta.disabled = false; cta.lastChild.textContent = payLabel();
         }
       });
     }
     return h("aside", { class: "up-sum", "aria-live": "polite" },
-      h("p", { class: "up-eye" }, t("Ringkasan naik taraf")),
+      h("span", { class: "wk-payment-badge" }, icon(pending ? "clock" : "lock"), t(pending ? "Bayaran belum disahkan" : "Premium belum aktif")),
+      h("p", { class: "up-eye" }, t("Ringkasan bayaran")),
       h("strong", { class: "up-sn" }, offer.label),
       h("div", { class: "up-pay" }, h("span", {}, t("Anda bayar")), h("b", {}, price.pay)),
       planOf(offer).compareAtRM ? h("p",{class:"up-note"},t("Harga rujukan RM{n}",{n:planOf(offer).compareAtRM})):null,
       price.isDifference ? h("p", { class: "up-note" }, t("Anda hanya membayar beza harga daripada pakej semasa.")) : null,
       h("p", { class: "up-note" }, t("Bayar sekali, tiada langganan.")),
+      pending ? h("p", { class: "up-note" }, t("Anda sudah membuka pembayaran. Semak status dahulu; tidak perlu buat pesanan baharu.")) : null,
       cta, err,
+      !manual?h("p",{class:"up-note"},t("Pakej diaktifkan selepas bayaran disahkan.")):null,
+      h("p", { class: "wk-payment-benefits" }, t("Tanpa had kiriman pakej · {days} hari selepas majlis", { days: planOf(offer).days })),
+      pending && isHttpUrl(pending.checkoutUrl) && !manual ? h("button", { type: "button", class: "wk-payment-resume", onclick: () => pay(pending.checkoutUrl) }, t("Teruskan pesanan sedia ada")) : null,
       manual && whatsapp ? h("button", { type: "button", class: "up-copy", onclick: () => copyMsg(msgFor(offer), messageField) }, icon("copy"), t("Salin mesej")) : null,
       manual ? messageField : null,
       manual ? h("ol", { class: "up-steps" },
         h("li", {}, h("span", {}, "1"), t("Hantar mesej WhatsApp")), h("li", {}, h("span", {}, "2"), t("Bayar melalui pindahan bank")), h("li", {}, h("span", {}, "3"), t("Kami aktifkan pakej anda"))) : null);
   };
 
-  const banner = pendingBanner(billing.pendingPayment);
   function draw() {
     const offer = offers.find((o) => o.package === chosen);
-    const pick = null;
     stage.replaceChildren(
+      h("section", { class: "up-hero wk-payment-intro" },
+        h("p", { class: "up-eye" }, names || t("Majlis anda")),
+        h("p", {}, t("Majlis ini masih dalam pakej Percuma. Bayar sekali untuk lebih ruang dan masa.")),
+        h("ol", { class: "wk-payment-steps", "aria-label": t("Langkah pembayaran") },
+          ...[t("Semak pakej"), t(manual ? "Hubungi Warkah" : "Bayar secara dalam talian"), t("Premium aktif")].map((label, i) => h("li", { "aria-current": i === 0 ? "step" : null }, h("span", {}, String(i + 1)), label)))),
+      offer ? summary(offer) : null,
       h("div", { class: "up-main" },
-        h("section", { class: "up-hero" }, h("p", { class: "up-eye" }, names || t("Majlis anda")), h("h2", {}, t("Pilih pakej anda")), h("p", {}, t("Naik taraf mengekalkan pautan, kod QR dan kenangan yang masih disimpan.")), journey()),
-        banner ? h("section", { class: "up-banner" }, h("p", {}, banner.text), h("button", { class: "btn light", onclick: () => { try { pay(banner.url); } catch (e) { console.error(e); } } }, t("Teruskan pembayaran"))) : null,
         manual && offers.length ? h("p", { class: "up-info" }, icon("whatsapp"), t("Pembayaran dalam talian belum dibuka. Untuk naik taraf, hubungi kami di WhatsApp{phone}. Kami akan mengaktifkan pakej anda selepas pembayaran diterima.", { phone: formatPhone(whatsapp) ? ` (${formatPhone(whatsapp)})` : "" })) : null,
-        pick,
-        h("div", { class: "up-plans", role: "group", "aria-label": t("Pakej") }, PRICING.map(p => { const o = offers.find(o => o.package === p.id); return o ? planCard(o) : h("button", { type: "button", class: "up-plan unavailable", disabled: true }, h("strong", {}, p.name), h("span", {}, p.id === cur.id ? t("Pakej semasa") : t("Bukan tawaran naik taraf"))); })),
-        h("h3", { class: "up-h" }, t("Apa yang berubah")), offer ? unlock(offer) : null),
-      offer ? summary(offer) : null);
+        h("details", { class: "wk-payment-compare", open: matchMedia("(min-width: 761px)").matches },
+          h("summary", {}, t("Bandingkan Percuma dan Premium")),
+          journey(),
+          h("div", { class: "up-plans", role: "group", "aria-label": t("Pakej") }, PRICING.map(p => { const o = offers.find(o => o.package === p.id); return o ? planCard(o) : h("div", { class: "up-plan unavailable" }, h("strong", {}, p.name), h("span", {}, p.id === cur.id ? t("Pakej semasa") : t("Bukan tawaran naik taraf"))); })),
+          h("h3", { class: "up-h" }, t("Apa yang berubah")), offer ? unlock(offer) : null),
+        h("p", { class: "wk-payment-reassure" }, icon("check"), t("Pautan, kod QR dan kenangan yang masih disimpan kekal."))));
   }
   if (offers.length) draw();
   show(wide(page(
-    header(t("Naik taraf pakej"), back),
+    header(t(offers.length ? "Bayaran Premium" : "Pakej anda"), back),
     offers.length ? stage : h("section", { class: "up-hero" }, h("p", { class: "up-eye" }, names), h("h2", {}, packageName(billing.entitlement?.package)), h("p", { class: "muted" }, t(cur.id==="penuh"?"Pakej Dua Majlis sedia ada dikekalkan. Kedua-dua majlis dan akses anda tidak berubah.":"Anda sudah menggunakan Premium. Tiada naik taraf diperlukan.")), items(planLines(billing.entitlement))))));
 }
 
@@ -196,7 +210,7 @@ export async function resultView(ctx, kind, orderId) {
     }
     if (outcome.state === "unfinished") {
       return show(page(header(title),
-        h("section", { class: "panel wk-payment-result" }, h("h2", { class: "serif" }, t("Pembayaran belum selesai")), h("p", { class: "muted" }, t("Anda belum dicaj. Anda boleh meneruskan pembayaran yang sama."))),
+        h("section", { class: "panel wk-payment-result" }, h("h2", { class: "serif" }, t("Pembayaran belum selesai")), h("p", { class: "muted" }, t("Bayaran belum disahkan. Anda boleh menyemak atau meneruskan pesanan yang sama."))),
         h("div", { class: "fstack" },
           outcome.url ? h("button", { class: "btn primary", onclick: () => { try { pay(outcome.url); } catch (e) { console.error(e); } } }, t("Teruskan pembayaran")) : null,
           h("button", { class: "btn light", onclick: retry }, t("Pilih pakej semula")),
