@@ -28,12 +28,12 @@ export function stripModel(draft,max=6) {
       if(ids&& (ids.length!==Math.min(n,filled.length)||new Set(ids).size!==ids.length||ids.some(id=>!filled.some(s=>s.id===id))))throw new Error('invalid_selection');
       change(()=>{
         if(n>=edit.slots.length){while(edit.slots.length<n)edit.slots.push(null);}
-        else {const chosen=ids?filled.filter(s=>ids.includes(s.id)):filled;edit.aside.push(...filled.filter(s=>!chosen.includes(s)));edit.slots=Array.from({length:n},(_,i)=>chosen[i]||null);}
+        else {const chosen=ids?filled.filter(s=>ids.includes(s.id)):filled;edit.slots=Array.from({length:n},(_,i)=>chosen[i]||null);}
       });return true;
     },
     set(key,value){if(!['frame','stripLayout','look','onPhoto'].includes(key))throw new Error('invalid_field');change(()=>{draft[key]=value;});},
-    replace(index,url){if(index<0||index>=edit.slots.length||!url)throw new Error('invalid_cell');change(()=>{if(edit.slots[index])edit.aside.push(edit.slots[index]);edit.slots[index]={id:crypto.randomUUID(),url};});},
-    remove(index){if(!edit.slots[index])return;change(()=>{edit.aside.push(edit.slots[index]);edit.slots[index]=null;});},
+    replace(index,url){if(index<0||index>=edit.slots.length||!url)throw new Error('invalid_cell');change(()=>{edit.slots[index]={id:crypto.randomUUID(),url};});},
+    remove(index){if(!edit.slots[index])return;change(()=>{edit.slots[index]=null;});},
     move(index,delta){const next=index+delta;if(index<0||next<0||index>=edit.slots.length||next>=edit.slots.length)return;change(()=>{[edit.slots[index],edit.slots[next]]=[edit.slots[next],edit.slots[index]];});},
     putBack(id){const shot=edit.aside.find(s=>s.id===id);if(!shot)return false;const empty=edit.slots.indexOf(null);if(empty<0&&edit.slots.length>=max)return false;change(()=>{edit.aside=edit.aside.filter(s=>s.id!==id);if(empty>=0)edit.slots[empty]=shot;else edit.slots.push(shot);});return true;},
     removeAside(id){if(edit.aside.some(s=>s.id===id))change(()=>{edit.aside=edit.aside.filter(s=>s.id!==id);});},

@@ -113,6 +113,39 @@ async function publicMemory(c: { env: Cloudflare.Env; get: (k: "now") => number 
   return memory ? { ctx, memory } : null;
 }
 
+/** A guest's own memory: the clientId the phone made up for that send is the proof of ownership (it is never listed on the wall). */
+const OwnSchema = v.strictObject({ clientId: v.pipe(v.string(), v.regex(/^[A-Za-z0-9-]{8,64}$/)), name: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(LIMITS.name))), message: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(LIMITS.message))) });
+async function ownMemory(c: { env: Cloudflare.Env; get: (k: "now") => number; req: { param: (k: string) => string } }, clientId: string) {
+  const ctx = await contextBySlug(c.env.DB, c.req.param("slug"));
+  if (!ctx) return null;
+  if (windowState(ctx, c.get("now")).expired) return "expired" as const;
+  const row = await c.env.DB.prepare("SELECT * FROM memories WHERE id = ? AND event_id = ? AND client_id = ? AND source != 'couple'").bind(c.req.param("id"), ctx.event.id, clientId).first<MemoryRow>();
+  return row ? { ctx, row } : null;
+}
+
+guestMemoryRoutes.delete("/e/:slug/memories/:id", async (c) => {
+  const body = await readJson(c, v.strictObject({ clientId: OwnSchema.entries.clientId }));
+  if (!body) return c.json({ error: "invalid_input" }, 400);
+  const found = await ownMemory(c, body.clientId);
+  if (found === "expired") return c.json({ error: "expired" }, 410);
+  if (!found) return c.json({ error: "not_found" }, 404);
+  await c.env.DB.prepare("DELETE FROM memories WHERE id = ?").bind(found.row.id).run(); // reactions and comments go with it
+  if (found.row.media_key) await c.env.MEDIA.delete(found.row.media_key).catch((e) => console.error("media delete failed", e));
+  return c.json({ ok: true });
+});
+
+guestMemoryRoutes.patch("/e/:slug/memories/:id", async (c) => {
+  const body = await readJson(c, OwnSchema);
+  if (!body) return c.json({ error: "invalid_input" }, 400);
+  const found = await ownMemory(c, body.clientId);
+  if (found === "expired") return c.json({ error: "expired" }, 410);
+  if (!found) return c.json({ error: "not_found" }, 404);
+  const name = body.name ?? found.row.name, message = body.message ?? found.row.message;
+  if (found.row.type === "message" && !message) return c.json({ error: "invalid_input" }, 400);
+  await c.env.DB.prepare("UPDATE memories SET name = ?, message = ? WHERE id = ?").bind(name, message, found.row.id).run();
+  return c.json({ ok: true, name, message });
+});
+
 const ReactionSchema = v.strictObject({ deviceId: DEVICE, emoji: v.nullable(v.picklist(REACTIONS)) });
 
 // One reaction per device per memory. `emoji: null` takes it back. (The app decides whether a tap adds, switches or removes.)

@@ -107,3 +107,17 @@ html[data-reduce-motion] .wk-ui .wk-review-desk .wk-review-preview {transform:no
 .wk-ui.wk-capture .wk-capture-shutter[data-kind=next] :is(svg, .ico) { position: absolute; inset: 0; margin: auto; width: 28px; height: 28px; color: #1E1412; }
 .wk-ui.wk-capture .wk-capture-shutter[data-kind=record] .wk-capture-core { background: #E5484D; }
 .wk-ui.wk-capture .wk-capture-shutter[data-kind=stop] .wk-capture-core { background: #E5484D; }
+
+/* Strip editor: the actions for the chosen photo are one compact toolbar (icon over a short word), like a phone camera app,
+   and the page leaves room under its last button for the browser's bottom bar. */
+body .wk-ui.wk-strip-editor .wk-strip-cell-actions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); flex-wrap: nowrap; gap: 2px; padding: 6px; margin: 4px 0 12px; background: #fff; border: 1px solid #EADFCF; border-radius: 18px; box-shadow: 0 8px 18px -16px rgb(43 27 24 / .6); }
+body .wk-ui.wk-strip-editor .wk-strip-cell-actions .wk-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; height: auto; padding: 8px 2px; border: 0; border-radius: 12px; background: none; box-shadow: none; color: #3E2C26; font-size: .7rem; font-weight: 600; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+body .wk-ui.wk-strip-editor .wk-strip-cell-actions .wk-btn :is(svg, .ico) { width: 22px; height: 22px; }
+body .wk-ui.wk-strip-editor .wk-strip-cell-actions .wk-btn:hover:not(:disabled) { background: #F6EEE2; }
+body .wk-ui.wk-strip-editor .wk-strip-cell-actions .wk-btn:disabled { opacity: .35; }
+body .wk-ui.wk-strip-editor .wk-strip-cell-actions .wk-btn:last-child:not([data-dir]):not([data-focus]) { color: #A33A2F; }
+.wk-ui.wk-strip-editor { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.wk-ui.wk-memory-review-page, .wk-ui.wk-recovery-panel:last-child { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+#app > .page.flow { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+body .wk-ui.wk-strip-editor .wk-strip-cell-actions .wk-btn { overflow-wrap: normal; word-break: normal; hyphens: none; font-size: .68rem; }
+body .wk-ui.wk-strip-editor .wk-strip-cell-actions [data-dir=prev] :is(svg, .ico) { transform: scaleX(-1); }

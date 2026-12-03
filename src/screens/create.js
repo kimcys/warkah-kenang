@@ -158,7 +158,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     const live = null;
     let lastView = capacityView(null);
     // The demo looks like a real event to a first-time guest: it has no "submissions on this device" section.
-    const panel = slug === "demo" ? null : recoveryPanel({ slug, retry: (entry) => deliver(entry, true), supported: recoverySupported, onCopy: editNewCopy, event, showEmpty: new URLSearchParams(location.search).has("recovery") });
+    const panel = slug === "demo" ? null : recoveryPanel({ slug, retry: (entry) => deliver(entry, true), supported: recoverySupported, onCopy: editNewCopy, event, showEmpty: false, pendingOnly: true });
     if (panel) queued.append(panel);
     const main = h("div", { class: "ch-main" });
     const listLabel = h("p", { class: "ch-label" });
@@ -209,7 +209,6 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     }));
     drawList();
     paint(lastView);
-    if (new URLSearchParams(location.search).has("recovery")) requestAnimationFrame(() => queued.scrollIntoView({ block: "start" }));
     flushOutbox();
     const hero = h("div", { class: "ch-hero" },
       h("span", { class: "ch-seal" }, h("img", { src: "/brand/seal.webp", alt: "", width: 56, height: 56 }), h("i", { class: "ch-ring", "aria-hidden": "true" })),
@@ -450,13 +449,13 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     });
     const failure = problemBanner(state.sendError);
     state.sendError = null;
-    const send = h("button", { class: "btn primary", disabled: true }, icon("send"), t("Semak kenangan"));
+    const send = h("button", { class: "btn primary", disabled: true }, icon("send"), t("Hantar"));
     const hint = h("p", { class: "hh-hint", hidden: true });
     const check = () => {
       const ok = name.value.trim();
-      send.disabled = !ok || pendingDraws > 0 || !state.blob;
+      send.disabled = !ok || pendingDraws > 0 || !state.blob || !consent.ok();
       hint.textContent = !name.value.trim() ? t("Taip nama anda untuk menghantar") : consent.hint;
-      hint.hidden = Boolean(ok);
+      hint.hidden = Boolean(ok) && consent.ok();
     };
     name.addEventListener("input", () => { state.name = name.value;photoCard?.update({name:state.name}); check(); });
     msg.addEventListener("input", check);
@@ -465,7 +464,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       send.disabled = true;
       state.name = name.value.trim(); state.message = msg.value.trim(); state.captions = "";
       try { localStorage.setItem("kenang-name", state.name); } catch { /* private mode */ }
-      reviewMemory(frameStep);
+      consent.commit(); begin(consent.record(), frameStep);
     };
     send.addEventListener("click", failure?.primary ? () => failure.primary.run() : doSend);
     if (failure?.primary) { send.replaceChildren(failure.primary.ico ? icon(failure.primary.ico) : "", failure.primary.label); send.disabled = false; }
@@ -483,7 +482,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
           h("small", { id: captionHelpId }, t("Kapsyen ini dipaparkan bersama gambar anda di dinding kenangan.")))),
       state.prompt ? h("p", { class: "prompt-note" }, h("b", {}, t("Cabaran")), state.prompt) : null,
       failure?.node || null,
-      h("div", { class: "hh-bottom" }, send, hint, failure?.secondary ? h("button", { type: "button", class: "hh-link", onclick: failure.secondary.run }, failure.secondary.label) : null)
+      h("div", { class: "hh-bottom" }, consent.top, send, consent.line, hint, failure?.secondary ? h("button", { type: "button", class: "hh-link", onclick: failure.secondary.run }, failure.secondary.label) : null)
     );
     drawEpoch = epoch;
     disposePreview = () => { photoCard?.dispose();if (url) URL.revokeObjectURL(url); };

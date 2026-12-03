@@ -193,6 +193,14 @@ export function createDemoStore() {
       const db = await openDb();
       await tx(db, "readwrite", (os) => os.delete(id));
       urls.delete(id);
+    },
+    async removeOwnMemory(slug, id) { return this.removeMemory(slug, id); },
+    async editOwnMemory(slug, id, clientId, patch) {
+      const db = await openDb();
+      const m = await new Promise((resolve, reject) => { const req = db.transaction(STORE).objectStore(STORE).get(id); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
+      if (!m || m.slug !== slug) throw new Error("not_found");
+      await tx(db, "readwrite", (os) => os.put({ ...m, ...patch }));
+      return { ok: true, ...patch };
     }
   };
 }

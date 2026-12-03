@@ -245,6 +245,9 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
       }
     },
     async removeMemory(slug, id) { await api(`/api/events/${await ownerEventId(slug)}/memories/${enc(id)}`, { method: "DELETE" }); },
+    /** A guest's own memory: the clientId of that send proves it is theirs. */
+    async removeOwnMemory(slug, id, clientId) { await api(`/api/e/${enc(slug)}/memories/${enc(id)}`, { method: "DELETE", json: { clientId } }); },
+    async editOwnMemory(slug, id, clientId, patch) { return api(`/api/e/${enc(slug)}/memories/${enc(id)}`, { method: "PATCH", json: { clientId, ...patch } }); },
 
     /* ----- reactions: one per device (tapping the same one again takes it back) ----- */
     async react(slug, id, emoji = DEFAULT_REACTION) {

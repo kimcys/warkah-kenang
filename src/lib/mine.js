@@ -34,7 +34,16 @@ export function mergeMine(items, mine) {
   const ids = new Set(mine.map((e) => e.id));
   const live = new Set(items.map((m) => m.id));
   return {
-    items: items.map((m) => (ids.has(m.id) ? { ...m, mine: true } : m)),
+    items: items.map((m) => (ids.has(m.id) ? { ...m, mine: true, clientId: mine.find((e) => e.id === m.id)?.clientId } : m)),
     waiting: mine.filter((e) => !live.has(e.id))
   };
+}
+
+/** Takes a memory off this phone's own list (the guest deleted it). */
+export function forgetMine(storage, slug, id, now = Date.now()) {
+  try { storage?.setItem(key(slug), JSON.stringify(readAll(storage, slug, now).filter((e) => e.id !== id))); } catch { /* storage unavailable */ }
+}
+/** Keeps this phone's copy of a memory in step after the guest edited it. */
+export function updateMine(storage, slug, id, patch, now = Date.now()) {
+  try { storage?.setItem(key(slug), JSON.stringify(readAll(storage, slug, now).map((e) => (e.id === id ? { ...e, ...patch } : e)))); } catch { /* storage unavailable */ }
 }

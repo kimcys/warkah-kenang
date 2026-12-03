@@ -40,3 +40,35 @@
  }
 }
 #app:has(> .wk-ui.wk-review-page), #app:has(> .wk-ui.wk-result-page) { max-width:none; padding:0; background:#FBF7F0; box-shadow:none; }
+
+/* "Kiriman pada telefon atau komputer ini": a paper card, one tidy row per memory, one clear action, quiet links for the rest */
+.wk-ui.wk-recovery-panel { margin: 18px 0; padding: 26px 24px 10px; background: #FDFAF4; border: 1px solid #E6D8C4; border-radius: 22px; box-shadow: 0 18px 34px -26px rgb(107 33 25 / .55), inset 0 0 0 4px #FDFAF4, inset 0 0 0 5px #EFE3D0; }
+.wk-ui.wk-recovery-panel .recovery-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.wk-ui.wk-recovery-panel .recovery-badge { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #F3E4DF; color: #6B2119; }
+.wk-ui.wk-recovery-panel .recovery-badge svg { width: 22px; height: 22px; }
+.wk-ui.wk-recovery-panel .recovery-eyebrow { margin: 0; font: 600 .68rem/1.3 var(--f-body, sans-serif); letter-spacing: .16em; text-transform: uppercase; color: #B98A3E; }
+.wk-ui.wk-recovery-panel h2 { margin: 2px 0 0; font: 500 1.4rem/1.2 var(--f-display, serif); color: #6B2119; }
+.wk-ui.wk-recovery-panel .recovery-lead { margin: 6px 0 4px; font-size: .88rem; line-height: 1.55; color: #5F4B42; }
+.wk-ui.wk-recovery-panel .recovery-how { margin: 4px 0 6px; font-size: .84rem; color: #5F4B42; }
+.wk-ui.wk-recovery-panel .recovery-how summary { min-height: 40px; display: flex; align-items: center; gap: 6px; cursor: pointer; color: #6B2119; font-weight: 600; list-style-position: inside; }
+.wk-ui.wk-recovery-panel .recovery-how p { margin: 6px 0; line-height: 1.55; }
+.wk-ui.wk-recovery-panel .recovery-item { margin: 12px 0; padding: 14px; background: #fff; border: 1px solid #EADFCF; border-top: 1px solid #EADFCF; border-radius: 16px; box-shadow: 0 6px 14px -12px rgb(43 27 24 / .5); }
+.wk-ui.wk-recovery-panel .recovery-row { display: flex; align-items: center; gap: 14px; }
+.wk-ui.wk-recovery-panel .recovery-thumb { flex: none; display: grid; place-items: center; width: 64px; height: 78px; border-radius: 4px; background: #F3E9DA; color: #8A6F5E; }
+.wk-ui.wk-recovery-panel .recovery-thumb.has-img { padding: 5px 5px 14px; background: #fff; border: 1px solid #E6DCCB; box-shadow: 0 6px 12px -8px rgb(43 27 24 / .6); transform: rotate(-2deg); }
+.wk-ui.wk-recovery-panel .recovery-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wk-ui.wk-recovery-panel .recovery-thumb svg { width: 26px; height: 26px; }
+.wk-ui.wk-recovery-panel .recovery-info { min-width: 0; display: grid; gap: 6px; justify-items: start; }
+.wk-ui.wk-recovery-panel .recovery-item h3 { margin: 0; font: 600 1.15rem/1.2 var(--f-display, serif); color: #2B1B18; }
+.wk-ui.wk-recovery-panel .recovery-status { margin: 0; max-width: 100%; min-height: 24px; height: auto; padding: 3px 10px; white-space: normal; font-size: .76rem; font-weight: 700; }
+.wk-ui.wk-recovery-panel .recovery-excerpt { margin: 0; font: italic 400 .88rem/1.45 var(--f-display, serif); color: #5F4B42; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wk-ui.wk-recovery-panel .recovery-note { margin: 10px 0 0; font-size: .8rem; line-height: 1.5; color: #7A655A; }
+.wk-ui.wk-recovery-panel .recovery-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.wk-ui.wk-recovery-panel .recovery-actions .btn { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 999px; }
+.wk-ui.wk-recovery-panel .recovery-more { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #E3D4BF; }
+.wk-ui.wk-recovery-panel .recovery-link { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0; border: 0; background: none; font: 600 .82rem/1.2 var(--f-body, sans-serif); color: #6B2119; cursor: pointer; }
+.wk-ui.wk-recovery-panel .recovery-link svg { width: 16px; height: 16px; }
+.wk-ui.wk-recovery-panel .recovery-link.danger { color: #A33A2F; margin-left: auto; }
+.wk-ui.wk-recovery-panel .recovery-link:disabled { opacity: .5; }
+.wk-ui.wk-recovery-panel .recovery-link:focus-visible { outline: 2px solid #6B2119; outline-offset: 2px; border-radius: 6px; }
+.wk-ui.wk-recovery-panel .recovery-error { padding: 10px 14px; border-radius: 12px; background: #F3E4DF; color: #6B2119; }
