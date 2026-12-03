@@ -8,6 +8,7 @@ import "./styles/wish-note.css";
 import "./styles/cassette-player.css";
 import "./styles/clip-film.css";
 import "./styles/qr-placement-showcase.css";
+import "./styles/guest-prints-cta.css";
 import { loadEvent, applyTheme, resetTheme } from "./lib/events.js";
 import { play } from "./lib/sound.js";
 import { h } from "./lib/dom.js";

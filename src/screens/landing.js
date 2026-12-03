@@ -66,13 +66,13 @@ export function landing({ event, slug, go, rerender }) {
   const tag = event.hashtag ? h("p", { class: "gl-tag gl-tag-plain" }, event.hashtag) : null;
 
   const primary = closed
-    ? h("button", { class: "btn primary", onclick: () => go(`/${slug}/wall`) }, icon("images"), t("Lihat dinding kenangan"))
-    : h("button", { class: "btn primary", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Cipta kenangan"));
+    ? h("button", { class: "btn primary gl-start", onclick: () => go(`/${slug}/wall`) }, icon("images"), t("Lihat dinding kenangan"))
+    : h("button", { class: "btn primary gl-start", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Cipta kenangan"));
   const body = h("div", { class: `gl-body${classic ? " pending" : ""}`, inert: classic ? true : null },
     event.memoryCap != null ? h("p", { class: "gl-browse-note" }, t("Majlis percuma · had {n} kiriman keseluruhan untuk semua tetamu, bukan setiap tetamu.", { n: event.memoryCap })) : null,
     primary,
     recoveryLink({ slug, go }),
-    closed ? null : h("a", { class: "btn primary gl-browse", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, icon("images"), t("Lihat kenangan tetamu")),
+    closed ? null : h("a", { class: "btn gl-browse gl-secondary", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, icon("images"), t("Lihat kenangan tetamu")),
     closed ? h("div", { class: "gl-note" }, icon("lock"), h("span", {}, uploadsNotice(event)?.text || "")) : null,
     earlyNote(event) ? h("div", { class: "gl-note" }, icon("clock"), h("span", {}, earlyNote(event))) : null,
     recent,

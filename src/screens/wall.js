@@ -24,6 +24,7 @@ import { quizFor } from "../lib/quiz.js";
 import { readMine, mergeMine, forgetMine, updateMine } from "../lib/mine.js";
 import { openPlayer } from "../lib/wall-player.js";
 import { openMemoryViewer } from "../lib/memory-viewer.js";
+import { byline } from "../lib/guest-print.js";
 import { quizCard } from "../lib/quiz-card.js";
 import { uploadsNotice, earlyNote } from "../lib/uploads-notice.js";
 
@@ -271,7 +272,7 @@ function lineTile(m, i, { fresh, lift }) {
   const label = m.waiting ? ownReceipt(m) : (m.name || t("Tetamu"));
   const tile = h("button", { type: "button", class: `pr line${m.mine ? " mine" : ""}${m.waiting ? " waiting" : ""}${fresh ? " fresh" : ""}${m.type === "message" ? " plain" : m.type === "voice" ? " audio-note" : ""}`, style: `--tilt:${TILTS[i % TILTS.length]}deg;--sd:${(-((i * 0.7) % 3.4)).toFixed(2)}s`,
     "aria-label": `${label}${m.waiting ? "" : `, ${subOf(m)}`}`, onclick: () => lift(i) },
-    h("i", { class: "peg", "aria-hidden": "true" }), lineMedia(m), m.type !== "message" && m.message ? h("span", { class: "memory-caption preview" }, m.message) : null, h("span", { class: "pr-name" }, m.waiting ? t("Kiriman anda") : `${m.name || t("Tetamu")}`));
+    h("i", { class: "peg", "aria-hidden": "true" }), lineMedia(m), h("span", { class: "pr-note" }, m.type !== "message" && m.message ? h("span", { class: "pr-cap" }, m.message) : null, byline(m, m.waiting ? t("Kiriman anda") : m.name || t("Tetamu"))));
   return tile;
 }
 
