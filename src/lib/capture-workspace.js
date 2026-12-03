@@ -29,7 +29,10 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
   const feedback=flowFeedback(root);
   const video = h('video', { autoplay: true, muted: true, playsinline: true, 'aria-label': t('Pratonton kamera') }); video.muted = true;
   const liveCell = h('div', { class: 'wk-capture-live-cell' }, video);
-  const gridCells = h('div', { class: 'wk-capture-grid-cells', 'aria-hidden': 'true' });
+  const gridCells = h('div', { class: 'wk-capture-grid-cells' });
+  // A tap on a taken photo in the strip picks it; the picked photo shows a delete button, and the next shot fills its place.
+  let pickedCell = null;
+  const removeCell = i => interrupt(async () => { const model = stripModel(current(), maxStrip); model.remove(i); pickedCell = null; state.photos = model.draft.photos; save(); paint(); });
   const photo = h('img', { alt: t('Gambar dalam draf'), hidden: true });
   const overlay = h('div', { class: 'wk-capture-overlay', 'aria-hidden': 'true' });
   const pills = h('div', { class: 'wk-capture-pills' });
@@ -119,8 +122,9 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     if (dialog || disposed) return Promise.resolve('continue');
     return new Promise(resolve => {
       let answer = 'continue';
-      const actions = choices.map(([key,label]) => button(label, () => { answer=key; dialog.close(key); }));
+      const actions = choices.map(([key,label]) => { const b = button(label, () => { answer=key; dialog.close(key); }); b.classList.add(key === 'continue' ? 'wk-ask-safe' : 'wk-ask-risk'); return b; });
       dialog = uiDialog({ title:t(title), alert:true, actions, onClose:() => { const old=dialog; dialog=null; old?.el.remove(); resolve(answer); } });
+      dialog.el.classList.add('wk-capture-ask');
       dialog.open({ initialFocus:actions[0] });
     });
   }
@@ -229,8 +233,16 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     const place=c=>`left:${c.x*100}%;top:${c.y*100}%;width:${c.w*100}%;height:${c.h*100}%;transform:rotate(${c.angle}rad)`;
     liveCell.style.cssText=grid&&active>=0?place(grid.cells[active]):'';
     liveCell.hidden=(mode==='strip'&&active<0)||(mode==='photo'&&Boolean(last));
-    if(grid)gridCells.replaceChildren(...grid.cells.map((cell,i)=>h('div',{class:'wk-capture-grid-cell'+(i===active?' active':''),style:place(cell),'data-cell':i},slots[i]&&i!==active?h('img',{src:slots[i].url,alt:''}):h('span',{},t('Gambar {i}',{i:i+1})))));else gridCells.replaceChildren();
-    tray.replaceChildren(...slots.map((shot,i)=>h('span',{class:'wk-capture-shot'+(i===active?' active':''),'data-shot-id':shot?.id||'','aria-label':t('Gambar {i}',{i:i+1})},shot?h('img',{src:shot.url,alt:''}):String(i+1))));tray.hidden=mode!=='strip';fitGrid();
+    if(mode!=='strip'||!slots[pickedCell])pickedCell=null;
+    if(grid)gridCells.replaceChildren(...grid.cells.map((cell,i)=>{
+      const shot=slots[i]&&i!==active?slots[i]:null;
+      if(!shot)return h('div',{class:'wk-capture-grid-cell'+(i===active?' active':''),style:place(cell),'data-cell':i,'aria-hidden':'true'},h('span',{},t('Gambar {i}',{i:i+1})));
+      const picked=pickedCell===i;
+      return h('div',{class:'wk-capture-grid-cell has'+(picked?' picked':''),style:place(cell),'data-cell':i},
+        h('button',{type:'button',class:'wk-capture-cell-pick','aria-pressed':String(picked),'aria-label':t('Gambar {i}',{i:i+1}),disabled:busy,onclick:()=>{pickedCell=picked?null:i;paint();}},h('img',{src:shot.url,alt:''})),
+        picked?h('button',{type:'button',class:'wk-capture-cell-delete','aria-label':t('Padam gambar {i}',{i:i+1}),onclick:()=>removeCell(i)},icon('trash'),h('span',{},t('Padam'))):null);
+    }));else gridCells.replaceChildren();
+    tray.replaceChildren(...slots.map((shot,i)=>h(shot?'button':'span',{type:shot?'button':null,onclick:shot?()=>{pickedCell=pickedCell===i?null:i;paint();}:null,class:'wk-capture-shot'+(i===active?' active':'')+(i===pickedCell?' picked':''),'data-shot-id':shot?.id||'','aria-label':t('Gambar {i}',{i:i+1})},shot?h('img',{src:shot.url,alt:''}):String(i+1))));tray.hidden=mode!=='strip';fitGrid();
 
     stageLabel.textContent=`${mode==='strip'&&active>=0?t('Gambar {i} / {n}',{i:active+1,n:state.stripCount}):t(labels[mode])}${mode==='strip'?` · ${t(FRAME_NAMES[state.frame]||'Tiada')}`:''}`;
     timerPill.hidden=!state.timer;timerPill.lastChild.textContent=`${state.timer}s`;if(stage!=='recording')shutter.style.removeProperty('--p');

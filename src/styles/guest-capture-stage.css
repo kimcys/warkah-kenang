@@ -123,3 +123,37 @@
 /* The mode readout sits at the top of the viewfinder, clear of the shutter and the buttons at the bottom. */
 .wk-ui.wk-capture .wk-capture-pills { top: 12px; bottom: auto; left: 12px; right: 70px; justify-content: flex-start; }
 .wk-ui.wk-capture:not([data-mode=strip]) .wk-capture-pills .wk-capture-tag:not(.wk-capture-timer) { display: none; }
+
+/* Camera questions (discard, unfinished recording): a Warkah bottom sheet on phones, a centred card on wider screens */
+.wk-ui.wk-dialog.wk-capture-ask { position: fixed; inset: auto 0 0 0; box-sizing: border-box; width: 100%; max-width: 480px; max-height: none; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 18px; padding: 14px 20px calc(20px + env(safe-area-inset-bottom)); border: 0; border-radius: 24px 24px 0 0;
+  background: #FBF6EE; color: #2B1B18; box-shadow: 0 -18px 40px -18px rgb(0 0 0 / .55); animation: wk-ask-up .32s cubic-bezier(.2,.8,.2,1); }
+.wk-ui.wk-dialog.wk-capture-ask::before { content: ""; align-self: center; width: 40px; height: 4px; border-radius: 2px; background: #DCCDB8; }
+.wk-ui.wk-dialog.wk-capture-ask::backdrop { background: rgb(20 14 12 / .6); }
+.wk-ui.wk-dialog.wk-capture-ask .wk-dialog-head { display: block; }
+.wk-ui.wk-dialog.wk-capture-ask .wk-dialog-head > button { display: none; } /* the safe choice below closes it, as do Esc and Back */
+.wk-ui.wk-dialog.wk-capture-ask .wk-dialog-title { margin: 0; text-align: center; font: 500 1.5rem/1.2 var(--f-display, serif); color: #2B1B18; overflow-wrap: normal; }
+.wk-ui.wk-dialog.wk-capture-ask .wk-dialog-actions { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.wk-ui.wk-dialog.wk-capture-ask .wk-dialog-actions > .wk-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin: 0; padding: 12px 16px;
+  border-radius: 14px; font: 500 1rem var(--f-body, sans-serif); white-space: normal; text-align: center; box-shadow: none; }
+.wk-ui.wk-dialog.wk-capture-ask .wk-ask-risk { order: 1; background: transparent; color: #9B2C20; border: 1.5px solid #E4D3C2; }
+.wk-ui.wk-dialog.wk-capture-ask .wk-ask-safe { order: 2; background: #6B2119; color: #FBF6EE; border: 1.5px solid #6B2119; }
+.wk-ui.wk-dialog.wk-capture-ask .wk-dialog-actions > .wk-btn:focus-visible { outline: 3px solid #B98A3E; outline-offset: 2px; }
+@media (min-width: 600px) { .wk-ui.wk-dialog.wk-capture-ask { inset: 0; margin: auto; height: max-content; max-width: 400px; border-radius: 20px; padding: 24px; } .wk-ui.wk-dialog.wk-capture-ask::before { display: none; } }
+@keyframes wk-ask-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .wk-ui.wk-dialog.wk-capture-ask { animation: none; } }
+html[data-reduce-motion] .wk-ui.wk-dialog.wk-capture-ask { animation: none; }
+
+/* Strip: tap a taken photo to pick it, then delete it; the next shot fills its place */
+.wk-ui.wk-capture .wk-capture-grid-cell.has { padding: 0; }
+.wk-ui.wk-capture .wk-capture-cell-pick { display: block; width: 100%; height: 100%; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wk-ui.wk-capture .wk-capture-cell-pick img { display: block; width: 100%; height: 100%; object-fit: cover; transition: filter .2s ease; }
+.wk-ui.wk-capture .wk-capture-grid-cell.picked { z-index: 2; }
+.wk-ui.wk-capture .wk-capture-grid-cell.picked::after { content: ""; position: absolute; inset: 0; border: 3px solid #E4C382; pointer-events: none; }
+.wk-ui.wk-capture .wk-capture-grid-cell.picked img { filter: brightness(.55); }
+.wk-ui.wk-capture .wk-capture-cell-delete { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #FBF6EE; color: #9B2C20; font: 600 .95rem var(--f-body, sans-serif);
+  box-shadow: 0 8px 20px -8px rgb(0 0 0 / .6); cursor: pointer; animation: wk-ask-up .2s ease-out; }
+.wk-ui.wk-capture .wk-capture-cell-delete svg { width: 18px; height: 18px; }
+.wk-ui.wk-capture .wk-capture-shots button.wk-capture-shot { padding: 0; font: inherit; cursor: pointer; }
+.wk-ui.wk-capture .wk-capture-shot.picked { outline: 2px solid #E4C382; outline-offset: 2px; }

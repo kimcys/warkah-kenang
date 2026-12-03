@@ -57,7 +57,7 @@ export default {
  'Alih gambar {i} lebih kemudian':'Move photo {i} later',
  'Menunggu dihantar':'Waiting to send',
  'Naikkan':'Move up', 'Turunkan':'Move down', 'Naikkan gambar {i}':'Move photo {i} up', 'Turunkan gambar {i}':'Move photo {i} down',
- 'Buang semua gambar dan klip?':'Discard all photos and clips?', 'Teruskan mengambil':'Keep shooting', 'Buang semua':'Discard all',
+ 'Buang semua gambar dan klip?':'Discard all photos and clips?', 'Padam gambar {i}':'Delete photo {i}', 'Padam':'Delete', 'Teruskan mengambil':'Keep shooting', 'Buang semua':'Discard all',
  'Ambil gambar. Bingkai dipilih selepas ini.':'Take a photo. You choose the frame next.', 'Ambil setiap gambar untuk jalur anda.':'Take each photo for your strip.',
  'Buang':'Remove', 'Buang gambar {i}':'Remove photo {i}',
  'Pilih {n} gambar untuk kekal. Yang lain dibuang dan tidak dihantar.':'Choose {n} photos to keep. The others are removed and not sent.',
