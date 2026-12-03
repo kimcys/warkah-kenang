@@ -21,7 +21,7 @@ import { renderFrame, shrink, decorate, stickerOptions, messageCard, storyCard, 
 import { feature } from "../lib/events.js";
 import { shareOrSave } from "../lib/share.js";
 import { clipExt } from "../lib/media.js";
-import { t, langSwitch } from "../lib/i18n.js";
+import { t } from "../lib/i18n.js";
 import { doneHere, markDone } from "../lib/challenges.js";
 import { storyVideo, canStoryVideo } from "../lib/story-video.js";
 import { marketingOn } from "../lib/site.js";
@@ -29,7 +29,7 @@ import { FRAME_NAMES, framesFor, isStripFrame, SELFIE_FRAMES } from "../lib/fram
 import { stripVars, isFilm } from "../lib/strip-styles.js";
 import { STRIP_MAX, defaultLayoutFor, layoutFor, layoutsFor, normalizedCells, stripGeometry } from "../lib/strip-layouts.js";
 import { capacityView, uploadError } from "../lib/guest-errors.js";
-import { play, soundSwitch } from "../lib/sound.js";
+import { play } from "../lib/sound.js";
 import { quizCard } from "../lib/quiz-card.js";
 import { quizFor } from "../lib/quiz.js";
 import { takeHandoff } from "../lib/handoff.js";
@@ -217,7 +217,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       h("span", { class: "ch-seal" }, h("img", { src: "/brand/seal.webp", alt: "", width: 56, height: 56 }), h("i", { class: "ch-ring", "aria-hidden": "true" })),
       h("div", { class: "ch-who" }, h("em", {}, t("Tinggalkan kenangan untuk")), h("strong", {}, names), event.dateLabel ? h("small", {}, event.dateLabel) : null));
     set(
-      header(t("Cipta kenangan"), () => go(`/${slug}`), h("span", { class: "hd-tools" }, soundSwitch({ compact: true }), langSwitch(rerender))),
+      header(t("Cipta kenangan"), () => go(`/${slug}`)),
       hero,
       event.memoryCap != null ? h("p", { class: "muted pad20" }, t("Semua ciri tersedia. Had {n} kiriman dikongsi oleh gambar, jalur gambar, ucapan, nota suara, video dan boomerang.", { n: event.memoryCap })) : null,
       allowance, queued, live?.el || null,
@@ -661,7 +661,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     } }, icon("camera"), t("Hantar satu lagi"));
     another.disabled = true;
     set(
-      h("header",{class:"wk-result-header"},h("p",{},names),langSwitch(rerender)),
+      h("header",{class:"wk-result-header"},h("p",{},names)),
       h("div", { class: "ty" },
         h("img", { class: "ty-seal", src: "/brand/seal.webp", alt: "", width: 56, height: 56 }),
         heading,

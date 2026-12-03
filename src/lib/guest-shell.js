@@ -5,7 +5,7 @@ import { soundSwitch } from './sound.js';
 import { changeEventPath,guestDestination,readGuestPage,saveGuestPage } from './guest-navigation.js';
 import { recoveryLink } from './upload-recovery.js';
 import { currentDemoVariant } from './demo-context.js';
-export function guestHeader({event,slug,go,onLanguage,title,back,preferences=true}) {
+export function guestHeader({event,slug,go,onLanguage,title,back,preferences=false}) {
   return h('header',{class:'wk-ui wk-guest-header','data-event-theme':''},
     h('div',{class:'wk-guest-brand'},back?h('button',{class:'wk-btn',type:'button',onclick:back},icon('back'),t('Kembali')):h('span',{class:'wk-guest-wordmark'},'warkah'),
       h('div',{},h('p',{},`${displayNames(event.couple.first, event.couple.second)}`),h('strong',{},event.name||''))),

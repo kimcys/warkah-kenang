@@ -2,7 +2,7 @@ import { displayNames } from "../lib/names.js";
 import { h, icon } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { quizFor } from "../lib/quiz.js";
-import { t, langSwitch } from "../lib/i18n.js";
+import { t } from "../lib/i18n.js";
 
 // "Teka Pengantin": one question at a time with a progress bar, instant right / wrong and an optional note from the
 // couple, then a score on a maroon page. The best score stays on this phone.
@@ -13,7 +13,7 @@ export function quiz({ event, slug, go, rerender }) {
   const best = () => { try { return Number(localStorage.getItem(bestKey)) || 0; } catch { return 0; } };
   const header = () => h("header", { class: "bar" },
     h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => go(`/${slug}`) }, icon("back")),
-    h("h1", {}, t("Teka Pengantin")), langSwitch(rerender));
+    h("h1", {}, t("Teka Pengantin")));
   const set = (cls, ...nodes) => { root.className = `page flow quiz ${cls}`; root.replaceChildren(...nodes.flat().filter(Boolean)); window.scrollTo(0, 0); };
   let i = 0;
   let score = 0;

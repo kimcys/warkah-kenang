@@ -3,7 +3,7 @@ import rope from "../assets/guest-flow/tali.svg";
 import peg from "../assets/guest-flow/penyepit.svg";
 import { stripThumbnail } from "./strip-thumbnail.js";
 import {h,icon} from './dom.js';
-import {t,langSwitch} from './i18n.js';
+import {t} from './i18n.js';
 import {uiDialog} from './ui.js';
 import {stripModel} from './strip-draft.js';
 import {stripRenderer} from './strip-renderer.js';
@@ -32,7 +32,7 @@ export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,
  const editTools=h('div',{class:'wk-strip-edit-tools'},controls,h('h2',{},t('Gambar anda')),photoList,cellActions);
  const actions=h('div',{class:'wk-strip-actions'},consent.top,send,consent.line);
  const heading=h('h1',{},t('Sunting jalur'));
- root.append(h('header',{class:'wk-strip-header'},button('Kembali',()=>{if(review){review=false;paint();request();}else onBack();}),heading,langSwitch(onLanguage)),h('div',{class:'wk-strip-columns'},h('div',{class:'wk-strip-preview'},h('div',{class:'wk-strip-line'},h('img',{class:'wk-strip-rope',src:rope,alt:'','aria-hidden':'true'}),h('img',{class:'wk-strip-peg',src:peg,alt:'','aria-hidden':'true'}),canvasHost),progress,captionPreview,status),h('div',{class:'wk-strip-tools'},editTools,fields,failure?.node||null,actions)));
+ root.append(h('header',{class:'wk-strip-header'},button('Kembali',()=>{if(review){review=false;paint();request();}else onBack();}),heading),h('div',{class:'wk-strip-columns'},h('div',{class:'wk-strip-preview'},h('div',{class:'wk-strip-line'},h('img',{class:'wk-strip-rope',src:rope,alt:'','aria-hidden':'true'}),h('img',{class:'wk-strip-peg',src:peg,alt:'','aria-hidden':'true'}),canvasHost),progress,captionPreview,status),h('div',{class:'wk-strip-tools'},editTools,fields,failure?.node||null,actions)));
  if(failure?.primary)actions.append(button(failure.primary.label,failure.primary.run));
  if(failure?.secondary)actions.append(button(failure.secondary.label,failure.secondary.run));
  const renderer=stripRenderer({onPreview:canvas=>{if(!disposed){canvasHost.replaceChildren(canvas);const key=completedStripKey(model.edit.slots);if(key)feedback.line(key,canvas,root.querySelector('.wk-strip-peg'));}},onState:result=>{if(disposed)return;renderState=result.state;finalBlob=result.blob;if(result.state==='ready'&&review&&onReview){onReview(result.blob);return;}status.textContent=t(reading?'Membaca gambar…':result.state==='preparing'?'Menyediakan jalur…':result.state==='failed'?'Jalur belum dapat disediakan. Draf anda masih disimpan. Cuba lagi.':result.state==='ready'?'Jalur sedia untuk dihantar.':'Pratonton sahaja. Fail akhir disediakan semasa semakan.');check();}});

@@ -1,7 +1,7 @@
 import { displayNames } from "./names.js";
 import {h,icon} from './dom.js';
 import {flowFeedback} from './flow-feedback.js';
-import {t,langSwitch} from './i18n.js';
+import {t} from './i18n.js';
 import {memoryCard} from './memory-card.js';
 import {snapshotPresentation} from './memory-presentation.js';
 import {FRAME_NAMES} from './frame-list.js';
@@ -31,7 +31,7 @@ export function memoryReview({memory,blob,event,consent,frames=[],tones=[],onCha
  const picker=frames.length||tones.length?h('label',{},t(frames.length?'Bingkai kenangan':'Kertas ucapan'),h('select',{'aria-label':t(frames.length?'Bingkai kenangan':'Kertas ucapan'),onchange:e=>{intent=true;value.frame=e.target.value;if(frames.length)value.presentation=snapshotPresentation(event,{type:value.type,frame:value.frame});sync();draw();}},(frames.length?frames.map(id=>[id,t(FRAME_NAMES[id])]):tones).map(([id,label])=>h('option',{value:id,selected:id===value.frame},label)))):null;
  consent.visibility?.(false,false);const consentChanged=()=>{intent=true;check();};consent.box?.addEventListener('change',consentChanged);
  const seal=h('span',{class:'wk-review-seal','aria-hidden':'true'},h('img',{src:'/brand/seal-w.webp',alt:'',width:84,height:84}),h('i',{}));send.prepend(icon('envelope'));send.classList.add('wk-review-send');const readyLabel=h('p',{class:'wk-review-ready',role:'status',hidden:true},t('Sedia untuk dihantar'));
- root.append(h('header',{class:'wk-review-header'},button('Kembali',onBack),h('div',{},h('p',{},`${displayNames(event.couple.first, event.couple.second)} · ${event.name||''}`),h('h1',{},t('Semak kenangan'))),langSwitch(onLanguage)),h('div',{class:'wk-review-columns'},h('div',{class:'wk-review-desk'},preview,seal,readyLabel),h('div',{class:'wk-review-tools'},fields,picker,status,button('Cuba lagi',regenerate),consent.top,send,reason,consent.line,onRetake?button(photo?'Ubah gambar':'Rakam semula',onRetake):null)));
+ root.append(h('header',{class:'wk-review-header'},button('Kembali',onBack),h('div',{},h('p',{},`${displayNames(event.couple.first, event.couple.second)} · ${event.name||''}`),h('h1',{},t('Semak kenangan')))),h('div',{class:'wk-review-columns'},h('div',{class:'wk-review-desk'},preview,seal,readyLabel),h('div',{class:'wk-review-tools'},fields,picker,status,button('Cuba lagi',regenerate),consent.top,send,reason,consent.line,onRetake?button(photo?'Ubah gambar':'Rakam semula',onRetake):null)));
  const retry=status.nextElementSibling;retry.hidden=true;
  // Error retry stays separate from Send; preparing is not a receipt.
  draw();sync();

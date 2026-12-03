@@ -12,8 +12,7 @@ import { clipExt } from "../lib/media.js";
 import { REACTIONS, LEGACY_REACTIONS, DEFAULT_REACTION, totalReactions } from "../lib/reactions.js";
 import { commentError, reactionError } from "../lib/guest-errors.js";
 import { toneOf, messageCard, storyCard } from "../lib/frames.js";
-import { t, langSwitch } from "../lib/i18n.js";
-import { soundSwitch } from "../lib/sound.js";
+import { t } from "../lib/i18n.js";
 import { challengeBoard } from "../lib/challenges.js";
 import { captionOverlay } from "../lib/captions.js";
 import { storyVideo, canStoryVideo } from "../lib/story-video.js";
@@ -322,7 +321,8 @@ export function wall({ event, slug, go, rerender, mount }) {
       ...(!uploadsOpen ? [note("info", "lock", uploadsNotice(event).title, uploadsNotice(event).text)] : []),
       ...(earlyNote(event) ? [note("info", "clock", t("Sehari sebelum majlis"), earlyNote(event))] : []),
       ...(failed && !loaded ? [note("err", "alert", t("Tidak dapat memuatkan kenangan"), t("Semak sambungan anda."), h("button", { type: "button", class: "hh-link", onclick: () => { failed = false; drawBanner(); load(); } }, t("Cuba lagi")))] : []),
-      ...(refreshFailed && loaded ? [note("info", "alert", t("Tidak dapat menyemak kenangan baharu"), t("Dinding yang ada masih dipaparkan."), h("button", { type: "button", class: "hh-link", onclick: () => refresh() }, t("Cuba lagi")))] : []));
+      // a failed background check is not shown: the wall that is up stays up and the next check tries again
+    );
   };
 
   const open = (m, tile, extra = {}) => {closeDetail?.();const sheet=openMemorySheet(m, { slug, event, ...extra, onAction: (r) => { if (r?.removed) items = items.filter((x) => x.id !== m.id); draw(); }, onChange: (next) => { m.reactions = next.counts; if (next.comments !== undefined) m.commentCount = next.comments; tile?.react?.sync(next.counts, next.mine); } });closeDetail=sheet.close;return sheet;};
@@ -471,7 +471,7 @@ export function wall({ event, slug, go, rerender, mount }) {
   async function refresh() {
     if (!loaded || document.hidden) return;
     try {
-      const fresh = await (store.recentMemories ? store.recentMemories(slug) : store.listMemories(slug, { status: "approved" }));
+      const fresh = (await store.recentMemories?.(slug)) ?? (await store.listMemories(slug, { status: "approved" }));
       refreshFailed = false;
       const known = new Set([...items, ...held].map((m) => m.id));
       const added = fresh.filter((m) => !known.has(m.id));
@@ -499,7 +499,6 @@ export function wall({ event, slug, go, rerender, mount }) {
       h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => leave(`/${slug}`) }, icon("back")),
       h("h1", {}, t("Dinding Kenangan"), countLine),
       h("button", { class: "iconbtn", "aria-label": t("Tayangan slaid"), onclick: () => playAll(0) }, icon("play"))),
-    h("div", { class: "lang-row" }, soundSwitch({ compact: true }), langSwitch(rerender)),
     recoveryLink({ slug, go }),
     tabWrap, tools, quizCount ? h("div", { class: "pw-quizrow" }, quizCard({ event, count: quizCount, go: () => leave(`/${slug}/quiz`), compact: true })) : null, banner, chip, live, grid, more,
     uploadsOpen ? h("div", { class: "walledge" }, h("button", { class: "btn primary", onclick: () => leave(`/${slug}/create`) }, icon("camera"), t("Tambah kenangan"))) : null);
