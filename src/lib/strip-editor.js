@@ -12,6 +12,7 @@ import {stripStyle} from './strip-styles.js';
 import {FRAME_NAMES,framesFor,isStripFrame} from './frame-list.js';
 import {looks,shrink} from './frames.js';
 export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,onSend,onLanguage,onReview,failure,initialCount,canLook=true,canName=true}){
+ draft.onPhoto=Boolean(canName);
  const model=stripModel(draft,max),root=h('section',{class:'wk-ui wk-strip-editor','data-event-theme':''});
  let disposed=false,controlTab=draft.editorUi?.tab||'paper',review=false,renderState='preparing',finalBlob=null,dialog=null,fileRevision=0,selectedCell=draft.editorUi?.cell||0,reading=false;
  root.dataset.ornament=event.theme?.decoration||'minimal';
@@ -94,16 +95,15 @@ export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,
   root.dataset.ctab=controlTab;
   controls.replaceChildren(...[h('div',{class:'wk-strip-ctabs',role:'tablist','aria-label':t('Kawalan jalur')},tabBtn('count','Bilangan gambar'),tabBtn('layout','Susun atur'),tabBtn('paper','Bingkai & kertas')),countGroup,layoutGroup,paperGroup,
    canLook?h('div',{class:'wk-strip-group wk-strip-extra'},field('Rupa',select('Rupa',draft.look||'none',looks(),value=>mutate(()=>model.set('look',value))))):null,
-   canName?h('label',{class:'wk-strip-check'},h('input',{type:'checkbox',checked:draft.onPhoto,'data-focus':'onPhoto',onchange:e=>mutate(()=>model.set('onPhoto',e.target.checked))}),t('Letak nama saya pada gambar')):null,
-   button('Buat asal',()=>{fileRevision++;reading=false;mutate(()=>model.undo());},{disabled:!model.edit.history.length,'data-focus':'undo'})].filter(Boolean));
+   ].filter(Boolean));
   selectedCell=Math.min(selectedCell,model.edit.slots.length-1);
   photoList.replaceChildren(...model.edit.slots.map((shot,index)=>h('button',{type:'button','data-cell':index,'data-shot-id':shot?.id||'',class:'wk-strip-cell','aria-label':t('Pilih gambar {i}',{i:index+1}),'aria-pressed':String(selectedCell===index),'data-focus':`cell-${index}`,onclick:()=>{selectedCell=index;paint();}},shot?h('img',{src:shot.url,alt:''}):h('span',{},'+'),h('strong',{},t('Gambar {i}',{i:index+1})))));
   const index=selectedCell,shot=model.edit.slots[index];
   cellActions.replaceChildren(...[
     button('Ambil semula',()=>{sync();onRetake(index);},{ico:'camera','aria-label':t('Ambil gambar {i}',{i:index+1})}),
     button('Ganti dari galeri',()=>replace(index),{ico:'images','aria-label':t('Ganti gambar {i}',{i:index+1})}),
-    button('Lebih awal',()=>mutate(()=>{model.move(index,-1);selectedCell=index-1;}),{ico:'arrow','data-dir':'prev',disabled:index===0,'data-focus':'earlier','aria-label':t('Alih gambar {i} lebih awal',{i:index+1})}),
-    button('Lebih kemudian',()=>mutate(()=>{model.move(index,1);selectedCell=index+1;}),{ico:'arrow',disabled:index===model.edit.slots.length-1,'data-focus':'later','aria-label':t('Alih gambar {i} lebih kemudian',{i:index+1})}),
+    button('Naikkan',()=>mutate(()=>{model.move(index,-1);selectedCell=index-1;}),{ico:'arrow','data-dir':'prev',disabled:index===0,'data-focus':'earlier','aria-label':t('Naikkan gambar {i}',{i:index+1})}),
+    button('Turunkan',()=>mutate(()=>{model.move(index,1);selectedCell=index+1;}),{ico:'arrow','data-dir':'next',disabled:index===model.edit.slots.length-1,'data-focus':'later','aria-label':t('Turunkan gambar {i}',{i:index+1})}),
     shot?button('Buang',()=>mutate(()=>model.remove(index)),{ico:'close','aria-label':t('Buang gambar {i}',{i:index+1})}):null].filter(Boolean));
   progress.textContent=t('{done} daripada {n} gambar · satu jalur ialah satu kenangan',{done:model.edit.slots.filter(Boolean).length,n:draft.stripCount});
   if(key&&!focused.isConnected)[...root.querySelectorAll('[data-focus]')].find(el=>el.getAttribute('data-focus')===key)?.focus({preventScroll:true});

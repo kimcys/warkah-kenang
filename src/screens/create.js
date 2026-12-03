@@ -69,6 +69,9 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   const session = captureSession(contextKey, { photos: [], frame: SELFIE_FRAMES[0], // a selfie starts with no frame; other modes pick their own default
     name: rememberedName, message: "", consent: false, facing: "user", timer: 0, group: false, tone: "cream", look: "none", stickers: [], onPhoto: false, prompt: "", stripCount: 2, stripLayout: "", captions: "" });
   const state = session.state;
+  // The guest's name goes on their photo whenever the couple allows it; there is no switch for it.
+  const nameOn = Boolean(feature(event, "nameOnPhoto"));
+  state.onPhoto = nameOn;
   session.ceremonies ||= new Set(); session.aux ||= {};
   const keepAux = () => { if (["message","voice"].includes(state.type) && !state.captureReceived) session.aux[state.type] = {name:state.name,message:state.message,captions:state.captions,tone:state.tone,private:state.private,blob:state.blob,clientId:state.clientId}; };
   function enterAux(type,patch={}) { keepAux();Object.assign(state,{name:state.name||rememberedName,message:"",captions:"",tone:"cream",private:false,blob:null,clientId:null,presentationId:null,captureReceived:false},session.aux[type]||{},patch,{type}); }
@@ -158,7 +161,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     const live = null;
     let lastView = capacityView(null);
     // The demo looks like a real event to a first-time guest: it has no "submissions on this device" section.
-    const panel = slug === "demo" ? null : recoveryPanel({ slug, retry: (entry) => deliver(entry, true), supported: recoverySupported, onCopy: editNewCopy, event, showEmpty: false, pendingOnly: true });
+    const panel = slug === "demo" ? null : recoveryPanel({ slug, retry: (entry) => deliver(entry, true), supported: recoverySupported, event, showEmpty: false, pendingOnly: true });
     if (panel) queued.append(panel);
     const main = h("div", { class: "ch-main" });
     const listLabel = h("p", { class: "ch-label" });
@@ -273,7 +276,17 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     root.className = "page flow wk-ui wk-capture-page";
     root.replaceChildren(workspace.el);
   }
-  beforeLeave?.(() => workspace ? workspace.guard() : true);
+  // The phone's Back (or the browser's) steps back one screen inside the flow; only the first screen leaves for the event page.
+  const stepBack = () => {
+    const view = session.view;
+    if (view === "frame" || view === "clip") camera(state.type);
+    else choose();
+  };
+  beforeLeave?.(async (how) => {
+    if (workspace && !(await workspace.guard())) return false;
+    if (how?.popstate && alive && session.view && session.view !== "choose" && !isEventExpired(event)) { stepBack(); return false; }
+    return true;
+  });
 
   /* ---------- 2b. upload ---------- */
   // The pictures chosen from the computer (the file picker, or dropped on the laptop page): resized, then on to the frame step.
@@ -374,7 +387,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   /* ---------- 3. decorate and send (photos and strips) ---------- */
   async function frameStep() {
     if (state.type === "strip") return stripStep();
-    keepDraft(session,state); session.view = "frame";
+    keepDraft(session,state); session.view = "frame"; state.onPhoto = nameOn;
     stop();
     state.clientId ||= crypto.randomUUID();
     const auto = autoApproved(state.type === "strip" ? "strip" : "photo");
@@ -384,12 +397,12 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     const preview = h("figure", { class: "preview hh-preview captioned-preview" }, previewImage, captionPreview);
     let drawing = Promise.resolve(), pendingDraws = 0;
     const preparing = h("p", { class: "caption-preparing", role: "status" });
-    let url = "", drawEpoch, photoCard;
+    let url = "", drawEpoch, photoCard, drawnFor = null;
     const draw = () => {
       pendingDraws++; check(); preparing.textContent = t("Menyediakan gambar…");
       return drawing = drawing.then(async () => {
       if (!alive || epoch !== drawEpoch) return;
-      const from = state.onPhoto ? state.name.trim() : "";
+      const from = state.onPhoto ? state.name.trim() : ""; drawnFor = from;
       const looked = await Promise.all(state.photos.map((p) => decorate(p, { look: "none", stickers: state.stickers, event })));
       if (!alive || epoch !== drawEpoch) return;
       const blob = await renderFrame(state.frame, { photos: looked, event, from, layout: state.stripLayout });
@@ -412,17 +425,12 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     const drawFrames = () => { frameRow.replaceChildren(...options.map(([k, label]) => frameThumb(k, label, state.frame === k, () => { state.frame = k; drawFrames(); draw(); }))); reveal(frameRow); };
     const layoutRow = h("div", {});
     const drawLayouts = () => { layoutRow.replaceChildren(layoutPicker(state.photos.length, state.stripLayout, (id) => { state.stripLayout = id; drawLayouts(); draw(); })); };
-    const nameInput = h("input", { type: "text", class: "inline-name", maxlength: 40, placeholder: t("Nama anda"), value: state.name, hidden: !state.onPhoto, "aria-label": t("Nama anda") });
-    nameInput.addEventListener("change", () => { state.name = nameInput.value; draw(); });
-    const nameField = feature(event, "nameOnPhoto") ? h("label", { class: "hh-onphoto" },
-      h("input", { type: "checkbox", checked: state.onPhoto, onchange: (e) => { state.onPhoto = e.target.checked; nameInput.hidden = !state.onPhoto; draw(); } }),
-      h("span", {}, t("Letak nama saya pada gambar"))) : null;
     const stickerRow = h("div", { class: "hh-chips" }, stickerOptions(event).map(([k, text]) =>
       h("button", { type: "button", class: state.stickers.includes(k) ? "on" : "", "aria-pressed": String(state.stickers.includes(k)), onclick: (e) => {
         state.stickers = state.stickers.includes(k) ? state.stickers.filter((x) => x !== k) : [...state.stickers, k];
         e.currentTarget.classList.toggle("on"); e.currentTarget.setAttribute("aria-pressed", String(state.stickers.includes(k))); draw();
       } }, text)));
-    const tabs = [["frame", t("Bingkai"), h("div", {}, frameRow, nameField, nameInput)],
+    const tabs = [["frame", t("Bingkai"), h("div", {}, frameRow)],
       // stickers are no longer offered to guests
 
       ...(many && layoutsFor(state.photos.length).length > 1 ? [["layout", t("Susun"), layoutRow]] : [])];
@@ -460,12 +468,14 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     name.addEventListener("input", () => { state.name = name.value;photoCard?.update({name:state.name}); check(); });
     msg.addEventListener("input", check);
     consent.box?.addEventListener("change", check);
-    const doSend = () => {
+    const doSend = async () => {
       send.disabled = true;
       state.name = name.value.trim(); state.message = msg.value.trim(); state.captions = "";
       try { localStorage.setItem("kenang-name", state.name); } catch { /* private mode */ }
+      if (state.onPhoto && drawnFor !== state.name) { await draw(); if (!alive || !state.blob) { check(); return; } }
       consent.commit(); begin(consent.record(), frameStep);
     };
+    name.addEventListener("change", () => { state.name = name.value; if (state.onPhoto) draw(); });
     send.addEventListener("click", failure?.primary ? () => failure.primary.run() : doSend);
     if (failure?.primary) { send.replaceChildren(failure.primary.ico ? icon(failure.primary.ico) : "", failure.primary.label); send.disabled = false; }
     else name.addEventListener("keydown", (e) => e.key === "Enter" && !send.disabled && doSend());
@@ -577,7 +587,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   function compose(frozen=false) { frozen=frozen===true;const back=state.type==="message"?choose:state.type==="voice"?voice:state.type==="photo"?frameStep:state.type==="strip"?stripStep:clipPreview;reviewMemory(frozen?choose:back,frozen); }
   function reviewMemory(back = choose, frozen = false) {
     const readyIntent=!['review','compose','result'].includes(session.view);
-    keepDraft(session,state);keepAux();session.view="review";session.reviewFrozen=frozen;stop();state.clientId ||= crypto.randomUUID();
+    keepDraft(session,state);keepAux();session.view="review";session.reviewFrozen=frozen;stop();state.clientId ||= crypto.randomUUID();state.onPhoto=nameOn;
     Object.assign(state,publicGuestDraft(state));
     const type=state.type,consent=consentPart(autoApproved(type));
     const memory={type,name:state.name,message:state.message,captions:state.captions,private:Boolean(state.private),frame:type==="message"?state.tone:state.frame,
@@ -642,12 +652,9 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       const file = entry?.blob || mine;
       if (file) return shareOrSave(file, type === "voice" ? `kenangan.${clipExt(file)}` : isClip ? `kenangan.${clipExt(file)}` : "kenangan.jpg", hashtagLine);
     };
-    const copy = h("button", { type: "button", onclick: async () => {
-      try { await navigator.clipboard.writeText(event.hashtag); } catch { if (copy.isConnected) toast(t("Tidak dapat menyalin. Salin teks yang dipaparkan secara manual.")); return; }
-      copy.lastChild.textContent = t("Disalin"); setTimeout(() => (copy.lastChild.textContent = t("Salin")), 2000);
-    } }, icon("copy"), h("span", {}, t("Salin")));
     const left = h("span", { class: "ty-left" });
-    const another = h("button", { class: "btn primary", onclick: () => {
+    const toWall = h("a", { class: "btn primary ty-wall-main", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, icon("photo"), t("Lihat dinding kenangan"));
+    const another = h("button", { class: "btn light", onclick: () => {
       if(session.drafts[type]?.clientId===submitted.clientId)delete session.drafts[type];
       if(session.aux[type]?.clientId===submitted.clientId)delete session.aux[type];
       Object.assign(state,{clientId:null,presentationId:null,message:"",captions:"",prompt:"",private:false,setupTestDraft:false,captureReceived:true});session.submission=null;session.delivery=null;session.reviewFrozen=false;choose();
@@ -661,11 +668,11 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
         status, visibility,
         hero,
         isPhoto && submitted.message ? h("p", { class: "memory-caption" }, submitted.message) : null,
+        h("div", { class: "ty-primary" }, toWall),
         extra,
-        event.hashtag ? h("span", { class: "gl-chip" }, event.hashtag, copy) : null,
+        event.hashtag ? h("p", { class: "ty-hashtag" }, event.hashtag) : null,
         h("div", { class: "ty-actions" },
-          another,
-          h("a", { class: "ty-wall", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, h("span", {}, t("Lihat kenangan tetamu")), left),
+          another, left,
           share && (card || mine) ? h("div", { class: "ty-more" },
             h("p", { class: "ty-more-hint" }, t("Bagikan ke Instagram Story, WhatsApp Status atau mana-mana aplikasi Story. Atau simpan ke telefon anda.")),
             h("div", { class: "ty-more-row" },
@@ -705,7 +712,6 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       const copy=receiptCopy(receipt),published=copy.state==="published";
       heading.textContent=t(copy.title);status.replaceChildren(icon(published?"check":"timer"),t(receiptLabel(receipt)));visibility.textContent=t(copy.body);root.dataset.resultState=copy.state;
       if(receipt.eventClosed&&receipt.private)extra.append(h("p",{},t("Tempoh akses dinding telah tamat. Kiriman ini kekal peribadi.")));
-      extra.append(h("button",{type:"button",class:"wk-btn",disabled:type!=="message"&&!entry?.blob,onclick:()=>editNewCopy({...entry,receipt})},t("Ubah sebagai kenangan baharu")));
       another.disabled=false;ceremony(receipt);if(!ps)root.querySelector(".ty-print")?.classList.remove("pre");if(reduced||!ps)heading.focus({preventScroll:true});
       if(receipt.local||receipt.private)resultCard?.update({private:receipt.private});
       if(type==="voice")extra.append(h("button",{type:"button",class:"wk-btn",onclick:saveRaw},t("Muat turun salinan fail")));
@@ -731,13 +737,12 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       status.replaceChildren(icon("alert"), t(outcome.state === "blocked" ? (recoverySupported ? "Gagal dihantar · perlu tindakan anda" : "Perlu tindakan anda") : "Belum disahkan diterima"));
       visibility.textContent = t(slug === "demo" ? "Kiriman demo hanya disimpan dalam pelayar pada peranti ini. Tiada kiriman dihantar ke pelayan atau peranti lain." : "Kiriman yang belum disahkan mungkin sudah diterima pelayan. Cubaan semula menggunakan ID yang sama; membuka dinding sahaja tidak menjalankan cubaan semula.");
       another.disabled = false;
-      extra.append(h("button",{type:"button",class:"wk-btn",onclick:()=>editNewCopy(entry)},t("Ubah sebagai kenangan baharu")));
       if (failure) extra.append(h("p", { role: "alert" }, t(failure.text)));
       if (!saved) extra.append(h("p", { role: "alert" }, t("Salinan tidak dapat disimpan dalam pelayar. Kekalkan halaman ini terbuka untuk mencuba lagi atau muat turun salinan sebelum keluar.")));
       if (!recoverySupported) extra.append(h("p", {}, t("Majlis lama ini tidak menyokong pemulihan resit yang selamat. Cubaan semula automatik dihentikan; semak dengan pengantin sebelum menghantar kiriman baharu.")));
       if (saved && slug !== "demo") extra.append(recoveryPanel({ slug, retry: (item) => {
         const attempt = deliver(item, true); sent(attempt, back, item); return attempt;
-      }, onCopy:editNewCopy, event, supported: recoverySupported }));
+      }, event, supported: recoverySupported }));
       if (!saved && recoverySupported && !failure?.final && outcome.state !== "expired") extra.append(h("button", { type: "button", class: "btn light", onclick: () => sent(deliver(outcome.entry), back, outcome.entry) }, t("Cuba hantar semula")));
       if (failure && ["tooLarge", "unsupported", "incomplete"].includes(failure.kind)) extra.append(h("button", { type: "button", class: "btn light", onclick: () => editNewCopy(entry) }, t("Ubah dan sediakan kiriman baharu")));
       extra.append(h("button", { type: "button", class: "btn light", onclick: saveRaw }, t("Muat turun salinan fail")));

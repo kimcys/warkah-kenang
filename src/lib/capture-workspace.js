@@ -1,14 +1,12 @@
 import { displayNames } from "./names.js";
 import {flowFeedback} from "./flow-feedback.js";
 import { captureGrid, captureSlots, activeCaptureCell } from "./capture-grid.js";
-import { reducedMotion, setReducedMotion } from "./motion.js";
 import { stripThumbnail } from "./strip-thumbnail.js";
 import { stripModel } from "./strip-draft.js";
 import { h, icon } from './dom.js';
-import { t, langSwitch } from './i18n.js';
-import { soundSwitch } from './sound.js';
+import { t } from './i18n.js';
 import { uiDialog } from './ui.js';
-import { FRAME_NAMES, FRAME_BLURBS, framesFor, isStripFrame, SELFIE_FRAMES } from './frame-list.js';
+import { FRAME_NAMES, framesFor, isStripFrame, SELFIE_FRAMES } from './frame-list.js';
 import { stripVars } from './strip-styles.js';
 import { layoutFor, layoutsFor } from './strip-layouts.js';
 import { memoryCard } from './memory-card.js';
@@ -72,7 +70,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
   }); modeBar.append(...tabs);
   const tools = h('aside', { class: 'wk-capture-tools' });
   const rail = h('nav', { class: 'wk-capture-rail', 'aria-label':t('Pilihan kamera') });
-  const panelNames={frame:'Bingkai kenangan',layout:'Susun atur jalur',timer:'Pemasa',more:'Lagi pilihan'};
+  const panelNames={layout:'Susun atur jalur',timer:'Pemasa'};
   let sheet=null,sheetKey='',sheetBody=null,panels={},grid=null,railMeasure='';
   const panelButtons = Object.entries(panelNames).map(([key,label])=>{
     const control=button(label,()=>openTool(key),{frame:'frame',layout:'strip',timer:'clock',look:'edit',more:'plus'}[key]);
@@ -81,8 +79,8 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
   let railOpen=true;const railToggle=h('button',{type:'button',class:'wk-btn wk-capture-rail-toggle','aria-expanded':'true',onclick:()=>{railOpen=!railOpen;rail.dataset.open=String(railOpen);paintToggle();}});
   const paintToggle=()=>{railToggle.setAttribute('aria-expanded',String(railOpen));railToggle.replaceChildren(icon('arrow'),t(railOpen?'Tutup':'Pilihan'));};
   rail.dataset.open='true';paintToggle();rail.append(railToggle);
-  const close=button('Kembali',()=>interrupt(onBack),'close');close.classList.add('wk-capture-close');
-  const settings=button('Pilihan kamera',()=>openTool('more'),'more');settings.classList.add('wk-capture-settings');settings.setAttribute('aria-haspopup','dialog');
+  const close=button('Kembali',()=>interrupt(async()=>{if(CAPTURE_MODES.some(id=>hasDraft(session.drafts[id]))){if(await ask('Buang semua gambar dan klip?',[['continue','Teruskan mengambil'],['discard','Buang semua']])!=='discard'||disposed)return;for(const id of CAPTURE_MODES)clearDraft(session,id);Object.assign(state,{photos:[],blob:null,captions:'',clientId:null,presentationId:null,stripLayout:''});save();}onBack();}),'close');close.classList.add('wk-capture-close');
+  const settings=h('span',{class:'wk-capture-settings','aria-hidden':'true'});
   const top=h('header',{class:'wk-capture-header'},close,h('div',{class:'wk-capture-event'},h('h1',{},`${displayNames(event.couple.first, event.couple.second)}`),h('p',{},[event.name,event.dateLabel].filter(Boolean).join(' · '))),settings);
   cameraStage.append(top,rail,tray,h('div',{class:'wk-capture-controls'},gallery,shutter,flip));
   const main = h('div', { class: 'wk-capture-main', id:'capture-panel', role:'tabpanel' }, cameraStage, modeBar, hint);
@@ -105,8 +103,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     const media=mat.querySelector('.wk-capture-media');
     const css=getComputedStyle(mat),w=Math.max(1,mat.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)),height=Math.max(1,mat.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom));
     if(state.type!=='strip'||!grid){
-      const vw=video.videoWidth,vh=video.videoHeight;
-      if(vw&&vh){const k=Math.min(w/vw,height/vh);media.style.width=`${Math.floor(vw*k)}px`;media.style.height=`${Math.floor(vh*k)}px`;}else{media.style.width='';media.style.height='';}
+      media.style.width='';media.style.height='';
       return;
     }
     const scale=Math.min(w/grid.width,height/grid.height);media.style.width=`${grid.width*scale}px`;media.style.height=`${grid.height*scale}px`;
@@ -185,9 +182,11 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
         await runCountdown(state.timer,counter,{signal:op.signal,loud:state.group,onTick:()=>{}});
         if (!op.valid() || disposed) return;
         if (mode==='photo' || mode==='strip') {
-          const canvas=Object.assign(document.createElement('canvas'),{width:video.videoWidth,height:video.videoHeight}),ctx=canvas.getContext('2d');
+          const vw=video.videoWidth,vh=video.videoHeight,box=(mode==='strip'?liveCell:video).getBoundingClientRect(),want=box.width&&box.height?box.width/box.height:vw/vh;
+          let sw=vw,sh=vh;if(vw/vh>want)sw=Math.round(vh*want);else sh=Math.round(vw/want);
+          const canvas=Object.assign(document.createElement('canvas'),{width:sw,height:sh}),ctx=canvas.getContext('2d');
           if (!canvas.width || !canvas.height) throw new Error('Camera not ready');
-          if(state.facing==='user'){ctx.translate(canvas.width,0);ctx.scale(-1,1);} ctx.drawImage(video,0,0);
+          if(state.facing==='user'){ctx.translate(canvas.width,0);ctx.scale(-1,1);} ctx.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,sw,sh);
           const url=canvas.toDataURL('image/jpeg',.9);if(!op.valid()||disposed)return; if(mode==='strip'&&onCaptured?.(url)) return; state.photos.push(url); state.clientId=null; state.presentationId=null; save(); op.saved=true;feedback.capture(current().shots.at(-1).id,flash,mat);
         } else {
           op.kind='recording';stage='recording';clock.textContent=mode==='video'?`0 / ${event.videoMaxSeconds||30}s`:t('Merakam…');paint();
@@ -220,9 +219,9 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     video.hidden=!clip && mode==='photo' && Boolean(last); photo.hidden=clip||mode!=='photo'||!last;
     liveCell.hidden=mode==='photo'&&Boolean(last);
     if(last)photo.src=last.url;photo.style.filter=video.style.filter='none';
-    mat.dataset.frame=state.frame;mat.style.cssText=mode==='strip'?stripVars(state.frame,event.theme):'';
-    overlay.replaceChildren(...(state.frame==='custom'&&event.frameOverlayUrl?[h('img',{src:event.frameOverlayUrl,alt:''})]:[]));
-    mat.querySelector('.wk-capture-footer').textContent=state.frame==='none'||state.frame==='custom'?'':`${displayNames(event.couple.first, event.couple.second)} · ${event.dateLabel||''}`;
+    mat.dataset.frame=mode==='strip'?state.frame:'none';mat.style.cssText=mode==='strip'?stripVars(state.frame,event.theme):'';
+    overlay.replaceChildren();
+    mat.querySelector('.wk-capture-footer').textContent=mode!=='strip'||state.frame==='none'||state.frame==='custom'?'':`${displayNames(event.couple.first, event.couple.second)} · ${event.dateLabel||''}`;
     if(clip&&done){clipUrl=URL.createObjectURL(draft.blob);card=memoryCard({type:mode,mediaUrl:clipUrl,frame:state.frame,presentation:snapshotPresentation(event,{type:mode,frame:state.frame}),frameOverlayUrl:event.frameOverlayUrl,name:state.name},{event});result.append(card.el);}
     const slots=mode==='strip'?captureSlots(draft,state.stripCount):[];
     const active=activeCaptureCell(slots,targetCell);
@@ -233,7 +232,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     if(grid)gridCells.replaceChildren(...grid.cells.map((cell,i)=>h('div',{class:'wk-capture-grid-cell'+(i===active?' active':''),style:place(cell),'data-cell':i},slots[i]&&i!==active?h('img',{src:slots[i].url,alt:''}):h('span',{},t('Gambar {i}',{i:i+1})))));else gridCells.replaceChildren();
     tray.replaceChildren(...slots.map((shot,i)=>h('span',{class:'wk-capture-shot'+(i===active?' active':''),'data-shot-id':shot?.id||'','aria-label':t('Gambar {i}',{i:i+1})},shot?h('img',{src:shot.url,alt:''}):String(i+1))));tray.hidden=mode!=='strip';fitGrid();
 
-    stageLabel.textContent=`${mode==='strip'&&active>=0?t('Gambar {i} / {n}',{i:active+1,n:state.stripCount}):t(labels[mode])} · ${t(FRAME_NAMES[state.frame]||'Tiada')}`;
+    stageLabel.textContent=`${mode==='strip'&&active>=0?t('Gambar {i} / {n}',{i:active+1,n:state.stripCount}):t(labels[mode])}${mode==='strip'?` · ${t(FRAME_NAMES[state.frame]||'Tiada')}`:''}`;
     timerPill.hidden=!state.timer;timerPill.lastChild.textContent=`${state.timer}s`;if(stage!=='recording')shutter.style.removeProperty('--p');
     clock.hidden=!['recording','encoding'].includes(stage);if(stage==='encoding')clock.textContent=t('Menyediakan klip…');
     const message=error|| (stage==='permission'?t(micNeeded?'Menyediakan kamera dan mikrofon…':'Menyediakan kamera…'):stage==='encoding'?t('Menyediakan klip…'):'');
@@ -241,10 +240,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     const label=busy?(operations.current.kind==='countdown'?'Batal kira detik':operations.current.kind==='encoding'?'Menyediakan klip…':'Henti rakaman'):done?'Seterusnya':clip?'Mula rakam':'Ambil gambar';
     shutter.dataset.kind=busy?(operations.current.kind==='recording'?'stop':'busy'):done?'next':clip?'record':'photo';shutter.replaceChildren(h('i',{class:'wk-capture-core','aria-hidden':'true'}),h('span',{class:'wk-capture-shutter-label'},t(label)),...(done&&!busy?[icon('arrow')]:[]));shutter.setAttribute('aria-label',t(label));shutter.title=t(label);shutter.disabled=!allowed(mode)||(!ready&&!done)||stage==='permission'||stage==='encoding';
     gallery.disabled=clip;gallery.title=clip?t('Import video dari galeri belum tersedia.'):'';flip.disabled=busy;gallery.setAttribute('aria-describedby','capture-hint');
-    hint.id='capture-hint';hint.textContent=!available(mode)?t('Mod ini tidak tersedia untuk majlis ini.'):!allowed(mode)?t('Muat naik ditutup atau had kiriman dicapai.'):clip?t(done?'Draf klip disimpan. Semak sebelum menghantar.':mode==='boomerang'?'Boomerang tanpa bunyi. Tekan untuk rakam sekitar 1.5 saat.':'Video memerlukan mikrofon. Import video dari galeri belum tersedia.'):t(done?'Draf disimpan. Semak sebelum menghantar.':mode==='photo'?'Ambil gambar. Pilih bingkai dahulu atau selepas mengambil gambar.':'Ambil gambar. Menukar bingkai tidak memadam draf.');
-    const options=frames(mode),select=h('select',{'aria-label':t('Bingkai kenangan'),disabled:busy,onchange:e=>{state.frame=e.target.value;save();paint();}},options.map(id=>h('option',{value:id,selected:id===state.frame},t(FRAME_NAMES[id]))));
-    const frameList=h('div',{class:'wk-capture-frames',role:'radiogroup','aria-label':t(mode==='strip'?'Kertas jalur':'Bingkai kenangan')},options.map(id=>h('button',{type:'button',class:'wk-capture-frame'+(id===state.frame?' on':''),role:'radio','aria-checked':String(id===state.frame),disabled:busy,'aria-label':t(FRAME_NAMES[id]),onclick:()=>{state.frame=id;save();paint();}},isStripFrame(id)?stripThumbnail(id,event,{count:mode==='photo'?1:null}):h('span',{class:'wk-capture-sw','data-frame':id,'aria-hidden':'true'}),h('span',{class:'wk-capture-fn'},h('strong',{},t(FRAME_NAMES[id])),h('small',{},t(FRAME_BLURBS[id]||''))))));
-    panels.frame=h('section',{class:'wk-capture-panel'},h('h2',{},t(mode==='strip'?'Kertas jalur':'Bingkai kenangan')),frameList,h('p',{},t(mode==='photo'?'Gambar anda kekal jika bingkai ditukar.':'Hanya bingkai yang dibenarkan pasangan disenaraikan, mengikut susunan mereka. Gambar anda kekal jika bingkai ditukar.')));
+    hint.id='capture-hint';hint.textContent=!available(mode)?t('Mod ini tidak tersedia untuk majlis ini.'):!allowed(mode)?t('Muat naik ditutup atau had kiriman dicapai.'):clip?t(done?'Draf klip disimpan. Semak sebelum menghantar.':mode==='boomerang'?'Boomerang tanpa bunyi. Tekan untuk rakam sekitar 1.5 saat.':'Video memerlukan mikrofon. Import video dari galeri belum tersedia.'):t(done?'Draf disimpan. Semak sebelum menghantar.':mode==='photo'?'Ambil gambar. Bingkai dipilih selepas ini.':'Ambil setiap gambar untuk jalur anda.');
     if(mode==='strip'){
       // Number of photos: a row of round buttons. Fewer photos than already taken opens the strip editor, as before.
       const setCount=n=>{if(n===state.stripCount)return;if(n<draft.shots.length){interrupt(()=>onEditStrip?.(n));return;}const model=stripModel(draft,maxStrip);model.count(n);state.stripCount=model.draft.stripCount;state.stripLayout=model.draft.stripLayout;state.photos=model.draft.photos;save();paint();};
@@ -266,16 +262,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     const timer=h('select',{'aria-label':t('Pemasa'),disabled:busy,onchange:e=>{state.timer=Number(e.target.value);save();paint();}},timers.map(n=>h('option',{value:n,selected:n===state.timer},n?`${n}s`:t('Tiada'))));
     state.group=false;
     panels.timer=h('section',{class:'wk-capture-panel'},h('h2',{},t('Pemasa')),h('label',{},t('Pemasa'),timer));
-    const language=langSwitch(()=>interrupt(onLanguage));
-    panels.more=h('section',{class:'wk-capture-panel'},h('h2',{},t('Lagi pilihan')),
-      canName&&!clip?h('label',{},h('input',{type:'checkbox',checked:state.onPhoto,disabled:busy,onchange:e=>{state.onPhoto=e.target.checked;save();}}),t('Letak nama saya pada gambar')):null,
-      soundSwitch({compact:false}),language,
-      h('label',{},h('input',{type:'checkbox',checked:reducedMotion(),onchange:e=>setReducedMotion(e.target.checked)}),t('Kurangkan gerakan')),
-      h('p',{},t('Draf disimpan dalam lawatan ini. Muat semula atau tutup halaman akan membuang draf yang belum dihantar.')),
-      ...CAPTURE_MODES.filter(id=>available(id)).map(id=>h('div',{class:'wk-capture-draft'},h('span',{},t(labels[id])),hasDraft(session.drafts[id])?button(id===mode?'Buang draf':'Buka draf',()=>interrupt(()=>id===mode?discard():switchMode(id))):h('span',{},t('Tiada lagi')))),
-      h('div',{class:'wk-capture-secondary'},button('Tulis ucapan',()=>interrupt(onWish),'pen'),button('Nota suara',()=>interrupt(onVoice),'mic'),onRecovery?button('Muat naik menunggu',()=>interrupt(onRecovery),'clock'):null),
-      done&&clip?button('Main / Henti',()=>{if(card?.media?.paused)card.media.play().catch(()=>{});else card?.pause();}):null);
-    panelButtons.forEach(control=>{control.hidden=(control.dataset.tool==='layout'&&mode!=='strip')||(control.dataset.tool==='frame'&&mode!=='photo'&&mode!=='strip'&&frames(mode).length<2);control.setAttribute('aria-expanded',String(Boolean(sheet&&sheetKey===control.dataset.tool)));});
+    panelButtons.forEach(control=>{control.hidden=(control.dataset.tool==='layout'&&mode!=='strip')||false;control.setAttribute('aria-expanded',String(Boolean(sheet&&sheetKey===control.dataset.tool)));});
     tools.replaceChildren(...Object.values(panels).filter(Boolean));
     if(sheet&&sheetBody){if(panels[sheetKey])sheetBody.replaceChildren(panels[sheetKey]);else closeTool();}
     if(lastFrame&&lastFrame!==`${mode}:${state.frame}`)kick(mat,'reframe');lastFrame=`${mode}:${state.frame}`;
