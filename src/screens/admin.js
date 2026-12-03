@@ -30,6 +30,8 @@ import { todayMyt } from "../lib/account-form.js";
 import { reducedMotion } from "../lib/motion.js";
 import { readSetup, browserSetupStorage, setupStatus, setupLinks } from "../lib/setup-progress.js";
 import { uploadsNotice } from "../lib/uploads-notice.js";
+import { countUp, fillBar, leaveRow } from "../lib/gsap-motion.js";
+import { sealMark } from "../lib/lottie-seal.js";
 
 // The couple's page. Demo store: open to anyone on this phone. Firebase store: Google sign-in; the Firestore rules
 // only let the emails in events/<slug>.owners read pending items, so anyone else who signs in is told so.
@@ -280,9 +282,9 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
     const after = (ico, title, meta, onGo, href) => h("a", { class: "v3-card wk-owner-after", href, onclick: (e) => { if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); onGo(); } },
       h("span", { class: "wk-owner-after-ico" }, icon(ico)), h("span", { class: "wk-owner-after-tx" }, h("b", {}, title), h("span", { class: "v3-t-meta" }, meta)));
     const calm = !waiting && !ended && !full;
-    return [
+    return introMotion([
       h("section", { class: "wk-owner-block" }, h("span", { class: "v3-eyebrow" }, t("Ringkasan")),
-        h("div", { class: "wk-owner-stats", "aria-label": t("Ringkasan") }, ...[[stats[0], t("di dinding")], [stats[1], t("tetamu menghantar")], [stats[2], t("menunggu")], [stats[3], t("{n} peribadi untuk anda", { n: "" }).trim()]].map(([n, label]) => h("div", { class: "v3-stat" }, h("b", {}, String(n)), h("span", {}, label))))),
+        h("div", { class: "wk-owner-stats", "aria-label": t("Ringkasan")}, ...[[stats[0], t("di dinding")], [stats[1], t("tetamu menghantar")], [stats[2], t("menunggu")], [stats[3], t("{n} peribadi untuk anda", { n: "" }).trim()]].map(([n, label]) => h("div", { class: "v3-stat" }, h("b", {}, String(n)), h("span", {}, label))))),
       h("section", { class: `v3-card wk-owner-status${calm ? "" : " wk-owner-status-warn"}`, role: "status" },
         h("span", { class: "wk-owner-status-ico" }, icon(calm ? "check" : "images")),
         h("div", { class: "wk-owner-status-tx" }, h("h2", { class: "v3-t-h2" }, headline.replace(/\.$/, "")), h("span", { class: "v3-t-body" }, sub)),
@@ -299,7 +301,15 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
           after("book", t("Album kenangan"), t("{photos} gambar · {wishes} ucapan · cetak PDF", { photos, wishes }), () => go(eventToolPath(slug, "keepsake", tab)), eventToolPath(slug, "keepsake", tab)),
           after("chart", t("Laporan kenangan"), t("Siapa, bila dan apa yang dikongsi"), () => go(eventToolPath(slug, "report", tab)), eventToolPath(slug, "report", tab)),
           after("download", t("Muat turun semua"), t("Fail ZIP asal resolusi penuh"), () => { tab = "muat"; render(); window.scrollTo(0, 0); }, dashboardPath(slug, "muat"))))
-    ];
+    ]);
+  }
+  // The summary's numbers count up and the setup bar fills the first time it shows in this visit (later redraws keep them still).
+  let introPlayed = false;
+  function introMotion(nodes) {
+    if (introPlayed || !loaded) return nodes;
+    introPlayed = true;
+    requestAnimationFrame(() => { countUp(nodes.flatMap((n) => [...n.querySelectorAll(".wk-owner-stats b")])); fillBar(nodes.map((n) => n.querySelector?.(".v3-progress > i")).find(Boolean)); });
+    return nodes;
   }
   const tool = (ico, label, fn) => h(typeof fn === "string" ? "a" : "button", { ...(typeof fn === "string" ? { href: fn, target: "_blank", rel: "noopener" } : { type: "button", onclick: fn }), class: "toolbtn" }, icon(ico), label);
 
@@ -392,7 +402,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
         tracking = false;
         const act = e.type === "pointerup" ? swipeAction(e.clientX - startX, e.clientY - startY) : null;
         delete row.dataset.swipe; row.style.transform = "";
-        if (act) { swiped = true; act === "approve" ? approve([m.id]) : takeAway([m.id], false); }
+        if (act) { swiped = true; leaveRow(row, act === "approve" ? 1 : -1, () => act === "approve" ? approve([m.id]) : takeAway([m.id], false)); }
       };
       main.addEventListener("pointerup", end); main.addEventListener("pointercancel", end); main.addEventListener("pointerleave", end);
       main.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -400,9 +410,9 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
     const btn = (cls, ico, text, key, fn) => h("button", { type: "button", class: `qbtn ${cls}${bucket === "pending" ? "" : " wide"}`, "aria-label": `${text}: ${label}`, onclick: fn }, icon(ico), h("span", { class: "ql" }, text), key ? h("kbd", {}, key) : null);
     const check = h("button", { type: "button", class: `check${on ? " on" : ""}`, role: "checkbox", "aria-checked": String(on), "aria-label": t("Pilih {name}", { name: m.name || t("tetamu") }), onclick: () => { on ? selected.delete(m.id) : selected.add(m.id); selecting = true; render(); } }, on ? icon("check") : null);
     row.append(...(!m.private ? [check] : []), main,
-      ...(m.private ? [] : bucket === "pending" && !selecting ? [btn("no", "close", t("Tolak"), "H", () => takeAway([m.id], false)), btn("yes", "check", t("Luluskan"), "A", () => approve([m.id]))]
-        : bucket === "approved" ? [btn("no", "close", t("Sembunyikan"), "H", () => takeAway([m.id], true))]
-        : [btn("yes", "check", t("Paparkan semula"), "A", () => approve([m.id]))]));
+      ...(m.private ? [] : bucket === "pending" && !selecting ? [btn("no", "close", t("Tolak"), "H", () => leaveRow(row, -1, () => takeAway([m.id], false))), btn("yes", "check", t("Luluskan"), "A", () => leaveRow(row, 1, () => approve([m.id])))]
+        : bucket === "approved" ? [btn("no", "close", t("Sembunyikan"), "H", () => leaveRow(row, -1, () => takeAway([m.id], true)))]
+        : [btn("yes", "check", t("Paparkan semula"), "A", () => leaveRow(row, 1, () => approve([m.id])))]));
     return row;
   }
 
@@ -410,7 +420,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
   // buttons or A and H on a keyboard. The memory leaves in the direction it was sent and "Buat asal" brings the last one back.
   function stackView() {
     const q = oldestFirst();
-    if (!q.length) return [h("div", { class: "stk-done" }, h("img", { src: "/brand/seal.webp", alt: "", width: 64, height: 64 }), h("strong", {}, t("Semua sudah disemak")), h("span", {}, `${doneNow.ok} ${t("dihantar ke TV")} · ${doneNow.no} ${t("disembunyi")}`))];
+    if (!q.length) { const seal = sealMark({ size: 64 }); seal.sent(); return [h("div", { class: "stk-done" }, seal.el, h("strong", {}, t("Semua sudah disemak")), h("span", {}, `${doneNow.ok} ${t("dihantar ke TV")} · ${doneNow.no} ${t("disembunyi")}`))] }
     let flying = false;
     const decide = (dir, cardEl, m) => {
       if (flying) return; flying = true;

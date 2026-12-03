@@ -184,3 +184,10 @@ html[data-reduce-motion] .rn path { transition: none; }
 .wk-market :is(.mk-qr-placement-copy small, .mk-qr-size, .pz-name small) { font-size: max(11.5px, .72rem); }
 .wk-market .mk-qr-placement-number { color: #7A6248; }
 .fq-search::placeholder { color: #6B5F55; }
+
+/* audit pass 2 (impeccable, Dec 2026) */
+.wk-market.mk-refresh :is(.mk-qr-placement-copy small, .mk-qr-size) { font-size: max(11.5px, .74rem); }
+.wk-market.mk-refresh .mk-qr-placement-number { color: #7A6248; }
+.wk-market.mk-refresh :is(.mk-qr-print-note, .mk-qr-disclosure, .mk-qr-host-footer p) { font-size: max(12.5px, .8rem); }
+.wk-market .mk-occ-note, .wk-market .pricing-upgrade { border-left: 0; padding-left: 0; }
+.wk-market :is(.dh2, .mk-final h2) > .rn-host { display: inline; }

@@ -27,3 +27,41 @@ export async function riseIn(nodes, { delay = 0 } = {}) {
   const gsap = await loadGsap(); if (!gsap) return;
   gsap.from(list, { y: 18, opacity: 0, duration: 0.6, ease: "power3.out", stagger: 0.07, delay, clearProps: "transform,opacity" });
 }
+
+/** Numbers count up from zero the first time a block of stats appears (the text is already the final number, so nothing is lost if this never runs). */
+export async function countUp(nodes, { duration = 0.9 } = {}) {
+  const list = [...nodes].filter((n) => /^\d+$/.test(n.textContent.trim()) && Number(n.textContent) > 0);
+  if (!list.length) return;
+  const gsap = await loadGsap(); if (!gsap) return;
+  list.forEach((n, i) => { const to = Number(n.textContent); const o = { v: 0 }; n.textContent = "0"; gsap.to(o, { v: to, duration, delay: i * 0.08, ease: "power2.out", onUpdate: () => { n.textContent = String(Math.round(o.v)); }, onComplete: () => { n.textContent = String(to); } }); });
+}
+
+/** A progress bar fills from empty to its width. */
+export async function fillBar(bar) {
+  if (!bar) return; const gsap = await loadGsap(); if (!gsap) return;
+  gsap.from(bar, { width: 0, duration: 0.9, ease: "power3.out", delay: 0.15, clearProps: "width" });
+}
+
+/** A list row slides out in the direction of the decision and folds away, then `done` runs. Instant with reduced motion or without GSAP. */
+export async function leaveRow(row, dir, done) {
+  const gsap = await loadGsap();
+  if (!gsap || !row?.isConnected) { done(); return; }
+  row.style.pointerEvents = "none"; row.style.overflow = "hidden";
+  const h = row.offsetHeight;
+  gsap.timeline({ onComplete: done })
+    .to(row, { x: dir * 80, opacity: 0, duration: 0.16, ease: "power2.in" })
+    .fromTo(row, { height: h }, { height: 0, paddingTop: 0, paddingBottom: 0, marginTop: 0, marginBottom: 0, duration: 0.16, ease: "power2.inOut" });
+}
+
+/** Choices rise in one after another. */
+export async function staggerIn(nodes, { y = 14, delay = 0.05 } = {}) {
+  const list = [...nodes].filter(Boolean); if (!list.length) return;
+  const gsap = await loadGsap(); if (!gsap) return;
+  gsap.from(list, { y, opacity: 0, duration: 0.45, ease: "power3.out", stagger: 0.06, delay, clearProps: "transform,opacity" });
+}
+/** A right answer pops; a wrong one shakes its head. */
+export async function answerFeel(el, right) {
+  const gsap = await loadGsap(); if (!gsap || !el) return;
+  if (right) gsap.fromTo(el, { scale: 1 }, { keyframes: [{ scale: 1.04, duration: 0.14, ease: "power2.out" }, { scale: 1, duration: 0.3, ease: "power2.inOut" }], clearProps: "transform" });
+  else gsap.fromTo(el, { x: 0 }, { keyframes: { x: [0, -8, 7, -5, 3, 0] }, duration: 0.42, ease: "none", clearProps: "transform" });
+}

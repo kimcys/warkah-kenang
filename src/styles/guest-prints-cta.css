@@ -84,3 +84,7 @@ body .btn.gl-browse.gl-secondary { margin-top: 0; }
 .ty-seal-mark { display: grid; place-items: center; width: 56px; height: 56px; margin: 12px auto 0; overflow: visible; }
 .ty-seal-mark > .ty-seal { margin: 0; }
 .ty-seal-lottie { display: block; width: 118px; height: 118px; margin: -31px; pointer-events: none; }
+
+/* Quiz score confetti (Lottie) sits over the score without catching taps */
+.qdone { position: relative; }
+.wk-confetti { position: absolute; left: 50%; top: 0; width: min(360px, 100%); aspect-ratio: 1; transform: translateX(-50%); pointer-events: none; z-index: 3; }

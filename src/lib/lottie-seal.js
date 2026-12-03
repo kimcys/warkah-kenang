@@ -27,3 +27,16 @@ export function sealMark({ size = 56 } = {}) {
     dispose() { gone = true; anim?.destroy(); },
   };
 }
+
+/** A one-off confetti burst laid over `host` (the quiz score). Nothing at all with reduced motion or if Lottie cannot load. */
+export function confetti(host) {
+  if (reducedMotion() || !host) return;
+  Promise.all([import("lottie-web/build/player/lottie_light"), fetch("/lottie/confetti.json").then((r) => (r.ok ? r.json() : Promise.reject(r.status)))])
+    .then(([mod, data]) => {
+      if (!host.isConnected) return;
+      const lottie = mod.default || mod;
+      const box = h("span", { class: "wk-confetti", "aria-hidden": "true" }); host.append(box);
+      const anim = lottie.loadAnimation({ container: box, renderer: "svg", loop: false, autoplay: true, animationData: data });
+      anim.addEventListener("complete", () => { anim.destroy(); box.remove(); });
+    }).catch(() => {});
+}

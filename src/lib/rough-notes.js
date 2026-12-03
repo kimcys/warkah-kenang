@@ -31,3 +31,24 @@ export function roughMark(target, { kind = "circle", color = "#B98A3E", padX = 1
   requestAnimationFrame(() => { draw(); io?.observe(target); ro?.observe(target); if (!io) reveal(); });
   return () => { io?.disconnect(); ro?.disconnect(); cancelAnimationFrame(raf); svg.remove(); };
 }
+
+/**
+ * Hand-drawn bars for a report chart: each bar (an <i> sized by its height) gets a pencil outline and cross-hatched ink, drawn on its own
+ * SVG; the bar keeps its size and label, so the chart reads the same. Bars grow from the axis the first time (not with reduced motion).
+ */
+export function roughBars(cols, { color = "#6B2119", peak = "#B98A3E" } = {}) {
+  const bars = [...cols].map((c) => [c, c.querySelector("i")]).filter(([, i]) => i);
+  if (!bars.length) return () => {};
+  const draw = () => bars.forEach(([col, bar], k) => {
+    const w = bar.offsetWidth, h = bar.offsetHeight; bar.querySelector("svg")?.remove(); if (w < 2 || h < 2) return;
+    const svg = document.createElementNS(SVG, "svg"); svg.setAttribute("class", "rn-bar-ink"); svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("width", String(w)); svg.setAttribute("height", String(h)); svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    const ink = col.classList.contains("peak") ? peak : color;
+    svg.append(rough.svg(svg).rectangle(1, 1, w - 2, h - 1, { stroke: ink, strokeWidth: 1.3, roughness: 1.1, fill: ink, fillStyle: "hachure", hachureGap: 4, hachureAngle: -41, fillWeight: 1.1, seed: 11 + k }));
+    bar.classList.add("rn-bar"); bar.append(svg);
+  });
+  let raf = 0;
+  const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }) : null;
+  requestAnimationFrame(() => { draw(); bars.forEach(([, b]) => ro?.observe(b)); if (!reducedMotion()) bars.forEach(([, b], k) => b.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: 700, delay: 60 * k, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" })); });
+  return () => { ro?.disconnect(); cancelAnimationFrame(raf); };
+}
