@@ -25,6 +25,7 @@ import { readMine, mergeMine, forgetMine, updateMine } from "../lib/mine.js";
 import { openPlayer } from "../lib/wall-player.js";
 import { openMemoryViewer } from "../lib/memory-viewer.js";
 import { byline } from "../lib/guest-print.js";
+import { dropPrints } from "../lib/gsap-motion.js";
 import { quizCard } from "../lib/quiz-card.js";
 import { uploadsNotice, earlyNote } from "../lib/uploads-notice.js";
 
@@ -357,14 +358,16 @@ export function wall({ event, slug, go, rerender, mount }) {
   let row = null, rowCount = 0, tiles = [];
   const rows = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle("live", e.isIntersecting)), { rootMargin: "120px" }) : null;
   const fill = (to) => {
+    const added = [];
     for (; rendered < Math.min(to, view.length); rendered++) {
       const m = view[rendered];
       if (!row || rowCount === ROW) { row = newRow(); grid.append(row); rows?.observe(row); rowCount = 0; }
       const tile = lineTile(m, rendered, { fresh: m.fresh, lift });
-      tiles[rendered] = tile; row.append(tile); rowCount++; hangRow(row);
+      tiles[rendered] = tile; row.append(tile); rowCount++; hangRow(row); added.push(tile);
       m.fresh = false;
     }
     more.hidden = rendered >= view.length;
+    dropPrints(added);
   };
 
   // The same manual viewer used by the public sample, with the wall's real interactions.

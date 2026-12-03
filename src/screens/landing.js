@@ -14,6 +14,7 @@ import { heroOpen } from "../lib/hero-open.js";
 import { laptopComposer } from "../lib/laptop-composer.js";
 import { drawnCover } from "../lib/drawn-cover.js";
 import { print } from "../lib/guest-print.js";
+import { riseIn } from "../lib/gsap-motion.js";
 
 // Landing (what a guest sees after scanning the QR): the couple's letter on its envelope, one action under it, and the latest
 // memories as small prints. When the couple has turned the welcome on, the envelope is closed first and opens once per visit.
@@ -125,7 +126,7 @@ export function landing({ event, slug, go, rerender }) {
       const opening = heroOpen({
         photo: photo.src, srcset: photo.srcset, alt: photo.alt, names: [couple.first, couple.second], eyebrow: t("Warkah untuk anda"), dateLabel: event.dateLabel || "",
         hint: t("Ketik meterai untuk membuka"), openLabel: t("Buka warkah"), skipLabel: t("Langkau"), credit: creditNode(t("Kad oleh warkah")), heroEl: hero,
-        onDone: () => { page.classList.remove("opening"); hero.inert = false; pageBody.inert = false; }
+        onDone: () => { page.classList.remove("opening"); hero.inert = false; pageBody.inert = false; riseIn([heroText, ...pageBody.children]); }
       });
       hero.inert = true; pageBody.inert = true; // the page waits behind the opening (it keeps its place for the photo to grow into)
       page.append(opening.el);

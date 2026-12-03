@@ -19,7 +19,7 @@ body[data-v3] .wk-ui .wk-owner-sections.v3-rail, body[data-v3] .wk-ui .wk-owner-
 body[data-v3] .wk-ui .wk-owner-tools-v3 { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; border: 0; }
 body[data-v3] .wk-ui .wk-owner-tools-v3 .v3-eyebrow { padding: 0 14px; }
 body[data-v3] .wk-ui .v3-rail a { color: var(--v3-ink-2); }
-body[data-v3] .wk-ui .v3-rail a[aria-current] { background: var(--v3-selected); color: var(--v3-accent-text); font-weight: 700; box-shadow: inset 3px 0 0 var(--v3-maroon); }
+body[data-v3] .wk-ui .v3-rail a[aria-current] { background: var(--v3-selected); color: var(--v3-accent-text); font-weight: 700; box-shadow: none; }
 body[data-v3] .wk-ui .v3-rail a svg, body[data-v3] .wk-ui .v3-rail a .wk-icon { width: 18px; height: 18px; flex: none; }
 body[data-v3] .wk-ui .v3-rail a .wk-owner-ext { margin-left: auto; font-size: 13px; }
 /* dashboard page */

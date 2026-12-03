@@ -34,6 +34,7 @@ import { quizCard } from "../lib/quiz-card.js";
 import { quizFor } from "../lib/quiz.js";
 import { takeHandoff } from "../lib/handoff.js";
 import { postmarkSend, postNote } from "../lib/postmark-send.js";
+import { sealMark } from "../lib/lottie-seal.js";
 import { consentRecord, needsTick, rememberTick } from "../lib/consent.js";
 import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
 import { reducedMotion } from "../lib/motion.js";
@@ -643,6 +644,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     const heading = h("h1", {}, t("Kenangan anda"));
     const visibility = h("p", { class: "ty-visibility", role: "status" }, t("Sedang dihantar. Belum disahkan diterima."));
     const extra = h("div", { class: "ty-extra" });
+    const seal = sealMark();
     const livePresentation=snapshotPresentation(event,{type,frame:submitted.frame});
     const resultOverlay=submitted.presentation?.overlayVersion===livePresentation.overlayVersion?event.frameOverlayUrl:submitted.frameOverlayUrl;
     const resultCard=!isPhoto ? memoryCard({...submitted,frame:isCard?submitted.frame||submitted.tone:submitted.frame,mediaUrl:heroUrl,frameOverlayUrl:resultOverlay},{event}) : null;
@@ -663,7 +665,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     set(
       h("header",{class:"wk-result-header"},h("p",{},names)),
       h("div", { class: "ty" },
-        h("img", { class: "ty-seal", src: "/brand/seal.webp", alt: "", width: 56, height: 56 }),
+        seal.el,
         heading,
         status, visibility,
         hero,
@@ -693,7 +695,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     root.className="page flow wk-ui wk-result-page";root.setAttribute("aria-busy","true");
     const resultEpoch=epoch;
     const current=()=>alive&&!disposed&&epoch===resultEpoch&&root.isConnected;
-    disposePreview=()=>{disposed=true;ps?.skip();skip?.remove();resultCard?.dispose();if(heroUrl)URL.revokeObjectURL(heroUrl);};
+    disposePreview=()=>{disposed=true;seal.dispose();ps?.skip();skip?.remove();resultCard?.dispose();if(heroUrl)URL.revokeObjectURL(heroUrl);};
     const ceremony = receipt => {
       if(!claimCeremony(session.ceremonies,slug,submitted.clientId,receipt)||reduced||!current())return;
       ps=postmarkSend({image:isPhoto?heroUrl:"",names,note:postNote({type,message:submitted.message,t}),from,forLabel:t("Untuk"),fromLabel:t("Daripada"),sentLabel:t("DIHANTAR"),slotLabel:t("Peti kenangan")});
@@ -712,7 +714,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       const copy=receiptCopy(receipt),published=copy.state==="published";
       heading.textContent=t(copy.title);status.replaceChildren(icon(published?"check":"timer"),t(receiptLabel(receipt)));visibility.textContent=t(copy.body);root.dataset.resultState=copy.state;
       if(receipt.eventClosed&&receipt.private)extra.append(h("p",{},t("Tempoh akses dinding telah tamat. Kiriman ini kekal peribadi.")));
-      another.disabled=false;ceremony(receipt);if(!ps)root.querySelector(".ty-print")?.classList.remove("pre");if(reduced||!ps)heading.focus({preventScroll:true});
+      another.disabled=false;seal.sent();ceremony(receipt);if(!ps)root.querySelector(".ty-print")?.classList.remove("pre");if(reduced||!ps)heading.focus({preventScroll:true});
       if(receipt.local||receipt.private)resultCard?.update({private:receipt.private});
       if(type==="voice")extra.append(h("button",{type:"button",class:"wk-btn",onclick:saveRaw},t("Muat turun salinan fail")));
       status.classList.add("done");

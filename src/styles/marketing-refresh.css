@@ -170,3 +170,17 @@ html[data-large] .wk-market.mk-refresh .mk-tv-stage {aspect-ratio:auto;}
 .wk-market.mk-refresh .mk-format-preview .wk-memory-card[data-type=video],
 .wk-market.mk-refresh .mk-format-preview .wk-memory-card[data-type=boomerang] {background:transparent;border:0;box-shadow:none;}
 @media(max-width:400px){.wk-market.mk-refresh .mk-format-preview{padding:18px 12px;}}
+
+/* rough.js pen marks (src/lib/rough-notes.js) */
+.rn-host { position: relative; }
+.rn { position: absolute; pointer-events: none; overflow: visible; z-index: 0; }
+.rn path { fill: none; transition: stroke-dashoffset 0.9s cubic-bezier(0.65, 0, 0.35, 1); transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 280ms); }
+.wk-market .plan-price s.rn-host-strike { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .rn path { transition: none; } }
+html[data-reduce-motion] .rn path { transition: none; }
+.wk-market .plan-price strong.rn-host-circle { margin: 0 10px 0 8px; }
+
+/* audit fixes (impeccable, Dec 2026): small labels at 11px or more, AA contrast */
+.wk-market :is(.mk-qr-placement-copy small, .mk-qr-size, .pz-name small) { font-size: max(11.5px, .72rem); }
+.wk-market .mk-qr-placement-number { color: #7A6248; }
+.fq-search::placeholder { color: #6B5F55; }

@@ -118,7 +118,7 @@ body[data-v3] .wk-ui .v3-check.v3-done .v3-tx{color:var(--v3-ink-2)}
 body[data-v3] .wk-ui .v3-rail{display:flex;flex-direction:column;gap:2px}
 body[data-v3] .wk-ui .v3-rail a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;border-radius:var(--v3-r-md);color:var(--v3-ink-2);font-weight:600;text-decoration:none;font-size:15px}
 body[data-v3] .wk-ui .v3-rail a:hover{background:var(--v3-sand-soft);color:var(--v3-ink)}
-body[data-v3] .wk-ui .v3-rail a[aria-current="page"]{background:var(--v3-selected);color:var(--v3-accent-text);font-weight:700;box-shadow:inset 3px 0 0 var(--v3-maroon)}
+body[data-v3] .wk-ui .v3-rail a[aria-current="page"]{background:var(--v3-selected);color:var(--v3-accent-text);font-weight:700;box-shadow:none}
 body[data-v3] .wk-ui .v3-rail a svg{width:18px;height:18px;flex:none}
 body[data-v3] .wk-ui .v3-rail a .v3-cnt{margin-left:auto;font-size:12px;font-weight:700;padding:2px 8px;border-radius:var(--v3-r-pill);background:var(--v3-sand-soft);color:var(--v3-ink-2)}
 body[data-v3] .wk-ui .v3-scroller{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--v3-line-soft);scrollbar-width:none}

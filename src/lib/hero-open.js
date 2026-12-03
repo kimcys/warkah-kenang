@@ -2,6 +2,7 @@ import { ampNames } from "./names.js";
 import { h } from "./dom.js";
 import { reducedMotion } from "./motion.js";
 import { play as playSound } from "./sound.js";
+import { loadGsap } from "./gsap-motion.js";
 
 // The letter opening (v2, direction A): a closed envelope on cream, "Warkah untuk anda", the couple's names. A tap on the wax seal breaks it in
 // two, the flap opens, the card with the couple's photo rises, and the photo grows to fill the top of the page, where it stays as the hero of the
@@ -60,12 +61,43 @@ export function heroOpen({ photo, srcset, alt = "", names = [], eyebrow = "", da
     grow.style.left = `${target.left - o.left}px`; grow.style.top = `${target.top - o.top}px`; grow.style.width = `${target.width}px`; grow.style.height = `${target.height}px`;
     const inset = [from.top - target.top, target.right - from.right, target.bottom - from.bottom, from.left - target.left].map((v) => `${Math.max(0, v).toFixed(1)}px`).join(" ");
     grow.style.setProperty("--from", inset);
+    return inset;
   };
+
+  // The same opening, played as one GSAP timeline: the seal is pressed and cracks, the flap turns over in 3D, the card slides up with a small
+  // lean, and the photo opens out into the hero. data-s stays at 0 so the stylesheet's step states do not fight the timeline.
+  let tl = null;
+  const gsap = { lib: null };
+  loadGsap().then((g) => { gsap.lib = g; if (g && !state) breathe(); });
+  let idle = null;
+  function breathe() { idle = gsap.lib.to(seal, { scale: 1.05, duration: 1.1, ease: "sine.inOut", yoyo: true, repeat: -1, repeatDelay: 0.6 }); }
+  function playGsap(g) {
+    el.classList.add("gs");
+    idle?.kill(); g.set(seal, { scale: 1 });
+    g.set(el.querySelector(".ho-flap"), { transformPerspective: 900, transformOrigin: "50% 0%" });
+    const q = (s) => el.querySelector(s);
+    const [l, r, flap, front, back, card, env] = [".ho-half.l", ".ho-half.r", ".ho-flap", ".ho-flap .f", ".ho-flap .b", ".ho-card", ".ho-env"].map(q);
+    const chrome = [".ho-top", ".ho-bottom", ".ho-credit"].map(q).filter(Boolean);
+    tl = g.timeline({ onComplete: () => finish() });
+    tl.to(seal, { scale: 0.88, duration: 0.12, ease: "power2.in" })
+      .to(env, { keyframes: { x: [0, -3, 3, -2, 0] }, duration: 0.24, ease: "none" }, 0.1)
+      .to(l, { x: -64, y: 96, rotation: -38, opacity: 0, duration: 0.6, ease: "power2.in" }, 0.12)
+      .to(r, { x: 60, y: 108, rotation: 40, opacity: 0, duration: 0.6, ease: "power2.in" }, 0.12)
+      .to(flap, { rotationX: 180, duration: 0.7, ease: "power3.inOut" }, 0.42)
+      .set(front, { visibility: "hidden" }, 0.77).set(back, { visibility: "visible" }, 0.77)
+      .set(flap, { zIndex: 1 }, 1.12)
+      .add(() => playSound("rustle"), 1.0)
+      .to(chrome, { opacity: 0, duration: 0.4, ease: "power1.out" }, 1.0)
+      .fromTo(card, { y: 0, rotation: 0 }, { keyframes: [{ y: -120, rotation: -1.6, duration: 0.42, ease: "power2.out" }, { y: -190, rotation: 0, duration: 0.36, ease: "power3.out" }] }, 1.0)
+      .add(() => { const inset = placeGrow(); g.set(grow, { opacity: 1, clipPath: `inset(${inset})` }); }, 1.68)
+      .to(env, { opacity: 0, duration: 0.3 }, 1.72)
+      .to(grow, { clipPath: "inset(0px 0px 0px 0px)", duration: 0.8, ease: "expo.inOut" }, 1.72);
+  }
 
   function finish() {
     if (finished) return;
     finished = true;
-    timers.forEach(clearTimeout); timers = [];
+    timers.forEach(clearTimeout); timers = []; tl?.kill(); idle?.kill();
     setState("done"); playSound("ting");
     el.classList.add("gone");
     setTimeout(() => { el.remove(); removeEventListener("resize", fit); }, 380);
@@ -77,6 +109,7 @@ export function heroOpen({ photo, srcset, alt = "", names = [], eyebrow = "", da
     if (reducedMotion()) { finish(); return; }
     window.scrollTo(0, 0);
     playSound("thump");
+    if (gsap.lib) { state = 1; playGsap(gsap.lib); return; }
     for (const [s, ms] of OPEN_STEPS) {
       timers.push(setTimeout(() => {
         if (finished) return;

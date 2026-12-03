@@ -10,6 +10,7 @@ import { phoneLabel, setPageMeta, whatsappLink } from "../lib/site.js";
 import { reducedMotion, whenSeen } from "../lib/motion.js";
 import { brandLock } from "../lib/brand.js";
 import { soundSwitch } from "../lib/sound.js";
+import { roughMark } from "../lib/rough-notes.js";
 
 // The public pages: the home page (/) and the pricing page (/harga). They sell Warkah Kenang to couples; the couple's sign-up
 // and everything after it is at /app. Copy is Malay with English through t() (the switch in the top bar), like the guest pages.
@@ -308,6 +309,7 @@ export function pricing(ctx) {
       h("p", { class: "pricing-upgrade" }, t("Naik taraf Percuma ke Premium ialah RM{n}, sekali bayar. Pautan dan kenangan yang masih disimpan kekal. Fail yang telah dipadam tidak dipulihkan dan suis kiriman yang ditutup kekal ditutup.", { n: upgradePriceRM("preview", "foto") })), h("p", { class: "wk-market-note" }, t("Ilustrasi sahaja — tiada pembayaran atau pengaktifan berlaku di sini.")), payment),
     section("", "", heading(t("Soalan lazim"), t("Sebelum anda mula")), questions),
     footer);
-  page.cleanup = () => { header.cleanup?.(); payment.cleanup?.(); questions.cleanup?.(); footer.cleanup?.(); };
+  const marks=[...page.querySelectorAll(".plan-card.featured .plan-price")].flatMap(p=>[roughMark(p.querySelector("s"),{kind:"strike",color:"#8C2A20",padX:2,padY:0,width:1.8}),roughMark(p.querySelector("strong"),{kind:"circle",padX:14,padY:10,width:1.4,delay:350})]);
+  page.cleanup = () => { header.cleanup?.(); payment.cleanup?.(); questions.cleanup?.(); footer.cleanup?.(); marks.forEach(fn=>fn()); };
   return page;
 }
