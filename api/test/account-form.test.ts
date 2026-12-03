@@ -50,8 +50,8 @@ describe("validateNewWedding", () => {
   });
 
   it("rejects an impossible date and a date that has already passed, but allows today", () => {
-    expect(validateNewWedding({ ...good, weddingDate: "2027-02-31" }, TODAY).errors.weddingDate).toMatch(/sah/);
-    expect(validateNewWedding({ ...good, weddingDate: "next friday" }, TODAY).errors.weddingDate).toMatch(/sah/);
+    expect(validateNewWedding({ ...good, weddingDate: "2027-02-31" }, TODAY).errors.weddingDate).toMatch(/betul/);
+    expect(validateNewWedding({ ...good, weddingDate: "next friday" }, TODAY).errors.weddingDate).toMatch(/betul/);
     expect(validateNewWedding({ ...good, weddingDate: "2027-01-14" }, TODAY).errors.weddingDate).toMatch(/lepas/);
     expect(validateNewWedding({ ...good, weddingDate: TODAY }, TODAY).ok).toBe(true);
   });
@@ -105,7 +105,7 @@ describe("what the ready view shows", () => {
   const preview = { package: "preview", photoCap: null, memoryCap: 3, voiceMaxSeconds: 60, videoMaxSeconds: 15, accessDays: 3 };
 
   it("describes the free tier from the entitlement the API returned", () => {
-    expect(planLines(preview)).toEqual(["Sehingga 3 kiriman keseluruhan", "Nota suara sehingga 60 saat", "Video sehingga 15 saat", "Dinding aktif 3 hari selepas majlis"]);
+    expect(planLines(preview)).toEqual(["Sehingga 3 kiriman (untuk semua tetamu)", "Nota suara sehingga 60 saat", "Video sehingga 15 saat", "Dinding aktif 3 hari selepas majlis"]);
   });
 
   it("describes a paid tier: unlimited photos and video", () => {

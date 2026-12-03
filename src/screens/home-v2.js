@@ -43,7 +43,7 @@ function home(ctx) {
     const env = h("div", { class: "hv-env" }, h("div", { class: "sh" }), h("div", { class: "bk" }), h("div", { class: "cd" }, cardPh, h("div", { class: "cp" }, COUPLE)), h("div", { class: "fr" }), h("div", { class: "fl" }, h("i", { class: "f" }), h("i", { class: "b" })), seal);
     const shot = h("div", { class: "hv-photo" }, photoBg, h("div", { class: "hv-photo-shade" }), h("div", { class: "hv-photo-cap" }, h("span", {}, COUPLE), h("small", {}, t("Gambar: majlis Aiman & Alyana"))));
     const float2 = h("div", { class: "hv-float b paper-float b" }, h("span", {}, t("Semoga berkekalan.")));
-    const hint = h("div", { class: "hv-hint wk-market-open-controls" }, h("span", {}, icon("swipe"), t("Ketik atau seret meterai")), h("button", { type: "button", class: "hv-skip", onclick: () => open(true) }, t("Langkau")));
+    const hint = h("div", { class: "hv-hint wk-market-open-controls" }, h("span", {}, icon("swipe"), t("Ketik atau seret meterai")));
     panel.append(float2, env, shot, hint);
     let timers = [];
     const clip = () => { const p = panel.getBoundingClientRect(); const c = cardPh.getBoundingClientRect(); panel.style.setProperty("--clip", `${Math.max(0, c.top - p.top)}px ${Math.max(0, p.right - c.right)}px ${Math.max(0, p.bottom - c.bottom)}px ${Math.max(0, c.left - p.left)}px`); };
@@ -62,6 +62,7 @@ function home(ctx) {
     seal.addEventListener("pointercancel", () => { d0 = null; seal.style.transform = ""; });
     seal.addEventListener("click", (e) => { if (e.detail === 0) open(); });
     const el = h("section", { class: "hv-hero", "data-sec": "hero", id: "hero" }, copy, panel);
+    el.openNow = () => open(true); // used to keep the letter open across a language/size re-render
     requestAnimationFrame(() => { el.classList.add("in"); ink.classList.add("in"); });
     if (!rm()) timers.push(setTimeout(() => open(), 2600)); else panel.dataset.hs = "5";
     const stopPar = parallax(panel, [[photoBg, 24]]);
@@ -84,7 +85,7 @@ function home(ctx) {
     const anchor=order.map(([,el])=>el).find(el=>el.getBoundingClientRect().bottom>120);
     const offset=anchor?-anchor.getBoundingClientRect().top:0;
     await ctx.rerender();
-    requestAnimationFrame(()=>{if(location.pathname!=="/")return;if(opened)document.querySelector(".hv-skip")?.click();
+    requestAnimationFrame(()=>{if(location.pathname!=="/")return;if(opened)document.querySelector(".hv-hero")?.openNow?.();
       const target=anchor?document.getElementById(anchor.id):null;
       window.scrollTo(0,target?target.getBoundingClientRect().top+scrollY+Math.min(offset,target.offsetHeight-120):y);
       [...document.querySelectorAll(".site-head button")].find(b=>b.textContent===focus)?.focus({preventScroll:true});});

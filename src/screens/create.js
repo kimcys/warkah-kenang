@@ -699,7 +699,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     const ceremony = receipt => {
       if(!claimCeremony(session.ceremonies,slug,submitted.clientId,receipt)||reduced||!current())return;
       ps=postmarkSend({image:isPhoto?heroUrl:"",names,note:postNote({type,message:submitted.message,t}),from,forLabel:t("Untuk"),fromLabel:t("Daripada"),sentLabel:t("DIHANTAR"),slotLabel:t("Peti kenangan")});
-      skip=h("button",{type:"button",class:"wk-result-skip",onclick:()=>ps.skip()},t("Langkau animasi"));root.append(ps.el,skip);skip.focus({preventScroll:true});
+      root.append(ps.el); // no skip link: a tap anywhere on the ceremony skips it
       ps.run().then(()=>{skip?.remove();if(!current())return;const print=root.querySelector(".ty-print");if(print){print.classList.remove("pre");print.classList.add("developing");}heading.focus({preventScroll:true});});
     };
     heading.tabIndex=-1;

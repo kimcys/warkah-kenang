@@ -83,7 +83,7 @@ export function landing({ event, slug, go, rerender }) {
   const intro = classic ? h("div", { class: "gl-intro" },
     h("span", { class: "eb" }, eyebrow.map((line) => h("span", {}, line))), h("span", { class: "from" }, t("Sepucuk warkah daripada")),
     h("span", { class: "nm" }, ...ampNames(couple.first, couple.second))) : null;
-  const skip = classic ? h("button", { class: "skip", onclick: () => open(true) }, t("Langkau")) : h("span", {});
+  const skip = h("span", {}); // no skip link: the opening is short, and a tap on the seal or "Buka warkah" opens it
   const openBtn = classic ? h("button", { class: "btn primary", onclick: () => open() }, t("Buka warkah")) : null;
   const overlay = classic ? h("div", { class: "gl-welcome" }, openBtn, h("span", { class: "hint" }, t("atau ketik meterai pada sampul")), creditNode(t("Kad oleh warkah"))) : null;
 
@@ -125,7 +125,7 @@ export function landing({ event, slug, go, rerender }) {
       welcomed = true;
       const opening = heroOpen({
         photo: photo.src, srcset: photo.srcset, alt: photo.alt, names: [couple.first, couple.second], eyebrow: t("Warkah untuk anda"), dateLabel: event.dateLabel || "",
-        hint: t("Ketik meterai untuk membuka"), openLabel: t("Buka warkah"), skipLabel: t("Langkau"), credit: creditNode(t("Kad oleh warkah")), heroEl: hero,
+        hint: t("Ketik meterai untuk membuka"), openLabel: t("Buka warkah"), credit: creditNode(t("Kad oleh warkah")), heroEl: hero,
         onDone: () => { page.classList.remove("opening"); hero.inert = false; pageBody.inert = false; riseIn([heroText, ...pageBody.children]); }
       });
       hero.inert = true; pageBody.inert = true; // the page waits behind the opening (it keeps its place for the photo to grow into)

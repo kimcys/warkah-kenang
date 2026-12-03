@@ -152,7 +152,7 @@ describe("the couple's own colours", () => {
     for (const theme of Object.values(APP_PRESETS) as Array<{ name: string; ink: string; soft: string }>) expect(contrast(theme.ink, theme.soft), `${theme.name}: light text on a dark screen`).toBeGreaterThanOrEqual(MIN_CONTRAST);
     expect(inkProblem("#6B2119")).toBe("");
     expect(inkProblem("#F0E68C")).toMatch(/terlalu cerah/);
-    expect(inkProblem("red")).toMatch(/sah/);
+    expect(inkProblem("red")).toMatch(/betul/);
   });
   it("works out a full theme from two colours, which the API accepts", async () => {
     const t = deriveTheme({ ink: "#1f3a5f", accent: "#c9a227", decoration: "songket" });

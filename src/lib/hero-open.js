@@ -6,7 +6,7 @@ import { loadGsap } from "./gsap-motion.js";
 
 // The letter opening (v2, direction A): a closed envelope on cream, "Warkah untuk anda", the couple's names. A tap on the wax seal breaks it in
 // two, the flap opens, the card with the couple's photo rises, and the photo grows to fill the top of the page, where it stays as the hero of the
-// event page. 2.4 s, skippable at any moment (the Langkau link, or a tap anywhere), and with reduced motion it is not played at all.
+// event page. 2.4 s, skippable at any moment with a tap anywhere, and with reduced motion it is not played at all.
 // The look is in style.css under .ho; the timings below are from the design (docs/ui-audit/v2: Guest Heroes Prototype, direction A).
 
 /** [state, ms]: 1 the seal breaks, 2 the flap opens, 3 the card rises, 4 the photo is lifted out, 5 it grows, then done. */
@@ -25,7 +25,6 @@ export function heroOpen({ photo, srcset, alt = "", names = [], eyebrow = "", da
   const halfSeal = (side) => h("span", { class: `ho-half ${side}` }, h("img", { src: "/brand/seal-w.webp", alt: "", draggable: "false" }));
   const seal = h("button", { class: "ho-seal", type: "button", "aria-label": openLabel, onclick: () => start() }, halfSeal("l"), halfSeal("r"));
   const grow = h("div", { class: "ho-grow", "aria-hidden": "true" }, h("img", { src: photo, srcset: srcset || null, sizes: "480px", alt: "", draggable: "false" }));
-  const skip = h("button", { class: "ho-skip", type: "button", onclick: () => finish() }, skipLabel);
 
   const stage = h("div", { class: "ho-stage" },
     h("div", { class: "ho-top" },
@@ -41,7 +40,7 @@ export function heroOpen({ photo, srcset, alt = "", names = [], eyebrow = "", da
       h("div", { class: "ho-line" }),
       h("div", { class: "ho-flap" }, h("i", { class: "f" }), h("i", { class: "b" })),
       seal),
-    h("div", { class: "ho-bottom" }, h("span", { class: "ho-hint" }, hint), skip),
+    h("div", { class: "ho-bottom" }, h("span", { class: "ho-hint" }, hint)),
     credit ? h("div", { class: "ho-credit" }, credit) : null);
   const el = h("div", { class: "ho", "data-s": "0" }, stage, grow);
   // the design is drawn on a 390 x 844 phone: on any other screen the whole stage is scaled to fit and centred
@@ -122,6 +121,6 @@ export function heroOpen({ photo, srcset, alt = "", names = [], eyebrow = "", da
   }
 
   // a tap anywhere while it plays jumps to the end
-  el.addEventListener("pointerdown", (e) => { if (state && !finished && !e.target.closest(".ho-skip")) finish(); });
+  el.addEventListener("pointerdown", (e) => { if (state && !finished) finish(); });
   return { el, start, skip: finish };
 }
