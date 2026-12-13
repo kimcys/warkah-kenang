@@ -1,4 +1,5 @@
 name = "warkah-kenang-api"
+account_id = "068801e535a78522c685d54c3bfd4514"
 main = "src/index.ts"
 compatibility_date = "2025-09-01"
 
@@ -13,7 +14,7 @@ preview_urls = false
 [[d1_databases]]
 binding = "DB"
 database_name = "warkah-kenang"
-database_id = "803b7fee-d779-447b-aef7-eba6b4402633"
+database_id = "aafd76aa-84c6-4f81-839b-50285799a48d"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
