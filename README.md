@@ -176,6 +176,6 @@ section. Approval saves at once; the others use Save, discard and retry. The cre
 
 ## Documents
 
-`docs/DECISIONS.md` (what is built and why), `docs/ARCHITECTURE-C.md`, `docs/HOSTING.md`, `docs/EMAIL.md`, `docs/MANUAL-PAYMENTS.md`,
-`docs/CHIP.md`, `docs/STORAGE.md`, `docs/PHONE-TEST.md` (checklist for a real phone), `docs/LEGAL-REVIEW.md`,
+`docs/DECISIONS.md` (what is built and why), `docs/HOSTING.md`, `docs/EMAIL.md`, `docs/MANUAL-PAYMENTS.md`,
+`docs/CHIP.md`, `docs/PHONE-TEST.md` (checklist for a real phone), `docs/LEGAL-REVIEW.md`,
 `docs/couple-navigation.md`, `docs/settings-experience.md` and `docs/palette-reference.md`. The API has its own `api/README.md`.

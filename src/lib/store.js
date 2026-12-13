@@ -17,7 +17,7 @@
 //
 // "demo": IndexedDB on this phone only (no account, nothing leaves the device). Used by the demo page and for
 //         trying the flow offline.
-// "firebase": Firestore documents events/<slug>/memories/<id> + media in object storage (see docs/STORAGE.md).
+// "firebase": Firestore documents events/<slug>/memories/<id> + media in object storage.
 //         Not switched on until the Firebase web config is filled in .env (VITE_FIREBASE_*).
 
 import { ALL_REACTIONS, DEFAULT_REACTION, totalReactions, readMine, writeMine } from "./reactions.js";

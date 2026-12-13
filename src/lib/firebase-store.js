@@ -13,7 +13,7 @@ import { studioPackageAllowed } from "./packages.js";
 //   codes/<code>                       { slug }   event code / hashtag lookup for /join
 //
 // Guests CREATE a memory as "pending" (or "approved" when settings.autoApprove allows it, checked again by the rules); only the couple (signed in, listed in owners) reads pending
-// items, changes status or deletes. Everyone reads status == "approved". See firestore.rules and docs/STORAGE.md.
+// items, changes status or deletes. Everyone reads status == "approved". See firestore.rules.
 import { initializeApp } from "firebase/app";
 import { getEvent } from "./events.js";
 import { expiresAt } from "./expiry.js";

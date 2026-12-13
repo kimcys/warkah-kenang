@@ -76,7 +76,7 @@ The previous blanket claim that covers are removed 30 days after expiry was corr
 - Full API/presentation suite: **72 files, 1,253 passed**, no failures/skips. Includes paired sections for all four BM/EN documents and nine new business/refund/routing/identity/asset checks.
 - API typecheck passed. Foundation **4 passed**. Both production builds passed; existing large-JavaScript-chunk advisory remains.
 - `scripts/check-public-policies.mjs`: **24 profiles passed**, four pages × BM/EN × 320/390/1440; correct social/WhatsApp destinations, no horizontal overflow, language remount, local client navigation/Back and a 390px A+/200% case. Local SVG rendering and page screenshots visually inspected.
-- Browser evidence: `/private/tmp/warkah-public-policies/`, exposed locally for review under `docs/ui-review/public-policies-2026-11-21/`.
+- Browser evidence: `/private/tmp/warkah-public-policies/`.
 - Tests use local read-only UI and isolated browser storage; Worker tests use configured fixtures. No contact message was sent, payment made, customer record edited or production setting updated. Actual inbox availability, SSM verification, manual workflows, legal sign-off and physical phones remain outside this verification.
 
 Local review starts at http://127.0.0.1:5191/help . The owner has authorized deployment of these contact and policy changes.

@@ -64,4 +64,4 @@ Use a separate authorized staging environment with its own data and HTTPS callba
 
 Refund events are recorded for review; they do not automatically remove entitlements or send refunds. Current access/expiry and closed-upload rules remain unchanged.
 
-Provider references: [CHIP API](https://developer.chip-in.asia/api.html), [CHIP webhook verification](https://blog.chip-in.asia/chip-api-webhooks/). Verification results and limitations are in `docs/chip-local-verification.md`.
+Provider references: [CHIP API](https://developer.chip-in.asia/api.html), [CHIP webhook verification](https://blog.chip-in.asia/chip-api-webhooks/).

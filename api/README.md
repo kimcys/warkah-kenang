@@ -1,6 +1,6 @@
 # warkah-kenang-api
 
-Cloudflare Worker (Hono, TypeScript, D1, R2). Plan: `../docs/ARCHITECTURE-C.md`.
+Cloudflare Worker (Hono, TypeScript, D1, R2).
 
 ## Local
 
@@ -97,7 +97,7 @@ Done: health, schema (0001 to 0005), email-code sign-in, weddings, events, entit
 (upload, list, moderation, reactions, comments, media, cleanup).
 Deployed to staging at `https://kenang.warkah.com.my`: migrations 0001 to 0006 applied, secrets set, cron registered; see `../docs/HOSTING.md`.
 Sign-in and checkout fail closed there until the Resend and CHIP secrets are set.
-The real CHIP test API and hosted success/failure simulations have been verified against an isolated local database. See `../docs/chip-local-verification.md`. Public signed callback delivery and live-money settlement remain unverified.
+The real CHIP test API and hosted success/failure simulations have been verified against an isolated local database. Public signed callback delivery and live-money settlement remain unverified.
 The app side is `../src/lib/api-store.js` (store interface over these routes) and `../src/lib/router-store.js` (picks the backend per event).
 Verified in a real browser (guest upload, emailed-code sign-in, moderation, reactions, comments, settings) against a local Worker.
 The couple's create-wedding screen is `../src/screens/account.js` at `/app` (sign in with a code, create a wedding and first event, get the link, QR and event code; list weddings; add a second event).

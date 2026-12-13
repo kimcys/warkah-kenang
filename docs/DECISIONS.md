@@ -84,6 +84,6 @@ Choices that change behaviour or data:
 
 ## Open
 
-- Storage: Cloudflare R2 + Worker (profile's choice) vs Firebase Storage (needs Blaze). `docs/STORAGE.md`.
+- Storage: Cloudflare R2 + Worker (profile's choice) vs Firebase Storage (needs Blaze).
 - `warkah-kad` Firebase project does not exist on the account yet (create, add web app, enable Firestore + Auth).
 - Who sees the wall: guests (approved only) as built, or the couple only.
