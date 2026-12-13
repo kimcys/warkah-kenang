@@ -481,3 +481,14 @@ body[data-clean-guest]:not(#_) .wk-strip-editor .wk-strip-cell { border: 1px sol
 body[data-clean-guest]:not(#_) .wk-strip-editor .wk-strip-cell[aria-pressed=true] { border: 2px solid var(--cg-ink); background: var(--cg-soft); }
 body[data-clean-guest]:not(#_) .wk-strip-editor .wk-strip-cell-actions .wk-btn { background: transparent; }
 body[data-clean-guest]:not(#_) .wk-strip-editor .wk-strip-preview > .wk-btn { min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--cg-r-pill); background: var(--cg-soft); color: var(--cg-ink); font: 600 .875rem var(--cg-font); }
+
+/* ---------- narrow phones (≤360px) ---------- */
+@media (max-width: 360px) {
+  /* bride's challenge: more room for the task text */
+  body[data-clean-guest]:not(#_) .chcard { padding: 14px; }
+  body[data-clean-guest]:not(#_) .chitem { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; padding: 10px; font-size: .875rem; }
+  body[data-clean-guest]:not(#_) .chitem .chnum { width: 24px; height: 24px; }
+  body[data-clean-guest]:not(#_) .chitem .chstate { padding: 4px 8px; font-size: .6875rem; }
+  /* wall header: title on one line */
+  body[data-clean-guest]:not(#_) .wallpage > .bar h1 { font-size: 1.0625rem; white-space: nowrap; }
+}

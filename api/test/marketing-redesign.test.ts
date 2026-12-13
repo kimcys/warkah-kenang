@@ -29,8 +29,8 @@ describe("marketing and upgrade source of truth", () => {
     }
   });
   it("translates feature labels at render time rather than module import", () => {
-    setLang("en"); expect(offerLines(offersFor("preview")[0]).join(" ")).toContain("Photo strips"); setLang("ms");
-    expect(offerLines(offersFor("preview")[0]).join(" ")).toContain("Jalur");
+    setLang("en"); expect(offerLines(offersFor("preview")[0]).join(" ")).toContain("Photo Strips"); setLang("ms");
+    expect(offerLines(offersFor("preview")[0]).join(" ")).toContain("Photo Strip 1 hingga 6 gambar");
   });
   it("includes English copy for all new page and sample text", () => {
     const missing = [...`${home}\n${marketing}\n${experience}\n${billing}`.matchAll(/\bt\("((?:[^"\\]|\\.)*)"/g)].map(m => m[1]).filter(k => k.length > 1 && !(k in EN));

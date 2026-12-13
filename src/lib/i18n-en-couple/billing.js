@@ -73,8 +73,8 @@ export default {
   "Pembayaran tidak berjaya": "Payment was unsuccessful",
   "Pakej anda tidak berubah. Jika anda telah dicaj, sila hubungi Warkah dan kami akan menyemaknya.": "Your package has not changed. If you were charged, please contact Warkah and we will look into it.",
   // Offer lines and banners (billing-view)
-  "Jalur 3 gambar": "3-photo strip",
-  "Jalur 1 hingga 6 gambar": "Photo strips of 1 to 6 photos",
+  "Jalur 3 gambar": "3-photo Photo Strip",
+  "Jalur 1 hingga 6 gambar": "Photo Strips of 1 to 6 photos",
   "Muat turun semua dalam satu ZIP": "Download everything in one ZIP",
   "Video sorotan majlis": "Event highlight video",
   "{n} majlis, setiap satu aktif {days} hari": "{n} events, each active for {days} days",

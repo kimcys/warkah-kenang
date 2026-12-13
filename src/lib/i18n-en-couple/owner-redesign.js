@@ -13,7 +13,7 @@ export default {
   "Kami menggunakannya untuk log masuk dan kemas kini pakej.": "We use it to sign you in and send package updates.",
   "Tetamu? Masukkan kod majlis": "Here as a guest? Enter the event code",
   "Mulakan percuma, naik taraf kemudian": "Start free, upgrade later",
-  "Semua bingkai, nota suara, video dan jalur gambar": "Every frame, voice note, video and photo strip",
+  "Semua bingkai, nota suara, video dan jalur gambar": "Every frame, voice note, video and Photo Strip",
   "Pakej berbayar dari RM{price} mempunyai {days} hari akses bagi setiap majlis.": "Paid packages from RM{price} include {days} days of access after each event date.",
   "Log masuk untuk mengurus majlis": "Sign in to manage your events",
   "Sudah ada majlis? Log masuk": "Already have an event? Sign in",

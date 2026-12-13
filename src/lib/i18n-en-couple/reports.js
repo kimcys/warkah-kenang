@@ -47,7 +47,7 @@ export default {
   "{n} halaman": "{n} pages",
   "Bahasa album": "Album language",
   "Masukkan:": "Include:",
-  "Foto & jalur": "Photos & strips",
+  "Foto & jalur": "Photos & Photo Strips",
   "Ucapan": "Wishes",
   "Nama nota suara": "Voice note names",
   "Video (tidak boleh dicetak)": "Video (cannot be printed)",

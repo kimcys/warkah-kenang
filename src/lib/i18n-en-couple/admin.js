@@ -20,7 +20,7 @@ export default {
   "Semak sebelum dipaparkan": "Review before publishing",
   "Kiriman awam baharu menunggu kelulusan anda sebelum dipaparkan.": "New public submissions await your approval before appearing.",
   "Ucapan teks sahaja dipaparkan automatik": "Publish written wishes automatically",
-  "Ucapan teks terus dipaparkan. Gambar, jalur gambar, suara dan video awam menunggu semakan.": "Written wishes appear immediately. Public photos, photo strips, voice notes and videos await review.",
+  "Ucapan teks terus dipaparkan. Gambar, jalur gambar, suara dan video awam menunggu semakan.": "Written wishes appear immediately. Public photos, Photo Strips, voice notes and videos await review.",
   "Paparkan secara automatik": "Publish automatically",
   "Kiriman awam baharu terus dipaparkan. Anda boleh menyembunyikannya kemudian.": "New public submissions appear immediately. You can hide them later.",
   "Cara memaparkan kenangan baharu": "How new memories appear",

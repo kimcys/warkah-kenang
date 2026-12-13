@@ -444,3 +444,26 @@ body[data-clean-owner]:not(#_) .wk-links-details .rd-details { text-align: left;
 body[data-clean-owner]:not(#_) .wk-links-grid, body[data-clean-owner]:not(#_) .wk-owner-shell .rd-plan { max-width: 940px; }
 body[data-clean-owner]:not(#_) .album-empty { max-width: 36ch; margin: 48px auto; text-align: center; color: var(--co-muted); }
 body[data-clean-owner]:not(#_) .wk-links-details .rd-acts { grid-template-columns: minmax(0, 1fr); justify-content: stretch; max-width: none; width: 100%; }
+
+/* ---------- narrow phones (320–360px) ---------- */
+@media (max-width: 360px) {
+  /* intro text and quiet links start on the same edge as the headings */
+  body[data-clean-owner]:not(#_) .wk-account-page > p.pad20 { padding-inline: 0; }
+  body[data-clean-owner]:not(#_) .wk-account-page .wk-owner-link { padding-inline: 0; }
+  body[data-clean-owner]:not(#_) .wk-event-description .wk-link { justify-self: start; padding: 0; background: transparent; }
+  /* event tools menu: one column so labels stay on one line */
+  body[data-clean-owner]:not(#_) .wk-owner-tools[open] { grid-template-columns: minmax(0, 1fr); }
+  /* editor tabs: four tabs in one row */
+  body[data-clean-owner]:not(#_) .wk-editor .ed-tabs { flex-wrap: nowrap; gap: 2px; }
+  body[data-clean-owner]:not(#_) .wk-editor .ed-tabs > button { flex: 1 1 auto; min-width: 0; padding: 6px 8px; font-size: .8125rem; white-space: nowrap; }
+  /* payment steps: words never break inside */
+  body[data-clean-owner]:not(#_) .wk-payment-steps > li { font-size: .75rem; word-break: normal; overflow-wrap: normal; hyphens: none; }
+  body[data-clean-owner]:not(#_) .wk-payment-steps { gap: 6px; }
+}
+@media (max-width: 560px) {
+  /* dashboard: helper lines share the heading edge; grey panels keep inner room; cards don't step in */
+  body[data-clean-owner]:not(#_) .tabbody > p.pad20, body[data-clean-owner]:not(#_) .wk-account-page > p.pad20 { padding-inline: 0; }
+  body[data-clean-owner]:not(#_) .tabbody > .panel { padding: 20px; }
+  body[data-clean-owner]:not(#_) .db-grid { padding-inline: 0; }
+  body[data-clean-owner]:not(#_) .stk-toggle { padding-inline: 0; margin-inline: 0; }
+}

@@ -110,3 +110,12 @@ body[data-v3] .wk-ui.wk-dashboard .setup-details > div { grid-template-columns: 
 body[data-v3] .wk-ui.wk-dashboard .setup-check { padding: 10px 0 0; }
 @media (max-width: 1100px) { body[data-v3] .wk-ui.wk-dashboard .setup-steps { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { body[data-v3] .wk-ui.wk-dashboard .setup-checklist { padding: 18px 16px 20px; } body[data-v3] .wk-ui.wk-dashboard .setup-step { padding: 16px; } }
+
+/* ---------- narrow phones (≤360px) ---------- */
+@media (max-width: 360px) {
+  body[data-v3]:not(#_) .wk-ui .wk-owner-actions { grid-template-columns: minmax(0, 1fr); }
+  body[data-v3]:not(#_) .wk-ui .wk-owner-actions > * { width: 100%; white-space: nowrap; }
+  body[data-v3]:not(#_) .wk-ui.wk-dashboard .demo-notice > strong { display: block; padding-right: 0; margin: 0 0 2px; }
+  body[data-v3] .wk-ui .v3-check .v3-tx { flex: 1 1 auto; min-width: 0; }
+  body[data-v3] .wk-ui .v3-check .wk-owner-act { flex: none; white-space: nowrap; }
+}
