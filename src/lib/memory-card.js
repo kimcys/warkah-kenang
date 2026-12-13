@@ -2,8 +2,8 @@ import {cassettePlayer} from './cassette-player.js';
 import {cassetteArt} from './cassette-art.js';
 import {wishNote} from './wish-note.js';
 import {clipFilm} from './clip-film.js';
-import { h, icon } from "./dom.js";
-import { t, getLang } from "./i18n.js";
+import { h } from "./dom.js";
+import { t } from "./i18n.js";
 import { reducedMotion } from "./motion.js";
 import { memoryPresentation } from "./memory-presentation.js";
 
@@ -56,22 +56,7 @@ export function memoryCard(memory, { event = {}, size = "full", autoplay = false
       if (type === "boomerang") media.addEventListener("volumechange", () => { if (!media.muted) media.muted = true; });
       viewport.append(media);
       if (size !== "thumb") {
-        const playback = h("button", { class: "wk-btn", type: "button", onclick: () => { if (media.paused) media.play().catch(() => { status.textContent = t("Media tidak dapat dimainkan. Cuba muat semula atau simpan fail asal."); }); else media.pause(); } }, t("Main"));
-        const sound = type === "video" ? h("button", { class: "wk-btn", type: "button", "aria-pressed": "true", onclick: () => { media.muted = !media.muted; } }, t("Bunyi")) : null;
-        const time = h("span", { class: "wk-memory-time" });
-        const seek = h("input", { type: "range", min: 0, max: 1, step: .01, value: 0, disabled: true, "aria-label": t("Kedudukan main balik"), oninput: e => { media.currentTime = Number(e.target.value); } });
-        const clock = n => Number.isFinite(n) ? `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, "0")}` : "—";
-        const sync = () => {
-          if(playback.dataset.paused!==String(media.paused)){playback.replaceChildren(icon(media.paused?'play':'pause'),(media.paused?t('Main'):getLang()==='en'?'Pause':t('Hentikan')));playback.dataset.paused=String(media.paused);}
-          playback.setAttribute("aria-label", `${(media.paused?t('Main'):getLang()==='en'?'Pause':t('Hentikan'))} ${t(names[type])}`);
-          sound?.setAttribute("aria-pressed", String(!media.muted));
-          time.textContent = `${clock(media.currentTime)} / ${clock(media.duration)}`;
-          seek.disabled = !Number.isFinite(media.duration); if (!seek.disabled) { seek.max = media.duration; seek.value = media.currentTime; }
-        };
-        for (const name of ["play", "pause", "timeupdate", "loadedmetadata", "durationchange", "volumechange"]) media.addEventListener(name, sync);
-        const full=typeof media.requestFullscreen==='function'||typeof media.webkitEnterFullscreen==='function'?h('button',{class:'wk-btn',type:'button','aria-label':t('Skrin penuh'),onclick:()=>{try{const request=media.requestFullscreen?media.requestFullscreen():media.webkitEnterFullscreen();request?.catch?.(()=>{status.textContent=t('Gunakan kawalan video pelayar untuk skrin penuh.');});}catch{status.textContent=t('Gunakan kawalan video pelayar untuk skrin penuh.');}}},icon('expand')):null;
-        const native=h('button',{class:'wk-film-native',type:'button','aria-pressed':'false',onclick:()=>{media.controls=!media.controls;native.setAttribute('aria-pressed',String(media.controls));}},t('Kawalan video pelayar'));
-        transport = h("div", { class: "wk-memory-transport" }, playback, sound, full, time, seek,native); sync();
+        media.controls = true; // full view: the browser's own controls (play, sound, full screen, seek) are the only ones
       }
     } else viewport.append(h("img", { src: value.mediaUrl || "", alt: imageAlt ?? (value.message || t("Kenangan")), loading: size === "thumb" ? "lazy" : "eager", draggable: "false" }));
     frame.append(viewport);

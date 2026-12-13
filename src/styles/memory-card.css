@@ -37,9 +37,6 @@
   .wk-ui.wk-memory-card .wk-memory-wish[data-tone=night] { background: #241C18; color: #FBF7F0; }
   .wk-ui.wk-memory-card audio { width: 100%; min-width: 0; }
   .wk-ui.wk-memory-card .wk-memory-receipt-thumb { display: block; max-width: 100%; height: auto; }
-  .wk-ui.wk-memory-card .wk-memory-transport { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-  .wk-ui.wk-memory-card .wk-memory-transport input { flex: 1 0 100%; width: 100%; min-height: 44px; accent-color: var(--mc-ink); }
-  .wk-ui.wk-memory-card .wk-memory-time { font-size: .85rem; }
   .wk-ui.wk-memory-card .wk-memory-warning, .wk-ui.wk-memory-card .wk-memory-info, .wk-ui.wk-memory-card .wk-memory-context, .wk-ui.wk-memory-card .wk-memory-status { font-size: .85rem; color: #5C4A3E; }
   .wk-ui.wk-memory-card .wk-memory-status:empty { display: none; }
   .wk-ui.wk-memory-card .wk-memory-transcript summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--mc-ink); text-decoration: underline; }

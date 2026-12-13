@@ -33,13 +33,6 @@
   box-shadow:inset 0 0 0 1px #F7CE8D22;
  }
  .wk-ui.wk-memory-card .wk-clip-film[data-film-motion=running] .wk-clip-film-belt {animation-play-state:running;}
- .wk-ui.wk-memory-card .wk-clip-film .wk-memory-transport {gap:6px;padding:9px 3px 2px;color:#EBDABD;}
- .wk-ui.wk-memory-card .wk-clip-film .wk-memory-transport .wk-btn {display:inline-flex;align-items:center;gap:5px;min-width:44px;min-height:44px;padding:8px 10px;border:1px solid #625441;border-radius:7px;background:#28251F;color:#F8EDD9;box-shadow:none;font-size:.85rem;}
- .wk-ui.wk-memory-card .wk-clip-film .wk-memory-transport .wk-btn:hover {background:#3C3327;border-color:#B8A17C;}
- .wk-ui.wk-memory-card .wk-clip-film .wk-memory-transport .ico {width:16px;height:16px;}
- .wk-ui.wk-memory-card .wk-clip-film .wk-memory-time {margin-inline-start:auto;font-variant-numeric:tabular-nums;color:#E0CAA5;font-size:.75rem;white-space:nowrap;}
- .wk-ui.wk-memory-card .wk-clip-film .wk-memory-transport input {accent-color:#D1B17A;min-height:32px;margin:0;}
- .wk-ui.wk-memory-card .wk-clip-film .wk-film-native {flex-basis:100%;border:0;background:transparent;color:#C9B38D;min-height:36px;text-decoration:underline;text-underline-offset:3px;text-align:start;font-size:.72rem;cursor:pointer;}
  .wk-ui.wk-memory-card .wk-clip-film :is(button,input):focus-visible {outline:2px solid #FFE4AF;outline-offset:3px;}
  .wk-ui.wk-memory-card.is-thumb .wk-memory-frame.wk-clip-film {width:100%;border-radius:5px;padding:0 4px 3px;box-shadow:none;}
  .wk-ui.wk-memory-card.is-thumb .wk-clip-film-edge {font-size:6px;letter-spacing:.06em;padding:4px 1px 0;}
@@ -55,7 +48,6 @@
 .wk-ui.wk-memory-review-page:is([data-review-type=video],[data-review-type=boomerang]) .wk-review-seal {position:relative;display:block;top:auto;right:auto;width:52px;height:52px;margin:14px auto 0;}
 .wk-ui.wk-capture .wk-capture-result .wk-memory-frame.wk-clip-film {width:100%;max-height:100%;}
 .wk-ui.wk-capture .wk-clip-film :is(.wk-clip-film-edge,.wk-clip-film-rail,.wk-memory-transport) {flex-shrink:0;}
-.wk-ui.wk-venue-card .wk-clip-film .wk-memory-transport {display:none;}
 .pr-pic.face.wk-clip-thumb {position:relative;background:#1B1915;color:#DBC394;border:1px solid #5C4D37;border-radius:4px;}
 .pr-pic.face.wk-clip-thumb::before,.pr-pic.face.wk-clip-thumb::after {content:'';position:absolute;left:5px;right:5px;height:5px;background:repeating-linear-gradient(90deg,#CCB58C 0 7px,transparent 7px 13px);}
 .pr-pic.face.wk-clip-thumb::before {top:5px;}.pr-pic.face.wk-clip-thumb::after {bottom:5px;}

@@ -397,3 +397,29 @@ html[data-reduce-motion] .wk-clean .cs-hero :is(.cs-word, .cs-tile, .cs-hero-lea
 @media (max-width: 380px) {
   .wk-clean .cs-mem.is-wish .cs-wish { font-size: .875rem; line-height: 1.35; }
 }
+
+/* ---------- QR placement ("Pilih tempat letak"): label room, aligned choices, padded panel caption ---------- */
+.wk-clean.wk-clean.wk-market .mk-qr-choice-label { margin: 0 0 12px; }
+.wk-clean.wk-clean.wk-market .mk-qr-placements { gap: 8px; }
+.wk-clean.wk-clean.wk-market .mk-qr-placement { padding: 16px 20px; gap: 16px; }
+.wk-clean.wk-clean.wk-market .mk-qr-placement-number { flex: 0 0 24px; width: 24px; font-variant-numeric: tabular-nums; }
+.wk-clean.wk-clean.wk-market .mk-qr-print-note { margin: 16px 0 0; }
+.wk-clean.wk-clean.wk-market .mk-qr-panel { overflow: hidden; padding: 0 0 28px; }
+.wk-clean.wk-clean.wk-market .mk-qr-scene-caption { margin: 20px 0 0; padding-inline: 28px; align-items: flex-start; gap: 16px; }
+.wk-clean.wk-clean.wk-market .mk-qr-scene-caption h3 { margin: 0 0 4px; }
+.wk-clean.wk-clean.wk-market .mk-qr-size { flex: none; background: #FFFFFF; }
+.wk-clean.wk-clean.wk-market .mk-qr-description { margin: 10px 0 0; padding-inline: 28px; max-width: 62ch; }
+.wk-clean.wk-clean.wk-market .mk-qr-action-row { padding: 28px 0; gap: 16px 24px; }
+@media (max-width: 560px) {
+  .wk-clean.wk-clean.wk-market .mk-qr-panel { padding-bottom: 20px; }
+  .wk-clean.wk-clean.wk-market :is(.mk-qr-scene-caption, .mk-qr-description) { padding-inline: 20px; }
+  .wk-clean.wk-clean.wk-market .mk-qr-placement { padding: 14px 16px; }
+}
+.wk-clean.wk-clean.wk-market :is(.mk-qr-print-note, .mk-qr-disclosure, .mk-qr-host-footer p, .mk-qr-host-benefits p, .mk-qr-scene-caption p) { color: var(--cs-muted); }
+.wk-clean.wk-clean.wk-market .mk-qr-description { color: var(--cs-muted); }
+/* hand-drawn underlines on wrapped headings can reach past a phone's edge: never let them widen the page */
+.wk-clean.wk-clean.wk-market .mk-home-main { overflow-x: clip; }
+@media (max-width: 560px) {
+  .wk-clean.wk-clean.wk-market .mk-qr-placement { gap: 10px; }
+  .wk-clean.wk-clean.wk-market .mk-qr-placement-number { flex-basis: 20px; width: 20px; }
+}
