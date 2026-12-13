@@ -1,5 +1,8 @@
 // English for the upgrade / payment screens, Warkah staff screen and the couple's sign-in. Keys are the Malay text used in the code.
 export default {
+  "Bayar {amount}": "Pay {amount}",
+  "Bayar secara dalam talian": "Pay online",
+  "Pakej diaktifkan selepas bayaran disahkan.": "The package activates after payment is confirmed.",
   "Bayaran Premium": "Premium payment",
   "Menu majlis": "Event menu",
   "Premium aktif": "Premium active",

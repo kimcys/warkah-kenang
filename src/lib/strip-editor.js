@@ -3,7 +3,7 @@ import rope from "../assets/guest-flow/tali.svg";
 import peg from "../assets/guest-flow/penyepit.svg";
 import { stripThumbnail } from "./strip-thumbnail.js";
 import {h,icon} from './dom.js';
-import {t,langSwitch} from './i18n.js';
+import {t} from './i18n.js';
 import {uiDialog} from './ui.js';
 import {stripModel} from './strip-draft.js';
 import {stripRenderer} from './strip-renderer.js';
@@ -12,6 +12,7 @@ import {stripStyle} from './strip-styles.js';
 import {FRAME_NAMES,framesFor,isStripFrame} from './frame-list.js';
 import {looks,shrink} from './frames.js';
 export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,onSend,onLanguage,onReview,failure,initialCount,canLook=true,canName=true}){
+ draft.onPhoto=Boolean(canName);
  const model=stripModel(draft,max),root=h('section',{class:'wk-ui wk-strip-editor','data-event-theme':''});
  let disposed=false,controlTab=draft.editorUi?.tab||'paper',review=false,renderState='preparing',finalBlob=null,dialog=null,fileRevision=0,selectedCell=draft.editorUi?.cell||0,reading=false;
  root.dataset.ornament=event.theme?.decoration||'minimal';
@@ -31,7 +32,7 @@ export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,
  const editTools=h('div',{class:'wk-strip-edit-tools'},controls,h('h2',{},t('Gambar anda')),photoList,cellActions);
  const actions=h('div',{class:'wk-strip-actions'},consent.top,send,consent.line);
  const heading=h('h1',{},t('Sunting jalur'));
- root.append(h('header',{class:'wk-strip-header'},button('Kembali',()=>{if(review){review=false;paint();request();}else onBack();}),heading,langSwitch(onLanguage)),h('div',{class:'wk-strip-columns'},h('div',{class:'wk-strip-preview'},h('div',{class:'wk-strip-line'},h('img',{class:'wk-strip-rope',src:rope,alt:'','aria-hidden':'true'}),h('img',{class:'wk-strip-peg',src:peg,alt:'','aria-hidden':'true'}),canvasHost),progress,captionPreview,status),h('div',{class:'wk-strip-tools'},editTools,fields,failure?.node||null,actions)));
+ root.append(h('header',{class:'wk-strip-header'},button('Kembali',()=>{if(review){review=false;paint();request();}else onBack();}),heading),h('div',{class:'wk-strip-columns'},h('div',{class:'wk-strip-preview'},h('div',{class:'wk-strip-line'},h('img',{class:'wk-strip-rope',src:rope,alt:'','aria-hidden':'true'}),h('img',{class:'wk-strip-peg',src:peg,alt:'','aria-hidden':'true'}),canvasHost),progress,captionPreview,status),h('div',{class:'wk-strip-tools'},editTools,fields,failure?.node||null,actions)));
  if(failure?.primary)actions.append(button(failure.primary.label,failure.primary.run));
  if(failure?.secondary)actions.append(button(failure.secondary.label,failure.secondary.run));
  const renderer=stripRenderer({onPreview:canvas=>{if(!disposed){canvasHost.replaceChildren(canvas);const key=completedStripKey(model.edit.slots);if(key)feedback.line(key,canvas,root.querySelector('.wk-strip-peg'));}},onState:result=>{if(disposed)return;renderState=result.state;finalBlob=result.blob;if(result.state==='ready'&&review&&onReview){onReview(result.blob);return;}status.textContent=t(reading?'Membaca gambar…':result.state==='preparing'?'Menyediakan jalur…':result.state==='failed'?'Jalur belum dapat disediakan. Draf anda masih disimpan. Cuba lagi.':result.state==='ready'?'Jalur sedia untuk dihantar.':'Pratonton sahaja. Fail akhir disediakan semasa semakan.');check();}});
@@ -94,16 +95,15 @@ export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,
   root.dataset.ctab=controlTab;
   controls.replaceChildren(...[h('div',{class:'wk-strip-ctabs',role:'tablist','aria-label':t('Kawalan jalur')},tabBtn('count','Bilangan gambar'),tabBtn('layout','Susun atur'),tabBtn('paper','Bingkai & kertas')),countGroup,layoutGroup,paperGroup,
    canLook?h('div',{class:'wk-strip-group wk-strip-extra'},field('Rupa',select('Rupa',draft.look||'none',looks(),value=>mutate(()=>model.set('look',value))))):null,
-   canName?h('label',{class:'wk-strip-check'},h('input',{type:'checkbox',checked:draft.onPhoto,'data-focus':'onPhoto',onchange:e=>mutate(()=>model.set('onPhoto',e.target.checked))}),t('Letak nama saya pada gambar')):null,
-   button('Buat asal',()=>{fileRevision++;reading=false;mutate(()=>model.undo());},{disabled:!model.edit.history.length,'data-focus':'undo'})].filter(Boolean));
+   ].filter(Boolean));
   selectedCell=Math.min(selectedCell,model.edit.slots.length-1);
   photoList.replaceChildren(...model.edit.slots.map((shot,index)=>h('button',{type:'button','data-cell':index,'data-shot-id':shot?.id||'',class:'wk-strip-cell','aria-label':t('Pilih gambar {i}',{i:index+1}),'aria-pressed':String(selectedCell===index),'data-focus':`cell-${index}`,onclick:()=>{selectedCell=index;paint();}},shot?h('img',{src:shot.url,alt:''}):h('span',{},'+'),h('strong',{},t('Gambar {i}',{i:index+1})))));
   const index=selectedCell,shot=model.edit.slots[index];
   cellActions.replaceChildren(...[
     button('Ambil semula',()=>{sync();onRetake(index);},{ico:'camera','aria-label':t('Ambil gambar {i}',{i:index+1})}),
     button('Ganti dari galeri',()=>replace(index),{ico:'images','aria-label':t('Ganti gambar {i}',{i:index+1})}),
-    button('Lebih awal',()=>mutate(()=>{model.move(index,-1);selectedCell=index-1;}),{ico:'arrow','data-dir':'prev',disabled:index===0,'data-focus':'earlier','aria-label':t('Alih gambar {i} lebih awal',{i:index+1})}),
-    button('Lebih kemudian',()=>mutate(()=>{model.move(index,1);selectedCell=index+1;}),{ico:'arrow',disabled:index===model.edit.slots.length-1,'data-focus':'later','aria-label':t('Alih gambar {i} lebih kemudian',{i:index+1})}),
+    button('Naikkan',()=>mutate(()=>{model.move(index,-1);selectedCell=index-1;}),{ico:'arrow','data-dir':'prev',disabled:index===0,'data-focus':'earlier','aria-label':t('Naikkan gambar {i}',{i:index+1})}),
+    button('Turunkan',()=>mutate(()=>{model.move(index,1);selectedCell=index+1;}),{ico:'arrow','data-dir':'next',disabled:index===model.edit.slots.length-1,'data-focus':'later','aria-label':t('Turunkan gambar {i}',{i:index+1})}),
     shot?button('Buang',()=>mutate(()=>model.remove(index)),{ico:'close','aria-label':t('Buang gambar {i}',{i:index+1})}):null].filter(Boolean));
   progress.textContent=t('{done} daripada {n} gambar · satu jalur ialah satu kenangan',{done:model.edit.slots.filter(Boolean).length,n:draft.stripCount});
   if(key&&!focused.isConnected)[...root.querySelectorAll('[data-focus]')].find(el=>el.getAttribute('data-focus')===key)?.focus({preventScroll:true});

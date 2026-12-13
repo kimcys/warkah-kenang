@@ -8,6 +8,7 @@ import "./styles/wish-note.css";
 import "./styles/cassette-player.css";
 import "./styles/clip-film.css";
 import "./styles/qr-placement-showcase.css";
+import "./styles/guest-prints-cta.css";
 import "./styles/clean-site.css";
 import "./styles/clean-owner.css";
 import "./styles/clean-guest.css";
@@ -61,7 +62,8 @@ export function go(path) {
 }
 window.addEventListener("popstate", async () => {
   const guard = current.beforeLeave, previous = current.path, token = renderToken;
-  if (!guard || await guard()) { if (token === renderToken) render(); }
+  // a page can answer the browser's Back itself (the create flow steps back one screen instead of leaving)
+  if (!guard || await guard({ popstate: true })) { if (token === renderToken) render(); }
   else if (token === renderToken && previous) history.pushState({}, "", previous);
 });
 // a soft tick on every tap of a button or link (when sound is on; the speaker switch mutes it)

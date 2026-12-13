@@ -1,5 +1,5 @@
 import { h, icon } from "./dom.js";
-import { t,langSwitch } from "./i18n.js";
+import { t } from "./i18n.js";
 import { memoryCard } from "./memory-card.js";
 
 // Manual browsing only. Native dialog supplies modal focus containment and makes the page inert.
@@ -19,7 +19,7 @@ export function openMemoryViewer({ list, start = 0, renderMedia, renderActions, 
   const next = h("button", { type: "button", class: "mv-arrow", "aria-label": t("Seterusnya"), onclick: () => step(1) }, icon("forward"));
   previous.disabled = next.disabled = memories.length < 2;
   const dialog = h("dialog", { class: `memory-viewer${guest?' wk-ui wk-guest-viewer':''}`, "data-event-theme":guest?'':null,"aria-labelledby": titleId },
-    h("header", { class: "mv-header" }, h("h2", { id: titleId }, t(sample ? "Contoh kenangan" : "Kenangan")), guest&&onLanguage?langSwitch(onLanguage):null,closeButton),
+    h("header", { class: "mv-header" }, h("h2", { id: titleId }, t(sample ? "Contoh kenangan" : "Kenangan")), closeButton),
     content,
     h("footer", { class: "mv-footer" }, h("div", { class: "mv-navigation" }, previous, counter, next),
       h("p", {}, t("Leret atau guna anak panah. Tiada pertukaran automatik."))));

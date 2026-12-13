@@ -366,9 +366,9 @@ export function frameGuide() {
   g.strokeStyle = "rgba(210, 40, 120, 0.9)"; g.lineWidth = 3; g.setLineDash([14, 10]); g.strokeRect(80, 80, 840, 1000);
   g.fillStyle = "rgba(120, 20, 70, 0.95)"; g.font = "500 34px Jost, sans-serif"; g.textAlign = "center";
   g.fillText("PANDUAN SAHAJA: padam lapisan ini", 500, 50);
-  g.fillText("Bahagian tengah mesti lutsinar", 500, 1130);
+  g.fillText("Bahagian tengah mesti kosong (transparent)", 500, 1130);
   g.font = "500 28px Jost, sans-serif";
-  g.fillText("1000 × 1250 piksel · PNG · latar lutsinar", 500, 1180);
+  g.fillText("1000 × 1250 piksel · PNG · latar transparent", 500, 1180);
   return new Promise((resolve) => c.toBlob(resolve, "image/png"));
 }
 

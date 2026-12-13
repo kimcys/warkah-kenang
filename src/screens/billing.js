@@ -105,7 +105,7 @@ export async function upgradeView(ctx, weddingId) {
   const summary = (offer) => {
     const price = offerPrice(offer); const err = h("p", { class: "err center", role: "alert" });
     const messageField = h("textarea", { class: "wk-input wk-upgrade-message", readonly: true, rows: 5, "aria-label": t("Mesej WhatsApp dalam Bahasa Malaysia") }, msgFor(offer));
-    const payLabel=()=>t("Bayar {amount} melalui CHIP",{amount:price.pay});
+    const payLabel=()=>t("Bayar {amount}",{amount:price.pay});
     let cta;
     if (pending?.id && !manual) {
       cta = h("button", { type: "button", class: "btn primary up-cta", onclick: () => go(`/app/billing/success?order=${encodeURIComponent(pending.id)}`) }, icon("clock"), t("Semak status bayaran"));
@@ -136,7 +136,7 @@ export async function upgradeView(ctx, weddingId) {
       !paymentReady&&testMode?h("p",{class:"err",role:"alert"},t("Pembayaran ujian belum disediakan. Semak tetapan server lokal.")):null,
       pending ? h("p", { class: "up-note" }, t("Anda sudah membuka pembayaran. Semak status dahulu; tidak perlu buat pesanan baharu.")) : null,
       cta, err,
-      !manual?h("p",{class:"up-note"},t("Pakej diaktifkan selepas CHIP mengesahkan bayaran.")):null,
+      !manual?h("p",{class:"up-note"},t("Pakej diaktifkan selepas bayaran disahkan.")):null,
       h("p", { class: "wk-payment-benefits" }, t("Tanpa had kiriman pakej · {days} hari selepas majlis", { days: planOf(offer).days })),
       pending && isHttpUrl(pending.checkoutUrl) && !manual ? h("button", { type: "button", class: "wk-payment-resume", onclick: () => pay(pending.checkoutUrl) }, t("Teruskan pesanan sedia ada")) : null,
       manual && whatsapp ? h("button", { type: "button", class: "up-copy", onclick: () => copyMsg(msgFor(offer), messageField) }, icon("copy"), t("Salin mesej")) : null,
@@ -152,7 +152,7 @@ export async function upgradeView(ctx, weddingId) {
         h("p", { class: "up-eye" }, names || t("Majlis anda")),
         h("p", {}, t("Majlis ini masih dalam pakej Percuma. Bayar sekali untuk lebih ruang dan masa.")),
         h("ol", { class: "wk-payment-steps", "aria-label": t("Langkah pembayaran") },
-          ...[t("Semak pakej"), t(manual ? "Hubungi Warkah" : "Bayar di CHIP"), t("Premium aktif")].map((label, i) => h("li", { "aria-current": i === 0 ? "step" : null }, h("span", {}, String(i + 1)), label)))),
+          ...[t("Semak pakej"), t(manual ? "Hubungi Warkah" : "Bayar secara dalam talian"), t("Premium aktif")].map((label, i) => h("li", { "aria-current": i === 0 ? "step" : null }, h("span", {}, String(i + 1)), label)))),
       offer ? summary(offer) : null,
       h("div", { class: "up-main" },
         manual && offers.length ? h("p", { class: "up-info" }, icon("whatsapp"), t("Pembayaran dalam talian belum dibuka. Untuk naik taraf, hubungi kami di WhatsApp{phone}. Kami akan mengaktifkan pakej anda selepas pembayaran diterima.", { phone: formatPhone(whatsapp) ? ` (${formatPhone(whatsapp)})` : "" })) : null,

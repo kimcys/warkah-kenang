@@ -492,3 +492,20 @@ body[data-clean-guest]:not(#_) .wk-strip-editor .wk-strip-preview > .wk-btn { mi
   /* wall header: title on one line */
   body[data-clean-guest]:not(#_) .wallpage > .bar h1 { font-size: 1.0625rem; white-space: nowrap; }
 }
+
+/* ---------- camera questions (discard / unfinished recording) and strip photo delete: clean sheet ---------- */
+body[data-clean-guest]:not(#_) .wk-ui.wk-dialog.wk-capture-ask { background: #FFFFFF; color: var(--cg-ink); box-shadow: 0 -16px 40px -16px rgba(0, 0, 0, .35); font-family: var(--cg-font); }
+body[data-clean-guest]:not(#_) .wk-ui.wk-dialog.wk-capture-ask::before { background: var(--cg-field); }
+body[data-clean-guest]:not(#_) .wk-ui.wk-dialog.wk-capture-ask::backdrop { background: rgba(10, 10, 10, .45); }
+body[data-clean-guest]:not(#_) .wk-ui.wk-dialog.wk-capture-ask .wk-dialog-title { color: var(--cg-ink); font: 650 1.25rem/1.25 var(--cg-font); letter-spacing: -.02em; }
+body[data-clean-guest]:not(#_) .wk-ui.wk-dialog.wk-capture-ask .wk-dialog-actions > .wk-btn { min-height: 52px; border-radius: var(--cg-r-pill); font: 600 1rem var(--cg-font); }
+body[data-clean-guest]:not(#_) .wk-ui.wk-dialog.wk-capture-ask .wk-ask-safe { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+body[data-clean-guest]:not(#_) .wk-ui.wk-dialog.wk-capture-ask .wk-ask-risk { background: var(--cg-soft); border: 0; color: #B42318; }
+body[data-clean-guest]:not(#_) .wk-ui.wk-dialog.wk-capture-ask .wk-dialog-actions > .wk-btn:focus-visible { outline: 2px solid var(--cg-ink); }
+body[data-clean-guest]:not(#_) .wk-ui.wk-capture .wk-capture-grid-cell.picked::after { border-color: #FFFFFF; }
+body[data-clean-guest]:not(#_) .wk-ui.wk-capture .wk-capture-cell-delete { background: #FFFFFF; color: #B42318; font: 600 .9375rem var(--cg-font); }
+body[data-clean-guest]:not(#_) .wk-ui.wk-capture .wk-capture-shot.picked { outline-color: #FFFFFF; }
+/* result page: plain hashtag in the site font */
+body[data-clean-guest]:not(#_) .wk-ui.wk-result-page .ty-hashtag { color: var(--cg-muted); font: 600 1rem var(--cg-font); letter-spacing: 0; }
+body[data-clean-guest]:not(#_) .wk-ui.wk-result-page .ty-wall-main { border-radius: var(--cg-r-pill); }
+body[data-clean-guest]:not(#_) .wk-ui.wk-result-page .ty-actions .btn.light { border-radius: var(--cg-r-pill); }

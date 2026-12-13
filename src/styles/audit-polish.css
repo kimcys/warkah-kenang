@@ -121,3 +121,12 @@ body .wk-ui.wk-capture .wk-capture-frame { min-height: 96px; }
 body .wk-ui.wk-capture .wk-capture-sw[data-frame=polaroid] { width: 48px; height: 58px; box-shadow: 0 3px 6px -3px rgb(43 27 24 / .35); }
 body .wk-ui.wk-capture .wk-capture-sw[data-frame=none] { width: 48px; height: 58px; border-radius: 3px; background: linear-gradient(160deg, #a9b6c1, #6d7b88); border: 0; box-shadow: 0 3px 6px -3px rgb(43 27 24 / .35); }
 body .framebar.light .fthumb .ft.none { background: linear-gradient(160deg, #a9b6c1, #6d7b88); border: 0; }
+
+/* Typography polish across every page: headings break into even lines; paragraphs avoid a lone last word */
+:where(h1, h2, h3, .wk-page-title, .hv-h1, .gl-hero-text .nm) { text-wrap: balance; }
+:where(p, li, dd, .wk-owner-lead, .memory-caption, .pr-cap) { text-wrap: pretty; }
+.settings-content .frame-first, .frame-first { font-size: max(11px, .7rem); }
+
+/* Report: hand-drawn bars (rough.js); the plain fill stays underneath until the ink is drawn, and in print */
+.rn-bar { position: relative; transform-origin: 50% 100%; background: transparent !important; box-shadow: none !important; }
+.rn-bar > .rn-bar-ink { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }

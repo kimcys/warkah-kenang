@@ -18,7 +18,7 @@ describe('owner payment wayfinding',()=>{
  it('uses a pending order to check status instead of creating another checkout',()=>{
   const s=ownerPaymentState(wedding,{pendingPayment:{id:'order-one',weddingId:wedding.id,status:'pending'},offers:[offer]});
   expect(s).toMatchObject({state:'pending',href:'/app/billing/success?order=order-one',action:'Semak status bayaran'});
-  expect(s.detail).toContain('sebelum membuat bayaran lagi');
+  expect(s.detail).toContain('sebelum bayar lagi');
  });
  it('never labels activated or historical paid access as unpaid, even with an old pending order',()=>{
   for(const pkg of ['foto','penuh'])expect(ownerPaymentState(wedding,{entitlement:{package:pkg},pendingPayment:{id:'stale',status:'pending'}}).state).toBe('active');

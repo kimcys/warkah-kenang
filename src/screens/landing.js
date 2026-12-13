@@ -2,8 +2,7 @@ import { displayNames, ampNames } from "../lib/names.js";
 import { recoveryLink } from "../lib/upload-recovery.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
-import { t, langSwitch, getLang } from "../lib/i18n.js";
-import { timeLabel, longDate } from "../lib/when.js";
+import { t, langSwitch } from "../lib/i18n.js";
 import { quizFor } from "../lib/quiz.js";
 import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
 import { reducedMotion } from "../lib/motion.js";
@@ -15,6 +14,7 @@ import { heroOpen } from "../lib/hero-open.js";
 import { laptopComposer } from "../lib/laptop-composer.js";
 import { drawnCover } from "../lib/drawn-cover.js";
 import { print } from "../lib/guest-print.js";
+import { riseIn } from "../lib/gsap-motion.js";
 
 // Landing (what a guest sees after scanning the QR): the couple's letter on its envelope, one action under it, and the latest
 // memories as small prints. When the couple has turned the welcome on, the envelope is closed first and opens once per visit.
@@ -23,11 +23,9 @@ let welcomed = false;
 
 export function landing({ event, slug, go, rerender }) {
   const { couple } = event;
-  const lang = getLang();
   const reduced = reducedMotion();
   const initials = initialsOf(couple.first, couple.second);
   const eyebrow = [event.name, event.dateLabel].filter(Boolean); // two short lines, so a long event name never leaves a stray dot
-  const when = [longDate(event.date, lang), timeLabel(event.time, lang), event.venue].filter(Boolean).join(" · ");
   const hasQuiz = quizFor(event, getStore().getSettings?.(slug)).length;
   const closed = event.uploadsOpen === false; // legacy events do not send this, so only an explicit false counts
 
@@ -66,23 +64,16 @@ export function landing({ event, slug, go, rerender }) {
     strip.replaceChildren(...items.slice(0, 3).map((m) => print(m, () => go(`/${slug}/wall`))));
   }).catch(() => {});
 
-  const copy = h("button", { type: "button", onclick: async () => {
-    try { await navigator.clipboard.writeText(event.hashtag); } catch { /* the chip text can still be selected by hand */ }
-    copy.lastChild.textContent = t("Disalin");
-    setTimeout(() => (copy.lastChild.textContent = t("Salin")), 2000);
-  } }, icon("copy"), h("span", {}, t("Salin")));
-  const tag = event.hashtag ? h("div", { class: "gl-tag" }, h("span", { class: "gl-chip" }, event.hashtag, copy)) : null;
+  const tag = event.hashtag ? h("p", { class: "gl-tag gl-tag-plain" }, event.hashtag) : null;
 
   const primary = closed
-    ? h("button", { class: "btn primary", onclick: () => go(`/${slug}/wall`) }, icon("images"), t("Lihat dinding kenangan"))
-    : h("button", { class: "btn primary", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Cipta kenangan"));
+    ? h("button", { class: "btn primary gl-start", onclick: () => go(`/${slug}/wall`) }, icon("images"), t("Lihat dinding kenangan"))
+    : h("button", { class: "btn primary gl-start", onclick: () => go(`/${slug}/create`) }, icon("camera"), t("Cipta kenangan"));
   const body = h("div", { class: `gl-body${classic ? " pending" : ""}`, inert: classic ? true : null },
-    when ? h("p", { class: "gl-when" }, when) : null,
     event.memoryCap != null ? h("p", { class: "gl-browse-note" }, t("Majlis percuma · had {n} kiriman keseluruhan untuk semua tetamu, bukan setiap tetamu.", { n: event.memoryCap })) : null,
     primary,
     recoveryLink({ slug, go }),
-    closed ? null : h("a", { class: "btn light gl-browse", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, icon("images"), t("Lihat kenangan tetamu")),
-    h("p", { class: "gl-browse-note" }, t("Kenangan yang diluluskan pengantin boleh dilihat oleh semua tetamu."), " ", t("Ketik gambar untuk lihat. Guna anak panah untuk gambar seterusnya, tanpa tayangan automatik.")),
+    closed ? null : h("a", { class: "btn gl-browse gl-secondary", href: `/${slug}/wall`, onclick: (e) => { e.preventDefault(); go(`/${slug}/wall`); } }, icon("images"), t("Lihat kenangan tetamu")),
     closed ? h("div", { class: "gl-note" }, icon("lock"), h("span", {}, uploadsNotice(event)?.text || "")) : null,
     earlyNote(event) ? h("div", { class: "gl-note" }, icon("clock"), h("span", {}, earlyNote(event))) : null,
     recent,
@@ -135,7 +126,7 @@ export function landing({ event, slug, go, rerender }) {
       const opening = heroOpen({
         photo: photo.src, srcset: photo.srcset, alt: photo.alt, names: [couple.first, couple.second], eyebrow: t("Warkah untuk anda"), dateLabel: event.dateLabel || "",
         hint: t("Ketik meterai untuk membuka"), openLabel: t("Buka warkah"), credit: creditNode(t("Kad oleh warkah")), heroEl: hero,
-        onDone: () => { page.classList.remove("opening"); hero.inert = false; pageBody.inert = false; }
+        onDone: () => { page.classList.remove("opening"); hero.inert = false; pageBody.inert = false; riseIn([heroText, ...pageBody.children]); }
       });
       hero.inert = true; pageBody.inert = true; // the page waits behind the opening (it keeps its place for the photo to grow into)
       page.append(opening.el);

@@ -13,8 +13,10 @@ PAYMENT_MODE=fake
 # CHIP_BRAND_ID=your-brand-uuid
 # Never prefix these keys with VITE_, commit .dev.vars, or deploy chip-test mode.
 
-# For real local login emails, remove EMAIL_MODE=fake above and set:
+# For actual local OTP delivery, remove EMAIL_MODE=fake above and set:
 # RESEND_API_KEY=your-resend-sending-key
 # EMAIL_FROM="Warkah Kenang <warkah@warkah.com.my>"
 # EMAIL_REPLY_TO=warkah@warkah.com.my
+# Verify warkah.com.my in the same Resend team that owns the key.
 # Production Worker secrets do not automatically load into local Wrangler.
+# Never commit actual keys or prefix them with VITE_.

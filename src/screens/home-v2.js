@@ -5,6 +5,7 @@ import { setPageMeta } from "../lib/site.js";
 import { sitePhoto } from "../lib/site-photos.js";
 import { marketingExperience } from "../lib/marketing-experience.js";
 import { marketingMotion } from "../lib/marketing-motion.js";
+import { roughMark } from "../lib/rough-notes.js";
 import { classicHow } from "../lib/marketing-how-classic.js";
 import { formatExplorer, coupleBenefits, marketingHeading } from "../lib/marketing-sections.js";
 import { everyOccasion } from "../lib/marketing-occasions.js";
@@ -82,6 +83,12 @@ function home(ctx) {
       window.scrollTo(0,target?target.getBoundingClientRect().top+scrollY+Math.min(offset,target.offsetHeight-120):y);
       [...document.querySelectorAll(".site-head button")].find(b=>b.textContent===focus)?.focus({preventScroll:true});});
   };
+  // pen marks on two headlines: the four-tap promise and the closing line
+  const finalH=final.querySelector("h2"); if(finalH){const inner=h("span",{},finalH.textContent);finalH.replaceChildren(inner);cleanups.push(roughMark(inner,{kind:"underline",padX:2,padY:2,width:2,seed:3}));}
+  const howH=steps.querySelector(".dh2"); if(howH){const inner=h("span",{},howH.textContent);howH.replaceChildren(inner);cleanups.push(roughMark(inner,{kind:"underline",padX:2,padY:2,width:2,seed:5}));}
+  // pen marks: the free start is underlined in the hero; the launch price is circled and the reference price struck through
+  cleanups.push(roughMark(heroEl.querySelector(".hv-priceline b"),{kind:"underline",padX:2,padY:2,width:1.8,delay:900}));
+  pricing.querySelectorAll(".plan-card.featured .plan-price").forEach(p=>{cleanups.push(roughMark(p.querySelector("s"),{kind:"strike",color:"#8C2A20",padX:2,padY:0,width:1.8}));cleanups.push(roughMark(p.querySelector("strong"),{kind:"circle",padX:14,padY:10,width:1.4,delay:350}));});
   const header=siteHeader({...ctx,rerender},"home");
   const order=[["hero",heroEl],["occasions",occasions.el],["how",steps],["experiences",experience.el],["formats",formats.el],["setup",benefits.el],["pricing",pricing],["faq",questions],["try",final]];
   const revealMotion=marketingMotion();revealMotion.observe(order.filter(([id])=>id!=="hero").map(([,el])=>el));cleanups.push(()=>revealMotion.dispose());

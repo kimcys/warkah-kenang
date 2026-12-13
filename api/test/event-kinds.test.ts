@@ -116,15 +116,16 @@ describe("the app's wording follows the kind of event", async () => {
   const { t, setEventKind, setLang } = await import("../../src/lib/i18n.js");
   const { quizFor } = await import("../../src/lib/quiz.js");
   const line = "Pengantin telah menutup muat naik. Anda masih boleh melihat dinding dan memberi reaksi.";
+  const plain = "Pengantin sudah tutup kiriman. Anda masih boleh lihat dinding dan beri reaksi.";
   it("reads exactly as before on a wedding page and on pages with no event", () => {
-    setEventKind(null); expect(t(line)).toBe(line);
-    setEventKind("wedding"); expect(t(line)).toBe(line);
+    setEventKind(null); expect(t(line)).toBe(plain);
+    setEventKind("wedding"); expect(t(line)).toBe(plain);
     setEventKind(null);
   });
   it("names the host instead of the couple for other kinds, in BM and in English, and never rewrites a typed name", () => {
     try {
       setEventKind("birthday");
-      expect(t(line)).toBe("Tuan rumah telah menutup muat naik. Anda masih boleh melihat dinding dan memberi reaksi.");
+      expect(t(line)).toBe("Tuan rumah sudah tutup kiriman. Anda masih boleh lihat dinding dan beri reaksi.");
       expect(t("Gambar {names}", { names: "Pengantin Baru" })).toBe("Gambar Pengantin Baru");
       setEventKind("corporate");
       expect(t("Kenangan yang diluluskan pengantin boleh dilihat oleh semua tetamu.")).toBe("Kenangan yang diluluskan penganjur boleh dilihat oleh semua tetamu.");

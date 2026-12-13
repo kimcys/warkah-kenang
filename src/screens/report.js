@@ -7,6 +7,8 @@ import { getStore } from "../lib/store.js";
 import { REACTIONS, LEGACY_REACTIONS, totalReactions } from "../lib/reactions.js";
 import { daysLeft } from "../lib/expiry.js";
 import { t, getLang, langLinks } from "../lib/i18n.js";
+import { roughBars } from "../lib/rough-notes.js";
+import { countUp } from "../lib/gsap-motion.js";
 
 // Engagement report: how the day went, from the approved memories. The link can be shared with family: it shows the
 // same things the memory wall shows (approved items and guest names), nothing private.
@@ -101,6 +103,7 @@ export function report({ event, slug, go,mount }) {
           h("label", { for: "v3-rp-lnk" }, t("Pautan laporan")),
           h("div", { class: "v3-rp-linkrow" }, h("input", { id: "v3-rp-lnk", class: "v3-input", type: "text", readonly: true, value: link }), h("button", { type: "button", class: "v3-btn v3-btn-secondary", onclick: copyLink }, icon("copy"), t("Salin pautan"))),
           h("span", { class: "v3-t-meta" }, t("Sesiapa yang ada pautan boleh melihat ringkasan ini. Foto peribadi tidak dipaparkan."))));
+      const stopBars = roughBars(body.querySelectorAll(".v3-rp-col")); mount?.(stopBars); countUp([...body.querySelectorAll(".v3-rp-stat *")].filter((n) => !n.children.length));
       return;
     }
     body.replaceChildren(
@@ -129,6 +132,7 @@ export function report({ event, slug, go,mount }) {
               h("figcaption", {}, `${m.name || t("Tetamu")} · `, [...REACTIONS, ...LEGACY_REACTIONS].filter((e) => m.reactions?.[e]).map((e) => `${e}${m.reactions[e]}`).join(" ")))))
           : h("p", { class: "muted" }, t("Belum ada reaksi.")))
     );
+    const stopBars = roughBars(body.querySelectorAll(".bar-col")); mount?.(stopBars);
   }).catch((err) => { console.error(err); body.replaceChildren(h("p", { class: "muted center" }, t("Laporan tidak dapat disediakan."))); });
 
   const left = daysLeft(event);

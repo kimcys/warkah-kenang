@@ -24,6 +24,8 @@ import { quizFor } from "../lib/quiz.js";
 import { readMine, mergeMine, forgetMine, updateMine } from "../lib/mine.js";
 import { openPlayer } from "../lib/wall-player.js";
 import { openMemoryViewer } from "../lib/memory-viewer.js";
+import { byline } from "../lib/guest-print.js";
+import { dropPrints } from "../lib/gsap-motion.js";
 import { quizCard } from "../lib/quiz-card.js";
 import { uploadsNotice, earlyNote } from "../lib/uploads-notice.js";
 
@@ -271,7 +273,7 @@ function lineTile(m, i, { fresh, lift }) {
   const label = m.waiting ? ownReceipt(m) : (m.name || t("Tetamu"));
   const tile = h("button", { type: "button", class: `pr line${m.mine ? " mine" : ""}${m.waiting ? " waiting" : ""}${fresh ? " fresh" : ""}${m.type === "message" ? " plain" : m.type === "voice" ? " audio-note" : ""}`, style: `--tilt:${TILTS[i % TILTS.length]}deg;--sd:${(-((i * 0.7) % 3.4)).toFixed(2)}s`,
     "aria-label": `${label}${m.waiting ? "" : `, ${subOf(m)}`}`, onclick: () => lift(i) },
-    h("i", { class: "peg", "aria-hidden": "true" }), lineMedia(m), m.type !== "message" && m.message ? h("span", { class: "memory-caption preview" }, m.message) : null, h("span", { class: "pr-name" }, m.waiting ? t("Kiriman anda") : `${m.name || t("Tetamu")}`));
+    h("i", { class: "peg", "aria-hidden": "true" }), lineMedia(m), h("span", { class: "pr-note" }, m.type !== "message" && m.message ? h("span", { class: "pr-cap" }, m.message) : null, byline(m, m.waiting ? t("Kiriman anda") : m.name || t("Tetamu"))));
   return tile;
 }
 
@@ -321,7 +323,8 @@ export function wall({ event, slug, go, rerender, mount }) {
       ...(!uploadsOpen ? [note("info", "lock", uploadsNotice(event).title, uploadsNotice(event).text)] : []),
       ...(earlyNote(event) ? [note("info", "clock", t("Sehari sebelum majlis"), earlyNote(event))] : []),
       ...(failed && !loaded ? [note("err", "alert", t("Tidak dapat memuatkan kenangan"), t("Semak sambungan anda."), h("button", { type: "button", class: "hh-link", onclick: () => { failed = false; drawBanner(); load(); } }, t("Cuba lagi")))] : []),
-      []);
+      // a failed background check is not shown: the wall that is up stays up and the next check tries again
+    );
   };
 
   const open = (m, tile, extra = {}) => {closeDetail?.();const sheet=openMemorySheet(m, { slug, event, ...extra, onAction: (r) => { if (r?.removed) items = items.filter((x) => x.id !== m.id); draw(); }, onChange: (next) => { m.reactions = next.counts; if (next.comments !== undefined) m.commentCount = next.comments; tile?.react?.sync(next.counts, next.mine); } });closeDetail=sheet.close;return sheet;};
@@ -358,14 +361,16 @@ export function wall({ event, slug, go, rerender, mount }) {
   const ropeFit = typeof ResizeObserver === "function" ? new ResizeObserver((entries) => entries.forEach((e) => { if (e.target.isConnected) hangRow(e.target); })) : null;
   const rows = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle("live", e.isIntersecting)), { rootMargin: "120px" }) : null;
   const fill = (to) => {
+    const added = [];
     for (; rendered < Math.min(to, view.length); rendered++) {
       const m = view[rendered];
       if (!row || rowCount === ROW) { row = newRow(); grid.append(row); rows?.observe(row); ropeFit?.observe(row); rowCount = 0; }
       const tile = lineTile(m, rendered, { fresh: m.fresh, lift });
-      tiles[rendered] = tile; row.append(tile); rowCount++; hangRow(row);
+      tiles[rendered] = tile; row.append(tile); rowCount++; hangRow(row); added.push(tile);
       m.fresh = false;
     }
     more.hidden = rendered >= view.length;
+    dropPrints(added);
   };
 
   // The same manual viewer used by the public sample, with the wall's real interactions.
@@ -473,7 +478,7 @@ export function wall({ event, slug, go, rerender, mount }) {
   async function refresh() {
     if (!loaded || document.hidden) return;
     try {
-      const fresh = await (store.recentMemories ? store.recentMemories(slug) : store.listMemories(slug, { status: "approved" }));
+      const fresh = (await store.recentMemories?.(slug)) ?? (await store.listMemories(slug, { status: "approved" }));
       refreshFailed = false;
       const known = new Set([...items, ...held].map((m) => m.id));
       const added = fresh.filter((m) => !known.has(m.id));

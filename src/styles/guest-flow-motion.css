@@ -120,4 +120,6 @@ body .wk-ui.wk-strip-editor .wk-strip-cell-actions .wk-btn:last-child:not([data-
 .wk-ui.wk-memory-review-page, .wk-ui.wk-recovery-panel:last-child { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
 #app > .page.flow { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
 body .wk-ui.wk-strip-editor .wk-strip-cell-actions .wk-btn { overflow-wrap: normal; word-break: normal; hyphens: none; font-size: .68rem; }
-body .wk-ui.wk-strip-editor .wk-strip-cell-actions [data-dir=prev] :is(svg, .ico) { transform: scaleX(-1); }
+body .wk-ui.wk-strip-editor .wk-strip-cell-actions [data-dir=prev] > :is(svg, .ico) { transform: rotate(-90deg); }
+body .wk-ui.wk-strip-editor .wk-strip-cell-actions [data-dir] > .ico svg { transform: none; }
+body .wk-ui.wk-strip-editor .wk-strip-cell-actions [data-dir=next] > :is(svg, .ico) { transform: rotate(90deg); }
