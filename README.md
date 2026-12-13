@@ -39,7 +39,7 @@ The interface is in Bahasa Malaysia with a complete English version (the BM / EN
   (printable standee), **Album kenangan** (keepsake, print to PDF), **Laporan kenangan** (shareable summary) and **Skrin majlis**
   (a full-screen wall for a TV or projector).
 
-**Warkah staff** use `/app/admin` (an account with the admin role) to activate paid packages. See `docs/MANUAL-PAYMENTS.md`.
+**Warkah staff** use `/app/admin` (an account with the admin role) to activate paid packages.
 
 The public site is `/` (home), `/harga` (pricing), `/privasi` and `/terma`. Their contact address is hello@warkah.com.my.
 
@@ -131,8 +131,6 @@ cd .. && npm run deploy:edge                                          # builds t
 - Never set `EMAIL_MODE` or `PAYMENT_MODE` on the deployed Worker.
 - DNS is on Cloudflare (the registrar's nameservers point to it). The Resend records for `warkah.com.my` live in the same zone.
 
-Hosting, email and payment details are in `docs/HOSTING.md`, `docs/EMAIL.md`, `docs/MANUAL-PAYMENTS.md` and `docs/CHIP.md`.
-
 ## Behaviour worth knowing
 
 **Kinds of event.** Every event has a kind: `wedding`, `birthday`, `open_house`, `corporate`, `thanksgiving` or `other`
@@ -176,6 +174,4 @@ section. Approval saves at once; the others use Save, discard and retry. The cre
 
 ## Documents
 
-`docs/DECISIONS.md` (what is built and why), `docs/HOSTING.md`, `docs/EMAIL.md`, `docs/MANUAL-PAYMENTS.md`,
-`docs/CHIP.md`, `docs/PHONE-TEST.md` (checklist for a real phone), `docs/LEGAL-REVIEW.md`,
-`docs/couple-navigation.md`, `docs/settings-experience.md` and `docs/palette-reference.md`. The API has its own `api/README.md`.
+Working documents (decisions, hosting, email, payments, phone checklist, legal review) are kept locally in `docs/`, which is not in git. The API has its own `api/README.md`.

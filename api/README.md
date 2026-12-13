@@ -26,7 +26,7 @@ curl -i -X POST localhost:8787/api/auth/otp/verify -H 'Content-Type: application
 | Name | Purpose |
 |---|---|
 | `OTP_PEPPER` | Mixed into one-time code hashes. Required. `openssl rand -hex 32` |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Real email (`EMAIL_FROM` is `address` or `Name <address>`). Without both, sending **fails closed** (500 `email_not_configured`). See `../docs/EMAIL.md`. |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Real email (`EMAIL_FROM` is `address` or `Name <address>`). Without both, sending **fails closed** (500 `email_not_configured`). |
 | `EMAIL_REPLY_TO` | Optional: where replies go. |
 | `CHIP_API_KEY`, `CHIP_BRAND_ID` | CHIP Collect. Without both, checkout **fails closed** (500 `payment_not_configured`). |
 | `CHIP_ALLOW_TEST` | `true` in the isolated local CHIP sandbox (or separately authorized staging) only: lets CHIP test-mode purchases grant packages. Never set in production. |
@@ -67,7 +67,7 @@ no route accepts a package or limit field.
 
 ## Local payments
 
-For the real CHIP sandbox, configure test credentials in ignored `api/.dev.vars` and run `npm run dev:chip` from the repository root. Open <http://localhost:5193/app>; API port 8793 uses isolated local storage. See [local setup and safety boundaries](../docs/CHIP.md). Test mode is explicitly labelled and verifies the recorded purchase server-side before activating Premium.
+For the real CHIP sandbox, configure test credentials in ignored `api/.dev.vars` and run `npm run dev:chip` from the repository root. Open <http://localhost:5193/app>; API port 8793 uses isolated local storage. Test mode is explicitly labelled and verifies the recorded purchase server-side before activating Premium.
 
 
 With `PAYMENT_MODE=fake`, create a checkout, then simulate the provider:
@@ -95,15 +95,15 @@ the wedding date, or the package changes. R2 files that lost their row (a crash 
 
 Done: health, schema (0001 to 0005), email-code sign-in, weddings, events, entitlements, public config, payments (CHIP), memories API
 (upload, list, moderation, reactions, comments, media, cleanup).
-Deployed to staging at `https://kenang.warkah.com.my`: migrations 0001 to 0006 applied, secrets set, cron registered; see `../docs/HOSTING.md`.
+Deployed to staging at `https://kenang.warkah.com.my`: migrations 0001 to 0006 applied, secrets set, cron registered.
 Sign-in and checkout fail closed there until the Resend and CHIP secrets are set.
 The real CHIP test API and hosted success/failure simulations have been verified against an isolated local database. Public signed callback delivery and live-money settlement remain unverified.
 The app side is `../src/lib/api-store.js` (store interface over these routes) and `../src/lib/router-store.js` (picks the backend per event).
 Verified in a real browser (guest upload, emailed-code sign-in, moderation, reactions, comments, settings) against a local Worker.
 The couple's create-wedding screen is `../src/screens/account.js` at `/app` (sign in with a code, create a wedding and first event, get the link, QR and event code; list weddings; add a second event).
 The upgrade and payment screens are `../src/screens/billing.js`: `/app/upgrade/<weddingId>` (offers from the API, the unfinished-payment banner, checkout) and `/app/billing/success|failed?order=<id>` (waits for the provider's confirmation before saying anything final; checked against the real CHIP test checkout with isolated local data).
-Production payment remains manual (`../docs/MANUAL-PAYMENTS.md`); the isolated local sandbox uses CHIP. Without configured online payment: the billing response says `payment.online` false and gives the WhatsApp number (`CONTACT_WHATSAPP`), the app sends couples to WhatsApp, and an admin (`npm run make-admin`) activates the package at `/app/admin`.
+Production payment remains manual; the isolated local sandbox uses CHIP. Without configured online payment: the billing response says `payment.online` false and gives the WhatsApp number (`CONTACT_WHATSAPP`), the app sends couples to WhatsApp, and an admin (`npm run make-admin`) activates the package at `/app/admin`.
 Not built: bounce and complaint handling, a CAPTCHA on sign-in, editing wedding details, deleting an event, promo codes, add-ons, a screen for flagged orders, and any link to `/app` from the landing page.
-The Worker also serves the built app (static assets, SPA fallback), so app and API share one origin: see `../docs/HOSTING.md`.
-Email is built (hardened Resend sender with retries and idempotency, sign-in code, daily expiry reminders, `npm run email:test` to check a key): see `../docs/EMAIL.md`. Never run against live Resend.
+The Worker also serves the built app (static assets, SPA fallback), so app and API share one origin.
+Email is built (hardened Resend sender with retries and idempotency, sign-in code, daily expiry reminders, `npm run email:test` to check a key). Never run against live Resend.
 Before live CHIP rollout: verify real signed callback delivery on separately authorized HTTPS staging, configure live credentials without test fulfilment flags, and update public payment wording when CHIP is actually enabled.
