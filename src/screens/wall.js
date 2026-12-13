@@ -13,7 +13,6 @@ import { REACTIONS, LEGACY_REACTIONS, DEFAULT_REACTION, totalReactions } from ".
 import { commentError, reactionError } from "../lib/guest-errors.js";
 import { toneOf, messageCard, storyCard } from "../lib/frames.js";
 import { t, langSwitch } from "../lib/i18n.js";
-import { soundSwitch } from "../lib/sound.js";
 import { challengeBoard } from "../lib/challenges.js";
 import { captionOverlay } from "../lib/captions.js";
 import { storyVideo, canStoryVideo } from "../lib/story-video.js";
@@ -22,7 +21,7 @@ import { ago } from "../lib/time.js";
 import { confirmDialog } from "../lib/confirm.js";
 import { commentsReadable, moderationActions } from "../lib/review.js";
 import { quizFor } from "../lib/quiz.js";
-import { readMine, mergeMine } from "../lib/mine.js";
+import { readMine, mergeMine, forgetMine, updateMine } from "../lib/mine.js";
 import { openPlayer } from "../lib/wall-player.js";
 import { openMemoryViewer } from "../lib/memory-viewer.js";
 import { quizCard } from "../lib/quiz-card.js";
@@ -69,7 +68,33 @@ function moderationPreview(m) {
 
 const MOD = { approve: [t("Luluskan"), t("Diluluskan"), "approved"], reject: [t("Tolak"), t("Ditolak"), "rejected"], hide: [t("Sembunyikan"), t("Disembunyikan"), "rejected"] };
 
-export function openMemorySheet(m, { slug, event, moderate = false, onChange = () => {}, onAction = () => {} }) {
+/** Edit and delete for a guest's own memory (like Instagram: only on your own post). null when it is not theirs or the store cannot. */
+export function ownControls(m, { slug, close, onAction, expand = false, compact = false }) {
+  const store = getStore();
+  if (!(m.mine || m.waiting) || !m.clientId || !store.supportsOwnEdit?.(slug)) return null;
+  const oname = h("input", { type: "text", maxlength: 60, value: m.name || "", "aria-label": t("Nama") });
+  const otext = h("textarea", { maxlength: 400, rows: 3, "aria-label": t("Kapsyen gambar (pilihan)") }, m.message || "");
+  const save = h("button", { type: "button", class: "btn slim primary", onclick: async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try {
+      const patch = { name: oname.value.trim() || m.name, message: otext.value.trim() };
+      if (m.type === "message" && !patch.message) { toast(t("Isi nama dan komen.")); btn.disabled = false; return; }
+      await store.editOwnMemory(slug, m.id, m.clientId, patch);
+      Object.assign(m, patch); updateMine(localStorage, slug, m.id, patch); toast(t("Disimpan")); close(); onAction({ edited: true });
+    } catch (err) { console.error(err); toast(t("Tidak dapat menyimpan. Cuba lagi.")); btn.disabled = false; }
+  } }, t("Simpan"));
+  const form = h("div", { class: "own-edit", hidden: !expand }, h("label", {}, t("Nama"), oname), h("label", {}, t("Kapsyen gambar (pilihan)"), otext), save);
+  const edit = h("button", { type: "button", class: "btn slim light", onclick: () => { if (compact) { close(); onAction({ edit: true }); } else form.hidden = !form.hidden; } }, icon("edit"), t("Sunting"));
+  const remove = h("button", { type: "button", class: "btn slim light danger", onclick: async (e) => {
+    const btn = e.currentTarget;
+    if (!(await confirmDialog({ title: t("Padam kenangan ini?"), text: t("Ia akan dipadam untuk selama-lamanya, bersama komen dan reaksinya."), confirmLabel: t("Padam"), danger: true }))) return;
+    btn.disabled = true;
+    try { await store.removeOwnMemory(slug, m.id, m.clientId); forgetMine(localStorage, slug, m.id); toast(t("Dipadam")); close(); onAction({ removed: true }); } catch (err) { console.error(err); toast(t("Tidak dapat memadam. Cuba lagi.")); btn.disabled = false; }
+  } }, icon("close"), t("Padam"));
+  return h("div", { class: "own-actions" }, h("div", { class: "btnrow" }, edit, remove), compact ? null : form);
+}
+
+export function openMemorySheet(m, { slug, event, moderate = false, editFirst = false, onChange = () => {}, onAction = () => {} }) {
   const store = getStore();
   let counts = { ...(m.reactions || {}) };
   let mine = store.myReaction?.(slug, m.id) || null;
@@ -132,11 +157,13 @@ export function openMemorySheet(m, { slug, event, moderate = false, onChange = (
     try { await store.removeMemory(slug, m.id); toast(t("Dipadam")); sheet.close(); onAction(); } catch (err) { console.error(err); toast(t("Tidak dapat memadam. Cuba lagi.")); }
   } }, t("Padam"));
   const actions = moderate ? h("div", { class: "btnrow sheet-actions" }, moderationActions(m.status).map((key) => (key === "delete" ? del() : act(key)))) : null;
+  const ownBox = !moderate ? ownControls(m, { slug, close: () => sheet.close(), onAction, expand: editFirst }) : null;
   const detailCard = (!moderate||isClip(m))&&!m.waiting ? memoryCard(m,{event}) : null;
   const sheet = openSheet(h("div", { class: "sheet-body" },
     detailCard?.el || (moderate ? moderationPreview(m) : null),
     h("div", { class: "sheet-title" }, title, live ? total : null),
     actions,
+    ownBox,
     live ? grid : null, live ? h("div", { class: "sep" }) : null, list,
     moderate ? null : h("div", { class: "cform" }, h("div", { class: "cfields" }, name, text), send),
     raw, story),{onClose:()=>detailCard?.dispose()});
@@ -294,10 +321,10 @@ export function wall({ event, slug, go, rerender, mount }) {
       ...(!uploadsOpen ? [note("info", "lock", uploadsNotice(event).title, uploadsNotice(event).text)] : []),
       ...(earlyNote(event) ? [note("info", "clock", t("Sehari sebelum majlis"), earlyNote(event))] : []),
       ...(failed && !loaded ? [note("err", "alert", t("Tidak dapat memuatkan kenangan"), t("Semak sambungan anda."), h("button", { type: "button", class: "hh-link", onclick: () => { failed = false; drawBanner(); load(); } }, t("Cuba lagi")))] : []),
-      ...(refreshFailed && loaded ? [note("info", "alert", t("Tidak dapat menyemak kenangan baharu"), t("Dinding yang ada masih dipaparkan."), h("button", { type: "button", class: "hh-link", onclick: () => refresh() }, t("Cuba lagi")))] : []));
+      []);
   };
 
-  const open = (m, tile) => {closeDetail?.();const sheet=openMemorySheet(m, { slug, event, onChange: (next) => { m.reactions = next.counts; if (next.comments !== undefined) m.commentCount = next.comments; tile?.react?.sync(next.counts, next.mine); } });closeDetail=sheet.close;return sheet;};
+  const open = (m, tile, extra = {}) => {closeDetail?.();const sheet=openMemorySheet(m, { slug, event, ...extra, onAction: (r) => { if (r?.removed) items = items.filter((x) => x.id !== m.id); draw(); }, onChange: (next) => { m.reactions = next.counts; if (next.comments !== undefined) m.commentCount = next.comments; tile?.react?.sync(next.counts, next.mine); } });closeDetail=sheet.close;return sheet;};
 
   // A rope holds ROW prints and is wider than the screen: drag it sideways (a finger scrolls it; a mouse drags it and lets go with momentum).
   // The prints sag with the rope and lean a little with how fast it is moving.
@@ -320,17 +347,20 @@ export function wall({ event, slug, go, rerender, mount }) {
   };
   const PW = 128; const GAP = 16; // a print's width and the gap between prints on the rope
   const hangRow = (r) => {
-    const n = r.querySelectorAll(".pr.line").length; const W = n * (PW + GAP) + GAP + 28; const sag = 26;
+    // the rope always runs from the left edge to the right edge: at least the row's own width, longer when the prints need it
+    const n = r.querySelectorAll(".pr.line").length; const need = n * (PW + GAP) + GAP + 28; const W = Math.max(need, r.clientWidth); const sag = 26;
+    const off = (W - need) / 2; // a short row is centred on the rope (the row centres its prints the same way)
     const svg = r.querySelector(".pw-rope"); svg.setAttribute("width", String(W)); svg.setAttribute("viewBox", `0 0 ${W} 40`); svg.firstChild.setAttribute("d", `M0 4 Q${W / 2} ${4 + sag * 2} ${W} 4`);
-    r.querySelectorAll(".pr.line").forEach((tile, k) => { const x = (14 + k * (PW + GAP) + PW / 2) / W; tile.style.marginTop = `${(sag * (1 - (2 * x - 1) ** 2) * 0.98).toFixed(1)}px`; });
+    r.querySelectorAll(".pr.line").forEach((tile, k) => { const x = (off + 14 + k * (PW + GAP) + PW / 2) / W; tile.style.marginTop = `${(sag * (1 - (2 * x - 1) ** 2) * 0.98).toFixed(1)}px`; });
   };
   // Prints hang on a rope; each row sways only while it is on screen (an idle loop must not run for a hundred prints at once).
   let row = null, rowCount = 0, tiles = [];
+  const ropeFit = typeof ResizeObserver === "function" ? new ResizeObserver((entries) => entries.forEach((e) => { if (e.target.isConnected) hangRow(e.target); })) : null;
   const rows = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle("live", e.isIntersecting)), { rootMargin: "120px" }) : null;
   const fill = (to) => {
     for (; rendered < Math.min(to, view.length); rendered++) {
       const m = view[rendered];
-      if (!row || rowCount === ROW) { row = newRow(); grid.append(row); rows?.observe(row); rowCount = 0; }
+      if (!row || rowCount === ROW) { row = newRow(); grid.append(row); rows?.observe(row); ropeFit?.observe(row); rowCount = 0; }
       const tile = lineTile(m, rendered, { fresh: m.fresh, lift });
       tiles[rendered] = tile; row.append(tile); rowCount++; hangRow(row);
       m.fresh = false;
@@ -348,7 +378,8 @@ export function wall({ event, slug, go, rerender, mount }) {
       renderActions: (memory, close) => {
         const react = !memory.waiting && feature(event, "reactions") !== false ? reactControl(memory, { slug }) : null;
         const comments = memory.waiting ? null : h("button", { type: "button", class: "pw-more-btn", onclick: () => { close(); open(memory, { react }); } }, icon("chat"), t("Komen"));
-        return h("div", { class: "mv-actions" }, comments, react);
+        const own = ownControls(memory, { slug, close, compact: true, onAction: (r) => { if (r?.edit) open(memory, null, { editFirst: true }); else { if (r?.removed) items = items.filter((x) => x.id !== memory.id); draw(); } } });
+        return h("div", { class: "mv-actions" }, comments, react, own);
       },
       onChange: (_memory, index) => {
         tiles[activeIndex]?.classList.remove("lifted");
@@ -470,7 +501,7 @@ export function wall({ event, slug, go, rerender, mount }) {
       h("button", { class: "iconbtn", "aria-label": t("Kembali"), onclick: () => leave(`/${slug}`) }, icon("back")),
       h("h1", {}, t("Dinding Kenangan"), countLine),
       h("button", { class: "iconbtn", "aria-label": t("Tayangan slaid"), onclick: () => playAll(0) }, icon("play"))),
-    h("div", { class: "lang-row" }, soundSwitch({ compact: true }), langSwitch(rerender)),
+    h("div", { class: "lang-row" }, langSwitch(rerender)),
     recoveryLink({ slug, go }),
     tabWrap, tools, quizCount ? h("div", { class: "pw-quizrow" }, quizCard({ event, count: quizCount, go: () => leave(`/${slug}/quiz`), compact: true })) : null, banner, chip, live, grid, more,
     uploadsOpen ? h("div", { class: "walledge" }, h("button", { class: "btn primary", onclick: () => leave(`/${slug}/create`) }, icon("camera"), t("Tambah kenangan"))) : null);

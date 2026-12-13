@@ -21,7 +21,7 @@ export default {
   "{n} bingkai dipilih. Yang pertama ialah pilihan awal tetamu.": "{n} frames selected. The first is the guest’s default.",
   "{n} bingkai · Utama: {name}": "{n} frames · Default: {name}",
   "Bingkai menghias gambar yang dihantar tetamu. Mengubah pilihan ini tidak mengubah gambar yang sudah dihantar.": "Frames decorate the photos guests send. Changing these choices leaves previously submitted photos as they are.",
-  "Sekurang-kurangnya satu bingkai gambar tunggal mesti kekal. Gunakan anak panah untuk menukar susunan.": "Keep at least one single-photo frame. Use the arrows to change the order.",
+  "Sekurang-kurangnya satu bingkai gambar tunggal mesti kekal.": "Keep at least one single-photo frame.",
   "Simpan pilihan sebelum membuka kamera tetamu. Tetamu yang sudah membuka kamera perlu memuat semula halaman.": "Save your choices before opening the guest camera. Guests with the camera already open need to reload the page.",
   "Tempoh akses majlis telah tamat. Membuka suis ini tidak memanjangkan tempoh akses.": "This event’s access period has ended. Reopening uploads does not extend it.",
   "Tetamu boleh menghantar kenangan baharu, tertakluk pada baki ruang pakej dan tempoh akses.": "Guests can send new memories within the package’s remaining capacity and access period.",

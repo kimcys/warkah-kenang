@@ -26,7 +26,7 @@ export function policyPage(ctx,kind){
  const article=h('article',{class:'legal-paper'},h('img',{class:'legal-seal',src:'/brand/seal.webp',alt:'',width:72,height:72}),
   h('h1',{},doc.title),h('p',{class:'legal-date'},`${t('Dikemas kini')}: ${LEGAL_UPDATED_LABEL[lang]}`),h('p',{class:'legal-intro'},doc.intro),actions,toc,...sections,related);
  const footer=siteFooter(ctx);
- const page=h('div',{class:'site-page wk-market wk-ui'},header,h('main',{class:'site-sec legal'},h('div',{class:'site-wrap legal-wrap'},article)),footer);
+ const page=h('div',{class:'site-page wk-market wk-ui wk-clean'},header,h('main',{class:'site-sec legal'},h('div',{class:'site-wrap legal-wrap'},article)),footer);
  page.cleanup=()=>{header.cleanup?.();footer.cleanup?.();};return page;
 }
 export const privacyPage=ctx=>policyPage(ctx,'privacy');

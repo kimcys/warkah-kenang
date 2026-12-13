@@ -9,7 +9,6 @@ import { PRICING, PAID_PLANS, FREE_PLAN, upgradePriceRM } from "../lib/pricing.j
 import { phoneLabel, setPageMeta, whatsappLink } from "../lib/site.js";
 import { reducedMotion, whenSeen } from "../lib/motion.js";
 import { brandLock } from "../lib/brand.js";
-import { soundSwitch } from "../lib/sound.js";
 
 // The public pages: the home page (/) and the pricing page (/harga). They sell Warkah Kenang to couples; the couple's sign-up
 // and everything after it is at /app. Copy is Malay with English through t() (the switch in the top bar), like the guest pages.
@@ -58,7 +57,7 @@ export function siteHeader({ go, rerender }, current) {
   menu.append(
     ...links.map(([href, ico, label, key], k) => mlink(href, ico, label, key, k)),
     mlink("/harga", "calendar", t("Harga"), null, 3),
-    h("div", { class: "sm-row", style: "--i:4" }, soundSwitch(), h("span", { class: "sm-lang" }, langSwitch(rerender))),
+    h("div", { class: "sm-row", style: "--i:4" }, h("span", { class: "sm-lang" }, langSwitch(rerender))),
     h("a", { class: "sm-cta", href: "/app", style: "--i:5", onclick: (e) => { e.preventDefault(); closeMenu(); go("/app"); } }, icon("plus"), t("Cipta majlis percuma")),
     h("a", { class: "sm-login", href: "/app?intent=signin", style: "--i:6", onclick: (e) => { e.preventDefault(); closeMenu(); go("/app?intent=signin"); } }, icon("user"), t("Log masuk")));
   const bar = h("div", { class: "site-wrap site-bar" },
@@ -67,7 +66,6 @@ export function siteHeader({ go, rerender }, current) {
       ...links.map(([href,ico,label,key])=>item(href,ico,label,key)),
       h("a", { href: "/harga", class: current === "harga" ? "on" : "", onclick: (e) => { e.preventDefault(); go("/harga"); } }, icon("calendar"), h("span", {}, t("Harga")))),
     h("div", { class: "site-actions" },
-      soundSwitch({ compact: true }),
       h("span", { class: "site-lang" }, langSwitch(rerender)),
       h("a", { class: "site-new", href: "/app", onclick: (e) => { e.preventDefault(); go("/app"); } }, icon("plus"), t("Cipta majlis percuma")),
       h("a", { class: "site-login", href: "/app?intent=signin", onclick: (e) => { e.preventDefault(); go("/app?intent=signin"); } }, icon("user"), t("Log masuk"))),
@@ -292,7 +290,7 @@ export function pricing(ctx) {
   const payment = paySteps(ctx);
   const questions = faqList();
   const footer=siteFooter(ctx);
-  const page = h("div", { class: "site-page pricing-page wk-market wk-ui" },
+  const page = h("div", { class: "site-page pricing-page wk-market wk-ui wk-clean" },
     header,
     section("", "page-top", h("div", { class: "site-title pr-hero" }, h("p", { class: "eyebrow" }, t("Harga")),
       h("h1", {}, t("Mulakan percuma. Simpan lebih banyak kenangan dengan Premium.")),

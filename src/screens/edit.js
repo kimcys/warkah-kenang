@@ -14,7 +14,7 @@ import { editorSaves } from "../lib/editor-saves.js";
 // The couple changes their details after creating the wedding (/app/edit/<weddingId>): who and when, each event's name, date,
 // hashtag and welcome greeting, the colours, and removing an event. The guest link (slug) is never editable: it is on printed QR codes.
 // Runs inside the account page (account.js), which passes its helpers in `ctx`.
-export async function editView(ctx, weddingId, { tab: startTab = "details", eventSlug, returnTab = "persediaan", returnTo = "dashboard", draft } = {}) {
+export async function editView(ctx, weddingId, { tab: startTab = "details", eventSlug, returnTab = "ringkasan", returnTo = "dashboard", draft } = {}) {
   if (ctx.isActive?.() === false) return;
   const { api, go, show, page, header, waiting, signIn, input, wide } = ctx;
   // Same labelled input as the account page, in the flat style (no side padding) because it sits inside a panel.

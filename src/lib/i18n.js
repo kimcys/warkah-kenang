@@ -45,12 +45,9 @@ export function setEventKind(kind) {
   hostWords = (text) => rules.reduce((out, [re, to]) => out.replace(re, to), text);
 }
 
-// Larger text for older guests: the whole page scales (rem units) and small print gets a floor. Remembered on this phone.
-const SIZE_KEY = "kenang-text";
-let large = false;
-try { large = localStorage.getItem(SIZE_KEY) === "large"; } catch { /* private mode */ }
-const applySize = () => { if (typeof document !== "undefined") document.documentElement.toggleAttribute("data-large", large); };
-applySize();
+// The A+ large-text switch was removed (Dec 2026): every page uses the normal size, and a choice saved earlier on this phone is cleared.
+try { localStorage.removeItem("kenang-text"); } catch { /* private mode */ }
+if (typeof document !== "undefined") document.documentElement.removeAttribute("data-large");
 
 /**
  * Changing the language: the page fades out and back in around the swap (opacity only, so nothing moves). Skipped with reduced motion,
@@ -66,17 +63,11 @@ export function fadeSwap(swap) {
     .finally(() => app.getAnimations().forEach((a) => a.cancel()));
 }
 
-/** Small BM | EN switch plus an "A+" large-text toggle. `onChange` re-renders the current screen. */
+/** Small BM | EN switch. `onChange` re-renders the current screen. */
 export function langSwitch(onChange, { dark = false } = {}) {
-  const size = h("button", { class: `size${large ? " on" : ""}`, "aria-pressed": String(large), "aria-label": t("Teks besar"), onclick: () => {
-    large = !large; applySize();
-    try { localStorage.setItem(SIZE_KEY, large ? "large" : "normal"); } catch { /* private mode */ }
-    size.classList.toggle("on", large); size.setAttribute("aria-pressed", String(large));
-  } }, "A+");
   return h("div", { class: `lang${dark ? " dark" : ""}`, role: "group", "aria-label": "Language" },
     [["ms", "BM"], ["en", "EN"]].map(([code, label]) =>
-      h("button", { class: lang === code ? "on" : "", "aria-pressed": lang === code ? "true" : "false", onclick: () => { if (lang !== code) fadeSwap(() => { setLang(code); onChange(); }); } }, label)),
-    size);
+      h("button", { class: lang === code ? "on" : "", "aria-pressed": lang === code ? "true" : "false", onclick: () => { if (lang !== code) fadeSwap(() => { setLang(code); onChange(); }); } }, label)));
 }
 
 /**

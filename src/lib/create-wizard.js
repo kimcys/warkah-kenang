@@ -98,7 +98,6 @@ export function createWizard({ validate, onSubmit, onBack, initial = {}, origin 
     body.replaceChildren(h("p", { class: "wk-owner-eyebrow wk-create-eyebrow" }, t("Langkah {n} daripada {total}", { n: index + 1, total: CREATION_STEPS.length })), heading, h("p", { class: "wk-owner-lead" }, help), ...content);
     controls.replaceChildren(uiButton({ label: t("Kembali"), disabled: busy, onClick: () => { if (index) { index--; errors = {}; draw(true); } else onBack?.(); } }),
       uiButton({ label: busy ? t("Menyimpan…") : index === LAST ? t("Cipta majlis percuma") : t("Seterusnya"), variant: "primary", disabled: busy, onClick: next }));
-    if (step === "date") controls.append(uiButton({ label: t("Langkau pilihan ini"), disabled: busy, variant: "quiet", onClick: next }));
     paintPreview();
     if (focus) (Object.values(fields)[0]?.input || heading).focus({ preventScroll: true });
   }

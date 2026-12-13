@@ -208,4 +208,8 @@ export default {
   "Hubungi Warkah": "Contact Warkah",
   "E-mel Warkah": "Warkah email",
   "Ada soalan? Hubungi kami melalui WhatsApp atau e-mel.": "Have a question? Contact us through WhatsApp or email.",
+  "Tanpa aplikasi atau akaun tetamu.": "No app or account for guests.",
+  "Contoh dinding kenangan": "A sample memory wall",
+  "Semoga bahagia hingga ke Jannah. Terima kasih kerana menjemput kami.": "Wishing you a lifetime of happiness. Thank you for having us.",
+  "Tahniah! Majlis paling indah tahun ini.": "Congratulations! The loveliest wedding this year.",
 };

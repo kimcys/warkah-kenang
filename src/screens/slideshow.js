@@ -13,17 +13,17 @@ import { t } from "../lib/i18n.js";
 import { sitePhoto } from "../lib/site-photos.js";
 import { tvTable, fitStage } from "../lib/tv-table.js";
 import { tvArrival } from "../lib/tv-arrival.js";
-import { play, soundSwitch } from "../lib/sound.js";
+import { play } from "../lib/sound.js";
 import { toneOf } from "../lib/frames.js";
 import { totalReactions, REACTIONS, LEGACY_REACTIONS } from "../lib/reactions.js";
 import { captionOverlay } from "../lib/captions.js";
 import { ago } from "../lib/time.js";
-import { musicEmbed, normalizeWall, parseYouTube } from "../lib/wall.js";
+import { normalizeWall } from "../lib/wall.js";
 
 // Full-screen live wall for a TV / projector at the reception (16:9). Two layouts the couple picks in the dashboard: one memory at a
 // time (the picture on one side, the words on the other) or a gallery where tiles change one by one. New memories jump the queue, a
 // line says who just added what, and every hour the most-reacted memory of the hour gets a slide of its own. One tap on "Mula" goes
-// fullscreen, keeps the screen awake and starts the music (browsers only allow sound and fullscreen after a tap).
+// fullscreen and keeps the screen awake (browsers only allow sound and fullscreen after a tap).
 const HIGHLIGHT_SECONDS = 11;
 const CLIP_SECONDS = 9;
 const TILES = 6;
@@ -225,9 +225,7 @@ export function slideshow({ event, slug, go, mount }) {
     if (started && !stage.firstChild) next();
     else if (started && tableOn() && queue.length && !arriving) next(); // a new memory arrives at once, not at the next beat
   };
-  // ---- start, fullscreen, wake lock, music ----
-  const music = parseYouTube(wall.musicUrl);
-  const player = h("div", { class: "wall-music", hidden: true }, h("iframe", { title: t("Muzik"), allow: "autoplay; encrypted-media", referrerpolicy: "strict-origin-when-cross-origin" }));
+  // ---- start, fullscreen, wake lock (background music was removed: a link saved earlier no longer plays) ----
   const keepAwake = async () => {
     try { const lock=await navigator.wakeLock?.request("screen");if(disposed)lock?.release?.().catch(()=>{});else wakeLock=lock; } catch { /* not allowed (low battery, no support): the screen may sleep */ }
   };
@@ -246,11 +244,9 @@ export function slideshow({ event, slug, go, mount }) {
     root.focus({ preventScroll: true }); // so the F key works
     root.requestFullscreen?.().catch(() => {});
     keepAwake();
-    if (music) { player.firstChild.src = musicEmbed(music); player.hidden = false; musicBtn.hidden = false; }
     wake();
     next();
   };
-  const musicBtn = h("button", { class: "iconbtn dark", "aria-label": t("Muzik"), hidden: true, onclick: () => player.classList.toggle("away") }, "♪");
   // The demo wall has no cover of its own, so its start screen shows the website's real photo (sizes in site-photos.json); a couple's own
   // event never borrows it: theirs shows their cover or nothing.
   const demoPhoto = slug === "demo" && event.demoPhotosAvailable !== false && !event.coverUrl ? sitePhoto("tv") : null;
@@ -263,9 +259,8 @@ export function slideshow({ event, slug, go, mount }) {
       h("span", { class: "ws-names" }, `${displayNames(event.couple.first, event.couple.second)}`),
       h("span", { class: "ws-date" }, [event.dateLabel, event.hashtag].filter(Boolean).join(" · ")),
       h("button", { class: "ws-go", type: "button" }, icon("play"), t("Mula paparan")),
-      h("span", { class: "ws-hint" }, music ? t("Skrin penuh, kekal hidup dan muzik bermula") : t("Skrin penuh dan kekal hidup")),
+      h("span", { class: "ws-hint" }, t("Skrin penuh dan kekal hidup")),
       h("span",{class:"ws-hint"},t("Kapsyen panjang memanjangkan masa paparan supaya semua halaman boleh dibaca. Tetapan saat asal kekal.")),
-      soundSwitch({ dark: true }),
       (new URLSearchParams(location.search).has("setup") || new URLSearchParams(location.search).has("preview")) ? h("button", { type: "button", class: "hh-link setup-return", onclick: (e) => { e.stopPropagation(); go(managementReturnPath(slug, { returnTo: new URLSearchParams(location.search).get("returnTo"), returnTab: new URLSearchParams(location.search).get("returnTab"), setup: new URLSearchParams(location.search).has("setup") })); } }, t(new URLSearchParams(location.search).has("setup") ? "Kembali ke persediaan" : "Kembali ke pengurusan majlis")) : null));
   if (event.coverUrl) overlay.style.setProperty("--cover", `url(${JSON.stringify(event.coverUrl)})`);
   const autoTimer=new URLSearchParams(location.search).has("auto")?setTimeout(begin,300):null; // for a screen with no keyboard or mouse: tap-free start
@@ -275,15 +270,14 @@ export function slideshow({ event, slug, go, mount }) {
   tick = setInterval(drawTicker, 4000);
   const firstTicker=setTimeout(drawTicker, 1500);
   document.addEventListener("visibilitychange", onVisible);
-  mount(() => { disposed=true;clearTimeout(autoTimer);clearTimeout(firstTicker);releaseCard();table?.dispose();tiles.forEach(c=>c.card?.dispose());arriving?.skip(); removeEventListener("resize", onResize); clearInterval(poll); clearInterval(tick); clearTimeout(timer); clearTimeout(idleTimer); document.removeEventListener("visibilitychange", onVisible); wakeLock?.release?.().catch(() => {}); player.firstChild.src = "about:blank"; if (document.fullscreenElement) document.exitFullscreen?.(); });
+  mount(() => { disposed=true;clearTimeout(autoTimer);clearTimeout(firstTicker);releaseCard();table?.dispose();tiles.forEach(c=>c.card?.dispose());arriving?.skip(); removeEventListener("resize", onResize); clearInterval(poll); clearInterval(tick); clearTimeout(timer); clearTimeout(idleTimer); document.removeEventListener("visibilitychange", onVisible); wakeLock?.release?.().catch(() => {});  if (document.fullscreenElement) document.exitFullscreen?.(); });
 
   const root = h("main", { class: `page slideshow wk-venue${wall.showQr ? "" : " no-qr"}`, tabindex: "-1" },
     h("div", { class: "sprogress" }, progress),
     h("header", { class: "slide-top" },
       h("button", { class: "iconbtn dark", "aria-label": t("Kembali"), onclick: () => go(managementReturnPath(slug, { returnTo: new URLSearchParams(location.search).get("returnTo"), returnTab: new URLSearchParams(location.search).get("returnTab"), setup: new URLSearchParams(location.search).has("setup") })) }, icon("back")),
-      h("span", { class: "slide-top-r" }, wall.layout === "meja" ? countEl : null, musicBtn, h("button", { class: "iconbtn dark", "aria-label": t("Skrin penuh"), onclick: fullscreen }, "⛶"))),
+      h("span", { class: "slide-top-r" }, wall.layout === "meja" ? countEl : null, h("button", { class: "iconbtn dark", "aria-label": t("Skrin penuh"), onclick: fullscreen }, "⛶"))),
     stage,
-    player,
     h("footer", { class: "slide-foot" },
       h("div", { class: "fnames" }, h("strong", {}, `${displayNames(event.couple.first, event.couple.second)}`), h("span", {}, [event.dateLabel, event.hashtag].filter(Boolean).join(" · "))),
       wall.showTicker ? ticker : h("span", { class: "ticker" }),

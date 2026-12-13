@@ -2,7 +2,6 @@ import {wishNote} from '../lib/wish-note.js';
 import { kindInfo } from "../../shared/event-kinds.ts";
 import { displayNames } from "../lib/names.js";
 import { DASHBOARD_SECTIONS, accountEventPath, dashboardPath, eventEditorPath, eventToolPath, guestPreviewPath, screenPreviewPath } from "../lib/dashboard-navigation.js";
-import { setupChecklist } from "../lib/setup-checklist.js";
 import { createSettingsAutosave } from "../lib/settings-editor.js";
 import { uiDialog } from "../lib/ui.js";
 import { DESIGNED_STRIP_IDS, LEGACY_STRIP_IDS, STARTER_STRIP_IDS, proposeStripAdoption } from "../lib/strip-catalog.js";
@@ -22,7 +21,7 @@ import { buildReel } from "../lib/reel.js";
 import { quizFor } from "../lib/quiz.js";
 import { confirmDialog } from "../lib/confirm.js";
 import { bucketOf, keepSelection, moveCursor, swipeAction, toggleAll, undoGroups } from "../lib/review.js";
-import { WALL_LAYOUTS, WALL_SECONDS, normalizeWall, parseYouTube } from "../lib/wall.js";
+import { WALL_LAYOUTS, WALL_SECONDS, normalizeWall } from "../lib/wall.js";
 import { signInView } from "./signin.js";
 import { t, getLang, langLinks } from "../lib/i18n.js";
 import { brandLock } from "../lib/brand.js";
@@ -68,8 +67,8 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
   let tab = "ringkasan";
   try { const saved = sessionStorage.getItem(tabKey); if (saved) { tab = saved; sessionStorage.removeItem(tabKey); } } catch { /* private mode */ }
   const setupQuery = new URLSearchParams(location.search);
-  if (["ringkasan", "persediaan", "semakan", "kuiz", "muat", "tetapan"].includes(setupQuery.get("tab"))) tab = setupQuery.get("tab");
-  if (tab === "kuiz" && !kindInfo(event.kind).quiz) tab = "ringkasan"; // the quiz is for weddings only
+  if (["ringkasan", "semakan", "kuiz", "muat", "tetapan"].includes(setupQuery.get("tab"))) tab = setupQuery.get("tab");
+  if (tab === "persediaan" || (tab === "kuiz" && !kindInfo(event.kind).quiz)) tab = "ringkasan"; // the setup page was removed, so old links land on the overview; the quiz is for weddings only
   let focusMemory = setupQuery.get("memory");
   let pendView = "pending";
   let stackMode = false; try { stackMode = sessionStorage.getItem(`kenang-stack-${slug}`) === "1"; } catch { /* private mode */ }
@@ -166,7 +165,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
     body.dataset.tab = tab; // lets the desktop layout lay each tab out in its own way
     body.replaceChildren(...[
       loadError ? h("div", { class: "approval-load-error", role: "alert" }, h("p", {}, t("Tidak dapat menyegarkan kenangan. Bilangan yang dipaparkan ialah daripada muatan terakhir.")), h("button", { type: "button", class: "btn light slim", onclick: load }, t("Cuba lagi"))) : null,
-      ...({ ringkasan: summary, persediaan: () => [pageIntro(t("Persediaan"), t("Sahkan apa yang sudah diuji untuk majlis ini. Menanda semakan tidak mengubah tetapan.")), readiness()], semakan: review, kuiz: quizEditor, muat: downloads, tetapan: settingsTab }[tab])()
+      ...({ ringkasan: summary, semakan: review, kuiz: quizEditor, muat: downloads, tetapan: settingsTab }[tab])()
     ].filter(Boolean));
     refreshCoupleCapacity();
     emitState();
@@ -179,14 +178,10 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
   const eyebrow = (text) => h("p", { class: "eyebrow section-label" }, text);
 
   const canEditEvent = slug !== "demo" && Boolean(store.emailCode?.(slug) && store.account?.listWeddings);
-  async function openEventEditor(returnTab = "persediaan") {
+  async function openEventEditor(returnTab = "ringkasan") {
     const path = eventEditorPath(await store.account.listWeddings(), slug, returnTab);
     if (!path) throw new Error("event_not_found");
     go(path);
-  }
-  function readiness(compact = false) {
-    return setupChecklist({ event, settings: settings(), memories: loaded && !loadError ? all : null, go,
-      edit: canEditEvent ? () => openEventEditor() : null, compact });
   }
 
   /* ---------- Ringkasan ---------- */
@@ -238,7 +233,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
 
     const row = (title, detail, cta, fn) => h(typeof fn === "string" ? "a" : "button", { ...(typeof fn === "string" ? { href: fn, target: "_blank", rel: "noopener" } : { type: "button", onclick: fn }), class: "db-row" }, h("span", { class: "t" }, h("b", {}, title), h("small", {}, detail)), h("span", { class: "c" }, cta, icon("arrow")));
     const phaseRows = phase === "before" ? h("div", { class: "db-rows" },
-        row(t("Semak butiran majlis"), t("Nama, tarikh, tempat, gambar kulit"), t("Buat"), () => canEditEvent ? editButton.click() : go(dashboardPath(slug, "persediaan"))),
+        row(t("Semak butiran majlis"), t("Nama, tarikh, tempat, gambar kulit"), t("Buat"), () => canEditEvent ? editButton.click() : go(guestPreviewPath(slug))),
         row(t("Cetak kad meja QR"), t("Kad meja dan standi"), t("Buat"), () => go(eventToolPath(slug, "standee", tab))),
         row(t("Uji paparan TV"), t("Buka di TV dewan, imbas sekali"), t("Buat"), screenPreviewPath(slug, tab)))
       : phase === "after" ? h("div", { class: "db-rows" },
@@ -258,7 +253,6 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
       event.uploadsOpen === false && at !== null && Date.now() <= at
         ? h("div", { class: "banner warn" }, h("span", {}, uploadsNotice(event)?.kind === "off" ? t("Muat naik ditutup. Tetamu tidak boleh menghantar kenangan baharu.") : `${uploadsNotice(event).title}. ${uploadsNotice(event).text}`), h("a", { class: "link", href: "#", onclick: (e) => { e.preventDefault(); tab = "tetapan"; render(); window.scrollTo(0, 0); } }, t("Buka tetapan")))
         : null,
-      readiness(true),
       h("div", { class: "db-grid" }, waitPanel, tvPanel),
       phaseRows,
       h("div", { class: "db-tools" }, tool("play", t("Pratonton skrin majlis"), screenPreviewPath(slug, tab)), tool("grid", t("Reka kod QR"), () => go(eventToolPath(slug, "standee", tab))),
@@ -271,7 +265,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
     const status = setupStatus(event, settings(), readSetup(browserSetupStorage(), slug), loaded && !loadError ? all : null);
     const links = setupLinks(slug);
     const rows = [
-      ["details", t("Semak butiran majlis"), t("Semak"), dashboardPath(slug, "persediaan")],
+      ["details", t("Semak butiran majlis"), t("Semak"), guestPreviewPath(slug)],
       ["approval", t("Pilih cara kelulusan kenangan"), t("Tetapkan"), dashboardPath(slug, "tetapan")],
       ["test", t("Hantar satu kenangan ujian"), t("Cuba"), links.create],
       ["qr", t("Cetak standee kod QR"), t("Reka"), eventToolPath(slug, "standee", tab)]];
@@ -498,9 +492,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
     e.preventDefault();
   };
   document.addEventListener("keydown", onKey);
-  const refreshSetup = () => { if (root.isConnected && tab === "persediaan" && !document.querySelector(".memory-viewer[open]")) load(); };
-  window.addEventListener("focus", refreshSetup);
-  mount(() => { window.removeEventListener("focus", refreshSetup); updateApproval = null; player?.pause(); document.removeEventListener("keydown", onKey); clearTimeout(undoTimer); });
+  mount(() => { updateApproval = null; player?.pause(); document.removeEventListener("keydown", onKey); clearTimeout(undoTimer); });
 
   /* ---------- Kuiz: visual editor ---------- */
   function quizEditor() {
@@ -690,7 +682,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
     const editor = settingSave({ key: "wall" });
     const editWall = (patch, options = {}) => {
       const next = { ...editor.model.state.draft, ...patch };
-      editor.model.edit(next, { ...options, valid: !next.musicUrl || Boolean(parseYouTube(next.musicUrl)) });
+      editor.model.edit(next, { ...options, valid: true /* background music was removed: a saved link is kept but never checked or played */ });
     };
     const controls = h("fieldset", { class: "settings-controls" });
     const radios = WALL_LAYOUTS.map(([id, title, sub]) => {
@@ -706,34 +698,17 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
       toggles.push({ key, input });
       return h("label", { class: "settings-toggle" }, input, h("span", {}, h("strong", {}, label), h("span", { class: "muted" }, hint)));
     };
-    const musicNote = h("span", { class: "muted", id: `screen-music-note-${slug}` });
-    const music = h("input", { type: "url", inputmode: "url", maxlength: 200, autocomplete: "off", spellcheck: "false", placeholder: "https://www.youtube.com/watch?v=…", "aria-describedby": musicNote.id });
-    const checkMusic = () => {
-      const v = music.value.trim(); const parsed = !v || parseYouTube(v);
-      music.setCustomValidity(parsed ? "" : t("Alamat ini bukan pautan YouTube yang sah."));
-      music.setAttribute("aria-invalid", String(!parsed));
-      musicNote.className = parsed ? "muted" : "err";
-      musicNote.textContent = !v ? t("Tiada muzik.") : parsed ? t("Pautan YouTube sah. Muzik bermula selepas anda menekan Mula pada skrin.") : t("Alamat ini bukan pautan YouTube yang sah.");
-      return Boolean(parsed);
-    };
-    music.addEventListener("input", () => { checkMusic(); editWall({ musicUrl: music.value.trim() }, { delay: 500 }); });
-    const musicDetails = h("details", { class: "settings-help" }, h("summary", {}, t("Muzik latar (pilihan)")),
-      h("p", { class: "muted" }, t("Gunakan pautan video atau senarai main YouTube. Pelayar mungkin memerlukan sentuhan untuk memainkan audio.")),
-      h("label", { class: "field flat" }, t("Pautan YouTube"), music, musicNote));
-    musicDetails.open = Boolean(initial.musicUrl);
     controls.append(
       h("legend", {}, t("Susun atur pada TV atau projektor")), h("div", { class: "settings-layouts" }, ...radios.map(r => r.node)),
       h("label", { class: "field flat settings-timing" }, t("Masa antara pertukaran kenangan"), seconds, h("span", { class: "muted" }, t("Tempoh asas pertukaran automatik pada skrin majlis. Tetamu masih boleh melayari galeri secara manual."))),
       h("div", { class: "settings-toggles" },
         toggle("showWishes", t("Papar ucapan bertulis"), t("Sertakan kiriman teks dalam giliran paparan.")),
         toggle("showQr", t("Papar kod QR di bucu"), t("Tetamu boleh mengimbas skrin untuk menghantar kenangan.")),
-        toggle("showTicker", t("Papar baris \"siapa baru menambah\""), t("Tunjukkan nama penghantar kenangan terkini di bahagian bawah skrin."))), musicDetails);
+        toggle("showTicker", t("Papar baris \"siapa baru menambah\""), t("Tunjukkan nama penghantar kenangan terkini di bahagian bawah skrin."))));
     editor.bind(state => {
       controls.disabled = false;
       radios.forEach(r => { r.input.checked = r.id === state.draft.layout; r.node.classList.toggle("on", r.input.checked); });
       seconds.value = state.draft.seconds; toggles.forEach(({ key, input }) => { input.checked = state.draft[key]; });
-      if (music.value !== state.draft.musicUrl) music.value = state.draft.musicUrl;
-      checkMusic();
       const wall = state.saved;
       updateSettingsSummary("screen", `${t(WALL_LAYOUTS.find(([id]) => id === wall.layout)[1])} · ${t("{n} saat", { n: wall.seconds })}`, state);
     });
@@ -837,9 +812,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
           LEGACY_STRIP_IDS.includes(id) ? h("small", { class: "muted" }, t("Kertas lama · pilihan tersimpan dikekalkan")) : null,
           h("span", { class: "muted" }, t(FRAME_BLURBS[id])),
           null),
-        h("div", { class: "btnrow" }, toggle,
-          on ? h("button", { type: "button", "data-frame-action": "up", class: "iconbtn", "aria-label": t("Naikkan {name}", { name: t(FRAME_NAMES[id]) }), disabled: pos === 0, onclick: () => move(id, -1) }, "↑") : null,
-          on ? h("button", { type: "button", "data-frame-action": "down", class: "iconbtn", "aria-label": t("Turunkan {name}", { name: t(FRAME_NAMES[id]) }), disabled: pos === frameDraft.length - 1, onclick: () => move(id, 1) }, "↓") : null));
+        h("div", { class: "btnrow" }, toggle));
     };
     const available = h("details", { class: "settings-help settings-frame-library" }, h("summary", {}, t("Lihat semua {n} rekaan jalur", { n: DESIGNED_STRIP_IDS.length })), h("div", { class: "frame-grid" }));
     const adopt = h("button", { type: "button", class: "btn light", onclick: () => {
@@ -922,7 +895,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
     return h("div", {},
       h("p", { class: "settings-explainer" }, t("Bingkai menghias gambar yang dihantar tetamu. Mengubah pilihan ini tidak mengubah gambar yang sudah dihantar.")),
       h("p", { class: "muted" }, cap === null ? t("Pilih bingkai yang boleh digunakan tetamu. Yang pertama ialah pilihan awal mereka.") : t("Pakej anda membenarkan {n} bingkai. Naik taraf untuk semua bingkai.", { n: cap })),
-      h("p", { class: "muted" }, t("Sekurang-kurangnya satu bingkai gambar tunggal mesti kekal. Gunakan anak panah untuk menukar susunan.")),
+      h("p", { class: "muted" }, t("Sekurang-kurangnya satu bingkai gambar tunggal mesti kekal.")),
       body, editor.node,
       h("a", { class: "link settings-guest-camera", href: `/${slug}/create`, target: "_blank", rel: "noopener" }, t("Cuba sebagai tetamu")),
       h("p", { class: "muted" }, t("Tunggu status Disimpan sebelum membuka kamera tetamu. Tetamu yang sudah membuka kamera perlu memuat semula halaman.")));

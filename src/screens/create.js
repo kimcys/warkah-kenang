@@ -29,7 +29,7 @@ import { FRAME_NAMES, framesFor, isStripFrame, SELFIE_FRAMES } from "../lib/fram
 import { stripVars, isFilm } from "../lib/strip-styles.js";
 import { STRIP_MAX, defaultLayoutFor, layoutFor, layoutsFor, normalizedCells, stripGeometry } from "../lib/strip-layouts.js";
 import { capacityView, uploadError } from "../lib/guest-errors.js";
-import { play, soundSwitch } from "../lib/sound.js";
+import { play } from "../lib/sound.js";
 import { quizCard } from "../lib/quiz-card.js";
 import { quizFor } from "../lib/quiz.js";
 import { takeHandoff } from "../lib/handoff.js";
@@ -158,7 +158,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     const live = null;
     let lastView = capacityView(null);
     // The demo looks like a real event to a first-time guest: it has no "submissions on this device" section.
-    const panel = slug === "demo" ? null : recoveryPanel({ slug, retry: (entry) => deliver(entry, true), supported: recoverySupported, onCopy: editNewCopy, event, showEmpty: new URLSearchParams(location.search).has("recovery") });
+    const panel = slug === "demo" ? null : recoveryPanel({ slug, retry: (entry) => deliver(entry, true), supported: recoverySupported, onCopy: editNewCopy, event, showEmpty: false, pendingOnly: true });
     if (panel) queued.append(panel);
     const main = h("div", { class: "ch-main" });
     const listLabel = h("p", { class: "ch-label" });
@@ -201,21 +201,31 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       rowsEl.classList.add("in");
     };
 
+    // Each challenge says what it is waiting for: Pilih (choose it), Dipilih (your next photo answers it), Siap (you already did it).
     const list = h("div", { class: "chlist" });
-    const drawList = () => list.replaceChildren(...prompts.map((p) => {
-      const isDone = done.includes(p);
-      const sel = state.prompt === p;
-      return h("button", { class: `chitem${isDone ? " done" : ""}${sel ? " sel" : ""}`, "aria-pressed": String(sel), onclick: () => { state.prompt = sel ? "" : p; drawList(); } }, h("span", {}, p), sel ? h("em", {}, t("Dipilih")) : null);
-    }));
+    const chosen = h("p", { class: "chnote", "aria-live": "polite" });
+    const drawList = () => {
+      list.replaceChildren(...prompts.map((p, i) => {
+        const isDone = done.includes(p);
+        const sel = state.prompt === p;
+        return h("button", { type: "button", class: `chitem${isDone ? " done" : ""}${sel ? " sel" : ""}`, "aria-pressed": String(sel), onclick: () => { state.prompt = sel ? "" : p; drawList(); } },
+          h("span", { class: "chnum", "aria-hidden": "true" }, isDone && !sel ? icon("check") : String(i + 1)),
+          h("span", { class: "chtext" }, p),
+          h("em", { class: "chstate" }, t(sel ? "Dipilih" : isDone ? "Siap" : "Pilih")));
+      }));
+      chosen.replaceChildren(...(state.prompt && prompts.includes(state.prompt)
+        ? [icon("camera"), h("span", {}, t("Sekarang ambil selfie atau muat naik gambar untuk “{p}”.", { p: state.prompt }))]
+        : [h("span", {}, t("Pilih satu cabaran di atas, kemudian ambil selfie atau muat naik gambar."))]));
+      chosen.classList.toggle("on", Boolean(state.prompt && prompts.includes(state.prompt)));
+    };
     drawList();
     paint(lastView);
-    if (new URLSearchParams(location.search).has("recovery")) requestAnimationFrame(() => queued.scrollIntoView({ block: "start" }));
     flushOutbox();
     const hero = h("div", { class: "ch-hero" },
       h("span", { class: "ch-seal" }, h("img", { src: "/brand/seal.webp", alt: "", width: 56, height: 56 }), h("i", { class: "ch-ring", "aria-hidden": "true" })),
       h("div", { class: "ch-who" }, h("em", {}, t("Tinggalkan kenangan untuk")), h("strong", {}, names), event.dateLabel ? h("small", {}, event.dateLabel) : null));
     set(
-      header(t("Cipta kenangan"), () => go(`/${slug}`), h("span", { class: "hd-tools" }, soundSwitch({ compact: true }), langSwitch(rerender))),
+      header(t("Cipta kenangan"), () => go(`/${slug}`), h("span", { class: "hd-tools" }, langSwitch(rerender))),
       hero,
       event.memoryCap != null ? h("p", { class: "muted pad20" }, t("Semua ciri tersedia. Had {n} kiriman dikongsi oleh gambar, jalur gambar, ucapan, nota suara, video dan boomerang.", { n: event.memoryCap })) : null,
       allowance, queued, live?.el || null,
@@ -224,7 +234,8 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
         h("div", { class: "chhead" },
           h("div", {}, h("p", { class: "eyebrow" }, t("Cabaran pengantin")), h("strong", { class: "serif" }, t("{done} daripada {n} siap", { done: doneCount, n: prompts.length }))),
           h("div", { class: "dots" }, prompts.map((p) => h("span", { class: done.includes(p) ? "dot on" : "dot" }, done.includes(p) ? icon("check") : null)))),
-        list) : null,
+        h("p", { class: "chintro" }, t("Pengantin ingin gambar-gambar istimewa ini daripada tetamu. Setiap gambar yang anda hantar untuk cabaran akan ditanda di dinding kenangan.")),
+        list, chosen) : null,
       listLabel, rowsEl);
     // Ask how much room is left, and again every 10 seconds while the guest stays here (another guest may take the last place).
     const refresh = () => getStore().capacity?.(slug)?.then((cap) => { if (rowsEl.isConnected) paint(capacityView(cap)); }).catch(() => {});
@@ -450,13 +461,13 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     });
     const failure = problemBanner(state.sendError);
     state.sendError = null;
-    const send = h("button", { class: "btn primary", disabled: true }, icon("send"), t("Semak kenangan"));
+    const send = h("button", { class: "btn primary", disabled: true }, icon("send"), t("Hantar"));
     const hint = h("p", { class: "hh-hint", hidden: true });
     const check = () => {
       const ok = name.value.trim();
-      send.disabled = !ok || pendingDraws > 0 || !state.blob;
+      send.disabled = !ok || pendingDraws > 0 || !state.blob || !consent.ok();
       hint.textContent = !name.value.trim() ? t("Taip nama anda untuk menghantar") : consent.hint;
-      hint.hidden = Boolean(ok);
+      hint.hidden = Boolean(ok) && consent.ok();
     };
     name.addEventListener("input", () => { state.name = name.value;photoCard?.update({name:state.name}); check(); });
     msg.addEventListener("input", check);
@@ -465,7 +476,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       send.disabled = true;
       state.name = name.value.trim(); state.message = msg.value.trim(); state.captions = "";
       try { localStorage.setItem("kenang-name", state.name); } catch { /* private mode */ }
-      reviewMemory(frameStep);
+      consent.commit(); begin(consent.record(), frameStep);
     };
     send.addEventListener("click", failure?.primary ? () => failure.primary.run() : doSend);
     if (failure?.primary) { send.replaceChildren(failure.primary.ico ? icon(failure.primary.ico) : "", failure.primary.label); send.disabled = false; }
@@ -483,7 +494,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
           h("small", { id: captionHelpId }, t("Kapsyen ini dipaparkan bersama gambar anda di dinding kenangan.")))),
       state.prompt ? h("p", { class: "prompt-note" }, h("b", {}, t("Cabaran")), state.prompt) : null,
       failure?.node || null,
-      h("div", { class: "hh-bottom" }, send, hint, failure?.secondary ? h("button", { type: "button", class: "hh-link", onclick: failure.secondary.run }, failure.secondary.label) : null)
+      h("div", { class: "hh-bottom" }, consent.top, send, consent.line, hint, failure?.secondary ? h("button", { type: "button", class: "hh-link", onclick: failure.secondary.run }, failure.secondary.label) : null)
     );
     drawEpoch = epoch;
     disposePreview = () => { photoCard?.dispose();if (url) URL.revokeObjectURL(url); };
@@ -614,7 +625,7 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   // Shown at the tap. The envelope seals and the print develops in 1.3 s while the request runs; the status line says when it is done.
   function sent(promise, back, entry) {
     stop();session.view="result";session.submission=entry;session.delivery=promise;
-    let disposed=false,handled=false,ps=null,skip=null;
+    let disposed=false,handled=false,ps=null;
 
     const submitted = { ...state, ...entry?.memory, clientId: entry?.clientId || state.clientId };
     const type = submitted.type;
@@ -687,12 +698,12 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
     root.className="page flow wk-ui wk-result-page";root.setAttribute("aria-busy","true");
     const resultEpoch=epoch;
     const current=()=>alive&&!disposed&&epoch===resultEpoch&&root.isConnected;
-    disposePreview=()=>{disposed=true;ps?.skip();skip?.remove();resultCard?.dispose();if(heroUrl)URL.revokeObjectURL(heroUrl);};
+    disposePreview=()=>{disposed=true;ps?.skip();root.classList.remove("ps-on");resultCard?.dispose();if(heroUrl)URL.revokeObjectURL(heroUrl);};
     const ceremony = receipt => {
       if(!claimCeremony(session.ceremonies,slug,submitted.clientId,receipt)||reduced||!current())return;
       ps=postmarkSend({image:isPhoto?heroUrl:"",names,note:postNote({type,message:submitted.message,t}),from,forLabel:t("Untuk"),fromLabel:t("Daripada"),sentLabel:t("DIHANTAR"),slotLabel:t("Peti kenangan")});
-      skip=h("button",{type:"button",class:"wk-result-skip",onclick:()=>ps.skip()},t("Langkau animasi"));root.append(ps.el,skip);skip.focus({preventScroll:true});
-      ps.run().then(()=>{skip?.remove();if(!current())return;const print=root.querySelector(".ty-print");if(print){print.classList.remove("pre");print.classList.add("developing");}heading.focus({preventScroll:true});});
+      root.classList.add("ps-on");root.append(ps.el); // the result underneath stays hidden until the postmark has gone
+      ps.run().then(()=>{root.classList.remove("ps-on");if(!current())return;const print=root.querySelector(".ty-print");if(print){print.classList.remove("pre");print.classList.add("developing");}heading.focus({preventScroll:true});});
     };
     heading.tabIndex=-1;
     const finish = async (receipt) => {
@@ -747,6 +758,10 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
 
   // "Sertai cabaran" on the wall comes here with ?prompt=<number>: open the camera with that challenge attached.
   const promptAt = Number(new URLSearchParams(location.search).get("prompt"));
+  if (session.view === "result" && session.outcome?.state === "received") {
+    Object.assign(state, { clientId: null, presentationId: null, message: "", captions: "", prompt: "", private: false, setupTestDraft: false, captureReceived: true });
+    session.submission = null; session.delivery = null; session.outcome = null; session.reviewFrozen = false; session.view = "choose";
+  }
   if (isEventExpired(event)) choose();
   else if (new URLSearchParams(location.search).has("prompt") && Number.isInteger(promptAt) && feature(event, "prompts") && event.prompts?.[promptAt] && event.uploadsOpen !== false) {
     state.prompt = event.prompts[promptAt];

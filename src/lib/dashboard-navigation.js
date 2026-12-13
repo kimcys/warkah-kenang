@@ -1,9 +1,9 @@
 // One owner-navigation model. Public guest routes are explicit previews; management stays on its selected event.
 export const DASHBOARD_SECTIONS = [
-  ["ringkasan", "Ringkasan", "grid"], ["persediaan", "Persediaan", "check"], ["semakan", "Semakan", "images"],
+  ["ringkasan", "Ringkasan", "grid"], ["semakan", "Semakan", "images"],
   ["kuiz", "Kuiz", "quiz"], ["muat", "Muat turun", "download"], ["tetapan", "Tetapan", "edit"]
 ];
-export const dashboardReturnTab = (tab) => DASHBOARD_SECTIONS.some(([id]) => id === tab) ? tab : "persediaan";
+export const dashboardReturnTab = (tab) => DASHBOARD_SECTIONS.some(([id]) => id === tab) ? tab : "ringkasan";
 export const dashboardPath = (slug, tab = "ringkasan") => `/${encodeURIComponent(slug)}/admin?tab=${dashboardReturnTab(tab)}`;
 export const accountEventPath = (slug) => `/app?event=${encodeURIComponent(slug)}`;
 export const eventLinksPath = (slug) => `/app/links/${encodeURIComponent(slug)}`;
@@ -20,9 +20,9 @@ export const ownedEvent = (weddings, slug) => {
 export function managementReturnPath(slug, { returnTo, returnTab, setup = false } = {}) {
   if (returnTo === "app") return accountEventPath(slug);
   if (returnTo === "links") return eventLinksPath(slug);
-  return dashboardPath(slug, setup ? "persediaan" : returnTab || "ringkasan");
+  return dashboardPath(slug, returnTab || "ringkasan");
 }
-export function eventEditorPath(weddings, slug, tab = "persediaan", returnTo = "dashboard") {
+export function eventEditorPath(weddings, slug, tab = "ringkasan", returnTo = "dashboard") {
   const found = ownedEvent(weddings, slug);
   if (!found) return null;
   return `/app/edit/${encodeURIComponent(found.w.id)}?event=${encodeURIComponent(slug)}&returnTab=${dashboardReturnTab(tab)}${["app", "links"].includes(returnTo) ? `&returnTo=${returnTo}` : ""}`;

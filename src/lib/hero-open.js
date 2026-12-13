@@ -24,7 +24,7 @@ export function heroOpen({ photo, srcset, alt = "", names = [], eyebrow = "", da
   const halfSeal = (side) => h("span", { class: `ho-half ${side}` }, h("img", { src: "/brand/seal-w.webp", alt: "", draggable: "false" }));
   const seal = h("button", { class: "ho-seal", type: "button", "aria-label": openLabel, onclick: () => start() }, halfSeal("l"), halfSeal("r"));
   const grow = h("div", { class: "ho-grow", "aria-hidden": "true" }, h("img", { src: photo, srcset: srcset || null, sizes: "480px", alt: "", draggable: "false" }));
-  const skip = h("button", { class: "ho-skip", type: "button", onclick: () => finish() }, skipLabel);
+  const skip = skipLabel ? h("button", { class: "ho-skip", type: "button", onclick: () => finish() }, skipLabel) : null; // no Langkau link: a tap anywhere still finishes
 
   const stage = h("div", { class: "ho-stage" },
     h("div", { class: "ho-top" },

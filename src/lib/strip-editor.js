@@ -20,17 +20,16 @@ export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,
  const button=(label,action,props={})=>{const {ico,...rest}=props;return h('button',{type:'button',class:'wk-btn',onclick:action,...rest},ico?icon(ico):null,t(label));};
  const canvasHost=h('div',{class:'wk-strip-canvas',role:'img','aria-label':t('Pratonton jalur')});
  const status=h('p',{role:'status',class:'wk-strip-status'}),progress=h('p',{class:'wk-strip-progress'}),captionPreview=h('p',{class:'wk-strip-caption'});
- const photoList=h('div',{class:'wk-strip-photos',role:'group','aria-label':t('Gambar anda')}),cellActions=h('div',{class:'wk-strip-cell-actions'}),aside=h('section',{class:'wk-strip-aside'}),controls=h('div',{class:'wk-strip-settings'});
+ const photoList=h('div',{class:'wk-strip-photos',role:'group','aria-label':t('Gambar anda')}),cellActions=h('div',{class:'wk-strip-cell-actions'}),controls=h('div',{class:'wk-strip-settings'});
  const send=button('Hantar',()=>{if(renderState==='ready'&&finalBlob&&model.complete&&draft.name.trim()&&consent.ok()){consent.commit();onSend(finalBlob,consent.record());}},{disabled:true,ico:'envelope'});send.classList.add('wk-strip-next');
- const next=button('Semak kenangan',()=>{review=true;paint();request();},{ico:'arrow'});next.classList.add('wk-strip-next');
- const name=h('input',{type:'text',maxlength:60,autocomplete:'name',value:draft.name||''});
+  const name=h('input',{type:'text',maxlength:60,autocomplete:'name',value:draft.name||''});
  const caption=h('textarea',{maxlength:400,rows:3},draft.message||'');
  name.addEventListener('input',()=>{draft.name=name.value;changed(false);if(draft.onPhoto)request();});
  caption.addEventListener('input',()=>{draft.message=caption.value;changed(false);});
  consent.box?.addEventListener('change',check);
  const fields=h('div',{class:'wk-strip-fields'},h('label',{},t('Nama'),name),h('label',{},t('Kapsyen gambar (pilihan)'),caption,h('small',{},t('Kapsyen ini dipaparkan bersama gambar anda di dinding kenangan.'))));
- const editTools=h('div',{class:'wk-strip-edit-tools'},controls,h('h2',{},t('Gambar anda')),photoList,cellActions,aside);
- const actions=h('div',{class:'wk-strip-actions'},next,consent.top,send,consent.line);
+ const editTools=h('div',{class:'wk-strip-edit-tools'},controls,h('h2',{},t('Gambar anda')),photoList,cellActions);
+ const actions=h('div',{class:'wk-strip-actions'},consent.top,send,consent.line);
  const heading=h('h1',{},t('Sunting jalur'));
  root.append(h('header',{class:'wk-strip-header'},button('Kembali',()=>{if(review){review=false;paint();request();}else onBack();}),heading,langSwitch(onLanguage)),h('div',{class:'wk-strip-columns'},h('div',{class:'wk-strip-preview'},h('div',{class:'wk-strip-line'},h('img',{class:'wk-strip-rope',src:rope,alt:'','aria-hidden':'true'}),h('img',{class:'wk-strip-peg',src:peg,alt:'','aria-hidden':'true'}),canvasHost),progress,captionPreview,status),h('div',{class:'wk-strip-tools'},editTools,fields,failure?.node||null,actions)));
  if(failure?.primary)actions.append(button(failure.primary.label,failure.primary.run));
@@ -39,8 +38,8 @@ export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,
  const retry=button('Cuba lagi',()=>request());status.after(retry);
  function sync(){draft.editorUi={tab:controlTab,cell:selectedCell};model.sync();onChange(draft);}
  function changed(render=true){sync();captionPreview.textContent=draft.message||'';captionPreview.hidden=!draft.message?.trim();check();if(render)request();}
- function request(){if(disposed)return;feedback.settle();renderer.request({shots:[...model.edit.slots],event,frame:draft.frame,look:'none',layout:draft.stripLayout,from:draft.onPhoto?draft.name.trim():'',final:review&&model.complete});}
- function check(){next.disabled=reading||!model.complete||renderState==='failed';next.hidden=review;send.hidden=!review;send.disabled=reading||!review||renderState!=='ready'||!finalBlob||!model.complete||!draft.name?.trim()||!consent.ok();retry.hidden=renderState!=='failed';}
+ function request(){if(disposed)return;feedback.settle();renderer.request({shots:[...model.edit.slots],event,frame:draft.frame,look:'none',layout:draft.stripLayout,from:draft.onPhoto?draft.name.trim():'',final:model.complete});}
+ function check(){send.hidden=false;send.disabled=reading||renderState!=='ready'||!finalBlob||!model.complete||!draft.name?.trim()||!consent.ok();retry.hidden=renderState!=='failed';}
  function mutate(fn){fn();sync();paint();request();}
  function showDialog(title,content,actions,onClose){if(dialog)return;dialog=uiDialog({title:t(title),content,actions,alert:true,onClose:reason=>{const old=dialog;dialog=null;old?.el.remove();onClose?.(reason);}});dialog.el.classList.add('wk-strip-dialog');dialog.open({initialFocus:actions[0]});}
  function count(n){
@@ -50,7 +49,7 @@ export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,
   const chosen=new Set(filled.slice(0,n).map(s=>s.id));
   const cancel=button('Batal',()=>dialog.close('cancel'));
   const confirm=button('Simpan gambar dipilih',()=>{if(chosen.size===n){dialog.close('confirm');mutate(()=>model.count(n,[...chosen]));}});
-  const body=h('div',{},h('p',{},t('Pilih {n} gambar untuk kekal. Yang lain diketepikan dan tidak dihantar.',{n})),filled.map((shot,i)=>h('label',{class:'wk-strip-choice'},h('input',{type:'checkbox',checked:chosen.has(shot.id),onchange:e=>{if(e.target.checked)chosen.add(shot.id);else chosen.delete(shot.id);confirm.disabled=chosen.size!==n;}}),h('img',{src:shot.url,alt:''}),t('Gambar {i}',{i:i+1}))));
+  const body=h('div',{},h('p',{},t('Pilih {n} gambar untuk kekal. Yang lain dibuang dan tidak dihantar.',{n})),filled.map((shot,i)=>h('label',{class:'wk-strip-choice'},h('input',{type:'checkbox',checked:chosen.has(shot.id),onchange:e=>{if(e.target.checked)chosen.add(shot.id);else chosen.delete(shot.id);confirm.disabled=chosen.size!==n;}}),h('img',{src:shot.url,alt:''}),t('Gambar {i}',{i:i+1}))));
   showDialog('Pilih gambar yang dikekalkan',body,[cancel,confirm],()=>paint());
  }
  async function replace(index){
@@ -76,7 +75,7 @@ export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,
   // 1. number of photos: six round buttons
   const countGroup=h('div',{class:'wk-strip-group','data-g':'count'},h('h2',{},t('Bilangan gambar')),
    h('div',{class:'wk-strip-count',role:'radiogroup','aria-label':t('Bilangan gambar')},...Array.from({length:max},(_,i)=>h('button',{type:'button',role:'radio','aria-checked':String(draft.stripCount===i+1),class:'wk-strip-n','data-focus':`count-${i+1}`,onclick:()=>count(i+1)},String(i+1)))),
-   h('p',{class:'wk-strip-note'},t('Lebih banyak gambar menambah ruang kosong untuk diisi. Kurang gambar tidak memadam: gambar lebihan diketepikan dahulu.')));
+   h('p',{class:'wk-strip-note'},t('Lebih banyak gambar menambah ruang kosong untuk diisi. Mengurangkan bilangan gambar membuang gambar lebihan.')));
   // 2. layout: small pictures of each layout that use the guest's own photos, in their order
   const currentLayout=layoutFor(draft.stripCount,draft.stripLayout);
   const layoutThumb=l=>{const g=stripGeometry(l,{width:1000,pad:0,gap:24});return h('span',{class:'wk-strip-lt',style:`aspect-ratio:${g.areaW/g.areaH};--sp:${stripStyle(draft.frame,theme).paper}`,'aria-hidden':'true'},...g.cells.map((c,i)=>{const shot=model.edit.slots[i];const url=shot?.url||shot?.src;return h('i',{style:`left:${c.x/g.areaW*100}%;top:${c.y/g.areaH*100}%;width:${c.w/g.areaW*100}%;height:${c.h/g.areaH*100}%;${url?`background-image:url("${url}")`:''}`});}));};
@@ -105,9 +104,7 @@ export function stripEditor({draft,event,max=6,consent,onChange,onBack,onRetake,
     button('Ganti dari galeri',()=>replace(index),{ico:'images','aria-label':t('Ganti gambar {i}',{i:index+1})}),
     button('Lebih awal',()=>mutate(()=>{model.move(index,-1);selectedCell=index-1;}),{ico:'arrow','data-dir':'prev',disabled:index===0,'data-focus':'earlier','aria-label':t('Alih gambar {i} lebih awal',{i:index+1})}),
     button('Lebih kemudian',()=>mutate(()=>{model.move(index,1);selectedCell=index+1;}),{ico:'arrow',disabled:index===model.edit.slots.length-1,'data-focus':'later','aria-label':t('Alih gambar {i} lebih kemudian',{i:index+1})}),
-    shot?button('Ketepikan',()=>mutate(()=>model.remove(index)),{ico:'hide','aria-label':t('Ketepikan gambar {i}',{i:index+1})}):null].filter(Boolean));
-  aside.hidden=!model.edit.aside.length;
-  aside.replaceChildren(h('h2',{},t('Diketepikan · tidak dihantar')), ...model.edit.aside.map(shot=>h('article',{'data-aside-id':shot.id},h('img',{src:shot.url,alt:t('Gambar diketepikan')}),button('Letak semula',()=>mutate(()=>model.putBack(shot.id)),{disabled:!model.edit.slots.includes(null)&&model.edit.slots.length>=max}),button('Buang daripada draf',()=>mutate(()=>model.removeAside(shot.id))))));
+    shot?button('Buang',()=>mutate(()=>model.remove(index)),{ico:'close','aria-label':t('Buang gambar {i}',{i:index+1})}):null].filter(Boolean));
   progress.textContent=t('{done} daripada {n} gambar · satu jalur ialah satu kenangan',{done:model.edit.slots.filter(Boolean).length,n:draft.stripCount});
   if(key&&!focused.isConnected)[...root.querySelectorAll('[data-focus]')].find(el=>el.getAttribute('data-focus')===key)?.focus({preventScroll:true});
   const row=paperGroup.querySelector('.wk-strip-papers'),chosen=row.querySelector('[aria-checked=true]');

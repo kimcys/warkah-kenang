@@ -3,8 +3,6 @@ import { h, icon } from "../lib/dom.js";
 import { t } from "../lib/i18n.js";
 import { setPageMeta } from "../lib/site.js";
 import { sitePhoto } from "../lib/site-photos.js";
-import { reducedMotion, inkLine, parallax } from "../lib/motion.js";
-import { play } from "../lib/sound.js";
 import { marketingExperience } from "../lib/marketing-experience.js";
 import { marketingMotion } from "../lib/marketing-motion.js";
 import { classicHow } from "../lib/marketing-how-classic.js";
@@ -14,57 +12,53 @@ import { siteHeader, siteFooter, pricingSummary, faqList } from "./marketing.js"
 
 const COUPLE = "Aiman & Alyana";
 const photo = slot => sitePhoto(slot)?.src || "";
-const rm = () => reducedMotion();
+// A filled play triangle (the icon set has none): used on the sample video and voice note in the hero window.
+const playGlyph = () => { const s = document.createElement("span"); s.className = "cs-glyph"; s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'; return s; };
 
 function home(ctx) {
   const { go } = ctx, cleanups = [];
   setPageMeta("Warkah Kenang: dinding kenangan majlis anda", t("Untuk perkahwinan, hari jadi, rumah terbuka dan majlis korporat. Tetamu hantar gambar, video, ucapan dan nota suara melalui kod QR. Tanpa aplikasi. Mula percuma."));
-  // ================= the letter hero =================
+  // ================= the hero: centred type with photo "icons" in the line, then a window onto a real wall =================
   function hero() {
+    // Photo tiles sit between words, the way an app icon sits in a sentence. They go after words 1, 3 and 5 (fewer on short translations).
     const words = t("Setiap majlis, kenangan yang bermakna.").split(" ");
-    const h1 = h("h1", { class: "hv-h1 mk-hero-title" }, words.map((w, i) => h("span", { class: i === words.length - 1 ? "it" : "", style: `--d:${i * 90}ms` }, w + " ")));
-    const ink = inkLine(220); ink.classList.add("gold");
-    const copy = h("div", { class: "hv-copy wk-market-copy" },
-      h("span", { class: "hv-kick" }, icon("seal"), t("Dinding kenangan majlis")), h1, ink,
-      h("p", { class: "hv-lead" }, t("Untuk perkahwinan, hari jadi, rumah terbuka, majlis korporat dan banyak lagi. Tetamu imbas QR dan kongsi gambar, video, ucapan atau nota suara, semuanya di satu tempat.")),
-      h("div", { class: "hv-cta" },
-        h("a", { class: "hv-btn", href: "/app", onclick: (e) => { e.preventDefault(); go("/app"); } }, icon("plus"), t("Cipta majlis percuma")),
-        h("a", { class: "hv-demo", href: "/demo?event=suit-dress&welcome", target: "_blank", rel: "noopener" }, icon("images"), t("Cuba demo"), " ↗"),
-        h("a", { class: "hv-priceline", href: "/harga", onclick: (e) => { e.preventDefault(); go("/harga"); } }, h("b", {}, t("Majlis percuma · berbayar dari RM{price}", { price: PAID_PLANS[0].priceRM })), h("span", {}, t("Lihat harga"), icon("arrow")))),
-      h("p", { class: "mk-hero-reassurance" }, t("Tanpa aplikasi atau akaun tetamu. Demo tanpa pendaftaran.")));
-    // the panel: a closed envelope with the wax seal (tap it, or drag it). It breaks, the card rises, and the photo grows to fill the panel.
-    const panel = h("div", { class: "hv-panel", "data-hs": "0" });
-    const heroPhoto = sitePhoto("cake");
-    const photoBg = h("div", { class: "hv-photo-bg" }, h("img", { ...heroPhoto, alt: "", sizes: "(max-width: 899px) 100vw, 50vw", loading: "eager", fetchpriority: "high", draggable: "false" }));
-    const halves = ["l", "r"].map((s) => h("span", { class: `hv-half ${s}` }, h("img", { src: "/brand/seal-w.webp", alt: "", draggable: "false" })));
-    const seal = h("button", { class: "hv-seal", type: "button", "aria-label": t("Buka warkah") }, h("i", { class: "pulse" }), ...halves);
-    const cardPh = h("div", { class: "hv-cardph" }, h("img", { src: photo("cake"), alt: "" }));
-    const env = h("div", { class: "hv-env" }, h("div", { class: "sh" }), h("div", { class: "bk" }), h("div", { class: "cd" }, cardPh, h("div", { class: "cp" }, COUPLE)), h("div", { class: "fr" }), h("div", { class: "fl" }, h("i", { class: "f" }), h("i", { class: "b" })), seal);
-    const shot = h("div", { class: "hv-photo" }, photoBg, h("div", { class: "hv-photo-shade" }), h("div", { class: "hv-photo-cap" }, h("span", {}, COUPLE), h("small", {}, t("Gambar: majlis Aiman & Alyana"))));
-    const float2 = h("div", { class: "hv-float b paper-float b" }, h("span", {}, t("Semoga berkekalan.")));
-    const hint = h("div", { class: "hv-hint wk-market-open-controls" }, h("span", {}, icon("swipe"), t("Ketik atau seret meterai")), h("button", { type: "button", class: "hv-skip", onclick: () => open(true) }, t("Langkau")));
-    panel.append(float2, env, shot, hint);
-    let timers = [];
-    const clip = () => { const p = panel.getBoundingClientRect(); const c = cardPh.getBoundingClientRect(); panel.style.setProperty("--clip", `${Math.max(0, c.top - p.top)}px ${Math.max(0, p.right - c.right)}px ${Math.max(0, p.bottom - c.bottom)}px ${Math.max(0, c.left - p.left)}px`); };
-    function open(skip = false) {
-      if (skip) { timers.forEach(clearTimeout); timers = []; hint.removeAttribute("data-opening"); clip(); panel.dataset.hs = "5"; return; }
-      if (panel.dataset.hs !== "0") return;
-      timers.forEach(clearTimeout); timers = [];
-      if (skip || rm()) { clip(); panel.dataset.hs = "5"; return; }
-      play("thump"); try { navigator.vibrate?.([14, 30, 24]); } catch { /* not every phone */ }
-      [[0, 1], [420, 2], [950, 3], [1500, 4], [2300, 5]].forEach(([ms, s]) => timers.push(setTimeout(() => { if (s === 4) clip(); hint.toggleAttribute("data-opening", s < 5); panel.dataset.hs = String(s); }, ms)));
-    }
-    let d0 = null;
-    seal.addEventListener("pointerdown", (e) => { d0 = { x: e.clientX, y: e.clientY }; try { seal.setPointerCapture(e.pointerId); } catch { /* ignore */ } });
-    seal.addEventListener("pointermove", (e) => { if (!d0) return; const dx = e.clientX - d0.x; const dy = e.clientY - d0.y; if (Math.hypot(dx, dy) > 46) { d0 = null; seal.style.transform = ""; open(); } else seal.style.transform = `translate(${dx * 0.6}px,${dy * 0.6}px)`; });
-    seal.addEventListener("pointerup", () => { if (!d0) return; const moved = seal.style.transform; d0 = null; seal.style.transform = ""; if (!moved) open(); });
-    seal.addEventListener("pointercancel", () => { d0 = null; seal.style.transform = ""; });
-    seal.addEventListener("click", (e) => { if (e.detail === 0) open(); });
-    const el = h("section", { class: "hv-hero", "data-sec": "hero", id: "hero" }, copy, panel);
-    requestAnimationFrame(() => { el.classList.add("in"); ink.classList.add("in"); });
-    if (!rm()) timers.push(setTimeout(() => open(), 2600)); else panel.dataset.hs = "5";
-    const stopPar = parallax(panel, [[photoBg, 24]]);
-    cleanups.push(() => { timers.forEach(clearTimeout); stopPar(); });
+    const tiles = ["cake", "sofa-kiss", "park-standing"];
+    const at = new Map([[0, 0], [2, 1], [4, 2]].filter(([i]) => i < words.length - 1));
+    const h1 = h("h1", { class: "cs-hero-title" }, words.flatMap((w, i) => {
+      const word = h("span", { class: "cs-word", style: `--d:${i * 70}ms` }, w);
+      const br = i === 1 && words.length > 3 ? [h("br", { class: "cs-br" })] : [];
+      if (!at.has(i)) return [word, " ", ...br];
+      const ph = sitePhoto(tiles[at.get(i)]);
+      return [word, " ", h("span", { class: "cs-tile", style: `--d:${i * 70 + 120}ms`, "aria-hidden": "true" }, h("img", { src: ph?.src, srcset: ph?.srcset, sizes: "80px", alt: "", loading: "eager", draggable: "false" })), " "];
+    }));
+    const nav = (href) => (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(href); };
+    const copy = h("div", { class: "cs-hero-copy" }, h1,
+      h("p", { class: "cs-hero-lead" }, t("Untuk perkahwinan, hari jadi, rumah terbuka, majlis korporat dan banyak lagi. Tetamu imbas QR dan kongsi gambar, video, ucapan atau nota suara, semuanya di satu tempat.")),
+      h("div", { class: "cs-hero-cta" },
+        h("a", { class: "cs-btn cs-btn-primary", href: "/app", onclick: nav("/app") }, t("Cipta majlis percuma")),
+        h("a", { class: "cs-btn cs-btn-soft", href: "/demo?event=suit-dress&welcome", target: "_blank", rel: "noopener" }, t("Cuba demo"), icon("arrow"))),
+      h("p", { class: "cs-hero-note" }, h("a", { href: "/harga", onclick: nav("/harga") }, t("Majlis percuma · berbayar dari RM{price}", { price: PAID_PLANS[0].priceRM })), h("span", { "aria-hidden": "true" }, " · "), t("Tanpa aplikasi atau akaun tetamu.")));
+    // The window: a sample wall as guests and the couple see it. Every picture is a real photo from the owner's packs.
+    const card = (cls, ...kids) => h("div", { class: `cs-mem ${cls}` }, ...kids);
+    const print = (slot, name) => { const ph = sitePhoto(slot); return card("is-photo", h("figure", { class: "cs-print" }, h("img", { src: ph?.src, srcset: ph?.srcset, sizes: "(max-width: 760px) 45vw, 240px", alt: ph?.alt || "", loading: "lazy" })), h("p", { class: "cs-mem-by" }, name)); };
+    const wave = h("span", { class: "cs-wave", "aria-hidden": "true" }, ...Array.from({ length: 28 }, (_, i) => h("i", { style: `--h:${[30, 55, 80, 45, 95, 60, 35, 70, 100, 50, 25, 65, 85, 40][i % 14]}%` })));
+    const grid = h("div", { class: "cs-window-grid" },
+      print("park-sitting", "Haziq"),
+      card("is-wish", h("p", { class: "cs-wish" }, t("Semoga bahagia hingga ke Jannah. Terima kasih kerana menjemput kami.")), h("p", { class: "cs-mem-by" }, "Mak Long")),
+      print("standing", "Aina"),
+      card("is-video", h("figure", { class: "cs-print" }, h("img", { src: photo("pelamin-wide"), alt: "", loading: "lazy" }), h("span", { class: "cs-play", "aria-hidden": "true" }, playGlyph())), h("p", { class: "cs-mem-by" }, "Danish")),
+      card("is-voice", h("span", { class: "cs-voice-btn", "aria-hidden": "true" }, playGlyph()), wave, h("p", { class: "cs-mem-by" }, t("Nota suara"), " · 0:24 · Pak Su")),
+      print("hands-stage", "Farah"),
+      print("bw-steps", "Syafiq"),
+      card("is-wish", h("p", { class: "cs-wish" }, t("Tahniah! Majlis paling indah tahun ini.")), h("p", { class: "cs-mem-by" }, "Kak Yan")));
+    const windowEl = h("div", { class: "cs-window", "aria-label": t("Contoh dinding kenangan"), role: "img" },
+      h("div", { class: "cs-window-bar" },
+        h("span", { class: "cs-window-name" }, h("img", { src: "/brand/seal-w.webp", alt: "", width: "22", height: "22" }), COUPLE),
+        h("span", { class: "cs-window-tabs" }, ...["Semua", "Foto", "Ucapan", "Video", "Suara"].map((x, i) => h("span", { class: i ? "" : "on" }, t(x)))),
+        h("span", { class: "cs-window-pill" }, playGlyph(), t("Tayangan slaid"))),
+      grid);
+    const el = h("section", { class: "cs-hero", "data-sec": "hero", id: "hero" }, copy, h("div", { class: "cs-window-wrap" }, windowEl));
+    requestAnimationFrame(() => el.classList.add("in"));
     return el;
   }
 
@@ -79,11 +73,11 @@ function home(ctx) {
     h("div",{class:"mk-final-actions"},h("a",{class:"mk-button mk-primary",href:"/app",onclick:e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();go("/app");}},t("Cipta majlis percuma")),
       h("a",{class:"mk-button",href:"/demo?event=suit-dress&welcome",target:"_blank",rel:"noopener"},t("Cuba demo")," ↗")));
   const rerender=async()=>{
-    const y=scrollY,focus=document.activeElement?.textContent,opened=heroEl.querySelector(".hv-panel")?.dataset.hs==="5";
+    const y=scrollY,focus=document.activeElement?.textContent;
     const anchor=order.map(([,el])=>el).find(el=>el.getBoundingClientRect().bottom>120);
     const offset=anchor?-anchor.getBoundingClientRect().top:0;
     await ctx.rerender();
-    requestAnimationFrame(()=>{if(location.pathname!=="/")return;if(opened)document.querySelector(".hv-skip")?.click();
+    requestAnimationFrame(()=>{if(location.pathname!=="/")return;
       const target=anchor?document.getElementById(anchor.id):null;
       window.scrollTo(0,target?target.getBoundingClientRect().top+scrollY+Math.min(offset,target.offsetHeight-120):y);
       [...document.querySelectorAll(".site-head button")].find(b=>b.textContent===focus)?.focus({preventScroll:true});});
@@ -93,7 +87,7 @@ function home(ctx) {
   const revealMotion=marketingMotion();revealMotion.observe(order.filter(([id])=>id!=="hero").map(([,el])=>el));cleanups.push(()=>revealMotion.dispose());
   const main=h("main",{class:"mk-home-main"},...order.map(([,el])=>el));
   const footer=siteFooter({...ctx,rerender});cleanups.push(()=>footer.cleanup?.());
-  const page=h("div",{class:"site-page hv dhome wk-market mk-refresh"},header,main,footer);
+  const page=h("div",{class:"site-page hv dhome wk-market mk-refresh wk-clean"},header,main,footer);
   let raf=0,disposed=false;
   const track=()=>{raf=0;let active="hero";for(const[key,el]of order)if(el.getBoundingClientRect().top<innerHeight*.4)active=key;header.setActive?.(active==="experiences"?experience.panel:active);};
   const scroll=()=>{if(!raf)raf=requestAnimationFrame(track);};

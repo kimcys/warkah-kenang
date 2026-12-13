@@ -8,7 +8,7 @@ import { quizFor } from "../lib/quiz.js";
 import { envelope, linerFor, initialsOf } from "../lib/envelope.js";
 import { reducedMotion } from "../lib/motion.js";
 import { creditNode } from "../lib/credit.js";
-import { soundSwitch, play } from "../lib/sound.js";
+import { play } from "../lib/sound.js";
 import { quizCard } from "../lib/quiz-card.js";
 import { uploadsNotice, earlyNote } from "../lib/uploads-notice.js";
 import { heroOpen } from "../lib/hero-open.js";
@@ -92,7 +92,6 @@ export function landing({ event, slug, go, rerender }) {
   const intro = classic ? h("div", { class: "gl-intro" },
     h("span", { class: "eb" }, eyebrow.map((line) => h("span", {}, line))), h("span", { class: "from" }, t("Sepucuk warkah daripada")),
     h("span", { class: "nm" }, ...ampNames(couple.first, couple.second))) : null;
-  const skip = classic ? h("button", { class: "skip", onclick: () => open(true) }, t("Langkau")) : h("span", {});
   const openBtn = classic ? h("button", { class: "btn primary", onclick: () => open() }, t("Buka warkah")) : null;
   const overlay = classic ? h("div", { class: "gl-welcome" }, openBtn, h("span", { class: "hint" }, t("atau ketik meterai pada sampul")), creditNode(t("Kad oleh warkah"))) : null;
 
@@ -125,7 +124,7 @@ export function landing({ event, slug, go, rerender }) {
     const hero = h("header", { class: "gl-hero" },
       h("img", { class: "gl-hero-img", src: photo.src, srcset: photo.srcset || null, sizes: "(min-width: 480px) 480px, 100vw", alt: photo.alt, fetchpriority: "high", draggable: "false" }),
       h("div", { class: "gl-hero-shade" }),
-      h("div", { class: "gl-hero-bar" }, soundSwitch({ compact: true }), langSwitch(rerender)),
+      h("div", { class: "gl-hero-bar" }, langSwitch(rerender)),
       heroText);
     const cta = body.querySelector(".btn.primary"); cta.classList.add("gl-cta");
     // on a laptop the page has a second column: the first step of a memory right here (a dropped picture, a wish, the microphone)
@@ -135,7 +134,7 @@ export function landing({ event, slug, go, rerender }) {
       welcomed = true;
       const opening = heroOpen({
         photo: photo.src, srcset: photo.srcset, alt: photo.alt, names: [couple.first, couple.second], eyebrow: t("Warkah untuk anda"), dateLabel: event.dateLabel || "",
-        hint: t("Ketik meterai untuk membuka"), openLabel: t("Buka warkah"), skipLabel: t("Langkau"), credit: creditNode(t("Kad oleh warkah")), heroEl: hero,
+        hint: t("Ketik meterai untuk membuka"), openLabel: t("Buka warkah"), credit: creditNode(t("Kad oleh warkah")), heroEl: hero,
         onDone: () => { page.classList.remove("opening"); hero.inert = false; pageBody.inert = false; }
       });
       hero.inert = true; pageBody.inert = true; // the page waits behind the opening (it keeps its place for the photo to grow into)
@@ -145,7 +144,7 @@ export function landing({ event, slug, go, rerender }) {
   }
 
   const main = h("main", { class: "gl" },
-    h("div", { class: "gl-bar" }, skip, soundSwitch({ compact: true }), langSwitch(rerender)),
+    h("div", { class: "gl-bar" }, langSwitch(rerender)), // no "Langkau": the guest opens the letter with the seal or the button
     h("div", { class: "gl-stage" }, intro, env.el),
     h("div", { class: "gl-under" }, body, overlay));
   return main;

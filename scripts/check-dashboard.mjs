@@ -18,7 +18,7 @@ async function open(p,id){const group=p.locator(`#settings-${id}`);await group.e
 try{
  for(const width of [390,1440])for(const lang of ['ms','en'])for(const size of ['normal','large','200']){
   const {context,page,fixture,errors}=await setup('couple',width,lang,size);
-  for(const tab of ['tetapan','ringkasan','persediaan','semakan','kuiz','muat']){
+  for(const tab of ['tetapan','ringkasan','semakan','kuiz','muat']){
    await load(page,tab);if(size==='200')await page.addStyleTag({content:'html {font-size:200%!important}'});
    await measure(page,{width,lang,size,tab},errors);
    if(tab==='tetapan'){
@@ -47,10 +47,9 @@ try{
  assert.equal(max,1);assert.equal(f.fixture.wedding.events[0].settings.thanks.startsWith('Native 林 தமிழ்'),true);
  await f.page.locator('.wk-owner-header .lang').getByRole('button',{name:'BM',exact:true}).click();await f.page.waitForFunction(()=>document.documentElement.lang==='ms');
  await open(f.page,'frames');assert.equal(await f.page.locator('.settings-selected-frames [data-frame="marun"]').count(),1);await f.page.locator('#settings-frames .settings-save button').click();await f.page.locator('#settings-frames .settings-save-status[data-state="saved"]').waitFor();
- await open(f.page,'screen');await f.page.locator('#settings-screen .settings-help').evaluate(el=>el.open=true);await f.page.locator('input[type=url]').fill('https://invalid.example/music');await f.page.waitForTimeout(650);const afterInvalid=patches;await f.page.locator('#screen-seconds-review-event').selectOption('10');await f.page.waitForTimeout(100);assert.equal(patches,afterInvalid,'other wall controls cannot save an invalid music draft');
- assert.equal(await f.page.locator('#settings-screen .settings-save-status').getAttribute('data-state'),'invalid');
- await f.page.locator('input[type=url]').fill('https://youtu.be/dQw4w9WgXcQ');await f.page.locator('#screen-seconds-review-event').selectOption('15');await f.page.locator('#settings-screen .settings-save-status[data-state="saved"]').waitFor();assert.ok(patches>afterInvalid);assert.equal(f.fixture.wedding.events[0].settings.wall.seconds,15);
- assert.deepEqual(f.errors,[]);await f.context.close();checks.push('no mount writes, serialized autosave, retained failed frames, independent success, locale retention/retry and music validation');
+ await open(f.page,'screen');const afterInvalid=patches;
+ await f.page.locator('#screen-seconds-review-event').selectOption('15');await f.page.locator('#settings-screen .settings-save-status[data-state="saved"]').waitFor();assert.ok(patches>afterInvalid);assert.equal(f.fixture.wedding.events[0].settings.wall.seconds,15);
+ assert.deepEqual(f.errors,[]);await f.context.close();checks.push('no mount writes, serialized autosave, retained failed frames, independent success, locale retention/retry');
  // Moderation, actual counts, detail focus/confirmation and no permanent-delete undo.
  const r=await setup();await load(r.page,'semakan');const pendingBefore=await r.page.locator('.wk-owner-sections a[href$="tab=semakan"] .wk-owner-count').innerText();
  await r.page.keyboard.press('j');await r.page.keyboard.press('a');await r.page.locator('.ed-undo:not([hidden])').waitFor();assert.equal(await r.page.locator('.wk-owner-sections a[href$="tab=semakan"] .wk-owner-count').innerText(),String(Number(pendingBefore)-1));
@@ -71,6 +70,6 @@ try{
  const png=await d.page.evaluate(async()=>{const c=document.createElement('canvas');c.width=1000;c.height=1250;const x=c.getContext('2d');x.fillStyle='#6b2119';x.fillRect(0,0,1000,80);return c.toDataURL('image/png').split(',')[1]});
  await d.page.locator('#settings-frames input[type=file]').setInputFiles({name:'demo-frame.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await d.page.getByRole('button',{name:'Replace PNG',exact:true}).waitFor();
  await d.page.reload();await d.page.locator('.wk-owner-rail').waitFor();await open(d.page,'frames');await d.page.getByRole('button',{name:'Replace PNG',exact:true}).waitFor();await d.page.getByRole('button',{name:'Remove',exact:true}).click();await d.page.getByRole('button',{name:'Upload PNG',exact:true}).waitFor();
- await load(d.page,'persediaan','demo');assert.equal(await d.page.locator('[data-setup-focus="test-check"]').isDisabled(),true);assert.equal(d.fixture.mutations.length,0);assert.deepEqual(d.errors,[]);await d.context.close();checks.push('complete demo settings, persistent device-only frames/PNG upload-remove and seeded content cannot complete setup test');
+ assert.equal(d.fixture.mutations.length,0);assert.deepEqual(d.errors,[]);await d.context.close();checks.push('complete demo settings, persistent device-only frames/PNG upload-remove');
  const results={fixtureOnly:true,realBackend:false,layouts,checks,scriptErrors:0};await writeFile(`${out}/results.json`,JSON.stringify(results,null,2));console.log(JSON.stringify({layoutStates:layouts.length,checks,out}));
 }finally{await browser.close()}

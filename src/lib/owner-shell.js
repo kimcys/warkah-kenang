@@ -109,7 +109,7 @@ export function ownerShell({ content, weddings = [], slug, section, user, go, on
     ? h("div", { class: "wk-owner-tools wk-owner-tools-v3" }, h("hr", { class: "v3-divider" }), h("span", { class: "v3-eyebrow", id: "owner-tools-label" }, t("Alatan majlis")), h("nav", { class: "v3-rail", "aria-labelledby": "owner-tools-label" }, ...toolItems))
     : h("details", { class: "wk-owner-tools", open: matchMedia("(min-width: 1024px)").matches || ["editor", "links", "standee", "keepsake", "report"].includes(section) }, h("summary", {}, t("Alatan majlis")), ...toolItems);
   const rail = h("aside", { class: "wk-ui wk-owner-rail" }, sections, tools);
-  if (created) body.prepend(h("div", { class: "wk-ui wk-owner-created", role: "status" }, h("p", {}, t("Majlis dicipta. Seterusnya, semak dalam Persediaan.")), ownerLink(t("Mulakan persediaan"), dashboardPath(slug, "persediaan"), go, { className: "wk-btn-primary" })));
+  if (created) body.prepend(h("div", { class: "wk-ui wk-owner-created", role: "status" }, h("p", {}, t("Majlis dicipta. Semak butiran dan kongsi pautan dengan tetamu."))));
   if (!demoEvent && section !== "upgrade") root.append(paymentHost);
   if (section === "upgrade") {
     // Keep event navigation available without placing the full dashboard above payment.
@@ -132,7 +132,7 @@ export function ownerShell({ content, weddings = [], slug, section, user, go, on
       link.toggleAttribute("aria-current", false);
       if (id === tab) link.setAttribute("aria-current", "page");
       link.replaceChildren(...(demoEvent ? [icon(SECTIONS[i][2])] : []), h("span", {}, t(label)));
-      const count = id === "semakan" ? pending : id === "persediaan" ? ready : null;
+      const count = id === "semakan" ? pending : null;
       if (count !== null && count !== undefined) link.append(h("span", { class: demoEvent ? "wk-owner-count v3-cnt" : "wk-owner-count" }, String(count)));
     });
   };

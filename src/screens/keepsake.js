@@ -40,7 +40,7 @@ export function keepsake({ event, slug, go,mount }) {
         h("h2", { class: "sheet-names" }, `${displayNames(event.couple.firstFull||event.couple.first, event.couple.secondFull||(event.couple.second ? event.couple.second : ""))}`),
         h("p", { class: "sheet-date" }, event.dateLabel),
         h("p", { class: "muted" }, t("{p} gambar · {w} ucapan · {v} nota suara", { p: pics.length, w: words.length, v: voices.length }) + (clips.length ? t(" · {c} video (dalam ZIP)", { c: clips.length }) : ""))),
-      !all.length?h("p",{role:"status"},t("Belum ada kenangan yang diluluskan.")):null,
+      !all.length?h("p",{class:"album-empty",role:"status"},t("Belum ada kenangan yang diluluskan.")):null,
       pics.length ? h("section", { class: "album-pics" }, pics.map((m) => h("figure", {}, h("img", { src: m.mediaUrl, alt: "" }), m.message ? h("figcaption", {}, m.message) : null))) : null,
       words.length ? h("section", { class: "album-words" }, h("h3", { class: "serif" }, t("Ucapan tetamu")), words.map((m) => wishNote({message:m.message,tone:toneOf(m),by:`— ${m.name || t("Tetamu")}`}))) : null,
       voices.length ? h("section", { class: "album-words" }, h("h3", { class: "serif" }, t("Nota suara")), h("p", { class: "muted" }, voices.map((m) => m.name || t("Tetamu")).join(", "))) : null

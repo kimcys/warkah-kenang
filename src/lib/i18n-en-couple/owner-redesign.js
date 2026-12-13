@@ -23,7 +23,7 @@ export default {
   "Alatan majlis": "Event tools",
   "Reka kod QR": "QR designer",
   "Mulakan persediaan": "Start setup",
-  "Majlis dicipta. Seterusnya, semak dalam Persediaan.": "Event created. Next, check it in Setup.",
+  "Majlis dicipta. Semak butiran dan kongsi pautan dengan tetamu.": "Event created. Check the details and share the link with your guests.",
   "Langkah penciptaan": "Creation steps",
   "Tarikh, tempat & pautan": "Date, venue and link",
   "Tarikh, tempat & alamat": "Date, venue and address",

@@ -1,7 +1,5 @@
 import { displayNames } from "../lib/names.js";
 import { accountEventPath, dashboardPath, eventLinksPath, eventEditorPath, eventToolPath, guestPreviewPath, screenPreviewPath, selectedEventIndex, ownedEvent } from "../lib/dashboard-navigation.js";
-import { setupChecklist } from "../lib/setup-checklist.js";
-import { setupEvent } from "../lib/setup-progress.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { packageName } from "../lib/packages.js";
@@ -32,7 +30,7 @@ export function account({ go, path = [] }) {
     const list = api?.lastWeddings; if (!list) return {};
     const [section, a] = path, q = new URLSearchParams(location.search);
     if (section === "links" && a) { const slug = decodeURIComponent(a); return ownedEvent(list, slug) ? { weddings: list, slug, section: "links" } : {}; }
-    if (section === "edit" && a) { const slug = q.get("event"); return slug && ownedEvent(list, slug) ? { weddings: list, slug, section: "editor", returnTab: q.get("returnTab") || "persediaan", editTab: q.get("editTab") || "details" } : {}; }
+    if (section === "edit" && a) { const slug = q.get("event"); return slug && ownedEvent(list, slug) ? { weddings: list, slug, section: "editor", returnTab: q.get("returnTab") || "ringkasan", editTab: q.get("editTab") || "details" } : {}; }
     return {};
   };
   let currentUser = api?.user || null, disposed = false, cleanups = [], context = seedContext(), currentShell, languageRefresh = () => start();
@@ -159,7 +157,7 @@ export function account({ go, path = [] }) {
     show(wide(page(
       header(t("Majlis saya"), null, adminButton),
       h("p", { class: "muted pad20" }, t("Pilih majlis untuk membuka dashboard, menyemak kenangan atau mengubah tetapan.")),
-      created ? h("p", { class: "banner", role: "status" }, t("Majlis anda telah dicipta. Buka Persediaan untuk menyemak butiran, kelulusan dan kod QR.")) : null,
+      created ? h("p", { class: "banner", role: "status" }, t("Majlis anda telah dicipta. Buka dashboard untuk menyemak butiran, kelulusan dan kod QR.")) : null,
       notice ? h("p", { class: "muted pad20" }, notice) : null,
       // the notes that belong to a wedding (an unfinished payment, a package waiting to be switched on), then the shelf of its events
       h("div", { class: "fstack cards" }, ...weddings.flatMap((w) => [waitingNote(w)]).filter(Boolean)),
@@ -172,7 +170,6 @@ export function account({ go, path = [] }) {
           upgrade: (w) => Boolean(billing.get(w.id)?.offers?.length)
         }
       }),
-      created && entries[start] ? setupChecklist({ event: setupEvent(entries[start].w, entries[start].e), settings: entries[start].e.settings, go, compact: true }) : null,
       ...weddings.filter((w) => !(w.events || []).length).map((w) => h("section", { class: "panel incomplete-event" },
         h("h2", {}, `${displayNames(w.partner1, w.partner2)}`), ownerPaymentNotice(w, billing.get(w.id), go), h("p", {}, t("Butiran pasangan sudah disimpan. Lengkapkan butiran majlis untuk membuka dashboard.")),
         h("button", { type: "button", class: "btn primary", onclick: () => eventForm(w) }, t("Lengkapkan majlis")))),
@@ -267,7 +264,7 @@ export function account({ go, path = [] }) {
     const s = readySummary(wedding, event, location.origin);
     const full = wedding.entitlement?.package === "foto";
     const links = {
-      setup: () => go(dashboardPath(event.slug, "persediaan")), print: () => go(eventToolPath(event.slug, "standee", "ringkasan", "links")), guest: guestPreviewPath(event.slug), tv: screenPreviewPath(event.slug, "ringkasan", "links"),
+      print: () => go(eventToolPath(event.slug, "standee", "ringkasan", "links")), guest: guestPreviewPath(event.slug), tv: screenPreviewPath(event.slug, "ringkasan", "links"),
       edit: () => go(eventEditorPath([wedding], event.slug, "ringkasan", "links")), dashboard: () => go(dashboardPath(event.slug)), upgrade: wedding.entitlement && !full ? () => go(`/app/upgrade/${wedding.id}`) : null
     };
     const view = readyView({ s, event, links, copy,hubUrl:wedding.slug?`${location.origin}/w/${wedding.slug}`:null });
@@ -275,7 +272,6 @@ export function account({ go, path = [] }) {
       h("div", { class: "rd-back" }, h("button", { type: "button", class: "hh-link", onclick: () => go(accountEventPath(event.slug)) }, icon("back"), t("Majlis saya"))),
       h("div", { class: "links-dashboard-entry" }, h("button", { type: "button", class: "btn primary", onclick: links.dashboard }, icon("arrow"), t("Buka dashboard majlis"))),
       view,
-      h("details",{class:"rd-setup-collapse"},h("summary",{},t("Semak persediaan majlis")),setupChecklist({ event: setupEvent(wedding, event), settings: event.settings, go, edit: links.edit })),
       h("details", { class: "rd-plan" }, h("summary", {}, packageName(wedding.entitlement?.package)), h("ul", { class: "plan" }, ...s.plan.map((line) => h("li", {}, line))))));
   }
 

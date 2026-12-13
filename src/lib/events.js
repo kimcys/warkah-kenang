@@ -48,19 +48,6 @@ export async function loadEvent(slug, { fresh = false } = {}) {
   }
 }
 
-/** The wax seal is a maroon picture; this filter turns it to the couple's main colour (hue, saturation and lightness are matched to the maroon of #6B2119). */
-export function sealFilter(hex) {
-  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
-  if (!m) return "none";
-  const n = parseInt(m[1], 16); const r = (n >> 16) / 255; const g = ((n >> 8) & 255) / 255; const b = (n & 255) / 255;
-  const max = Math.max(r, g, b); const min = Math.min(r, g, b); const l = (max + min) / 2; const d = max - min;
-  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-  let h = 0;
-  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  h = Math.round(((h * 60) + 360) % 360);
-  const maroonHue = 4; const maroonSat = 0.64; const maroonL = 0.26;
-  return `hue-rotate(${h - maroonHue}deg) saturate(${Math.max(0.15, Math.min(2.2, sat / maroonSat)).toFixed(2)}) brightness(${Math.max(0.45, Math.min(2.4, l / maroonL)).toFixed(2)})`;
-}
 
 const THEME_PROPS = ["--ink", "--accent", "--soft", "--paper", "--ctl-border", "--c-maroon", "--c-gold", "--c-cream", "--body-bg", "--seal-filter"];
 /** Back to the Warkah colours, for the pages that are not a couple's own (home, pricing, the couple's account). */
@@ -77,7 +64,7 @@ export function themeVars(theme) {
   const t = { ...theme, paper: THEME_PAPER };
   // the rest of the palette (wax, buttons, rules, the page around the card) follows the same colours
   return { "--ink": t.ink, "--accent": t.accent, "--soft": t.soft, "--paper": t.paper, "--c-maroon": t.ink, "--c-gold": t.accent, "--c-cream": t.paper,
-    "--body-bg": THEME_PAPER, "--seal-filter": sealFilter(t.ink), "--ctl-border": controlBorder(t.ink, t.paper) };
+    "--body-bg": THEME_PAPER, "--seal-filter": "none" /* the Warkah seal and wordmark always keep their own colours; a theme never tints the logo */, "--ctl-border": controlBorder(t.ink, t.paper) };
 }
 
 export function applyTheme(event) {

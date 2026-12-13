@@ -8,7 +8,7 @@
 //     api       the API store (api-store.js)
 //     fallback  the Firebase store, or the demo store when Firebase is not configured
 
-const BY_SLUG = ["listMemories", "recentMemories", "addMemory", "setStatus", "setStatusMany", "removeMemory", "react", "myReaction",
+const BY_SLUG = ["listMemories", "recentMemories", "addMemory", "setStatus", "setStatusMany", "removeMemory", "removeOwnMemory", "editOwnMemory", "react", "myReaction",
   "listComments", "addComment", "removeComment", "getSettings", "setSettings", "preload", "capacity", "setUploadsOpen", "setFrameOverlay", "removeFrameOverlay", "getFrameOverlay", "getFrameOverlayInfo"];
 const STUDIO = ["adminListEvents", "adminLoadSettings", "adminSaveEvent", "adminDeleteEvent"];
 
@@ -27,6 +27,7 @@ export function createRouterStore({ api, fallback, demo = null }) {
     get account() { return api; },
     supportsPrivateSubmissions: (slug) => ["api", "demo"].includes(pick(slug).mode),
     supportsUploadRecovery: (slug) => ["api", "demo"].includes(pick(slug).mode),
+    supportsOwnEdit: (slug) => ["api", "demo"].includes(pick(slug).mode),
     supportsUploadSwitch: (slug) => slug === "demo" || typeof pick(slug).setUploadsOpen === "function",
 
     async loadEventConfig(slug, opts) {

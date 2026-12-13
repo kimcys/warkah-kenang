@@ -11,7 +11,7 @@ const photo = (slot) => sitePhoto(slot)?.src || "";
 const bgOf = (slot, pos = "center") => `url(${photo(slot)}) ${pos}/cover`;
 const wideNow = () => innerWidth >= 900;
 const rm = () => reducedMotion();
-const kicker = (text, color = "#5C4A3E") => h("span", { style: `display:flex;align-items:center;gap:8px;font:500 12px Jost;letter-spacing:.22em;text-transform:uppercase;color:${color}` }, h("span", { style: "width:28px;height:1px;background:#B98A3E" }), text);
+const kicker = (text) => h("span", { class: "dkick" }, text);
 const h2 = (text, extra = "") => h("span", { class: "dh2", style: extra }, text);
 
 export function classicHow() {
@@ -56,7 +56,7 @@ export function classicHow() {
         mk("div", "position:absolute;right:12px;bottom:36px;width:88px;height:88px;border-radius:50%;border:2.5px solid #6B2119;outline:1px solid #6B2119;outline-offset:-8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#6B2119;animation:wkStamp 2.8s cubic-bezier(.5,1.6,.5,1) infinite", mk("span", "font:500 9px Jost;letter-spacing:.14em", t("DIHANTAR")), mk("span", "font:600 20px/1.1 'Cormorant Garamond',serif", "20 · 06"), mk("span", "font:500 9px Jost;letter-spacing:.14em", "2026"))),
       mk("span", "width:100%;height:50px;border-radius:12px;background:#6B2119;color:#F5EDE0;display:flex;align-items:center;justify-content:center;gap:8px;font:500 15px Jost", icon("envelope"), t("Hantar")));
     const screens = [s0, s1, s2, s3];
-    const phone = h("div", { class: "dphone", style: "position:relative;width:280px;height:580px;border-radius:36px;background:#2B1B18;padding:9px;box-shadow:0 40px 60px -30px rgba(0,0,0,.6);transform-origin:50% 0" },
+    const phone = h("div", { class: "dphone", style: "position:relative;width:280px;height:580px;border-radius:40px;background:#141414;padding:9px;box-shadow:0 40px 60px -30px rgba(0,0,0,.6);transform-origin:50% 0" },
       h("div", { style: "position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden;background:#160F0D" }, ...screens));
     const stick = h("div", { class: "dstick" }, phone);
     const rail = h("div", { class: "drail" }); const fill = h("div", { class: "drailfill" });
@@ -64,7 +64,7 @@ export function classicHow() {
       h("span", { class: "dsk" }, h("i", { class: "dot" }), `${t("Langkah")} ${k + 1}`), h("span", { class: "dsh" }, icon(i), hd), h("span", { class: "dsp" }, p)));
     const steps = h("div", { class: "dsteps" }, rail, fill, ...stepEls);
     const el = h("div", { class: "dsec dhow", "data-sec": "how", id: "how" },
-      h("div", { class: "dwrap dhead" }, kicker(t("01 · Cara ia berfungsi"), "#E6D9C5"), h2(t("Empat ketikan, kurang 30 saat."))),
+      h("div", { class: "dwrap dhead" }, kicker(t("01 · Cara ia berfungsi")), h2(t("Empat ketikan, kurang 30 saat."))),
       h("div", { class: "dwrap dhowgrid" }, stick, steps));
     const layout = () => {
       const w = wideNow(); const vh = innerHeight; const min = w ? Math.round(vh * 0.62) : 300;
@@ -75,7 +75,7 @@ export function classicHow() {
     };
     el.update = (prog) => {
       screens.forEach((s2, i) => { s2.style.opacity = i === state.step ? "1" : "0"; });
-      stepEls.forEach((s2, i) => { const on = i === state.step; s2.querySelector(".dsk").style.color = on ? "#F5EDE0" : "#E6D9C5"; s2.querySelector(".dsp").style.color = on ? "#F5EDE0" : "#E6D9C5"; s2.querySelector(".dot").style.background = state.step >= i ? "#F5EDE0" : "#6B2119"; s2.querySelector(".dsh").style.transform = on && !rm() ? "translateX(6px)" : "none"; });
+      stepEls.forEach((s2, i) => { const on = i === state.step; s2.querySelector(".dsk").style.color = on ? "#141414" : "#A3A3A3"; s2.querySelector(".dsp").style.color = on ? "#707070" : "#C4C4C4"; s2.querySelector(".dsh").style.color = on ? "#141414" : "#C4C4C4"; s2.querySelector(".dot").style.background = state.step >= i ? "#141414" : "#FFFFFF"; s2.querySelector(".dsh").style.transform = on && !rm() ? "translateX(6px)" : "none"; });
       fill.style.height = `${Math.round((parseFloat(el.style.getPropertyValue("--stepmin")) || 500) * 3 * prog)}px`;
     };
     el.stepEls = stepEls; el.layout = layout;

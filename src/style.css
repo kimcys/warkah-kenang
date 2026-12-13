@@ -2945,3 +2945,12 @@ html[data-large] .memory-viewer { width: min(720px, calc(100% - 16px)); }
   .settings-heading h2 { font-size: 1.5rem; }
 }
 .settings-unsaved { display: inline-block; margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--ink); font-weight: 600; }
+
+/* a guest's own memory: edit and delete, on the wall viewer and the memory sheet */
+.own-actions { display: grid; gap: 10px; }
+.own-actions .btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.own-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+.own-edit { display: grid; gap: 10px; }
+.own-edit label { display: grid; gap: 6px; font-size: .85rem; }
+.own-edit :is(input, textarea) { width: 100%; padding: 10px; border: 1px solid #bba68e; border-radius: 10px; font: inherit; }
+.mv-actions .own-actions { margin-left: auto; }

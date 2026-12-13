@@ -8,6 +8,9 @@ import "./styles/wish-note.css";
 import "./styles/cassette-player.css";
 import "./styles/clip-film.css";
 import "./styles/qr-placement-showcase.css";
+import "./styles/clean-site.css";
+import "./styles/clean-owner.css";
+import "./styles/clean-guest.css";
 import { loadEvent, applyTheme, resetTheme } from "./lib/events.js";
 import { play } from "./lib/sound.js";
 import { h } from "./lib/dom.js";
@@ -106,8 +109,13 @@ async function render() {
   // The accepted demo redesign (v3) applies to these demo screens only; real events keep their own theme.
   if (slug === "demo" && ["admin", "keepsake", "report", "standee"].includes(screen)) document.body.dataset.v3 = "demo"; else delete document.body.dataset.v3;
   document.body.dataset.hall = ""; // guest screens that have been restyled turn this on, so they follow the phone's dark setting
+  // The clean (Mobbin-style) look for the couple's and Warkah's own working pages: account, studio and the event's owner tools (src/styles/clean-owner.css).
+  document.body.toggleAttribute("data-clean-owner", slug === "app" || slug === "studio" || OWNER_SCREENS.includes(screen));
   document.title = "Warkah Kenang";
   const policy=policyKind(path);
+  // The clean look for guest pages (src/styles/clean-guest.css): plain chrome around the couple's moments (envelope, postmark, washing line).
+  // Not on the event screen (TV), Warkah's own site pages or the owner tools.
+  document.body.toggleAttribute("data-clean-guest", Boolean(slug) && !["app", "studio", "papan", "harga"].includes(slug) && !policy && !OWNER_SCREENS.includes(screen) && screen !== "slideshow");
   document.body.classList.toggle("site", marketingOn && (path === "/" || slug === "harga" || Boolean(policy)));
   if (marketingOn && path === "/") { const { home } = await import("./screens/home-v2.js"); if (token !== renderToken) return; const homePage = home({ go, rerender: render }); app.append(homePage); current.cleanup = () => homePage.cleanup?.(); return; }
   if (marketingOn && policy) { const { policyPage } = await import("./screens/legal.js"); if (token !== renderToken) return; const page = policyPage({ go, rerender: render },policy); app.append(page); current.cleanup = () => page.cleanup?.(); return; }

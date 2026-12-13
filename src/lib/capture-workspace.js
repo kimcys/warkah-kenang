@@ -6,7 +6,6 @@ import { stripThumbnail } from "./strip-thumbnail.js";
 import { stripModel } from "./strip-draft.js";
 import { h, icon } from './dom.js';
 import { t, langSwitch } from './i18n.js';
-import { soundSwitch } from './sound.js';
 import { uiDialog } from './ui.js';
 import { FRAME_NAMES, FRAME_BLURBS, framesFor, isStripFrame, SELFIE_FRAMES } from './frame-list.js';
 import { stripVars } from './strip-styles.js';
@@ -269,7 +268,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     const language=langSwitch(()=>interrupt(onLanguage));
     panels.more=h('section',{class:'wk-capture-panel'},h('h2',{},t('Lagi pilihan')),
       canName&&!clip?h('label',{},h('input',{type:'checkbox',checked:state.onPhoto,disabled:busy,onchange:e=>{state.onPhoto=e.target.checked;save();}}),t('Letak nama saya pada gambar')):null,
-      soundSwitch({compact:false}),language,
+      language,
       h('label',{},h('input',{type:'checkbox',checked:reducedMotion(),onchange:e=>setReducedMotion(e.target.checked)}),t('Kurangkan gerakan')),
       h('p',{},t('Draf disimpan dalam lawatan ini. Muat semula atau tutup halaman akan membuang draf yang belum dihantar.')),
       ...CAPTURE_MODES.filter(id=>available(id)).map(id=>h('div',{class:'wk-capture-draft'},h('span',{},t(labels[id])),hasDraft(session.drafts[id])?button(id===mode?'Buang draf':'Buka draf',()=>interrupt(()=>id===mode?discard():switchMode(id))):h('span',{},t('Tiada lagi')))),
