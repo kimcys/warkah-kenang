@@ -429,3 +429,24 @@ html[data-reduce-motion] .wk-clean .cs-hero :is(.cs-word, .cs-tile, .cs-hero-lea
   .wk-clean.wk-clean.wk-market .mk-qr-placement { gap: 10px; }
   .wk-clean.wk-clean.wk-market .mk-qr-placement-number { flex-basis: 20px; width: 20px; }
 }
+
+/* Privacy overview. Four cards above three on wide screens. */
+#pdpa .privacy-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+#pdpa article { grid-column: span 3; padding: clamp(20px, 2vw, 28px); border-radius: var(--cs-r-card); background: var(--cs-soft); }
+#pdpa article:nth-child(n+5) { grid-column: span 4; }
+#pdpa .privacy-icon { display: grid; place-items: center; width: 40px; height: 40px; background: var(--cs-ink); color: var(--cs-page); border-radius: 50%; }
+#pdpa .privacy-icon svg { width: 21px; height: 21px; }
+#pdpa article h3 { margin: 18px 0 8px; color: var(--cs-ink); font: 650 1.125rem/1.3 var(--cs-font); letter-spacing: -.02em; }
+#pdpa article p { margin: 0; color: var(--cs-ink-2); font: 400 .9375rem/1.6 var(--cs-font); }
+#pdpa .privacy-notice { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; min-height: 44px; color: var(--cs-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+#pdpa .privacy-notice svg { width: 18px; height: 18px; }
+@media (max-width: 960px) {
+  #pdpa .privacy-grid article { grid-column: span 6; }
+  #pdpa .privacy-grid article:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 580px) {
+  #pdpa .privacy-grid { gap: 12px; }
+  #pdpa .privacy-grid article { grid-column: 1 / -1; display: grid; grid-template-columns: 36px 1fr; gap: 6px 14px; }
+  #pdpa .privacy-icon { width: 36px; height: 36px; grid-row: span 2; }
+  #pdpa article h3 { margin: 5px 0 0; }
+}

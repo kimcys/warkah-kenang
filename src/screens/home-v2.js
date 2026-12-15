@@ -16,6 +16,24 @@ const photo = slot => sitePhoto(slot)?.src || "";
 // A filled play triangle (the icon set has none): used on the sample video and voice note in the hero window.
 const playGlyph = () => { const s = document.createElement("span"); s.className = "cs-glyph"; s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'; return s; };
 
+function privacySection() {
+  const safeguards = [
+    ["frame", "Pengasingan data", "Setiap majlis mempunyai galeri sendiri. Penganjur majlis lain tidak boleh mengakses kiriman peribadi anda."],
+    ["lock", "Penyulitan data", "Cloudflare menyulitkan rekod majlis, foto dan video yang disimpan pada pelayannya."],
+    ["hide", "Paparan terhad", "Sebahagian alamat e-mel anda disembunyikan dalam senarai majlis pentadbir."],
+    ["user", "Pengesahan dua langkah", "Pentadbir Warkah perlu memasukkan kod e-mel dan kod aplikasi pengesah untuk log masuk."],
+    ["clock", "Log audit", "Kami merekodkan aktiviti seperti log masuk dan perubahan tetapan majlis untuk menyiasat isu keselamatan."],
+    ["place", "Lokasi data", "Penyedia perkhidmatan kami mungkin menyimpan atau memproses data anda di luar Malaysia."],
+    ["seal", "Hak anda di bawah PDPA", "Anda boleh menghubungi kami untuk meminta akses kepada data peribadi anda atau membetulkannya."]
+  ];
+  return h("section", { class: "wk-ui mk-section dwrap", id: "pdpa", "data-sec": "pdpa", "aria-label": t("Keselamatan data") },
+    marketingHeading("Keselamatan data", "Cara kami menjaga privasi anda.", "Warkah Kenang komited untuk mematuhi Akta Perlindungan Data Peribadi 2010 (PDPA) Malaysia."),
+    h("div", { class: "privacy-grid" }, ...safeguards.map(([symbol, title, body]) =>
+      h("article", {}, h("span", { class: "privacy-icon", "aria-hidden": "true" }, icon(symbol)),
+        h("h3", {}, t(title)), h("p", {}, t(body))))),
+    h("a", { class: "privacy-notice", href: "/privasi" }, t("Baca Notis Privasi"), icon("arrow")));
+}
+
 function home(ctx) {
   const { go } = ctx, cleanups = [];
   setPageMeta("Warkah Kenang: dinding kenangan majlis anda", t("Untuk perkahwinan, hari jadi, rumah terbuka dan majlis korporat. Tetamu hantar gambar, video, ucapan dan nota suara melalui kod QR. Tanpa aplikasi. Mula percuma."));
@@ -120,7 +138,7 @@ function home(ctx) {
   cleanups.push(roughMark(heroEl.querySelector(".hv-priceline b"),{kind:"underline",padX:2,padY:2,width:1.8,delay:900}));
   pricing.querySelectorAll(".plan-card.featured .plan-price").forEach(p=>{cleanups.push(roughMark(p.querySelector("s"),{kind:"strike",color:"#8C2A20",padX:2,padY:0,width:1.8}));cleanups.push(roughMark(p.querySelector("strong"),{kind:"circle",padX:14,padY:10,width:1.4,delay:350}));});
   const header=siteHeader({...ctx,rerender},"home");
-  const order=[["hero",heroEl],["occasions",occasions.el],["how",steps],["experiences",experience.el],["formats",formats.el],["setup",benefits.el],["pricing",pricing],["faq",questions],["try",final]];
+  const order=[["hero",heroEl],["occasions",occasions.el],["how",steps],["experiences",experience.el],["formats",formats.el],["setup",benefits.el],["pricing",pricing],["pdpa",privacySection()],["faq",questions],["try",final]];
   const revealMotion=marketingMotion();revealMotion.observe(order.filter(([id])=>id!=="hero").map(([,el])=>el));cleanups.push(()=>revealMotion.dispose());
   const main=h("main",{class:"mk-home-main"},...order.map(([,el])=>el));
   const footer=siteFooter({...ctx,rerender});cleanups.push(()=>footer.cleanup?.());
