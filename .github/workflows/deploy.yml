@@ -1,0 +1,101 @@
+# Tests Warkah Kenang on every push and pull request. A push to main (or Run workflow) then deploys it to https://kenang.warkah.com.my:
+# the D1 migrations, then the API Worker together with the app (npm run deploy:edge). A failed test stops the deploy.
+#
+# Needs, in the repository settings (Settings > Secrets and variables > Actions):
+#   secret    CLOUDFLARE_API_TOKEN   an account token with Workers Scripts Edit and D1 Edit, plus Zone Read and Workers Routes Edit
+#                                    on warkah.com.my (the kenang.warkah.com.my custom domain)
+#   variables VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_STORAGE_BUCKET,
+#             VITE_FIREBASE_MESSAGING_SENDER_ID, VITE_FIREBASE_APP_ID, VITE_MEDIA_UPLOAD_URL
+#                                    the public web config in the local .env, built into the app so events still on Firebase load
+# The media Worker (workers/media, npm run deploy:worker) is not deployed here.
+name: Test and deploy
+
+permissions:
+  contents: read
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            api/package-lock.json
+      - name: App - install and test the styles
+        run: |
+          npm ci
+          npm run test:foundation
+      - name: API - install, test and typecheck
+        working-directory: api
+        run: |
+          npm ci
+          npm test
+          npm run typecheck
+      - name: App - build
+        run: npm run build:edge
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: warkah-kenang-deploy
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+      VITE_MEDIA_UPLOAD_URL: ${{ vars.VITE_MEDIA_UPLOAD_URL }}
+    steps:
+      - name: Check the settings
+        run: |
+          [[ -n "$CLOUDFLARE_API_TOKEN" ]] || { echo "::error::Add the CLOUDFLARE_API_TOKEN repository secret."; exit 1; }
+          [[ -n "$VITE_FIREBASE_API_KEY" && -n "$VITE_FIREBASE_PROJECT_ID" && -n "$VITE_MEDIA_UPLOAD_URL" ]] ||
+            { echo "::error::Add the VITE_FIREBASE_* and VITE_MEDIA_UPLOAD_URL repository variables."; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            api/package-lock.json
+      - name: Install
+        run: |
+          npm ci
+          npm --prefix api ci
+      - name: Database - apply migrations
+        working-directory: api
+        run: npx wrangler d1 migrations apply warkah-kenang --remote
+      - name: Deploy the API Worker and the app
+        run: npm run deploy:edge
+      - name: Verify the live site
+        run: |
+          built=$(grep -oE '/assets/index-[^"]+\.js' dist/index.html | head -1)
+          for attempt in $(seq 1 12); do
+            live=$(curl -fsS --max-time 15 https://kenang.warkah.com.my/ | grep -oE '/assets/index-[^"]+\.js' | head -1 || true)
+            if [[ -n "$built" && "$live" == "$built" ]] && curl -fsS --max-time 15 https://kenang.warkah.com.my/api/health | jq -e '.ok == true' >/dev/null; then
+              echo "kenang.warkah.com.my serves $built"; exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::kenang.warkah.com.my does not serve the new build ($built, live: $live)"; exit 1

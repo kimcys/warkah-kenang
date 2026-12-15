@@ -21,16 +21,16 @@ describe("dashboard event navigation", () => {
   });
   it("only allows known dashboard tabs for editor return navigation", () => {
     expect(dashboardReturnTab("muat")).toBe("muat");
-    expect(dashboardReturnTab("https://example.com")).toBe("persediaan");
-    expect(dashboardReturnTab(null)).toBe("persediaan");
-    expect(eventEditorPath(weddings, "resepsi", "other")).toContain("returnTab=persediaan");
+    expect(dashboardReturnTab("https://example.com")).toBe("ringkasan");
+    expect(dashboardReturnTab(null)).toBe("ringkasan");
+    expect(eventEditorPath(weddings, "resepsi", "other")).toContain("returnTab=ringkasan");
   });
 });
 
 
 describe("connected account and dashboard navigation", () => {
-  it("defines all six sections inside the event dashboard", () => {
-    expect(DASHBOARD_SECTIONS.map(([id]) => id)).toEqual(["ringkasan", "persediaan", "semakan", "kuiz", "muat", "tetapan"]);
+  it("defines all five sections (the setup tab was removed) inside the event dashboard", () => {
+    expect(DASHBOARD_SECTIONS.map(([id]) => id)).toEqual(["ringkasan", "semakan", "kuiz", "muat", "tetapan"]);
     for (const [id] of DASHBOARD_SECTIONS) expect(dashboardPath("resepsi", id)).toBe(`/resepsi/admin?tab=${id}`);
   });
   it("keeps QR details on an explicit reloadable account route", () => {
@@ -45,8 +45,8 @@ describe("connected account and dashboard navigation", () => {
     expect(managementReturnPath("resepsi",{returnTo:"app"})).toBe(accountEventPath("resepsi"));
     expect(managementReturnPath("resepsi",{returnTo:"links"})).toBe(eventLinksPath("resepsi"));
     expect(managementReturnPath("resepsi",{returnTab:"muat"})).toBe("/resepsi/admin?tab=muat");
-    expect(managementReturnPath("resepsi",{setup:true})).toBe("/resepsi/admin?tab=persediaan");
-    expect(managementReturnPath("resepsi",{returnTo:"https://example.com",returnTab:"invalid"})).toBe("/resepsi/admin?tab=persediaan");
+    expect(managementReturnPath("resepsi",{setup:true})).toBe("/resepsi/admin?tab=ringkasan");
+    expect(managementReturnPath("resepsi",{returnTo:"https://example.com",returnTab:"invalid"})).toBe("/resepsi/admin?tab=ringkasan");
     expect(eventEditorPath(weddings,"resepsi","ringkasan","app")).toContain("event=resepsi&returnTab=ringkasan&returnTo=app");
     expect(eventToolPath("resepsi","standee","ringkasan","links")).toBe("/resepsi/standee?returnTab=ringkasan&returnTo=links");
     expect(screenPreviewPath("resepsi","tetapan")).toBe("/resepsi/slideshow?preview=1&returnTab=tetapan");

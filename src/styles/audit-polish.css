@@ -130,3 +130,13 @@ body .framebar.light .fthumb .ft.none { background: linear-gradient(160deg, #a9b
 /* Report: hand-drawn bars (rough.js); the plain fill stays underneath until the ink is drawn, and in print */
 .rn-bar { position: relative; transform-origin: 50% 100%; background: transparent !important; box-shadow: none !important; }
 .rn-bar > .rn-bar-ink { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* Page-wide rules kept out of the scoped redesign bundle (test/redesign-css.test.mjs): the guest flow's room for its bottom bar,
+   rough.js pen marks (src/lib/rough-notes.js) and the FAQ search placeholder. */
+#app > .page.flow { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+.rn-host { position: relative; }
+.rn { position: absolute; pointer-events: none; overflow: visible; z-index: 0; }
+.rn path { fill: none; transition: stroke-dashoffset 0.9s cubic-bezier(0.65, 0, 0.35, 1); transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 280ms); }
+@media (prefers-reduced-motion: reduce) { .rn path { transition: none; } }
+html[data-reduce-motion] .rn path { transition: none; }
+.fq-search::placeholder { color: #6B5F55; }
