@@ -140,3 +140,11 @@ body .framebar.light .fthumb .ft.none { background: linear-gradient(160deg, #a9b
 @media (prefers-reduced-motion: reduce) { .rn path { transition: none; } }
 html[data-reduce-motion] .rn path { transition: none; }
 .fq-search::placeholder { color: #6B5F55; }
+
+/* Continue with Google on the sign-in page (src/screens/signin.js): Google's white button and four-colour mark, then "or with email". */
+body:not(#_) .wk-ui.wk-signin .wk-btn.wk-btn-google { display: flex; width: 100%; align-items: center; justify-content: center; gap: 12px; min-height: 48px; border: 1px solid #747775; border-radius: 999px; background: #fff; color: #1f1f1f; font-weight: 500; box-shadow: none; }
+body:not(#_) .wk-ui.wk-signin .wk-btn.wk-btn-google:hover:not(:disabled) { background: #f8f9fa; }
+body:not(#_) .wk-ui.wk-signin .wk-btn.wk-btn-google:disabled { opacity: .7; }
+.wk-google-mark { display: inline-flex; flex: none; }
+body:not(#_) .wk-ui.wk-signin .wk-signin-or { display: flex; align-items: center; gap: 12px; margin: 0; font-size: .875rem; }
+body:not(#_) .wk-ui.wk-signin .wk-signin-or::before, body:not(#_) .wk-ui.wk-signin .wk-signin-or::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .25; }

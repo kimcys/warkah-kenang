@@ -213,7 +213,7 @@ body[data-clean-owner]:not(#_) .up-plan.unavailable { background: var(--co-soft)
 body[data-clean-owner]:not(#_) .up-plan.on { border-color: var(--co-ink); background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--co-ink); }
 
 /* ---------- sign-in ---------- */
-body[data-clean-owner]:not(#_) .wk-signin-columns > :last-child, body[data-clean-owner]:not(#_) .wk-signin-plan { border: 0; background: var(--co-soft); }
+body[data-clean-owner]:not(#_) .wk-signin-plan { border: 0; background: var(--co-soft); }
 body[data-clean-owner]:not(#_) .otp-cell { border: 1px solid var(--co-field); border-radius: 12px; background: #FFFFFF; color: var(--co-ink); font: 650 1.375rem var(--co-font); }
 body[data-clean-owner]:not(#_) .otp-cell:focus { border-color: var(--co-ink); box-shadow: 0 0 0 3px rgba(20, 20, 20, .08); outline: none; }
 
@@ -268,24 +268,36 @@ body[data-clean-owner]:not(#_) .v3-btn-secondary:hover { background: rgba(64, 64
   body[data-clean-owner]:not(#_) .wk-owner-actions > * { min-width: 0; white-space: normal; text-align: center; }
 }
 
-/* ---------- sign-in: one centred column; the free-plan note sits below as a grey card ---------- */
-body[data-clean-owner]:not(#_) .wk-signin, body[data-clean-owner] #app:has(.wk-signin) { background: #FFFFFF; }
-body[data-clean-owner]:not(#_) .wk-signin > .wk-owner-header { position: static; }
-body[data-clean-owner]:not(#_) .wk-signin-columns { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; min-height: calc(100dvh - 64px); padding: 48px 20px 72px; }
-body[data-clean-owner]:not(#_) .wk-signin-body { width: 100%; max-width: 420px; margin: 0; padding: 0; gap: 20px; justify-items: stretch; text-align: center; }
-body[data-clean-owner]:not(#_) .wk-signin-body > :is(h1, .wk-page-title) { font-size: clamp(2rem, 4vw, 2.5rem); line-height: 1.08; }
-body[data-clean-owner]:not(#_) .wk-signin-body > .wk-owner-lead { max-width: 34ch; margin-inline: auto; }
-body[data-clean-owner]:not(#_) .wk-signin-form { gap: 14px; text-align: left; }
-body[data-clean-owner]:not(#_) .wk-signin-form > p { text-align: center; color: var(--co-muted); }
-body[data-clean-owner]:not(#_) .wk-signin-form :is(.wk-btn, button[type="submit"]) { width: 100%; justify-content: center; }
-body[data-clean-owner]:not(#_) .wk-signin-form .wk-owner-row { justify-content: center; }
-body[data-clean-owner]:not(#_) .wk-signin-form .otp-cells, body[data-clean-owner]:not(#_) .wk-signin-form .wk-otp-cells { justify-content: center; }
-body[data-clean-owner]:not(#_) .wk-signin-body > :is(.wk-owner-hint, .wk-link, .wk-btn) { justify-self: center; }
-body[data-clean-owner]:not(#_) .wk-signin-body > .wk-owner-hint { max-width: 36ch; color: var(--co-muted); font-size: .8125rem; }
-body[data-clean-owner]:not(#_) .wk-signin-plan { width: 100%; max-width: 420px; padding: 24px; border: 0; border-radius: var(--co-r-card); background: var(--co-soft); gap: 12px; text-align: left; }
-body[data-clean-owner]:not(#_) .wk-signin-plan .wk-page-title { font-size: 1.25rem; }
-body[data-clean-owner]:not(#_) .wk-signin-plan ul { gap: 6px; color: var(--co-ink-2); }
-body[data-clean-owner]:not(#_) .wk-signin-plan p { color: var(--co-muted); }
+/* Match Kad's sign-in form and side panel. Keep only the form on narrow screens. */
+body[data-clean-owner]:not(#_) .wk-signin, body[data-clean-owner] #app:has(.wk-signin) { background: #fff; }
+body[data-clean-owner]:not(#_) .wk-signin > .wk-owner-header { position: static; min-height: 64px; padding: 0 clamp(16px, 3vw, 40px); }
+body[data-clean-owner]:not(#_) .wk-signin-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: clamp(32px, 6vw, 88px); width: min(1120px, 100% - 80px); min-height: 0; margin: clamp(32px, 7vh, 72px) auto 40px; padding: 0; }
+body[data-clean-owner]:not(#_) .wk-signin-body { width: 100%; min-width: 0; max-width: 420px; margin: 0; padding: 24px 0 0; gap: 16px; text-align: left; }
+body[data-clean-owner]:not(#_) .wk-signin-body:only-child { grid-column: 1 / -1; justify-self: center; }
+body[data-clean-owner]:not(#_) .wk-signin-body > :is(h1,p) { margin: 0; }
+body[data-clean-owner]:not(#_) .wk-signin-body > .wk-page-title { font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.09; letter-spacing: -.035em; }
+body[data-clean-owner]:not(#_) .wk-signin-body > .wk-owner-lead { font-size: 1.0625rem; line-height: 1.5; }
+body[data-clean-owner]:not(#_) .wk-signin-form { gap: 12px; min-width: 0; }
+body[data-clean-owner]:not(#_) .wk-signin-form > p { margin: 0; color: var(--co-muted); overflow-wrap: anywhere; }
+body[data-clean-owner]:not(#_) .wk-signin-form > .wk-btn { width: 100%; justify-content: center; }
+body[data-clean-owner]:not(#_) .wk-signin-form .wk-field { gap: 8px; }
+body[data-clean-owner]:not(#_) .wk-signin-form .wk-field input[type="email"] { min-height: 50px; }
+body[data-clean-owner]:not(#_) .wk-signin-form .wk-field input[type="email"]:not(:focus):not([aria-invalid="true"]) { background: var(--co-soft); border-color: transparent; }
+body[data-clean-owner]:not(#_) .wk-signin-body > .wk-owner-hint { color: var(--co-muted); font-size: .875rem; line-height: 1.5; }
+body[data-clean-owner]:not(#_) .wk-signin-body > .wk-link { justify-self: start; display: inline-flex; align-items: center; background: transparent; border: 0; padding: 0; min-height: 28px; font-size: .875rem; cursor: pointer; }
+body[data-clean-owner]:not(#_) .wk-signin-body > .wk-link + .wk-link { margin-top: -10px; color: var(--co-muted); }
+body[data-clean-owner]:not(#_) .wk-signin-plan { padding: clamp(24px, 3vw, 36px); border-radius: var(--co-r-card); gap: 12px; justify-items: start; }
+body[data-clean-owner]:not(#_) .wk-signin-plan h2 { margin: 0; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.15; letter-spacing: -.03em; max-width: 17ch; }
+body[data-clean-owner]:not(#_) .wk-signin-plan ul { width: 100%; padding: 0; list-style: none; gap: 0; color: var(--co-ink-2); }
+body[data-clean-owner]:not(#_) .wk-signin-plan li { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+body[data-clean-owner]:not(#_) .wk-signin-plan li + li { border-top: 1px solid rgba(0, 0, 0, .07); }
+body[data-clean-owner]:not(#_) .wk-signin-plan li svg { width: 18px; height: 18px; flex: none; }
+body[data-clean-owner]:not(#_) .wk-signin-plan a { text-decoration: underline; font-size: .875rem; }
+@media (max-width: 820px) {
+  body[data-clean-owner]:not(#_) .wk-signin-columns { grid-template-columns: minmax(0, 1fr); width: min(420px, 100% - 40px); margin-block: 28px; }
+  body[data-clean-owner]:not(#_) .wk-signin-body { padding: 0; gap: 12px; }
+  body[data-clean-owner]:not(#_) .wk-signin-plan { display: none; }
+}
 
 /* ---------- Ubah butiran: one spacing rhythm (8 / 16 / 24 / 32), padded grey panels, columns aligned at the top ---------- */
 body[data-clean-owner]:not(#_) .wk-editor .wk-account-title { align-items: center; margin-bottom: 24px; }
@@ -353,29 +365,6 @@ body[data-clean-owner]:not(#_) .wk-dashboard .db-live { white-space: nowrap; }
 
 /* the Warkah logo in owner, sign-in and staff headers always keeps its own colours; an event's theme only tints the guest pages */
 body[data-clean-owner]:not(#_) :is(.wk-owner-header, .wk-signin > header, .wk-staff-header, .site-head) :is(.brand-seal, .brand-word, img[src*="/brand/"]) { filter: none; }
-
-/* sign-in rhythm: heading group (12px apart) → 32px → form (16px inside) → 16px → terms → 32px → secondary links (8px apart) → 40px → plan card */
-body[data-clean-owner]:not(#_) .wk-signin > .wk-owner-header { min-height: 64px; padding: 0 24px; }
-body[data-clean-owner]:not(#_) .wk-signin-columns { gap: 40px; padding: clamp(40px, 8vh, 88px) 20px 80px; justify-content: flex-start; }
-body[data-clean-owner]:not(#_) .wk-signin-body { gap: 0; }
-body[data-clean-owner]:not(#_) .wk-signin-body > .wk-owner-eyebrow { margin: 0 0 12px; }
-body[data-clean-owner]:not(#_) .wk-signin-body > .wk-page-title { margin: 0 0 12px; }
-body[data-clean-owner]:not(#_) .wk-signin-body > .wk-owner-lead { margin: 0 auto; font-size: 1rem; line-height: 1.55; }
-body[data-clean-owner]:not(#_) .wk-signin-body > .wk-signin-form { margin-top: 32px; gap: 16px; }
-body[data-clean-owner]:not(#_) .wk-signin-body > .wk-status:not([hidden]) { margin-top: 16px; }
-body[data-clean-owner]:not(#_) .wk-signin-body > .wk-owner-hint { margin: 16px auto 0; line-height: 1.55; }
-body[data-clean-owner]:not(#_) .wk-signin-body > .wk-btn-quiet { margin-top: 32px; }
-body[data-clean-owner]:not(#_) .wk-signin-body > .wk-link { margin-top: 8px; min-height: 40px; display: inline-flex; align-items: center; color: var(--co-muted); font-size: .875rem; font-weight: 500; }
-body[data-clean-owner]:not(#_) .wk-signin-body > .wk-owner-hint + .wk-link { margin-top: 24px; }
-body[data-clean-owner]:not(#_) .wk-signin-form .wk-field { gap: 8px; }
-body[data-clean-owner]:not(#_) .wk-signin-plan { padding: 24px 28px; gap: 10px; }
-body[data-clean-owner]:not(#_) .wk-signin-plan > * { margin: 0; }
-body[data-clean-owner]:not(#_) .wk-signin-plan ul { padding-left: 18px; margin: 4px 0; }
-body[data-clean-owner]:not(#_) .wk-signin-plan > p:last-child { font-size: .875rem; line-height: 1.55; }
-@media (max-width: 767px) {
-  body[data-clean-owner]:not(#_) .wk-signin > .wk-owner-header { padding: 0 16px; }
-  body[data-clean-owner]:not(#_) .wk-signin-columns { padding-top: 32px; gap: 32px; }
-}
 
 /* ---------- Tetapan › Bingkai kamera: separated cards with real inner padding ---------- */
 body[data-clean-owner]:not(#_) .settings-page .frame-grid { display: grid; gap: 10px; margin: 12px 0 28px; }

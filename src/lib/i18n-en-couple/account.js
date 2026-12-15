@@ -1,5 +1,16 @@
 // English for the couple-facing screens. Keys are the Malay text used in the code (see i18n.js); values are English.
 export default {
+  "Teruskan dengan Google": "Continue with Google",
+  "atau dengan e-mel": "or with email",
+  "Gunakan Google atau dapatkan kod 6 digit melalui e-mel.": "Use Google or get a six-digit code by email.",
+  "Teruskan dengan akaun Google anda, atau dapatkan kod 6 digit melalui e-mel. Tanpa kata laluan.": "Continue with your Google account, or get a 6-digit code by email. No password.",
+  "Log masuk Google dibatalkan": "Google sign-in was cancelled",
+  "Cuba lagi atau guna e-mel.": "Try again or use email.",
+  "Akaun kakitangan": "Staff account",
+  "Akaun kakitangan log masuk dengan kod e-mel dan aplikasi pengesah.": "Staff accounts sign in with an emailed code and the authenticator app.",
+  "Log masuk Google tidak tersedia sekarang": "Google sign-in is not available right now",
+  "Guna e-mel.": "Use email.",
+  "Log masuk Google tidak berjaya": "Google sign-in did not work",
   "Had majlis perkahwinan dicapai": "Wedding limit reached",
   "Satu akaun boleh mempunyai {n} majlis perkahwinan. Jika anda memerlukan lebih, hubungi kami.": "One account can have {n} weddings. If you need more, get in touch.",
   "Salam, saya mahu tanya tentang lebih banyak majlis perkahwinan untuk akaun saya.": "Hello, I would like to ask about more weddings for my account.",

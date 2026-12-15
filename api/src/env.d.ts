@@ -8,6 +8,9 @@ declare namespace Cloudflare {
     CONTACT_WHATSAPP?: string;
     /** Secret mixed into one-time code hashes. Required. */
     OTP_PEPPER: string;
+    /** "Continue with Google" (lib/google.ts): the OAuth client's id and secret from Google Cloud. Secrets. Without both the button is hidden. */
+    GOOGLE_CLIENT_ID?: string;
+    GOOGLE_CLIENT_SECRET?: string;
     /** Worker secret. JSON object mapping admin user IDs to individual base32 authenticator seeds. */
     ADMIN_TOTP_KEYS?: string;
     /** Resend credentials. Both are secrets; without them email fails closed unless EMAIL_MODE is "fake". */

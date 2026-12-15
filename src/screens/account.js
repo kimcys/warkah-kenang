@@ -4,7 +4,7 @@ import { h, icon, toast } from "../lib/dom.js";
 import { getStore } from "../lib/store.js";
 import { packageName } from "../lib/packages.js";
 import { WEDDING_LIMIT, dismissPending, errorMessage, eventStatus, isSignedOut, pendingActivation, readySummary, todayMyt, validateNewEvent, validateNewWedding } from "../lib/account-form.js";
-import { signInView } from "./signin.js";
+import { googleProblem, signInView } from "./signin.js";
 import { ownerPaymentNotice } from "../lib/owner-payment.js";
 import { resultView, upgradeView } from "./billing.js";
 import { staffView } from "./staff.js";
@@ -88,7 +88,7 @@ export function account({ go, path = [] }) {
     show(signInView({
       eyebrow: () => t("Akaun Pasangan"), title: () => t("Cipta majlis percuma"), intent: path.length || new URLSearchParams(location.search).get("intent") === "signin" ? "signin" : "create", showPlan: true,
       leadCode: () => t("Masukkan e-mel anda. Kami akan menghantar kod 6 digit untuk log masuk, tanpa kata laluan."),
-      emailCode: api.emailCode, onDone: start
+      emailCode: api.emailCode, google: api.google, error: googleProblem(), onDone: start
     }));
   }
 

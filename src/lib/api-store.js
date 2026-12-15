@@ -114,6 +114,13 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
         return user;
       }
     },
+    /* ----- couple sign-in: Continue with Google (the Worker runs it: /api/auth/google/*) ----- */
+    google: {
+      /** Whether the button can be offered: hidden until the Google client is configured on the Worker. */
+      available: () => api("/api/auth/options").then((r) => r.google === true, () => false),
+      /** Leaves the site for Google; Google brings the browser back to `next`, signed in (or with ?google=<reason>). */
+      start(next = location.pathname + location.search) { location.assign(`/api/auth/google/start?next=${encodeURIComponent(next)}`); }
+    },
     async whenAuth() {
       try { user = (await api("/api/auth/me")).user; } catch (err) {
         if (err.status !== 401 && err.code !== "not_json") throw err;

@@ -20,3 +20,8 @@ PAYMENT_MODE=fake
 # Verify warkah.com.my in the same Resend team that owns the key.
 # Production Worker secrets do not automatically load into local Wrangler.
 # Never commit actual keys or prefix them with VITE_.
+
+# Continue with Google (api/src/lib/google.ts). Optional: without both, the button is hidden. The OAuth client must list
+# <PUBLIC_ORIGIN>/api/auth/google/callback (for example http://localhost:5193/api/auth/google/callback) as a redirect URI.
+# GOOGLE_CLIENT_ID=...apps.googleusercontent.com
+# GOOGLE_CLIENT_SECRET=...

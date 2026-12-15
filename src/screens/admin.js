@@ -22,7 +22,7 @@ import { quizFor } from "../lib/quiz.js";
 import { confirmDialog } from "../lib/confirm.js";
 import { bucketOf, keepSelection, moveCursor, swipeAction, toggleAll, undoGroups } from "../lib/review.js";
 import { WALL_LAYOUTS, WALL_SECONDS, normalizeWall } from "../lib/wall.js";
-import { signInView } from "./signin.js";
+import { googleProblem, signInView } from "./signin.js";
 import { t, getLang, langLinks } from "../lib/i18n.js";
 import { brandLock } from "../lib/brand.js";
 import { todayMyt } from "../lib/account-form.js";
@@ -49,8 +49,8 @@ export function admin(ctx) {
 function signInPage({ go, slug, event }, notOwner = "") {
   const target = location.pathname === `/${slug}/admin` ? `${location.pathname}${location.search}${location.hash}` : `/${slug}/admin`;
   return signInView({
-    eyebrow: () => t("Dashboard Pasangan"), title: () => event ? `${displayNames(event.couple.first, event.couple.second)}` : t("Dashboard Pasangan"), error: notOwner,
-    emailCode: getStore().emailCode?.(slug), onDone: () => go(target),
+    eyebrow: () => t("Dashboard Pasangan"), title: () => event ? `${displayNames(event.couple.first, event.couple.second)}` : t("Dashboard Pasangan"), error: notOwner || googleProblem() || "",
+    emailCode: getStore().emailCode?.(slug), google: getStore().google, onDone: () => go(target),
     onSignIn: async () => { if (getStore().user) await getStore().signOut(); await getStore().signIn(); go(target); }
   });
 }
