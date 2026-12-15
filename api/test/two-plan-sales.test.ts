@@ -1,3 +1,4 @@
+import { grantTestAdmin } from "./helpers";
 import { env } from "cloudflare:test";
 import { describe, it, expect } from "vitest";
 import { PACKAGES } from "../../shared/packages";
@@ -43,7 +44,7 @@ describe("one paid plan",()=>{
  });
  it("blocks an unknown staff grant and records one audited Premium activation under concurrency",async()=>{
   const{h,wedding}=await owner();const email=`staff-${uniq()}@example.com`,admin=await h.signIn(email);
-  await env.DB.prepare("UPDATE users SET role = 'admin' WHERE email = ?").bind(email).run();
+  await grantTestAdmin(email);
   const grant=(body:object)=>h.call("POST",`/api/admin/weddings/${wedding.id}/grant`,body,admin);
   for(const amountSen of [0,14900]){const res=await grant({package:"missing",amountSen,note:"Not a package"});expect(res.status).toBe(400);}
   expect((await env.DB.prepare("SELECT COUNT(*) n FROM orders WHERE wedding_id = ?").bind(wedding.id).first<any>()).n).toBe(0);

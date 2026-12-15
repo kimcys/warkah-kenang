@@ -1,4 +1,5 @@
 import { marketingSampleRoutes } from "./routes/marketing-samples";
+import { audit } from "./lib/security";
 import { Hono } from "hono";
 import { senderFromEnv, type EmailSender } from "./lib/email";
 import { providerFromEnv, type PaymentProvider } from "./lib/payments";
@@ -36,6 +37,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
     });
     await next();
   });
+  app.use("*", audit);
   app.use("/api/*", sameOriginOnly);
   // API answers carry sessions, orders and private data: shared caches must not keep them unless a route says otherwise
   // (the public event config and wall list set their own short cache).

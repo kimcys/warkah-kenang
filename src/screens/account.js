@@ -41,7 +41,7 @@ export function account({ go, path = [] }) {
   const page = (...nodes) => {
     if (modern) {
       const content = h("main", { class: "wk-ui wk-account-page" }, ...nodes);
-      const shell = ownerShell({ content, ...context, getBilling: api?.getBilling?.bind(api), user: currentUser, go, onSignOut: () => signOut.click(), onLanguageChange: () => languageRefresh() });
+      const shell = ownerShell({ api, content, ...context, getBilling: api?.getBilling?.bind(api), user: currentUser, go, onSignOut: () => signOut.click(), onLanguageChange: () => languageRefresh() });
       currentShell = shell;
       shell.el.cleanup = () => { shell.cleanup(); nodes.forEach((node) => node?.cleanup?.()); };
       return shell.el;

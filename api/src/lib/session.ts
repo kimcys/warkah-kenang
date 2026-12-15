@@ -1,6 +1,7 @@
 import type { AdminNotice } from "./admin-notify";
 import type { Context, MiddlewareHandler } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+import { ADMIN_IDLE, ADMIN_MAX } from "./security";
 import { sha256Hex } from "./crypto";
 
 export const SESSION_DAYS = 30;
@@ -19,8 +20,8 @@ export type AppEnv = {
 
 const COOKIE = "session"; // stored as __Host-session (Secure, Path=/, no Domain)
 
-export function setSessionCookie(c: Context<AppEnv>, token: string) {
-  setCookie(c, COOKIE, token, { prefix: "host", httpOnly: true, secure: true, sameSite: "Lax", path: "/", maxAge: SESSION_DAYS * 86400 });
+export function setSessionCookie(c: Context<AppEnv>, token: string, admin = false) {
+  setCookie(c, COOKIE, token, { prefix: "host", httpOnly: true, secure: true, sameSite: "Lax", path: "/", maxAge: admin ? ADMIN_MAX / 1000 : SESSION_DAYS * 86400 });
 }
 
 export function clearSessionCookie(c: Context<AppEnv>) {
@@ -33,13 +34,20 @@ export function readSessionToken(c: Context<AppEnv>): string | undefined {
 
 export async function findSessionUser(db: D1Database, token: string, now: number): Promise<SessionUser | null> {
   const idHash = await sha256Hex(token);
-  return db
+  const user = await db
     .prepare(
       "SELECT u.id, u.email, u.name, u.role FROM sessions s JOIN users u ON u.id = s.user_id " +
         "WHERE s.id_hash = ? AND s.expires_at > ?"
     )
     .bind(idHash, now)
     .first<SessionUser>();
+  if (user?.role === "admin") {
+    // An account promotion cannot upgrade an ordinary session into a staff session.
+    const active = await db.prepare("UPDATE sessions SET last_seen = ? WHERE id_hash = ? AND mfa_at > ? AND last_seen > ? RETURNING user_id")
+      .bind(now, idHash, now - ADMIN_MAX, now - ADMIN_IDLE).first();
+    if (!active) return null;
+  }
+  return user;
 }
 
 export const requireUser: MiddlewareHandler<AppEnv> = async (c, next) => {

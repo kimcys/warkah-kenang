@@ -1,3 +1,4 @@
+import { maskEmail } from "../lib/security";
 import { Hono } from "hono";
 import { DEFAULT_THEME } from "../../../shared/themes";
 import { isValidSlug } from "../../../shared/slugs";
@@ -63,7 +64,7 @@ weddingRoutes.post("/", async (c) => {
         content: adminNoticeEmail({
           kind: "admin_new_wedding", title: `Pendaftaran baharu (percuma): ${displayNames(body.partner1, kind === "wedding" ? body.partner2 : "")}`,
           intro: "Satu majlis baharu telah didaftarkan dengan pakej Percuma. / A new event has been registered on the free package.",
-          rows: [["Jenis majlis / Kind", `${kindInfo(kind).label.ms} / ${kindInfo(kind).label.en}`], ["Nama / Name", displayNames(body.partner1, kind === "wedding" ? body.partner2 : "")], ["Akaun / Account", user.email], ["Tarikh majlis / Date", body.weddingDate ? dateLabel(body.weddingDate) : "-"], ["Tempat / Venue", body.venue || "-"], ["Pakej / Package", "Percuma"]],
+          rows: [["Jenis majlis / Kind", `${kindInfo(kind).label.ms} / ${kindInfo(kind).label.en}`], ["Nama / Name", displayNames(body.partner1, kind === "wedding" ? body.partner2 : "")], ["Akaun / Account", maskEmail(user.email)], ["Tarikh majlis / Date", body.weddingDate ? dateLabel(body.weddingDate) : "-"], ["Tempat / Venue", body.venue || "-"], ["Pakej / Package", "Percuma"]],
           buttonUrl: `${c.env.PUBLIC_ORIGIN.replace(/\/$/, "")}/app/admin`, buttonLabel: "Buka panel admin"
         })
       });

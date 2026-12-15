@@ -1,3 +1,4 @@
+import { maskEmail } from "../lib/security";
 import { displayNames } from "../../../shared/event-kinds";
 import { Hono } from "hono";
 import * as v from "valibot";
@@ -28,7 +29,7 @@ async function describe(db: D1Database, w: Found) {
     id: w.id,
     names: displayNames(w.partner1, w.partner2),
     weddingDate: w.wedding_date,
-    ownerEmail: w.owner_email,
+    ownerEmail: maskEmail(w.owner_email),
     createdAt: w.created_at,
     events: events.results,
     entitlement: entitlementView(ent),

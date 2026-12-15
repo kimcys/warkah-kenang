@@ -1,3 +1,4 @@
+import { securityDialog } from "./security-dialog.js";
 import { ownerPaymentNotice } from "./owner-payment.js";
 import { kindInfo } from "../../shared/event-kinds.ts";
 import { displayNames } from "./names.js";
@@ -18,11 +19,12 @@ export function ownerLink(label, href, go, { preview = false, className = "wk-ow
 }
 
 /** A shared management spine. Legacy contents stay outside .wk-ui until their own migration. */
-export function ownerShell({ content, weddings = [], slug, section, user, go, onSignOut, onLanguageChange = () => location.reload(), editTab = "details", returnTab = "ringkasan", created = false, demoEvent, getBilling } = {}) {
+export function ownerShell({ api, content, weddings = [], slug, section, user, go, onSignOut, onLanguageChange = () => location.reload(), editTab = "details", returnTab = "ringkasan", created = false, demoEvent, getBilling } = {}) {
   const found = demoEvent ? { w: { partner1: demoEvent.couple.first, partner2: demoEvent.couple.second, entitlement: { package: demoEvent.package } }, e: demoEvent } : ownedEvent(weddings, slug);
   const menu = user ? uiMenu({ label: user.email, items: [
     { label: t("Majlis saya"), onSelect: () => go(slug ? accountEventPath(slug) : "/app") },
     ...(user.role === "admin" ? [{ label: t("Admin Warkah"), onSelect: () => go("/app/admin") }] : []),
+    ...(api?.security ? [{ label: t("Keselamatan"), onSelect: () => securityDialog(api) }] : []),
     { label: t("Log keluar"), onSelect: onSignOut },
   ] }) : null;
   if (menu) {

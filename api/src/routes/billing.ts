@@ -1,3 +1,4 @@
+import { maskEmail } from "../lib/security";
 import { localChipTest } from "../lib/payments/local-test";
 import { displayNames } from "../../../shared/event-kinds";
 import { Hono } from "hono";
@@ -68,7 +69,7 @@ export function billingRoutes(getProvider: (env: Cloudflare.Env) => PaymentProvi
       content: adminNoticeEmail({
         kind: "admin_upgrade_request", title: `Mahu naik taraf: ${displayNames(wedding.partner1, wedding.partner2)}`,
         intro: "Pelanggan ini baru membuka mesej WhatsApp untuk naik taraf. Jangkakan mesej dan bayaran; aktifkan pakej selepas pembayaran diterima. / This customer just opened the WhatsApp upgrade message. Expect a message and a payment, then activate the package.",
-        rows: [["Nama / Name", displayNames(wedding.partner1, wedding.partner2)], ["Akaun / Account", user.email], ["Pakej diminta / Package", `${PACKAGES[q.target].label} (RM${(q.amountSen / 100).toFixed(2)})`]],
+        rows: [["Nama / Name", displayNames(wedding.partner1, wedding.partner2)], ["Akaun / Account", maskEmail(user.email)], ["Pakej diminta / Package", `${PACKAGES[q.target].label} (RM${(q.amountSen / 100).toFixed(2)})`]],
         buttonUrl: `${c.env.PUBLIC_ORIGIN.replace(/\/$/, "")}/app/admin`, buttonLabel: "Buka panel admin"
       })
     });

@@ -27,7 +27,8 @@ describe("telling the admins about a new free sign-up", () => {
     const m = toAdmins[0];
     expect(m.subject).toBe("Pendaftaran baharu (percuma): Aiman & Alyana");
     for (const part of [m.text, m.html!]) {
-      expect(part).toContain(owner);
+      expect(part).not.toContain(owner);
+      expect(part).toContain("c***@example.com");
       expect(part).toContain("20.03.2027");
       expect(part).toContain("Dewan Seri");
     }

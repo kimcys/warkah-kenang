@@ -302,6 +302,7 @@ mediaRoutes.get("/:slug/:id/frame", async c => {
   try { version = JSON.parse(memory.presentation_json || "null")?.overlayVersion; } catch { /* legacy */ }
   if (!version || !/^\d{1,16}(?:-[a-f0-9-]{36})?$/.test(version)) return c.json({ error: "not_found" }, 404);
   const token = readSessionToken(c), user = token ? await findSessionUser(c.env.DB, token, c.get("now")) : null;
+  if (user) c.set("user", user);
   const owner = user ? !!await ownedWedding(c.env.DB, user, ctx.wedding.id) : false;
   const publicMemory = memory.status === "approved" && memory.private === 0;
   if (!owner && !publicMemory) return c.json({ error: "not_found" }, 404);
@@ -336,6 +337,7 @@ mediaRoutes.get("/:slug/:id", async (c) => {
 
   const token = readSessionToken(c);
   const user = token ? await findSessionUser(db, token, c.get("now")) : null;
+  if (user) c.set("user", user);
   const isOwner = user ? !!(await ownedWedding(db, user, ctx.wedding.id)) : false;
   const isPublic = memory.status === "approved" && memory.private === 0;
   if (!isPublic && !isOwner) return c.json({ error: "not_found" }, 404);

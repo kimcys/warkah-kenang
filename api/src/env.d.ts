@@ -8,6 +8,8 @@ declare namespace Cloudflare {
     CONTACT_WHATSAPP?: string;
     /** Secret mixed into one-time code hashes. Required. */
     OTP_PEPPER: string;
+    /** Worker secret. JSON object mapping admin user IDs to individual base32 authenticator seeds. */
+    ADMIN_TOTP_KEYS?: string;
     /** Resend credentials. Both are secrets; without them email fails closed unless EMAIL_MODE is "fake". */
     RESEND_API_KEY?: string;
     EMAIL_FROM?: string;

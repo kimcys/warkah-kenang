@@ -1,3 +1,4 @@
+import { grantTestAdmin } from "./helpers";
 import { env } from "cloudflare:test";
 import { afterEach, describe, expect, it } from "vitest";
 import { grantPackage } from "../src/lib/entitlements";
@@ -13,7 +14,7 @@ afterEach(() => void (PACKAGES.foto.priceSen = originalFoto));
 async function admin(h: H) {
   const email = `admin-${uniq()}@example.com`;
   const cookie = await h.signIn(email);
-  await env.DB.prepare("UPDATE users SET role = 'admin' WHERE email = ?").bind(email).run();
+  await grantTestAdmin(email);
   return { cookie, email };
 }
 
@@ -57,7 +58,7 @@ describe("finding the couple who wrote to us", () => {
       expect((await found(h, a.cookie, q)).map((w) => w.id), q).toContain(c.wedding.id);
     }
     const w = (await found(h, a.cookie, c.email))[0];
-    expect(w).toMatchObject({ id: c.wedding.id, names: "Aiman & Alyana", ownerEmail: c.email, entitlement: { package: "preview" } });
+    expect(w).toMatchObject({ id: c.wedding.id, names: "Aiman & Alyana", ownerEmail: c.email[0] + "***@example.com", entitlement: { package: "preview" } });
     expect(w.events).toEqual([{ slug: c.event.slug, name: "Majlis" }]);
     expect(w.offers.map((o: any) => [o.package, o.amountSen])).toEqual([["foto", 7900]]);
   });

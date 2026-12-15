@@ -1,8 +1,8 @@
 // Owner-confirmed public policy draft, BM/EN. Local review date; publish only after review.
 import { PACKAGES } from '../../shared/packages.ts';
 import BUSINESS from '../../shared/business.json';
-export const LEGAL_UPDATED='2026-11-21';
-export const LEGAL_UPDATED_LABEL={ms:'21 November 2026',en:'21 November 2026'};
+export const LEGAL_UPDATED='2026-12-15';
+export const LEGAL_UPDATED_LABEL={ms:'15 Disember 2026',en:'15 December 2026'};
 export {POLICY_ROUTES} from './policy-routes.js';
 const company=`${BUSINESS.name} (${BUSINESS.registration} / ${BUSINESS.registrationAlternate})`;
 const contact=`${BUSINESS.email} · WhatsApp ${BUSINESS.phoneLabel}`;
@@ -70,6 +70,11 @@ export const LEGAL={
  'The __Host-session cookie is used for owner sign-in and has a lifetime of up to 30 days. Browser storage keeps preferences, random IDs, supported drafts and retries. Unsubmitted drafts do not necessarily survive a page reload.',
  'The demo stays in that browser rather than being sent to the server as a real event. Clearing browser storage can remove demo submissions and retry copies. Other browsers do not share those copies.',
  'We currently do not use promotional email, advertising cookies, Meta Pixel or third-party analytics. Sign-in codes, reminders and support replies may still be sent.'
+ ]),
+ section('audit','Rekod keselamatan','Security records',[
+ 'Kami merekodkan masa, jenis tindakan, keputusan dan ID akaun atau rekod yang berkenaan untuk melindungi akaun dan menyiasat insiden. Pembersihan harian memadam log keselamatan aplikasi yang berusia lebih 365 hari. Anda boleh menyemak log masuk terkini dan menamatkan sesi melalui menu Keselamatan.'
+ ],[
+ 'We record times, actions, outcomes and applicable account or record IDs to protect accounts and investigate incidents. Daily cleanup removes application security logs older than 365 days. You can review recent sign-ins and end sessions in the Security menu.'
  ]),
  section('simpan','7. Berapa lama maklumat disimpan','7. How long information is kept',[
  `Akses majlis berakhir ${PACKAGES.preview.accessDays} hari selepas tarikh majlis untuk Percuma dan ${PACKAGES.foto.accessDays} hari selepas tarikh majlis untuk Premium. Fail serta teks kenangan dipadam mengikut jadual harian selepas tamat tempoh. Dalam operasi biasa, kerja harian mungkin mengambil sehingga sehari; kegagalan pemadaman dicuba semula. Muat turun sebelum akses tamat.`,

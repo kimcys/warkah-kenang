@@ -108,8 +108,8 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
     /* ----- couple sign-in: a code sent by email ----- */
     emailCode: {
       request: (email) => api("/api/auth/otp/request", { method: "POST", json: { email } }),
-      async verify(email, code) {
-        user = (await api("/api/auth/otp/verify", { method: "POST", json: { email, code } })).user;
+      async verify(email, code, authenticator) {
+        user = (await api("/api/auth/otp/verify", { method: "POST", json: { email, code, authenticator } })).user;
         eventIds.clear();
         return user;
       }
@@ -123,6 +123,12 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
     },
     get user() { return user; },
     async signIn() { throw new Error("Sign in with an emailed code: use emailCode.request and emailCode.verify."); },
+    endSession: (id) => api(`/api/auth/sessions/${enc(id)}`, { method: "DELETE" }),
+    security() { return api("/api/auth/security"); },
+    async signOutAll() {
+      await api("/api/auth/logout-all", { method: "POST", json: {} });
+      user = null;
+    },
     async signOut() {
       await api("/api/auth/logout", { method: "POST", json: {} }).catch(() => {});
       user = null;

@@ -32,7 +32,7 @@ export function signInView({ eyebrow, title, lead = "Log masuk dengan e-mel Goog
     try {
       await emailCode.request(email);
       if (disposed) return;
-      model.email = email; model.step = 2; model.code = ""; model.needNew = false; model.until = Date.now() + RESEND_MS;
+      model.emailOtp = ""; model.email = email; model.step = 2; model.code = ""; model.needNew = false; model.until = Date.now() + RESEND_MS;
     } catch (e) {
       if (offline(e)) fail("Tiada sambungan internet", "Semak sambungan anda dan cuba lagi.");
       else if (e.code === "rate_limited") fail("Terlalu banyak percubaan", "Cuba lagi nanti.");
@@ -45,11 +45,16 @@ export function signInView({ eyebrow, title, lead = "Log masuk dengan e-mel Goog
     if (busy || disposed || model.needNew || !/^\d{6}$/.test(model.code)) return;
     busy = true; model.error = ""; paint();
     try {
-      await emailCode.verify(model.email.trim(), model.code);
+      await emailCode.verify(model.email.trim(), model.emailOtp || model.code, model.emailOtp ? model.code : undefined);
       if (disposed) return;
       stop(); await onDone?.();
     } catch (e) {
       if (offline(e)) fail("Tiada sambungan internet", "Semak sambungan anda dan cuba lagi.");
+      else if (e.code === "authenticator_required") {
+        if (model.emailOtp) fail("Semak kod aplikasi pengesah dan cuba lagi.");
+        model.emailOtp ||= model.code;
+        model.code = "";
+      }
       else if (e.code === "too_many_attempts") { model.needNew = true; model.until = Date.now() + RESEND_MS; fail("Kod baharu diperlukan", "Terlalu banyak cubaan dengan kod ini. Minta kod baharu."); }
       else if (e.code === "rate_limited") fail("Terlalu banyak percubaan, cuba lagi nanti", "Tunggu sebentar sebelum mencuba lagi.");
       else if (e.code === "invalid_code") { model.code = ""; fail("Kod tidak betul atau sudah tamat", "Semak kod dalam e-mel, atau minta kod baharu."); }
@@ -69,7 +74,7 @@ export function signInView({ eyebrow, title, lead = "Log masuk dengan e-mel Goog
         const code = otp = otpInput({ id: "sign-code", label: t("Kod 6 digit"), value: model.code, disabled: busy || model.needNew, error: model.error && !model.needNew && !model.detail ? t(model.error) : "",
           onChange: (value) => { model.code = value; }, onComplete: () => verify() });
         resendButton = uiButton({ label: t("Hantar semula"), disabled: busy || remaining() > 0, variant: "quiet", onClick: request });
-        form.append(h("p", {}, t("Kod dihantar ke "), h("strong", {}, model.email), t(". Ia sah selama 10 minit. Semak juga folder spam.")), code.el,
+        form.append(model.emailOtp ? h("p", {}, t("Masukkan kod 6 digit daripada aplikasi pengesah pentadbir.")) : h("p", {}, t("Kod dihantar ke "), h("strong", {}, model.email), t(". Ia sah selama 10 minit. Semak juga folder spam.")), code.el,
           uiButton({ label: t("Log masuk"), busyLabel: t("Sebentar…"), busy, disabled: model.needNew, variant: "primary", type: "submit" }),
           h("div", { class: "wk-owner-row" }, resendButton, uiButton({ label: t("Tukar e-mel"), disabled: busy, variant: "quiet", onClick: () => { stop(); model.step = 1; model.code = ""; model.until = 0; model.needNew = false; model.error = ""; paint("email"); } })));
         tick();

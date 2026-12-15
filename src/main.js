@@ -203,7 +203,7 @@ async function render() {
     const tab = new URLSearchParams(location.search).get("tab") || "ringkasan";
     let shell;
     const wrap = () => {
-      shell = ownerShell({ content, getBilling: api?.getBilling?.bind(api), weddings: info.weddings, slug, section: screen === "admin" ? new URLSearchParams(location.search).get("tab") || tab : screen, returnTab: tab, user: info.user, go,
+      shell = ownerShell({ api, content, getBilling: api?.getBilling?.bind(api), weddings: info.weddings, slug, section: screen === "admin" ? new URLSearchParams(location.search).get("tab") || tab : screen, returnTab: tab, user: info.user, go,
         created: screen === "admin" && new URLSearchParams(location.search).has("created"), demoEvent: slug === "demo" ? event : null,
         onLanguageChange: () => {
           const page = content.querySelector(".wk-dashboard");
