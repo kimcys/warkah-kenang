@@ -2,7 +2,7 @@ import { PAID_PLANS } from "../lib/pricing.js";
 import { h, icon } from "../lib/dom.js";
 import { t } from "../lib/i18n.js";
 import { setPageMeta } from "../lib/site.js";
-import { sitePhoto } from "../lib/site-photos.js";
+import { SITE_SLOTS, sitePhoto } from "../lib/site-photos.js";
 import { marketingExperience } from "../lib/marketing-experience.js";
 import { marketingMotion } from "../lib/marketing-motion.js";
 import { roughMark } from "../lib/rough-notes.js";
@@ -19,6 +19,35 @@ const playGlyph = () => { const s = document.createElement("span"); s.className 
 function home(ctx) {
   const { go } = ctx, cleanups = [];
   setPageMeta("Warkah Kenang: dinding kenangan majlis anda", t("Untuk perkahwinan, hari jadi, rumah terbuka dan majlis korporat. Tetamu hantar gambar, video, ucapan dan nota suara melalui kod QR. Tanpa aplikasi. Mula percuma."));
+  /**
+   * The headline's photo tiles change, one at a time, to other photos of the site (mobbin.com's hero): the next tile in turn every
+   * 1.6 s, the new photo popping in over the old. Pauses while the page is hidden or the hero is off screen; still for reduced motion.
+   */
+  function rotateTiles(els, shown) {
+    if (!els.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const pool = SITE_SLOTS.filter((s) => !shown.includes(s) && sitePhoto(s));
+    if (!pool.length) return;
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const now = shown.slice(0, els.length);
+    let turn = 0, next = 0, visible = true;
+    const io = "IntersectionObserver" in window ? new IntersectionObserver(([e]) => { visible = e.isIntersecting; }) : null;
+    io?.observe(els[0]);
+    const timer = setInterval(() => {
+      if (!els[0].isConnected) { clearInterval(timer); io?.disconnect(); return; }
+      if (document.hidden || !visible) return;
+      const k = turn % els.length, el = els[k];
+      const slot = pool[next % pool.length];
+      pool[next % pool.length] = now[k]; now[k] = slot;
+      turn++; next++;
+      const ph = sitePhoto(slot);
+      const img = h("img", { src: ph.src, srcset: ph.srcset, sizes: "80px", alt: "", draggable: "false", class: "cs-tile-in" });
+      const old = el.querySelector("img");
+      const show = () => { el.append(img); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); setTimeout(() => { old?.remove(); img.classList.remove("cs-tile-in"); }, 520); };
+      if (img.complete) show(); else { img.addEventListener("load", show, { once: true }); img.addEventListener("error", () => img.remove(), { once: true }); }
+    }, 1600);
+    cleanups.push(() => { clearInterval(timer); io?.disconnect(); });
+  }
+
   // ================= the hero: centred type with photo "icons" in the line, then a window onto a real wall =================
   function hero() {
     // Photo tiles sit between words, the way an app icon sits in a sentence. They go after words 1, 3 and 5 (fewer on short translations).
@@ -32,6 +61,7 @@ function home(ctx) {
       const ph = sitePhoto(tiles[at.get(i)]);
       return [word, " ", h("span", { class: "cs-tile", style: `--d:${i * 70 + 120}ms`, "aria-hidden": "true" }, h("img", { src: ph?.src, srcset: ph?.srcset, sizes: "80px", alt: "", loading: "eager", draggable: "false" })), " "];
     }));
+    rotateTiles([...h1.querySelectorAll(".cs-tile")], tiles);
     const nav = (href) => (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(href); };
     const copy = h("div", { class: "cs-hero-copy" }, h1,
       h("p", { class: "cs-hero-lead" }, t("Untuk perkahwinan, hari jadi, rumah terbuka, majlis korporat dan banyak lagi. Tetamu imbas QR dan kongsi gambar, video, ucapan atau nota suara, semuanya di satu tempat.")),

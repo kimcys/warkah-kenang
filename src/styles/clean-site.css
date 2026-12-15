@@ -83,7 +83,13 @@ body.site { background: #FFFFFF; }
 .wk-clean .cs-word { display: inline-block; }
 .wk-clean .cs-tile { display: inline-block; width: .82em; height: .82em; margin: 0 .04em; vertical-align: -.08em; border-radius: .2em; overflow: hidden; background: var(--cs-soft); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 8px 20px -10px rgba(0, 0, 0, .35); transform: rotate(-4deg); }
 .wk-clean .cs-tile:nth-of-type(2n) { transform: rotate(5deg); }
-.wk-clean .cs-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wk-clean .cs-tile { position: relative; }
+.wk-clean .cs-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* the change (mobbin.com's hero): the new photo pops in over the old one, the tile gives a small bounce */
+.wk-clean .cs-tile img.cs-tile-in { animation: cs-tile-in 480ms cubic-bezier(.2, .9, .3, 1.25) both; }
+.wk-clean .cs-tile.pop { animation: cs-tile-pop 520ms cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes cs-tile-in { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
+@keyframes cs-tile-pop { 40% { scale: .9; } 100% { scale: 1; } }
 .wk-clean .cs-hero-lead { margin: 28px 0 0; max-width: 36rem; font: 440 clamp(1.05rem, 1.6vw, 1.25rem)/1.4 var(--cs-font); color: var(--cs-muted); text-wrap: pretty; }
 .wk-clean .cs-hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 40px; }
 .wk-clean .cs-hero-note { margin: 20px 0 0; font: 500 .875rem/1.5 var(--cs-font); color: var(--cs-muted); }
