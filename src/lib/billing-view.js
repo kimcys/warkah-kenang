@@ -86,13 +86,14 @@ export function upgradeNote(offers) {
 /** A WhatsApp chat link with the message already typed. `number` is digits with country code, e.g. 60172655375. */
 export const whatsappUrl = (number, message) => `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 
-/** 60172655375 as 017-265 5375, the way it is written in Malaysia. Anything unfamiliar is shown with a plus sign. */
+/** 601165335375 as +60 11-6533 5375: the Malaysian grouping, with the country code so it works from abroad too. Anything unfamiliar
+ *  is shown with a plus sign. */
 export function formatPhone(number) {
   if (!/^\d{8,15}$/.test(number || "")) return "";
   if (!number.startsWith("60")) return `+${number}`;
-  const local = `0${number.slice(2)}`;
-  if (local.length === 10) return `${local.slice(0, 3)}-${local.slice(3, 6)} ${local.slice(6)}`;
-  if (local.length === 11) return `${local.slice(0, 3)}-${local.slice(3, 7)} ${local.slice(7)}`;
+  const local = number.slice(2);   // 1165335375, without the trunk 0
+  if (local.length === 9) return `+60 ${local.slice(0, 2)}-${local.slice(2, 5)} ${local.slice(5)}`;
+  if (local.length === 10) return `+60 ${local.slice(0, 2)}-${local.slice(2, 6)} ${local.slice(6)}`;
   return `+${number}`;
 }
 

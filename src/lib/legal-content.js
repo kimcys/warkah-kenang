@@ -1,8 +1,8 @@
 // Owner-confirmed public policy draft, BM/EN. Local review date; publish only after review.
 import { PACKAGES } from '../../shared/packages.ts';
 import BUSINESS from '../../shared/business.json';
-export const LEGAL_UPDATED='2026-12-15';
-export const LEGAL_UPDATED_LABEL={ms:'15 Disember 2026',en:'15 December 2026'};
+export const LEGAL_UPDATED='2026-12-17';
+export const LEGAL_UPDATED_LABEL={ms:'17 Disember 2026',en:'17 December 2026'};
 export {POLICY_ROUTES} from './policy-routes.js';
 const company=`${BUSINESS.name} (${BUSINESS.registration} / ${BUSINESS.registrationAlternate})`;
 const contact=`${BUSINESS.email} · WhatsApp ${BUSINESS.phoneLabel}`;
@@ -172,9 +172,9 @@ export const LEGAL={
  ]),
  section('bantuan','8. Bantuan dan gangguan','8. Support and interruptions',[hoursMS,eventHelpMS,'Bantuan meliputi penggunaan perkhidmatan digital yang disediakan. Sambungan internet, telefon, browser dan peralatan lokasi boleh mempengaruhi penggunaan. Kami menyiasat masalah yang dilaporkan; tiada janji bahawa perkhidmatan bebas gangguan sepenuhnya.'],[hoursEN,eventHelpEN,'Support covers use of the supplied digital service. Internet connections, phones, browsers and venue equipment can affect use. We investigate reported issues; there is no promise that the service will be entirely interruption-free.']),
  section('refund','9. Bayaran balik','9. Refunds',[
- 'Pembatalan, perubahan fikiran atau kesilapan di pihak pelanggan biasanya tidak menerima refund. Kegagalan di pihak Warkah disiasat untuk penyelesaian atau bayaran balik yang sesuai. Bayaran berganda atau lebihan dipulangkan selepas semakan. Baca Polisi Bayaran Balik untuk proses dan tempoh.',rightsMS
+ 'Semua bayaran adalah muktamad dan tidak dikembalikan, kecuali bayaran berganda atau lebihan, dan kegagalan di pihak Warkah. Baca Polisi Bayaran Balik untuk pengecualian, proses dan tempoh.',rightsMS
  ],[
- 'Cancellation, change of mind or customer-side mistakes do not normally qualify for a refund. A Warkah-side failure is investigated for an appropriate remedy or refund. Duplicate or excess payments are returned after verification. Read the Refund Policy for the process and timeframes.',rightsEN
+ 'All payments are final and non-refundable, except duplicate or excess payments and Warkah-side failures. Read the Refund Policy for the exceptions, process and timeframes.',rightsEN
  ]),
  section('undang','10. Hak pengguna dan undang-undang','10. Consumer rights and law',[
  'Terma ini tertakluk pada undang-undang Malaysia. Tiada ayat yang mengecualikan hak atau tanggungjawab yang tidak boleh diketepikan oleh undang-undang. Saluran aduan, mahkamah atau tribunal yang berkenaan kekal tersedia mengikut undang-undang.'
@@ -187,52 +187,45 @@ export const LEGAL={
  `The version date is shown above. Important changes affecting existing customers are communicated through an appropriate channel where needed. Changes do not remove rights already accrued. Contact ${contact}. If language versions differ, Bahasa Melayu prevails, subject to applicable law.`
  ])]),
  refund:doc('Polisi Bayaran Balik','Refund Policy',
- `Polisi ini terpakai kepada bayaran Warkah Kenang yang diterima oleh ${BUSINESS.name}. Hubungi ${BUSINESS.email} atau WhatsApp ${BUSINESS.phoneLabel} untuk semakan. Ia dibaca bersama Terma & Syarat.`,
- `This policy applies to Warkah Kenang payments received by ${BUSINESS.name}. Contact ${BUSINESS.email} or WhatsApp ${BUSINESS.phoneLabel} for review. Read it with the Terms & Conditions.`,[
- section('pelanggan','1. Pembatalan dan kesilapan pelanggan','1. Customer cancellations and mistakes',[
- 'Biasanya tiada refund jika pelanggan berubah fikiran, membatalkan majlis, tidak menggunakan pakej atau membuat kesilapan sendiri, walaupun majlis belum digunakan. Pengaktifan atau kiriman ujian sahaja tidak memberikan kelayakan refund automatik.',
- 'Jika tersalah tarikh atau majlis ditangguhkan, minta bantuan menukar tarikh. Permintaan bergantung pada penggunaan, status majlis dan fail yang masih ada. Menukar tarikh tidak menjamin pemulihan fail yang sudah dipadam.'
+ `Polisi ini terpakai kepada semua bayaran Warkah Kenang yang diterima oleh ${BUSINESS.name}. Sila baca dengan teliti sebelum membuat bayaran. Ia dibaca bersama Terma & Syarat.`,
+ `This policy applies to all Warkah Kenang payments received by ${BUSINESS.name}. Please read it carefully before paying. Read it with the Terms & Conditions.`,[
+ section('tiada','1. Tiada bayaran balik','1. No refunds',[
+ 'Semua bayaran adalah muktamad dan tidak dikembalikan. Cuba demo percuma dan semak pakej anda sebelum membayar.',
+ 'Tiada bayaran balik bagi perubahan fikiran, majlis yang dibatalkan atau ditangguhkan, pakej yang tidak digunakan walaupun majlis belum digunakan, kesilapan di pihak pelanggan, masalah internet, telefon atau peralatan di lokasi, atau terlupa memuat turun sebelum akses tamat.',
+ 'Jika tersalah tarikh atau majlis ditangguhkan, hubungi kami untuk bantuan menukar tarikh. Ini bergantung pada penggunaan dan status majlis, dan tidak menjamin pemulihan fail yang sudah dipadam.'
  ],[
- 'There is normally no refund for a customer’s change of mind, event cancellation, non-use of a package or customer-side mistakes, even if the event has not yet been used. Activation or test submissions alone do not create an automatic refund entitlement.',
- 'If the date is wrong or the event is postponed, ask for help changing the date. Requests depend on usage, event status and files still available. A date change does not guarantee recovery of deleted files.'
+ 'All payments are final and non-refundable. Try the free demo and check your package before paying.',
+ 'There are no refunds for a change of mind, a cancelled or postponed event, a package that goes unused even if the event has not yet been used, customer-side mistakes, venue internet, phone or equipment problems, or forgetting to download before access ends.',
+ 'If the date is wrong or the event is postponed, contact us for help changing the date. This depends on usage and event status, and does not guarantee recovery of deleted files.'
  ]),
- section('warkah','2. Kegagalan di pihak Warkah','2. Warkah-side failures',[
- 'Jika kami gagal menyediakan perkhidmatan yang dibayar, termasuk gagal mengaktifkan pakej dalam tempoh yang dijanjikan sehingga manfaat utama tidak dapat digunakan, hubungi kami. Kami menyiasat dan memberikan penyelesaian atau bayaran balik yang sesuai dengan kegagalan serta hak pengguna.',
- 'Bagi gangguan semasa majlis, tempoh, kesan dan punca akan disemak. Jika manfaat utama langsung tidak dapat diberikan kerana kegagalan Warkah, bayaran balik penuh boleh diberikan. Polisi ini tidak mengehadkan remedi yang diwajibkan undang-undang.'
+ section('pengecualian','2. Pengecualian','2. Exceptions',[
+ 'Bayaran berganda atau lebihan dipulangkan sepenuhnya selepas transaksi disahkan, tanpa caj pentadbiran.',
+ 'Jika pakej tidak diaktifkan dalam tempoh yang dijanjikan selepas bayaran disahkan, atau manfaat utama langsung tidak dapat diberikan kerana kegagalan Warkah, kami akan membetulkannya atau memulangkan bayaran, termasuk bayaran balik penuh apabila sesuai.',
+ rightsMS.replace('Tiada apa-apa dalam polisi ini mengehadkan hak pengguna','Polisi tiada bayaran balik ini tidak mengehadkan hak pengguna')
  ],[
- 'If we fail to provide the paid service, including failing to activate within the promised time so the main benefit cannot be used, contact us. We investigate and provide a remedy or refund appropriate to the failure and consumer rights.',
- 'For event-day interruptions we review their duration, impact and cause. A full refund may be provided if the main benefit could not be supplied at all because of Warkah’s failure. This policy does not limit legally required remedies.'
+ 'Duplicate or excess payments are returned in full once the transactions are verified, with no administrative fee.',
+ 'If a package is not activated within the promised time after payment is confirmed, or the main benefit could not be supplied at all because of Warkah’s failure, we will fix it or refund the payment, including a full refund where appropriate.',
+ rightsEN.replace('Nothing in this policy limits consumer rights','This no-refund policy does not limit consumer rights')
+ ],'ul'),
+ section('mohon','3. Cara memohon','3. How to request',[
+ `Hubungi ${contact} dalam 14 hari selepas bayaran, atau secepat mungkin jika masalah hanya diketahui semasa majlis. Berikan e-mel akaun, pautan atau ID majlis, tarikh dan jumlah bayaran, rujukan transaksi serta penerangan masalah. Jangan hantar kata laluan bank atau penyata penuh.`
+ ],[
+ `Contact ${contact} within 14 days of payment, or as soon as possible if the issue only becomes known during the event. Give the account email, event link or ID, payment date and amount, transaction reference and a description of the issue. Never send bank passwords or full statements.`
  ]),
- section('lebihan','3. Bayaran berganda atau terlebih bayar','3. Duplicate or excess payments',[
- 'Bayaran berganda atau lebihan dipulangkan selepas transaksi dan jumlah sebenar disahkan. Kami tidak mengenakan caj pentadbiran untuk pemulangan lebihan ini atau bayaran balik akibat kegagalan Warkah.'
+ section('proses','4. Pemprosesan','4. Processing',[
+ 'Kami menyasarkan keputusan dalam 3–5 hari bekerja selepas maklumat lengkap diterima. Bayaran balik yang diluluskan diproses dalam 7–14 hari bekerja kepada kaedah bayaran asal apabila boleh. Masa wang diterima bergantung pada bank atau penyedia bayaran.'
  ],[
- 'Duplicate or excess payments are returned after the transactions and actual amount are verified. We do not charge an administrative fee for returning these excess amounts or for a refund resulting from Warkah’s failure.'
+ 'We aim to decide within 3–5 working days after receiving complete information. Approved refunds are processed within 7–14 working days to the original payment method where possible. When the money arrives depends on the bank or payment provider.'
  ]),
- section('luar','4. Internet, peralatan dan tamat akses','4. Connectivity, equipment and expiry',[
- 'Masalah internet lokasi, telefon, browser atau peralatan pelanggan disemak terlebih dahulu dan tidak secara automatik dianggap kegagalan Warkah. Kami membantu mengenal pasti punca sebelum membuat keputusan.',
- 'Terlupa memuat turun sebelum pemadaman yang telah dimaklumkan tidak dengan sendirinya melayakkan refund. Jika tarikh atau maklumat yang diberikan oleh Warkah salah, perkara itu disemak secara berasingan.'
+ section('ubah','5. Perubahan polisi','5. Changes to this policy',[
+ 'Kami boleh mengemas kini polisi ini dari semasa ke semasa; tarikh terkini ditunjukkan di atas. Perubahan tidak menjejaskan bayaran yang dibuat sebelum tarikh itu.'
  ],[
- 'Venue connectivity, phone, browser or customer-equipment issues are investigated first and are not automatically treated as a Warkah failure. We help establish the cause before deciding.',
- 'Forgetting to download before a previously disclosed deletion does not by itself qualify for a refund. Incorrect dates or information supplied by Warkah are reviewed separately.'
+ 'We may update this policy from time to time; the latest date is shown above. Changes do not affect payments made before that date.'
  ]),
- section('mohon','5. Cara meminta semakan','5. How to request review',[
- `Hubungi ${contact}. Berikan e-mel akaun, pautan atau ID majlis, tarikh dan jumlah bayaran, rujukan transaksi serta penerangan masalah. Kongsi bukti minimum yang berkaitan; jangan hantar kata laluan bank atau penyata penuh.`,
- 'Untuk semakan bayaran biasa, hubungi dalam 14 hari selepas bayaran apabila boleh. Jika kegagalan hanya diketahui kemudian semasa majlis, hubungi secepat mungkin selepas masalah diketahui. Tempoh pelaporan ini tidak mengehadkan hak atau tempoh tuntutan yang diberikan undang-undang.'
+ section('hubungi','6. Hubungi kami','6. Contact us',[
+ `Untuk sebarang pertanyaan atau jika anda tidak bersetuju dengan keputusan kami, hubungi ${contact}. Saluran aduan atau tribunal yang berkenaan di bawah undang-undang Malaysia tidak diketepikan.`
  ],[
- `Contact ${contact}. Provide the account email, event link or ID, payment date and amount, transaction reference and an explanation of the issue. Share only relevant minimum evidence; do not send bank passwords or full statements.`,
- 'For routine payment review, contact us within 14 days after payment where possible. If a failure becomes known only later during the event, contact us as soon as possible after discovering it. This reporting timeframe does not restrict statutory rights or claim periods.'
- ]),
- section('masa','6. Tempoh semakan dan pemulangan','6. Review and payment timeframes',[
- 'Kami menyasarkan keputusan dalam 3–5 hari bekerja selepas maklumat lengkap diterima. Kes yang memerlukan siasatan tambahan mungkin mengambil masa lebih lama; kami akan memaklumkan perkembangan.',
- 'Bayaran balik yang diluluskan diproses dalam 7–14 hari bekerja. Masa wang masuk mungkin berbeza mengikut bank atau penyedia bayaran. Pemulangan dibuat kepada pembayar atau kaedah asal apabila boleh, selepas pengesahan yang sesuai.'
- ],[
- 'We aim to decide within 3–5 working days after receiving complete information. Cases requiring further investigation may take longer; we will provide an update.',
- 'Approved refunds are processed within 7–14 working days. The time funds arrive may vary by bank or payment provider. Returns are made to the payer or original method where possible, after appropriate verification.'
- ]),
- section('semak','7. Jika tidak bersetuju','7. If you disagree',[
- `Minta semakan lanjut melalui ${BUSINESS.email} dan sertakan maklumat tambahan. Founder mengurus aduan dan semakan. Saluran aduan atau tribunal yang berkenaan di bawah undang-undang Malaysia tidak diketepikan.`,rightsMS
- ],[
- `Request a further review at ${BUSINESS.email} and include additional information. The founder handles complaints and reviews. Applicable complaint channels or tribunals under Malaysian law are not excluded.`,rightsEN
+ `For any question, or if you disagree with our decision, contact ${contact}. Applicable complaint channels or tribunals under Malaysian law are not excluded.`
  ])]),
  contact:doc('Hubungi Kami','Contact Us',
  `Ada soalan tentang majlis, bayaran atau maklumat peribadi? Hubungi kami melalui WhatsApp ${BUSINESS.phoneLabel} atau e-mel ${BUSINESS.email}. Kami tidak menerima panggilan telefon sebagai saluran bantuan biasa.`,

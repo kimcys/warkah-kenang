@@ -133,9 +133,9 @@ describe("whatsappUrl", () => {
 });
 
 describe("formatPhone", () => {
-  it("writes Malaysian mobile numbers the local way", () => {
-    expect(formatPhone("60172655375")).toBe("017-265 5375");
-    expect(formatPhone("601123456789")).toBe("011-2345 6789");
+  it("writes Malaysian mobile numbers with the country code and the local grouping", () => {
+    expect(formatPhone("60172655375")).toBe("+60 17-265 5375");
+    expect(formatPhone("601165335375")).toBe("+60 11-6533 5375");
   });
 
   it("falls back to a plus sign for other countries, and to nothing for rubbish", () => {

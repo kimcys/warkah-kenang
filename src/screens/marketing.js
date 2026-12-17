@@ -1,5 +1,6 @@
 import { floatingContact } from "../lib/floating-contact.js";
 import { contactLinks } from "../lib/contact-links.js";
+import locationSvg from "../assets/contact/location.svg?raw";
 import BUSINESS from "../../shared/business.json";
 import { POLICY_ROUTES } from "../lib/policy-routes.js";
 import { socialLinks } from "../lib/social-links.js";
@@ -99,11 +100,14 @@ export function siteFooter({ go, rerender }) {
           brandLock("maroon", "warkah."),
           h("p", {class:"foot-brand-by"}, `by ${BUSINESS.name}`)),
         h("p", {}, t("Setiap jemputan, satu kenangan.")),socialLinks()),
-      h("div", {}, h("strong", {}, t("Laman")),
-        link(go, "/", t("Utama")), link(go, "/harga", t("Harga")), link(go, POLICY_ROUTES.privacy, t("Notis Privasi")), link(go, POLICY_ROUTES.terms, t("Terma & Syarat")), link(go, POLICY_ROUTES.refund, t("Polisi Bayaran Balik")), link(go, POLICY_ROUTES.contact, t("Hubungi kami")), h("a", { href: "/demo?welcome", target: "_blank", rel: "noopener" }, t("Cuba demo"), " ↗"), link(go, "/app?intent=signin", t("Log masuk tuan rumah"))),
+      // Four columns, as on Warkah Kad: the brand, the site, the policies, and how to reach us
+      h("nav", { "aria-label": t("Laman") }, h("strong", {}, t("Laman")),
+        link(go, "/", t("Utama")), link(go, "/harga", t("Harga")), h("a", { href: "/demo?welcome", target: "_blank", rel: "noopener" }, t("Cuba demo"), " ↗"), link(go, "/app?intent=signin", t("Log Masuk"))),
+      h("nav", { "aria-label": t("Terma & Polisi") }, h("strong", {}, t("Terma & Polisi")),
+        link(go, POLICY_ROUTES.privacy, t("Notis Privasi")), link(go, POLICY_ROUTES.terms, t("Terma & Syarat")), link(go, POLICY_ROUTES.refund, t("Polisi Bayaran Balik"))),
       h("div", {}, h("strong", {}, t("Hubungi kami")),
-        ...contactLinks().reverse(),
-        h("p", { class: "fine" }, t("Pembayaran melalui WhatsApp dan pindahan bank buat masa ini. Kami aktifkan pakej anda selepas pembayaran diterima.")))),
+        ...contactLinks(),
+        h("p", { class: "wk-contact-link wk-contact-place" }, h("span", { class: "wk-contact-icon", "aria-hidden": "true", html: locationSvg }), h("span", { class: "wk-contact-value" }, BUSINESS.address)))),
     // The business behind Warkah, as on its SSM registration certificate. The year is the current one, so it never goes stale.
     h("div", { class: "site-wrap" }, h("div", { class: "foot-legal" },
       h("p", {}, `© ${new Date().getFullYear()} Warkah · ${BUSINESS.name} (${BUSINESS.registration} / ${BUSINESS.registrationAlternate})`))),contact.el);

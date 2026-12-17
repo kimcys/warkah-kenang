@@ -229,4 +229,6 @@ export default {
   "Contoh dinding kenangan": "A sample memory wall",
   "Semoga bahagia hingga ke Jannah. Terima kasih kerana menjemput kami.": "Wishing you a lifetime of happiness. Thank you for having us.",
   "Tahniah! Majlis paling indah tahun ini.": "Congratulations! The loveliest wedding this year.",
+  "Terma & Polisi": "Terms & Policy",
+  "Log Masuk": "Sign in"
 };

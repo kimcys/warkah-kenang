@@ -15,7 +15,8 @@ describe('owner-confirmed Warkah policies and contact',()=>{
  it('keeps the public phone and the Worker activation contact aligned',()=>{expect(BUSINESS.whatsapp).toBe('601165335375');expect(formatPhone(BUSINESS.whatsapp)).toBe(BUSINESS.phoneLabel);expect(config).toContain(`CONTACT_WHATSAPP = "${BUSINESS.whatsapp}"`);});
  it('uses existing reserved route prefixes, with exact matching and no new event collisions',()=>{for(const[key,path]of Object.entries(POLICY_ROUTES)){expect(policyKind(path)).toBe(key);expect(policyKind(path+'/')).toBe(key);expect(isValidSlug(path.split('/')[1])).toBe(false);}expect(policyKind('/customer-event')).toBeNull();expect(policyKind('/customer-event/terma')).toBeNull();expect(policyKind('/terma/something-else')).toBeNull();});
  it('retains the public legal section anchors that existing links may use',()=>{expect(LEGAL.privacy.ms.sections.some((s:{id:string})=>s.id==='hak')).toBe(true);expect(LEGAL.terms.ms.sections.some((s:{id:string})=>s.id==='harga')).toBe(true);});
- it('does not promise an unused-event refund and preserves failures, overpayments and statutory rights',()=>{
+ it('is a no-refunds policy that still preserves failures, overpayments and statutory rights',()=>{
+  expect(text('refund','ms')).toContain('muktamad dan tidak dikembalikan');expect(text('refund','en')).toContain('final and non-refundable');
   expect(text('refund','ms')).toContain('walaupun majlis belum digunakan');expect(text('refund','en')).toContain('even if the event has not yet been used');
   expect(text('refund','ms')).toContain('Bayaran berganda atau lebihan dipulangkan');expect(text('refund','en')).toContain('Duplicate or excess payments are returned');
   expect(text('refund','ms')).toContain('kegagalan Warkah');expect(text('refund','en')).toContain('Warkah’s failure');

@@ -22,9 +22,11 @@ export function policyPage(ctx,kind){
  const sections=doc.sections.map((s,i)=>h('section',{id:s.id},
   s.h?h('h2',{},icon(icons[i%icons.length]),s.h):null,
   ...(s.p||[]).map(text=>h('p',{},text)),s.ul?h('ul',{},s.ul.map(item=>h('li',{},item))):null));
- const related=h('nav',{class:'legal-other','aria-label':t('Polisi Warkah')},Object.entries(POLICY_ROUTES).filter(([key])=>key!==kind).map(([key,href])=>h('a',{href,onclick:e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();ctx.go(href);}},labels[key])));
+ const open=href=>e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();ctx.go(href);};
+ // Notis Privasi | Terma & Syarat | Polisi Bayaran Balik: the three policies, one tab each, the open one in black (as on Warkah Kad)
+ const tabs=h('nav',{class:'legal-tabs','aria-label':t('Polisi Warkah')},['privacy','terms','refund'].map(key=>h('a',{href:POLICY_ROUTES[key],'aria-current':key===kind?'page':null,onclick:open(POLICY_ROUTES[key])},labels[key])));
  const article=h('article',{class:'legal-paper'},h('img',{class:'legal-seal',src:'/brand/seal.webp',alt:'',width:72,height:72}),
-  h('h1',{},doc.title),h('p',{class:'legal-date'},`${t('Dikemas kini')}: ${LEGAL_UPDATED_LABEL[lang]}`),h('p',{class:'legal-intro'},doc.intro),actions,toc,...sections,related);
+  h('h1',{},doc.title),h('p',{class:'legal-date'},`${t('Dikemas kini')}: ${LEGAL_UPDATED_LABEL[lang]}`),tabs,h('p',{class:'legal-intro'},doc.intro),actions,toc,...sections);
  const footer=siteFooter(ctx);
  const page=h('div',{class:'site-page wk-market wk-ui wk-clean'},header,h('main',{class:'site-sec legal'},h('div',{class:'site-wrap legal-wrap'},article)),footer);
  page.cleanup=()=>{header.cleanup?.();footer.cleanup?.();};return page;

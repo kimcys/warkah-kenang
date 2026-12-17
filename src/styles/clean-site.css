@@ -255,7 +255,6 @@ html[data-reduce-motion] .wk-clean .cs-hero :is(.cs-word, .cs-tile, .cs-hero-lea
 .wk-clean.wk-clean.wk-market .site-foot .site-wrap { max-width: var(--cs-wrap); }
 .wk-clean.wk-clean.wk-market .site-foot strong { display: block; margin-bottom: 14px; font: 600 .875rem var(--cs-font); letter-spacing: 0; text-transform: none; color: var(--cs-ink); }
 .wk-clean.wk-clean.wk-market .site-foot .foot-grid { gap: 48px; }
-.wk-clean.wk-clean.wk-market .site-foot .foot-grid > div:nth-child(2) > a { display: block; margin: 0; padding: 5px 0; min-height: 0; }
 .wk-clean.wk-clean.wk-market .site-foot a { color: var(--cs-muted); font: 500 .9375rem/1.5 var(--cs-font); }
 .wk-clean.wk-clean.wk-market .site-foot a:hover { color: var(--cs-ink); text-decoration: none; }
 .wk-clean.wk-clean.wk-market .site-foot :is(p, .fine) { color: var(--cs-muted); font-family: var(--cs-font); }
@@ -307,7 +306,7 @@ html[data-reduce-motion] .wk-clean .cs-hero :is(.cs-word, .cs-tile, .cs-hero-lea
 .wk-clean.wk-clean.wk-market .site-foot .site-wrap { width: calc(100% - 48px); max-width: var(--cs-wrap); margin-inline: auto; padding-inline: 0; box-sizing: border-box; }
 .wk-clean.wk-clean.wk-market .site-foot .foot-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px 48px; align-items: start; }
 .wk-clean.wk-clean.wk-market .site-foot strong { margin: 0 0 12px; line-height: 20px; }
-.wk-clean.wk-clean.wk-market .site-foot .foot-grid > div:not(:first-child) > :is(a, .wk-contact-link) { display: flex; align-items: center; gap: 10px; min-height: 36px; margin: 0; padding: 0; line-height: 1.4; }
+.wk-clean.wk-clean.wk-market .site-foot .foot-grid > :not(:first-child) > :is(a, .wk-contact-link) { display: flex; align-items: center; gap: 10px; min-height: 36px; margin: 0; padding: 0; line-height: 1.4; }
 .wk-clean.wk-clean.wk-market .site-foot .wk-contact-link .ico, .wk-clean.wk-clean.wk-market .site-foot .wk-contact-link svg { width: 18px; height: 18px; flex: none; }
 .wk-clean.wk-clean.wk-market .site-foot .fine { max-width: 34ch; margin: 12px 0 0; font-size: .8125rem; line-height: 1.55; }
 .wk-clean.wk-clean.wk-market .site-foot .foot-brand-by { margin: 6px 0 0; font-size: .8125rem; letter-spacing: 0; }
@@ -323,15 +322,7 @@ html[data-reduce-motion] .wk-clean .cs-hero :is(.cs-word, .cs-tile, .cs-hero-lea
 @media (max-width: 560px) {
   .wk-clean.wk-clean.wk-market .site-foot { padding-block: 48px 96px; } /* room under the legal line for the floating contact button */
   .wk-clean.wk-clean.wk-market .site-foot .foot-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-  .wk-clean.wk-clean.wk-market .site-foot .foot-grid > div:not(:first-child) > :is(a, .wk-contact-link) { min-height: 44px; }
-}
-/* "Laman" has eight links: two short columns on a laptop instead of one long list */
-@media (min-width: 861px) {
-  .wk-clean.wk-clean.wk-market .site-foot .foot-grid > div:nth-child(2) { display: grid; grid-template-columns: repeat(2, max-content); grid-template-rows: auto repeat(4, auto); grid-auto-flow: column; column-gap: 40px; align-content: start; }
-  .wk-clean.wk-clean.wk-market .site-foot .foot-grid > div:nth-child(2) > strong { grid-row: 1; grid-column: 1 / -1; }
-}
-@media (min-width: 861px) {
-  .wk-clean.wk-clean.wk-market .site-foot .foot-grid { grid-template-columns: minmax(0, 1fr) max-content minmax(240px, 1fr); column-gap: 64px; }
+  .wk-clean.wk-clean.wk-market .site-foot .foot-grid > :not(:first-child) > :is(a, .wk-contact-link) { min-height: 44px; }
 }
 .wk-clean.wk-clean.wk-market .site-foot .wk-contact-link > :is(.ico, svg) { display: inline-flex; align-self: center; }
 /* every page leaves the same room between its last section and the footer */
@@ -340,10 +331,6 @@ html[data-reduce-motion] .wk-clean .cs-hero :is(.cs-word, .cs-tile, .cs-hero-lea
 .wk-clean.wk-clean.wk-market .legal-wrap { width: calc(100% - 48px); max-width: var(--cs-wrap); margin-inline: auto; padding-inline: 0; box-sizing: border-box; }
 .wk-clean.wk-clean.wk-market .legal-other { border-top-color: var(--cs-line); }
 .wk-clean.wk-clean.wk-market .legal-other a { color: var(--cs-ink); text-decoration-color: #C8C8C8; text-underline-offset: 3px; }
-@media (max-width: 560px) {
-  .wk-clean.wk-clean.wk-market .site-foot .foot-grid > div:nth-child(2) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto repeat(4, auto); grid-auto-flow: column; column-gap: 16px; }
-  .wk-clean.wk-clean.wk-market .site-foot .foot-grid > div:nth-child(2) > strong { grid-row: 1; grid-column: 1 / -1; }
-}
 /* the BM | EN switch looks the same on every site page: a grey track, the chosen language in black */
 .wk-clean.wk-clean.wk-market .site-lang .lang { display: inline-flex; gap: 2px; padding: 3px; border: 0; border-radius: var(--cs-r-pill); background: var(--cs-soft); box-shadow: none; }
 .wk-clean.wk-clean.wk-market .site-lang .lang :is(button, a) { height: 30px; padding: 0 10px; border: 0; border-radius: var(--cs-r-pill); background: transparent; color: var(--cs-muted); }
@@ -450,3 +437,22 @@ html[data-reduce-motion] .wk-clean .cs-hero :is(.cs-word, .cs-tile, .cs-hero-lea
   #pdpa .privacy-icon { width: 36px; height: 36px; grid-row: span 2; }
   #pdpa article h3 { margin: 5px 0 0; }
 }
+
+/* ---------- footer, four columns (Dec 2026): brand · Laman · Terma & Polisi · Hubungi kami; small grey headings in capitals ---------- */
+.wk-clean.wk-clean.wk-market .site-foot .foot-grid { grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, .8fr)) minmax(0, 1.1fr); column-gap: 48px; }
+.wk-clean.wk-clean.wk-market .site-foot .foot-grid > :not(:first-child) > strong { margin: 0 0 10px; color: var(--cs-faint); font: 600 .75rem/20px var(--cs-font); letter-spacing: .08em; text-transform: uppercase; }
+.wk-clean.wk-clean.wk-market .site-foot .foot-grid > :not(:first-child) > .fine { margin-top: 6px; }
+@media (max-width: 860px) {
+  .wk-clean.wk-clean.wk-market .site-foot .foot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wk-clean.wk-clean.wk-market .site-foot .foot-grid > div:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .wk-clean.wk-clean.wk-market .site-foot .foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
+  .wk-clean.wk-clean.wk-market .site-foot .foot-grid > div:last-child { grid-column: 1 / -1; }
+}
+/* the policy pages' tabs: Notis Privasi | Terma & Syarat | Polisi Bayaran Balik, the open one in black */
+.wk-clean.wk-clean.wk-market .legal-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0 32px; }
+.wk-clean.wk-clean.wk-market .legal-tabs a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: var(--cs-r-pill); background: var(--cs-soft); color: var(--cs-ink); font: 600 .875rem var(--cs-font); text-decoration: none; }
+.wk-clean.wk-clean.wk-market .legal-tabs a:hover { background: #E8E8E8; }
+.wk-clean.wk-clean.wk-market .legal-tabs a[aria-current="page"] { background: var(--cs-ink); color: #FFFFFF; }
+.wk-clean.wk-clean.wk-market .site-foot .foot-grid .wk-contact-place { margin: 0; color: var(--cs-muted); font: 500 .9375rem/1.5 var(--cs-font); } /* the address row, with its pin, sits in line with WhatsApp and e-mel */
