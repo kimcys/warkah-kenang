@@ -3,5 +3,6 @@ Disallow: /app
 Disallow: /studio
 Disallow: /api/
 Disallow: /media/
+Disallow: /_pre/
 
 Sitemap: https://kenang.warkah.com.my/sitemap.xml

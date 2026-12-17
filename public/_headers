@@ -6,7 +6,8 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self), microphone=(self), geolocation=()
 
-# Only / (home) and /harga (pricing) are for search engines. Every other path is sent noindex: couples' wall pages, the account, the API.
+# Only the public pages are for search engines; the Worker serves those itself (api/src/routes/site-pages.ts), and the guest walls and
+# the app with noindex. Every other file path is sent noindex.
 # /:a matches any one-segment path and /:a/* anything deeper, so the root path never gets the header; the rest are detached below.
 /:a
   X-Robots-Tag: noindex

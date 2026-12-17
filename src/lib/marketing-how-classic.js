@@ -64,7 +64,7 @@ export function classicHow() {
       h("span", { class: "dsk" }, h("i", { class: "dot" }), `${t("Langkah")} ${k + 1}`), h("span", { class: "dsh" }, icon(i), hd), h("span", { class: "dsp" }, p)));
     const steps = h("div", { class: "dsteps" }, rail, fill, ...stepEls);
     const el = h("div", { class: "dsec dhow", "data-sec": "how", id: "how" },
-      h("div", { class: "dwrap dhead" }, kicker(t("01 · Cara ia berfungsi")), h2(t("Empat ketikan, kurang 30 saat."))),
+      h("div", { class: "dwrap dhead" }, kicker(t("Cara ia berfungsi")), h2(t("Empat ketikan, kurang 30 saat."))),
       h("div", { class: "dwrap dhowgrid" }, stick, steps));
     const layout = () => {
       const w = wideNow(); const vh = innerHeight; const min = w ? Math.round(vh * 0.62) : 300;

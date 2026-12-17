@@ -1,3 +1,4 @@
+import { pricingSeo } from "../lib/seo-site.js";
 import { floatingContact } from "../lib/floating-contact.js";
 import { contactLinks } from "../lib/contact-links.js";
 import locationSvg from "../assets/contact/location.svg?raw";
@@ -7,7 +8,7 @@ import { socialLinks } from "../lib/social-links.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { langSwitch, t } from "../lib/i18n.js";
 import { PRICING, PAID_PLANS, FREE_PLAN, upgradePriceRM } from "../lib/pricing.js";
-import { phoneLabel, setPageMeta, whatsappLink } from "../lib/site.js";
+import { phoneLabel, whatsappLink } from "../lib/site.js";
 import { reducedMotion, whenSeen } from "../lib/motion.js";
 import { brandLock } from "../lib/brand.js";
 import { roughMark } from "../lib/rough-notes.js";
@@ -69,8 +70,8 @@ export function siteHeader({ go, rerender }, current) {
       h("a", { href: "/harga", class: current === "harga" ? "on" : "", onclick: (e) => { e.preventDefault(); go("/harga"); } }, icon("calendar"), h("span", {}, t("Harga")))),
     h("div", { class: "site-actions" },
       h("span", { class: "site-lang" }, langSwitch(rerender)),
-      h("a", { class: "site-new", href: "/app", onclick: (e) => { e.preventDefault(); go("/app"); } }, icon("plus"), t("Cipta majlis percuma")),
-      h("a", { class: "site-login", href: "/app?intent=signin", onclick: (e) => { e.preventDefault(); go("/app?intent=signin"); } }, icon("user"), t("Log masuk"))),
+      h("a", { class: "site-login", href: "/app?intent=signin", onclick: (e) => { e.preventDefault(); go("/app?intent=signin"); } }, icon("user"), t("Log masuk")),
+      h("a", { class: "site-new", href: "/app", onclick: (e) => { e.preventDefault(); go("/app"); } }, icon("plus"), t("Cipta majlis percuma"))),
     burger);
   const line = h("i", { class: "site-prog", "aria-hidden": "true" });
   const head = h("header", { class: `site-head wk-ui wk-market-header${onHome ? " on-home" : ""}` }, bar, line, menu);
@@ -290,7 +291,6 @@ function paySteps({ go }) {
 
 export function pricing(ctx) {
   const { go } = ctx;
-  setPageMeta("Harga: Warkah Kenang", t("Percuma atau Warkah Premium RM{price}, sekali bayar untuk satu majlis. Cuba demo tanpa pendaftaran.", { price: PAID_PLANS[0].priceRM }));
   const header = siteHeader(ctx, "harga");
   const payment = paySteps(ctx);
   const questions = faqList();
@@ -312,6 +312,7 @@ export function pricing(ctx) {
     section("", "", heading(t("Soalan lazim"), t("Sebelum anda mula")), questions),
     footer);
   const marks=[...page.querySelectorAll(".plan-card.featured .plan-price")].flatMap(p=>[roughMark(p.querySelector("s"),{kind:"strike",color:"#8C2A20",padX:2,padY:0,width:1.8}),roughMark(p.querySelector("strong"),{kind:"circle",padX:14,padY:10,width:1.4,delay:350})]);
+  pricingSeo(page, t, PAID_PLANS[0].priceRM);
   page.cleanup = () => { header.cleanup?.(); payment.cleanup?.(); questions.cleanup?.(); footer.cleanup?.(); marks.forEach(fn=>fn()); };
   return page;
 }

@@ -1,10 +1,10 @@
 import { PAID_PLANS } from "../lib/pricing.js";
 import { h, icon } from "../lib/dom.js";
 import { t } from "../lib/i18n.js";
-import { setPageMeta } from "../lib/site.js";
 import { SITE_SLOTS, sitePhoto } from "../lib/site-photos.js";
 import { marketingExperience } from "../lib/marketing-experience.js";
-import { marketingMotion } from "../lib/marketing-motion.js";
+import { scrollMotion } from "../lib/scroll-motion.js";
+import { homeSeo } from "../lib/seo-site.js";
 import { roughMark } from "../lib/rough-notes.js";
 import { classicHow } from "../lib/marketing-how-classic.js";
 import { formatExplorer, coupleBenefits, marketingHeading } from "../lib/marketing-sections.js";
@@ -36,7 +36,6 @@ function privacySection() {
 
 function home(ctx) {
   const { go } = ctx, cleanups = [];
-  setPageMeta("Warkah Kenang: dinding kenangan majlis anda", t("Untuk perkahwinan, hari jadi, rumah terbuka dan majlis korporat. Tetamu hantar gambar, video, ucapan dan nota suara melalui kod QR. Tanpa aplikasi. Mula percuma."));
   /**
    * The headline's photo tiles change, one at a time, to other photos of the site (mobbin.com's hero): the next tile in turn every
    * 1.6 s, the new photo popping in over the old. Pauses while the page is hidden or the hero is off screen; still for reduced motion.
@@ -72,7 +71,8 @@ function home(ctx) {
     const words = t("Setiap majlis, kenangan yang bermakna.").split(" ");
     const tiles = ["cake", "sofa-kiss", "park-standing"];
     const at = new Map([[0, 0], [2, 1], [4, 2]].filter(([i]) => i < words.length - 1));
-    const h1 = h("h1", { class: "cs-hero-title" }, words.flatMap((w, i) => {
+    // the small first line says what this is in the words people search for ("buku tetamu digital"), inside the heading so it counts as one
+    const h1 = h("h1", { class: "cs-hero-title" }, h("span", { class: "cs-hero-kicker" }, t("Buku tetamu digital & dinding kenangan QR")), words.flatMap((w, i) => {
       const word = h("span", { class: "cs-word", style: `--d:${i * 70}ms` }, w);
       const br = i === 1 && words.length > 3 ? [h("br", { class: "cs-br" })] : [];
       if (!at.has(i)) return [word, " ", ...br];
@@ -112,11 +112,27 @@ function home(ctx) {
   }
 
 
+  // the figures, as on Warkah Kad: four big gold numbers on a maroon band straight after the hero, all read from the plans
+  const plan=PAID_PLANS[0];
+  const figures=h("section",{class:"mk-figures",id:"angka","data-sec":"figures","aria-label":t("Warkah Kenang dalam angka")},
+    h("div",{class:"mk-figures-in"},...[["RM0",t("untuk bermula, satu majlis")],[`RM${plan.priceRM}`,t("Premium, sekali bayar")],[String(plan.days),t("hari dinding dibuka selepas majlis")],["0",t("aplikasi untuk dimuat turun tetamu")]]
+      .map(([n,label])=>h("p",{},h("strong",{},n),h("span",{},label)))));
+  // the numbers count up once, the first time the band is on screen, as on Warkah Kad; still for reduced motion
+  {
+    const counters=[...figures.querySelectorAll("strong")].map(el=>{const m=el.textContent.match(/^(\D*)(\d+)$/);return m?{el,prefix:m[1],n:+m[2]}:null;}).filter(Boolean);
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.IntersectionObserver){
+      const paint=x=>counters.forEach(({el,prefix,n})=>{el.textContent=prefix+Math.round(x*n);});
+      paint(0);
+      const io=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)return;io.disconnect();const start=performance.now();
+        const tick=now=>{const x=Math.max(0,Math.min(1,(now-start)/1300));paint(1-(1-x)**3);if(x<1&&figures.isConnected)requestAnimationFrame(tick);};requestAnimationFrame(tick);});
+      io.observe(figures);cleanups.push(()=>io.disconnect());
+    }
+  }
   const heroEl=hero(), how=classicHow(),steps=how.el, experience=marketingExperience(), formats=formatExplorer(), benefits=coupleBenefits(ctx), occasions=everyOccasion();
   cleanups.push(how.cleanup,experience.cleanup,formats.cleanup,benefits.cleanup,occasions.cleanup);
   const pricing=pricingSummary(ctx);pricing.id="pricing";pricing.dataset.sec="pricing";
   const faq=faqList({compact:true});cleanups.push(()=>faq.cleanup?.());
-  const questions=h("section",{class:"wk-ui mk-section mk-faq dwrap",id:"faq","data-sec":"faq"},marketingHeading("Sebelum anda bermula","Soalan lazim"),faq);
+  const questions=h("section",{class:"wk-ui mk-section mk-faq dwrap",id:"faq","data-sec":"faq"},marketingHeading("Soalan lazim","Sebelum anda bermula."),faq);
   const final=h("section",{class:"wk-ui mk-section mk-final dwrap",id:"try","data-sec":"try"},marketingHeading("Cuba sendiri","Kenangan bermula dengan satu imbasan."),
     h("p",{},t("Buka demo sebagai tetamu, atau cipta majlis anda sendiri.")),
     h("div",{class:"mk-final-actions"},h("a",{class:"mk-button mk-primary",href:"/app",onclick:e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();go("/app");}},t("Cipta majlis percuma")),
@@ -138,11 +154,18 @@ function home(ctx) {
   cleanups.push(roughMark(heroEl.querySelector(".hv-priceline b"),{kind:"underline",padX:2,padY:2,width:1.8,delay:900}));
   pricing.querySelectorAll(".plan-card.featured .plan-price").forEach(p=>{cleanups.push(roughMark(p.querySelector("s"),{kind:"strike",color:"#8C2A20",padX:2,padY:0,width:1.8}));cleanups.push(roughMark(p.querySelector("strong"),{kind:"circle",padX:14,padY:10,width:1.4,delay:350}));});
   const header=siteHeader({...ctx,rerender},"home");
-  const order=[["hero",heroEl],["occasions",occasions.el],["how",steps],["experiences",experience.el],["formats",formats.el],["setup",benefits.el],["pricing",pricing],["pdpa",privacySection()],["faq",questions],["try",final]];
-  const revealMotion=marketingMotion();revealMotion.observe(order.filter(([id])=>id!=="hero").map(([,el])=>el));cleanups.push(()=>revealMotion.dispose());
+  const order=[["hero",heroEl],["figures",figures],["occasions",occasions.el],["how",steps],["experiences",experience.el],["formats",formats.el],["setup",benefits.el],["pricing",pricing],["pdpa",privacySection()],["faq",questions],["try",final]];
   const main=h("main",{class:"mk-home-main"},...order.map(([,el])=>el));
   const footer=siteFooter({...ctx,rerender});cleanups.push(()=>footer.cleanup?.());
   const page=h("div",{class:"site-page hv dhome wk-market mk-refresh wk-clean"},header,main,footer);
+  homeSeo(page,t);   // title, description, share card and the data for search engines (src/lib/seo-site.js)
+  // the scroll motion (src/lib/scroll-motion.js, shared with Warkah Kad): headings and panels rise in, rows of cards come in one
+  // after another, the event-type preview drifts a little
+  const stopMotion=scrollMotion(page,{
+    blocks:".mk-section-heading, .dhead, .mk-sample-label, .mk-device-tabs, .mk-demo-link, .mk-format-tabs, .mk-format-panel, .mk-qr-intro, .mk-qr-explorer, .mk-qr-action-row, .mk-qr-host-footer, .home-pricing > h2, .home-pricing > p, .home-pricing > .btn, .privacy-notice, .faq2, .mk-final > p, .mk-final-actions, .mk-occ-controls",
+    groups:".mk-figures-in, .mk-devices, .plan-wrap, .privacy-grid, .mk-qr-host-benefits",
+    drift:".mk-format-preview"
+  });cleanups.push(stopMotion);
   let raf=0,disposed=false;
   const track=()=>{raf=0;let active="hero";for(const[key,el]of order)if(el.getBoundingClientRect().top<innerHeight*.4)active=key;header.setActive?.(active==="experiences"?experience.panel:active);};
   const scroll=()=>{if(!raf)raf=requestAnimationFrame(track);};

@@ -1,3 +1,4 @@
+import { privatePage } from "./lib/seo.js";
 import { policyKind } from "./lib/policy-routes.js";
 import "./style.css";
 import "./styles/redesign.css";
@@ -105,7 +106,9 @@ async function render() {
   const known = knownOwner();
   const cached = ownerFlow && slug !== "demo" && known && ownedEvent(known.weddings, slug) ? known : null;
   const hold = Boolean(cached) && Boolean(app.querySelector(".wk-owner-shell"));
-  if (!hold) app.replaceChildren();
+  // a public page swaps in for what is on screen (perhaps the build's saved copy of it) only once it is ready: no blank moment
+  const isPublic = marketingOn && (path === "/" || slug === "harga" || Boolean(policyKind(path)));
+  if (!hold && !isPublic) app.replaceChildren();
   resetTheme(); // an event page applies its own colours again below
   setEventKind(null); // and its own wording (a birthday says "tuan rumah", not "pengantin"); every other page reads as written
   // The accepted demo redesign (v3) applies to these demo screens only; real events keep their own theme.
@@ -113,15 +116,15 @@ async function render() {
   document.body.dataset.hall = ""; // guest screens that have been restyled turn this on, so they follow the phone's dark setting
   // The clean (Mobbin-style) look for the couple's and Warkah's own working pages: account, studio and the event's owner tools (src/styles/clean-owner.css).
   document.body.toggleAttribute("data-clean-owner", slug === "app" || slug === "studio" || OWNER_SCREENS.includes(screen));
-  document.title = "Warkah Kenang";
+  privatePage("Warkah Kenang");   // until a public page (home, pricing, a policy) says otherwise: guest walls, the account, the studio
   const policy=policyKind(path);
   // The clean look for guest pages (src/styles/clean-guest.css): plain chrome around the couple's moments (envelope, postmark, washing line).
   // Not on the event screen (TV), Warkah's own site pages or the owner tools.
   document.body.toggleAttribute("data-clean-guest", Boolean(slug) && !["app", "studio", "papan", "harga"].includes(slug) && !policy && !OWNER_SCREENS.includes(screen) && screen !== "slideshow");
   document.body.classList.toggle("site", marketingOn && (path === "/" || slug === "harga" || Boolean(policy)));
-  if (marketingOn && path === "/") { const { home } = await import("./screens/home-v2.js"); if (token !== renderToken) return; const homePage = home({ go, rerender: render }); app.append(homePage); current.cleanup = () => homePage.cleanup?.(); return; }
-  if (marketingOn && policy) { const { policyPage } = await import("./screens/legal.js"); if (token !== renderToken) return; const page = policyPage({ go, rerender: render },policy); app.append(page); current.cleanup = () => page.cleanup?.(); return; }
-  if (marketingOn && slug === "harga") { const { pricing } = await import("./screens/marketing.js"); if (token !== renderToken) return; const page = pricing({ go, rerender: render }); app.append(page); current.cleanup = () => page.cleanup?.(); return; }
+  if (marketingOn && path === "/") { const { home } = await import("./screens/home-v2.js"); if (token !== renderToken) return; const homePage = home({ go, rerender: render }); app.replaceChildren(homePage); current.cleanup = () => homePage.cleanup?.(); return; }
+  if (marketingOn && policy) { const { policyPage } = await import("./screens/legal.js"); if (token !== renderToken) return; const page = policyPage({ go, rerender: render },policy); app.replaceChildren(page); current.cleanup = () => page.cleanup?.(); return; }
+  if (marketingOn && slug === "harga") { const { pricing } = await import("./screens/marketing.js"); if (token !== renderToken) return; const page = pricing({ go, rerender: render }); app.replaceChildren(page); current.cleanup = () => page.cleanup?.(); return; }
   if (marketingOn && slug === "w" && screen) { document.body.dataset.hall = "auto"; const { hub } = await import("./screens/hub.js"); if (token !== renderToken) return; const page=hub({ go, slug: screen, rerender: render,mount:fn=>{const previous=current.cleanup;current.cleanup=()=>{previous?.();fn?.();};} });app.append(page); return; }
   if (slug === "papan" && import.meta.env.DEV && new URLSearchParams(location.search).has("foundation")) {
     const { foundation } = await import("./screens/foundation.js");

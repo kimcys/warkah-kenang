@@ -1,3 +1,4 @@
+import { sitePage } from "./routes/site-pages";
 import { marketingSampleRoutes } from "./routes/marketing-samples";
 import { audit } from "./lib/security";
 import { Hono } from "hono";
@@ -64,7 +65,9 @@ export function createApp(overrides: Partial<Deps> = {}) {
   app.route("/site", siteRoutes);
   app.route("/marketing-samples", marketingSampleRoutes);
 
-  app.notFound((c) => c.json({ error: "not_found" }, 404));
+  // The public pages come from the build's saved copies; guest walls and the app are its shell, kept out of search results; an
+  // address with no event is a real 404 (routes/site-pages.ts).
+  app.notFound(sitePage);
   app.onError((err, c) => {
     console.error(err);
     const known = ["email_not_configured", "payment_not_configured"];

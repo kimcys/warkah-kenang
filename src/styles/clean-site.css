@@ -68,7 +68,7 @@ body.site { background: #FFFFFF; }
 .wk-clean.wk-clean.wk-market .site-new { height: 40px; padding: 0 16px; border-radius: var(--cs-r-pill); background: var(--cs-ink); color: #FFFFFF; font: 600 15px var(--cs-font); }
 .wk-clean.wk-clean.wk-market .site-new .ico { display: none; }
 .wk-clean.wk-clean.wk-market .site-new:hover { background: #2E2E2E; color: #FFFFFF; transform: none; }
-.wk-clean.wk-clean.wk-market .site-prog { display: none; }
+.wk-clean.wk-clean.wk-market .site-prog { display: block; height: 2px; background: var(--cs-accent); pointer-events: none; } /* the reading line, as on Warkah Kad */
 .wk-clean.wk-clean.wk-market .site-burger i { background: var(--cs-ink); }
 .wk-clean.wk-clean.wk-market .site-menu { background: #FFFFFF; color: var(--cs-ink); }
 .wk-clean.wk-clean.wk-market .site-menu a { color: var(--cs-ink); font-family: var(--cs-font); }
@@ -80,6 +80,7 @@ body.site { background: #FFFFFF; }
 .wk-clean .cs-hero { padding: clamp(72px, 11vw, 148px) 24px 0; text-align: center; overflow: clip; }
 .wk-clean .cs-hero-copy { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
 .wk-clean .cs-hero-title { margin: 0; font: 650 clamp(2.6rem, 7.2vw, 5.25rem)/1 var(--cs-font); letter-spacing: -.045em; color: var(--cs-ink); text-wrap: balance; }
+.wk-clean .cs-hero-title .cs-hero-kicker { display: block; margin-bottom: 20px; font: 600 15px/1.3 var(--cs-font); letter-spacing: 0; color: var(--cs-muted); }
 .wk-clean .cs-word { display: inline-block; }
 .wk-clean .cs-tile { display: inline-block; width: .82em; height: .82em; margin: 0 .04em; vertical-align: -.08em; border-radius: .2em; overflow: hidden; background: var(--cs-soft); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 8px 20px -10px rgba(0, 0, 0, .35); transform: rotate(-4deg); }
 .wk-clean .cs-tile:nth-of-type(2n) { transform: rotate(5deg); }
@@ -328,7 +329,7 @@ html[data-reduce-motion] .wk-clean .cs-hero :is(.cs-word, .cs-tile, .cs-hero-lea
 /* every page leaves the same room between its last section and the footer */
 .wk-clean.wk-clean.wk-market .site-sec:has(+ .site-foot) { padding-bottom: clamp(72px, 9vw, 120px); }
 /* policy pages: the text column starts on the header's left edge; quiet grey divider and links */
-.wk-clean.wk-clean.wk-market .legal-wrap { width: calc(100% - 48px); max-width: var(--cs-wrap); margin-inline: auto; padding-inline: 0; box-sizing: border-box; }
+.wk-clean.wk-clean.wk-market .legal-wrap { width: calc(100% - 48px); max-width: 720px; margin-inline: auto; padding-inline: 0; box-sizing: border-box; }
 .wk-clean.wk-clean.wk-market .legal-other { border-top-color: var(--cs-line); }
 .wk-clean.wk-clean.wk-market .legal-other a { color: var(--cs-ink); text-decoration-color: #C8C8C8; text-underline-offset: 3px; }
 /* the BM | EN switch looks the same on every site page: a grey track, the chosen language in black */
@@ -456,3 +457,19 @@ html[data-reduce-motion] .wk-clean .cs-hero :is(.cs-word, .cs-tile, .cs-hero-lea
 .wk-clean.wk-clean.wk-market .legal-tabs a:hover { background: #E8E8E8; }
 .wk-clean.wk-clean.wk-market .legal-tabs a[aria-current="page"] { background: var(--cs-ink); color: #FFFFFF; }
 .wk-clean.wk-clean.wk-market .site-foot .foot-grid .wk-contact-place { margin: 0; color: var(--cs-muted); font: 500 .9375rem/1.5 var(--cs-font); } /* the address row, with its pin, sits in line with WhatsApp and e-mel */
+
+/* the figures, as on Warkah Kad: four numbers between two thin lines, straight after the hero, all read from the plans */
+.wk-clean.wk-clean.wk-market .mk-figures { width: calc(100% - 48px); max-width: var(--cs-wrap); margin: clamp(72px, 9vw, 120px) auto 0; font-family: var(--cs-font); }
+.wk-clean.wk-clean.wk-market .mk-figures-in { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--cs-line); border-bottom: 1px solid var(--cs-line); }
+.wk-clean.wk-clean.wk-market .mk-figures p { display: grid; gap: 4px; align-content: start; margin: 0; padding: 28px 24px; border-left: 1px solid var(--cs-line); }
+.wk-clean.wk-clean.wk-market .mk-figures p:first-child { border-left: 0; padding-left: 0; }
+.wk-clean.wk-clean.wk-market .mk-figures strong { color: var(--cs-ink); font: 650 clamp(2rem, 3.6vw, 2.75rem)/1 var(--cs-font); letter-spacing: -.045em; }
+.wk-clean.wk-clean.wk-market .mk-figures span { color: var(--cs-muted); font: 450 .875rem/1.45 var(--cs-font); }
+@media (max-width: 899px) {
+  .wk-clean.wk-clean.wk-market .mk-figures-in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wk-clean.wk-clean.wk-market .mk-figures p:nth-child(3) { border-left: 0; padding-left: 0; }
+  .wk-clean.wk-clean.wk-market .mk-figures p:nth-child(n+3) { border-top: 1px solid var(--cs-line); }
+}
+@media (max-width: 599px) { .wk-clean.wk-clean.wk-market .mk-figures p { padding: 20px 12px; } }
+.wk-clean.wk-clean.wk-market .legal-toc ol { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 20px; } /* contents in two columns, as on Warkah Kad */
+.wk-clean.wk-clean.wk-market .site-sec .site-wrap.legal-wrap { max-width: 720px; } /* the policy pages read in a 720 px column, as on Warkah Kad; outranks the section width above */

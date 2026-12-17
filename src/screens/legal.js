@@ -5,13 +5,13 @@ import { LEGAL, LEGAL_UPDATED_LABEL } from '../lib/legal-content.js';
 import { POLICY_ROUTES } from '../lib/policy-routes.js';
 import { socialLinks } from '../lib/social-links.js';
 import BUSINESS from '../../shared/business.json';
-import { setPageMeta } from '../lib/site.js';
+import { policySeo } from '../lib/seo-site.js';
 import { siteFooter, siteHeader } from './marketing.js';
 
 // Four public policies share the existing BM/EN header, paper layout and footer.
 export function policyPage(ctx,kind){
  const lang=getLang()==='en'?'en':'ms',doc=LEGAL[kind][lang];
- setPageMeta(`${doc.title}: Warkah Kenang`,doc.intro.slice(0,160));
+ policySeo(POLICY_ROUTES[kind],doc.title,doc.intro);
  const labels={privacy:t('Notis Privasi'),terms:t('Terma & Syarat'),refund:t('Polisi Bayaran Balik'),contact:t('Hubungi kami')};
  const icons=['user','photo','check','eye','share','link','clock','lock','edit','heart','undo'];
  const header=siteHeader(ctx,kind);

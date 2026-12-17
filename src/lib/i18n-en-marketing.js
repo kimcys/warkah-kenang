@@ -138,6 +138,11 @@ export default {
   "Suit + dress": "Suit + dress",
   "Foto contoh majlis Cina dan India akan ditambah apabila tersedia. Anda boleh menggunakan ciri Warkah yang sama sekarang.": "Chinese and Indian wedding photos will be added when available. You can use the same Warkah features now.",
   "Sebelum anda bermula": "Before you begin",
+  "Sebelum anda bermula.": "Before you begin.",
+  "Buku tetamu digital & dinding kenangan QR": "Digital guestbook & QR memory wall",
+  "Buku Tetamu Digital & Dinding Kenangan QR · Warkah Kenang": "Digital Guestbook & QR Memory Wall · Warkah Kenang",
+  "Buku tetamu digital untuk majlis kahwin dan acara: tetamu imbas kod QR, hantar gambar, video, ucapan dan nota suara tanpa aplikasi. Mula percuma.": "A digital guestbook for weddings and events: guests scan a QR code and send photos, videos, wishes and voice notes, no app. Start free.",
+  "Harga Buku Tetamu Digital · Warkah Kenang": "Digital Guestbook Pricing · Warkah Kenang",
   "Cuba sendiri": "Try it yourself",
   "Kenangan bermula dengan satu imbasan.": "Memories start with one scan.",
   "Buka demo sebagai tetamu, atau cipta majlis anda sendiri.": "Try the demo as a guest, or create your own event.",
@@ -229,6 +234,11 @@ export default {
   "Contoh dinding kenangan": "A sample memory wall",
   "Semoga bahagia hingga ke Jannah. Terima kasih kerana menjemput kami.": "Wishing you a lifetime of happiness. Thank you for having us.",
   "Tahniah! Majlis paling indah tahun ini.": "Congratulations! The loveliest wedding this year.",
+  "Warkah Kenang dalam angka": "Warkah Kenang in numbers",
+  "untuk bermula, satu majlis": "to start, one event",
+  "Premium, sekali bayar": "Premium, one-off payment",
+  "hari dinding dibuka selepas majlis": "days the wall stays open after the event",
+  "aplikasi untuk dimuat turun tetamu": "apps for guests to download",
   "Terma & Polisi": "Terms & Policy",
   "Log Masuk": "Sign in"
 };

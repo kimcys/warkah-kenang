@@ -13,7 +13,7 @@
     "deploy:rules": "firebase deploy --only firestore:rules --project warkah-kad",
     "sync:expiry": "node scripts/sync-expiry.mjs",
     "deploy:worker": "npm run sync:expiry && cd workers/media && npx wrangler deploy",
-    "build:edge": "VITE_API=1 vite build",
+    "build:edge": "VITE_API=1 vite build && node scripts/prerender.mjs / /harga /privasi /terma /terma/bayaran-balik /help",
     "dev:edge": "npm run build:edge && npm --prefix api run dev",
     "deploy:edge": "npm run build:edge && npm --prefix api run deploy",
     "dev:chip": "node scripts/dev-chip.mjs"
@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "autoprefixer": "10.6.2",
+    "playwright": "^1.66.0",
     "postcss": "8.5.32",
     "tailwindcss": "3.4.17",
     "vite": "^7.0.0"
