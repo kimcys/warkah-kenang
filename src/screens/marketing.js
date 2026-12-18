@@ -103,7 +103,7 @@ export function siteFooter({ go, rerender }) {
         h("p", {}, t("Setiap jemputan, satu kenangan.")),socialLinks()),
       // Four columns, as on Warkah Kad: the brand, the site, the policies, and how to reach us
       h("nav", { "aria-label": t("Laman") }, h("strong", {}, t("Laman")),
-        link(go, "/", t("Utama")), link(go, "/harga", t("Harga")), h("a", { href: "/demo?welcome", target: "_blank", rel: "noopener" }, t("Cuba demo"), " ↗"), link(go, "/app?intent=signin", t("Log Masuk"))),
+        link(go, "/", t("Utama")), link(go, "/harga", t("Harga")), link(go, "/panduan", t("Panduan & alat")), h("a", { href: "/demo?welcome", target: "_blank", rel: "noopener" }, t("Cuba demo"), " ↗"), link(go, "/app?intent=signin", t("Log Masuk"))),
       h("nav", { "aria-label": t("Terma & Polisi") }, h("strong", {}, t("Terma & Polisi")),
         link(go, POLICY_ROUTES.privacy, t("Notis Privasi")), link(go, POLICY_ROUTES.terms, t("Terma & Syarat")), link(go, POLICY_ROUTES.refund, t("Polisi Bayaran Balik"))),
       h("div", {}, h("strong", {}, t("Hubungi kami")),

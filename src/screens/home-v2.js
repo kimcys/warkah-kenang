@@ -1,7 +1,7 @@
 import { PAID_PLANS } from "../lib/pricing.js";
 import { h, icon } from "../lib/dom.js";
 import { t } from "../lib/i18n.js";
-import { SITE_SLOTS, sitePhoto } from "../lib/site-photos.js";
+import { sitePhoto } from "../lib/site-photos.js";
 import { marketingExperience } from "../lib/marketing-experience.js";
 import { scrollMotion } from "../lib/scroll-motion.js";
 import { homeSeo } from "../lib/seo-site.js";
@@ -10,6 +10,26 @@ import { classicHow } from "../lib/marketing-how-classic.js";
 import { formatExplorer, coupleBenefits, marketingHeading } from "../lib/marketing-sections.js";
 import { everyOccasion } from "../lib/marketing-occasions.js";
 import { siteHeader, siteFooter, pricingSummary, faqList } from "./marketing.js";
+import "../styles/guides.css";
+import "../styles/hero-art.css";
+import { heroArt } from "../lib/hero-art.js";
+
+// The hero's pictures (option C): seven objects around the headline and Dovi flying in, placed for a 1440 px wide window and, for
+// smaller screens, two above the headline and three under the buttons (src/lib/hero-art.js, shared with Warkah Kad).
+const HERO_ART = {
+  items: [
+    { src: "/brand/hero/qr-stand.webp", wide: [5, 9, 210, -8], narrow: [5, "top", 4, 66] },
+    { src: "/brand/hero/faq-bubble.webp", wide: [20, 7, 140, 6], narrow: [78, "top", 10, 60] },
+    { src: "/brand/hero/guestbook.webp", wide: [80, 8, 210, 7] },
+    { src: "/brand/hero/envelope.webp", wide: [85, 38, 160, 5], narrow: [60, "bottom", 26, 70] },
+    { src: "/brand/hero/polaroids.webp", wide: [3, 50, 200, 8], narrow: [4, "bottom", 30, 84] },
+    { src: "/brand/hero/camera.webp", wide: [17, 79, 170, -4] },
+    { src: "/brand/hero/lock.webp", wide: [57, 80, 140, -6] }
+  ],
+  dovi: { still: "/brand/mascot/dovi-terbang.webp", moving: "/brand/mascot/dovi-terbang-anim.webp", wide: [75, 60, 290], narrow: [27, "bottom", 0, 128] }
+};
+import { guidesTeaser } from "../lib/guides-kit.js";
+import { GUIDES, HOME_GUIDES, MASCOT } from "../lib/guides-content.js";
 
 const COUPLE = "Aiman & Alyana";
 const photo = slot => sitePhoto(slot)?.src || "";
@@ -36,52 +56,17 @@ function privacySection() {
 
 function home(ctx) {
   const { go } = ctx, cleanups = [];
-  /**
-   * The headline's photo tiles change, one at a time, to other photos of the site (mobbin.com's hero): the next tile in turn every
-   * 1.6 s, the new photo popping in over the old. Pauses while the page is hidden or the hero is off screen; still for reduced motion.
-   */
-  function rotateTiles(els, shown) {
-    if (!els.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const pool = SITE_SLOTS.filter((s) => !shown.includes(s) && sitePhoto(s));
-    if (!pool.length) return;
-    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    const now = shown.slice(0, els.length);
-    let turn = 0, next = 0, visible = true;
-    const io = "IntersectionObserver" in window ? new IntersectionObserver(([e]) => { visible = e.isIntersecting; }) : null;
-    io?.observe(els[0]);
-    const timer = setInterval(() => {
-      if (!els[0].isConnected) { clearInterval(timer); io?.disconnect(); return; }
-      if (document.hidden || !visible) return;
-      const k = turn % els.length, el = els[k];
-      const slot = pool[next % pool.length];
-      pool[next % pool.length] = now[k]; now[k] = slot;
-      turn++; next++;
-      const ph = sitePhoto(slot);
-      const img = h("img", { src: ph.src, srcset: ph.srcset, sizes: "80px", alt: "", draggable: "false", class: "cs-tile-in" });
-      const old = el.querySelector("img");
-      const show = () => { el.append(img); el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); setTimeout(() => { old?.remove(); img.classList.remove("cs-tile-in"); }, 520); };
-      if (img.complete) show(); else { img.addEventListener("load", show, { once: true }); img.addEventListener("error", () => img.remove(), { once: true }); }
-    }, 1600);
-    cleanups.push(() => { clearInterval(timer); io?.disconnect(); });
-  }
-
   // ================= the hero: centred type with photo "icons" in the line, then a window onto a real wall =================
   function hero() {
-    // Photo tiles sit between words, the way an app icon sits in a sentence. They go after words 1, 3 and 5 (fewer on short translations).
+    // the headline in two lines; the pictures around it are option C's floating objects and Dovi (HERO_ART, src/lib/hero-art.js)
     const words = t("Setiap majlis, kenangan yang bermakna.").split(" ");
-    const tiles = ["cake", "sofa-kiss", "park-standing"];
-    const at = new Map([[0, 0], [2, 1], [4, 2]].filter(([i]) => i < words.length - 1));
+    const breakAfter = Math.ceil(words.length / 2) - 1;
     // the small first line says what this is in the words people search for ("buku tetamu digital"), inside the heading so it counts as one
-    const h1 = h("h1", { class: "cs-hero-title" }, h("span", { class: "cs-hero-kicker" }, t("Buku tetamu digital & dinding kenangan QR")), words.flatMap((w, i) => {
-      const word = h("span", { class: "cs-word", style: `--d:${i * 70}ms` }, w);
-      const br = i === 1 && words.length > 3 ? [h("br", { class: "cs-br" })] : [];
-      if (!at.has(i)) return [word, " ", ...br];
-      const ph = sitePhoto(tiles[at.get(i)]);
-      return [word, " ", h("span", { class: "cs-tile", style: `--d:${i * 70 + 120}ms`, "aria-hidden": "true" }, h("img", { src: ph?.src, srcset: ph?.srcset, sizes: "80px", alt: "", loading: "eager", draggable: "false" })), " "];
-    }));
-    rotateTiles([...h1.querySelectorAll(".cs-tile")], tiles);
+    const h1 = h("h1", { class: "cs-hero-title" }, h("span", { class: "cs-hero-kicker" }, t("Buku tetamu digital & dinding kenangan QR")), words.flatMap((w, i) =>
+      [h("span", { class: "cs-word", style: `--d:${i * 70}ms` }, w), " ", ...(i === breakAfter && words.length > 3 ? [h("br", { class: "cs-br" })] : [])]));
     const nav = (href) => (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go(href); };
-    const copy = h("div", { class: "cs-hero-copy" }, h1,
+    const art = heroArt(HERO_ART); cleanups.push(art.cleanup);
+    const copy = h("div", { class: "cs-hero-copy ha-host" }, art, h1,
       h("p", { class: "cs-hero-lead" }, t("Untuk perkahwinan, hari jadi, rumah terbuka, majlis korporat dan banyak lagi. Tetamu imbas QR dan kongsi gambar, video, ucapan atau nota suara, semuanya di satu tempat.")),
       h("div", { class: "cs-hero-cta" },
         h("a", { class: "cs-btn cs-btn-primary", href: "/app", onclick: nav("/app") }, t("Cipta majlis percuma")),
@@ -154,7 +139,7 @@ function home(ctx) {
   cleanups.push(roughMark(heroEl.querySelector(".hv-priceline b"),{kind:"underline",padX:2,padY:2,width:1.8,delay:900}));
   pricing.querySelectorAll(".plan-card.featured .plan-price").forEach(p=>{cleanups.push(roughMark(p.querySelector("s"),{kind:"strike",color:"#8C2A20",padX:2,padY:0,width:1.8}));cleanups.push(roughMark(p.querySelector("strong"),{kind:"circle",padX:14,padY:10,width:1.4,delay:350}));});
   const header=siteHeader({...ctx,rerender},"home");
-  const order=[["hero",heroEl],["figures",figures],["occasions",occasions.el],["how",steps],["experiences",experience.el],["formats",formats.el],["setup",benefits.el],["pricing",pricing],["pdpa",privacySection()],["faq",questions],["try",final]];
+  const order=[["hero",heroEl],["figures",figures],["occasions",occasions.el],["how",steps],["experiences",experience.el],["formats",formats.el],["setup",benefits.el],["pricing",pricing],["pdpa",privacySection()],["panduan",guidesTeaser({go:ctx.go,items:HOME_GUIDES.map(slug=>GUIDES.find(g=>g.slug===slug)),mascot:MASCOT,sectionClass:"wk-ui mk-section dwrap"})],["faq",questions],["try",final]];
   const main=h("main",{class:"mk-home-main"},...order.map(([,el])=>el));
   const footer=siteFooter({...ctx,rerender});cleanups.push(()=>footer.cleanup?.());
   const page=h("div",{class:"site-page hv dhome wk-market mk-refresh wk-clean"},header,main,footer);
@@ -162,8 +147,8 @@ function home(ctx) {
   // the scroll motion (src/lib/scroll-motion.js, shared with Warkah Kad): headings and panels rise in, rows of cards come in one
   // after another, the event-type preview drifts a little
   const stopMotion=scrollMotion(page,{
-    blocks:".mk-section-heading, .dhead, .mk-sample-label, .mk-device-tabs, .mk-demo-link, .mk-format-tabs, .mk-format-panel, .mk-qr-intro, .mk-qr-explorer, .mk-qr-action-row, .mk-qr-host-footer, .home-pricing > h2, .home-pricing > p, .home-pricing > .btn, .privacy-notice, .faq2, .mk-final > p, .mk-final-actions, .mk-occ-controls",
-    groups:".mk-figures-in, .mk-devices, .plan-wrap, .privacy-grid, .mk-qr-host-benefits",
+    blocks:".mk-section-heading, .dhead, .mk-sample-label, .mk-device-tabs, .mk-demo-link, .mk-format-tabs, .mk-format-panel, .mk-qr-intro, .mk-qr-explorer, .mk-qr-action-row, .mk-qr-host-footer, .home-pricing > h2, .home-pricing > p, .home-pricing > .btn, .privacy-notice, .gd-teaser-head, .gd-all, .faq2, .mk-final > p, .mk-final-actions, .mk-occ-controls",
+    groups:".mk-figures-in, .mk-devices, .plan-wrap, .privacy-grid, .mk-qr-host-benefits, .gd-grid",
     drift:".mk-format-preview"
   });cleanups.push(stopMotion);
   let raf=0,disposed=false;

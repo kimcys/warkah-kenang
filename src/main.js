@@ -32,7 +32,7 @@ import { marketingOn } from "./lib/site.js";
 import { ownedEvent } from "./lib/dashboard-navigation.js";
 import { currentDemoVariant, demoPath, rememberDemoVariant } from "./lib/demo-context.js";
 
-// Routes: /<slug>  /<slug>/create  /wall  /admin  /slideshow  /standee  /keepsake  /report  /quiz     /join (event code)     /app (the couple's account, new API only)     /studio (Warkah admin)     ("/" is the public home page and /harga the pricing page where the new API is on, /demo the demo; otherwise "/" opens the demo)
+// Routes: /<slug>  /<slug>/create  /wall  /admin  /slideshow  /standee  /keepsake  /report  /quiz     /join (event code)     /app (the couple's account, new API only)     /studio (Warkah admin)     ("/" is the public home page, /panduan the guides and tools, and /harga the pricing page where the new API is on, /demo the demo; otherwise "/" opens the demo)
 // Screens most guests never open are loaded only when asked for, so the pages guests do open start sooner.
 const LATER = {
   admin: () => import("./screens/admin.js").then((m) => m.admin), slideshow: () => import("./screens/slideshow.js").then((m) => m.slideshow),
@@ -46,7 +46,7 @@ let leaveRequest = null;
 // Between the guest's own pages (the event page, the camera, the wall, the quiz) the old page cross-fades into the new one (the View
 // Transitions API where the browser has it; otherwise, and with reduced motion, an instant swap). The couple's and staff's pages stay instant.
 const GUEST_SCREENS = new Set(["", "create", "wall", "quiz"]);
-const guestPath = (p) => { const [slug = "", screen = ""] = new URL(p, location.origin).pathname.split("/").filter(Boolean); return slug && !["app", "w", "join", "studio", "papan", "harga", "privasi", "terma"].includes(slug) && GUEST_SCREENS.has(screen) ? slug : null; };
+const guestPath = (p) => { const [slug = "", screen = ""] = new URL(p, location.origin).pathname.split("/").filter(Boolean); return slug && !["app", "w", "join", "studio", "papan", "harga", "privasi", "terma", "panduan"].includes(slug) && GUEST_SCREENS.has(screen) ? slug : null; };
 export function go(path) {
   path = demoPath(path);
   const swap = () => { history.pushState({}, "", path); return render(); };
@@ -107,7 +107,7 @@ async function render() {
   const cached = ownerFlow && slug !== "demo" && known && ownedEvent(known.weddings, slug) ? known : null;
   const hold = Boolean(cached) && Boolean(app.querySelector(".wk-owner-shell"));
   // a public page swaps in for what is on screen (perhaps the build's saved copy of it) only once it is ready: no blank moment
-  const isPublic = marketingOn && (path === "/" || slug === "harga" || Boolean(policyKind(path)));
+  const isPublic = marketingOn && (path === "/" || slug === "harga" || slug === "panduan" || Boolean(policyKind(path)));
   if (!hold && !isPublic) app.replaceChildren();
   resetTheme(); // an event page applies its own colours again below
   setEventKind(null); // and its own wording (a birthday says "tuan rumah", not "pengantin"); every other page reads as written
@@ -120,11 +120,12 @@ async function render() {
   const policy=policyKind(path);
   // The clean look for guest pages (src/styles/clean-guest.css): plain chrome around the couple's moments (envelope, postmark, washing line).
   // Not on the event screen (TV), Warkah's own site pages or the owner tools.
-  document.body.toggleAttribute("data-clean-guest", Boolean(slug) && !["app", "studio", "papan", "harga"].includes(slug) && !policy && !OWNER_SCREENS.includes(screen) && screen !== "slideshow");
-  document.body.classList.toggle("site", marketingOn && (path === "/" || slug === "harga" || Boolean(policy)));
+  document.body.toggleAttribute("data-clean-guest", Boolean(slug) && !["app", "studio", "papan", "harga", "panduan"].includes(slug) && !policy && !OWNER_SCREENS.includes(screen) && screen !== "slideshow");
+  document.body.classList.toggle("site", marketingOn && (path === "/" || slug === "harga" || slug === "panduan" || Boolean(policy)));
   if (marketingOn && path === "/") { const { home } = await import("./screens/home-v2.js"); if (token !== renderToken) return; const homePage = home({ go, rerender: render }); app.replaceChildren(homePage); current.cleanup = () => homePage.cleanup?.(); return; }
   if (marketingOn && policy) { const { policyPage } = await import("./screens/legal.js"); if (token !== renderToken) return; const page = policyPage({ go, rerender: render },policy); app.replaceChildren(page); current.cleanup = () => page.cleanup?.(); return; }
   if (marketingOn && slug === "harga") { const { pricing } = await import("./screens/marketing.js"); if (token !== renderToken) return; const page = pricing({ go, rerender: render }); app.replaceChildren(page); current.cleanup = () => page.cleanup?.(); return; }
+  if (marketingOn && slug === "panduan") { const { guidesPage } = await import("./screens/guides.js"); if (token !== renderToken) return; const page = guidesPage({ go, rerender: render }, screen); if (page) { app.replaceChildren(page); current.cleanup = () => page.cleanup?.(); scrollTo(0, 0); return; } app.replaceChildren(statusPage({ kind: "notfound", slug: path, go, rerender: render })); return; }
   if (marketingOn && slug === "w" && screen) { document.body.dataset.hall = "auto"; const { hub } = await import("./screens/hub.js"); if (token !== renderToken) return; const page=hub({ go, slug: screen, rerender: render,mount:fn=>{const previous=current.cleanup;current.cleanup=()=>{previous?.();fn?.();};} });app.append(page); return; }
   if (slug === "papan" && import.meta.env.DEV && new URLSearchParams(location.search).has("foundation")) {
     const { foundation } = await import("./screens/foundation.js");

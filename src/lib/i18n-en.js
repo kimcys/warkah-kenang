@@ -738,6 +738,7 @@ const BASE = {
   "Setiap jemputan, satu kenangan.": "Every invitation, one memory.",
   "Laman": "Pages",
   "Utama": "Home",
+  "Panduan & alat": "Guides & tools",
   "Contoh dinding": "Example wall",
   "Log masuk tuan rumah": "Host sign-in",
   "Saya tetamu: masukkan kod": "I'm a guest: enter a code",

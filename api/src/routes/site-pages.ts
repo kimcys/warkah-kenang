@@ -15,10 +15,16 @@ export const PRERENDERED: Record<string, string> = {
   "/privasi": "/_pre/privasi",
   "/terma": "/_pre/terma",
   "/terma/bayaran-balik": "/_pre/terma/bayaran-balik",
-  "/help": "/_pre/help"
+  "/help": "/_pre/help",
+  // Panduan & alat (src/lib/guides-content.js)
+  "/panduan": "/_pre/panduan",
+  "/panduan/idea-ucapan-tetamu": "/_pre/panduan/idea-ucapan-tetamu",
+  "/panduan/kumpul-gambar-tetamu": "/_pre/panduan/kumpul-gambar-tetamu",
+  "/panduan/letak-kod-qr-majlis": "/_pre/panduan/letak-kod-qr-majlis",
+  "/panduan/ucapan-perkahwinan": "/_pre/panduan/ucapan-perkahwinan"
 };
 // first path segments that are the app's own pages, never an event (the rest of RESERVED_SLUGS has no page and is a 404)
-const APP_PATHS = new Set(["app", "studio", "join", "papan", "w", "demo"]);
+const APP_PATHS = new Set(["app", "studio", "join", "papan", "w", "demo", "panduan"]);
 const SERVER_PATHS = ["/api/", "/media/", "/site/", "/marketing-samples/"];
 
 const withRobots = (res: Response, status = res.status) => {

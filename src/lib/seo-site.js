@@ -50,3 +50,25 @@ export function policySeo(path, title, intro) {
   seo(SITE, { path, title: `${title} · Warkah Kenang`, description: short(intro), data: [ORG, WEBSITE,
     { "@type": "WebPage", "@id": SITE.origin + path, url: SITE.origin + path, name: title, inLanguage: "ms-MY", isPartOf: { "@id": WEBSITE["@id"] } }] });
 }
+
+const crumbs = (...items) => ({ "@type": "BreadcrumbList", itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE.origin + path })) });
+
+/** /panduan: the list of guides and tools. */
+export function guidesIndexSeo(guides) {
+  const path = "/panduan";
+  seo(SITE, { path, title: "Panduan & Alat Buku Tetamu Digital · Warkah Kenang",
+    description: "Alat percuma dan panduan ringkas untuk majlis: idea ucapan tetamu, cara kumpul gambar tetamu, di mana letak kod QR dan 30 ucapan perkahwinan.",
+    data: [ORG, WEBSITE, { "@type": "CollectionPage", "@id": SITE.origin + path, url: SITE.origin + path, name: "Panduan & alat", inLanguage: "ms-MY", isPartOf: { "@id": WEBSITE["@id"] },
+      hasPart: guides.map((g) => ({ "@type": g.tool ? "WebPage" : "Article", name: g.ms.title, url: `${SITE.origin}${path}/${g.slug}` })) },
+      crumbs(["Warkah Kenang", "/"], ["Panduan & alat", path])] });
+}
+
+/** One guide or tool under /panduan; `d` is its text in the language on screen. */
+export function guideSeo(item, d) {
+  const path = `/panduan/${item.slug}`, url = SITE.origin + path;
+  const page = item.tool
+    ? { "@type": "WebPage", "@id": url, url, name: d.title, description: d.description, inLanguage: "ms-MY", isPartOf: { "@id": WEBSITE["@id"] } }
+    : { "@type": "Article", "@id": url, url, headline: d.title, description: d.description, inLanguage: "ms-MY", image: new URL(item.pic, SITE.origin).href,
+      author: { "@id": ORG["@id"] }, publisher: { "@id": ORG["@id"] }, mainEntityOfPage: url, isPartOf: { "@id": WEBSITE["@id"] } };
+  seo(SITE, { path, title: `${d.title} · Warkah Kenang`, description: d.description, data: [ORG, WEBSITE, page, crumbs(["Warkah Kenang", "/"], ["Panduan & alat", "/panduan"], [d.title, path])] });
+}

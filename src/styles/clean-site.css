@@ -78,32 +78,25 @@ body.site { background: #FFFFFF; }
 
 /* ---------- 1. hero: centred, photo tiles in the line, a window onto a wall ---------- */
 .wk-clean .cs-hero { padding: clamp(72px, 11vw, 148px) 24px 0; text-align: center; overflow: clip; }
+.wk-clean .cs-hero .ha-host { --ha-top: clamp(72px, 11vw, 148px); }
 .wk-clean .cs-hero-copy { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
 .wk-clean .cs-hero-title { margin: 0; font: 650 clamp(2.6rem, 7.2vw, 5.25rem)/1 var(--cs-font); letter-spacing: -.045em; color: var(--cs-ink); text-wrap: balance; }
 .wk-clean .cs-hero-title .cs-hero-kicker { display: block; margin-bottom: 20px; font: 600 15px/1.3 var(--cs-font); letter-spacing: 0; color: var(--cs-muted); }
 .wk-clean .cs-word { display: inline-block; }
-.wk-clean .cs-tile { display: inline-block; width: .82em; height: .82em; margin: 0 .04em; vertical-align: -.08em; border-radius: .2em; overflow: hidden; background: var(--cs-soft); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 8px 20px -10px rgba(0, 0, 0, .35); transform: rotate(-4deg); }
-.wk-clean .cs-tile:nth-of-type(2n) { transform: rotate(5deg); }
-.wk-clean .cs-tile { position: relative; }
-.wk-clean .cs-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 /* the change (mobbin.com's hero): the new photo pops in over the old one, the tile gives a small bounce */
-.wk-clean .cs-tile img.cs-tile-in { animation: cs-tile-in 480ms cubic-bezier(.2, .9, .3, 1.25) both; }
-.wk-clean .cs-tile.pop { animation: cs-tile-pop 520ms cubic-bezier(.2, .9, .3, 1.2); }
-@keyframes cs-tile-in { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: none; } }
-@keyframes cs-tile-pop { 40% { scale: .9; } 100% { scale: 1; } }
 .wk-clean .cs-hero-lead { margin: 28px 0 0; max-width: 36rem; font: 440 clamp(1.05rem, 1.6vw, 1.25rem)/1.4 var(--cs-font); color: var(--cs-muted); text-wrap: pretty; }
 .wk-clean .cs-hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 40px; }
 .wk-clean .cs-hero-note { margin: 20px 0 0; font: 500 .875rem/1.5 var(--cs-font); color: var(--cs-muted); }
 .wk-clean .cs-hero-note a { color: var(--cs-ink-2); text-decoration: underline; text-decoration-color: #CFCFCF; text-underline-offset: 3px; }
 .wk-clean .cs-hero-note a:hover { text-decoration-color: currentColor; }
 /* entry: the words rise in turn, the tiles pop after them */
-.wk-clean .cs-hero .cs-word, .wk-clean .cs-hero .cs-tile { opacity: 0; translate: 0 .25em; transition: opacity 600ms var(--cs-ease) var(--d, 0ms), translate 700ms var(--cs-ease) var(--d, 0ms); }
-.wk-clean .cs-hero.in .cs-word, .wk-clean .cs-hero.in .cs-tile { opacity: 1; translate: 0 0; }
+.wk-clean .cs-hero .cs-word { opacity: 0; translate: 0 .25em; transition: opacity 600ms var(--cs-ease) var(--d, 0ms), translate 700ms var(--cs-ease) var(--d, 0ms); }
+.wk-clean .cs-hero.in .cs-word { opacity: 1; translate: 0 0; }
 .wk-clean .cs-hero :is(.cs-hero-lead, .cs-hero-cta, .cs-hero-note, .cs-window-wrap) { opacity: 0; translate: 0 16px; transition: opacity 700ms var(--cs-ease) 420ms, translate 800ms var(--cs-ease) 420ms; }
 .wk-clean .cs-hero.in :is(.cs-hero-lead, .cs-hero-cta, .cs-hero-note, .cs-window-wrap) { opacity: 1; translate: 0 0; }
 .wk-clean .cs-hero.in .cs-window-wrap { transition-delay: 600ms; }
-@media (prefers-reduced-motion: reduce) { .wk-clean .cs-hero :is(.cs-word, .cs-tile, .cs-hero-lead, .cs-hero-cta, .cs-hero-note, .cs-window-wrap) { opacity: 1; translate: none; transition: none; } }
-html[data-reduce-motion] .wk-clean .cs-hero :is(.cs-word, .cs-tile, .cs-hero-lead, .cs-hero-cta, .cs-hero-note, .cs-window-wrap) { opacity: 1; translate: none; transition: none; }
+@media (prefers-reduced-motion: reduce) { .wk-clean .cs-hero :is(.cs-word, .cs-hero-lead, .cs-hero-cta, .cs-hero-note, .cs-window-wrap) { opacity: 1; translate: none; transition: none; } }
+html[data-reduce-motion] .wk-clean .cs-hero :is(.cs-word, .cs-hero-lead, .cs-hero-cta, .cs-hero-note, .cs-window-wrap) { opacity: 1; translate: none; transition: none; }
 
 .wk-clean .cs-window-wrap { position: relative; max-width: calc(var(--cs-wrap) + 80px); margin: clamp(56px, 8vw, 96px) auto 0; padding: 40px 40px 0; border-radius: 32px 32px 0 0; background: linear-gradient(#F6F6F6, #FFFFFF 92%); }
 .wk-clean .cs-window { position: relative; height: clamp(420px, 52vw, 600px); overflow: hidden; border-radius: 20px 20px 0 0; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(0, 0, 0, .05), 0 24px 60px -30px rgba(0, 0, 0, .28); text-align: left; }

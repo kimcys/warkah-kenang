@@ -13,7 +13,7 @@
     "deploy:rules": "firebase deploy --only firestore:rules --project warkah-kad",
     "sync:expiry": "node scripts/sync-expiry.mjs",
     "deploy:worker": "npm run sync:expiry && cd workers/media && npx wrangler deploy",
-    "build:edge": "VITE_API=1 vite build && node scripts/prerender.mjs / /harga /privasi /terma /terma/bayaran-balik /help",
+    "build:edge": "VITE_API=1 vite build && node scripts/prerender.mjs / /harga /privasi /terma /terma/bayaran-balik /help /panduan /panduan/idea-ucapan-tetamu /panduan/kumpul-gambar-tetamu /panduan/letak-kod-qr-majlis /panduan/ucapan-perkahwinan",
     "dev:edge": "npm run build:edge && npm --prefix api run dev",
     "deploy:edge": "npm run build:edge && npm --prefix api run deploy",
     "dev:chip": "node scripts/dev-chip.mjs"
