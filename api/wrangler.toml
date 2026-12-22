@@ -21,6 +21,12 @@ migrations_dir = "migrations"
 binding = "MEDIA"
 bucket_name = "warkah-kenang-api-media"
 
+# A second copy of every uploaded file (src/lib/backup.ts), under kenang/ in the shared private backup bucket. Deleted files are
+# kept 7 days there (bucket lifecycle rule kenang-deleted-7d), then erased.
+[[r2_buckets]]
+binding = "BACKUP"
+bucket_name = "warkah-backups"
+
 [vars]
 # Single place for the public hostname. Change this and the route below to move to the Warkah domain.
 PUBLIC_ORIGIN = "https://kenang.warkah.com.my"
@@ -29,8 +35,9 @@ PUBLIC_ORIGIN = "https://kenang.warkah.com.my"
 # No webhook needs registering in CHIP: each purchase carries its own callback (/api/billing/webhook/chip). Without the keys the Pay button stays off.
 
 # Daily cleanup at 20:00 UTC = 04:00 Malaysia time: removes data past its access window.
+# Media backup every hour at :15 (src/lib/backup.ts), so a busy day is copied within hours.
 [triggers]
-crons = ["0 20 * * *"]
+crons = ["0 20 * * *", "15 * * * *"]
 
 # The app itself: the Vite build is served from this Worker, so the app and the API share one origin (the API refuses cross-origin
 # writes and its session cookie is same-origin). Build first: `npm run build:edge` in the repo root. The Worker answers first for

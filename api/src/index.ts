@@ -15,6 +15,7 @@ import { guestMemoryRoutes, mediaRoutes, ownerMemoryRoutes } from "./routes/memo
 import { siteRoutes } from "./routes/site";
 import { publicRoutes } from "./routes/public";
 import { weddingRoutes } from "./routes/weddings";
+import { backupMedia } from "./lib/backup";
 
 export interface Deps {
   /** Injected in tests; production resolves it from the environment (fails closed without credentials). */
@@ -82,6 +83,8 @@ const app = createApp();
 export default {
   fetch: app.fetch,
   async scheduled(controller: ScheduledController, env: Cloudflare.Env, ctx: ExecutionContext) {
+    // hourly at :15: copy new uploads to the backup bucket (wrangler.toml [triggers])
+    if (controller.cron === "15 * * * *") { ctx.waitUntil(backupMedia(env.MEDIA, env.BACKUP, "kenang").catch((e) => console.error("backup failed", e))); return; }
     // The time the cron was scheduled for, so a delayed run still judges "closing soon" and "expired" by the day it was meant for.
     ctx.waitUntil(runDaily(env, controller.scheduledTime ?? Date.now()));
   }

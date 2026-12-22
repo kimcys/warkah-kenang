@@ -3,6 +3,8 @@ declare namespace Cloudflare {
     DB: D1Database;
     ASSETS?: Fetcher;
     MEDIA: R2Bucket;
+    /** The private warkah-backups bucket: a copy of MEDIA under kenang/ (src/lib/backup.ts). Absent in local dev. */
+    BACKUP?: R2Bucket;
     PUBLIC_ORIGIN: string;
     /** Secret mixed into one-time code hashes. Required. */
     OTP_PEPPER: string;
