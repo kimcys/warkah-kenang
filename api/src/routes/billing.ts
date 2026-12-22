@@ -83,10 +83,9 @@ export function billingRoutes(getProvider: (env: Cloudflare.Env) => PaymentProvi
     const orders = await db.prepare("SELECT * FROM orders WHERE wedding_id = ? ORDER BY created_at DESC LIMIT 50").bind(wedding.id).all<OrderRow>();
     const ent = await getEntitlement(db, wedding.id);
     const events = await db.prepare("SELECT slug, name FROM events WHERE wedding_id = ? AND deleted_at IS NULL ORDER BY created_at").bind(wedding.id).all<{ slug: string; name: string }>();
-    const whatsapp = /^\d{8,15}$/.test(c.env.CONTACT_WHATSAPP ?? "") ? c.env.CONTACT_WHATSAPP! : null;
     return c.json({
-      // online: a payment provider is set up, so the app can send the couple to pay. Otherwise payment is manual: they WhatsApp us.
-      payment: { online: providerConfigured(c.env), whatsapp, ...(c.env.PAYMENT_MODE==="chip-test"?{testMode:true,provider:"chip"}:{}) },
+      // online: CHIP is set up (CHIP_SECRET_KEY and CHIP_BRAND_ID), so the app can send the couple to pay. Otherwise the Pay button stays off.
+      payment: { online: providerConfigured(c.env), ...(c.env.PAYMENT_MODE==="chip-test"?{testMode:true,provider:"chip"}:{}) },
       wedding: { id: wedding.id, partner1: wedding.partner1, partner2: wedding.partner2, events: events.results },
       entitlement: entitlementView(ent),
       offers: offersFor(ent?.package ?? "preview"),

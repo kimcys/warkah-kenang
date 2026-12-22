@@ -22,7 +22,7 @@ describe("the 'Satu warkah untuk setiap majlis' section", () => {
   });
   it("never offers an ethnicity to choose from, and never claims the layout changes per event", () => {
     for (const word of ["Melayu", "Cina", "India", "Malay", "Chinese", "Indian"]) expect(occasions, word).not.toContain(`"${word}"`);
-    expect(occasions).toContain("Reka letak sama untuk setiap majlis. Anda pilih warnanya.");
+    expect(occasions).not.toContain("Reka letak sama untuk setiap majlis");   // the owner removed this note (22 Dec 2026)
   });
   it("shows the real guest page (cover, buttons, recent prints), with a real photo for each kind that has one", () => {
     expect(occasions).toMatch(/const photo = info\.id === "wedding" \? sitePhoto\("sofa-kiss"\) : occasionPhoto\(info\.id\)/);

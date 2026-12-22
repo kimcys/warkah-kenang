@@ -154,5 +154,7 @@ export default {
   "Tukar e-mel atau minta kod baharu": "Change email or request a new code",
   "Sebentar…": "One moment…",
   "Kod telah dihantar ke {to}. Semak peti masuk anda (dan folder spam).": "A code has been sent to {to}. Check your inbox (and spam folder).",
-  "Kod tidak dapat dihantar. Cuba lagi.": "The code could not be sent. Please try again."
+  "Kod tidak dapat dihantar. Cuba lagi.": "The code could not be sent. Please try again.",
+  "Pakej diaktifkan sebaik sahaja bayaran disahkan.": "The package activates as soon as the payment is confirmed.",
+  "Pembayaran dalam talian belum tersedia. Sila cuba sebentar lagi.": "Online payment is not available yet. Please try again shortly.",
 };

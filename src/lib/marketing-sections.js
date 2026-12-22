@@ -8,13 +8,28 @@ import { openMemoryViewer } from "./memory-viewer.js";
 import { qrPlacementShowcase } from "./qr-placement-showcase.js";
 import { marketingMotion } from "./marketing-motion.js";
 
-export function marketingHeading(eyebrow, title, body) {
-  return h("header", { class: "mk-section-heading" }, h("p", { class: "mk-eyebrow" }, t(eyebrow)), h("h2", {}, t(title)), body ? h("p", {}, t(body)) : null);
+/** The hand-drawn gold line under a few words, as on Warkah Kad: drawn in once when it scrolls into view, already drawn for reduced motion.
+ *  No non-scaling stroke: with it Chrome measures the pathLength dash on screen and draws only part of the line. */
+export function pen(text) {
+  const el = h("span", { class: "pen" }, text);
+  el.insertAdjacentHTML("beforeend", '<svg aria-hidden="true" viewBox="0 0 200 12" preserveAspectRatio="none"><path pathLength="1" d="M2 7 C40 3 78 10 118 6 S176 4 198 7"/></svg>');
+  if (typeof window !== "undefined" && window.IntersectionObserver && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    el.classList.add("ink-wait");
+    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); el.classList.remove("ink-wait"); }, { threshold: 0.6 });
+    requestAnimationFrame(() => io.observe(el));
+  }
+  return el;
+}
+/** A section heading; `mark` is the words of the (translated) title to underline with the gold pen. */
+export function marketingHeading(eyebrow, title, body, mark = "") {
+  const text = t(title), m = mark ? t(mark) : "", at = m ? text.lastIndexOf(m) : -1;
+  const h2 = at < 0 ? h("h2", {}, text) : h("h2", {}, text.slice(0, at), pen(m), text.slice(at + m.length));
+  return h("header", { class: "mk-section-heading" }, h("p", { class: "mk-eyebrow" }, t(eyebrow)), h2, body ? h("p", {}, t(body)) : null);
 }
 export function guestSteps() {
   const steps = [["qr", "Imbas", "Tetamu imbas QR atau buka pautan majlis."], ["camera", "Hantar", "Pilih gambar, video, ucapan atau suara. Tambah kapsyen sendiri."], ["images", "Kenang bersama", "Lihat kiriman awam yang diluluskan di galeri atau skrin majlis."]];
   return h("section", { class: "wk-ui mk-section mk-steps dwrap", id: "how", "data-sec": "how" },
-    marketingHeading("Untuk tetamu", "Tiga langkah. Banyak kenangan."),
+    marketingHeading("Untuk tetamu", "Tiga langkah. Banyak kenangan.", "", "Banyak kenangan"),
     h("ol", {}, steps.map(([ico, title, text], i) => h("li", {}, h("span", { class: "mk-step-number" }, `0${i+1}`), icon(ico), h("h3", {}, t(title)), h("p", {}, t(text))))));
 }
 

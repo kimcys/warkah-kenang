@@ -54,15 +54,20 @@ export class ChipProvider implements PaymentProvider {
       body: JSON.stringify({
         brand_id: this.cfg.brandId,
         client: { email: i.email },
-        purchase: { currency: "MYR", products: [{ name: i.description, price: i.amountSen, quantity: 1 }] },
+        purchase: { currency: "MYR", language: "ms", products: [{ name: i.description, price: i.amountSen, quantity: 1 }] },
         reference: i.orderId,
         success_redirect: i.successRedirect,
         failure_redirect: i.failureRedirect,
+        cancel_redirect: i.failureRedirect,   // a couple who leaves the CHIP page comes back to the same "not paid" page
         success_callback: i.callbackUrl, // top level; CHIP silently ignores it inside `purchase`
-        send_receipt: true
+        send_receipt: true,
+        creator_agent: "Warkah Kenang"
       })
     });
-    if (!res.ok) throw new Error(`chip_create_${res.status}`);
+    if (!res.ok) {
+      console.error("chip create purchase failed", res.status, (await res.text().catch(() => "")).slice(0, 500));
+      throw new Error(`chip_create_${res.status}`);
+    }
     const body = (await res.json()) as { id?: unknown; checkout_url?: unknown; is_test?: unknown };
     if (typeof body.id !== "string" || typeof body.checkout_url !== "string") throw new Error("chip_create_bad_response");
     if(this.cfg.requireTest && body.is_test!==true) throw new Error("chip_test_mode_required");

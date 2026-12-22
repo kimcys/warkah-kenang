@@ -1,14 +1,12 @@
 import { displayNames } from "../lib/names.js";
 import { accountEventPath } from "../lib/dashboard-navigation.js";
-import { h, icon, toast } from "../lib/dom.js";
+import { h, icon } from "../lib/dom.js";
 import { PRICING, ALL_PRICING } from "../lib/pricing.js";
 import { play } from "../lib/sound.js";
 import { t } from "../lib/i18n.js";
 import { packageName } from "../lib/packages.js";
-import { planLines, isSignedOut, rememberPending } from "../lib/account-form.js";
-import { billingPlan, POLL, checkoutError, isHttpUrl, offerLines, offerPrice, orderOutcome, upgradeNote, upgradeRequestMessage } from "../lib/billing-view.js";
-import { mailLink } from "../lib/site.js";
-import BUSINESS from "../../shared/business.json";
+import { planLines, isSignedOut } from "../lib/account-form.js";
+import { billingPlan, POLL, checkoutError, isHttpUrl, offerLines, offerPrice, orderOutcome } from "../lib/billing-view.js";
 
 // The upgrade screen (/app/upgrade/<weddingId>) and the page the payment provider sends the couple back to
 // (/app/billing/success|failed?order=<id>). Both run inside the account page (account.js), which passes its helpers in `ctx`.
@@ -41,7 +39,8 @@ export async function upgradeView(ctx, weddingId) {
   // No payment provider yet: the couple contacts us on WhatsApp, pays us directly, and an admin activates the package.
   const testMode = billing.payment?.testMode === true;
   const paymentReady = billing.payment?.online !== false;
-  const manual = !paymentReady && !testMode;
+  // CHIP only (owner, 22 Dec 2026): without CHIP keys on the server the Pay button stays off with a notice, never a manual route
+  const unavailable = !paymentReady && !testMode;
   const w = billing.wedding;
   const names = w ? `${displayNames(w.partner1, w.partner2)}` : "";
 
@@ -63,14 +62,12 @@ export async function upgradeView(ctx, weddingId) {
   ];
   let chosen = offers.length ? (offers.find((o) => o.package === "foto") || offers[0]).package : "";
   const stage = h("div", { class: "up-grid wk-buying" });
-  const copyMsg = async (text, field) => { try { await navigator.clipboard.writeText(text); toast(t("Mesej disalin"), "copy"); } catch { field.focus(); field.select(); toast(t("Salin mesej yang dipilih secara manual.")); } };
   const selectedSlug = new URLSearchParams(location.search).get("event");
   const eventSlug = w?.events?.find(e => e.slug === selectedSlug)?.slug || w?.events?.[0]?.slug;
   backSlug = eventSlug || "";
   if (api.listWeddings && ctx.ownerContext) {
     try { const weddings = await api.listWeddings(); if (!active()) return; ctx.ownerContext({ weddings, slug: eventSlug, section: "upgrade" }); } catch { /* Billing remains usable when the optional event list is unavailable. */ }
   }
-  const msgFor = (offer) => upgradeRequestMessage({ names, offer, weddingId, eventSlug, origin: location.origin });
 
   // The current public plans; historical ownership is shown separately below.
   const journey = () => h("ol", { class: "up-path", "aria-label": t("Pakej") }, PRICING.map((x, i) => {
@@ -105,16 +102,10 @@ export async function upgradeView(ctx, weddingId) {
   const pending = billing.pendingPayment?.status === "pending" ? billing.pendingPayment : null;
   const summary = (offer) => {
     const price = offerPrice(offer); const err = h("p", { class: "err center", role: "alert" });
-    const messageField = h("textarea", { class: "wk-input wk-upgrade-message", readonly: true, rows: 5, "aria-label": t("Mesej e-mel dalam Bahasa Malaysia") }, msgFor(offer));
     const payLabel=()=>t("Bayar {amount}",{amount:price.pay});
     let cta;
-    if (pending?.id && !manual) {
+    if (pending?.id) {
       cta = h("button", { type: "button", class: "btn primary up-cta", onclick: () => go(`/app/billing/success?order=${encodeURIComponent(pending.id)}`) }, icon("clock"), t("Semak status bayaran"));
-    } else if (manual) {
-      // no WhatsApp or phone for now (owner, 22 Dec 2026): the upgrade request is an e-mail to Warkah with the same message
-      const href = mailLink(msgFor(offer), t("Naik taraf Warkah Kenang"));
-      cta = href ? h("a", { class: "btn primary up-cta", href, target: "_blank", rel: "noopener", onclick: () => { rememberPending(localStorage, weddingId, offer.package); api.requestUpgrade?.(weddingId, offer.package); } }, icon("envelope"), t("Naik taraf melalui e-mel"))
-                 : h("p", { class: "muted center" }, t("Hubungi Warkah untuk naik taraf."));
     } else {
       cta = h("button", { type:"button", class: "btn primary up-cta", disabled:!paymentReady }, icon("lock"), payLabel());
       cta.addEventListener("click", async () => {
@@ -138,13 +129,9 @@ export async function upgradeView(ctx, weddingId) {
       !paymentReady&&testMode?h("p",{class:"err",role:"alert"},t("Pembayaran ujian belum disediakan. Semak tetapan server lokal.")):null,
       pending ? h("p", { class: "up-note" }, t("Anda sudah membuka pembayaran. Semak status dahulu; tidak perlu buat pesanan baharu.")) : null,
       cta, err,
-      !manual?h("p",{class:"up-note"},t("Pakej diaktifkan selepas bayaran disahkan.")):null,
+      unavailable ? h("p", { class: "err", role: "status" }, t("Pembayaran dalam talian belum tersedia. Sila cuba sebentar lagi.")) : h("p",{class:"up-note"},t("Pakej diaktifkan sebaik sahaja bayaran disahkan.")),
       h("p", { class: "wk-payment-benefits" }, t("Tanpa had kiriman pakej · {days} hari selepas majlis", { days: planOf(offer).days })),
-      pending && isHttpUrl(pending.checkoutUrl) && !manual ? h("button", { type: "button", class: "wk-payment-resume", onclick: () => pay(pending.checkoutUrl) }, t("Teruskan pesanan sedia ada")) : null,
-      manual ? h("button", { type: "button", class: "up-copy", onclick: () => copyMsg(msgFor(offer), messageField) }, icon("copy"), t("Salin mesej")) : null,
-      manual ? messageField : null,
-      manual ? h("ol", { class: "up-steps" },
-        h("li", {}, h("span", {}, "1"), t("Hantar e-mel")), h("li", {}, h("span", {}, "2"), t("Bayar melalui pindahan bank")), h("li", {}, h("span", {}, "3"), t("Kami aktifkan pakej anda"))) : null);
+      pending && isHttpUrl(pending.checkoutUrl) ? h("button", { type: "button", class: "wk-payment-resume", onclick: () => pay(pending.checkoutUrl) }, t("Teruskan pesanan sedia ada")) : null);
   };
 
   function draw() {
@@ -154,10 +141,9 @@ export async function upgradeView(ctx, weddingId) {
         h("p", { class: "up-eye" }, names || t("Majlis anda")),
         h("p", {}, t("Majlis ini masih dalam pakej Percuma. Bayar sekali untuk lebih ruang dan masa.")),
         h("ol", { class: "wk-payment-steps", "aria-label": t("Langkah pembayaran") },
-          ...[t("Semak pakej"), t(manual ? "Hubungi Warkah" : "Bayar secara dalam talian"), t("Premium aktif")].map((label, i) => h("li", { "aria-current": i === 0 ? "step" : null }, h("span", {}, String(i + 1)), label)))),
+          ...[t("Semak pakej"), t("Bayar secara dalam talian"), t("Premium aktif")].map((label, i) => h("li", { "aria-current": i === 0 ? "step" : null }, h("span", {}, String(i + 1)), label)))),
       offer ? summary(offer) : null,
       h("div", { class: "up-main" },
-        manual && offers.length ? h("p", { class: "up-info" }, icon("envelope"), t("Pembayaran dalam talian belum dibuka. Untuk naik taraf, hubungi kami melalui e-mel ({email}). Kami akan mengaktifkan pakej anda selepas pembayaran diterima.", { email: BUSINESS.email })) : null,
         h("details", { class: "wk-payment-compare", open: matchMedia("(min-width: 761px)").matches },
           h("summary", {}, t("Bandingkan Percuma dan Premium")),
           journey(),

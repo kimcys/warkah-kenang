@@ -1,4 +1,5 @@
 import { PAID_PLANS } from "../lib/pricing.js";
+import { FRAME_IDS } from "../lib/frame-list.js";
 import { h, icon } from "../lib/dom.js";
 import { t } from "../lib/i18n.js";
 import { sitePhoto } from "../lib/site-photos.js";
@@ -7,7 +8,7 @@ import { scrollMotion } from "../lib/scroll-motion.js";
 import { homeSeo } from "../lib/seo-site.js";
 import { roughMark } from "../lib/rough-notes.js";
 import { classicHow } from "../lib/marketing-how-classic.js";
-import { formatExplorer, coupleBenefits, marketingHeading } from "../lib/marketing-sections.js";
+import { formatExplorer, coupleBenefits, marketingHeading, pen } from "../lib/marketing-sections.js";
 import { everyOccasion } from "../lib/marketing-occasions.js";
 import { siteHeader, siteFooter, pricingSummary, faqList } from "./marketing.js";
 import "../styles/guides.css";
@@ -32,6 +33,10 @@ import { guidesTeaser } from "../lib/guides-kit.js";
 import { GUIDES, HOME_GUIDES, MASCOT } from "../lib/guides-content.js";
 
 const COUPLE = "Aiman & Alyana";
+// the camera frames a host can give guests ("none" and the host's own upload are not frames we made)
+const CAMERA_FRAMES=FRAME_IDS.filter(f=>f!=="none"&&f!=="custom").length;
+// the ways a guest can leave a memory
+const SHARE_WAYS=["foto","nota suara","video","boomerang","photo strip","ucapan"];
 const photo = slot => sitePhoto(slot)?.src || "";
 // A filled play triangle (the icon set has none): used on the sample video and voice note in the hero window.
 const playGlyph = () => { const s = document.createElement("span"); s.className = "cs-glyph"; s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'; return s; };
@@ -97,10 +102,11 @@ function home(ctx) {
   }
 
 
-  // the figures, as on Warkah Kad: four big gold numbers on a maroon band straight after the hero, all read from the plans
+  // the figures, as on Warkah Kad: four big gold numbers on a maroon band straight after the hero (owner's choice, 22 Dec 2026),
+  // read from the frame list and the plans; 30 seconds is the four-tap send in "Cara guna"
   const plan=PAID_PLANS[0];
   const figures=h("section",{class:"mk-figures",id:"angka","data-sec":"figures","aria-label":t("Warkah Kenang dalam angka")},
-    h("div",{class:"mk-figures-in"},...[["RM0",t("untuk bermula, satu majlis")],[`RM${plan.priceRM}`,t("Premium, sekali bayar")],[String(plan.days),t("hari dinding dibuka selepas majlis")],["0",t("aplikasi untuk dimuat turun tetamu")]]
+    h("div",{class:"mk-figures-in"},...[[String(CAMERA_FRAMES),t("bingkai kamera untuk tetamu")],[String(SHARE_WAYS.length),t("cara tetamu berkongsi kenangan")],["30",t("saat untuk tetamu menghantar")],[`RM${plan.priceRM}`,t("Premium, sekali bayar")]]
       .map(([n,label])=>h("p",{},h("strong",{},n),h("span",{},label)))));
   // the numbers count up once, the first time the band is on screen, as on Warkah Kad; still for reduced motion
   {
@@ -118,7 +124,7 @@ function home(ctx) {
   const pricing=pricingSummary(ctx);pricing.id="pricing";pricing.dataset.sec="pricing";
   const faq=faqList({compact:true});cleanups.push(()=>faq.cleanup?.());
   const questions=h("section",{class:"wk-ui mk-section mk-faq dwrap",id:"faq","data-sec":"faq"},marketingHeading("Soalan lazim","Sebelum anda bermula."),faq);
-  const final=h("section",{class:"wk-ui mk-section mk-final dwrap",id:"try","data-sec":"try"},marketingHeading("Cuba sendiri","Kenangan bermula dengan satu imbasan."),
+  const final=h("section",{class:"wk-ui mk-section mk-final dwrap",id:"try","data-sec":"try"},marketingHeading("Cuba sendiri","Kenangan bermula dengan satu imbasan.","","satu imbasan"),
     h("p",{},t("Buka demo sebagai tetamu, atau cipta majlis anda sendiri.")),
     h("div",{class:"mk-final-actions"},h("a",{class:"mk-button mk-primary",href:"/app",onclick:e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();go("/app");}},t("Cipta majlis percuma")),
       h("a",{class:"mk-button",href:"/demo?event=suit-dress&welcome",target:"_blank",rel:"noopener"},t("Cuba demo")," ↗")));
@@ -133,8 +139,9 @@ function home(ctx) {
       [...document.querySelectorAll(".site-head button")].find(b=>b.textContent===focus)?.focus({preventScroll:true});});
   };
   // pen marks on two headlines: the four-tap promise and the closing line
-  const finalH=final.querySelector("h2"); if(finalH){const inner=h("span",{},finalH.textContent);finalH.replaceChildren(inner);cleanups.push(roughMark(inner,{kind:"underline",padX:2,padY:2,width:2,seed:3}));}
-  const howH=steps.querySelector(".dh2"); if(howH){const inner=h("span",{},howH.textContent);howH.replaceChildren(inner);cleanups.push(roughMark(inner,{kind:"underline",padX:2,padY:2,width:2,seed:5}));}
+  // the final heading carries Warkah Kad's gold pen line under "satu imbasan" (marketingHeading's mark), not a rough underline
+  // Warkah Kad's gold pen line under the end of the how-it-works heading
+  const howH=steps.querySelector(".dh2"); if(howH){const text=howH.textContent,at=text.lastIndexOf(", "); if(at>=0)howH.replaceChildren(text.slice(0,at+2),pen(text.slice(at+2).replace(/\.$/,"")),text.endsWith(".")?".":"");}   // the words after the comma, in any language
   // pen marks: the free start is underlined in the hero; the launch price is circled and the reference price struck through
   cleanups.push(roughMark(heroEl.querySelector(".hv-priceline b"),{kind:"underline",padX:2,padY:2,width:1.8,delay:900}));
   pricing.querySelectorAll(".plan-card.featured .plan-price").forEach(p=>{cleanups.push(roughMark(p.querySelector("s"),{kind:"strike",color:"#8C2A20",padX:2,padY:0,width:1.8}));cleanups.push(roughMark(p.querySelector("strong"),{kind:"circle",padX:14,padY:10,width:1.4,delay:350}));});
@@ -165,4 +172,5 @@ function home(ctx) {
   page.cleanup=()=>{disposed=true;header.cleanup?.();cancelAnimationFrame(raf);removeEventListener("scroll",scroll);removeEventListener("hashchange",hash);removeEventListener("warkah:marketing-surface",requestSurface);cleanups.forEach(fn=>fn());};
   return page;
 }
+
 export { home };

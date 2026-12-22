@@ -8,7 +8,6 @@ import { socialLinks } from "../lib/social-links.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { langSwitch, t } from "../lib/i18n.js";
 import { PRICING, PAID_PLANS, FREE_PLAN, upgradePriceRM } from "../lib/pricing.js";
-import { mailLink } from "../lib/site.js";
 import { reducedMotion, whenSeen } from "../lib/motion.js";
 import { brandLock } from "../lib/brand.js";
 import { roughMark } from "../lib/rough-notes.js";
@@ -117,6 +116,9 @@ export function siteFooter({ go, rerender }) {
 }
 
 const section = (id, cls, ...kids) => h("section", { class: `site-sec ${cls || ""}`, id: id || null }, h("div", { class: "site-wrap" }, ...kids));
+// a heading with one of the site's 3D objects beside it (the guides' QR standee and polaroids); decorative, so no alt text
+const withObject = (src, loading, content) => h("div", { class: "pr-with-obj" }, content,
+  h("img", { class: "pr-obj", src, alt: "", "aria-hidden": "true", width: 440, height: 440, loading, decoding: "async" }));
 const heading = (eyebrow, title, sub) => h("div", { class: "site-title" }, h("p", { class: "eyebrow" }, eyebrow), h("h2", {}, title), sub ? h("p", { class: "site-lead" }, sub) : null);
 
 const FAQ = () => [
@@ -124,7 +126,7 @@ const FAQ = () => [
   ["plan", t("Apakah beza demo dengan majlis percuma?"), t("Demo tanpa pendaftaran disimpan pada peranti ini sahaja. Majlis percuma ialah majlis sebenar dengan semua ciri, tetapi terhad kepada {n} kiriman keseluruhan dan akses {days} hari selepas majlis.", { n: FREE_PLAN.memoryCap, days: FREE_PLAN.days })],
   ["plan", t("Apakah beza Percuma dengan Premium?"), t("Kedua-duanya untuk satu majlis dengan semua ciri. Percuma: {n} kenangan dan {free} hari selepas majlis. Premium: tiada had kiriman pakej dan {paid} hari selepas majlis.", {n:FREE_PLAN.memoryCap,free:FREE_PLAN.days,paid:PAID_PLANS[0].days})],
   ["data", t("Berapa lama dinding aktif?"), t("Percuma aktif {free} hari selepas tarikh majlis. Premium aktif {paid} hari selepas tarikh majlis. Muat turun sebelum akses tamat; data dipadam mengikut jadual pembersihan.", { free: FREE_PLAN.days, paid: PAID_PLANS[0].days })],
-  ["pay", t("Bagaimana membayar?"), t("Cipta majlis percuma dahulu. Pilih naik taraf dalam akaun, hubungi kami melalui e-mel dan buat pindahan bank menggunakan butiran yang kami berikan. Kami mengaktifkan pakej selepas pembayaran diterima.")],
+  ["pay", t("Bagaimana membayar?"), t("Cipta majlis percuma dahulu. Apabila bersedia, pilih Premium dalam akaun dan bayar dalam talian dengan FPX, kad, DuitNow QR atau e-dompet. Premium aktif sebaik sahaja bayaran disahkan.")],
   ["pay", t("Apa yang berlaku jika saya naik taraf?"), t("Naik taraf Percuma ke Premium ialah RM{n}, sekali bayar. Pautan dan kenangan yang masih disimpan kekal. Fail yang telah dipadam tidak dipulihkan dan suis kiriman yang ditutup kekal ditutup.", { n: upgradePriceRM("preview", "foto") })],
   ["plan", t("Boleh guna untuk majlis selain perkahwinan?"), t("Boleh. Semasa mencipta majlis, pilih jenisnya: perkahwinan, hari jadi, rumah terbuka, korporat, kesyukuran atau lain-lain. Halaman tetamu kelihatan sama untuk semua majlis dan anda memilih warnanya; perkataan seperti pengantin atau tuan rumah mengikut jenis majlis. Kuiz pasangan hanya untuk perkahwinan.")],
   ["guest", t("Siapa yang boleh melihat kenangan?"), t("Tetamu yang mempunyai akses ke dinding boleh melihat kiriman awam yang diluluskan. Tetapan kelulusan tuan rumah menentukan bila kiriman baharu muncul. Kiriman peribadi kekal untuk tuan rumah sahaja.")]
@@ -154,32 +156,20 @@ function planGrid(ctx) {
 
 function paidFeatures() {
   const shared = (key) => PAID_PLANS.every((p) => p[key]);
-  const lines = [
-    t("Foto dan kapsyen"),
-    t("Nota suara sehingga {n} saat", { n: Math.min(...PAID_PLANS.map((p) => p.voiceS)) }),
-    shared("video") ? t("Video sehingga {n} saat", { n: Math.min(...PAID_PLANS.map((p) => p.videoS)) }) : null,
-    PAID_PLANS.every((p) => p.frames === null) ? t("Pilihan bingkai penuh") : null,
-    shared("boomerang") ? t("Boomerang") : null,
-    shared("strip3") ? t("Jalur 1 hingga 6 gambar") : null,
-    shared("zip") ? t("Muat turun ZIP") : null,
-    shared("reel") ? t("Video sorotan majlis") : null
+  const minOf = (key) => Math.min(...PAID_PLANS.map((p) => p[key]));
+  // [icon, feature, what it gives the couple]; a line is left out when a paid plan does not have it
+  const tiles = [
+    ["photo", t("Foto dan kapsyen"), t("Tetamu hantar gambar terus dari kamera telefon, dengan ucapan ringkas.")],
+    ["voice", t("Nota suara"), t("Doa dan ucapan dalam suara tetamu sendiri, sehingga {n} saat.", { n: minOf("voiceS") })],
+    shared("video") ? ["video", t("Video"), t("Klip pendek sehingga {n} saat, dimainkan terus di dinding.", { n: minOf("videoS") })] : null,
+    PAID_PLANS.every((p) => p.frames === null) ? ["frame", t("Bingkai kamera"), t("Semua bingkai tersedia. Anda pilih yang tetamu lihat.")] : null,
+    shared("boomerang") ? ["boomerang", t("Boomerang"), t("Gerakan pendek berulang yang ceria.")] : null,
+    shared("strip3") ? ["strip", t("Jalur gambar"), t("Satu hingga enam gambar dalam satu jalur, seperti photobooth.")] : null,
+    shared("zip") ? ["download", t("Muat turun ZIP"), t("Simpan semua kenangan dalam fail asal, sekali tekan.")] : null,
+    shared("reel") ? ["tv", t("Video sorotan"), t("Kenangan terbaik disusun menjadi satu video majlis.")] : null
   ].filter(Boolean);
-  return h("div", { class: "paid-shared" }, h("ul", { class: "inc" }, lines.map((line) => h("li", {}, icon("check"), line))),
-    h("p", { class: "pricing-note" }, t("Bingkai yang dilihat tetamu mengikut pilihan tuan rumah. Tempoh akses dikira berasingan daripada tarikh setiap majlis.")));
-}
-
-function accessChoices({ go }) {
-  return h("div", { class: "access-grid" },
-    h("article", { class: "access-card", "data-access": "demo" }, h("span", { class: "eyebrow" }, t("Demo")), h("h3", {}, t("Cuba tanpa pendaftaran")),
-      h("p", {}, t("Cuba pengalaman tetamu dengan kandungan contoh dan kiriman sendiri. Demo disimpan dalam pelayar pada peranti ini sahaja, termasuk reaksi dan komen.")),
-      h("p", { class: "pricing-note" }, t("Demo ialah contoh pada peranti ini sahaja. Majlis percuma sebenar turut mempunyai semua ciri, dengan had kiriman dan tempoh akses.")),
-      cta(go, t("Cuba demo"), "/demo?welcome", "btn light")),
-    h("article", { class: "access-card", "data-access": "free" }, h("span", { class: "eyebrow" }, FREE_PLAN.name), h("h3", {}, t("Majlis sebenar, dengan had percuma")),
-      h("ul", { class: "inc" }, [eventCount(FREE_PLAN.events), t("Sehingga {n} kiriman keseluruhan", { n: FREE_PLAN.memoryCap }),
-        t("Nota suara sehingga {n} saat", { n: FREE_PLAN.voiceS }), t("Video sehingga {n} saat", { n: FREE_PLAN.videoS }), t("Pilihan bingkai penuh"), planAccess(FREE_PLAN)].map((line) => h("li", {}, icon("check"), line))),
-      h("p", { class: "pricing-note" }, t("Semua ciri termasuk video, boomerang, jalur 1 hingga 6 gambar, ZIP dan video sorotan. Had kiriman dikongsi oleh semua tetamu dan semua jenis kenangan, termasuk kiriman ujian.")),
-      h("p", { class: "pricing-note" }, t("Muat turun sebelum akses tamat. Kandungan pelayan majlis percuma, termasuk gambar kulit dan bingkai sendiri, dipadam melalui pembersihan harian selepas tamat tempoh.")),
-      cta(go, t("Cipta majlis percuma"), "/app", "btn primary")));
+  return h("div", { class: "pr-tiles" }, tiles.map(([ico, title, text]) => h("article", { class: "pr-tile" }, h("span", { class: "pr-tile-ic" }, icon(ico)), h("h3", {}, title), h("p", {}, text))),
+    h("p", { class: "pricing-note pr-tiles-note" }, t("Bingkai yang dilihat tetamu mengikut pilihan tuan rumah. Tempoh akses dikira berasingan daripada tarikh setiap majlis.")));
 }
 
 function compareTable() {
@@ -206,13 +196,18 @@ function compareTable() {
 export function pricingSummary(ctx) {
   return h("section",{class:"home-pricing site-wrap wk-ui"},h("h2",{},t("Mulakan percuma. Simpan lebih banyak kenangan dengan Premium.")),
     h("p",{},t("Satu majlis dalam setiap pelan. Semua ciri yang disokong, dengan had kiriman dan tempoh akses berbeza.")),
-    planGrid(ctx),h("p",{},t("Bayaran melalui pindahan bank; hubungi kami melalui e-mel. Kami aktifkan Premium selepas pembayaran diterima.")),
+    planGrid(ctx),h("p",{},t("Bayar dalam talian dengan FPX, kad, DuitNow QR atau e-dompet. Premium aktif sebaik sahaja bayaran disahkan.")),
     cta(ctx.go,t("Bandingkan pakej"),"/harga","btn light"));
 }
 
 const INCLUDED = () => [
-  t("Kod QR dan standee sedia cetak"), t("Kelulusan kenangan oleh tuan rumah"), t("Reaksi dan komen tetamu"),
-  t("Kuiz pasangan (perkahwinan) dan cabaran gambar"), t("Skrin persembahan di majlis"), t("Bahasa Melayu dan English"), t("Tiada aplikasi untuk tetamu")
+  ["qr", t("Kod QR dan standee"), t("Sedia cetak, dengan rekaan yang sepadan dengan majlis.")],
+  ["eye", t("Anda yang meluluskan"), t("Setiap kenangan boleh disemak sebelum dipaparkan.")],
+  ["heart", t("Reaksi dan komen"), t("Tetamu beri reaksi dan balas kenangan satu sama lain.")],
+  ["wish", t("Kuiz dan cabaran gambar"), t("Kuiz pasangan untuk perkahwinan, cabaran gambar untuk semua majlis.")],
+  ["tv", t("Skrin persembahan"), t("Paparkan kenangan secara langsung di skrin majlis.")],
+  ["language", t("Bahasa Melayu dan English"), t("Tetamu pilih bahasa sendiri.")],
+  ["user", t("Tiada aplikasi"), t("Tetamu imbas dan terus hantar, tanpa daftar.")]
 ];
 
 // "Soalan lazim": a search box and topic chips narrow the list, and the questions open one at a time with a smooth slide.
@@ -248,43 +243,31 @@ export function faqList({ compact = false } = {}) {
   return wrap;
 }
 
-// Manual payment illustration: select a step to see its guidance. Nothing is paid or activated here.
+// How a couple pays: select a step to see what happens. Nothing is paid or activated here; payment itself is on the secure CHIP page.
 function paySteps({ go }) {
-  const msg = t("Salam, saya mahu naik taraf pakej ke {name} (RM{price}). Pautan majlis: …", { name: PAID_PLANS[0].name, price: PAID_PLANS[0].priceRM });
   const STEPS = () => [
-    ["plus", t("Cipta majlis"), t("Cipta majlis percuma dahulu.")],
-    ["envelope", t("E-mel kami"), t("E-mel kami dengan pautan majlis dan pakej yang anda pilih.")],
-    ["link", t("Bayar"), t("Buat pindahan bank. Kami hantar butiran akaun melalui e-mel.")],
-    ["check", t("Siap"), t("Kami aktifkan pakej selepas pembayaran diterima.")]
+    ["plus", t("Cipta majlis"), t("Cipta majlis percuma. Kod QR dan pautan anda sedia serta-merta.")],
+    ["lock", t("Bayar"), t("Pilih Premium dalam akaun anda dan bayar di halaman pembayaran yang selamat: FPX, kad, DuitNow QR atau e-dompet.")],
+    ["check", t("Siap"), t("Premium aktif sebaik sahaja bayaran disahkan. Pautan, kod QR dan kenangan sedia ada kekal.")]
   ];
   const S = STEPS();
-  let typer = 0;
   const fill = h("i", { class: "pz-fill" });
   const nodes = S.map(([ico, name], k) => h("button", { type: "button", class: "pz-node", "aria-label": `${t("Langkah")} ${k + 1}: ${name}`, onclick: () => { show(k); } }, h("span", { class: "pz-dot" }, icon(ico)), h("span", { class: "pz-name" }, h("small", {}, `${t("Langkah")} ${k + 1}`), name)));
   const track = h("div", { class: "pz-track" }, h("i", { class: "pz-line" }), fill, ...nodes);
-  const bubble = h("p", { class: "pz-bubble", hidden: true }, h("span", { class: "pz-typed" }), h("i", { class: "pz-caret" }));
   const bigIco = h("span", { class: "pz-big" });
   const title = h("h3", {}); const text = h("p", { class: "pz-text" });
   const acts = h("div", { class: "pz-acts" });
-  const waBtn = h("a", { class: "btn primary big", href: mailLink("Salam, saya mahu tanya tentang pakej Warkah Kenang.") }, icon("envelope"), t("E-mel kami"));
-  const panel = h("div", { class: "pz-panel", "aria-live": "polite" }, bigIco, h("div", { class: "pz-copy" }, title, text, bubble, acts));
-  const typeIt = () => {
-    clearInterval(typer); const out = bubble.querySelector(".pz-typed"); out.textContent = "";
-    if (reducedMotion()) { out.textContent = msg; return; }
-    let n = 0; typer = setInterval(() => { out.textContent = msg.slice(0, ++n); if (n >= msg.length) clearInterval(typer); }, 28);
-  };
+  const panel = h("div", { class: "pz-panel", "aria-live": "polite" }, bigIco, h("div", { class: "pz-copy" }, title, text, acts));
   function show(k) {
     nodes.forEach((n, i) => { n.classList.toggle("on", i === k); n.classList.toggle("done", i < k); n.setAttribute("aria-current", i === k ? "step" : "false"); });
     fill.style.transform = `scaleX(${k / (S.length - 1)})`;
     bigIco.replaceChildren(icon(S[k][0])); title.textContent = S[k][1]; text.textContent = S[k][2];
-    bubble.hidden = k !== 1; if (k === 1) typeIt(); else clearInterval(typer);
-    acts.replaceChildren(...(k === 0 ? [cta(go, t("Cipta majlis percuma"), "/app", "btn primary big")] : k === 1 ? [waBtn] : []));
+    acts.replaceChildren(...(k === 0 ? [cta(go, t("Cipta majlis percuma"), "/app", "btn primary big")] : []));
     panel.classList.remove("swap"); void panel.offsetWidth; panel.classList.add("swap");
   }
   show(0);
   const wrap = h("div", { class: "pz" }, track, panel);
-  const stopSeen = whenSeen(wrap, { threshold: 0.2 });
-  wrap.cleanup = () => { clearInterval(typer); stopSeen(); };
+  wrap.cleanup = whenSeen(wrap, { threshold: 0.2 });
   return wrap;
 }
 
@@ -296,18 +279,18 @@ export function pricing(ctx) {
   const footer=siteFooter(ctx);
   const page = h("div", { class: "site-page pricing-page wk-market wk-ui wk-clean" },
     header,
-    section("", "page-top", h("div", { class: "site-title pr-hero" }, h("p", { class: "eyebrow" }, t("Harga")),
+    section("", "page-top", withObject("/brand/guides/qr-stand.webp", "eager", h("div", { class: "site-title pr-hero" }, h("p", { class: "eyebrow" }, t("Harga")),
       h("h1", {}, t("Mulakan percuma. Simpan lebih banyak kenangan dengan Premium.")),
       h("p", { class: "site-lead" }, t("Satu majlis dalam setiap pelan. Semua ciri yang disokong, dengan had kiriman dan tempoh akses berbeza.")),
       h("div", { class: "pricing-actions" }, cta(go, t("Cuba demo"), "/demo?welcome", "btn light"), cta(go, t("Cipta majlis percuma"), "/app", "btn primary")),
-      h("ul", { class: "pr-trust" }, [["check", t("Tiada langganan")], ["user", t("Tiada aplikasi untuk tetamu")]].map(([ico, line]) => h("li", {}, icon(ico), line)))),
+      h("ul", { class: "pr-trust" }, [["check", t("Tiada langganan")], ["user", t("Tiada aplikasi untuk tetamu")]].map(([ico, line]) => h("li", {}, icon(ico), line))))),
       planGrid(ctx)),
-    section("paid-features", "", heading(t("Dalam kedua-dua pelan"), t("Semua ciri, tanpa perlu memilih antara ciri")), paidFeatures()),
-    section("", "tint", heading(t("Sebelum memilih"), t("Demo atau majlis percuma?")), accessChoices(ctx)),
-    section("", "", heading(t("Perbandingan"), t("Semak butiran sebelum membuat keputusan")), compareTable(),
-      h("h3", { class: "inc-h" }, t("Termasuk dalam semua majlis sebenar")), h("ul", { class: "inc" }, INCLUDED().map((line) => h("li", {}, icon("check"), line)))),
-    section("", "tint", heading(t("Cara membayar"), t("Cipta dahulu, naik taraf apabila bersedia"), t("Pembayaran pakej buat masa ini melalui pindahan bank; hubungi kami melalui e-mel. Kami mengaktifkan pakej selepas pembayaran diterima.")),
-      h("p", { class: "pricing-upgrade" }, t("Naik taraf Percuma ke Premium ialah RM{n}, sekali bayar. Pautan dan kenangan yang masih disimpan kekal. Fail yang telah dipadam tidak dipulihkan dan suis kiriman yang ditutup kekal ditutup.", { n: upgradePriceRM("preview", "foto") })), h("p", { class: "wk-market-note" }, t("Ilustrasi sahaja — tiada pembayaran atau pengaktifan berlaku di sini.")), payment),
+    section("paid-features", "", heading(t("Dalam setiap pelan"), t("Semua ciri disertakan. Yang berbeza cuma ruang dan masa.")), paidFeatures()),
+    section("", "tint", withObject("/brand/guides/polaroids.webp", "lazy", heading(t("Untuk setiap majlis sebenar"), t("Lengkap dari hari pertama"))),
+      h("div", { class: "pr-tiles pr-tiles-included" }, INCLUDED().map(([ico, title, text]) => h("article", { class: "pr-tile" }, h("span", { class: "pr-tile-ic" }, icon(ico)), h("h3", {}, title), h("p", {}, text))))),
+    section("", "", heading(t("Perbandingan"), t("Semak butiran sebelum membuat keputusan")), compareTable()),
+    section("", "tint", heading(t("Cara membayar"), t("Tiga langkah ke Premium"), t("Bayar dalam talian dengan FPX, kad, DuitNow QR atau e-dompet. Premium aktif sebaik sahaja bayaran disahkan.")),
+      h("p", { class: "pricing-upgrade" }, t("Naik taraf Percuma ke Premium ialah RM{n}, sekali bayar. Pautan dan kenangan yang masih disimpan kekal. Fail yang telah dipadam tidak dipulihkan dan suis kiriman yang ditutup kekal ditutup.", { n: upgradePriceRM("preview", "foto") })), payment),
     section("", "", heading(t("Soalan lazim"), t("Sebelum anda mula")), questions),
     footer);
   const marks=[...page.querySelectorAll(".plan-card.featured .plan-price")].flatMap(p=>[roughMark(p.querySelector("s"),{kind:"strike",color:"#8C2A20",padX:2,padY:0,width:1.8}),roughMark(p.querySelector("strong"),{kind:"circle",padX:14,padY:10,width:1.4,delay:350})]);

@@ -1,8 +1,8 @@
 // Owner-confirmed public policy draft, BM/EN. Local review date; publish only after review.
 import { PACKAGES } from '../../shared/packages.ts';
 import BUSINESS from '../../shared/business.json';
-export const LEGAL_UPDATED='2026-12-17';
-export const LEGAL_UPDATED_LABEL={ms:'17 Disember 2026',en:'17 December 2026'};
+export const LEGAL_UPDATED='2026-12-22';
+export const LEGAL_UPDATED_LABEL={ms:'22 Disember 2026',en:'22 December 2026'};
 export {POLICY_ROUTES} from './policy-routes.js';
 const company=`${BUSINESS.name} (${BUSINESS.registration} / ${BUSINESS.registrationAlternate})`;
 const contact=BUSINESS.email;   // the phone number is not shown for now (owner, 22 Dec 2026)
@@ -54,11 +54,11 @@ export const LEGAL={
  'The founder and staff access only information needed for operation, support, security, package activation or legally permitted purposes. We do not sell your personal data.'
  ],'ul'),
  section('pihak','5. Penyedia perkhidmatan dan pautan luar','5. Service providers and external links',[
- 'Cloudflare menyediakan hosting, pangkalan data dan simpanan fail. Resend menghantar e-mel log masuk serta mesej penting perkhidmatan. Sesetengah fon dimuatkan daripada Google Fonts, yang boleh menerima IP semasa fon dimuatkan.',
+ 'Cloudflare menyediakan hosting, pangkalan data dan simpanan fail. Resend menghantar e-mel log masuk serta mesej penting perkhidmatan. CHIP memproses bayaran dalam talian. Sesetengah fon dimuatkan daripada Google Fonts, yang boleh menerima IP semasa fon dimuatkan.',
  'WhatsApp dan penyedia e-mel digunakan apabila anda menghubungi kami. Jika anda menghubungi atau membuka Instagram, TikTok atau Threads, polisi platform itu juga terpakai. Ikon media sosial di laman kami ialah pautan biasa, bukan widget suapan.',
  'Penyedia mungkin memproses maklumat di luar Malaysia. Pemindahan dan perkongsian perlu dibuat dengan perlindungan yang diperlukan di bawah undang-undang yang terpakai. Kami juga boleh memberikan maklumat kepada pihak berkuasa jika diwajibkan undang-undang.'
  ],[
- 'Cloudflare provides hosting, the database and file storage. Resend delivers sign-in emails and essential service messages. Some fonts load from Google Fonts, which may receive an IP address when they load.',
+ 'Cloudflare provides hosting, the database and file storage. Resend delivers sign-in emails and essential service messages. CHIP handles online payments. Some fonts load from Google Fonts, which may receive an IP address when they load.',
  'WhatsApp and email providers are used when you contact us. If you contact or open Instagram, TikTok or Threads, those platforms’ policies also apply. Our social icons are ordinary links, not embedded feeds.',
  'Providers may process information outside Malaysia. Transfers and sharing must use the safeguards required by applicable law. We may also disclose information to authorities where legally required.'
  ]),
@@ -137,13 +137,13 @@ export const LEGAL={
  'The amount payable is shown before payment. This Premium purchase has no recurring subscription. No end date for the opening price is currently announced. New-purchase price changes do not change an amount already paid.'
  ],'ul'),
  section('bayaran','4. Bayaran dan pengaktifan','4. Payment and activation',[
- `Buat masa ini, hubungi kami melalui e-mel dan buat pindahan bank atau DuitNow mengikut arahan bayaran yang kami berikan. Nama penerima bayaran ialah ${BUSINESS.name}. Semak butiran sebelum membayar.`,
- 'Pakej diaktifkan dalam 1 hari bekerja selepas bayaran disahkan. Waktu bekerja ialah Isnin–Jumaat, 9 pagi–6 petang waktu Malaysia, kecuali cuti umum. Kami menggalakkan pengaktifan lebih awal daripada hari majlis; bayaran saat akhir tidak menjamin pengaktifan serta-merta.',
- 'CHIP belum ditawarkan sebagai kaedah pembayaran aktif dalam polisi ini. Jika pembayaran dalam talian diperkenalkan, arahan dan polisi berkaitan akan dikemas kini selepas fungsi tersebut tersedia. Status pakej atau pembayaran mesti disahkan, bukan berdasarkan tangkap layar halaman berjaya sahaja.'
+ `Bayaran dibuat dalam talian melalui CHIP (FPX, kad, DuitNow QR atau e-dompet). Butiran kad atau perbankan anda dimasukkan di halaman CHIP, bukan di Warkah Kenang. Penerima bayaran ialah ${BUSINESS.name}.`,
+ 'Pakej aktif sebaik sahaja CHIP mengesahkan bayaran. Jika status belum berubah selepas beberapa minit, buka semula halaman pakej dalam akaun anda atau hubungi kami dengan rujukan transaksi CHIP.',
+ 'Status pakej atau pembayaran mesti disahkan dalam akaun anda, bukan berdasarkan tangkap layar halaman berjaya sahaja. Bayar lebih awal daripada hari majlis supaya ada masa untuk menyemak jika berlaku masalah.'
  ],[
- `For now, email us and pay by bank transfer or DuitNow following the payment instructions we provide. The payment recipient is ${BUSINESS.name}. Check the details before paying.`,
- 'The package is activated within 1 working day after payment is verified. Working hours are Monday–Friday, 9 am–6 pm Malaysia time, excluding public holidays. We encourage activation before the event day; last-minute payment does not guarantee immediate activation.',
- 'CHIP is not offered as an active payment method in this policy. If online payment is introduced, the relevant instructions and policies will be updated after it is available. Package or payment status must be verified rather than relying only on a screenshot of a success page.'
+ `Payment is made online through CHIP (FPX, card, DuitNow QR or e-wallet). Your card or banking details are entered on CHIP’s page, not on Warkah Kenang. The payment recipient is ${BUSINESS.name}.`,
+ 'The package activates as soon as CHIP confirms the payment. If the status has not changed after a few minutes, reopen the package page in your account or contact us with the CHIP transaction reference.',
+ 'Package or payment status must be verified in your account rather than relying only on a screenshot of a success page. Pay before the event day so there is time to check if something goes wrong.'
  ]),
  section('tarikh','5. Tarikh majlis dan pindahan pakej','5. Event dates and package transfers',[
  'Jika tersalah tarikh atau majlis ditangguhkan, hubungi kami untuk bantuan menukar tarikh. Permintaan disemak mengikut penggunaan, status majlis dan fail yang masih disimpan. Jangan anggap perubahan telah diluluskan sebelum kami mengesahkannya.',

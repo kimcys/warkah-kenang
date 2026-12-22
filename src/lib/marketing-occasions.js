@@ -90,8 +90,7 @@ export function everyOccasion({ state = occasionState } = {}) {
 
     controls.replaceChildren(
       h("p", { class: "mk-occ-label" }, t("Jenis majlis")), kinds,
-      h("p", { class: "mk-occ-label" }, t("Warna")), swatches,
-      h("p", { class: "mk-occ-note" }, icon("check"), h("span", {}, t("Reka letak sama untuk setiap majlis. Anda pilih warnanya."))));
+      h("p", { class: "mk-occ-label" }, t("Warna")), swatches);
 
     // The phone: the guest page exactly as a guest sees it after opening the warkah (the same gl-* page, cover, buttons and "recent" prints),
     // with this example's words, in the chosen palette. Each kind shows a real photo of that kind of event as the cover; "other" shows the

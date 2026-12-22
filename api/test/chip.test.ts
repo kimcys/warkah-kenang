@@ -64,6 +64,9 @@ describe("ChipProvider.createCheckout", () => {
       failure_redirect: "https://k.test/no"
     });
     expect(body.purchase.success_callback).toBeUndefined(); // CHIP ignores it there
+    // the CHIP page in Malay, a cancelled payment back to the same "not paid" page, and the request named as Warkah Kenang's
+    expect(body).toMatchObject({ cancel_redirect: "https://k.test/no", creator_agent: "Warkah Kenang" });
+    expect(body.purchase.language).toBe("ms");
   });
 
   it("throws when CHIP refuses", async () => {
@@ -142,7 +145,7 @@ describe("ChipProvider.verifyWebhook", () => {
 });
 
 describe("providerFromEnv", () => {
-  const bare = { ...env, CHIP_API_KEY: undefined, CHIP_BRAND_ID: undefined, PAYMENT_MODE: undefined, CHIP_ALLOW_TEST: undefined };
+  const bare = { ...env, CHIP_SECRET_KEY: undefined, CHIP_API_KEY: undefined, CHIP_BRAND_ID: undefined, PAYMENT_MODE: undefined, CHIP_ALLOW_TEST: undefined };
 
   it("fails closed without credentials", () => {
     expect(() => providerFromEnv(bare)).toThrow("payment_not_configured");
@@ -158,5 +161,10 @@ describe("providerFromEnv", () => {
     expect(live.name).toBe("chip");
     expect(live.allowTest).toBe(false);
     expect(providerFromEnv({ ...bare, CHIP_API_KEY: "k", CHIP_BRAND_ID: "b", CHIP_ALLOW_TEST: "true" }).allowTest).toBe(true);
+  });
+
+  it("reads the secret under Warkah Kad's name, CHIP_SECRET_KEY, as well as the older CHIP_API_KEY", () => {
+    expect(providerFromEnv({ ...bare, CHIP_SECRET_KEY: "k", CHIP_BRAND_ID: "b" }).name).toBe("chip");
+    expect(() => providerFromEnv({ ...bare, CHIP_SECRET_KEY: "k" })).toThrow("payment_not_configured");
   });
 });

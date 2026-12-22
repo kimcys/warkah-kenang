@@ -25,8 +25,8 @@ bucket_name = "warkah-kenang-api-media"
 # Single place for the public hostname. Change this and the route below to move to the Warkah domain.
 PUBLIC_ORIGIN = "https://kenang.warkah.com.my"
 
-# While online payment is off, couples are sent to this WhatsApp number to upgrade (digits only, with country code). Shown publicly in the app.
-CONTACT_WHATSAPP = "601165335375"
+# Online payment is CHIP, as on Warkah Kad: set CHIP_SECRET_KEY and CHIP_BRAND_ID as secrets (Cloudflare dashboard, or `npx wrangler secret put ...`).
+# No webhook needs registering in CHIP: each purchase carries its own callback (/api/billing/webhook/chip). Without the keys the Pay button stays off.
 
 # Daily cleanup at 20:00 UTC = 04:00 Malaysia time: removes data past its access window.
 [triggers]

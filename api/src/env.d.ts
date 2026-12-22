@@ -4,8 +4,6 @@ declare namespace Cloudflare {
     ASSETS?: Fetcher;
     MEDIA: R2Bucket;
     PUBLIC_ORIGIN: string;
-    /** WhatsApp number (digits, with country code) couples contact to upgrade while online payment is off. */
-    CONTACT_WHATSAPP?: string;
     /** Secret mixed into one-time code hashes. Required. */
     OTP_PEPPER: string;
     /** "Continue with Google" (lib/google.ts): the OAuth client's id and secret from Google Cloud. Secrets. Without both the button is hidden. */
@@ -20,7 +18,9 @@ declare namespace Cloudflare {
     EMAIL_REPLY_TO?: string;
     /** "fake" prints emails to the console. Local development only; never set on a deployed Worker. */
     EMAIL_MODE?: string;
-    /** CHIP Collect. Without both, checkout fails closed unless PAYMENT_MODE is "fake". */
+    /** CHIP Collect secret key, from the CHIP portal (test or live: the key decides). Secret. CHIP_SECRET_KEY is the name Warkah Kad uses;
+     *  CHIP_API_KEY is the older name and still read. Without a key and CHIP_BRAND_ID, checkout fails closed unless PAYMENT_MODE is "fake". */
+    CHIP_SECRET_KEY?: string;
     CHIP_API_KEY?: string;
     CHIP_BRAND_ID?: string;
     /** "true" lets CHIP test-mode purchases grant packages (staging). Never set in production. */

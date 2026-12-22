@@ -185,3 +185,10 @@ html[data-large] .wk-market.mk-refresh .mk-tv-stage {aspect-ratio:auto;}
 .wk-market.mk-refresh :is(.mk-qr-print-note, .mk-qr-disclosure, .mk-qr-host-footer p) { font-size: max(12.5px, .8rem); }
 .wk-market .mk-occ-note, .wk-market .pricing-upgrade { border-left: 0; padding-left: 0; }
 .wk-market :is(.dh2, .mk-final h2) > .rn-host { display: inline; }
+
+/* the gold pen line under a few heading words, as on Warkah Kad */
+.wk-market .pen { position: relative; display: inline-block; color: inherit; }
+.wk-market .pen svg { position: absolute; left: -1%; bottom: -.16em; width: 102%; height: .34em; overflow: visible; pointer-events: none; }
+.wk-market .pen path { fill: none; stroke: #B98A3E; stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .9s cubic-bezier(.65, 0, .35, 1) .15s; }
+.wk-market .pen.ink-wait path { stroke-dashoffset: 1; }
+@media (prefers-reduced-motion: reduce) { .wk-market .pen path { transition: none; } }

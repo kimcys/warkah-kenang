@@ -224,7 +224,7 @@ describe("how payment is offered to a couple", () => {
     const real = createApp({ email: () => ({ send: async () => ({ id: null }) }), now: () => h.clock.now }); // no provider configured
     const res = await real.request(`https://kenang.test/api/billing/weddings/${c.wedding.id}`, { headers: { Cookie: c.cookie, "cf-connecting-ip": h.ip } }, env);
     const b = (await res.json()) as any;
-    expect(b.payment).toEqual({ online: false, whatsapp: "60100000000" });
+    expect(b.payment).toEqual({ online: false });   // no WhatsApp or phone number is ever sent (owner, 22 Dec 2026)
     expect(b.wedding).toMatchObject({ id: c.wedding.id, partner1: "Aiman", partner2: "Alyana", events: [{ slug: c.event.slug, name: "Majlis" }] });
     expect(b.offers.length).toBeGreaterThan(0); // the offers are still shown; only how to pay differs
   });
@@ -236,13 +236,11 @@ describe("how payment is offered to a couple", () => {
     expect(b.payment.online).toBe(true);
   });
 
-  it("offers no WhatsApp number if the setting is missing or malformed", async () => {
+  it("never sends a WhatsApp or phone number, whatever the server settings", async () => {
     const h = harness();
     const c = await couple(h);
     const real = createApp({ email: () => ({ send: async () => ({ id: null }) }), now: () => h.clock.now });
-    for (const bad of ["", "not a number", "0172655375 ", "+60172655375", "12"]) {
-      const res = await real.request(`https://kenang.test/api/billing/weddings/${c.wedding.id}`, { headers: { Cookie: c.cookie, "cf-connecting-ip": h.ip } }, { ...env, CONTACT_WHATSAPP: bad });
-      expect(((await res.json()) as any).payment.whatsapp, JSON.stringify(bad)).toBeNull();
-    }
+    const res = await real.request(`https://kenang.test/api/billing/weddings/${c.wedding.id}`, { headers: { Cookie: c.cookie, "cf-connecting-ip": h.ip } }, { ...env, CONTACT_WHATSAPP: "60172655375" } as any);
+    expect(JSON.stringify(await res.json())).not.toMatch(/whatsapp|60172655375/i);
   });
 });
