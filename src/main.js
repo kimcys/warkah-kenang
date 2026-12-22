@@ -49,7 +49,11 @@ const GUEST_SCREENS = new Set(["", "create", "wall", "quiz"]);
 const guestPath = (p) => { const [slug = "", screen = ""] = new URL(p, location.origin).pathname.split("/").filter(Boolean); return slug && !["app", "w", "join", "studio", "papan", "harga", "privasi", "terma", "panduan"].includes(slug) && GUEST_SCREENS.has(screen) ? slug : null; };
 export function go(path) {
   path = demoPath(path);
-  const swap = () => { history.pushState({}, "", path); return render(); };
+  // a new page starts at the top (the public pages render without scrolling, so a language switch keeps its place);
+  // a #section link scrolls itself
+  const target = new URL(path, location.href);
+  const fresh = target.pathname !== location.pathname && !target.hash;
+  const swap = () => { history.pushState({}, "", path); return Promise.resolve(render()).then((r) => { if (fresh) window.scrollTo(0, 0); return r; }); };
   const run = () => {
     const from = guestPath(location.pathname); const to = guestPath(path);
     if (typeof document.startViewTransition === "function" && !reducedMotion() && from && from === to) document.startViewTransition(swap);

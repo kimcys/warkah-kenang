@@ -490,3 +490,34 @@ html[data-reduce-motion] .wk-clean .cs-hero :is(.cs-word, .cs-hero-lead, .cs-her
 @keyframes pr-obj-float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
 @media (prefers-reduced-motion: reduce) { .wk-clean.wk-clean.wk-market .pr-obj { animation: none; } }
 @media (max-width: 760px) { .wk-clean.wk-clean.wk-market .pr-with-obj { grid-template-columns: 1fr; gap: 20px; } .wk-clean.wk-clean.wk-market .pr-obj { order: -1; width: 130px; margin: 0; } }
+/* /harga comparison (22 Dec 2026): one soft card holding a real table; Premium's column is a white band edged in ink */
+.wk-clean.wk-clean.wk-market .pr-compare { padding: 12px 24px 24px; border-radius: var(--cs-r-card); background: var(--cs-soft); }
+.wk-clean.wk-clean.wk-market .pr-compare table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.wk-clean.wk-clean.wk-market .pr-compare :is(th, td) { padding: 16px 20px; text-align: left; vertical-align: middle; font: 400 .95rem/1.45 var(--cs-font); color: var(--cs-ink-2); border-bottom: 1px solid var(--cs-line); }
+.wk-clean.wk-clean.wk-market .pr-compare tbody tr:last-child :is(th, td) { border-bottom: 0; }
+.wk-clean.wk-clean.wk-market .pr-compare tbody th { width: 34%; font-weight: 600; color: var(--cs-ink); }
+.wk-clean.wk-clean.wk-market .pr-compare thead th { padding-top: 24px; padding-bottom: 20px; vertical-align: bottom; }
+.wk-clean.wk-clean.wk-market .pr-compare .pr-plan { display: block; font: 600 .78rem/1.3 var(--cs-font); letter-spacing: .08em; text-transform: uppercase; color: var(--cs-muted); }
+.wk-clean.wk-clean.wk-market .pr-compare .pr-price { display: block; margin-top: 6px; font: 700 1.9rem/1 var(--cs-font); letter-spacing: -.03em; color: var(--cs-ink); }
+.wk-clean.wk-clean.wk-market .pr-compare .is-premium { background: #FFFFFF; border-left: 1.5px solid var(--cs-ink); border-right: 1.5px solid var(--cs-ink); color: var(--cs-ink); font-weight: 500; }
+.wk-clean.wk-clean.wk-market .pr-compare thead .is-premium { border-top: 1.5px solid var(--cs-ink); border-radius: 18px 18px 0 0; }
+.wk-clean.wk-clean.wk-market .pr-compare thead .is-premium .pr-plan { color: var(--cs-accent); }
+.wk-clean.wk-clean.wk-market .pr-compare tbody tr:last-child .is-premium { border-bottom: 1.5px solid var(--cs-ink); border-radius: 0 0 18px 18px; }
+.wk-clean.wk-clean.wk-market .pr-compare .pr-yes { display: inline-flex; align-items: center; gap: 8px; }
+.wk-clean.wk-clean.wk-market .pr-compare .pr-yes .ico { display: grid; place-items: center; width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: var(--cs-ink); color: #FFFFFF; }
+.wk-clean.wk-clean.wk-market .pr-compare .pr-yes .ico svg { width: 14px; height: 14px; }
+.wk-clean.wk-clean.wk-market .pr-compare .pr-no { color: var(--cs-faint); }
+.wk-clean.wk-clean.wk-market .pr-compare .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 640px) {
+  .wk-clean.wk-clean.wk-market .pr-compare { padding: 8px 12px 16px; }
+  .wk-clean.wk-clean.wk-market .pr-compare tr { display: grid; grid-template-columns: 1fr 1fr; }
+  .wk-clean.wk-clean.wk-market .pr-compare .pr-corner { display: none; }
+  .wk-clean.wk-clean.wk-market .pr-compare tbody th { grid-column: 1 / -1; width: auto; padding: 16px 12px 4px; border-bottom: 0; font-size: .9rem; }
+  .wk-clean.wk-clean.wk-market .pr-compare :is(td, thead th) { padding: 6px 12px 14px; font-size: .9rem; }
+  /* the white band would break at every full-width feature name, so on a phone Premium is just the bolder column */
+  .wk-clean.wk-clean.wk-market .pr-compare .is-premium,
+  .wk-clean.wk-clean.wk-market .pr-compare thead .is-premium,
+  .wk-clean.wk-clean.wk-market .pr-compare tbody tr:last-child .is-premium { background: transparent; border: 0; border-bottom: 1px solid var(--cs-line); border-radius: 0; font-weight: 600; }
+  .wk-clean.wk-clean.wk-market .pr-compare tbody tr:last-child td { border-bottom: 0; }
+  .wk-clean.wk-clean.wk-market .pr-compare .pr-price { font-size: 1.5rem; }
+}

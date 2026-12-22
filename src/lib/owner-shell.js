@@ -5,6 +5,7 @@ import { displayNames } from "./names.js";
 import { h, icon } from "./dom.js";
 import { t, langSwitch } from "./i18n.js";
 import { brandLock } from "./brand.js";
+import { toTop } from "./motion.js";
 import { uiMenu } from "./ui.js";
 import { packageName } from "./packages.js";
 import { phaseOf } from "./shelf.js";
@@ -15,7 +16,7 @@ import { ownerDestination, rememberOwnerEvent } from "./owner-navigation.js";
 export function ownerLink(label, href, go, { preview = false, className = "wk-owner-link" } = {}) {
   return h("a", { class: className, href, target: preview ? "_blank" : null, rel: preview ? "noopener" : null,
     "aria-label": preview ? t("{label} — dibuka dalam tab baharu", { label }) : null,
-    onclick: preview ? null : (event) => { if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); go(href); } }, label, preview ? h("span", { "aria-hidden": "true" }, " ↗") : null);
+    onclick: preview ? null : (event) => { if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; event.preventDefault(); if (new URL(href, location.href).pathname === location.pathname) toTop(); else go(href); } }, label, preview ? h("span", { "aria-hidden": "true" }, " ↗") : null);
 }
 
 /** A shared management spine. Legacy contents stay outside .wk-ui until their own migration. */

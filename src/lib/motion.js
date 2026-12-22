@@ -87,3 +87,9 @@ export function parallax(root, layers, { rotate = 0 } = {}) {
   for (const [el] of layers) el.style.transition = "transform var(--v2-parallax) var(--ease-spring-out)";
   return () => { root.removeEventListener("pointermove", onMove); root.removeEventListener("pointerleave", onLeave); window.removeEventListener("deviceorientation", onTilt); clearInterval(drift); if (raf) cancelAnimationFrame(raf); };
 }
+
+/** Back to the top of the current page (the logo on the page it points to): a smooth glide, a jump for reduced motion; any #section is dropped. */
+export function toTop() {
+  if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+  window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
+}

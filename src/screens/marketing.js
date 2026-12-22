@@ -8,7 +8,7 @@ import { socialLinks } from "../lib/social-links.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { langSwitch, t } from "../lib/i18n.js";
 import { PRICING, PAID_PLANS, FREE_PLAN, upgradePriceRM } from "../lib/pricing.js";
-import { reducedMotion, whenSeen } from "../lib/motion.js";
+import { reducedMotion, toTop, whenSeen } from "../lib/motion.js";
 import { brandLock } from "../lib/brand.js";
 import { roughMark } from "../lib/rough-notes.js";
 
@@ -21,6 +21,7 @@ const link = (go, href, ...kids) => h("a", { href, onclick: (e) => {
   e.preventDefault();
   const [path, hash] = href.split("#");
   const same = (path || "/") === location.pathname;
+  if (same && !hash) { toTop(); return; }
   if (!same) go(path || "/");
   if (hash) {
     if(same && location.hash!==`#${hash}`)history.pushState(history.state,"",`${path || "/"}#${hash}`);
@@ -175,7 +176,7 @@ function paidFeatures() {
 function compareTable() {
   const included = (value) => value ? t("Termasuk") : t("Tidak termasuk");
   const rows = [
-    [t("Harga"), (p) => priceLabel(p)],
+    // the price is in the header row
     [t("Bilangan majlis"), (p) => eventCount(p.events)],
     [t("Tempoh akses"), planAccess],
     [t("Had kiriman keseluruhan"), (p) => p.memoryCap == null ? t("Tanpa had pakej") : t("Sehingga {n}", { n: p.memoryCap })],
@@ -188,15 +189,23 @@ function compareTable() {
     [t("Muat turun ZIP"), (p) => included(p.zip)],
     [t("Video sorotan majlis"), (p) => included(p.reel)]
   ];
-  return h("details", { class: "pricing-details" }, h("summary", {}, t("Lihat perbandingan penuh")),
-    h("div", { class: "pricing-comparison" }, rows.map(([label, value]) => h("section", { class: "pricing-comparison-row" },
-      h("h3", {}, label), h("dl", {}, PRICING.map((plan) => h("div", { "data-plan": plan.id }, h("dt", {}, plan.name), h("dd", {}, value(plan)))))))));
+  // a real table, always open (owner, 22 Dec 2026): plan names and prices on top, Premium's column marked,
+  // a tick for what is included and a dash for what is not; on a phone each feature sits above its two values
+  const cell = (text) => text === t("Termasuk") ? h("span", { class: "pr-yes" }, icon("check"), text)
+    : text === t("Tidak termasuk") ? h("span", { class: "pr-no", "aria-label": text }, "—") : text;
+  const premium = (plan) => plan.priceRM > 0 ? "is-premium" : "";
+  return h("div", { class: "pr-compare" }, h("table", {},
+    h("caption", { class: "sr-only" }, t("Perbandingan pakej")),
+    h("thead", {}, h("tr", {}, h("td", { class: "pr-corner" }),
+      ...PRICING.map((plan) => h("th", { scope: "col", class: premium(plan) }, h("span", { class: "pr-plan" }, plan.name), h("span", { class: "pr-price" }, priceLabel(plan)))))),
+    h("tbody", {}, ...rows.map(([label, value]) => h("tr", {}, h("th", { scope: "row" }, label),
+      ...PRICING.map((plan) => h("td", { class: premium(plan), "data-plan": plan.name }, cell(value(plan)))))))));
 }
 
 export function pricingSummary(ctx) {
   return h("section",{class:"home-pricing site-wrap wk-ui"},h("h2",{},t("Mulakan percuma. Simpan lebih banyak kenangan dengan Premium.")),
     h("p",{},t("Satu majlis dalam setiap pelan. Semua ciri yang disokong, dengan had kiriman dan tempoh akses berbeza.")),
-    planGrid(ctx),h("p",{},t("Bayar dalam talian dengan FPX, kad, DuitNow QR atau e-dompet. Premium aktif sebaik sahaja bayaran disahkan.")),
+    planGrid(ctx),
     cta(ctx.go,t("Bandingkan pakej"),"/harga","btn light"));
 }
 
@@ -289,7 +298,7 @@ export function pricing(ctx) {
     section("", "tint", withObject("/brand/guides/polaroids.webp", "lazy", heading(t("Untuk setiap majlis sebenar"), t("Lengkap dari hari pertama"))),
       h("div", { class: "pr-tiles pr-tiles-included" }, INCLUDED().map(([ico, title, text]) => h("article", { class: "pr-tile" }, h("span", { class: "pr-tile-ic" }, icon(ico)), h("h3", {}, title), h("p", {}, text))))),
     section("", "", heading(t("Perbandingan"), t("Semak butiran sebelum membuat keputusan")), compareTable()),
-    section("", "tint", heading(t("Cara membayar"), t("Tiga langkah ke Premium"), t("Bayar dalam talian dengan FPX, kad, DuitNow QR atau e-dompet. Premium aktif sebaik sahaja bayaran disahkan.")),
+    section("", "tint", heading(t("Cara membayar"), t("Tiga langkah ke Premium")),
       h("p", { class: "pricing-upgrade" }, t("Naik taraf Percuma ke Premium ialah RM{n}, sekali bayar. Pautan dan kenangan yang masih disimpan kekal. Fail yang telah dipadam tidak dipulihkan dan suis kiriman yang ditutup kekal ditutup.", { n: upgradePriceRM("preview", "foto") })), payment),
     section("", "", heading(t("Soalan lazim"), t("Sebelum anda mula")), questions),
     footer);

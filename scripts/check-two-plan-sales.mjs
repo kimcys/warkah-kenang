@@ -17,7 +17,7 @@ try{
    assert.equal(await p.locator('.wk-plan-two [data-plan=foto] .plan-price strong').innerText(),'RM79');
    assert.equal(await p.locator('.wk-plan-two [data-plan=preview] .plan-price strong').innerText(),'RM0');
    assert.doesNotMatch(await p.locator('body').textContent(),/RM149|RM70|Warkah Satu Majlis|Warkah Dua Majlis|two paid packages|dua pakej berbayar/i);
-   if(path==='/harga'){await p.locator('.pricing-details summary').click();assert.equal(await p.locator('.pricing-comparison-row').first().locator('[data-plan=penuh]').count(),0);}
+   if(path==='/harga'){assert.equal(await p.locator('.pricing-comparison-row').first().locator('[data-plan=penuh]').count(),0);}
    if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))console.log(await p.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(-15).map(e=>({class:e.className,width:e.getBoundingClientRect().width,text:e.textContent.slice(0,75)}))));
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width}/${lang}/${large}/${path} overflow`);
    if(!large){await p.locator('.wk-plan-two').screenshot({path:`${out}/${width}-${lang}-${path==='/'?'home':'pricing'}-plans.png`,style:'.site-head{visibility:hidden!important}'});}
