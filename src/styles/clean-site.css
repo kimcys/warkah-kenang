@@ -7,10 +7,10 @@
 
 body.site { background: #FFFFFF; }
 .wk-clean {
-  --cs-ink: #141414; --cs-ink-2: #404040; --cs-muted: #707070; --cs-faint: #A3A3A3;
-  --cs-soft: #F3F3F3; --cs-soft-2: #EBEBEB; --cs-line: #E8E8E8; --cs-page: #FFFFFF;
-  --cs-accent: #6B2119;
-  --cs-r-card: 24px; --cs-r-inner: 14px; --cs-r-pill: 9999px;
+  --cs-ink: var(--wui-ink, #141414); --cs-ink-2: #404040; --cs-muted: var(--wui-muted, #707070); --cs-faint: #A3A3A3;
+  --cs-soft: var(--wui-soft, #f3f3f3); --cs-soft-2: #EBEBEB; --cs-line: var(--wui-line, #e8e8e8); --cs-page: var(--wui-page, #ffffff);
+  --cs-accent: var(--wui-accent, #6b2119);
+  --cs-r-card: var(--wui-r-card, 24px); --cs-r-inner: 14px; --cs-r-pill: 9999px;
   --cs-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --cs-wrap: 1120px;
   --cs-ease: cubic-bezier(.2, .7, .2, 1);

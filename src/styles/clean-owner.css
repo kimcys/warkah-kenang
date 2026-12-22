@@ -5,11 +5,11 @@
    in style.css (dashboard, studio, shelf) without !important. Couple-themed previews (guest page samples) keep their own colours. */
 
 body[data-clean-owner] {
-  --co-ink: #141414; --co-ink-2: #404040; --co-muted: #707070; --co-faint: #A3A3A3;
-  --co-soft: #F3F3F3; --co-soft-2: #EBEBEB; --co-line: #E8E8E8; --co-field: #DADADA;
-  --co-accent: #6B2119; --co-ok: #1F7A4D; --co-ok-bg: #E9F5EE; --co-warn: #8A5A00; --co-warn-bg: #FFF5DC; --co-bad: #B42318; --co-bad-bg: #FDECEA;
+  --co-ink: var(--wui-ink, #141414); --co-ink-2: #404040; --co-muted: var(--wui-muted, #707070); --co-faint: #A3A3A3;
+  --co-soft: var(--wui-soft, #f3f3f3); --co-soft-2: #EBEBEB; --co-line: var(--wui-line, #e8e8e8); --co-field: #DADADA;
+  --co-accent: var(--wui-accent, #6b2119); --co-ok: #1F7A4D; --co-ok-bg: #E9F5EE; --co-warn: #8A5A00; --co-warn-bg: #FFF5DC; --co-bad: #B42318; --co-bad-bg: #FDECEA;
   --co-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --co-r-card: 20px; --co-r-field: 12px; --co-r-pill: 9999px;
+  --co-r-card: 20px; --co-r-field: var(--wui-r-field, 12px); --co-r-pill: 9999px;
   background: #FFFFFF;
 }
 /* the shared tokens every older layer reads */

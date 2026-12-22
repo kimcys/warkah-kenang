@@ -1,4 +1,4 @@
-import { displayNames, ampNames } from "./names.js";
+import { displayNames, ampNames, initial } from "./names.js";
 import { h } from "./dom.js";
 import { sequence, reducedMotion } from "./motion.js";
 
@@ -34,7 +34,7 @@ export const linerFor = (_decoration) => "plain"; // page decorations are retire
 
 /** "Aiman" and "Alyana" as "A·A". */
 // "A·A" for two names; one letter when there is one name (a birthday, a company), never a dangling dot.
-export const initialsOf = (first, second) => [first, second].map((n) => [...String(n || "").trim()][0] || "").filter(Boolean).join("·").toUpperCase();
+export const initialsOf = (first, second) => [first, second].map(initial).filter(Boolean).join("·").toUpperCase();
 
 /** The flap takes 400 ms to close and 500 ms to open; the two faces swap halfway. */
 export const flapMs = (state) => (ENV_STATES[state].flap === 1 ? 400 : 500);

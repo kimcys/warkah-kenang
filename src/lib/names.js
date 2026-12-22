@@ -8,4 +8,9 @@ export { displayNames };
 export const ampNames = (first, second) => (String(second ?? "").trim() ? [first, " ", h("i", {}, "&"), " ", second] : [first]);
 
 /** Initials for a seal or a badge: "A & A", or one letter. */
-export const nameInitials = (first, second) => displayNames(String(first ?? "").trim().charAt(0), String(second ?? "").trim().charAt(0));
+const segments = typeof Intl.Segmenter === "function" && new Intl.Segmenter(undefined, {granularity:"grapheme"});
+export function initial(name) {
+  const text = String(name ?? "").trim();
+  return segments ? segments.segment(text).containing(0)?.segment || "" : Array.from(text)[0] || "";
+}
+export const nameInitials = (first, second) => displayNames(initial(first), initial(second));

@@ -7,7 +7,7 @@ import { CREATION_STEPS, EVENT_KINDS, chooseCeremonyName, creationAllowance, ide
 
 const siteHost = (origin) => String(origin).replace(/^https?:\/\//, "").replace(/\/$/, "");
 // a lower-case, hyphenated example from the names, only used as a hint (the real address is made by the server when this is left empty)
-const slugHint = (a, b) => [a, b].map((n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).filter(Boolean).join("-") || "aiman-alyana";
+const slugHint = (a, b) => [a, b].map((n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).filter(Boolean).join("-") || "majlis-482";
 
 /** Five steps (kind, names, event, date and place, review) using the existing validator/payload. Drafts remain in this mounted flow. */
 export function createWizard({ validate, onSubmit, onBack, initial = {}, origin = location.origin }) {
@@ -62,10 +62,12 @@ export function createWizard({ validate, onSubmit, onBack, initial = {}, origin 
       content = [h("div", { class: "wk-create-couple" },
         h("span", { class: "wk-create-orn tl", "aria-hidden": "true" }), h("span", { class: "wk-create-orn tr", "aria-hidden": "true" }), h("span", { class: "wk-create-orn bl", "aria-hidden": "true" }), h("span", { class: "wk-create-orn br", "aria-hidden": "true" }),
         h("div", { class: "wk-create-pair" },
-          field("partner1", "Pengantin 1", { required: true, inputProps: { maxlength: 60, autocomplete: "given-name", placeholder: "Aiman" } }),
+          field("partner1", "Pengantin 1", { required: true, inputProps: { maxlength: 60, autocomplete: "given-name", placeholder: "Hui Min" } }),
           h("span", { class: "wk-create-amp", "aria-hidden": "true" }, "&"),
-          field("partner2", "Pengantin 2", { required: true, inputProps: { maxlength: 60, autocomplete: "off", placeholder: "Alyana" } })),
-        h("p", { class: "wk-create-tip" }, icon("seal"), t("Cukup nama panggilan, seperti yang tetamu kenal. Anda boleh menukarnya kemudian.")))];
+          field("partner2", "Pengantin 2", { required: true, inputProps: { maxlength: 60, autocomplete: "off", placeholder: "Arun" } })),
+        h("p", { class: "wk-create-tip" }, icon("seal"), t("Cukup nama panggilan, seperti yang tetamu kenal. Anda boleh menukarnya kemudian."))),
+        field("partner1Full","Nama penuh 1 (pilihan)",{inputProps:{maxlength:100,dir:"auto",placeholder:"Lim Hui Min 林慧敏"}}),
+        field("partner2Full","Nama penuh 2 (pilihan)",{inputProps:{maxlength:100,dir:"auto",placeholder:"Arun Kumar அருண்"}})];
     } else if (step === "event") {
       title = t("Namakan majlis ini"); help = two() ? t("Nama ini dipaparkan di atas nama pasangan. Taip nama acara dalam mana-mana bahasa.") : t("Nama ini dipaparkan di atas nama tuan rumah. Taip nama acara dalam mana-mana bahasa.");
       const ideas = h("details", { class: "wk-owner-disclosure" }, h("summary", {}, t("Perlukan idea? Cadangan acara (pilihan)")),
@@ -87,7 +89,7 @@ export function createWizard({ validate, onSubmit, onBack, initial = {}, origin 
       input.addEventListener("input", showAddr); showAddr();
       content = [field("weddingDate", "Tarikh majlis", { type: "date", required: true, inputProps: { min: todayMyt() } }),
         field("venue", "Tempat (pilihan)", { inputProps: { maxlength: 120 } }),
-        slugField, addr, h("p", { class: "wk-owner-hint" }, t("Guna huruf kecil, nombor dan sengkang sahaja, contohnya aiman-alyana."))];
+        slugField, addr, h("p", { class: "wk-owner-hint" }, words({ms:"Guna huruf kecil, nombor dan sengkang sahaja, contohnya majlis-482.",en:"Use lowercase letters, numbers and hyphens, for example event-482."}))];
     } else {
       title = t("Semak dan sahkan."); help = t("Semak butiran sebelum mencipta majlis sebenar anda.");
       const { plan, closes } = creationAllowance(v.weddingDate);

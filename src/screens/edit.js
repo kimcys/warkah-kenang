@@ -7,6 +7,7 @@ import { editError, validateEventEdit, validateWeddingEdit } from "../lib/edit-f
 import { PALETTE_REFERENCES, REFERENCE_PALETTE_IDS, THEME_LABELS, THEME_PAPER, THEME_PRESETS, deriveTheme, inkProblem } from "../lib/themes.js";
 import { cropCover } from "./cover-crop.js";
 import { confirmDialog } from "../lib/confirm.js";
+import { greetingPicker } from "../../vendor/warkah-ui/index.js";
 import { t, getLang, setEventKind } from "../lib/i18n.js";
 import { uiSaveIndicator } from "../lib/ui.js";
 import { editorSaves } from "../lib/editor-saves.js";
@@ -148,6 +149,26 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
   const allPalettes = ["royal-gold", ...REFERENCE_PALETTE_IDS];
   swatches.append(h("div", { class: "ed-palette-grid" }, ...allPalettes.map(paletteRow)), paletteRow("custom"), customBox,
     h("p", { class: "wk-owner-hint" }, t("Semua palet mengekalkan kertas krim putih pada halaman tetamu.")));
+  // Save these as custom colours so existing guest pages, exports and clients understand them.
+  const pilotColours = [
+    ["B7 · Renda Bunga Raya", "#403956", "#B54958"],
+    ["F1 · Taman Kelopak", "#524133", "#BF7481"],
+    ["C6 · Jalur Reben", "#224784", "#689CC5"]
+  ];
+  const matchKad = h("details",{class:"wk-owner-disclosure"},
+    h("summary",{},getLang()==="en"?"Match Warkah Kad colours":"Padankan warna Warkah Kad"),
+    h("div",{class:"ed-palette-grid"},...pilotColours.map(([name,ink,accent]) =>
+      h("button",{type:"button",class:"ed-palette",onclick:()=>{
+        chosen="custom";
+        custom={ink,accent};
+        customBox.hidden=false;
+        const inputs=customBox.querySelectorAll("input");
+        inputs[0].value=ink;
+        inputs[1].value=accent;
+        inkProblemEl.textContent=inkProblem(ink);
+        updateSwatches();
+        saveTheme();
+      }},h("span",{class:"ed-palette-content"},name,paletteStrip("custom",deriveTheme({ink,accent})))))));
   const tErr = h("p", { class: "err center", role: "alert" });
   const saveTheme = () => {
     if (chosen === "custom" && inkProblem(custom.ink)) { invalid.add(tErr); tErr.textContent = inkProblem(custom.ink); setStatus("error", t("Semak warna")); return; }
@@ -272,7 +293,7 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
     const content = [
       h("div", { class: "ed-fields" }, ef.name.node, h("div", { class: "ed-field-pair" }, ef.date.node, ef.time.node), ef.location.node),
       disclosure(t("Gambar & sambutan"), t("Sesuaikan apa yang tetamu lihat semasa membuka pautan."),
-        h("p", { class: "muted" }, t("Gambar muka depan (dipaparkan di halaman tetamu)")), coverBox, coverFile, ef.welcome.node, ef.hashtag.node),
+        h("p", { class: "muted" }, t("Gambar muka depan (dipaparkan di halaman tetamu)")), coverBox, coverFile, greetingPicker(h, ef.welcome.input, getLang() === "en"), ef.welcome.node, ef.hashtag.node),
       disclosure(t("Pautan & pilihan majlis"), t("Pautan tetamu, penerimaan kenangan dan pemadaman."),
         h("p", { class: "muted" }, t("Pautan:"), " ", h("code", {}, `/${e.slug}`), " ", t("(tidak boleh ditukar kerana ia ada pada kod QR)")),
         e.eventCode ? h("p", { class: "wk-owner-hint" }, t("Kod majlis"), ": ", h("code", {}, e.eventCode)) : null,
@@ -294,7 +315,7 @@ export async function editView(ctx, weddingId, { tab: startTab = "details", even
     details: [h("section", { class: "panel" }, intro(t("Butiran pasangan"), t("Mulakan dengan nama, tarikh dan tempat. Perubahan disimpan secara automatik.")),
       h("div", { class: "ed-fields" }, twoNames ? h("div", { class: "ed-field-pair" }, wf.partner1.node, wf.partner2.node) : wf.partner1.node, wf.weddingDate.node, wf.venue.node),
       wErr)],
-    look: [h("section", { class: "panel" }, intro(t("Warna halaman tetamu"), t("Pilih satu palet atau gunakan warna sendiri. Lihat hasilnya di pratonton.")), swatches, tErr),
+    look: [h("section", { class: "panel" }, intro(t("Warna halaman tetamu"), t("Pilih satu palet atau gunakan warna sendiri. Lihat hasilnya di pratonton.")), swatches, matchKad, tErr),
       eventSlug ? disclosure(t("Lagi kawalan rupa"), t("Bingkai, skrin majlis, ucapan terima kasih dan kod QR mempunyai kawalan sendiri."),
         ...[["frames", "Bingkai kamera"], ["frames", "Bingkai PNG sendiri"], ["screen", "Skrin majlis"], ["thanks", "Ucapan terima kasih"]].map(([anchor, label]) => h("a", { class: "wk-link", href: `${dashboardPath(eventSlug, "tetapan")}#settings-${anchor}`, onclick: (e) => { e.preventDefault(); go(`${dashboardPath(eventSlug, "tetapan")}#settings-${anchor}`); } }, t(label))),
         h("a", { class: "wk-link", href: eventToolPath(eventSlug, "standee", returnTab), onclick: (e) => { e.preventDefault(); go(eventToolPath(eventSlug, "standee", returnTab)); } }, t("Reka kod QR"))) : null],

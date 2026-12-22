@@ -1,3 +1,4 @@
+import "../vendor/warkah-ui/tokens.css";
 import { privatePage } from "./lib/seo.js";
 import { policyKind } from "./lib/policy-routes.js";
 import "./style.css";

@@ -6,11 +6,11 @@
    :not(#_) lifts these rules over the older unlayered rules in style.css without !important. */
 
 body[data-clean-guest] {
-  --cg-ink: #141414; --cg-ink-2: #404040; --cg-muted: #6B6B6B; --cg-faint: #A3A3A3;
-  --cg-soft: #F3F3F3; --cg-soft-2: #EBEBEB; --cg-line: #E8E8E8; --cg-field: #DADADA;
+  --cg-ink: var(--wui-ink, #141414); --cg-ink-2: #404040; --cg-muted: #6B6B6B; --cg-faint: #A3A3A3;
+  --cg-soft: var(--wui-soft, #f3f3f3); --cg-soft-2: #EBEBEB; --cg-line: var(--wui-line, #e8e8e8); --cg-field: #DADADA;
   --cg-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --cg-serif: "Cormorant Garamond", Georgia, serif;
-  --cg-r-card: 20px; --cg-r-field: 12px; --cg-r-pill: 9999px;
+  --cg-r-card: 20px; --cg-r-field: var(--wui-r-field, 12px); --cg-r-pill: 9999px;
   /* the couple's colour, a little lighter for selected states */
   --cg-accent-soft: color-mix(in srgb, var(--ink) 9%, #FFFFFF);
   background: #FFFFFF;

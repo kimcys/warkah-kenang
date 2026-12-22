@@ -37,7 +37,7 @@ export const EVENT_KIND_INFO: Record<EventKind, EventKindInfo> = {
     nameLabel: { ms: "Pengantin", en: "Couple" },
     namePlaceholder: "Aiman",
     quiz: true,
-    ideas: ["Majlis Akad Nikah", "Majlis Resepsi", "Majlis Bertandang", "Akad & Resepsi", "Pertunangan", "Merisik", "Guo Da Li 过大礼", "Tea Ceremony 敬茶", "Wedding Banquet 喜宴", "Gatecrashing", "Nichayathartham", "Mehendi", "Sangeet", "Wedding Reception"]
+    ideas: ["Majlis Akad Nikah", "Majlis Resepsi", "Majlis Bertandang", "Akad & Resepsi", "Pertunangan", "Merisik", "Guo Da Li 过大礼", "Tea Ceremony 敬茶", "Wedding Banquet 喜宴", "Gatecrashing", "Nichayathartham", "Mehendi", "Sangeet", "Wedding Reception", "Civil Ceremony", "Church Wedding", "திருமணம்", "Anand Karaj", "婚礼", "Majlis Perkahwinan"]
   },
   birthday: {
     id: "birthday",
