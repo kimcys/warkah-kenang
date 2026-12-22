@@ -13,7 +13,7 @@ export function floatingContact(){
   if(dialog.el.open){dialog.close();return;}
   dialog.open({returnFocus:trigger,initialFocus:dialog.el.querySelector('.wk-dialog-title')});dialog.el.scrollTop=0;trigger.setAttribute('aria-expanded','true');
  }},h('img',{src:'/brand/seal-w.webp',alt:'',width:64,height:64,draggable:'false'}));
- const dialog=uiDialog({title:t('Hubungi Warkah'),description:t('Ada soalan? Hubungi kami melalui WhatsApp atau e-mel.'),content:h('div',{class:'wk-contact-options'},...contactLinks({labels:true})),onClose:()=>trigger.setAttribute('aria-expanded','false')});
+ const dialog=uiDialog({title:t('Hubungi Warkah'),description:t('Ada soalan? Hubungi kami melalui e-mel.'),content:h('div',{class:'wk-contact-options'},...contactLinks({labels:true})),onClose:()=>trigger.setAttribute('aria-expanded','false')});
  const close=dialog.el.querySelector('.wk-dialog-head button');
  close.replaceChildren(icon('close'));close.classList.add('wk-contact-close');close.setAttribute('aria-label',t('Tutup'));close.title=t('Tutup');
  dialog.el.classList.add('wk-contact-dialog');dialog.el.id=`contact-${crypto.randomUUID()}`;trigger.setAttribute('aria-controls',dialog.el.id);

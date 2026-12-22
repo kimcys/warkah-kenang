@@ -69,7 +69,7 @@ export default {
   "Ucapan": "Wishes",
   "Nota suara": "Voice notes",
   "Bahagian": "Sections",
-  "{email} bukan pemilik majlis ini. Cuba e-mel lain atau hubungi Warkah di WhatsApp.": "{email} is not an owner of this event. Try another email or contact Warkah on WhatsApp.",
+  "{email} bukan pemilik majlis ini. Cuba e-mel lain atau hubungi Warkah melalui e-mel.": "{email} is not the owner of this event. Try another email or email Warkah.",
   "E-mel ini": "This email",
   "Ringkasan": "Overview",
   "Semakan · {n}": "Review · {n}",

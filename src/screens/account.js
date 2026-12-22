@@ -10,7 +10,7 @@ import { resultView, upgradeView } from "./billing.js";
 import { staffView } from "./staff.js";
 import { editView } from "./edit.js";
 import { t, langLinks } from "../lib/i18n.js";
-import { whatsappLink } from "../lib/site.js";
+import { mailLink } from "../lib/site.js";
 import { brandLock } from "../lib/brand.js";
 import { createWizard } from "../lib/create-wizard.js";
 import { readyView } from "../lib/ready-view.js";
@@ -177,7 +177,7 @@ export function account({ go, path = [] }) {
         // a full account is told so here, with a way to ask for more, instead of finding out after filling in the form
         ? h("div", { class: "page-pad" }, h("div", { class: "hh-banner info", role: "status" }, icon("alert"),
             h("span", { class: "msg" }, h("strong", {}, t("Had majlis perkahwinan dicapai")), h("span", {}, t("Satu akaun boleh mempunyai {n} majlis perkahwinan. Jika anda memerlukan lebih, hubungi kami.", { n: WEDDING_LIMIT }))),
-            h("a", { class: "hh-link", href: whatsappLink(t("Salam, saya mahu tanya tentang lebih banyak majlis perkahwinan untuk akaun saya.")), target: "_blank", rel: "noopener" }, t("Hubungi Warkah"))))
+            h("a", { class: "hh-link", href: mailLink(t("Salam, saya mahu tanya tentang lebih banyak majlis perkahwinan untuk akaun saya.")) }, t("Hubungi Warkah"))))
         : h("div", { class: "sh-new" }, h("button", { class: "btn light", onclick: () => weddingForm(weddings.length) }, icon("plus"), t("Cipta majlis baharu"))))));
   }
 

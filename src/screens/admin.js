@@ -137,7 +137,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
       if (disposed || request !== loadRequest || revision !== listRevision) return;
       console.error(err);
       if (![401, 403, 404].includes(err?.status)) { loadError = true; render(); return; }
-      root.replaceWith(signInPage({ go, slug, event }, t("{email} bukan pemilik majlis ini. Cuba e-mel lain atau hubungi Warkah di WhatsApp.", { email: store.user?.email || t("E-mel ini") })));
+      root.replaceWith(signInPage({ go, slug, event }, t("{email} bukan pemilik majlis ini. Cuba e-mel lain atau hubungi Warkah melalui e-mel.", { email: store.user?.email || t("E-mel ini") })));
       return;
     }
     if (focusMemory) { const memory = all.find((m) => m.id === focusMemory); if (memory) pendView = memory.private ? "private" : bucketOf(memory); }

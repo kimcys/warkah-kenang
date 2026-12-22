@@ -6,7 +6,7 @@ import { h, icon, toast } from "../lib/dom.js";
 import { printQr } from "../lib/qr.js";
 import { kenangUrl } from "../lib/events.js";
 import { MAX, SIZES, TEMPLATES, draftKey, normalizeDesign, pageRule, printEnquiry, sheetDate } from "../lib/standee.js";
-import { phoneLabel, whatsappLink } from "../lib/site.js";
+import { mailLink } from "../lib/site.js";
 import { t } from "../lib/i18n.js";
 import "../styles/qr-strip-designs.css";
 import "../styles/strip-fonts.css";
@@ -118,15 +118,15 @@ export function standee({ event, slug, go,mount }) {
     h("p", { class: "muted" }, t("Dicetak dari pelayar: tiada tanda potong atau bleed. Setiap helaian muat tepat pada kertas dengan tepi putih kira-kira 5 mm, dan kod QR dicetak hitam di atas putih supaya mudah diimbas. Cuba cetak satu dan imbas dahulu sebelum mencetak banyak.")),
     printForMe()
   ];
-  // t("Cetak untuk saya"): a WhatsApp message with the design, size and quantity already written (Warkah quotes; nothing is ordered or paid here)
+  // t("Cetak untuk saya"): an e-mail with the design, size and quantity already written (Warkah quotes; nothing is ordered or paid here)
   function printForMe() {
     const qty = h("input", { type: "number", min: "1", max: "500", value: "10", inputmode: "numeric" });
-    const link = h("a", { class: "btn light", target: "_blank", rel: "noopener" }, t("Tanya harga cetakan melalui WhatsApp"));
-    const update = () => { link.href = whatsappLink(printEnquiry({ names: `${displayNames(event.couple.first, event.couple.second)}`, design, qty: qty.value, url })); };
+    const link = h("a", { class: "btn light" }, icon("envelope"), t("Tanya harga cetakan melalui e-mel"));
+    const update = () => { link.href = mailLink(printEnquiry({ names: `${displayNames(event.couple.first, event.couple.second)}`, design, qty: qty.value, url })); };
     qty.addEventListener("input", update); update();
     return h("section", { class: "panel" },
       h("h2", { class: "serif" }, t("Cetak untuk saya")),
-      h("p", { class: "muted" }, t("Tidak mahu mencari kedai cetak? Beritahu kami rekaan, saiz dan kuantiti, dan kami beri harga. WhatsApp {phone}.", { phone: phoneLabel })),
+      h("p", { class: "muted" }, t("Tidak mahu mencari kedai cetak? E-mel kami rekaan, saiz dan kuantiti, dan kami beri harga.")),
       h("label", { class: "field flat" }, t("Kuantiti"), qty), link);
   }
   // demo: one column, in the order of the artboard: size, look, the words, then download

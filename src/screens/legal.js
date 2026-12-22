@@ -17,8 +17,7 @@ export function policyPage(ctx,kind){
  const header=siteHeader(ctx,kind);
  const toc=h('nav',{class:'legal-toc','aria-label':t('Kandungan')},h('ol',{},doc.sections.filter(s=>s.h).map((s,i)=>h('li',{},h('a',{href:`#${s.id}`,onclick:e=>{e.preventDefault();document.getElementById(s.id)?.scrollIntoView({behavior:reducedMotion()?'auto':'smooth',block:'start'});}},icon(icons[i%icons.length]),h('span',{},s.h))))));
  const actions=kind==='contact'?h('div',{class:'legal-contact-actions'},
-  h('a',{class:'mk-button',href:`https://wa.me/${BUSINESS.whatsapp}`,target:'_blank',rel:'noopener noreferrer'},icon('whatsapp'),`WhatsApp ${BUSINESS.phoneLabel}`),
-  h('a',{class:'mk-text-action',href:`mailto:${BUSINESS.email}`},BUSINESS.email),socialLinks()):null;
+  h('a',{class:'mk-button',href:`mailto:${BUSINESS.email}`},icon('envelope'),BUSINESS.email),socialLinks()):null;
  const sections=doc.sections.map((s,i)=>h('section',{id:s.id},
   s.h?h('h2',{},icon(icons[i%icons.length]),s.h):null,
   ...(s.p||[]).map(text=>h('p',{},text)),s.ul?h('ul',{},s.ul.map(item=>h('li',{},item))):null));

@@ -5,7 +5,7 @@ export const LEGAL_UPDATED='2026-12-17';
 export const LEGAL_UPDATED_LABEL={ms:'17 Disember 2026',en:'17 December 2026'};
 export {POLICY_ROUTES} from './policy-routes.js';
 const company=`${BUSINESS.name} (${BUSINESS.registration} / ${BUSINESS.registrationAlternate})`;
-const contact=`${BUSINESS.email} · WhatsApp ${BUSINESS.phoneLabel}`;
+const contact=BUSINESS.email;   // the phone number is not shown for now (owner, 22 Dec 2026)
 const section=(id,ms,en,msText,enText,kind='p')=>({id,ms:{h:ms,[kind]:msText},en:{h:en,[kind]:enText}});
 const doc=(ms,en,msIntro,enIntro,sections)=>Object.fromEntries(['ms','en'].map(lang=>[lang,{title:lang==='ms'?ms:en,intro:lang==='ms'?msIntro:enIntro,sections:sections.map(s=>({id:s.id,...s[lang]}))}]));
 const identityMS=`Warkah Kenang ialah perkhidmatan digital yang dikendalikan oleh ${company}. Alamat perniagaan: ${BUSINESS.address}. Hubungi kami melalui ${contact}. Polisi ini meliputi Warkah Kenang di ${BUSINESS.origin}.`;
@@ -14,8 +14,8 @@ const rightsMS='Tiada apa-apa dalam polisi ini mengehadkan hak pengguna atau tan
 const rightsEN='Nothing in this policy limits consumer rights or our obligations that cannot be excluded under Malaysian law.';
 const hoursMS='Isnin–Jumaat, 9 pagi–6 petang, waktu Malaysia (UTC+8), kecuali cuti umum. Balasan pertama biasanya dalam 1–2 hari bekerja; ini bukan janji semua masalah selesai dalam tempoh itu.';
 const hoursEN='Monday–Friday, 9 am–6 pm, Malaysia time (UTC+8), excluding public holidays. The first reply is usually within 1–2 working days; this is not a promise that every issue will be resolved within that time.';
-const eventHelpMS='Untuk bantuan WhatsApp semasa majlis, maklumkan tarikh dan waktu majlis lebih awal supaya bantuan boleh diatur. Bantuan bukan 24 jam dan balasan serta-merta tidak dijamin, termasuk pada hujung minggu atau di luar waktu biasa.';
-const eventHelpEN='For WhatsApp support during an event, tell us the event date and time in advance so support can be arranged. Support is not 24-hour and an immediate reply is not guaranteed, including at weekends or outside normal hours.';
+const eventHelpMS='Untuk bantuan semasa majlis, maklumkan tarikh dan waktu majlis lebih awal supaya bantuan boleh diatur. Bantuan bukan 24 jam dan balasan serta-merta tidak dijamin, termasuk pada hujung minggu atau di luar waktu biasa.';
+const eventHelpEN='For support during an event, tell us the event date and time in advance so support can be arranged. Support is not 24-hour and an immediate reply is not guaranteed, including at weekends or outside normal hours.';
 
 export const LEGAL={
  privacy:doc('Notis Privasi','Privacy Notice',
@@ -137,11 +137,11 @@ export const LEGAL={
  'The amount payable is shown before payment. This Premium purchase has no recurring subscription. No end date for the opening price is currently announced. New-purchase price changes do not change an amount already paid.'
  ],'ul'),
  section('bayaran','4. Bayaran dan pengaktifan','4. Payment and activation',[
- `Buat masa ini, hubungi WhatsApp ${BUSINESS.phoneLabel} dan buat pindahan bank atau DuitNow mengikut arahan bayaran yang kami berikan. Nama penerima bayaran ialah ${BUSINESS.name}. Semak butiran sebelum membayar.`,
+ `Buat masa ini, hubungi kami melalui e-mel dan buat pindahan bank atau DuitNow mengikut arahan bayaran yang kami berikan. Nama penerima bayaran ialah ${BUSINESS.name}. Semak butiran sebelum membayar.`,
  'Pakej diaktifkan dalam 1 hari bekerja selepas bayaran disahkan. Waktu bekerja ialah Isnin–Jumaat, 9 pagi–6 petang waktu Malaysia, kecuali cuti umum. Kami menggalakkan pengaktifan lebih awal daripada hari majlis; bayaran saat akhir tidak menjamin pengaktifan serta-merta.',
  'CHIP belum ditawarkan sebagai kaedah pembayaran aktif dalam polisi ini. Jika pembayaran dalam talian diperkenalkan, arahan dan polisi berkaitan akan dikemas kini selepas fungsi tersebut tersedia. Status pakej atau pembayaran mesti disahkan, bukan berdasarkan tangkap layar halaman berjaya sahaja.'
  ],[
- `For now, contact WhatsApp ${BUSINESS.phoneLabel} and pay by bank transfer or DuitNow following the payment instructions we provide. The payment recipient is ${BUSINESS.name}. Check the details before paying.`,
+ `For now, email us and pay by bank transfer or DuitNow following the payment instructions we provide. The payment recipient is ${BUSINESS.name}. Check the details before paying.`,
  'The package is activated within 1 working day after payment is verified. Working hours are Monday–Friday, 9 am–6 pm Malaysia time, excluding public holidays. We encourage activation before the event day; last-minute payment does not guarantee immediate activation.',
  'CHIP is not offered as an active payment method in this policy. If online payment is introduced, the relevant instructions and policies will be updated after it is available. Package or payment status must be verified rather than relying only on a screenshot of a success page.'
  ]),
@@ -228,24 +228,24 @@ export const LEGAL={
  `For any question, or if you disagree with our decision, contact ${contact}. Applicable complaint channels or tribunals under Malaysian law are not excluded.`
  ])]),
  contact:doc('Hubungi Kami','Contact Us',
- `Ada soalan tentang majlis, bayaran atau maklumat peribadi? Hubungi kami melalui WhatsApp ${BUSINESS.phoneLabel} atau e-mel ${BUSINESS.email}. Kami tidak menerima panggilan telefon sebagai saluran bantuan biasa.`,
- `Have a question about your event, payment or personal information? Contact us through WhatsApp ${BUSINESS.phoneLabel} or email ${BUSINESS.email}. Phone calls are not a regular support channel.`,[
+ `Ada soalan tentang majlis, bayaran atau maklumat peribadi? Hubungi kami melalui e-mel ${BUSINESS.email}. Kami tidak menerima panggilan telefon sebagai saluran bantuan biasa.`,
+ `Have a question about your event, payment or personal information? Contact us by email at ${BUSINESS.email}. Phone calls are not a regular support channel.`,[
  section('perniagaan','1. Maklumat perniagaan','1. Business details',[
- `Warkah ialah jenama yang dikendalikan oleh ${company}.`,BUSINESS.address,`${BUSINESS.origin} · ${BUSINESS.email} · WhatsApp ${BUSINESS.phoneLabel}`
+ `Warkah ialah jenama yang dikendalikan oleh ${company}.`,BUSINESS.address,`${BUSINESS.origin} · ${BUSINESS.email}`
  ],[
- `Warkah is a brand operated by ${company}.`,BUSINESS.address,`${BUSINESS.origin} · ${BUSINESS.email} · WhatsApp ${BUSINESS.phoneLabel}`
+ `Warkah is a brand operated by ${company}.`,BUSINESS.address,`${BUSINESS.origin} · ${BUSINESS.email}`
  ]),
  section('waktu','2. Waktu bantuan','2. Support hours',[hoursMS,eventHelpMS],[hoursEN,eventHelpEN]),
  section('permintaan','3. Maklumat untuk membantu kami','3. Information that helps us',[
  'Untuk masalah majlis, sertakan pautan majlis dan penerangan ringkas. Untuk bayaran, sertakan rujukan transaksi. Untuk privasi, nyatakan maklumat atau kandungan yang ingin disemak. Founder mengurus aduan, permintaan privasi dan bayaran balik.',
- 'Jangan hantar kata laluan, kod log masuk, nombor IC atau maklumat bank penuh melalui mesej awam. Gunakan WhatsApp atau e-mel untuk urusan yang mengandungi maklumat peribadi.'
+ 'Jangan hantar kata laluan, kod log masuk, nombor IC atau maklumat bank penuh melalui mesej awam. Gunakan e-mel untuk urusan yang mengandungi maklumat peribadi.'
  ],[
  'For an event issue, include the event link and a short description. For payments, include the transaction reference. For privacy, identify the information or content to review. The founder manages complaints, privacy requests and refunds.',
- 'Do not send passwords, sign-in codes, identity card numbers or full banking details in public messages. Use WhatsApp or email for matters containing personal information.'
+ 'Do not send passwords, sign-in codes, identity card numbers or full banking details in public messages. Use email for matters containing personal information.'
  ]),
  section('sosial','4. Media sosial rasmi','4. Official social media',[
- 'Instagram: @warkahmy · Threads: @warkahmy · TikTok: @warkah.my. Pautan rasmi disediakan di halaman ini dan footer. Media sosial bukan saluran utama untuk masalah akaun, bayaran atau permintaan data peribadi.'
+ 'Instagram: @warkah.my · Threads: @warkah.my · TikTok: @warkah.my. Pautan rasmi disediakan di halaman ini dan footer. Media sosial bukan saluran utama untuk masalah akaun, bayaran atau permintaan data peribadi.'
  ],[
- 'Instagram: @warkahmy · Threads: @warkahmy · TikTok: @warkah.my. Official links are provided on this page and in the footer. Social media is not the primary channel for account issues, payments or personal-data requests.'
+ 'Instagram: @warkah.my · Threads: @warkah.my · TikTok: @warkah.my. Official links are provided on this page and in the footer. Social media is not the primary channel for account issues, payments or personal-data requests.'
  ])])
 };

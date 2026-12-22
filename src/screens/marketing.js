@@ -8,7 +8,7 @@ import { socialLinks } from "../lib/social-links.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { langSwitch, t } from "../lib/i18n.js";
 import { PRICING, PAID_PLANS, FREE_PLAN, upgradePriceRM } from "../lib/pricing.js";
-import { phoneLabel, whatsappLink } from "../lib/site.js";
+import { mailLink } from "../lib/site.js";
 import { reducedMotion, whenSeen } from "../lib/motion.js";
 import { brandLock } from "../lib/brand.js";
 import { roughMark } from "../lib/rough-notes.js";
@@ -124,7 +124,7 @@ const FAQ = () => [
   ["plan", t("Apakah beza demo dengan majlis percuma?"), t("Demo tanpa pendaftaran disimpan pada peranti ini sahaja. Majlis percuma ialah majlis sebenar dengan semua ciri, tetapi terhad kepada {n} kiriman keseluruhan dan akses {days} hari selepas majlis.", { n: FREE_PLAN.memoryCap, days: FREE_PLAN.days })],
   ["plan", t("Apakah beza Percuma dengan Premium?"), t("Kedua-duanya untuk satu majlis dengan semua ciri. Percuma: {n} kenangan dan {free} hari selepas majlis. Premium: tiada had kiriman pakej dan {paid} hari selepas majlis.", {n:FREE_PLAN.memoryCap,free:FREE_PLAN.days,paid:PAID_PLANS[0].days})],
   ["data", t("Berapa lama dinding aktif?"), t("Percuma aktif {free} hari selepas tarikh majlis. Premium aktif {paid} hari selepas tarikh majlis. Muat turun sebelum akses tamat; data dipadam mengikut jadual pembersihan.", { free: FREE_PLAN.days, paid: PAID_PLANS[0].days })],
-  ["pay", t("Bagaimana membayar?"), t("Cipta majlis percuma dahulu. Pilih naik taraf dalam akaun, hubungi kami melalui WhatsApp dan buat pindahan bank menggunakan butiran yang kami berikan. Kami mengaktifkan pakej selepas pembayaran diterima.")],
+  ["pay", t("Bagaimana membayar?"), t("Cipta majlis percuma dahulu. Pilih naik taraf dalam akaun, hubungi kami melalui e-mel dan buat pindahan bank menggunakan butiran yang kami berikan. Kami mengaktifkan pakej selepas pembayaran diterima.")],
   ["pay", t("Apa yang berlaku jika saya naik taraf?"), t("Naik taraf Percuma ke Premium ialah RM{n}, sekali bayar. Pautan dan kenangan yang masih disimpan kekal. Fail yang telah dipadam tidak dipulihkan dan suis kiriman yang ditutup kekal ditutup.", { n: upgradePriceRM("preview", "foto") })],
   ["plan", t("Boleh guna untuk majlis selain perkahwinan?"), t("Boleh. Semasa mencipta majlis, pilih jenisnya: perkahwinan, hari jadi, rumah terbuka, korporat, kesyukuran atau lain-lain. Halaman tetamu kelihatan sama untuk semua majlis dan anda memilih warnanya; perkataan seperti pengantin atau tuan rumah mengikut jenis majlis. Kuiz pasangan hanya untuk perkahwinan.")],
   ["guest", t("Siapa yang boleh melihat kenangan?"), t("Tetamu yang mempunyai akses ke dinding boleh melihat kiriman awam yang diluluskan. Tetapan kelulusan tuan rumah menentukan bila kiriman baharu muncul. Kiriman peribadi kekal untuk tuan rumah sahaja.")]
@@ -206,7 +206,7 @@ function compareTable() {
 export function pricingSummary(ctx) {
   return h("section",{class:"home-pricing site-wrap wk-ui"},h("h2",{},t("Mulakan percuma. Simpan lebih banyak kenangan dengan Premium.")),
     h("p",{},t("Satu majlis dalam setiap pelan. Semua ciri yang disokong, dengan had kiriman dan tempoh akses berbeza.")),
-    planGrid(ctx),h("p",{},t("Bayaran melalui WhatsApp dan pindahan bank. Kami aktifkan Premium selepas pembayaran diterima.")),
+    planGrid(ctx),h("p",{},t("Bayaran melalui pindahan bank; hubungi kami melalui e-mel. Kami aktifkan Premium selepas pembayaran diterima.")),
     cta(ctx.go,t("Bandingkan pakej"),"/harga","btn light"));
 }
 
@@ -217,12 +217,12 @@ const INCLUDED = () => [
 
 // "Soalan lazim": a search box and topic chips narrow the list, and the questions open one at a time with a smooth slide.
 export function faqList({ compact = false } = {}) {
-  const TOPICS = () => [["all", t("Semua"), "seal"], ["guest", t("Tetamu"), "user"], ["pay", t("Bayaran"), "whatsapp"], ["plan", t("Pakej"), "calendar"], ["data", t("Data"), "download"]];
+  const TOPICS = () => [["all", t("Semua"), "seal"], ["guest", t("Tetamu"), "user"], ["pay", t("Bayaran"), "envelope"], ["plan", t("Pakej"), "calendar"], ["data", t("Data"), "download"]];
   let topic = "all"; let q = ""; let open = -1;
   const chips = h("div", { class: "fq-chips", role: "group", "aria-label": t("Topik") });
   const field = h("input", { class: "fq-search", type: "search", placeholder: t("Cari soalan…"), "aria-label": t("Cari soalan…"), autocomplete: "off" });
   const list = h("div", { class: "fq-list" });
-  const empty = h("p", { class: "fq-empty", hidden: true }, t("Tiada soalan sepadan. WhatsApp kami dan kami bantu."));
+  const empty = h("p", { class: "fq-empty", hidden: true }, t("Tiada soalan sepadan. E-mel kami dan kami bantu."));
   const items = FAQ().filter((_,i)=>!compact||i!==2).map(([cat, ques, ans], k) => {
     const body = h("div", { class: "fq-body", id: `faq-answer-${k}` }, h("div", {}, h("p", {}, ans)));
     const btn = h("button", { type: "button", class: "fq-q", "aria-controls": `faq-answer-${k}`, "aria-expanded": "false", onclick: () => { open = open === k ? -1 : k; paint(); } }, h("span", { class: "fq-ico" }, icon({ guest: "user", pay: "whatsapp", plan: "calendar", data: "download" }[cat])), h("span", { class: "fq-t" }, ques), h("span", { class: "fq-pm" }, icon("plus")));
@@ -253,8 +253,8 @@ function paySteps({ go }) {
   const msg = t("Salam, saya mahu naik taraf pakej ke {name} (RM{price}). Pautan majlis: …", { name: PAID_PLANS[0].name, price: PAID_PLANS[0].priceRM });
   const STEPS = () => [
     ["plus", t("Cipta majlis"), t("Cipta majlis percuma dahulu.")],
-    ["whatsapp", t("WhatsApp kami"), t("WhatsApp kami di {phone} dengan pautan majlis dan pakej yang anda pilih.", { phone: phoneLabel })],
-    ["link", t("Bayar"), t("Buat pindahan bank. Kami hantar butiran akaun melalui WhatsApp.")],
+    ["envelope", t("E-mel kami"), t("E-mel kami dengan pautan majlis dan pakej yang anda pilih.")],
+    ["link", t("Bayar"), t("Buat pindahan bank. Kami hantar butiran akaun melalui e-mel.")],
     ["check", t("Siap"), t("Kami aktifkan pakej selepas pembayaran diterima.")]
   ];
   const S = STEPS();
@@ -266,8 +266,7 @@ function paySteps({ go }) {
   const bigIco = h("span", { class: "pz-big" });
   const title = h("h3", {}); const text = h("p", { class: "pz-text" });
   const acts = h("div", { class: "pz-acts" });
-  const copyBtn = h("button", { type: "button", class: "btn light big", onclick: async () => { try { await navigator.clipboard.writeText(phoneLabel.replace(/\D/g, "")); } catch { if (copyBtn.isConnected) toast(t("Tidak dapat menyalin. Salin teks yang dipaparkan secara manual.")); return; } toast(t("Nombor disalin"), "copy"); } }, icon("copy"), t("Salin nombor"));
-  const waBtn = h("a", { class: "btn primary big", href: whatsappLink("Salam, saya mahu tanya tentang pakej Warkah Kenang."), target: "_blank", rel: "noopener" }, icon("whatsapp"), `WhatsApp ${phoneLabel}`);
+  const waBtn = h("a", { class: "btn primary big", href: mailLink("Salam, saya mahu tanya tentang pakej Warkah Kenang.") }, icon("envelope"), t("E-mel kami"));
   const panel = h("div", { class: "pz-panel", "aria-live": "polite" }, bigIco, h("div", { class: "pz-copy" }, title, text, bubble, acts));
   const typeIt = () => {
     clearInterval(typer); const out = bubble.querySelector(".pz-typed"); out.textContent = "";
@@ -279,7 +278,7 @@ function paySteps({ go }) {
     fill.style.transform = `scaleX(${k / (S.length - 1)})`;
     bigIco.replaceChildren(icon(S[k][0])); title.textContent = S[k][1]; text.textContent = S[k][2];
     bubble.hidden = k !== 1; if (k === 1) typeIt(); else clearInterval(typer);
-    acts.replaceChildren(...(k === 0 ? [cta(go, t("Cipta majlis percuma"), "/app", "btn primary big")] : k === 1 ? [waBtn, copyBtn] : []));
+    acts.replaceChildren(...(k === 0 ? [cta(go, t("Cipta majlis percuma"), "/app", "btn primary big")] : k === 1 ? [waBtn] : []));
     panel.classList.remove("swap"); void panel.offsetWidth; panel.classList.add("swap");
   }
   show(0);
@@ -301,13 +300,13 @@ export function pricing(ctx) {
       h("h1", {}, t("Mulakan percuma. Simpan lebih banyak kenangan dengan Premium.")),
       h("p", { class: "site-lead" }, t("Satu majlis dalam setiap pelan. Semua ciri yang disokong, dengan had kiriman dan tempoh akses berbeza.")),
       h("div", { class: "pricing-actions" }, cta(go, t("Cuba demo"), "/demo?welcome", "btn light"), cta(go, t("Cipta majlis percuma"), "/app", "btn primary")),
-      h("ul", { class: "pr-trust" }, [["check", t("Tiada langganan")], ["user", t("Tiada aplikasi untuk tetamu")], ["whatsapp", t("Bayar melalui WhatsApp")]].map(([ico, line]) => h("li", {}, icon(ico), line)))),
+      h("ul", { class: "pr-trust" }, [["check", t("Tiada langganan")], ["user", t("Tiada aplikasi untuk tetamu")]].map(([ico, line]) => h("li", {}, icon(ico), line)))),
       planGrid(ctx)),
     section("paid-features", "", heading(t("Dalam kedua-dua pelan"), t("Semua ciri, tanpa perlu memilih antara ciri")), paidFeatures()),
     section("", "tint", heading(t("Sebelum memilih"), t("Demo atau majlis percuma?")), accessChoices(ctx)),
     section("", "", heading(t("Perbandingan"), t("Semak butiran sebelum membuat keputusan")), compareTable(),
       h("h3", { class: "inc-h" }, t("Termasuk dalam semua majlis sebenar")), h("ul", { class: "inc" }, INCLUDED().map((line) => h("li", {}, icon("check"), line)))),
-    section("", "tint", heading(t("Cara membayar"), t("Cipta dahulu, naik taraf apabila bersedia"), t("Pembayaran pakej buat masa ini melalui WhatsApp dan pindahan bank. Kami mengaktifkan pakej selepas pembayaran diterima.")),
+    section("", "tint", heading(t("Cara membayar"), t("Cipta dahulu, naik taraf apabila bersedia"), t("Pembayaran pakej buat masa ini melalui pindahan bank; hubungi kami melalui e-mel. Kami mengaktifkan pakej selepas pembayaran diterima.")),
       h("p", { class: "pricing-upgrade" }, t("Naik taraf Percuma ke Premium ialah RM{n}, sekali bayar. Pautan dan kenangan yang masih disimpan kekal. Fail yang telah dipadam tidak dipulihkan dan suis kiriman yang ditutup kekal ditutup.", { n: upgradePriceRM("preview", "foto") })), h("p", { class: "wk-market-note" }, t("Ilustrasi sahaja — tiada pembayaran atau pengaktifan berlaku di sini.")), payment),
     section("", "", heading(t("Soalan lazim"), t("Sebelum anda mula")), questions),
     footer);
