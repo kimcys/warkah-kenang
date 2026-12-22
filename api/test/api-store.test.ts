@@ -153,7 +153,7 @@ describe("a guest", () => {
       try { await guest.addMemory(ev.slug, { type: "message", message: `m${i}` }); } catch (err: any) { status = err.status; }
     }
     expect(status).toBe(429);
-  });
+  }, 30_000);   // 301 uploads through the real API: about 0.5 s here, but past 5 s on a busy CI runner
 });
 
 describe("the couple", () => {

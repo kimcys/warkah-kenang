@@ -187,7 +187,7 @@ describe("the real server's refusals, as the guest would meet them", () => {
     let failure = null;
     for (let i = 0; i <= GUEST_RATE.uploadIp && !failure; i++) failure = await attempt(store.addMemory(ev.slug, { type: "message", name: "A", message: `m${i}` }));
     expect(uploadError(failure)).toMatchObject({ text: expect.stringMatching(/Terlalu ramai/), final: false });
-  });
+  }, 30_000);   // 301 uploads through the real API: about 0.5 s here, but past 5 s on a busy CI runner
 
   it("no connection at all", async () => {
     const h = harness();

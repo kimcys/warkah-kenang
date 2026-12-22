@@ -188,7 +188,7 @@ describe("guest upload", () => {
     let last = 0;
     for (let i = 0; i <= GUEST_RATE.uploadIp; i++) last = (await guestPost(h, event.slug, { type: "message", message: `m${i}` })).status;
     expect(last).toBe(429);
-  });
+  }, 30_000);   // 301 uploads through the real API: about 0.5 s here, but past 5 s on a busy CI runner
 });
 
 describe("private blessings", () => {
