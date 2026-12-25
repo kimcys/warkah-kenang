@@ -6,14 +6,17 @@ import vm from "node:vm";
 const root = new URL("../", import.meta.url);
 const source = await readFile(new URL("public/sw.js", root), "utf8");
 
+// Node's own MessageChannel would keep the test process open.
+class Channel { constructor() { this.port1 = {}; this.port2 = { postMessage: (data) => this.port1.onmessage({ data }) }; } }
+
 function worker(fetch, clients = []) {
   const on = {};
   const self = { location: new URL("https://kenang.test/sw.js"), addEventListener: (name, fn) => { on[name] = fn; }, skipWaiting() {}, clients: { claim() {} } };
   const shown = [], sent = [], opened = [];
   self.registration = { showNotification: async (title, options) => { shown.push({ title, ...options }); } };
-  self.clients.matchAll = async () => clients.map((c) => ({ ...c, postMessage: (m) => sent.push([c.url, m]), focus: async () => {} }));
+  self.clients.matchAll = async () => clients.map((c) => ({ ...c, postMessage: (m, ports) => { if (m.type !== "kenang-owner") sent.push([c.url, m]); else if (!c.asleep) ports[0].postMessage(Boolean(c.owner)); }, focus: async () => {} }));
   self.clients.openWindow = async (url) => { opened.push(url); };
-  vm.runInNewContext(source, { self, URL, Response, fetch, caches: { match: async () => new Response("seal") } });
+  vm.runInNewContext(source, { self, URL, Response, fetch, setTimeout, MessageChannel: Channel, caches: { match: async () => new Response("seal") } });
   const emit = async (name, event) => { let work; on[name]({ ...event, waitUntil: (p) => { work = p; } }); await work; };
   const ask = (path, { mode = "navigate", method = "GET" } = {}) => {
     let answer = null;
@@ -60,8 +63,10 @@ test("a tapped notification uses an open owner page, never a guest page, and sta
   const tap = async (url, clients) => { const w = worker(undefined, clients); await w.emit("notificationclick", { notification: { close() {}, data: { url } } }); return w; };
   let w = await tap("/a-b/admin?tab=semakan", [{ url: "https://kenang.test/a-b/wall", focused: true }]);
   assert.deepEqual(w.opened, ["https://kenang.test/a-b/admin?tab=semakan"]); assert.equal(w.sent.length, 0);
-  w = await tap("/a-b/admin?tab=semakan", [{ url: "https://kenang.test/app" }]);
+  w = await tap("/a-b/admin?tab=semakan", [{ url: "https://kenang.test/", owner: true }]);
   assert.equal(w.opened.length, 0); assert.equal(w.sent[0][1].path, "/a-b/admin?tab=semakan");
+  w = await tap("/a-b/admin", [{ url: "https://kenang.test/app", owner: true, asleep: true }]);
+  assert.deepEqual(w.opened, ["https://kenang.test/a-b/admin"]);
   w = await tap("https://evil.test/x", []);
   assert.deepEqual(w.opened, ["https://kenang.test/app"]);
 });

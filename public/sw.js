@@ -51,13 +51,22 @@ self.addEventListener("push", (event) => {
   }));
 });
 
+// Whether a window shows an owner page now. It is asked, because client.url keeps the address the window was first opened at.
+const showsOwnerPage = (client) => new Promise((done) => {
+  const { port1, port2 } = new MessageChannel();
+  port1.onmessage = ({ data }) => done(data === true);
+  setTimeout(() => done(false), 500); // a window that is asleep does not answer: a new one is opened
+  client.postMessage({ type: "kenang-owner" }, [port2]);
+});
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   let url = new URL("/app", self.location.origin);
   try { const wanted = new URL(event.notification.data.url, self.location.origin); if (wanted.origin === url.origin) url = wanted; } catch { /* the account */ }
   event.waitUntil((async () => {
     // An owner page that is already open goes there itself, so it can first ask about unsaved changes (src/lib/pwa.js).
-    const open = (await self.clients.matchAll({ type: "window" })).filter((client) => OWNER.test(new URL(client.url).pathname));
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const answers = await Promise.all(windows.map(showsOwnerPage)), open = windows.filter((_, i) => answers[i]);
     const client = open.find((c) => c.focused) || open.find((c) => c.visibilityState === "visible") || open[0];
     if (!client) return self.clients.openWindow(url.href);
     client.postMessage({ type: "kenang-open", path: url.pathname + url.search });

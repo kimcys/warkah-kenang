@@ -27,7 +27,8 @@ if (typeof window !== "undefined") {
   window.addEventListener("online", showConnection);
   window.addEventListener("offline", showConnection);
   // A tapped notification, when the app is already open (public/sw.js).
-  navigator.serviceWorker?.addEventListener("message", ({ data }) => {
+  navigator.serviceWorker?.addEventListener("message", ({ data, ports }) => {
+    if (data?.type === "kenang-owner") ports[0]?.postMessage(ownerPage);
     if (data?.type === "kenang-open" && isOwnerPath(new URL(data.path, location.origin).pathname)) navigate?.(data.path);
   });
 }
@@ -147,12 +148,13 @@ const pushText = (state, user) => ({
 /** The switch itself, shared by the card and the dialog. `after` runs when the state may have changed. */
 function pushButton(api, user, state, after) {
   if (state !== "on" && state !== "off") return null;
-  const button = h("button", { type: "button", class: state === "off" ? "wk-btn-primary" : "wk-btn" }, state === "off" ? t("Hidupkan") : t("Matikan"));
+  const label = state === "off" ? t("Hidupkan") : t("Matikan");
+  const button = h("button", { type: "button", class: state === "off" ? "wk-btn-primary" : "wk-btn" }, label);
   button.addEventListener("click", async () => {
-    button.disabled = true;
+    button.disabled = true; button.textContent = t("Sebentar…"); // a new browser can take many seconds to register
     let failed = false;
     try { await (state === "off" ? turnOn : turnOff)(api, user); } catch (e) { console.warn("notifications", e); failed = true; }
-    button.disabled = false;
+    button.disabled = false; button.textContent = label;
     if (failed) toast(t("Tidak dapat menukar notifikasi. Cuba lagi.")); else after();
   });
   return button;
