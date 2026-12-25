@@ -8,7 +8,7 @@ export const SITE = { origin: BUSINESS.origin, name: "Warkah Kenang", image: "/b
 
 const ORG = {
   "@type": "Organization", "@id": "https://warkah.com.my/#org", name: "Warkah", legalName: BUSINESS.name,
-  url: SITE.origin + "/", logo: SITE.origin + "/brand/primary.png", email: BUSINESS.email,
+  url: "https://warkah.com.my/", logo: SITE.origin + "/brand/primary.png", email: BUSINESS.email,
   address: { "@type": "PostalAddress", addressLocality: "Cyberjaya", addressRegion: "Selangor", addressCountry: "MY" },
   sameAs: BUSINESS.social.map((s) => s.url)
 };
