@@ -27,6 +27,16 @@ describe("small guest capture fixes", () => {
     for (const way of ['wayRow("mic"', 'wayRow("video"', 'wayRow("loop"', 'wayRow("pen"']) expect(createScreen).toContain(way);
   });
 
+  it("marks the camera's mode tabs as full at the plan's limit, in both languages, and keeps them unselectable", () => {
+    expect(captureWorkspace).toMatch(/const full = m => available\(m\) && !limit\?\.closed && Boolean\(limit\?\.allBlocked \|\| \(limit\?\.photosBlocked && \['photo','strip'\]\.includes\(m\)\)\);/);
+    expect(captureWorkspace).toContain("isFull?h('small',{class:'wk-capture-full','aria-hidden':'true'},t('Had dicapai')):null");
+    expect(captureWorkspace).toContain("(isFull?` · ${t('Had dicapai')}`:'')");
+    expect(captureWorkspace).toContain("tab.setAttribute('aria-disabled',String(!allowed(id)))");
+    expect(captureWorkspace).toContain("onclick: () => { if (allowed(id))");
+    expect(captureWorkspace).toContain("CAPTURE_MODES.filter(allowed)");
+    expect((EN as Record<string, string>)["Had dicapai"]).toBe("Limit reached");
+  });
+
   it("retries at once on reconnecting and removes the listener and timer when the page goes", () => {
     expect(createScreen).toMatch(/const onOnline = \(\) => \{ flushOutbox\(true\);/);
     expect(createScreen).toMatch(/window\.removeEventListener\("online", onOnline\); clearTimeout\(onlineRetry\);/);

@@ -339,6 +339,8 @@ body[data-clean-guest]:not(#_) .wk-capture .wk-capture-shutter[data-kind=next] :
 body[data-clean-guest]:not(#_) .wk-capture .wk-capture-modes { width: auto; max-width: calc(100% - 32px); margin: 8px auto 0; padding: 4px; gap: 2px; justify-content: flex-start; border-radius: var(--cg-r-pill); background: var(--cg-soft) !important; }
 body[data-clean-guest]:not(#_) .wk-capture .wk-capture-modes button { min-height: 36px; padding: 0 16px; border-radius: var(--cg-r-pill); color: var(--cg-muted); font: 600 .8125rem/1 var(--cg-font); letter-spacing: 0; text-transform: none; }
 body[data-clean-guest]:not(#_) .wk-capture .wk-capture-modes [aria-selected=true] { background: #FFFFFF; color: var(--cg-ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+body[data-clean-guest]:not(#_) .wk-capture .wk-capture-modes [data-full=true] { display: grid; justify-items: center; align-content: center; gap: 2px; opacity: 1; cursor: not-allowed; text-decoration: none; }
+body[data-clean-guest]:not(#_) .wk-capture .wk-capture-modes .wk-capture-full { font: 500 .6875rem/1 var(--cg-font); color: var(--cg-muted); }
 body[data-clean-guest]:not(#_) .wk-capture .wk-capture-hint { max-width: 420px; margin: 10px auto 16px; padding: 0 20px; color: var(--cg-muted); font: 500 .8125rem/1.5 var(--cg-font); text-align: center; }
 body[data-clean-guest]:not(#_) .wk-capture .wk-capture-status { right: 68px; background: rgba(20, 20, 20, .8); font-family: var(--cg-font); }
 body[data-clean-guest]:not(#_) .wk-capture .wk-capture-shots img { border: 0; border-radius: 8px; }

@@ -85,6 +85,9 @@
 .wk-ui.wk-capture .wk-capture-modes button :is(svg, .ico) { display: none; }
 .wk-ui.wk-capture .wk-capture-modes [aria-selected=true] { background: rgb(255 255 255 / .16); color: #fff; box-shadow: none; }
 .wk-ui.wk-capture .wk-capture-modes [aria-disabled=true] { opacity: .35; }
+/* full at the plan's limit: the mode stays readable and says "Sudah penuh" under its name (src/lib/capture-workspace.js) */
+.wk-ui.wk-capture .wk-capture-modes [data-full=true] { opacity: .75; cursor: not-allowed; }
+.wk-ui.wk-capture .wk-capture-modes .wk-capture-full { display: block; margin-top: 2px; font: 600 .62rem/1.2 var(--wk-font-sans); letter-spacing: .04em; text-transform: none; }
 .wk-ui.wk-capture .wk-capture-dot { top: 7px; right: 6px; width: 6px; height: 6px; }
 .wk-ui.wk-capture .wk-capture-hint { margin: 4px 0 8px; color: rgb(255 255 255 / .55); font-size: .78rem; min-height: 0; }
 

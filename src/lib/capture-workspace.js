@@ -24,6 +24,8 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
   // Photos and strips use their catalogues; clips are always unframed.
   const enabled = framesFor(event), frames = m => m === 'photo' ? SELFIE_FRAMES : m === 'strip' ? enabled.filter(isStripFrame) : ['none'];
   const allowed = m => available(m) && !limit?.closed && !limit?.allBlocked && !(limit?.photosBlocked && ['photo','strip'].includes(m));
+  // at the plan's limit a mode the event has is locked and says so ("Sudah penuh"), the same as the ways on the create screen
+  const full = m => available(m) && !limit?.closed && Boolean(limit?.allBlocked || (limit?.photosBlocked && ['photo','strip'].includes(m)));
   keepDraft(session, state); restoreDraft(session, mode, frames(mode)[0] || 'none'); if (mode === 'photo' && !SELFIE_FRAMES.includes(state.frame)) state.frame = SELFIE_FRAMES[0]; if(['video','boomerang'].includes(mode))state.frame='none'; state.look = 'none'; session.view = 'camera';
   const root = h('section', { class: 'wk-ui wk-capture', 'data-event-theme': '' });
   const feedback=flowFeedback(root);
@@ -216,7 +218,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     const mode=state.type,draft=current(),busy=Boolean(operations.current),done=complete();
     root.dataset.mode=mode;root.dataset.operation=operations.current?.kind || 'idle';
     main.setAttribute('aria-labelledby',`capture-mode-${mode}`);
-    tabs.forEach((tab,i)=>{const id=CAPTURE_MODES[i];tab.setAttribute('aria-selected',String(id===mode));tab.setAttribute('aria-disabled',String(!allowed(id)));tab.tabIndex=id===mode?0:-1;tab.replaceChildren(...[icon(modeIcons[id]),h('span',{},t(labels[id])),hasDraft(session.drafts[id])?h('i',{class:'wk-capture-dot','aria-hidden':'true'}):null].filter(Boolean));tab.setAttribute('aria-label',t(labels[id])+(hasDraft(session.drafts[id])?` · ${t('Draf disimpan dalam lawatan ini')}`:''));});
+    tabs.forEach((tab,i)=>{const id=CAPTURE_MODES[i],isFull=full(id);tab.setAttribute('aria-selected',String(id===mode));tab.setAttribute('aria-disabled',String(!allowed(id)));tab.tabIndex=id===mode?0:-1;if(isFull)tab.dataset.full='true';else delete tab.dataset.full;tab.replaceChildren(...[icon(isFull?'lock':modeIcons[id]),h('span',{},t(labels[id])),isFull?h('small',{class:'wk-capture-full','aria-hidden':'true'},t('Had dicapai')):null,hasDraft(session.drafts[id])?h('i',{class:'wk-capture-dot','aria-hidden':'true'}):null].filter(Boolean));tab.setAttribute('aria-label',t(labels[id])+(isFull?` · ${t('Had dicapai')}`:'')+(hasDraft(session.drafts[id])?` · ${t('Draf disimpan dalam lawatan ini')}`:''));});
     card?.dispose();card=null;if(clipUrl){URL.revokeObjectURL(clipUrl);clipUrl='';}result.replaceChildren();
     const clip=['video','boomerang'].includes(mode),last=draft.shots.at(-1);
     mat.hidden=clip&&done;result.hidden=!(clip&&done);
