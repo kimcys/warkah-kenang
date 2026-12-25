@@ -68,7 +68,7 @@ for slot, (source, alt, center) in SLOTS.items():
     base = manifest[slot]["sizes"][0]
     ratio = base["w"] / base["h"]
     native_width = min(image.width, int(image.height * ratio), 1920)
-    base_widths = (640, 1280) if slot == 'letter' else (960, 1360) if slot in {'tv', 'pelamin-wide', 'sofa-wide'} else (480, 960) if slot in {'print', 'strip1', 'strip2', 'strip3', 'strip4'} else (480, 800)
+    base_widths = (640, 1280) if slot == 'letter' else (480, 960, 1360) if slot in {'tv', 'pelamin-wide', 'sofa-wide'} else (480, 960) if slot in {'print', 'strip1', 'strip2', 'strip3', 'strip4'} else (480, 800)
     targets = {width for width in base_widths if width <= native_width}
     if native_width > 1280:
         targets.add(1280)

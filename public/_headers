@@ -34,3 +34,8 @@
 # Hashed bundles never change under the same name.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The website photos are named by their content hash too (<slot>.<sha256 prefix>.<width>.webp, from scripts/marketing-photos.py and
+# scripts/occasion-photos.py; test/marketing-photos.test.mjs checks each name against its bytes), so a changed photo is a new address.
+/marketing-media/*
+  Cache-Control: public, max-age=31536000, immutable

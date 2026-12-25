@@ -102,7 +102,7 @@ export function everyOccasion({ state = occasionState } = {}) {
     const recent = info.id === "wedding"
       ? [{ type: "photo", slot: "pelamin-wide", name: sample.wishes[0][0] }, { type: "message", message: sample.wishes[1][1], name: sample.wishes[1][0] }, { type: "photo", slot: "park-sitting", name: "Aina" }]
       : [{ type: "message", message: sample.wishes[0][1], name: sample.wishes[0][0] }, { type: "voice", name: sample.voice }, { type: "message", message: sample.wishes[1][1], name: sample.wishes[1][0] }];
-    const prints = recent.map((m, n) => print({ ...m, id: `occ-${info.id}-${n}`, sample: true, ...(m.slot ? { mediaUrl: sitePhoto(m.slot)?.src } : {}) }));
+    const prints = recent.map((m, n) => print({ ...m, id: `occ-${info.id}-${n}`, sample: true, ...(m.slot ? { mediaUrl: sitePhoto(m.slot, 480)?.src } : {}) }));
     screen.append(h("div", { class: "gl gl-photo mk-occ-page" },
       h("header", { class: "gl-hero" },
         h("img", { class: "gl-hero-img", src: photo ? photo.src : drawnCover(theme), srcset: photo?.srcset || null, sizes: "340px", alt: "" }),

@@ -42,14 +42,18 @@ PUBLIC_ORIGIN = "https://kenang.warkah.com.my"
 crons = ["0 20 * * *", "*/10 * * * *"]
 
 # The app itself: the Vite build is served from this Worker, so the app and the API share one origin (the API refuses cross-origin
-# writes and its session cookie is same-origin). Build first: `npm run build:edge` in the repo root. The Worker answers first for
-# everything except the folders of static files: the public pages come from the build's saved copies (dist/_pre), guest walls and
-# the app get index.html with noindex, and an address with no event gets a 404 (src/routes/site-pages.ts).
+# writes and its session cookie is same-origin). Build first: `npm run build:edge` in the repo root. A file that exists is served
+# straight from the static files (no Worker run); the Worker answers everything else: the API, the public pages from the build's saved
+# copies (dist/_pre), guest walls and the app as index.html with noindex, an address with no event as a 404 (src/routes/site-pages.ts),
+# and a missing file as a 404 that is not cached. It runs first only where a static file must not answer by itself: "/" (the saved
+# home page, not the bare shell), /_pre/ (never served under its own name), the samples (checked and range-served) and the API paths.
+# not_found_handling is "none": with the SPA fallback, /assets/nope.js answered the app's shell with 200, and public/_headers cached it
+# for a year as if it were the file. (Every static response gets public/_headers, even a 404, so the Worker sets the 404's caching.)
 [assets]
 directory = "../dist"
 binding = "ASSETS"
-not_found_handling = "single-page-application"
-run_worker_first = ["/*", "!/assets/*", "!/brand/*", "!/demo-media/*", "!/fonts/*", "!/licenses/*", "!/lottie/*", "!/marketing-media/*"]
+not_found_handling = "none"
+run_worker_first = ["/", "/index.html", "/_pre/*", "/marketing-samples/*", "/api/*", "/media/*", "/site/*"]
 
 [observability]
 enabled = true

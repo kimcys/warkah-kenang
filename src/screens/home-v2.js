@@ -19,15 +19,15 @@ import { heroArt } from "../lib/hero-art.js";
 // smaller screens, two above the headline and three under the buttons (src/lib/hero-art.js, shared with Warkah Kad).
 const HERO_ART = {
   items: [
-    { src: "/brand/hero/qr-stand.webp", wide: [5, 9, 210, -8], narrow: [5, "top", 4, 66] },
-    { src: "/brand/hero/faq-bubble.webp", wide: [20, 7, 140, 6], narrow: [78, "top", 10, 60] },
+    { src: "/brand/hero/qr-stand.webp", small: "/brand/hero/qr-stand-200.webp", priority: "high", wide: [5, 9, 210, -8], narrow: [5, "top", 4, 66] },
+    { src: "/brand/hero/faq-bubble.webp", small: "/brand/hero/faq-bubble-200.webp", wide: [20, 7, 140, 6], narrow: [78, "top", 10, 60] },
     { src: "/brand/hero/guestbook.webp", wide: [80, 8, 210, 7] },
-    { src: "/brand/hero/envelope.webp", wide: [85, 38, 160, 5], narrow: [60, "bottom", 26, 70] },
-    { src: "/brand/hero/polaroids.webp", wide: [3, 50, 200, 8], narrow: [4, "bottom", 30, 84] },
+    { src: "/brand/hero/envelope.webp", small: "/brand/hero/envelope-200.webp", wide: [85, 38, 160, 5], narrow: [60, "bottom", 26, 70] },
+    { src: "/brand/hero/polaroids.webp", small: "/brand/hero/polaroids-200.webp", wide: [3, 50, 200, 8], narrow: [4, "bottom", 30, 84] },
     { src: "/brand/hero/camera.webp", wide: [17, 79, 170, -4] },
     { src: "/brand/hero/lock.webp", wide: [57, 80, 140, -6] }
   ],
-  dovi: { still: "/brand/mascot/dovi-terbang.webp", moving: "/brand/mascot/dovi-terbang-anim.webp", wide: [75, 60, 290], narrow: [27, "bottom", 0, 128] }
+  dovi: { still: "/brand/mascot/dovi-terbang.webp", stillSmall: "/brand/mascot/dovi-terbang-200.webp", moving: "/brand/mascot/dovi-terbang-anim.webp", movingSmall: "/brand/mascot/dovi-terbang-anim-256.webp", wide: [75, 60, 290], narrow: [27, "bottom", 0, 128] }
 };
 import { guidesTeaser } from "../lib/guides-kit.js";
 import { GUIDES, HOME_GUIDES, MASCOT } from "../lib/guides-content.js";
@@ -37,7 +37,6 @@ const COUPLE = "Aiman & Alyana";
 const CAMERA_FRAMES=FRAME_IDS.filter(f=>f!=="none"&&f!=="custom").length;
 // the ways a guest can leave a memory
 const SHARE_WAYS=["foto","nota suara","video","boomerang","photo strip","ucapan"];
-const photo = slot => sitePhoto(slot)?.src || "";
 // A filled play triangle (the icon set has none): used on the sample video and voice note in the hero window.
 const playGlyph = () => { const s = document.createElement("span"); s.className = "cs-glyph"; s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'; return s; };
 
@@ -99,13 +98,14 @@ function home(ctx) {
       h("p", { class: "cs-hero-note" }, h("a", { href: "/harga", onclick: nav("/harga") }, t("Majlis percuma · berbayar dari RM{price}", { price: PAID_PLANS[0].priceRM })), h("span", { "aria-hidden": "true" }, " · "), t("Tanpa aplikasi atau akaun tetamu.")));
     // The window: a sample wall as guests and the couple see it. Every picture is a real photo from the owner's packs.
     const card = (cls, ...kids) => h("div", { class: `cs-mem ${cls}` }, ...kids);
-    const print = (slot, name) => { const ph = sitePhoto(slot); return card("is-photo", h("figure", { class: "cs-print" }, h("img", { src: ph?.src, srcset: ph?.srcset, sizes: "(max-width: 760px) 45vw, 240px", alt: ph?.alt || "", loading: "lazy" })), h("p", { class: "cs-mem-by" }, name)); };
+    const thumb = (slot, alt) => { const ph = sitePhoto(slot, 480); return h("img", { src: ph?.src, srcset: ph?.srcset, sizes: "(max-width: 760px) 45vw, 240px", alt: alt ?? ph?.alt ?? "", loading: "lazy", decoding: "async" }); };
+    const print = (slot, name) => card("is-photo", h("figure", { class: "cs-print" }, thumb(slot)), h("p", { class: "cs-mem-by" }, name));
     const wave = h("span", { class: "cs-wave", "aria-hidden": "true" }, ...Array.from({ length: 28 }, (_, i) => h("i", { style: `--h:${[30, 55, 80, 45, 95, 60, 35, 70, 100, 50, 25, 65, 85, 40][i % 14]}%` })));
     const grid = h("div", { class: "cs-window-grid" },
       print("park-sitting", "Haziq"),
       card("is-wish", h("p", { class: "cs-wish" }, t("Semoga bahagia hingga ke Jannah. Terima kasih kerana menjemput kami.")), h("p", { class: "cs-mem-by" }, "Mak Long")),
       print("standing", "Aina"),
-      card("is-video", h("figure", { class: "cs-print" }, h("img", { src: photo("pelamin-wide"), alt: "", loading: "lazy" }), h("span", { class: "cs-play", "aria-hidden": "true" }, playGlyph())), h("p", { class: "cs-mem-by" }, "Danish")),
+      card("is-video", h("figure", { class: "cs-print" }, thumb("pelamin-wide", ""), h("span", { class: "cs-play", "aria-hidden": "true" }, playGlyph())), h("p", { class: "cs-mem-by" }, "Danish")),
       card("is-voice", h("span", { class: "cs-voice-btn", "aria-hidden": "true" }, playGlyph()), wave, h("p", { class: "cs-mem-by" }, t("Nota suara"), " · 0:24 · Pak Su")),
       print("hands-stage", "Farah"),
       print("bw-steps", "Syafiq"),

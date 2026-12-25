@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "../src/index";
 import { harness, uniq } from "./helpers";
 
-// A stand-in for the static files: the saved pages under /_pre/, the shell for anything else (like not_found_handling = SPA).
+// A stand-in for the static files: the saved pages under /_pre/, the shell at "/", and a plain 404 for anything else
+// (not_found_handling = "none" in wrangler.toml; the Worker asks for the shell itself).
 // Like the real one, it answers a browser that already has the file (If-None-Match: the file's ETag) with an empty 304.
 const ETAG = '"v1"';
 const assets = {
@@ -13,7 +14,9 @@ const assets = {
     const html = (body: string) => revalidating ? new Response(null, { status: 304, headers: { ETag: ETAG } }) : new Response(body, { headers: { "Content-Type": "text/html", "X-Robots-Tag": "noindex", ETag: ETAG } });
     if (path === "/robots.txt") return new Response("User-agent: *", { headers: { "Content-Type": "text/plain" } });
     if (path.startsWith("/_pre/")) return ["/_pre/home", "/_pre/harga", "/_pre/privasi", "/_pre/terma", "/_pre/terma/bayaran-balik", "/_pre/help"].includes(path) ? html(`saved ${path}`) : new Response("", { status: 404 });
-    return html("shell");
+    if (path === "/") return html("shell");
+    // like public/_headers, which also gives a missing file under /assets/ a year's caching
+    return new Response("", { status: 404, headers: path.startsWith("/assets/") ? { "Cache-Control": "public, max-age=31536000, immutable" } : {} });
   }
 };
 const app = createApp({ email: () => ({ send: async () => ({ id: "x" }) }), payments: () => { throw new Error("no payments here"); }, now: () => 1_800_000_000_000 });
@@ -65,6 +68,15 @@ describe("the site's own pages", () => {
     const api = await get("/api/tiada");
     expect(api.status).toBe(404);
     expect(await api.json()).toEqual({ error: "not_found" });
+  });
+
+  it("answers a missing file with a plain 404, never the app's shell (a shell under /assets/ would be cached as the file)", async () => {
+    for (const path of ["/assets/nope-12345678.js", "/nope.png", "/marketing-media/nope.webp"]) {
+      const res = await get(path);
+      expect(res.status, path).toBe(404);
+      expect(await res.text(), path).not.toBe("shell");
+      expect(res.headers.get("Cache-Control"), path).toBe("no-store");
+    }
   });
 
   it("lets a browser keep its copy of a page (304) when the page is the same, so a refresh is never blank", async () => {

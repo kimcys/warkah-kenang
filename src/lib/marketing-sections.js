@@ -47,7 +47,7 @@ export function formatExplorer({ state = marketingPreviewState } = {}) {
     if (!stripPromise) stripPromise = (async () => {
       const { strip } = await import("./frames.js");
       // Same compositor/stripGeometry as capture and export. One strip = one memory.
-      const blob = await strip({photos:["strip1","strip3","letter"].map(slot=>sitePhoto(slot).src),event,tone:"strip-cream",layout:"3v",from:"Kak Ita"});
+      const blob = await strip({photos:["strip1","strip3","letter"].map(slot=>sitePhoto(slot).full),event,tone:"strip-cream",layout:"3v",from:"Kak Ita"});
       if(disposed)return "";
       stripUrl=URL.createObjectURL(blob);return stripUrl;
     })().catch(error=>{stripPromise=null;throw error;});

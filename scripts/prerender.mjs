@@ -56,6 +56,8 @@ for (const route of ROUTES) {
       // only what the shell has, plus the page: anything the app put straight on <body> (a dialog, a toast) is drawn again when it starts
       for (const el of [...document.body.children]) if (!el.matches("#app, #toast, .skip, script")) el.remove();
       document.documentElement.classList.remove("scrolled", "menu-lock");
+      // a stylesheet that loads without blocking the first paint (media="print" until onload) goes back to waiting
+      for (const link of document.querySelectorAll("link[data-async-css]")) link.media = "print";
       return "<!doctype html>\n" + document.documentElement.outerHTML;
     });
     const words = (await page.locator("#app").innerText()).split(/\s+/).filter(Boolean).length;

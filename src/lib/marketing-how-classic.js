@@ -7,7 +7,7 @@ import { qrDataUrl } from "./qr.js";
 // "Cara ia berfungsi": the home page's earlier how-it-works section (a phone that follows the scroll through four steps),
 // kept as it was before the marketing refresh. It owns its scroll tracking, so home-v2.js only mounts it.
 const COUPLE = "Aiman & Alyana";
-const photo = (slot) => sitePhoto(slot)?.src || "";
+const photo = (slot) => sitePhoto(slot, 640)?.src || "";   // the phone mock-up is 280 px wide: no 1920 px backgrounds
 const bgOf = (slot, pos = "center") => `url(${photo(slot)}) ${pos}/cover`;
 const wideNow = () => innerWidth >= 900;
 const rm = () => reducedMotion();

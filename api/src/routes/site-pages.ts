@@ -64,13 +64,26 @@ export async function sitePage(c: Context<AppEnv>): Promise<Response> {
       return out;
     }
   }
-  const res = await assets.fetch(c.req.raw);
+  // not_found_handling is "none" (api/wrangler.toml): a missing file is a plain 404, never the app's shell with 200 (under /assets/ that
+  // shell was cached for a year as if it were the file). So an address that is not a file asks for the shell by name: "/" is index.html.
+  let shellReq: Request = c.req.raw;
+  let res = await assets.fetch(c.req.raw);
+  if (res.status === 404 && !looksLikeFile(path)) {
+    shellReq = new Request(new URL("/", url), { method: c.req.method, headers: c.req.raw.headers });
+    res = await assets.fetch(shellReq);
+  }
   const notModified = res.status === 304;
   const type = res.headers.get("Content-Type") || "";
-  if (!(type.startsWith("text/html") || (notModified && !type && !looksLikeFile(path)))) return res;   // a file (a 304 for a file goes back as it is)
+  if (!(type.startsWith("text/html") || (notModified && !type && !looksLikeFile(path)))) {   // a file (a 304 for a file goes back as it is)
+    if (res.status !== 404) return res;
+    // a missing file: public/_headers gives every /assets/ answer a year's caching, a 404 too, and a 404 must not be kept
+    const missing = new Response(res.body, res);
+    missing.headers.set("Cache-Control", "no-store");
+    return missing;
+  }
   const parts = path.split("/").filter(Boolean);
   const [first = "", screen] = parts;
-  const notFound = async () => withRobots(notModified ? await assets.fetch(unconditional(c.req.raw)) : res, 404);
+  const notFound = async () => withRobots(notModified ? await assets.fetch(unconditional(shellReq)) : res, 404);
   // a guide that does not exist (every guide is one of the saved pages)
   if (first === "panduan" && parts.length > 1 && !PRERENDERED[`/${parts.join("/")}`]) return notFound();
   if (!first || APP_PATHS.has(first)) return withRobots(res);

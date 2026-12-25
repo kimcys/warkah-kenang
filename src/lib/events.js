@@ -9,6 +9,13 @@ import { controlBorder, THEME_PAPER } from "./themes.js";
 
 const files = import.meta.glob("../../events/*.json", { eager: true, import: "default" });
 const events = Object.fromEntries(Object.values(files).map((e) => [e.slug, e]));
+// The demo's majlis is always a week ago, Malaysia time: the fixed date in demo.json aged past the 60-day removal window, so the demo
+// dashboard read "Majlis selesai · 70 hari lalu" for an event a real host would no longer have (shared/access.ts REMOVAL_DAYS).
+export const DEMO_DAYS_AGO = 7;
+if (events.demo) {
+  const date = new Date(Date.now() + 8 * 3_600_000 - DEMO_DAYS_AGO * 86_400_000).toISOString().slice(0, 10);
+  events.demo = { ...events.demo, date, dateLabel: date.split("-").reverse().join(".") };
+}
 const bundled = new Set(Object.keys(events));
 
 export function demoVariant() {

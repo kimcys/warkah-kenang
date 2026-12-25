@@ -70,6 +70,12 @@
     "quality": 92,
     "sizes": [
       {
+        "w": 480,
+        "h": 269,
+        "file": "tv.4424f2d1b4.480.webp",
+        "bytes": 48920
+      },
+      {
         "w": 960,
         "h": 538,
         "file": "tv.930bd13b7e.960.webp",
@@ -438,6 +444,12 @@
     "quality": 92,
     "sizes": [
       {
+        "w": 480,
+        "h": 320,
+        "file": "pelamin-wide.e1a3bf39d3.480.webp",
+        "bytes": 48882
+      },
+      {
         "w": 960,
         "h": 640,
         "file": "pelamin-wide.b265ba67e4.960.webp",
@@ -505,6 +517,12 @@
     "fromPhotographerOriginal": false,
     "quality": 92,
     "sizes": [
+      {
+        "w": 480,
+        "h": 320,
+        "file": "sofa-wide.1e54732b9e.480.webp",
+        "bytes": 52458
+      },
       {
         "w": 960,
         "h": 640,
