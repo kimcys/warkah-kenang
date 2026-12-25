@@ -78,6 +78,10 @@ function appSection(go) {
         h("p", { class: "mk-app-small" }, t("Pada iPhone, notifikasi memerlukan iOS 16.4 atau lebih baharu dan aplikasi yang sudah dipasang.")))));
 }
 
+// true once: the first time the home page is drawn in this visit, if the saved copy's hero is what is on screen now
+let firstDraw = true;
+const takeSavedHero = () => { const saved = firstDraw && Boolean(document.querySelector("#app .cs-hero.in")); firstDraw = false; return saved; };
+
 function home(ctx) {
   const { go } = ctx, cleanups = [];
   // ================= the hero: centred type with photo "icons" in the line, then a window onto a real wall =================
@@ -117,7 +121,11 @@ function home(ctx) {
         h("span", { class: "cs-window-pill" }, playGlyph(), t("Tayangan slaid"))),
       grid);
     const el = h("section", { class: "cs-hero", "data-sec": "hero", id: "hero" }, copy, h("div", { class: "cs-window-wrap" }, windowEl));
-    requestAnimationFrame(() => el.classList.add("in"));
+    // When the app starts over the build's saved copy of this page (scripts/prerender.mjs), the hero is already on screen: the new
+    // one goes in already settled ("in" before it is drawn, so nothing fades in from clear). Replaying the entrance there made the
+    // page's largest picture wait for the app to download and run (Largest Contentful Paint on phones went from ~4 s to ~7 s).
+    if (takeSavedHero()) el.classList.add("in");
+    else requestAnimationFrame(() => el.classList.add("in"));
     return el;
   }
 
