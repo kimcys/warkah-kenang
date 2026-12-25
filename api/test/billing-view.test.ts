@@ -121,28 +121,13 @@ describe("upgradeNote", () => {
   });
 });
 
-import { formatPhone, grantError, parseRinggit, upgradeRequestMessage, whatsappUrl } from "../../src/lib/billing-view.js";
+import * as billingView from "../../src/lib/billing-view.js";
+import { grantError, parseRinggit, upgradeRequestMessage } from "../../src/lib/billing-view.js";
 
-describe("whatsappUrl", () => {
-  it("builds a chat link with the message encoded, including newlines, symbols and Malay text", () => {
-    const url = whatsappUrl("60172655375", "Salam, naik taraf ke Warkah Satu Majlis (RM79)\nID: abc&def=1");
-    expect(url.startsWith("https://wa.me/60172655375?text=")).toBe(true);
-    expect(url).not.toMatch(/[\n ]/);
-    expect(new URL(url).searchParams.get("text")).toBe("Salam, naik taraf ke Warkah Satu Majlis (RM79)\nID: abc&def=1");
-  });
-});
-
-describe("formatPhone", () => {
-  it("writes Malaysian mobile numbers with the country code and the local grouping", () => {
-    expect(formatPhone("60172655375")).toBe("+60 17-265 5375");
-    expect(formatPhone("601165335375")).toBe("+60 11-6533 5375");
-  });
-
-  it("falls back to a plus sign for other countries, and to nothing for rubbish", () => {
-    expect(formatPhone("6591234567")).toBe("+6591234567");
-    expect(formatPhone("65 9123")).toBe("");
-    expect(formatPhone("")).toBe("");
-    expect(formatPhone(undefined as any)).toBe("");
+describe("Warkah's own contact", () => {
+  it("is email only: no WhatsApp link or phone number helpers are left", () => {
+    expect("whatsappUrl" in billingView).toBe(false);
+    expect("formatPhone" in billingView).toBe(false);
   });
 });
 

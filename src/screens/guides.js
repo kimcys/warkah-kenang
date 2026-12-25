@@ -4,6 +4,7 @@ import { guideArticle, guideIndex, inLang, wishesTool } from "../lib/guides-kit.
 import { GUIDES, MASCOT, WISH_SETS } from "../lib/guides-content.js";
 import { guideSeo, guidesIndexSeo } from "../lib/seo-site.js";
 import { siteFooter, siteHeader } from "./marketing.js";
+import { t } from "../lib/i18n.js";
 
 // /panduan and /panduan/<slug>: Warkah Kenang's guides and tools (the content: src/lib/guides-content.js; the layout and the tools:
 // src/lib/guides-kit.js, shared with Warkah Kad). Returns null for an address that is not one of them.
@@ -18,7 +19,7 @@ function frame(ctx, main) {
 
 export function guidesPage(ctx, slug) {
   if (!slug) {
-    guidesIndexSeo(GUIDES);
+    guidesIndexSeo(GUIDES, t);
     return frame(ctx, guideIndex({ go: ctx.go, items: GUIDES, mascot: MASCOT }));
   }
   const item = GUIDES.find((g) => g.slug === slug);

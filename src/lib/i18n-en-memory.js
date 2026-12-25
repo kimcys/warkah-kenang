@@ -15,5 +15,11 @@ export default {
   "Kiriman peribadi tidak tersedia untuk majlis ini.": "Private submissions are not available for this event.",
   "Masukkan nama anda untuk menghantar.": "Enter your name to send.",
   "Tulis ucapan anda untuk menghantar.": "Write your wish to send.",
-  "Tandakan persetujuan untuk menghantar.": "Tick the consent box to send."
+  "Tandakan persetujuan untuk menghantar.": "Tick the consent box to send.",
+  "Foto daripada {name}": "Photo from {name}",
+  "Jalur gambar daripada {name}": "Photo strip from {name}",
+  "Boomerang daripada {name}": "Boomerang from {name}",
+  "Video daripada {name}": "Video from {name}",
+  "Ucapan daripada {name}": "Wish from {name}",
+  "Kenangan daripada {name}": "Memory from {name}"
 };

@@ -152,7 +152,9 @@ async function render() {
     return;
   } // Internal visual review stays available locally and is excluded from the production build.
   if (slug === "join") { document.body.dataset.hall = "auto"; app.append(join({ go, rerender: render,mount:fn=>{current.cleanup=fn;} })); return; }
-  if (slug === "studio") { const { studio } = await import("./screens/studio.js"); if (token !== renderToken) return; const page = studio({ go }); app.append(page); current.cleanup = () => page.cleanup?.(); return; }
+  // the legacy Firebase Studio is only in the old Firebase Hosting build; the edge build has no Firebase (src/lib/store.js)
+  if (slug === "studio" && import.meta.env.VITE_API) { app.append(statusPage({ kind: "notfound", slug, go, rerender: render })); return; }
+  if (slug === "studio" && !import.meta.env.VITE_API) { const { studio } = await import("./screens/studio.js"); if (token !== renderToken) return; const page = studio({ go }); app.append(page); current.cleanup = () => page.cleanup?.(); return; }
   if (slug === "app") { const { account } = await import("./screens/account.js"); if (token !== renderToken) return; const page = account({ go, path: path.split("/").filter(Boolean).slice(1) }); app.append(page); current.cleanup = () => page.cleanup?.(); return; }
   if (!hold) app.append(h("main", { class: "page center loading", "aria-label": t("Memuatkan…") }, h("img", { class: "seal", src: "/brand/seal.webp", alt: "" })));
   const event = await loadEvent(slug, { fresh: screen === "admin" || new URLSearchParams(location.search).has("preview") }); // the couple's dashboard and its preview must see its own latest changes, not a page cached a few seconds ago
@@ -186,7 +188,9 @@ async function render() {
   // settings (thank-you note, auto-approve mode) come from Firestore when the real store is on; do not wait long for them
   await Promise.race([Promise.resolve(getStore().preload?.(slug)), new Promise((r) => setTimeout(r, 1500))]);
   if (token !== renderToken) return;
-  const screenFn = screens[screen] || (LATER[screen] ? await LATER[screen]() : landing);
+  // an address under the event that is not one of its screens is "not found" (the Worker answers it with a 404 too)
+  if (!screens[screen] && !LATER[screen]) { app.replaceChildren(statusPage({ kind: "notfound", slug: path, go, rerender: render })); return; }
+  const screenFn = screens[screen] || await LATER[screen]();
   if (token !== renderToken) return;
   const screenNode = screenFn(ctx);
   if (!ownerFlow) app.replaceChildren(screenNode);

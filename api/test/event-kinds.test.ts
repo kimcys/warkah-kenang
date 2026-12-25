@@ -142,3 +142,48 @@ describe("the app's wording follows the kind of event", async () => {
     expect(quizFor({ kind: "birthday", quiz }, { quiz })).toEqual([]);
   });
 });
+
+import { hashtagFor } from "../src/lib/text";
+
+describe("the automatic hashtag", () => {
+  it("uses the couple's first names for a wedding and the whole name for one honoree", () => {
+    expect(hashtagFor("Aiman Hakim", "Nur Alyana")).toBe("#AimanNur");
+    expect(hashtagFor("Aiman", "Alyana")).toBe("#AimanAlyana");
+    expect(hashtagFor("Hari Jadi Sofea", "")).toBe("#HariJadiSofea");
+    expect(hashtagFor("Mei Ling", "")).toBe("#MeiLing");
+    expect(hashtagFor("Majlis Makan Malam Tahunan Syarikat Contoh Berhad", "").length).toBeLessThanOrEqual(31);
+    expect(hashtagFor("Majlis Makan Malam Tahunan Syarikat Contoh Berhad", "")).toBe("#MajlisMakanMalamTahunan");
+  });
+
+  it("gives a birthday event its meaningful name", async () => {
+    const h = harness();
+    const cookie = await h.signIn(`k-${uniq()}@example.com`);
+    const { wedding } = await h.json(await create(h, cookie, { kind: "birthday", partner1: "Hari Jadi Sofea" }));
+    const { event } = await h.json(await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Majlis" }, cookie));
+    expect(event.hashtag).toBe("#HariJadiSofea");
+  });
+});
+
+describe("the couple quiz for guests", () => {
+  it("never sends the answers with the questions, and grades a pick on the server", async () => {
+    const h = harness();
+    const cookie = await h.signIn(`quiz-${uniq()}@example.com`);
+    const { wedding } = await h.json(await create(h, cookie, { partner1: "Aiman", partner2: "Alyana" }));
+    const { event } = await h.json(await h.call("POST", `/api/weddings/${wedding.id}/events`, { name: "Majlis" }, cookie));
+    const quiz = [{ q: "Siapa lebih awal?", options: ["Aiman", "Alyana", "Sama"], answer: 2, note: "Selalu serentak." }, { q: "Warna kegemaran?", options: ["Biru", "Hijau"], answer: 0 }];
+    expect((await h.call("PATCH", `/api/events/${event.id}`, { settings: { quiz } }, cookie)).status).toBe(200);
+    const cfg = (await h.json(await h.call("GET", `/api/e/${event.slug}`))).event;
+    expect(cfg.quiz).toEqual([{ q: "Siapa lebih awal?", options: ["Aiman", "Alyana", "Sama"] }, { q: "Warna kegemaran?", options: ["Biru", "Hijau"] }]);
+    expect(JSON.stringify(cfg)).not.toContain("Selalu serentak");
+    const pick = (i: number, choice: unknown) => h.call("POST", `/api/e/${event.slug}/quiz/${i}/answer`, { choice });
+    expect(await h.json(await pick(0, 0))).toEqual({ right: false, answer: 2, note: "Selalu serentak." });
+    expect(await h.json(await pick(0, 2))).toEqual({ right: true, answer: 2, note: "Selalu serentak." });
+    expect(await h.json(await pick(1, 0))).toEqual({ right: true, answer: 0 });
+    expect((await pick(5, 0)).status).toBe(404);
+    expect((await pick(1, 7)).status).toBe(404);
+    expect((await pick(0, "x")).status).toBe(400);
+    // the couple still sees the answers in their own event
+    const own = (await h.json(await h.call("GET", `/api/events/${event.id}`, undefined, cookie))).event;
+    expect(own.settings.quiz[0].answer).toBe(2);
+  });
+});

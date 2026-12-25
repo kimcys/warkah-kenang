@@ -126,3 +126,17 @@ it("provides English for every local, private, pending, published, hidden and cl
     expect((EN as Record<string,string>)[receiptLabel(r)]).toBeTruthy();
   }
 });
+
+describe("reconnecting", () => {
+  it("sends at once when the phone is back online, but still gives a busy server its pause", async () => {
+    const box = createOutbox(adapter()), offline = entry("offline"), busy = entry("busy-online"); let up = false, calls = 0;
+    const send = async (e: any) => { calls++; if (e.clientId === "busy-online") throw { status: 429, retryAfterMs: 120000 }; if (!up) throw new TypeError("Failed to fetch"); return receipt; };
+    await box.deliver(offline, send, opts); await box.deliver(busy, send, opts); expect(calls).toBe(2);
+    up = true;
+    await box.flush(offline.slug, send, { now: T + 1000, isFinal: (err: any) => uploadError(err).final });
+    expect(calls).toBe(2);   // the ordinary timer still waits out the pause
+    const back = await box.flush(offline.slug, send, { now: T + 1000, reconnected: true, isFinal: (err: any) => uploadError(err).final });
+    expect(back.sent.map((e: any) => e.clientId)).toEqual(["offline"]);
+    expect(calls).toBe(3);   // the 429 one was not tried again
+  });
+});

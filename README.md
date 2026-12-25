@@ -62,7 +62,9 @@ The public site is `/` (home), `/harga` (pricing), `/privasi` and `/terma`. Thei
 | Frames, strips of 1 to 6, boomerang, ZIP, highlight reel | all | all |
 
 Both packages have every feature; only the price, the memory allowance and the access period differ. The price is one-time, with no
-subscription. Payment is manual for now (WhatsApp or bank transfer, then Warkah activates the package).
+subscription. Payment is online through CHIP; the package switches on when CHIP confirms it (the callback, the owner's return page, or the
+ten-minute check below). Warkah staff can also activate a package by hand after a bank transfer arranged by email (hello@warkah.com.my;
+Warkah's contact is email only). Either way the customer is emailed a receipt.
 
 The internal ids are `preview` (Percuma) and `foto` (Warkah Premium); stored events and orders refer to them, so only the names changed.
 The source of truth is `shared/packages.ts` (the app's copy is `src/lib/packages.js`).
@@ -76,8 +78,10 @@ The source of truth is `shared/packages.ts` (the app's copy is `src/lib/packages
   same-origin and cross-origin writes are refused.
 - **Email:** sign-in codes and reminders are sent through Resend from `hello@warkah.com.my`.
 - **Shared code:** `shared/` (packages, frames, slugs) is used by both the app and the API.
-- **Legacy path:** events the new API does not know fall back to Firebase (`events/<slug>.json`, `firestore.rules`, `workers/media`).
-  New events are created in the API.
+- **No Firebase in the live app:** the edge build (`npm run build:edge`, `VITE_API=1`) never carries the old Firebase store, its SDK
+  or config, whatever `.env` holds (`src/lib/store.js`, `vite.config.js`); an address the API does not know is "not found". The legacy
+  Firebase code (`src/lib/firebase-store.js`, `/studio`, `workers/media`) is left only for the old Firebase Hosting build, and
+  `firestore.rules` denies every read and write.
 - **Demo:** `/demo` always uses the browser's own IndexedDB, even when an API is configured. Nothing is uploaded, and it never writes to
   a live backend.
 
@@ -159,9 +163,17 @@ schedule. The couple's own uploads are not bound by it, and the couple can still
 (Premium), in the last days, and the morning of the last upload day ("uploads close tonight").
 
 **Notices to Warkah staff.** Every account with the admin role is emailed (from the same address, one email each) when a couple registers on
-the free package, when a couple taps the WhatsApp upgrade button (payment is by hand, so this is the only sign that one is coming) and when an
-online payment is confirmed. Each is sent once per sign-up / per wedding, package and day / per order, and never blocks or fails what it
+the free package, when a couple asks to upgrade, and when an online payment is confirmed. Each is sent once per sign-up / per wedding, package and day / per order, and never blocks or fails what it
 reports. To receive them, make the account an admin (`npm run make-admin`).
+
+**Payments that lose their callback.** Every ten minutes (the `*/10` cron) the Worker asks CHIP, server to server, about each unpaid
+CHIP checkout from the last 48 hours (older than two minutes), and acts on a paid one exactly as on the callback: the same amount,
+currency and test-mode checks, at most once, then the staff notice and the customer's receipt (`api/src/lib/payment-confirm.ts`). The
+owner's return page asks for the same check for its own order. Nothing the browser sends is trusted.
+
+**What guests' files may cost.** The event's limits are checked before a file is written to R2, and each event's guest files may take at
+most 250 MB a day on Percuma and 10 GB a day on Premium (Malaysian day; `LIMITS.dailyGuestBytes` in `shared/limits.ts`). Over it, a
+guest is told to send a wish or try the file the next day (`daily_limit`, 429). The couple's own uploads are not counted.
 
 **Free event allowance.** A free event keeps 3 memories in total, shared by all guests and all types (photo, strip, text, voice, video,
 boomerang). Pending, approved, hidden and private memories all count; comments, reactions, cover photos and custom frames do not.
@@ -172,9 +184,9 @@ cleanup cannot remove copies already saved on devices.
 **Guest upload recovery.** A submission is saved in the browser (`kenang-outbox`, IndexedDB) before it is sent, and a reload retries
 that snapshot. The server deduplicates by event and client ID, so a retry returns the original receipt. The page retries every 20
 seconds and on reconnection for up to 24 hours, respects rate limits and stops on permanent refusals. Discarding a local copy cannot
-undo a memory the server already accepted. Legacy Firebase events cannot recover receipts, so automatic recovery is off for them.
+undo a memory the server already accepted.
 
-**Setup checklist.** `/<slug>/admin?tab=persediaan` checks the details, approval mode, a captioned test photo, QR preparation and an
+**Setup checklist.** On the dashboard's overview (`/<slug>/admin?tab=persediaan` opens it there) it checks the details, approval mode, a captioned test photo, QR preparation and an
 optional venue screen. Progress is stored per event in the couple's browser (`kenang-setup-v1-<slug>`), not in the event itself.
 
 **Settings.** Submissions and approval, camera frames, the thank-you message, the venue screen and couple photos each have their own

@@ -44,6 +44,9 @@ import { recoveryPanel, receiptLabel } from "../lib/upload-recovery.js";
 import { rememberMine } from "../lib/mine.js";
 import { demoContextKey, demoVariantOf, matchesDemoVariant } from "../lib/demo-context.js";
 
+/** A file the gallery picker may use: an image type, or (when the phone sends no type) a picture's usual extension. */
+export const isPictureFile = (f) => /^image\//i.test(f?.type || "") || (!f?.type && /\.(jpe?g|png|webp|gif|heic|heif|avif)$/i.test(f?.name || ""));
+
 // A small picture of what was sent, kept on this phone so the wall can show the guest their own memory while it waits for approval.
 async function thumbOf(blob) {
   try {
@@ -112,19 +115,22 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   };
   const deliver = (entry, existingOnly = false) => outbox().deliver(entry, sendEntry, { retryable, existingOnly });
   let flushing = false;
-  const flushOutbox = async () => {
+  const flushOutbox = async (reconnected = false) => {
     if (flushing || !recoverySupported || (navigator.onLine === false && slug !== "demo")) return;
     flushing = true;
     try {
-      const res = await outbox().flush(slug, sendEntry, { isFinal: (err) => !retryable(err), accept: acceptsEntry });
+      const res = await outbox().flush(slug, sendEntry, { isFinal: (err) => !retryable(err), accept: acceptsEntry, reconnected });
       const mineSent = res.sent.find((entry) => entry.clientId === state.clientId);
       if (mineSent && root.isConnected && root.querySelector('.ty')) sent(Promise.resolve({ state: "received", receipt: mineSent.receipt }), choose, mineSent);
     } finally { flushing = false; }
   };
-  const onOnline = () => { flushOutbox(); };
+  // Back online: what could not be sent goes at once (not after its 20-second pause), and once more a few seconds later, because a
+  // phone often says "online" a moment before the connection really carries anything.
+  let onlineRetry = 0;
+  const onOnline = () => { flushOutbox(true); clearTimeout(onlineRetry); onlineRetry = setTimeout(() => flushOutbox(true), 4000); };
   window.addEventListener("online", onOnline);
-  const retryTimer = setInterval(flushOutbox, 20000);
-  mount(() => { root.removeEventListener('pointerdown',unlockSound,{capture:true});root.removeEventListener('keydown',unlockSound,{capture:true});for (const clean of pickerCleanups) clean(); keepDraft(session, state);keepAux(); alive = false; epoch++; workspace?.dispose(); disposePreview(); stop(); recorder?.state === "recording" && recorder.stop(); window.removeEventListener("online", onOnline); clearInterval(retryTimer); root.querySelectorAll(".upload-recovery").forEach((el) => el.dispose?.()); });
+  const retryTimer = setInterval(() => flushOutbox(), 20000);
+  mount(() => { root.removeEventListener('pointerdown',unlockSound,{capture:true});root.removeEventListener('keydown',unlockSound,{capture:true});for (const clean of pickerCleanups) clean(); keepDraft(session, state);keepAux(); alive = false; epoch++; workspace?.dispose(); disposePreview(); stop(); recorder?.state === "recording" && recorder.stop(); window.removeEventListener("online", onOnline); clearTimeout(onlineRetry); clearInterval(retryTimer); root.querySelectorAll(".upload-recovery").forEach((el) => el.dispose?.()); });
 
   const set = (...nodes) => { epoch++; workspace?.dispose(); workspace = null; disposePreview(); disposePreview = () => {}; root.querySelectorAll(".upload-recovery").forEach((el) => el.dispose?.()); root.className = "page flow"; root.replaceChildren(...[setupTestFlow ? h("aside", { class: "setup-test-notice" }, h("strong", {}, t("Kiriman ujian majlis")), h("p", {}, slug === "demo" ? t("Kiriman ujian demo hanya disimpan dalam pelayar ini. Tetamu pada peranti lain tidak dapat melihatnya.") : autoApproved("photo") ? t("Gambar ujian awam akan terus dipaparkan kepada tetamu yang mempunyai akses ke dinding.") : t("Gambar ujian menunggu kelulusan dan belum boleh dilihat oleh tetamu lain.")), h("p", {}, t("Gunakan gambar dengan kapsyen. Had pakej dan kelulusan biasa masih terpakai; tiada kiriman dipadam secara automatik.")), setupReturn()) : null, ...nodes.flat()].filter(Boolean)); window.scrollTo(0, 0); };
   const header = (title, back, right) => h("header", { class: "bar" },
@@ -189,15 +195,17 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
       }
       listLabel.textContent = blocked && !v.closed && !v.allBlocked ? t("Masih boleh dihantar") : t("Cara lain");
       const photoRow = (ico, label, sub, go) => (blocked ? row(ico, label, v.closed ? "" : t("Had dicapai"), null, true) : row(ico, label, sub, go));
-      const voiceRow = row("mic", t("Nota suara"), t("Hingga {n} saat", { n: event.voiceMaxSeconds }), () => { stop(); voice(); }, (v.closed || v.allBlocked));
+      // at the plan's limit every way is locked, and each one says why ("Sudah penuh"), not only the photo ways
+      const wayRow = (ico, label, sub, go) => (v.allBlocked && !v.closed ? row(ico, label, t("Had dicapai"), null, true) : row(ico, label, sub, go, v.closed));
+      const voiceRow = wayRow("mic", t("Nota suara"), t("Hingga {n} saat", { n: event.voiceMaxSeconds }), () => { stop(); voice(); });
       const videoRow = feature(event, "video")
-        ? row("video", t("Video ringkas"), t("Hingga {n} saat", { n: event.videoMaxSeconds || 30 }), () => { stop(); clipCamera("video"); }, (v.closed || v.allBlocked))
+        ? wayRow("video", t("Video ringkas"), t("Hingga {n} saat", { n: event.videoMaxSeconds || 30 }), () => { stop(); clipCamera("video"); })
         : lock(t("Video ringkas"), t("Dalam pakej berbayar"));
       const boomRow = feature(event, "boomerang")
-        ? row("loop", t("Boomerang"), t("Klip pendek ulang-alik"), () => { stop(); clipCamera("boomerang"); }, (v.closed || v.allBlocked))
+        ? wayRow("loop", t("Boomerang"), t("Klip pendek ulang-alik"), () => { stop(); clipCamera("boomerang"); })
         : lock(t("Boomerang"), t("Dalam pakej berbayar"));
       const stripRow = stripFrame ? photoRow("strip", t("Jalur gambar"), maxStrip > 2 ? t("1 hingga 6 gambar") : t("2 gambar"), startStrip) : null;
-      const wishRow = row("pen", t("Tulis ucapan"), t("Pada kad"), startWish, (v.closed || v.allBlocked));
+      const wishRow = wayRow("pen", t("Tulis ucapan"), t("Pada kad"), startWish);
       rowsEl.classList.remove("in"); void rowsEl.offsetWidth;
       rowsEl.replaceChildren(...(blocked && !v.closed && !v.allBlocked
         ? [voiceRow, videoRow, boomRow, photoRow("camera", t("Swafoto"), "", null), photoRow("images", t("Muat naik gambar"), "", null), stripRow]
@@ -304,7 +312,11 @@ export function create({ event, slug, go, mount, rerender, beforeLeave }) {
   /* ---------- 2b. upload ---------- */
   // The pictures chosen from the computer (the file picker, or dropped on the laptop page): resized, then on to the frame step.
   async function usePhotos(chosen, captureMode) {
-    const files = chosen.slice(0, captureMode === "photo" ? 1 : stripEnabled ? maxStrip : 1); // several pictures make a strip, so only where a strip frame is offered
+    // the picker asks for pictures, but a phone's file browser can still hand over a PDF or a video: say so instead of doing nothing
+    const pictures = chosen.filter(isPictureFile);
+    if (chosen.length && !pictures.length) { toast(t("Fail ini bukan gambar. Pilih gambar JPG, PNG atau HEIC.")); return; }
+    if (pictures.length < chosen.length) toast(t("Fail yang bukan gambar tidak dimasukkan."));
+    const files = pictures.slice(0, captureMode === "photo" ? 1 : stripEnabled ? maxStrip : 1); // several pictures make a strip, so only where a strip frame is offered
     if (!files.length) return;
     stop();
     const token = ++epoch, importMode = state.type;

@@ -251,7 +251,8 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     status.replaceChildren(...[message?h('p',{},message):null,error?button('Cuba lagi',()=>connect()):null].filter(Boolean));status.hidden=!message;
     const label=busy?(operations.current.kind==='countdown'?'Batal kira detik':operations.current.kind==='encoding'?'Menyediakan klip…':'Henti rakaman'):done?'Seterusnya':clip?'Mula rakam':'Ambil gambar';
     shutter.dataset.kind=busy?(operations.current.kind==='recording'?'stop':'busy'):done?'next':clip?'record':'photo';shutter.replaceChildren(h('i',{class:'wk-capture-core','aria-hidden':'true'}),h('span',{class:'wk-capture-shutter-label'},t(label)),...(done&&!busy?[icon('arrow')]:[]));shutter.setAttribute('aria-label',t(label));shutter.title=t(label);shutter.disabled=!allowed(mode)||(!ready&&!done)||stage==='permission'||stage==='encoding';
-    gallery.disabled=clip;gallery.title=clip?t('Import video dari galeri belum tersedia.'):'';flip.disabled=busy;gallery.setAttribute('aria-describedby','capture-hint');
+    // video and boomerang are recorded here only: their "upload a photo" button is not offered (its grid slot stays, so the shutter keeps the middle)
+    gallery.disabled=clip;gallery.hidden=false;gallery.style.visibility=clip?'hidden':'';gallery.setAttribute('aria-hidden',clip?'true':'false');gallery.tabIndex=clip?-1:0;gallery.title=clip?'':t('Muat naik gambar');flip.disabled=busy;gallery.setAttribute('aria-describedby','capture-hint');
     hint.id='capture-hint';hint.textContent=!available(mode)?t('Mod ini tidak tersedia untuk majlis ini.'):!allowed(mode)?t('Muat naik ditutup atau had kiriman dicapai.'):clip?t(done?'Draf klip disimpan. Semak sebelum menghantar.':mode==='boomerang'?'Boomerang tanpa bunyi. Tekan untuk rakam sekitar 1.5 saat.':'Video memerlukan mikrofon. Import video dari galeri belum tersedia.'):t(done?'Draf disimpan. Semak sebelum menghantar.':mode==='photo'?'Ambil gambar. Bingkai dipilih selepas ini.':'Ambil setiap gambar untuk jalur anda.');
     if(mode==='strip'){
       // Number of photos: a row of round buttons. Fewer photos than already taken opens the strip editor, as before.
@@ -278,7 +279,7 @@ export function captureWorkspace({ event, session, mode, maxStrip, available, on
     tools.replaceChildren(...Object.values(panels).filter(Boolean));
     if(sheet&&sheetBody){if(panels[sheetKey])sheetBody.replaceChildren(panels[sheetKey]);else closeTool();}
     if(lastFrame&&lastFrame!==`${mode}:${state.frame}`)kick(mat,'reframe');lastFrame=`${mode}:${state.frame}`;
-    if(draft.shots.length>lastShots&&tray.lastElementChild)tray.lastElementChild.classList.add('fresh');lastShots=draft.shots.length;gallery.title=gallery.title||t('Muat naik gambar');flip.title=t('Tukar kamera');
+    if(draft.shots.length>lastShots&&tray.lastElementChild)tray.lastElementChild.classList.add('fresh');lastShots=draft.shots.length;flip.title=t('Tukar kamera');
     if (focusLabel && !focused.isConnected) [...(sheet?.el||root).querySelectorAll('[aria-label]')].find(el => el.tagName===focused.tagName&&el.getAttribute('aria-label') === focusLabel)?.focus({ preventScroll:true });
   }
   const refreshCapacity=async()=>{try{const value=await capacity?.();if(!disposed){limit=value;paint();}}catch{/* backend still enforces capacity */}};

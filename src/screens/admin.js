@@ -28,6 +28,7 @@ import { brandLock } from "../lib/brand.js";
 import { todayMyt } from "../lib/account-form.js";
 import { reducedMotion } from "../lib/motion.js";
 import { readSetup, browserSetupStorage, setupStatus, setupLinks } from "../lib/setup-progress.js";
+import { setupChecklist } from "../lib/setup-checklist.js";
 import { uploadsNotice } from "../lib/uploads-notice.js";
 import { countUp, fillBar, leaveRow } from "../lib/gsap-motion.js";
 import { sealMark } from "../lib/lottie-seal.js";
@@ -70,7 +71,9 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
   try { const saved = sessionStorage.getItem(tabKey); if (saved) { tab = saved; sessionStorage.removeItem(tabKey); } } catch { /* private mode */ }
   const setupQuery = new URLSearchParams(location.search);
   if (["ringkasan", "semakan", "kuiz", "muat", "tetapan"].includes(setupQuery.get("tab"))) tab = setupQuery.get("tab");
-  if (tab === "persediaan" || (tab === "kuiz" && !kindInfo(event.kind).quiz)) tab = "ringkasan"; // the setup page was removed, so old links land on the overview; the quiz is for weddings only
+  // "persediaan" (the setup checklist) lives on the overview now: that link opens the overview at the checklist. The quiz is for weddings only.
+  let showSetup = setupQuery.get("tab") === "persediaan";
+  if (showSetup || tab === "persediaan" || (tab === "kuiz" && !kindInfo(event.kind).quiz)) tab = "ringkasan";
   let focusMemory = setupQuery.get("memory");
   let pendView = "pending";
   let stackMode = false; try { stackMode = sessionStorage.getItem(`kenang-stack-${slug}`) === "1"; } catch { /* private mode */ }
@@ -160,7 +163,13 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
     if (event.memoryCap != null) freeAllowance.textContent = loaded && !loadError
       ? t("Semua ciri · {used}/{cap} kiriman tersimpan. Kiriman menunggu, tersembunyi, peribadi dan ujian turut dikira. Memadam kiriman membebaskan satu tempat.", { used: all.length, cap: event.memoryCap })
       : t("Pelan percuma: semua ciri, sehingga {n} kiriman keseluruhan bagi majlis ini.", { n: event.memoryCap });
-    if (event.memoryCap != null && Number.isFinite(expiresAt(event))) freeAllowance.textContent += " " + t("Muat turun sebelum {date}. Kandungan pelayan dipadam melalui pembersihan harian selepas akses tamat.", { date: new Date(expiresAt(event)).toLocaleDateString(getLang() === "en" ? "en-MY" : "ms-MY", { timeZone: "Asia/Kuala_Lumpur", day: "numeric", month: "long", year: "numeric" }) });
+    if (event.memoryCap != null && Number.isFinite(expiresAt(event))) {
+      const date = new Date(expiresAt(event)).toLocaleDateString(getLang() === "en" ? "en-MY" : "ms-MY", { timeZone: "Asia/Kuala_Lumpur", day: "numeric", month: "long", year: "numeric" });
+      // a date already past is not something to download "before": say that access has ended and what is left can still be saved now
+      freeAllowance.textContent += " " + (expiresAt(event) <= Date.now()
+        ? t("Akses tamat pada {date}. Kandungan pelayan dipadam melalui pembersihan harian; muat turun apa yang masih ada sekarang.", { date })
+        : t("Muat turun sebelum {date}. Kandungan pelayan dipadam melalui pembersihan harian selepas akses tamat.", { date }));
+    }
     pendingShortcut.disabled = !loaded;
     pendingShortcut.replaceChildren(icon("check"), h("span", {}, t("Semak kenangan")), h("strong", {}, loaded ? t("{n} menunggu", { n: pending().length }) : t("Memuatkan…")));
     tabsEl.replaceChildren(...TABS().map(([k, label]) => h("button", { class: k === tab ? "on" : "", "aria-current": k === tab ? "page" : null, onclick: () => { tab = k; selecting = false; cursor = -1; render(); window.scrollTo(0, 0); } }, label)));
@@ -215,6 +224,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
     const ended = Number.isFinite(at) && at <= Date.now();
     const headline = ended ? t("Akses majlis telah tamat. Simpan kenangan anda.") : full ? t("Ruang kiriman percuma sudah penuh.") : event.uploadsOpen === false ? (uploadsNotice(event)?.kind === "off" ? t("Muat naik tetamu ditutup.") : uploadsNotice(event).title + ".") : waiting ? t("{n} kenangan menunggu anda.", { n: waiting }) : t("Tiada kenangan menunggu kelulusan.");
     const sub = waiting ? t("Luluskan untuk dipaparkan di dinding majlis. Kiriman yang menunggu belum boleh dilihat oleh tetamu lain.")
+      : phase === "after" && closeDate && ended ? t("Dinding telah ditutup pada {date}. Muat turun apa yang masih ada sekarang.", { date: closeDate })
       : phase === "after" && closeDate ? t("Dinding ditutup pada {date}. Muat turun sebelum itu.", { date: closeDate }) : t("Kenangan baharu akan muncul di sini.");
     const recent = ok.filter((m) => (m.type === "photo" || m.type === "strip") && m.mediaUrl).slice(0, 3);
 
@@ -247,6 +257,11 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
     const stats = h("section", { class: "db-stats", "aria-label": t("Ringkasan") },
       stat(ok.length, t("di dinding")), stat(guests.size, t("tetamu menghantar")), stat(waiting, t("menunggu")), stat(privateMemories().length, t("{n} peribadi untuk anda", { n: "" }).trim()));
     if (slug === "demo") return summaryV3({ ok, stats: [ok.length, guests.size, waiting, privateMemories().length], headline, sub, ended, full, waiting });
+    // the setup checklist (details, approval, a test send, the QR code, the TV): before and on the day, or whenever it was asked for
+    const checklist = phase !== "after" || showSetup
+      ? h("div", { id: "persediaan" }, setupChecklist({ event, settings: settings(), memories: loaded && !loadError ? all : null, go, edit: canEditEvent ? () => editButton.click() : null }))
+      : null;
+    if (showSetup && checklist) { showSetup = false; requestAnimationFrame(() => checklist.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" })); }
     return [
       stats,
       h("div", { class: "db-head" }, h("span", { class: "db-eb" }, eyebrowText), h("h1", {}, headline), h("p", {}, sub),
@@ -256,7 +271,8 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
         ? h("div", { class: "banner warn" }, h("span", {}, uploadsNotice(event)?.kind === "off" ? t("Muat naik ditutup. Tetamu tidak boleh menghantar kenangan baharu.") : `${uploadsNotice(event).title}. ${uploadsNotice(event).text}`), h("a", { class: "link", href: "#", onclick: (e) => { e.preventDefault(); tab = "tetapan"; render(); window.scrollTo(0, 0); } }, t("Buka tetapan")))
         : null,
       h("div", { class: "db-grid" }, waitPanel, tvPanel),
-      phaseRows,
+      checklist,
+      checklist ? null : phaseRows,
       h("div", { class: "db-tools" }, tool("play", t("Pratonton skrin majlis"), screenPreviewPath(slug, tab)), tool("grid", t("Reka kod QR"), () => go(eventToolPath(slug, "standee", tab))),
         tool("book", t("Album"), () => go(eventToolPath(slug, "keepsake", tab))), tool("chart", t("Laporan"), () => go(eventToolPath(slug, "report", tab))))
     ];
@@ -505,7 +521,16 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
   mount(() => { updateApproval = null; player?.pause(); document.removeEventListener("keydown", onKey); clearTimeout(undoTimer); });
 
   /* ---------- Kuiz: visual editor ---------- */
+  // the guest config has the questions without their answers, so the editor waits for the couple's own copy (with them) first
+  let ownerQuiz = typeof store.loadOwnerSettings === "function" && slug !== "demo" ? "load" : "ready";
   function quizEditor() {
+    if (ownerQuiz === "load") {
+      ownerQuiz = "loading";
+      Promise.resolve(store.loadOwnerSettings(slug)).then(() => { ownerQuiz = "ready"; }, (e) => { console.error(e); ownerQuiz = "failed"; }).finally(() => { if (!disposed && tab === "kuiz") render(); });
+    }
+    if (ownerQuiz === "loading") return [pageIntro(t("Kuiz"), ""), h("p", { class: "muted pad20", role: "status" }, t("Memuatkan…"))];
+    if (ownerQuiz === "failed") return [pageIntro(t("Kuiz"), ""), h("p", { class: "err pad20", role: "alert" }, t("Kuiz tidak dapat dimuatkan. Semak sambungan dan cuba lagi.")),
+      h("button", { class: "btn light", onclick: () => { ownerQuiz = "load"; render(); } }, t("Cuba lagi"))];
     if (!quizDraft) quizDraft = structuredClone(quizFor(event, settings()));
     const qs = quizDraft;
     const blank = () => ({ q: "", options: ["", ""], answer: 0, note: "" });

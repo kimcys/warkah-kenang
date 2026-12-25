@@ -9,6 +9,9 @@ const siteHost = (origin) => String(origin).replace(/^https?:\/\//, "").replace(
 // a lower-case, hyphenated example from the names, only used as a hint (the real address is made by the server when this is left empty)
 const slugHint = (a, b) => [a, b].map((n) => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).filter(Boolean).join("-") || "majlis-482";
 
+/** 2026-12-25 as 25.12.2026, the way every other page of the app prints a date. */
+const reviewDate = (ymd) => (/^\d{4}-\d{2}-\d{2}$/.test(ymd || "") ? ymd.split("-").reverse().join(".") : ymd || "");
+
 /** Five steps (kind, names, event, date and place, review) using the existing validator/payload. Drafts remain in this mounted flow. */
 export function createWizard({ validate, onSubmit, onBack, initial = {}, origin = location.origin }) {
   let v = { kind: "", partner1: "", partner2: "", partner1Full: "", partner2Full: "", weddingDate: "", eventName: "", venue: "", slug: "", ...initial.values };
@@ -93,7 +96,7 @@ export function createWizard({ validate, onSubmit, onBack, initial = {}, origin 
     } else {
       title = t("Semak dan sahkan."); help = t("Semak butiran sebelum mencipta majlis sebenar anda.");
       const { plan, closes } = creationAllowance(v.weddingDate);
-      content = [h("dl", { class: "wk-owner-review" }, ...[["Jenis majlis", words(kind().label)], [two() ? "Pasangan" : "Nama", displayNames(v.partner1, two() ? v.partner2 : "")], ["Nama majlis", v.eventName], ["Tarikh majlis", v.weddingDate], ["Tempat", v.venue || t("Dilangkau")], ["Alamat halaman tetamu", `${siteHost(origin)}/${v.slug || ""}${v.slug ? "" : t("(dijana untuk anda)")}`]].flatMap(([key, value]) => [h("dt", {}, t(key)), h("dd", {}, value)])),
+      content = [h("dl", { class: "wk-owner-review" }, ...[["Jenis majlis", words(kind().label)], [two() ? "Pasangan" : "Nama", displayNames(v.partner1, two() ? v.partner2 : "")], ["Nama majlis", v.eventName], ["Tarikh majlis", reviewDate(v.weddingDate)], ["Tempat", v.venue || t("Dilangkau")], ["Alamat halaman tetamu", `${siteHost(origin)}/${v.slug || ""}${v.slug ? "" : t("(dijana untuk anda)")}`]].flatMap(([key, value]) => [h("dt", {}, t(key)), h("dd", {}, value)])),
         uiStatus({ title: plan.label, message: t("{events} majlis · {memories} kenangan keseluruhan · sehingga {date}", { events: plan.eventSlots, memories: plan.memoryCap, date: closes }), tone: "info" }).el];
     }
     const heading = h("h1", { class: "wk-page-title", tabindex: "-1" }, title);

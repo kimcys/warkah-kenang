@@ -218,7 +218,17 @@ describe("the couple", () => {
     expect(couple.getSettings(ev.slug)).toMatchObject({ autoApprove: "all", thanks: "Terima kasih" });
     const guest = phone(h).store;
     await guest.loadEventConfig(ev.slug);
-    expect(guest.getSettings(ev.slug)).toMatchObject({ autoApprove: "all", thanks: "Terima kasih", quiz: [{ q: "Siapa?", options: ["A", "B"], answer: 1 }] });
+    // the guest gets the questions without the answer, and learns it only by answering
+    expect(guest.getSettings(ev.slug)).toMatchObject({ autoApprove: "all", thanks: "Terima kasih", quiz: [{ q: "Siapa?", options: ["A", "B"] }] });
+    expect(guest.getSettings(ev.slug).quiz[0]).not.toHaveProperty("answer");
+    expect(await guest.quizAnswer(ev.slug, 0, 0)).toEqual({ right: false, answer: 1 });
+    expect(await guest.quizAnswer(ev.slug, 0, 1)).toEqual({ right: true, answer: 1 });
+    // the couple's own copy (for the quiz editor) keeps it
+    const again = phone(h).store;
+    await again.emailCode.request(email);
+    await again.emailCode.verify(email, h.sent[h.sent.length - 1].text.match(/\d{6}/)![0]);
+    await again.loadEventConfig(ev.slug);
+    expect((await again.loadOwnerSettings(ev.slug)).quiz).toEqual([{ q: "Siapa?", options: ["A", "B"], answer: 1 }]);
   });
 
   it("puts a setting back when the server refuses it", async () => {

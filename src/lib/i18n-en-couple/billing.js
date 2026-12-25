@@ -127,11 +127,11 @@ export default {
   "Catatan (pilihan)": "Note (optional)",
   "Mencari…": "Searching…",
   "{n} majlis perkahwinan": "{n} weddings",
-  "{n} majlis perkahwinan terbaru": "{n} latest weddings",
+  "{n} majlis terbaru": "{n} latest events",
   "Tiada yang sepadan.": "No matches.",
   "Akaun ini bukan admin.": "This account is not an admin.",
   "Tidak dapat mencari. Cuba lagi.": "Could not search. Please try again.",
-  "Cari pasangan yang menghubungi anda di WhatsApp, kemudian aktifkan pakej selepas anda menerima bayaran.": "Find the couple who contacted you on WhatsApp, then activate their package once you have received payment.",
+  "Cari pelanggan yang menghubungi Warkah melalui e-mel, kemudian aktifkan pakej selepas bayaran diterima.": "Find the customer who emailed Warkah, then activate their package once payment has been received.",
   // Sign-in
   "Log masuk dengan e-mel Google yang didaftarkan untuk majlis ini.": "Sign in with the Google email registered for this event.",
   "Masukkan e-mel pemilik majlis ini. Kami akan menghantar kod 6 digit.": "Enter this event owner's email. We will send a 6-digit code.",

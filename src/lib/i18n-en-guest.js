@@ -66,5 +66,7 @@ export default {
  '{n} soalan · {m} minit':'{n} questions · {m} min',
  'Teka Pengantin — sejauh mana anda kenal mereka?':'Guess the couple: how well do you know them?',
  'Main kuiz':'Play the quiz',
- 'Ketik kad untuk lihat penuh. Leret untuk seterusnya.':'Tap a card to view it in full. Swipe for the next.'
+ 'Ketik kad untuk lihat penuh. Leret untuk seterusnya.':'Tap a card to view it in full. Swipe for the next.',
+ 'Disimpan. Ia akan dipaparkan semula selepas diluluskan.':'Saved. It will be shown again once it is approved.',
+  "Jawapan tidak dapat disemak. Semak sambungan dan cuba lagi.": "The answer could not be checked. Check your connection and try again."
 };

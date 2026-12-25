@@ -81,23 +81,9 @@ export function upgradeNote(offers) {
   return offers.some((o) => offerPrice(o).isDifference) ? `${base} ${t("Anda hanya membayar beza harga daripada pakej semasa.")}` : base;
 }
 
-/* ---------- manual payment: couples contact us on WhatsApp, an admin activates the package ---------- */
+/* ---------- manual payment: a customer writes to hello@warkah.com.my (email only), an admin activates the package ---------- */
 
-/** A WhatsApp chat link with the message already typed. `number` is digits with country code, e.g. 60172655375. */
-export const whatsappUrl = (number, message) => `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
-
-/** 601165335375 as +60 11-6533 5375: the Malaysian grouping, with the country code so it works from abroad too. Anything unfamiliar
- *  is shown with a plus sign. */
-export function formatPhone(number) {
-  if (!/^\d{8,15}$/.test(number || "")) return "";
-  if (!number.startsWith("60")) return `+${number}`;
-  const local = number.slice(2);   // 1165335375, without the trunk 0
-  if (local.length === 9) return `+60 ${local.slice(0, 2)}-${local.slice(2, 5)} ${local.slice(5)}`;
-  if (local.length === 10) return `+60 ${local.slice(0, 2)}-${local.slice(2, 6)} ${local.slice(6)}`;
-  return `+${number}`;
-}
-
-/** What the couple's WhatsApp message says: enough for us to find the wedding and know what they want. */
+/** What the customer's upgrade request says: enough for us to find the wedding and know what they want. */
 export function upgradeRequestMessage({ names, offer, weddingId, eventSlug, origin }) {
   const price = offerPrice(offer);
   return [

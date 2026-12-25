@@ -19,6 +19,8 @@ export default defineConfig(({ mode }) => {
       // Website photos also live in R2. A public photo host can be used for frontend-only previews.
       "/site": { target: env.VITE_SITE_PHOTOS_PROXY || target, changeOrigin: true }
     } : undefined },
+    // The edge build (VITE_API=1) never carries the legacy Firebase store or its config, whatever .env holds (src/lib/store.js).
+    define: env.VITE_API ? Object.fromEntries(Object.keys(env).filter((k) => k.startsWith("VITE_FIREBASE_") || k === "VITE_MEDIA_UPLOAD_URL").map((k) => [`import.meta.env.${k}`, '""'])) : {},
     build: { target: "es2020", sourcemap: false }
   };
 });

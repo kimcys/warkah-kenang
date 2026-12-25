@@ -22,14 +22,18 @@ export async function staffView(ctx) {
     if (!allowed) content.append(h("p", { class: "wk-status", role: "alert" }, t("Halaman ini hanya untuk admin.")));
     else {
       query = h("input", { class: "wk-input", id: "staff-search", type: "search", value: queryValue, maxlength: 100, disabled: busy, autocomplete: "off", oninput: e => { queryValue = e.target.value; seq++; clearTimeout(timer); timer = setTimeout(search, 250); } });
-      content.append(h("p", {}, t("Cari pasangan yang menghubungi anda di WhatsApp, kemudian aktifkan pakej selepas anda menerima bayaran.")),
+      content.append(h("p", {}, t("Cari pelanggan yang menghubungi Warkah melalui e-mel, kemudian aktifkan pakej selepas bayaran diterima.")),
         h("form", { class: "wk-staff-search", onsubmit: e => { e.preventDefault(); clearTimeout(timer); search(); } }, h("label", { for: query.id }, t("Nama, e-mel, ID perkahwinan atau slug majlis")), query, h("button", { class: "wk-btn", type: "submit", disabled: busy }, t("Cari"))),
-        h("p", { class: "wk-hint" }, t("Gunakan nama, e-mel, ID atau bahagian pautan selepas /. Mesej WhatsApp penuh tidak dihuraikan secara automatik.")));
+        h("p", { class: "wk-hint" }, t("Gunakan nama, e-mel, ID atau bahagian pautan selepas /.")));
       count = h("p", { role: "status", "aria-live": "polite" });
       results = h("div", { class: "wk-staff-results" }); panel = h("section", { class: "wk-staff-panel", id: "staff-customer" });
       content.append(count, h("div", { class: "wk-staff-columns" }, results, panel));
     }
-    const next = staffShell({ content, user: api.user, section: "activation", go, onLanguage: paint, onSignOut: async () => { if (busy) return; await api.signOut(); if (active()) go("/app?intent=signin"); } });
+    // the staff menu is for staff: a host who opens /app/admin sees only the refusal and the way back to their own events
+    const next = allowed
+      ? staffShell({ content, user: api.user, section: "activation", go, onLanguage: paint, onSignOut: async () => { if (busy) return; await api.signOut(); if (active()) go("/app?intent=signin"); } })
+      : h("div", { class: "wk-ui wk-staff-shell wk-staff-denied" }, h("main", { class: "wk-staff-main" }, content,
+          h("a", { class: "wk-btn", href: "/app", onclick: (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); go("/app"); } }, t("Kembali ke majlis saya"))));
     next.cleanup = cleanup;
     // Language refresh replaces only this screen's DOM, not the account lifecycle.
     if (root?.isConnected) { root.replaceWith(next); root = next; } else { root = next; show(root); }
@@ -37,7 +41,7 @@ export async function staffView(ctx) {
   }
   function render(focus = false) {
     if (!active() || !results) return;
-    count.textContent = searching ? t("Mencari…") : (error ? t(error) : "") || (queryValue.trim() ? t("{n} padanan", { n: records.length }) : t("{n} majlis perkahwinan terbaru", { n: records.length }));
+    count.textContent = searching ? t("Mencari…") : (error ? t(error) : "") || (queryValue.trim() ? t("{n} padanan", { n: records.length }) : t("{n} majlis terbaru", { n: records.length }));
     results.replaceChildren(...records.map(w => h("button", { type: "button", class: `wk-staff-result${selected === w.id ? " is-selected" : ""}`, "aria-pressed": String(selected === w.id), "aria-controls": panel.id, disabled: busy || searching,
       onclick: () => { selected = w.id; render(true); } }, h("strong", {}, w.names), h("span", {}, w.ownerEmail), h("span", {}, packageName(w.entitlement?.package)),
       h("small", {}, t(upgradeAvailable(w) ? "Boleh naik taraf" : "Tiada naik taraf")), h("span", {}, (w.offers || []).map(o => `${o.label} ${money(o.amountSen)}`).join(" · ")))));

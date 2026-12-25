@@ -12,7 +12,7 @@ export type GrantResult =
   | { ok: false; error: GrantError };
 
 /**
- * Activates a package after the couple paid by hand (bank transfer, arranged over WhatsApp). It does what a confirmed online payment
+ * Activates a package after the couple paid by hand (a bank transfer, arranged by email). It does what a confirmed online payment
  * does, and leaves the same trail: a PAID order (provider "manual", with who did it and why), the upgraded entitlement, and every
  * memory's expiry moved to the new window. It can only raise a wedding's package, so doing it twice is refused instead of repeated.
  * The amount is what was actually received; it defaults to the upgrade price but may differ (a discount, a rounding).

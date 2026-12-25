@@ -17,8 +17,8 @@
 //
 // "demo": IndexedDB on this phone only (no account, nothing leaves the device). Used by the demo page and for
 //         trying the flow offline.
-// "firebase": Firestore documents events/<slug>/memories/<id> + media in object storage.
-//         Not switched on until the Firebase web config is filled in .env (VITE_FIREBASE_*).
+// "firebase": Firestore documents events/<slug>/memories/<id> + media in object storage. Legacy: only in the old Firebase Hosting
+//         build (no VITE_API) with the Firebase web config in .env (VITE_FIREBASE_*); never in the edge build.
 
 import { ALL_REACTIONS, DEFAULT_REACTION, totalReactions, readMine, writeMine } from "./reactions.js";
 import { createApiStore } from "./api-store.js";
@@ -205,8 +205,12 @@ export function createDemoStore() {
   };
 }
 
-const env = import.meta.env;
-const firebaseConfigured = () => Boolean(env.VITE_FIREBASE_API_KEY && env.VITE_FIREBASE_PROJECT_ID && env.VITE_MEDIA_UPLOAD_URL);
+// The legacy Firebase store is only ever part of the old Firebase Hosting build. The edge build (VITE_API=1: one Worker serves the
+// app and the API) never carries it, whatever .env holds: no Firebase SDK, no Firebase config and no requests to Firestore or the
+// old media Worker. The condition is written with import.meta.env in place (not through a variable), so the build sees a constant
+// and drops the Firebase code; vite.config.js also blanks the Firebase variables in that build.
+const LEGACY_FIREBASE = !import.meta.env.VITE_API
+  && Boolean(import.meta.env.VITE_FIREBASE_API_KEY && import.meta.env.VITE_FIREBASE_PROJECT_ID && import.meta.env.VITE_MEDIA_UPLOAD_URL);
 
 // The Firebase SDK is large, so it is loaded on first use; this thin wrapper keeps the same interface.
 function createLazyFirebaseStore() {
@@ -226,16 +230,15 @@ function createLazyFirebaseStore() {
   };
 }
 
-// VITE_API=1 turns on the new API backend next to the existing one. Each event is served by whichever backend knows it
-// (see router-store.js), so old Firebase events keep working while new ones live in the API.
-const apiEnabled = () => Boolean(env.VITE_API);
-
+// VITE_API=1 turns on the API backend. An event the API does not know is "not found" there (the fallback is the demo store, which
+// answers only /demo). Without the API (the old Firebase Hosting build) the Firebase store serves the legacy events.
 let cached;
 export function getStore() {
   if (!cached) {
     const demo = createDemoStore();
-    const base = firebaseConfigured() ? createLazyFirebaseStore() : demo;
-    cached = createRouterStore({ api: apiEnabled() ? createApiStore() : null, fallback: base, demo });
+    let base = demo;
+    if (LEGACY_FIREBASE) base = createLazyFirebaseStore();
+    cached = createRouterStore({ api: import.meta.env.VITE_API ? createApiStore() : null, fallback: base, demo });
   }
   return cached;
 }

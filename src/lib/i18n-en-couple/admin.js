@@ -298,4 +298,5 @@ export default {
   "Padam kenangan ini?": "Delete this memory?",
   "Ia akan dipadam untuk selama-lamanya, bersama komen dan reaksinya.": "It will be deleted for good, with its comments and reactions.",
   "Tidak dapat memadam. Cuba lagi.": "Could not delete it. Try again.",
+  "Kuiz tidak dapat dimuatkan. Semak sambungan dan cuba lagi.": "The quiz could not be loaded. Check your connection and try again."
 };

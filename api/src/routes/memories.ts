@@ -5,14 +5,14 @@ import { LIMITS, MEMORY_STATUSES, REACTIONS } from "../../../shared/limits";
 import { contextById, contextBySlug, ownedWedding, windowState, type EventContext } from "../lib/access";
 import { serveObject } from "../lib/media";
 import { coverVersion, frameVersion } from "../lib/cover";
-import { createMemory, existingMemory, listMemories, memoryView, reactionTally, statusCounts, type CreateError, type MemoryRow } from "../lib/memories";
+import { autoApproves, createMemory, existingMemory, listMemories, memoryView, reactionTally, statusCounts, type CreateError, type MemoryRow } from "../lib/memories";
 import { allow } from "../lib/ratelimit";
 import { findSessionUser, readSessionToken, requireUser, type AppEnv } from "../lib/session";
 import { readJson } from "../lib/validate";
 
 const MINUTE = 60_000;
-const CREATE_STATUS: Record<CreateError, 400 | 403 | 413 | 415> = {
-  early_limit: 403,
+const CREATE_STATUS: Record<CreateError, 400 | 403 | 413 | 415 | 429> = {
+  early_limit: 403, daily_limit: 429,
   invalid_input: 400, file_required: 400, file_not_allowed: 400, unsupported_media: 415, too_large: 413,
   not_in_package: 403, photo_limit: 403, memory_limit: 403, event_full: 403
 };
@@ -143,8 +143,14 @@ guestMemoryRoutes.patch("/e/:slug/memories/:id", async (c) => {
   if (!found) return c.json({ error: "not_found" }, 404);
   const name = body.name ?? found.row.name, message = body.message ?? found.row.message;
   if (found.row.type === "message" && !message) return c.json({ error: "invalid_input" }, 400);
-  await c.env.DB.prepare("UPDATE memories SET name = ?, message = ? WHERE id = ?").bind(name, message, found.row.id).run();
-  return c.json({ ok: true, name, message });
+  // A memory already on the wall goes back for the couple's look when its words change, unless their setting approves that type by
+  // itself (the same rule as when it was sent). Private ones are only ever seen by the couple, so they stay as they are.
+  const changed = name !== found.row.name || message !== found.row.message;
+  const recheck = changed && found.row.status === "approved" && found.row.private !== 1 && !autoApproves(found.ctx.event, found.row.type);
+  const status = recheck ? "pending" : found.row.status;
+  await c.env.DB.prepare("UPDATE memories SET name = ?, message = ?, status = ? WHERE id = ?").bind(name, message, status, found.row.id).run();
+  if (recheck) await c.get("memoryWaiting")(found.ctx.event.id);
+  return c.json({ ok: true, name, message, status });
 });
 
 const ReactionSchema = v.strictObject({ deviceId: DEVICE, emoji: v.nullable(v.picklist(REACTIONS)) });

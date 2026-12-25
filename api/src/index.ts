@@ -18,6 +18,7 @@ import { weddingRoutes } from "./routes/weddings";
 import { flushDue, memoryWaiting, pushAdmins } from "./lib/push";
 import { pushRoutes } from "./routes/push";
 import { backupMedia } from "./lib/backup";
+import { paymentDone, reconcilePending } from "./lib/payment-confirm";
 
 export interface Deps {
   /** Injected in tests; production resolves it from the environment (fails closed without credentials). */
@@ -44,6 +45,11 @@ export function createApp(overrides: Partial<Deps> = {}) {
     // Tells the host's devices that a guest's memory waits for approval, after the guest has been answered.
     c.set("memoryWaiting", (eventId) => {
       const work = memoryWaiting(c.env, deps.pushFetch, eventId, c.get("now"));
+      try { c.executionCtx.waitUntil(work); return Promise.resolve(); } catch { return work; }
+    });
+    // The staff notice and the customer's receipt after a package is switched on by a payment, after the answer is sent.
+    c.set("paymentDone", (orderId, via) => {
+      const work = paymentDone(c.env, deps.email, deps.pushFetch, orderId, via, c.get("now"));
       try { c.executionCtx.waitUntil(work); return Promise.resolve(); } catch { return work; }
     });
     await next();
@@ -90,6 +96,14 @@ export function createApp(overrides: Partial<Deps> = {}) {
 
 const app = createApp();
 
+/** The ten-minute payment check, with the real provider and email. Without CHIP set up there is nothing to check. */
+export async function reconcileScheduled(env: Cloudflare.Env, now: number, deps: Pick<Deps, "email" | "payments" | "pushFetch"> = { email: senderFromEnv, payments: providerFromEnv, pushFetch: (...args) => fetch(...args) }) {
+  let provider: PaymentProvider;
+  try { provider = deps.payments(env); } catch { return { checked: 0, granted: 0 }; }   // payments not configured
+  if (provider.name !== "chip" || !provider.retrievePayment) return { checked: 0, granted: 0 };
+  return reconcilePending(env.DB, provider, now, (orderId) => paymentDone(env, deps.email, deps.pushFetch, orderId, "online", now));
+}
+
 export default {
   fetch: app.fetch,
   async scheduled(controller: ScheduledController, env: Cloudflare.Env, ctx: ExecutionContext) {
@@ -98,6 +112,8 @@ export default {
       ctx.waitUntil(flushDue(env, (...args) => fetch(...args), Date.now()).catch((e) => console.error("push check failed", e)));
       // once an hour, at :10: copy new uploads to the backup bucket (wrangler.toml [triggers])
       if (new Date(controller.scheduledTime).getUTCMinutes() === 10) ctx.waitUntil(backupMedia(env.MEDIA, env.BACKUP, "kenang").catch((e) => console.error("backup failed", e)));
+      // the backup for lost payment callbacks: ask CHIP about every unpaid checkout of the last 48 hours (lib/payment-confirm.ts)
+      ctx.waitUntil(reconcileScheduled(env, Date.now()));
       return;
     }
     // The time the cron was scheduled for, so a delayed run still judges "closing soon" and "expired" by the day it was meant for.

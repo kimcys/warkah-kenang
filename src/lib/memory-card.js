@@ -8,6 +8,7 @@ import { reducedMotion } from "./motion.js";
 import { memoryPresentation } from "./memory-presentation.js";
 
 const playing = new Set();
+const SENDER = { photo: "Foto daripada {name}", strip: "Jalur gambar daripada {name}", boomerang: "Boomerang daripada {name}", video: "Video daripada {name}", message: "Ucapan daripada {name}", voice: "Nota suara daripada {name}" };
 const names = { photo: "Foto", strip: "Jalur gambar", boomerang: "Boomerang", video: "Video", message: "Ucapan", voice: "Nota suara" };
 
 /** One presentation, no transport or publication logic. Call dispose on replacement/unmount.
@@ -84,7 +85,8 @@ export function memoryCard(memory, { event = {}, size = "full", autoplay = false
   function update(patch = {}) {
     value = { ...value, ...patch };
     cassette?.update({name:value.name});art?.update({name:value.name});
-    sender.textContent = t("{type} daripada {name}", { type: t(names[type] || "Kenangan"), name: value.name || t("Tetamu") });
+    // one sentence per type, so English reads "Wish from Aina" (the type labels alone are plural headings: "Wishes")
+    sender.textContent = t(SENDER[type] || "Kenangan daripada {name}", { name: value.name || t("Tetamu") });
     if (textBody) textBody.textContent = value.message || "";
     caption.textContent = value.message || ""; caption.hidden = type === "message" || !String(value.message || "").trim();
     info.textContent = value.private ? t("Untuk pengantin sahaja") : value.waiting ? t("Salinan kiriman anda pada peranti ini") : ""; info.hidden = !value.private && !value.waiting;

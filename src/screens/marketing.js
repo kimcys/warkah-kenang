@@ -198,9 +198,9 @@ function compareTable() {
   return h("div", { class: "pr-compare" }, h("table", {},
     h("caption", { class: "sr-only" }, t("Perbandingan pakej")),
     h("thead", {}, h("tr", {}, h("td", { class: "pr-corner" }),
-      ...PRICING.map((plan) => h("th", { scope: "col", class: premium(plan) }, h("span", { class: "pr-plan" }, plan.name), h("span", { class: "pr-price" }, priceLabel(plan)))))),
+      ...PRICING.map((plan) => h("th", { scope: "col", class: premium(plan) }, h("span", { class: "pr-plan" }, t(plan.name)), h("span", { class: "pr-price" }, priceLabel(plan)))))),
     h("tbody", {}, ...rows.map(([label, value]) => h("tr", {}, h("th", { scope: "row" }, label),
-      ...PRICING.map((plan) => h("td", { class: premium(plan), "data-plan": plan.name }, cell(value(plan)))))))));
+      ...PRICING.map((plan) => h("td", { class: premium(plan), "data-plan": t(plan.name) }, cell(value(plan)))))))));
 }
 
 export function pricingSummary(ctx) {

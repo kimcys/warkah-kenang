@@ -78,12 +78,19 @@ export const weddingView = (w: WeddingRow, entitlement: EntitlementRow | null, e
   ...(events ? { events: events.map((e) => eventView(e, w, entitlement)) } : {})
 });
 
+export interface QuizItem { q: string; options: string[]; answer: number; note?: string }
+/** The couple's quiz as stored, keeping only well-formed questions. */
+export const quizItems = (raw: unknown): QuizItem[] =>
+  (Array.isArray(raw) ? raw : []).filter((x): x is QuizItem => !!x && typeof x.q === "string" && Array.isArray(x.options) && Number.isInteger(x.answer));
+/** What a guest sees of the quiz before answering: each question and its choices, never which one is right. */
+export const guestQuiz = (raw: unknown) => quizItems(raw).map((x) => ({ q: x.q, options: x.options }));
+
 const FEATURE_DEFAULTS = { filters: true, stickers: true, nameOnPhoto: true, reactions: true, prompts: true, share: true, slideshow: true };
 
 /**
  * What a guest's phone needs, in the shape src/lib/events.js already expects (events/*.json).
- * Never includes owner ids, emails or order data. The quiz answers are public for the same reason they are today:
- * the app grades the quiz on the phone.
+ * Never includes owner ids, emails or order data, nor the quiz's answers: a guest's phone gets the questions and the choices, and
+ * learns whether a choice was right (with the couple's note) only after picking it (POST /api/e/:slug/quiz/:i/answer).
  */
 export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, now: number) {
   const date = e.starts_at ? myDate(e.starts_at) : w.wedding_date;
@@ -129,7 +136,7 @@ export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, no
     welcome: settings.welcome ?? "",
     wall: (settings as Record<string, unknown>).wall ?? null, // the app fills in defaults (src/lib/wall.js)
     prompts: settings.prompts,
-    quiz: settings.quiz,
+    quiz: guestQuiz(settings.quiz),
     autoApprove: settings.autoApprove,
     features: { ...FEATURE_DEFAULTS, zip: !!flags.zip, strip3: !!flags.strip3, video: !!flags.video, reel: !!flags.reel, boomerang: !!flags.boomerang }
   };

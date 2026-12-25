@@ -9,7 +9,8 @@
 //     fallback  the Firebase store, or the demo store when Firebase is not configured
 
 const BY_SLUG = ["listMemories", "recentMemories", "addMemory", "setStatus", "setStatusMany", "removeMemory", "removeOwnMemory", "editOwnMemory", "react", "myReaction",
-  "listComments", "addComment", "removeComment", "getSettings", "setSettings", "preload", "capacity", "setUploadsOpen", "setFrameOverlay", "removeFrameOverlay", "getFrameOverlay", "getFrameOverlayInfo"];
+  "listComments", "addComment", "removeComment", "getSettings", "setSettings", "preload", "capacity", "setUploadsOpen", "setFrameOverlay", "removeFrameOverlay", "getFrameOverlay", "getFrameOverlayInfo",
+  "quizAnswer", "loadOwnerSettings"];
 const STUDIO = ["adminListEvents", "adminLoadSettings", "adminSaveEvent", "adminDeleteEvent"];
 
 /** @param {{ api?: any, fallback: any, demo?: any }} options */

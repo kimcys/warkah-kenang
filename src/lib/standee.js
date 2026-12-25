@@ -52,7 +52,7 @@ export function pageRule(sizeId) {
 /** "27.10.2026" style date from an ISO date, for the sheet. */
 export const sheetDate = (iso) => (iso ? iso.split("-").reverse().join(" · ") : "");
 
-/** The WhatsApp message for "Cetak untuk saya": what to print, how many, and where the event is, so we can quote without a back-and-forth. */
+/** The email for "Cetak untuk saya": what to print, how many, and where the event is, so we can quote without a back-and-forth. */
 export function printEnquiry({ names, design, qty, url }) {
   const look = TEMPLATES.find(([id]) => id === design.template)?.[1] || design.template;
   const size = SIZES.find((s) => s.id === design.size) || SIZES[1];

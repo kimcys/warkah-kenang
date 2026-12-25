@@ -7,12 +7,11 @@ import BUSINESS from '../../shared/business.json';
 import {LEGAL} from '../../src/lib/legal-content.js';
 import {POLICY_ROUTES,policyKind} from '../../src/lib/policy-routes.js';
 import {isValidSlug} from '../../shared/slugs';
-import {formatPhone} from '../../src/lib/billing-view.js';
 import config from '../wrangler.toml?raw';
 const text=(kind:keyof typeof LEGAL,lang:'ms'|'en')=>{const d=LEGAL[kind][lang];return [d.intro,...d.sections.flatMap((s:{h:string;p?:string[];ul?:string[]})=>[s.h,...(s.p||[]),...(s.ul||[])])].join('\n');};
 describe('owner-confirmed Warkah policies and contact',()=>{
- it('uses the complete business identity in both languages',()=>{for(const lang of ['ms','en']as const)for(const kind of ['privacy','terms','contact']as const){const value=text(kind,lang);for(const part of [BUSINESS.name,BUSINESS.registration,BUSINESS.registrationAlternate,BUSINESS.address,BUSINESS.email])expect(value).toContain(part);expect(value).not.toContain(BUSINESS.phoneLabel);}});
- it('keeps the public phone and the Worker activation contact aligned',()=>{expect(BUSINESS.whatsapp).toBe('601165335375');expect(formatPhone(BUSINESS.whatsapp)).toBe(BUSINESS.phoneLabel);expect(config).not.toContain('CONTACT_WHATSAPP');});
+ it('uses the complete business identity in both languages',()=>{for(const lang of ['ms','en']as const)for(const kind of ['privacy','terms','contact']as const){const value=text(kind,lang);for(const part of [BUSINESS.name,BUSINESS.registration,BUSINESS.registrationAlternate,BUSINESS.address,BUSINESS.email])expect(value).toContain(part);expect(value).not.toMatch(/whatsapp|\+60 ?1\d/i);}});
+ it('has email as Warkah\'s only contact: no WhatsApp or phone number anywhere in the business facts',()=>{expect(BUSINESS.email).toBe('hello@warkah.com.my');expect(JSON.stringify(BUSINESS)).not.toMatch(/whatsapp|phone|\+60/i);expect(config).not.toContain('CONTACT_WHATSAPP');});
  it('uses existing reserved route prefixes, with exact matching and no new event collisions',()=>{for(const[key,path]of Object.entries(POLICY_ROUTES)){expect(policyKind(path)).toBe(key);expect(policyKind(path+'/')).toBe(key);expect(isValidSlug(path.split('/')[1])).toBe(false);}expect(policyKind('/customer-event')).toBeNull();expect(policyKind('/customer-event/terma')).toBeNull();expect(policyKind('/terma/something-else')).toBeNull();});
  it('retains the public legal section anchors that existing links may use',()=>{expect(LEGAL.privacy.ms.sections.some((s:{id:string})=>s.id==='hak')).toBe(true);expect(LEGAL.terms.ms.sections.some((s:{id:string})=>s.id==='harga')).toBe(true);});
  it('is a no-refunds policy that still preserves failures, overpayments and statutory rights',()=>{

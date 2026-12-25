@@ -52,5 +52,7 @@ export default {
   'Hanya bingkai yang dibenarkan pasangan disenaraikan, mengikut susunan mereka. Gambar anda kekal jika bingkai ditukar.':'Only frames the couple enabled are listed, in their order. Your photo stays if you change the frame.',
   'Draf dalam lawatan ini':'Drafts in this visit',
   'Tiada lagi':'None yet',
-  'Gambar tidak dapat dibaca. Pilih gambar lain.':'This photo could not be read. Choose another photo.'
+  'Gambar tidak dapat dibaca. Pilih gambar lain.':'This photo could not be read. Choose another photo.',
+  'Fail ini bukan gambar. Pilih gambar JPG, PNG atau HEIC.':'This file is not a photo. Choose a JPG, PNG or HEIC picture.',
+  'Fail yang bukan gambar tidak dimasukkan.':'Files that are not photos were left out.'
 };

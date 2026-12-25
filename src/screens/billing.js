@@ -36,7 +36,6 @@ export async function upgradeView(ctx, weddingId) {
 
   if (!active()) return;
   ctx.languageRefresh?.(() => upgradeView(ctx, weddingId));
-  // No payment provider yet: the couple contacts us on WhatsApp, pays us directly, and an admin activates the package.
   const testMode = billing.payment?.testMode === true;
   const paymentReady = billing.payment?.online !== false;
   // CHIP only (owner, 22 Dec 2026): without CHIP keys on the server the Pay button stays off with a notice, never a manual route
@@ -175,6 +174,8 @@ export async function resultView(ctx, kind, orderId) {
     try { res = await api.getOrder(orderId); if (!active()) return;
       testMode=res.payment?.testMode===true;
       if(testMode&&res.order?.status==="pending"&&api.refreshOrder){res=await api.refreshOrder(orderId);if(!active())return;}
+      // the server can check an unpaid order with CHIP itself (a late or lost callback); every other try, and a failed check only means "keep waiting"
+      else if(res.payment?.canConfirm&&res.order?.status==="pending"&&api.refreshOrder&&attempt%2===1){try{const checked=await api.refreshOrder(orderId);if(!active())return;if(checked?.order)res={...res,...checked};}catch(err){if(!active())return;if(isSignedOut(err))throw err;console.warn("payment check",err);}}
     } catch (e) {
       if (!active()) return;
       if (isSignedOut(e)) return signIn();

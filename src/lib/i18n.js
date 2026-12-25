@@ -19,9 +19,20 @@ export function setLang(next) {
   try { localStorage.setItem(KEY, lang); } catch { /* private mode */ }
 }
 
+// English counts: the dictionary is written for many ("{n} memories remaining"); with a count of 1 the noun after it (and an "are"
+// right after the noun) becomes singular, so the page says "1 memory remaining", "1 guest", "1 memory is waiting". BM has no plural.
+const SINGULAR = { memories: "memory", guests: "guest", photos: "photo", pictures: "picture", questions: "question", days: "day", hours: "hour",
+  minutes: "minute", seconds: "second", wishes: "wish", reactions: "reaction", comments: "comment", events: "event", files: "file",
+  videos: "video", messages: "message", submissions: "submission", hearts: "heart", people: "person", weeks: "week", items: "item", notes: "note" };
+const PLURAL_AFTER = new RegExp(`(\\{(\\w+)\\}(?: [A-Za-z]+)?(?: voice)? )(${Object.keys(SINGULAR).join("|")})\\b( are\\b)?`, "g");
+export function singularize(text, vars) {
+  return text.replace(PLURAL_AFTER, (all, head, key, noun, are) => (String(vars[key]) === "1" ? `${head}${SINGULAR[noun]}${are ? " is" : ""}` : all));
+}
+
 export function t(ms, vars) {
   let text = lang === "en" ? (EN[ms] || ms) : (Object.hasOwn(MS, ms) ? MS[ms] : ms);
   if (hostWords) text = hostWords(text); // before the values go in, so a name someone typed is never rewritten
+  if (vars && lang === "en") text = singularize(text, vars);
   if (vars) for (const [k, v] of Object.entries(vars)) text = text.replaceAll(`{${k}}`, v);
   return text;
 }

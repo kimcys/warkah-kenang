@@ -92,6 +92,7 @@ export function signInView({ eyebrow, title, lead = "Log masuk dengan e-mel Goog
   }
   function paint(focus) {
     if (disposed) return;
+    let onField = false;   // whether the error is shown under the email or code field
     const heading = emailCode && model.step === 2 ? t("Masukkan kod") : showPlan ? t(model.intent === "create" ? "Cipta majlis percuma" : "Log masuk") : read(title);
     const form = h("form", { class: "wk-signin-form", novalidate: true, onsubmit: (event) => { event.preventDefault(); model.step === 1 ? request() : verify(); } });
     if (emailCode) {
@@ -103,10 +104,12 @@ export function signInView({ eyebrow, title, lead = "Log masuk dengan e-mel Goog
           go.addEventListener("click", () => { if (busy || leaving) return; leaving = true; paint(); google.start(); });
           form.append(go, h("p", { class: "wk-signin-or" }, h("span", {}, t("atau dengan e-mel"))));
         }
-        const email = uiField({ id: "sign-email", label: t("E-mel"), type: "email", value: model.email, disabled: busy, error: model.error && !model.detail ? t(model.error) : "", inputProps: { autocomplete: "email", inputmode: "email", placeholder: "nama@contoh.com", required: true }, onInput: (value) => { model.email = value; } });
+        onField = Boolean(model.error && !model.detail);
+        const email = uiField({ id: "sign-email", label: t("E-mel"), type: "email", value: model.email, disabled: busy, error: onField ? t(model.error) : "", inputProps: { autocomplete: "email", inputmode: "email", placeholder: "nama@contoh.com", required: true }, onInput: (value) => { model.email = value; } });
         form.append(email.el, uiButton({ label: t("Hantar kod"), busyLabel: t("Sebentar…"), busy, variant: "primary", type: "submit" }));
       } else {
-        const code = otp = otpInput({ id: "sign-code", label: t("Kod 6 digit"), value: model.code, disabled: busy || model.needNew, error: model.error && !model.needNew && !model.detail ? t(model.error) : "",
+        onField = Boolean(model.error && !model.needNew && !model.detail);
+        const code = otp = otpInput({ id: "sign-code", label: t("Kod 6 digit"), value: model.code, disabled: busy || model.needNew, error: onField ? t(model.error) : "",
           onChange: (value) => { model.code = value; }, onComplete: () => verify() });
         resendButton = uiButton({ label: t("Hantar semula"), disabled: busy || remaining() > 0, variant: "quiet", onClick: request });
         form.append(model.emailOtp ? h("p", {}, t("Masukkan kod 6 digit daripada aplikasi pengesah pentadbir.")) : h("p", {}, t("Kod dihantar ke "), h("strong", {}, model.email), t(". Ia sah selama 10 minit. Semak juga folder spam.")), code.el,
@@ -118,7 +121,8 @@ export function signInView({ eyebrow, title, lead = "Log masuk dengan e-mel Goog
       if (busy) return; busy = true; model.error = ""; paint();
       try { await onSignIn(); } catch { fail("Log masuk gagal. Cuba lagi."); } finally { busy = false; paint(); }
     } }));
-    const notice = uiStatus({ tone: "bad", urgent: true, title: t(model.error), message: t(model.detail) }); notice.el.hidden = !model.error;
+    // an error already shown under its field (a wrong code, an email that does not own the event) is not repeated in the box below
+    const notice = uiStatus({ tone: "bad", urgent: true, title: t(model.error), message: t(model.detail) }); notice.el.hidden = !model.error || onField;
     const body = h("div", { class: "wk-signin-body" }, eyebrow ? h("p", { class: "wk-owner-eyebrow" }, read(eyebrow)) : null,
       h("h1", { class: "wk-page-title" }, heading), model.step === 1 ? h("p", { class: "wk-owner-lead" }, googleOn ? t("Gunakan Google atau dapatkan kod 6 digit melalui e-mel.") : read(emailCode ? leadCode : lead)) : null,
       form, notice.el,

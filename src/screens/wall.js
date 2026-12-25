@@ -81,8 +81,12 @@ export function ownControls(m, { slug, close, onAction, expand = false, compact 
     try {
       const patch = { name: oname.value.trim() || m.name, message: otext.value.trim() };
       if (m.type === "message" && !patch.message) { toast(t("Isi nama dan komen.")); btn.disabled = false; return; }
-      await store.editOwnMemory(slug, m.id, m.clientId, patch);
-      Object.assign(m, patch); updateMine(localStorage, slug, m.id, patch); toast(t("Disimpan")); close(); onAction({ edited: true });
+      const saved = await store.editOwnMemory(slug, m.id, m.clientId, patch);
+      // an approved memory whose words changed goes back for the couple's look (the server decides, by their approval setting)
+      const waiting = saved?.status === "pending" && m.status === "approved";
+      if (saved?.status) patch.status = saved.status;
+      Object.assign(m, patch); updateMine(localStorage, slug, m.id, patch);
+      toast(waiting ? t("Disimpan. Ia akan dipaparkan semula selepas diluluskan.") : t("Disimpan")); close(); onAction({ edited: true });
     } catch (err) { console.error(err); toast(t("Tidak dapat menyimpan. Cuba lagi.")); btn.disabled = false; }
   } }, t("Simpan"));
   const form = h("div", { class: "own-edit", hidden: !expand }, h("label", {}, t("Nama"), oname), h("label", {}, t("Kapsyen gambar (pilihan)"), otext), save);

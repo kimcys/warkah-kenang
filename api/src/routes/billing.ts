@@ -3,6 +3,7 @@ import { localChipTest } from "../lib/payments/local-test";
 import { displayNames } from "../../../shared/event-kinds";
 import { Hono } from "hono";
 import * as v from "valibot";
+import { confirmOrder } from "../lib/payment-confirm";
 import { orderView, applyPayment, offersFor, pendingPayment, quote, startCheckout, type OrderRow } from "../lib/billing";
 import { ownedWedding } from "../lib/access";
 import { getEntitlement } from "../lib/entitlements";
@@ -50,8 +51,8 @@ export function billingRoutes(getProvider: (env: Cloudflare.Env) => PaymentProvi
     return c.json({ order: orderView(started.order), checkoutUrl: started.order.checkout_url, reused: started.reused }, started.reused ? 200 : 201);
   });
 
-  // "Someone is about to pay": with payment done by hand (WhatsApp and a bank transfer) the app sees nothing else, so tapping the
-  // WhatsApp button tells the staff to expect a message. Once per wedding, package and day, whatever the number of taps.
+  // "Someone is about to pay": a customer asked to upgrade, so the staff can expect an email or a payment. Warkah's own contact is
+  // email only (hello@warkah.com.my). Once per wedding, package and day, whatever the number of taps.
   billing.post("/upgrade-request", requireUser, async (c) => {
     const db = c.env.DB;
     const user = c.get("user");
@@ -68,7 +69,7 @@ export function billingRoutes(getProvider: (env: Cloudflare.Env) => PaymentProvi
       kind: "admin_upgrade_request", ref: `${wedding.id}:${q.target}:${myDate(now)}`,
       content: adminNoticeEmail({
         kind: "admin_upgrade_request", title: `Mahu naik taraf: ${displayNames(wedding.partner1, wedding.partner2)}`,
-        intro: "Pelanggan ini baru membuka mesej WhatsApp untuk naik taraf. Jangkakan mesej dan bayaran; aktifkan pakej selepas pembayaran diterima. / This customer just opened the WhatsApp upgrade message. Expect a message and a payment, then activate the package.",
+        intro: "Pelanggan ini baru meminta naik taraf. Jangkakan e-mel atau bayaran; aktifkan pakej selepas pembayaran diterima. / This customer just asked to upgrade. Expect an email or a payment, then activate the package.",
         rows: [["Nama / Name", displayNames(wedding.partner1, wedding.partner2)], ["Akaun / Account", maskEmail(user.email)], ["Pakej diminta / Package", `${PACKAGES[q.target].label} (RM${(q.amountSen / 100).toFixed(2)})`]],
         buttonUrl: `${c.env.PUBLIC_ORIGIN.replace(/\/$/, "")}/app/admin`, buttonLabel: "Buka panel admin"
       })
@@ -100,31 +101,33 @@ export function billingRoutes(getProvider: (env: Cloudflare.Env) => PaymentProvi
     const order = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(c.req.param("id")).first<OrderRow>();
     const wedding = order ? await ownedWedding(db, c.get("user"), order.wedding_id) : null;
     if (!order || !wedding) return c.json({ error: "not_found" }, 404);
-    return c.json({ order: orderView(order), entitlement: entitlementView(await getEntitlement(db, wedding.id)), ...(localChipTest(c.env)?{payment:{testMode:true}}:{}) });
+    // canConfirm: the return page may ask the server to check a still-unpaid CHIP order with CHIP (POST .../refresh)
+    const canConfirm = order.provider === "chip" && order.status === "pending" && providerConfigured(c.env);
+    return c.json({ order: orderView(order), entitlement: entitlementView(await getEntitlement(db, wedding.id)), ...(localChipTest(c.env) ? { payment: { testMode: true, canConfirm } } : canConfirm ? { payment: { canConfirm } } : {}) });
   });
 
-  // Local CHIP sandbox cannot receive a public callback. The signed-in OWNER can ask
-  // the server to retrieve the recorded purchase directly; no browser status is trusted.
-  billing.post("/orders/:id/refresh", requireUser, async c=>{
-    if(!localChipTest(c.env))return c.json({error:"not_found"},404);
-    const db=c.env.DB,now=c.get("now"),user=c.get("user");
-    const order=await db.prepare("SELECT * FROM orders WHERE id = ?").bind(c.req.param("id")).first<OrderRow>();
-    const wedding=order?await ownedWedding(db,user,order.wedding_id):null;
-    if(!order||!wedding)return c.json({error:"not_found"},404);
-    if(!(await allow(db,`chip-refresh:${order.id}`,60,60_000,now)))return c.json({error:"rate_limited"},429);
-    if(order.provider!=="chip")return c.json({error:"wrong_provider"},409);
-    let result="unchanged";
-    if(order.status==="pending"&&order.provider_ref){
-      const provider=getProvider(c.env);
-      if(provider.name!=="chip"||!provider.allowTest||!provider.retrievePayment)return c.json({error:"payment_not_configured"},503);
-      let verified;
-      try{verified=await provider.retrievePayment(order.provider_ref);}catch{return c.json({error:"provider_unreachable"},502);}
-      if(!verified||verified.orderId!==order.id||verified.providerRef!==order.provider_ref)return c.json({error:"payment_mismatch"},502);
-      if(!verified.isTest)return c.json({error:"test_payment_required"},409);
-      result=await applyPayment(db,verified,JSON.stringify({source:"local-chip-retrieve",...verified}),true,now);
+  // The owner's return page asks the server to check the payment with CHIP itself: the server reads the purchase it recorded for this
+  // order straight from CHIP (lib/payment-confirm.ts) and acts only on that answer, never on anything the browser sends. In production
+  // it covers a callback that is late or lost; in the local CHIP sandbox (which cannot receive a public callback) it is the only way in.
+  billing.post("/orders/:id/refresh", requireUser, async (c) => {
+    const db = c.env.DB, now = c.get("now"), user = c.get("user"), local = localChipTest(c.env);
+    const order = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(c.req.param("id")).first<OrderRow>();
+    const wedding = order ? await ownedWedding(db, user, order.wedding_id) : null;
+    if (!order || !wedding) return c.json({ error: "not_found" }, 404);
+    if (!(await allow(db, `chip-refresh:${order.id}`, local ? 60 : 12, 60_000, now))) return c.json({ error: "rate_limited" }, 429);
+    if (order.provider !== "chip") return c.json({ error: "wrong_provider" }, 409);
+    let result: string = "unchanged";
+    if (order.status === "pending" && order.provider_ref) {
+      let provider: PaymentProvider;
+      try { provider = getProvider(c.env); } catch { return c.json({ error: "payment_not_configured" }, 503); }
+      if (provider.name !== "chip" || !provider.retrievePayment || (local && !provider.allowTest)) return c.json({ error: "payment_not_configured" }, 503);
+      const outcome = await confirmOrder(db, provider, order, now, { requireTest: local, source: local ? "local-chip-retrieve" : "owner-chip-retrieve" });
+      if (!outcome.ok) return c.json({ error: outcome.error }, outcome.error === "test_payment_required" ? 409 : outcome.error === "payment_not_configured" ? 503 : 502);
+      result = outcome.result;
+      if (result === "granted") await c.get("paymentDone")(order.id, "online");
     }
-    const current=await db.prepare("SELECT * FROM orders WHERE id = ?").bind(order.id).first<OrderRow>();
-    return c.json({order:orderView(current!),entitlement:entitlementView(await getEntitlement(db,wedding.id)),payment:{testMode:true},result});
+    const current = await db.prepare("SELECT * FROM orders WHERE id = ?").bind(order.id).first<OrderRow>();
+    return c.json({ order: orderView(current!), entitlement: entitlementView(await getEntitlement(db, wedding.id)), ...(local ? { payment: { testMode: true } } : {}), result });
   });
 
   // Called by the payment provider, not by a browser: no session, no Origin header.
@@ -143,22 +146,8 @@ export function billingRoutes(getProvider: (env: Cloudflare.Env) => PaymentProvi
     if (!verified) return c.json({ error: "unauthorized" }, 401);
 
     const result = await applyPayment(c.env.DB, verified, new TextDecoder().decode(raw), provider.allowTest, c.get("now"));
-    if (result === "granted") {
-      // A confirmed online payment: tell the staff who paid what (the package is already switched on).
-      const info = await c.env.DB
-        .prepare("SELECT o.id AS order_id, o.amount_sen, o.sku, w.partner1, w.partner2, u.email FROM orders o JOIN weddings w ON w.id = o.wedding_id JOIN users u ON u.id = w.owner_user_id WHERE o.id = ?")
-        .bind(verified.orderId)
-        .first<{ order_id: string; amount_sen: number; sku: string; partner1: string; partner2: string; email: string }>();
-      if (info) await c.get("notifyAdmins")({
-        kind: "admin_payment", ref: info.order_id,
-        content: adminNoticeEmail({
-          kind: "admin_payment", title: `Bayaran diterima RM${(info.amount_sen / 100).toFixed(2)}: ${displayNames(info.partner1, info.partner2)}`,
-          intro: "Bayaran dalam talian telah disahkan dan pakej sudah diaktifkan secara automatik. / An online payment was confirmed and the package was activated automatically.",
-          rows: [["Nama / Name", displayNames(info.partner1, info.partner2)], ["Akaun / Account", info.email], ["Jumlah / Amount", `RM${(info.amount_sen / 100).toFixed(2)}`], ["Pakej / Package", info.sku.replace(/^package:/, "")], ["Pesanan / Order", info.order_id]],
-          buttonUrl: `${c.env.PUBLIC_ORIGIN.replace(/\/$/, "")}/app/admin`, buttonLabel: "Buka panel admin"
-        })
-      });
-    }
+    // A confirmed online payment: tell the staff who paid what (the package is already switched on), and send the customer a receipt.
+    if (result === "granted") await c.get("paymentDone")(verified.orderId, "online");
     return c.json({ ok: true, result });
   });
 

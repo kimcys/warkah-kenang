@@ -56,3 +56,17 @@ describe("printEnquiry", () => {
     expect(printEnquiry({ names: "x", design, qty: 99999, url: "u" })).toContain("kuantiti 500");
   });
 });
+
+import standeeScreen from "../../src/screens/standee.js?raw";
+import EN from "../../src/lib/i18n-en.js";
+
+describe("the printed QR sheet", () => {
+  it("names this site's own address, never the old Firebase one, and has every word in English too", () => {
+    expect(standeeScreen).not.toMatch(/web\.app/);
+    expect(standeeScreen).toMatch(/new URL\(url\)\.host/);
+    for (const key of ["1 · Imbas", "2 · Swafoto / ucapan", "3 · Hantar", "Kod QR kenangan", "atau taip kod {code} di {host}/join", "Kad oleh warkah", defaultDesign().tagline, defaultDesign().occasion]) {
+      expect(standeeScreen.includes(`"${key}"`) || Object.values(defaultDesign()).includes(key)).toBe(true);
+      expect(EN[key as keyof typeof EN], key).toBeTruthy();
+    }
+  });
+});

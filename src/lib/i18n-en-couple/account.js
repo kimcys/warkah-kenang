@@ -78,7 +78,7 @@ export default {
   "Semak kod aplikasi pengesah dan cuba lagi.": "Check your authenticator code and try again.",
   "Keselamatan": "Security",
   "Log keluar": "Log out",
-  "Akaun Pasangan": "Couple Account",
+  "Akaun Warkah Kenang": "Warkah Kenang Account",
   "Cipta kenangan majlis anda": "Create memories for your event",
   "Masukkan e-mel anda. Kami akan menghantar kod 6 digit untuk log masuk, tanpa kata laluan.": "Enter your email. We will send you a 6-digit code to log in, no password needed.",
   "Majlis saya": "My events",

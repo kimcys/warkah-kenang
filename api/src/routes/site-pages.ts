@@ -4,7 +4,8 @@
 //    then starts over it as usual.
 //  - A guest wall (/<slug>, /<slug>/<screen>) is the app's shell, kept out of search results: it holds the guests' names, photos
 //    and wishes. An address with no event behind it gets the same shell with a real 404, so it is never indexed as a page.
-//  - The account, studio and the other app paths are the shell, kept out of search results.
+//  - The account and the other app paths are the shell, kept out of search results. (/studio, the legacy Firebase Studio, is not
+//    part of the edge build, so it is a 404 here.)
 //  - /_pre/ itself is never served under its own name (one address per page).
 import type { Context } from "hono";
 import type { AppEnv } from "../lib/session";
@@ -24,7 +25,9 @@ export const PRERENDERED: Record<string, string> = {
   "/panduan/ucapan-perkahwinan": "/_pre/panduan/ucapan-perkahwinan"
 };
 // first path segments that are the app's own pages, never an event (the rest of RESERVED_SLUGS has no page and is a 404)
-const APP_PATHS = new Set(["app", "studio", "join", "papan", "w", "demo", "panduan"]);
+const APP_PATHS = new Set(["app", "join", "papan", "w", "demo", "panduan"]);
+// the screens under /<slug>/ (src/main.js); any other second part is not a page (the app draws "not found" over a 404)
+export const EVENT_SCREENS = new Set(["create", "wall", "quiz", "admin", "slideshow", "standee", "keepsake", "report"]);
 const SERVER_PATHS = ["/api/", "/media/", "/site/", "/marketing-samples/"];
 
 const withRobots = (res: Response, status = res.status) => {
@@ -32,6 +35,18 @@ const withRobots = (res: Response, status = res.status) => {
   out.headers.set("X-Robots-Tag", "noindex");
   return out;
 };
+
+// A browser that has the page already asks "If-None-Match" and the static files answer 304 with no body. That answer may go back
+// as it is only while the status stays what the browser expects (200); a status we change (an unknown address becomes 404) must
+// carry the page itself, or the browser shows a blank page. So that one is fetched again without the conditional headers.
+const CONDITIONAL = ["If-None-Match", "If-Modified-Since", "If-Match", "If-Unmodified-Since", "If-Range"];
+const unconditional = (req: Request, url: string = req.url) => {
+  const headers = new Headers(req.headers);
+  for (const h of CONDITIONAL) headers.delete(h);
+  return new Request(url, { method: req.method, headers });
+};
+// a 304 carries no Content-Type of its own; an address whose last part has an extension is a file, the rest are the app's shell
+const looksLikeFile = (path: string) => /\.[a-z0-9]{1,8}$/i.test(path.split("/").pop() || "");
 
 export async function sitePage(c: Context<AppEnv>): Promise<Response> {
   const url = new URL(c.req.url);
@@ -42,7 +57,7 @@ export async function sitePage(c: Context<AppEnv>): Promise<Response> {
   const saved = PRERENDERED[path.replace(/\/+$/, "") || "/"];
   if (saved) {
     const res = await assets.fetch(new Request(new URL(saved + url.search, url), { method: c.req.method, headers: c.req.raw.headers }));
-    if (res.ok) {
+    if (res.ok || res.status === 304) {   // 304: the browser's copy is still the saved page
       const out = new Response(res.body, res);
       out.headers.delete("X-Robots-Tag");
       out.headers.set("Cache-Control", "public, max-age=0, must-revalidate");
@@ -50,9 +65,17 @@ export async function sitePage(c: Context<AppEnv>): Promise<Response> {
     }
   }
   const res = await assets.fetch(c.req.raw);
-  if (!(res.headers.get("Content-Type") || "").startsWith("text/html")) return res;   // a file
-  const [first = ""] = path.split("/").filter(Boolean);
+  const notModified = res.status === 304;
+  const type = res.headers.get("Content-Type") || "";
+  if (!(type.startsWith("text/html") || (notModified && !type && !looksLikeFile(path)))) return res;   // a file (a 304 for a file goes back as it is)
+  const parts = path.split("/").filter(Boolean);
+  const [first = "", screen] = parts;
+  const notFound = async () => withRobots(notModified ? await assets.fetch(unconditional(c.req.raw)) : res, 404);
+  // a guide that does not exist (every guide is one of the saved pages)
+  if (first === "panduan" && parts.length > 1 && !PRERENDERED[`/${parts.join("/")}`]) return notFound();
   if (!first || APP_PATHS.has(first)) return withRobots(res);
+  if (parts.length > 2 || (screen !== undefined && !EVENT_SCREENS.has(screen))) return notFound();
   const event = await c.env.DB.prepare("SELECT 1 AS ok FROM events WHERE slug = ? AND deleted_at IS NULL").bind(first.toLowerCase()).first<{ ok: number }>();
-  return withRobots(res, event ? 200 : 404);   // the app draws its own "not found" page over the 404
+  if (event) return withRobots(res);   // 200, or the 304 the browser asked for
+  return notFound();   // the app draws its own "not found" page over the 404, so the 404 must carry the shell
 }

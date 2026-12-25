@@ -3,7 +3,10 @@ import { allow } from "../lib/ratelimit";
 import type { EntitlementRow, EventRow, WeddingRow } from "../lib/rows";
 import type { AppEnv } from "../lib/session";
 import { DEFAULT_THEME } from "../../../shared/themes";
-import { publicConfig } from "../lib/views";
+import { publicConfig, quizItems } from "../lib/views";
+import { kindInfo } from "../../../shared/event-kinds";
+import { readJson } from "../lib/validate";
+import * as v from "valibot";
 
 const HOUR = 3_600_000;
 
@@ -20,6 +23,23 @@ publicRoutes.get("/e/:slug", async (c) => {
   if (!wedding || !ent) return c.json({ error: "not_found" }, 404);
   c.header("Cache-Control", "public, max-age=10, s-maxage=30");
   return c.json({ event: publicConfig(event, wedding, ent, c.get("now")) });
+});
+
+// "Teka Pengantin": a guest picked a choice; only now are they told whether it was right, which one was, and the couple's note.
+// Answers never travel with the questions (lib/views.ts guestQuiz), so nobody can read them off the page before playing.
+publicRoutes.post("/e/:slug/quiz/:index/answer", async (c) => {
+  const db = c.env.DB;
+  const body = await readJson(c, v.strictObject({ choice: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(9)) }));
+  const index = Number(c.req.param("index"));
+  if (!body || !Number.isInteger(index) || index < 0 || index > 20) return c.json({ error: "invalid_input" }, 400);
+  if (!(await allow(db, `quiz:${c.req.header("cf-connecting-ip") ?? "unknown"}`, 600, 60_000, c.get("now")))) return c.json({ error: "slow_down" }, 429);
+  const event = await db.prepare("SELECT e.settings_json, w.kind FROM events e JOIN weddings w ON w.id = e.wedding_id WHERE e.slug = ? AND e.deleted_at IS NULL").bind(c.req.param("slug").toLowerCase()).first<{ settings_json: string; kind: string }>();
+  if (!event || !kindInfo(event.kind).quiz) return c.json({ error: "not_found" }, 404);
+  let settings: { quiz?: unknown } = {};
+  try { settings = JSON.parse(event.settings_json || "{}"); } catch { /* no quiz */ }
+  const q = quizItems(settings.quiz)[index];
+  if (!q || body.choice >= q.options.length) return c.json({ error: "not_found" }, 404);
+  return c.json({ right: body.choice === q.answer, answer: q.answer, ...(q.note ? { note: q.note } : {}) });
 });
 
 // One link for a whole wedding (akad, reception...): its names, theme and the events that are still open to guests.

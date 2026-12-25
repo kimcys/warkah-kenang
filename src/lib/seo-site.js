@@ -54,10 +54,10 @@ export function policySeo(path, title, intro) {
 const crumbs = (...items) => ({ "@type": "BreadcrumbList", itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE.origin + path })) });
 
 /** /panduan: the list of guides and tools. */
-export function guidesIndexSeo(guides) {
+export function guidesIndexSeo(guides, t = (s) => s) {
   const path = "/panduan";
-  seo(SITE, { path, title: "Panduan & Alat Buku Tetamu Digital · Warkah Kenang",
-    description: "Alat percuma dan panduan ringkas untuk majlis: idea ucapan tetamu, cara kumpul gambar tetamu, di mana letak kod QR dan 30 ucapan perkahwinan.",
+  seo(SITE, { path, title: t("Panduan & Alat Buku Tetamu Digital · Warkah Kenang"),
+    description: t("Alat percuma dan panduan ringkas untuk majlis: idea ucapan tetamu, cara kumpul gambar tetamu, di mana letak kod QR dan 30 ucapan perkahwinan."),
     data: [ORG, WEBSITE, { "@type": "CollectionPage", "@id": SITE.origin + path, url: SITE.origin + path, name: "Panduan & alat", inLanguage: "ms-MY", isPartOf: { "@id": WEBSITE["@id"] },
       hasPart: guides.map((g) => ({ "@type": g.tool ? "WebPage" : "Article", name: g.ms.title, url: `${SITE.origin}${path}/${g.slug}` })) },
       crumbs(["Warkah Kenang", "/"], ["Panduan & alat", path])] });

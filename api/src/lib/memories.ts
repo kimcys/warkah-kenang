@@ -78,7 +78,7 @@ const RULES: Record<Exclude<MemoryType, "message">, MediaRule> = {
 
 export type CreateError =
   | "invalid_input" | "file_required" | "file_not_allowed" | "unsupported_media" | "too_large"
-  | "not_in_package" | "photo_limit" | "memory_limit" | "event_full" | "early_limit";
+  | "not_in_package" | "photo_limit" | "memory_limit" | "event_full" | "early_limit" | "daily_limit";
 /** `duplicate`: this send was already received, and `memory` is the one stored the first time. */
 export type CreateResult = { ok: true; memory: MemoryRow; duplicate?: boolean } | { ok: false; error: CreateError };
 
@@ -96,10 +96,39 @@ const parseJson = <T>(s: string, fallback: T): T => {
   }
 };
 
+/** Whether the couple's approval setting lets this type of memory onto the wall without a look first (at creation and after a guest's edit). */
+export function autoApproves(event: Pick<EventRow, "settings_json">, type: MemoryType): boolean {
+  const settings = parseJson<{ autoApprove?: string }>(event.settings_json, {});
+  return settings.autoApprove === "all" || (settings.autoApprove === "text" && type === "message");
+}
+
+const DAY = 86_400_000, MY_OFFSET = 8 * 3_600_000;
+/** This Malaysian day's share of the guests' daily byte budget (LIMITS.dailyGuestBytes), counted in rate_limits under its own key. */
+const bytesKey = (eventId: string) => `bytes:${eventId}`;
+const myDayStart = (now: number) => Math.floor((now + MY_OFFSET) / DAY) * DAY - MY_OFFSET;
+export const dailyGuestBytes = (pkg: string) => LIMITS.dailyGuestBytes[pkg] ?? LIMITS.dailyGuestBytes.foto;
+
+/** Takes `bytes` from the event's budget for today, only if they fit (one statement, so a crowd cannot overshoot it). */
+async function reserveBytes(db: D1Database, eventId: string, bytes: number, budget: number, now: number): Promise<boolean> {
+  if (bytes > budget) return false;
+  const row = await db
+    .prepare(
+      "INSERT INTO rate_limits (key, window_start, count) VALUES (?1, ?2, ?3) " +
+        "ON CONFLICT(key, window_start) DO UPDATE SET count = count + excluded.count WHERE count + excluded.count <= ?4 RETURNING count"
+    )
+    .bind(bytesKey(eventId), myDayStart(now), bytes, budget)
+    .first<{ count: number }>();
+  return row !== null;
+}
+const releaseBytes = (db: D1Database, eventId: string, bytes: number, now: number) =>
+  db.prepare("UPDATE rate_limits SET count = MAX(0, count - ?) WHERE key = ? AND window_start = ?").bind(bytes, bytesKey(eventId), myDayStart(now)).run().catch(() => {});
+
 /**
- * Stores one memory. Order matters: every cheap check first, then the file goes to R2, then the row is inserted by a single
- * statement that also enforces the package's photo cap and the per-event ceiling (so a crowd cannot overshoot them). If the
- * insert is refused the uploaded file is removed again, so no row ever points at a missing file.
+ * Stores one memory. Order matters: every cheap check first, then the event's limits are read (so a memory that would be refused
+ * never costs an R2 write), then the guest's file takes its share of the day's byte budget, then the file goes to R2, then the row is
+ * inserted by a single statement that also enforces the package's caps and the per-event ceiling (so a crowd cannot overshoot them;
+ * the early read is only there to refuse cheaply). If the insert is refused the uploaded file is removed and its bytes given back,
+ * so no row ever points at a missing file.
  */
 export async function createMemory(
   env: Cloudflare.Env,
@@ -164,18 +193,29 @@ export async function createMemory(
     bytes = await file.arrayBuffer();
   }
 
-  const settings = parseJson<{ autoApprove?: string }>(ctx.event.settings_json, {});
-  const auto = settings.autoApprove === "all" || (settings.autoApprove === "text" && type === "message");
   // Private blessings are only ever seen by the couple, so there is nothing to moderate.
-  const status: MemoryStatus = opts.owner || isPrivate || auto ? "approved" : "pending";
-
-  if (mediaKey && bytes) {
-    const put = await env.MEDIA.put(mediaKey, bytes, { httpMetadata: { contentType }, onlyIf: { etagDoesNotMatch: "*" } });
-    if (!put) throw new Error("media_key_exists");
-  }
+  const status: MemoryStatus = opts.owner || isPrivate || autoApproves(ctx.event, type) ? "approved" : "pending";
 
   const isPhoto = type === "photo" || type === "strip";
   const memoryCap = memoryCapFor(ctx.ent.package);
+  let reserved = 0;
+  if (mediaKey && bytes) {
+    // the same limits the insert enforces, read first, so a full wall is refused before anything is written to R2
+    const full = await limitReached(env.DB, ctx, { isPhoto, memoryCap, earlyCap: opts.owner ? null : opts.earlyCap ?? null });
+    if (full) return { ok: false, error: full };
+    if (!opts.owner) {
+      if (!(await reserveBytes(env.DB, ctx.event.id, bytes.byteLength, dailyGuestBytes(ctx.ent.package), opts.now))) return { ok: false, error: "daily_limit" };
+      reserved = bytes.byteLength;
+    }
+    try {
+      const put = await env.MEDIA.put(mediaKey, bytes, { httpMetadata: { contentType }, onlyIf: { etagDoesNotMatch: "*" } });
+      if (!put) throw new Error("media_key_exists");
+    } catch (err) {
+      if (reserved) await releaseBytes(env.DB, ctx.event.id, reserved, opts.now);
+      throw err;
+    }
+  }
+
   try {
     const res = await env.DB
       .prepare(
@@ -195,29 +235,15 @@ export async function createMemory(
       .run();
     if (res.meta.changes === 0) {
       if (mediaKey) await env.MEDIA.delete(mediaKey);
+      if (reserved) await releaseBytes(env.DB, ctx.event.id, reserved, opts.now);
       // The first copy can fill the last slot while this copy is uploading. Capacity must not hide that confirmed receipt.
       const stored = await existingMemory(env.DB, ctx.event.id, f.clientId);
       if (stored) return { ok: true, memory: stored, duplicate: true };
-      if (!opts.owner && opts.earlyCap != null) {
-        const early = await env.DB.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ? AND source = 'guest'").bind(ctx.event.id).first<{ n: number }>();
-        if ((early?.n ?? 0) >= opts.earlyCap) return { ok: false, error: "early_limit" };
-      }
-      if (memoryCap !== null) {
-        const used = await env.DB.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ?").bind(ctx.event.id).first<{n:number}>();
-        if ((used?.n ?? 0) >= memoryCap) return { ok: false, error: "memory_limit" };
-      }
-      const cap = ctx.ent.photo_cap;
-      if (isPhoto && cap !== null) {
-        const n = await env.DB
-          .prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ? AND type IN ('photo', 'strip') AND status != 'rejected'")
-          .bind(ctx.event.id)
-          .first<{ n: number }>();
-        if ((n?.n ?? 0) >= cap) return { ok: false, error: "photo_limit" };
-      }
-      return { ok: false, error: "event_full" };
+      return { ok: false, error: (await limitReached(env.DB, ctx, { isPhoto, memoryCap, earlyCap: opts.owner ? null : opts.earlyCap ?? null })) ?? "event_full" };
     }
   } catch (err) {
     if (mediaKey) await env.MEDIA.delete(mediaKey);
+    if (reserved) await releaseBytes(env.DB, ctx.event.id, reserved, opts.now);
     // Two copies of the same send arrived at once and the other won the race: hand back the one that was stored.
     if (f.clientId && String((err as Error).message).includes("memories.client_id")) {
       const stored = await env.DB.prepare("SELECT * FROM memories WHERE event_id = ? AND client_id = ?").bind(ctx.event.id, f.clientId).first<MemoryRow>();
@@ -227,6 +253,23 @@ export async function createMemory(
   }
   const memory = await env.DB.prepare("SELECT * FROM memories WHERE id = ?").bind(id).first<MemoryRow>();
   return { ok: true, memory: memory! };
+}
+
+/** Which of the event's limits a new memory would break (the same rules as the insert's WHERE), or null when there is room. */
+async function limitReached(db: D1Database, ctx: EventContext, o: { isPhoto: boolean; memoryCap: number | null; earlyCap: number | null }): Promise<CreateError | null> {
+  const row = await db
+    .prepare(
+      "SELECT COUNT(*) AS total, SUM(CASE WHEN source = 'guest' THEN 1 ELSE 0 END) AS guest, " +
+        "SUM(CASE WHEN type IN ('photo', 'strip') AND status != 'rejected' THEN 1 ELSE 0 END) AS photos FROM memories WHERE event_id = ?"
+    )
+    .bind(ctx.event.id)
+    .first<{ total: number; guest: number | null; photos: number | null }>();
+  const total = row?.total ?? 0, guest = row?.guest ?? 0, photos = row?.photos ?? 0;
+  if (o.earlyCap != null && guest >= o.earlyCap) return "early_limit";
+  if (o.memoryCap !== null && total >= o.memoryCap) return "memory_limit";
+  if (o.isPhoto && ctx.ent.photo_cap !== null && photos >= ctx.ent.photo_cap) return "photo_limit";
+  if (total >= LIMITS.maxMemoriesPerEvent) return "event_full";
+  return null;
 }
 
 /* ----------------------------------------------------------------- reading */

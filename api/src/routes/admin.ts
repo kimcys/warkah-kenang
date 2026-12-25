@@ -11,7 +11,7 @@ import { requireAdmin, requireUser, type AppEnv } from "../lib/session";
 import { readJson } from "../lib/validate";
 import { entitlementView } from "../lib/views";
 
-// Staff tools for the days when payment is manual: find the couple who wrote to us, then activate what they paid for.
+// Staff tools for a payment made by hand: find the customer who wrote to us, then activate what they paid for.
 export const adminRoutes = new Hono<AppEnv>();
 adminRoutes.use("*", requireUser, requireAdmin);
 
@@ -37,7 +37,7 @@ async function describe(db: D1Database, w: Found) {
   };
 }
 
-// By either partner name, the owner's email, the wedding id, or an event slug (what the couple's WhatsApp message contains). No query lists the newest.
+// By either partner name, the owner's email, the wedding id, or an event slug (what the customer's email to Warkah contains). No query lists the newest.
 adminRoutes.get("/weddings", async (c) => {
   const db = c.env.DB;
   const q = (c.req.query("q") ?? "").trim().slice(0, 100);
@@ -72,5 +72,6 @@ adminRoutes.post("/weddings/:id/grant", async (c) => {
 
   const result = await grantManually(db, wedding, c.get("user"), body, c.get("now"));
   if (!result.ok) return c.json({ error: result.error }, result.error === "not_an_upgrade" ? 409 : 400);
+  await c.get("paymentDone")(result.orderId, "manual");   // the customer's receipt
   return c.json({ granted: { orderId: result.orderId, package: result.package, amountSen: result.amountSen }, wedding: await describe(db, wedding) });
 });

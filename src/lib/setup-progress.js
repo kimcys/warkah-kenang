@@ -35,7 +35,8 @@ export function setupEvent(wedding, event) {
 
 export function setupLinks(slug) {
   const root = `/${encodeURIComponent(slug)}`;
-  return { checklist: `${root}/admin?tab=ringkasan`, approval: `${root}/admin?tab=tetapan#approval-settings`,
+  // checklist: the setup checklist on the overview (src/screens/admin.js scrolls to it)
+  return { checklist: `${root}/admin?tab=persediaan`, approval: `${root}/admin?tab=tetapan#approval-settings`,
     create: `${root}/create?setup-test=1`, qr: `${root}/standee?setup=1`, tv: `${root}/slideshow?setup=1`, guest: root,
     review: (id) => `${root}/admin?tab=semakan${id ? `&memory=${encodeURIComponent(id)}` : ""}` };
 }

@@ -14,5 +14,7 @@ export default {
   "Semua ciri termasuk video, boomerang, jalur 1 hingga 6 gambar, ZIP dan video sorotan. Had kiriman dikongsi oleh semua tetamu dan semua jenis kenangan, termasuk kiriman ujian.": "All features include video, boomerang, Photo Strips of 1 to 6 photos, ZIP and highlight reels. All guests and memory types share the allowance, including test submissions.",
   "Majlis percuma: semua ciri, {n} kiriman keseluruhan dan akses {days} hari selepas majlis. Demo tanpa pendaftaran disimpan pada peranti ini sahaja.": "Free event: all features, {n} memories in total and {days} days of access after the event. The registration-free demo stays on this device only.",
   "Muat turun sebelum akses tamat. Kandungan pelayan majlis percuma, termasuk gambar kulit dan bingkai sendiri, dipadam melalui pembersihan harian selepas tamat tempoh.": "Download before access ends. Free-event content on the server, including covers and custom frames, is deleted by daily cleanup after expiry.",
-  "Muat turun sebelum {date}. Kandungan pelayan dipadam melalui pembersihan harian selepas akses tamat.": "Download before {date}. Server content is deleted by daily cleanup after access ends."
+  "Muat turun sebelum {date}. Kandungan pelayan dipadam melalui pembersihan harian selepas akses tamat.": "Download before {date}. Server content is deleted by daily cleanup after access ends.",
+  "Akses tamat pada {date}. Kandungan pelayan dipadam melalui pembersihan harian; muat turun apa yang masih ada sekarang.": "Access ended on {date}. Server content is removed by the daily clean-up; download whatever is still here now.",
+  "Dinding telah ditutup pada {date}. Muat turun apa yang masih ada sekarang.": "The wall closed on {date}. Download whatever is still here now."
 };

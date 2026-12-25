@@ -184,7 +184,7 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
     getBilling: (weddingId) => api(`/api/billing/weddings/${enc(weddingId)}`),
     /** Starts (or reuses) the unpaid checkout for a package. The result's `checkoutUrl` is where to send the couple. */
     startCheckout: (weddingId, pkg) => api("/api/billing/checkout", { method: "POST", json: { weddingId, package: pkg } }),
-    /** Tells Warkah staff that this couple just opened the WhatsApp upgrade message (payment is done by hand). Never blocks or fails the screen. */
+    /** Tells Warkah staff that this couple just asked to upgrade. Never blocks or fails the screen. */
     requestUpgrade: (weddingId, pkg) => api("/api/billing/upgrade-request", { method: "POST", json: { weddingId, package: pkg } }).catch(() => null),
     getOrder: (orderId) => api(`/api/billing/orders/${enc(orderId)}`),
     refreshOrder: (orderId) => api(`/api/billing/orders/${enc(orderId)}/refresh`, {method:"POST"}),
@@ -210,6 +210,15 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
       }
     },
     preload() { /* settings arrive with the event config */ },
+    /** The guest's pick in the quiz, graded by the server: { right, answer, note }. The answers never come with the questions. */
+    quizAnswer: async (slug, index, choice) => api(`/api/e/${enc(slug)}/quiz/${index}/answer`, { method: "POST", json: { choice } }),
+    /** The couple's own settings, with the quiz's answers (the guest config leaves them out), for the dashboard's quiz editor. */
+    async loadOwnerSettings(slug) {
+      const { event } = await api(`/api/events/${await ownerEventId(slug)}`);
+      const own = event?.settings || {};
+      settings.set(slug, { ...this.getSettings(slug), ...(Array.isArray(own.quiz) ? { quiz: own.quiz } : {}) });
+      return this.getSettings(slug);
+    },
     getSettings: (slug) => ({ ...SETTING_DEFAULTS, ...(settings.get(slug) || {}) }),
     async setSettings(slug, patch) {
       const body = Object.fromEntries(Object.entries(patch).filter(([k]) => SETTING_KEYS.includes(k)));

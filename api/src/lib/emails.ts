@@ -251,3 +251,67 @@ export function adminNoticeEmail(r: AdminNoticeContent): Content {
   );
   return { subject: title, text, html, tags: [{ name: "kind", value: r.kind }] };
 }
+
+export interface PaymentReceipt {
+  names: string;
+  /** The event's name; empty when the account has no event yet. */
+  eventName: string;
+  /** The package's name, as on the pricing page (e.g. "Warkah Premium"). */
+  packageLabel: string;
+  amountSen: number;
+  /** DD.MM.YYYY, Malaysia time. */
+  paidOn: string;
+  orderId: string;
+  /** The event's dashboard, or the account's list of events. */
+  dashboardUrl: string;
+  /** "online": confirmed by CHIP; "manual": activated by Warkah staff after a bank transfer. */
+  via: "online" | "manual";
+  /** What is being celebrated; only changes the label of the names row. */
+  kind?: string;
+  /** The customer's language, when known (it decides the subject and which half comes first). Defaults to BM. */
+  lang?: "ms" | "en";
+}
+
+/** To the customer, once their package is on: what they paid for, how much and when, and the way back to their dashboard. */
+export function paymentReceiptEmail(r: PaymentReceipt): Content {
+  const names = oneLine(r.names);
+  const event = oneLine(r.eventName);
+  const pkg = oneLine(r.packageLabel);
+  const amount = `RM${(r.amountSen / 100).toFixed(2)}`;
+  const en = r.lang === "en";
+  const bm = r.via === "online"
+    ? `Terima kasih. Pembayaran ${amount} anda telah disahkan dan pakej ${pkg} kini aktif untuk ${event || names}.`
+    : `Terima kasih. Pembayaran ${amount} anda telah diterima dan pasukan Warkah telah mengaktifkan pakej ${pkg} untuk ${event || names}.`;
+  const english = r.via === "online"
+    ? `Thank you. Your payment of ${amount} is confirmed and ${pkg} is now active for ${event || names}.`
+    : `Thank you. Your payment of ${amount} was received and the Warkah team has activated ${pkg} for ${event || names}.`;
+  const subject = en ? `Payment received: ${pkg} for ${names}` : `Pembayaran diterima: ${pkg} untuk ${names}`;
+  const rows: [string, string][] = [
+    [namesLabel(r.kind), escapeHtml(names)],
+    ...(event ? [["Majlis / Event", escapeHtml(event)] as [string, string]] : []),
+    ["Pakej / Package", escapeHtml(pkg)],
+    ["Jumlah / Amount", escapeHtml(amount)],
+    ["Tarikh / Date", escapeHtml(r.paidOn)],
+    ["Rujukan / Reference", escapeHtml(r.orderId)]
+  ];
+  const plainRows = rows.map(([k, v]) => `${k}: ${v.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")}`).join("\n");
+  const bmText = `${bm}\nBuka dashboard anda:\n${r.dashboardUrl}`;
+  const enText = `${english}\nOpen your dashboard:\n${r.dashboardUrl}`;
+  const text =
+    `${en ? enText : bmText}\n\n${plainRows}\n\n---\n${en ? bmText : enText}\n\n` +
+    `Ada soalan? / Questions? hello@warkah.com.my\n\nYang benar,\nPasukan Warkah Kenang\nhello@warkah.com.my`;
+  const first = en ? english : bm, second = en ? bm : english;
+  const html = layout(
+    en ? `${pkg} is active. ${amount} received.` : `${pkg} kini aktif. ${amount} diterima.`,
+    heading(en ? "Payment received" : "Pembayaran diterima") +
+      para(en ? "Hello," : "Salam sejahtera,") +
+      para(escapeHtml(first)) +
+      facts(rows) +
+      cta(r.dashboardUrl, en ? "Open your dashboard" : "Buka dashboard anda", true) +
+      small(en ? "Questions about this payment? Reply to this email or write to hello@warkah.com.my." : "Ada soalan tentang pembayaran ini? Balas e-mel ini atau tulis kepada hello@warkah.com.my.") +
+      rule +
+      label(en ? "Dalam Bahasa Malaysia" : "In English") +
+      para(escapeHtml(second), "font-size:14px;line-height:22px;")
+  );
+  return { subject, text, html, tags: [{ name: "kind", value: "payment_receipt" }] };
+}

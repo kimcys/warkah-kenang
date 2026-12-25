@@ -5,7 +5,7 @@ import { browserSetupStorage, detailsFingerprint, saveSetup, setupLinks } from "
 import { h, icon, toast } from "../lib/dom.js";
 import { printQr } from "../lib/qr.js";
 import { kenangUrl } from "../lib/events.js";
-import { MAX, SIZES, TEMPLATES, draftKey, normalizeDesign, pageRule, printEnquiry, sheetDate } from "../lib/standee.js";
+import { MAX, SIZES, TEMPLATES, defaultDesign, draftKey, normalizeDesign, pageRule, printEnquiry, sheetDate } from "../lib/standee.js";
 import { mailLink } from "../lib/site.js";
 import { t } from "../lib/i18n.js";
 import "../styles/qr-strip-designs.css";
@@ -23,6 +23,8 @@ function loadDraft(slug) {
 
 /** The printable sheet. `design` is a normalized design; `qr` is a data URL. */
 export function sheetNode({ event, design, qr, url }) {
+  // the address guests type is this site's own (kenang.warkah.com.my on the live site), taken from the page's link, never a fixed name
+  const host = new URL(url).host;
   return h("section", { class: `qrs tpl-${design.template} size-${design.size}` },
     design.template === "qr-pos-udara-v1" ? h("img", {class:"qrs-post-seal",src:"/brand/seal.webp",alt:"","aria-hidden":"true"}) : null,
     design.template === "qr-warta-pengantin-v1" ? h("div", {class:"qrs-masthead","aria-hidden":"true"}, "Warta Pengantin") : null,
@@ -32,19 +34,23 @@ export function sheetNode({ event, design, qr, url }) {
     h("div", { class: "qrs-frame" },
       h("div", { class: "qrs-in" },
         h("div", { class: "qrs-top" },
-          design.occasion ? h("span", { class: "qrs-eyebrow" }, design.occasion) : null,
+          design.occasion ? h("span", { class: "qrs-eyebrow" }, defaultWords(design.occasion)) : null,
           h("h2", { class: "qrs-names" }, `${displayNames(event.couple.first, event.couple.second)}`),
           event.date ? h("span", { class: "qrs-date" }, sheetDate(event.date)) : null),
-        design.tagline ? h("p", { class: "qrs-tag" }, design.tagline) : null,
-        h("div", { class: "qrs-qrbox" }, h("img", { class: "qrs-qr", src: qr, alt: "Kod QR kenangan" })),
-        design.showSteps ? h("div", { class: "qrs-steps" }, h("span", {}, "1 · Imbas"), h("i", {}, "·"), h("span", {}, "2 · Swafoto / ucapan"), h("i", {}, "·"), h("span", {}, "3 · Hantar")) : null,
+        design.tagline ? h("p", { class: "qrs-tag" }, defaultWords(design.tagline)) : null,
+        h("div", { class: "qrs-qrbox" }, h("img", { class: "qrs-qr", src: qr, alt: t("Kod QR kenangan") })),
+        design.showSteps ? h("div", { class: "qrs-steps" }, h("span", {}, t("1 · Imbas")), h("i", {}, "·"), h("span", {}, t("2 · Swafoto / ucapan")), h("i", {}, "·"), h("span", {}, t("3 · Hantar"))) : null,
         h("div", { class: "qrs-code" },
           design.showHashtag && event.hashtag ? h("strong", {}, event.hashtag) : null,
-          design.showCode && event.eventCode ? h("span", {}, `atau taip kod ${event.eventCode} di ${new URL(url).host}/join`) : null,
+          design.showCode && event.eventCode ? h("span", {}, t("atau taip kod {code} di {host}/join", { code: event.eventCode, host })) : null,
           design.note ? h("em", {}, design.note) : null),
         // the flat, one-colour seal and plain text: it prints the same in colour and in black and white
-        h("div", { class: "qrs-credit" }, h("img", { class: "qrs-seal", src: "/brand/mark-onecolour-ink.png", alt: "" }), h("span", {}, "Kad oleh warkah · warkah.web.app")))));
+        h("div", { class: "qrs-credit" }, h("img", { class: "qrs-seal", src: "/brand/mark-onecolour-ink.png", alt: "" }), h("span", {}, `${t("Kad oleh warkah")} · ${host}`)))));
 }
+
+// The words the designer starts with are stored as written (BM); while they are unchanged, an English page shows them in English.
+const DEFAULT_WORDS = new Set([defaultDesign().tagline, defaultDesign().occasion]);
+const defaultWords = (text) => (DEFAULT_WORDS.has(text) ? t(text) : text);
 
 export function standee({ event, slug, go,mount }) {
   const url = kenangUrl(slug);

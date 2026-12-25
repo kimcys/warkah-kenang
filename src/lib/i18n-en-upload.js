@@ -41,5 +41,6 @@ export default {
   "Ubah dan sediakan kiriman baharu": "Edit and prepare a new submission",
   "Menyediakan gambar…": "Preparing photo…",
   "Gambar tidak dapat disediakan. Pilih bingkai sekali lagi atau gunakan gambar lain.": "The photo could not be prepared. Select a frame again or use a different photo.",
-  "Kiriman ini tidak dibenarkan. Semak akses majlis dengan pengantin sebelum mencuba lagi.": "This submission is not authorized. Check event access with the couple before trying again."
+  "Kiriman ini tidak dibenarkan. Semak akses majlis dengan pengantin sebelum mencuba lagi.": "This submission is not authorized. Check event access with the couple before trying again.",
+  "Majlis ini sudah menerima banyak fail hari ini. Anda masih boleh menghantar ucapan, atau cuba hantar fail ini esok.": "This event has received a lot of files today. You can still send a wish, or try sending this file tomorrow."
 };

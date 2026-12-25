@@ -20,6 +20,7 @@ const MSG = {
   memoryLimitShort: "Had kiriman percuma dicapai",
   photoLimit: "Had gambar untuk majlis ini telah dicapai. Anda masih boleh menghantar ucapan atau nota suara.",
   wallFull: "Dinding majlis ini sudah penuh dan tidak boleh menerima kenangan lagi.",
+  dailyLimit: "Majlis ini sudah menerima banyak fail hari ini. Anda masih boleh menghantar ucapan, atau cuba hantar fail ini esok.",
   notInPackage: "Jenis kenangan ini tidak tersedia untuk majlis ini.",
   tooLarge: "Fail terlalu besar. Cuba gambar atau klip yang lebih kecil atau lebih pendek.",
   unsupported: "Format fail ini tidak disokong. Cuba gambar atau klip lain.",
@@ -52,6 +53,7 @@ function reason(err) {
   if (isNetwork(err)) return "network";
   const code = err?.code;
   const status = err?.status;
+  if (code === "daily_limit") return "dailyLimit";
   if (code === "slow_down" || code === "rate_limited" || status === 429) return "busy";
   if (code === "expired" || status === 410) return "wallClosed";
   if (code === "uploads_closed") return "uploadsClosed";
@@ -72,12 +74,12 @@ function reason(err) {
 }
 
 /** Reasons where sending again cannot work, so the screen keeps the explanation and switches the button off. */
-const FINAL = new Set(["wallClosed", "uploadsClosed", "uploadsNotYet", "uploadsEnded", "earlyLimit", "photoLimit", "memoryLimit", "wallFull", "notInPackage", "notFound", "authorization", "tooLarge", "unsupported", "incomplete"]);
+const FINAL = new Set(["dailyLimit", "wallClosed", "uploadsClosed", "uploadsNotYet", "uploadsEnded", "earlyLimit", "photoLimit", "memoryLimit", "wallFull", "notInPackage", "notFound", "authorization", "tooLarge", "unsupported", "incomplete"]);
 
 /** For a memory that failed to send: { text, final, kind }. `final` means trying again is pointless; `kind` is the reason in one word. */
 export function uploadError(err) {
   const r = reason(err);
-  const text = { memoryLimit: MSG.memoryLimit, network: MSG.network, busy: MSG.busy, wallClosed: MSG.wallClosed, uploadsClosed: MSG.uploadsClosed, uploadsNotYet: MSG.uploadsNotYet, uploadsEnded: MSG.uploadsEnded, earlyLimit: MSG.earlyLimit, photoLimit: MSG.photoLimit,
+  const text = { dailyLimit: MSG.dailyLimit, memoryLimit: MSG.memoryLimit, network: MSG.network, busy: MSG.busy, wallClosed: MSG.wallClosed, uploadsClosed: MSG.uploadsClosed, uploadsNotYet: MSG.uploadsNotYet, uploadsEnded: MSG.uploadsEnded, earlyLimit: MSG.earlyLimit, photoLimit: MSG.photoLimit,
     wallFull: MSG.wallFull, notInPackage: MSG.notInPackage, tooLarge: MSG.tooLarge, unsupported: MSG.unsupported, notFound: MSG.notFound,
     incomplete: MSG.incomplete, authorization: MSG.authorization, server: MSG.server }[r] ?? MSG.sendFailed;
   return { text, final: FINAL.has(r), kind: r };

@@ -15,7 +15,7 @@
     "make-admin": "node scripts/make-admin.mjs"
   },
   "dependencies": {
-    "hono": "^4.13.14",
+    "hono": "^4.13.28",
     "valibot": "^1.5.0"
   },
   "devDependencies": {

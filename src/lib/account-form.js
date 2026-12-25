@@ -136,7 +136,7 @@ export function eventStatus(event, now = Date.now()) {
   return days <= 7 ? { kind: "ending", days, label: t("Tamat dalam {n} hari", { n: days }) } : { kind: "active", days, label: t("Aktif · {n} hari lagi", { n: days }) };
 }
 
-/** A package that has been asked for over WhatsApp but not yet activated (kept on this phone until it shows up on the wedding). */
+/** A package that has been asked for but not yet activated (kept on this phone until it shows up on the wedding). */
 const RANK = { preview: 0, foto: 1 };
 export const pendingKey = (weddingId) => `kenang-pending-${weddingId}`;
 export function pendingActivation(storage, weddingId, current) {

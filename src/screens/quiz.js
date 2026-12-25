@@ -25,18 +25,31 @@ export function quiz({ event, slug, go, rerender }) {
     let chosen = -1;
     const feedback = h("div", { class: "qnote", hidden: true, "aria-live": "polite" });
     const nextBtn = h("button", { class: "btn primary", hidden: true, onclick: () => { i += 1; i < questions.length ? question() : finish(); } }, i + 1 < questions.length ? t("Soalan seterusnya") : t("Lihat skor"));
-    const buttons = q.options.map((text, idx) => h("button", { class: "opt", onclick: () => {
+    // A real event's questions come without their answers: the server says whether the pick was right only once it is made.
+    // The demo (and the legacy store) still carry the answer with the question and are graded here.
+    const grade = async (idx) => {
+      if (Number.isInteger(q.answer)) return { right: idx === q.answer, answer: q.answer, note: q.note };
+      const store = getStore();
+      if (!store.quizAnswer) throw new Error("no_grader");
+      return store.quizAnswer(slug, i, idx);
+    };
+    const buttons = q.options.map((text, idx) => h("button", { class: "opt", onclick: async () => {
       if (chosen >= 0) return;
       chosen = idx;
-      const right = idx === q.answer;
+      buttons.forEach((b) => { b.disabled = true; });
+      let result;
+      try { result = await grade(idx); } catch (err) {
+        console.error(err); chosen = -1; buttons.forEach((b) => { b.disabled = false; });
+        feedback.textContent = t("Jawapan tidak dapat disemak. Semak sambungan dan cuba lagi."); feedback.hidden = false; return;
+      }
+      const right = Boolean(result?.right);
       if (right) score += 1;
       buttons.forEach((b, k) => {
-        b.disabled = true;
-        if (k === q.answer) { b.classList.add("right"); b.append(h("span", { class: "mark" }, icon("check"))); }
+        if (k === result?.answer) { b.classList.add("right"); b.append(h("span", { class: "mark" }, icon("check"))); }
         else if (k === idx) { b.classList.add("wrong"); b.append(h("em", {}, t("Pilihan anda"))); }
       });
       answerFeel(buttons[idx], right);
-      feedback.textContent = `${right ? t("Betul!") : t("Alamak, bukan itu.")}${q.note ? ` ${q.note}` : ""}`;
+      feedback.textContent = `${right ? t("Betul!") : t("Alamak, bukan itu.")}${result?.note ? ` ${result.note}` : ""}`;
       feedback.hidden = false; nextBtn.hidden = false;
       nextBtn.scrollIntoView({ block: "nearest", behavior: "smooth" });
     } }, h("span", {}, text)));

@@ -37,10 +37,13 @@ describe('local-only CHIP test mode',()=>{
   s.set({status:'paid'});r=await s.call('POST',path);const result=await r.json()as any;expect(result.order.status).toBe('paid');expect(result.entitlement.package).toBe('foto');expect(result.payment.testMode).toBe(true);
   const n=s.calls();expect((await(await s.call('POST',path)).json()as any).result).toBe('unchanged');expect(s.calls()).toBe(n);
  });
- it('checks ownership/authentication before querying CHIP and hides the endpoint outside local test',async()=>{
+ it('checks ownership/authentication before querying CHIP and drops the test flag outside local test',async()=>{
   const s=await setup(),path=`/api/billing/orders/${s.order.id}/refresh`,other=await s.h.signIn(`other-${uniq()}@example.com`);
   expect((await s.call('POST',path,undefined,'')).status).toBe(401);expect((await s.call('POST',path,undefined,other)).status).toBe(404);
-  expect((await s.call('POST',path,undefined,s.cookie,{...local,PUBLIC_ORIGIN:'https://kenang.warkah.com.my'})).status).toBe(404);expect(s.calls()).toBe(0);
+  expect(s.calls()).toBe(0);
+  // outside the local sandbox the same check is the return page's backup for a lost callback: no test-mode flag on the answer
+  const prod=await s.call('POST',path,undefined,s.cookie,{...local,PAYMENT_MODE:'',PUBLIC_ORIGIN:'https://kenang.warkah.com.my'});expect(prod.status).toBe(200);
+  expect((await prod.json()as any).payment).toBeUndefined();expect(s.calls()).toBe(1);
  });
  it.each([{isTest:false},{orderId:'another-order'},{providerRef:'another-purchase'}])('refuses an incompatible payment %j',async value=>{
   const s=await setup();s.set(value);const r=await s.call('POST',`/api/billing/orders/${s.order.id}/refresh`);expect([409,502]).toContain(r.status);

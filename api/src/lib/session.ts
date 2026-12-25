@@ -15,7 +15,9 @@ export interface SessionUser {
 
 export type AppEnv = {
   Bindings: Cloudflare.Env;
-  Variables: { user: SessionUser; now: number; notifyAdmins: (notice: AdminNotice) => Promise<void>; memoryWaiting: (eventId: string) => Promise<void> };
+  Variables: { user: SessionUser; now: number; notifyAdmins: (notice: AdminNotice) => Promise<void>; memoryWaiting: (eventId: string) => Promise<void>;
+    /** A package was switched on by a payment: the staff notice (online payments) and the customer's receipt, after the answer is sent. */
+    paymentDone: (orderId: string, via: "online" | "manual") => Promise<void> };
 };
 
 const COOKIE = "session"; // stored as __Host-session (Secure, Path=/, no Domain)

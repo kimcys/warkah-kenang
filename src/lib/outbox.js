@@ -35,7 +35,7 @@ export function createOutbox(adapter) {
     receipt: (id,slug) => snapshots.get(flightKey(slug,id))?.receipt || null,
     busy: (id,slug) => slug ? flights.has(flightKey(slug,id)) : [...flights.keys()].some(key=>key.endsWith(`:${id}`)),
     /** A snapshot with the same id is never replaced by edits. `retryable` must classify transport failures, not permission/validation errors. */
-    deliver(entry, send, { retryable = /** @type {(err: any) => boolean} */ ((_err) => true), now = Date.now(), automatic = false, existingOnly = false } = {}) {
+    deliver(entry, send, { retryable = /** @type {(err: any) => boolean} */ ((_err) => true), now = Date.now(), automatic = false, existingOnly = false, reconnected = false } = {}) {
       const original=immutableEntry(entry),key=flightKey(original.slug,original.clientId);
       if(!snapshots.has(key))snapshots.set(key,original);
       return serial(key, async () => {
@@ -47,7 +47,10 @@ export function createOutbox(adapter) {
         snapshots.set(key,snapshot);
         if (snapshot.receipt) return { state: "received", receipt: snapshot.receipt, entry: snapshot, persisted: true };
         if (isExpired(snapshot, now)) return { state: "expired", entry: snapshot, persisted: Boolean(stored) };
-        if (snapshot.blocked || (automatic && snapshot.retryAt > now)) return { state: "blocked", entry: snapshot, persisted: Boolean(stored) };
+        // `reconnected`: the phone is back online, so a send that failed for want of a connection (no answer from the server at all)
+        // goes again at once instead of waiting out its pause; a server that asked us to wait (429, 5xx) is still given its time
+        const waiting = automatic && snapshot.retryAt > now && !(reconnected && snapshot.errorStatus == null);
+        if (snapshot.blocked || waiting) return { state: "blocked", entry: snapshot, persisted: Boolean(stored) };
         await box.add(snapshot);
         try {
           const receipt = await send(snapshot);
@@ -68,12 +71,12 @@ export function createOutbox(adapter) {
       }).finally(changed);
     },
     /** One transport per id, shared by foreground sends and manual/automatic retries, including Web Locks across tabs where supported. */
-    async flush(slug, send, { now = Date.now(), isFinal = /** @type {(err: any) => boolean} */ ((_err) => false), automatic = true, accept = /** @type {(entry: any) => boolean} */ ((_entry) => true) } = {}) {
+    async flush(slug, send, { now = Date.now(), isFinal = /** @type {(err: any) => boolean} */ ((_err) => false), automatic = true, reconnected = false, accept = /** @type {(entry: any) => boolean} */ ((_entry) => true) } = {}) {
       const result = { sent: [], blocked: [], expired: [], kept: 0 };
       const entries = (await box.list(slug)).filter(accept);
       for (const entry of entries) {
         if (entry.receipt || snapshots.get(flightKey(slug,entry.clientId))?.receipt) continue;
-        const outcome = await box.deliver(entry, send, { now, automatic, existingOnly: true, retryable: (err) => !isFinal(err) });
+        const outcome = await box.deliver(entry, send, { now, automatic, reconnected, existingOnly: true, retryable: (err) => !isFinal(err) });
         if (outcome.state === "received") result.sent.push({ ...entry, receipt: outcome.receipt });
         else if (outcome.state === "expired") result.expired.push(entry);
         else if (outcome.state === "blocked") result.blocked.push(outcome.entry);

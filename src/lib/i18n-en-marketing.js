@@ -73,7 +73,6 @@ export default {
   "Untuk tetamu": "For guests",
   "Tiada langganan": "No subscription",
   "Tiada aplikasi untuk tetamu": "No app for guests",
-  "Bayar melalui WhatsApp": "Pay through WhatsApp",
   "Tiga langkah. Banyak kenangan.": "Three steps. So many memories.",
   "Tetamu imbas QR atau buka pautan majlis.": "Guests scan the QR code or open your event link.",
   "Pilih gambar, video, ucapan atau suara. Tambah kapsyen sendiri.": "Choose a photo, video, wish or voice note. Add your own caption.",
@@ -297,4 +296,6 @@ export default {
   "Pada iPhone, notifikasi memerlukan iOS 16.4 atau lebih baharu dan aplikasi yang sudah dipasang.": "On iPhone, notifications need iOS 16.4 or later and the installed app.",
   "Adakah tuan rumah perlu memasang aplikasi?": "Do hosts need to install an app?",
   "Tidak wajib. Semua fungsi boleh dibuka dalam pelayar. Tuan rumah juga boleh memasang Warkah Kenang dari halaman Majlis saya dan menghidupkan notifikasi untuk kenangan yang menunggu kelulusan, pada telefon dan pelayar yang menyokongnya.": "No. Everything works in the browser. Hosts can also install Warkah Kenang from their events page and turn on notifications for memories waiting for approval, on phones and browsers that support it.",
+  "Panduan & Alat Buku Tetamu Digital · Warkah Kenang": "Digital Guestbook Guides & Tools · Warkah Kenang",
+  "Alat percuma dan panduan ringkas untuk majlis: idea ucapan tetamu, cara kumpul gambar tetamu, di mana letak kod QR dan 30 ucapan perkahwinan.": "Free tools and short guides for your event: wish ideas for guests, how to collect guests' photos, where to put the QR code and 30 wedding wishes."
 };

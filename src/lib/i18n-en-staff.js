@@ -3,7 +3,7 @@ export default {
   "Tamat akses berdasarkan tarikh majlis: {date}": "Access ends based on the event date: {date}",
   "Sunting": "Edit", "Sediakan": "Set up", "Pemilik": "Owners", "Dakwat": "Ink", "Aksen": "Accent", "Lembut": "Soft",
   "Nama, e-mel, ID perkahwinan atau slug majlis": "Names, email, wedding ID or event slug",
-  "Gunakan nama, e-mel, ID atau bahagian pautan selepas /. Mesej WhatsApp penuh tidak dihuraikan secara automatik.": "Use names, email, ID or the part of the event link after /. Full WhatsApp messages are not parsed automatically.",
+  "Gunakan nama, e-mel, ID atau bahagian pautan selepas /.": "Use names, email, ID or the part of the event link after /.",
   "Semak sambungan dan cuba lagi.": "Check your connection and try again.",
   "Tiada padanan. Semak ejaan, e-mel atau slug majlis.": "No matches. Check the spelling, email or event slug.",
   "Pilih pasangan": "Choose a customer",
@@ -76,5 +76,6 @@ export default {
   "Hari akses mesti nombor bulat antara 1 dan 90.": "Access days must be a whole number between 1 and 90.",
   "Pakej Studio tidak sah.": "Invalid Studio package.",
   "Semak tetapan kelulusan.": "Check the approval setting.",
-  "Semak butiran majlis.": "Check the event details."
+  "Semak butiran majlis.": "Check the event details.",
+  "Admin API. Pengaktifan merekodkan e-mel pelaku, jumlah dan catatan pembayaran.": "API administration. Activation records the actor’s email, amount and payment note."
 };

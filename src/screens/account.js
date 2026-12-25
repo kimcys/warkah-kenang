@@ -87,7 +87,7 @@ export function account({ go, path = [] }) {
   /* ---------- sign in ---------- */
   function signIn() {
     show(signInView({
-      eyebrow: () => t("Akaun Pasangan"), title: () => t("Cipta majlis percuma"), intent: path.length || new URLSearchParams(location.search).get("intent") === "signin" ? "signin" : "create", showPlan: true,
+      eyebrow: () => t("Akaun Warkah Kenang"), title: () => t("Cipta majlis percuma"), intent: path.length || new URLSearchParams(location.search).get("intent") === "signin" ? "signin" : "create", showPlan: true,
       leadCode: () => t("Masukkan e-mel anda. Kami akan menghantar kod 6 digit untuk log masuk, tanpa kata laluan."),
       emailCode: api.emailCode, google: api.google, error: googleProblem(), onDone: start
     }));
@@ -147,7 +147,7 @@ export function account({ go, path = [] }) {
     // What each wedding could buy and any unfinished payment. A failure here only hides the upgrade button.
     const billing = new Map((await Promise.allSettled(weddings.map((w) => api.getBilling(w.id)))).map((r, i) => [weddings[i].id, r.status === "fulfilled" ? r.value : null]));
 
-    /** A package asked for over WhatsApp and not yet switched on: a small note the couple can close. */
+    /** A package asked for and not yet switched on: a small note the couple can close. */
     const waitingNote = (w) => {
       const p = pendingActivation(localStorage, w.id, w.entitlement?.package);
       if (!p) return null;
@@ -184,7 +184,7 @@ export function account({ go, path = [] }) {
         : h("div", { class: "sh-new" }, h("button", { class: "btn light", onclick: () => weddingForm(weddings.length) }, icon("plus"), t("Cipta majlis baharu"))))));
   }
 
-  /* ---------- create a wedding and its first event ---------- */
+  /* ---------- create a wedding and its first event (then straight to its dashboard, with the "created" note and the setup link) ---------- */
   function weddingForm(existing = 0, initial) {
     context = {};
     let savedWedding = null;
@@ -203,7 +203,7 @@ export function account({ go, path = [] }) {
           }
         }
         try {
-          const event = await api.createEvent(savedWedding.id, result.payload.event); go(`${accountEventPath(event.slug)}&created=1`);
+          const event = await api.createEvent(savedWedding.id, result.payload.event); go(`${dashboardPath(event.slug)}&created=1`);
         } catch (e) {
           if (isSignedOut(e)) { signIn(); return; }
           console.error(e);
@@ -235,7 +235,7 @@ export function account({ go, path = [] }) {
       for (const [k, v] of Object.entries(f)) v.err.textContent = result.errors[k] || "";
       if (!result.ok) { formErr.textContent = t("Sila semak maklumat yang ditandakan."); return; }
       save.disabled = true; save.textContent = t("Menyimpan…");
-      try { const event = await api.createEvent(wedding.id, result.payload); go(`${accountEventPath(event.slug)}&created=1`); } catch (e) {
+      try { const event = await api.createEvent(wedding.id, result.payload); go(`${dashboardPath(event.slug)}&created=1`); } catch (e) {
         if (isSignedOut(e)) return signIn();
         console.error(e); formErr.textContent = errorMessage(e); save.disabled = false; save.textContent = t("Cipta majlis");
       }

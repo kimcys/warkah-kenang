@@ -22,6 +22,13 @@ export const LIMITS = {
   videoBytes: 15 * 1024 * 1024, // a 30 s clip recorded at about 1.8 Mbps is roughly 7 MB; this leaves room for an encoder that overshoots
   /** Hard stop per event, whatever the package, so a flood cannot run up storage. */
   maxMemoriesPerEvent: 5000,
+  /**
+   * Bytes of guests' files one event may take in one Malaysian day, by package, so anonymous uploads cannot run up storage. Percuma has
+   * three memories in total, so 250 MB is far more than it can keep (a guest who deletes and sends again is still covered); Warkah
+   * Premium's 10 GB is about 1,500 photos or 650 full-length videos in a day, well above a large wedding. The couple's own uploads are
+   * not counted. Any other package id gets the Premium number.
+   */
+  dailyGuestBytes: { preview: 250 * 1024 * 1024, foto: 10 * 1024 * 1024 * 1024 } as Record<string, number>,
   pageDefault: 60,
   pageMax: 100,
   bulkStatusMax: 200

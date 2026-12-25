@@ -1,130 +1,13 @@
 rules_version = '2';
 
-// Warkah Kenang. Guests can only ADD a memory (always "pending"); the wall shows "approved" only; the couple
-// (signed in, listed in events/<slug>.owners) sees everything and decides.
+// Warkah Kenang no longer uses Firestore. Every event, memory, setting and account lives in the Cloudflare Worker API (api/: D1 and
+// R2), and the app the guests and hosts open (the edge build) carries no Firebase at all. So nothing may be read or written here:
+// these rules close the old database completely, for guests, couples and staff alike. (The older, per-event rules are in the git
+// history.) Deploying them is a separate, manual step: npm run deploy:rules.
 service cloud.firestore {
   match /databases/{database}/documents {
-    // The couple, or a Warkah admin (who can moderate and remove any event's data, e.g. for support or a deleted event).
-    function isOwner(slug) {
-      return isAdmin() || (request.auth != null
-        && request.auth.token.email in get(/databases/$(database)/documents/events/$(slug)).data.owners);
-    }
-    // Warkah staff who may create and edit events: admins/main.emails, set by hand in the console (nobody can write it from the app).
-    function isAdmin() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/admins/main)
-        && request.auth.token.email in get(/databases/$(database)/documents/admins/main).data.emails;
-    }
-    function validText(v, max) { return v is string && v.size() <= max; }
-    // TTL timestamp: must be in the future (so nothing can be written after the event's access window) and at most 400 days out (events booked well ahead).
-    function validExpiry(v) { return v is timestamp && v > request.time && v < request.time + duration.value(400, 'd'); }
-
-    function validPresentation(d) {
-      return !("presentation" in d) || (d.presentation is map
-        && d.presentation.keys().hasOnly(["v", "baked", "style", "identity"])
-        && d.presentation.v == 1 && d.presentation.baked is bool
-        && (!d.presentation.baked || d.type in ["photo", "strip"])
-        && d.presentation.style is map && d.presentation.style.keys().hasOnly(["ink", "accent", "soft", "paper"])
-        && d.presentation.style.ink.matches('^#[a-fA-F0-9]{6}$') && d.presentation.style.accent.matches('^#[a-fA-F0-9]{6}$')
-        && d.presentation.style.soft.matches('^#[a-fA-F0-9]{6}$') && d.presentation.style.paper.matches('^#[a-fA-F0-9]{6}$')
-        && d.presentation.identity is map && d.presentation.identity.keys().hasOnly(["names", "event", "date"])
-        && validText(d.presentation.identity.names, 140) && validText(d.presentation.identity.event, 120) && validText(d.presentation.identity.date, 60));
-    }
-
-    match /events/{slug}/memories/{id} {
-      allow read: if resource.data.status == "approved" || isOwner(slug);
-
-      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "mediaPath", "captions", "presentation", "status", "createdAt", "expireAt"])
-        && request.resource.data.status == "pending"
-        && request.resource.data.type in ["photo", "strip", "message", "voice", "video", "boomerang"]
-        && validText(request.resource.data.name, 60)
-        && validText(request.resource.data.message, 400)
-        && validPresentation(request.resource.data)
-        && (!("captions" in request.resource.data) || validText(request.resource.data.captions, 600))
-        && request.resource.data.createdAt is timestamp
-        && validExpiry(request.resource.data.expireAt);
-
-      // Auto-approve "text": written messages (no media) are approved on arrival when the couple switched it on in
-      // events/<slug>/settings/main. Photos, voice and video then still wait for the couple.
-      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "presentation", "status", "createdAt", "expireAt"])
-        && request.resource.data.status == "approved"
-        && request.resource.data.type == "message"
-        && exists(/databases/$(database)/documents/events/$(slug)/settings/main)
-        && get(/databases/$(database)/documents/events/$(slug)/settings/main).data.autoApprove == "text"
-        && validText(request.resource.data.name, 60)
-        && validText(request.resource.data.message, 400)
-        && validPresentation(request.resource.data)
-        && request.resource.data.createdAt is timestamp
-        && validExpiry(request.resource.data.expireAt);
-
-      // Auto-approve "all": every kind of memory (photo, strip, voice, video, boomerang, message) is approved on arrival.
-      // The couple can still hide anything afterwards from the dashboard.
-      allow create: if request.resource.data.keys().hasOnly(["type", "name", "message", "frame", "prompt", "mediaPath", "captions", "presentation", "status", "createdAt", "expireAt"])
-        && request.resource.data.status == "approved"
-        && request.resource.data.type in ["photo", "strip", "message", "voice", "video", "boomerang"]
-        && exists(/databases/$(database)/documents/events/$(slug)/settings/main)
-        && get(/databases/$(database)/documents/events/$(slug)/settings/main).data.autoApprove == "all"
-        && validText(request.resource.data.name, 60)
-        && validText(request.resource.data.message, 400)
-        && validPresentation(request.resource.data)
-        && (!("captions" in request.resource.data) || validText(request.resource.data.captions, 600))
-        && request.resource.data.createdAt is timestamp
-        && validExpiry(request.resource.data.expireAt);
-
-      // the couple's own "memory lane" photos go straight to approved
-      allow create: if isOwner(slug) && request.resource.data.source == "couple" && request.resource.data.status == "approved"
-        && validExpiry(request.resource.data.expireAt);
-
-      allow update: if isOwner(slug)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
-        && request.resource.data.status in ["pending", "approved", "rejected"];
-      allow delete: if isOwner(slug);
-
-      // Reactions (the collection keeps its old name, "hearts"): one document per device (id = random device id) holding
-      // the emoji. Only on approved memories; a device can add, change or remove its own reaction.
-      match /hearts/{device} {
-        allow read: if true;
-        allow create, update: if get(/databases/$(database)/documents/events/$(slug)/memories/$(id)).data.status == "approved"
-          && request.resource.data.keys().hasOnly(["emoji", "at", "expireAt"])
-          && (!("emoji" in request.resource.data) || request.resource.data.emoji in ["❤️", "😂", "🤲", "😍", "🔥", "🥹", "👏"])
-          && validExpiry(request.resource.data.expireAt);
-        allow delete: if true;
-      }
-
-      // Comments on an approved memory: short text, a name, no accounts. The couple can delete any of them.
-      match /comments/{cid} {
-        allow read: if get(/databases/$(database)/documents/events/$(slug)/memories/$(id)).data.status == "approved" || isOwner(slug);
-        allow create: if get(/databases/$(database)/documents/events/$(slug)/memories/$(id)).data.status == "approved"
-          && request.resource.data.keys().hasOnly(["name", "text", "at", "expireAt"])
-          && validText(request.resource.data.name, 40)
-          && validText(request.resource.data.text, 200)
-          && request.resource.data.text.size() > 0
-          && request.resource.data.at is timestamp
-          && validExpiry(request.resource.data.expireAt);
-        allow delete: if isOwner(slug);
-      }
-    }
-
-    // Event setup (Warkah admin only). events/<slug> holds the owners (never public); events/<slug>/settings/event is the
-    // public config guests load by slug (names, date, theme, package, expiresAt); codes/<code> maps an event code or
-    // hashtag to a slug for the /join page.
-    match /admins/{doc} { allow read, write: if false; }
-    match /events/{slug} { allow read, write: if isAdmin(); }
-    match /events/{slug}/settings/event {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-    match /codes/{code} {
-      allow read: if true;
-      allow write: if isAdmin();
-    }
-
-    // Couple-controlled settings: thank-you note, auto-approve mode ("off" | "text" | "all"). Public read (the guest sees the note).
-    // (Guests can create "approved" documents only through the auto-approve rules above; the couple's own
-    // "memory lane" photos are written by the signed-in owner.)
-    match /events/{slug}/settings/main {
-      allow read: if true;
-      allow write: if isOwner(slug);
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

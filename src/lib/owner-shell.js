@@ -13,6 +13,7 @@ import { phaseOf } from "./shelf.js";
 import { todayMyt } from "./account-form.js";
 import { DASHBOARD_SECTIONS, accountEventPath, dashboardPath, eventEditorPath, eventLinksPath, eventToolPath, guestPreviewPath, screenPreviewPath, ownedEvent } from "./dashboard-navigation.js";
 import { ownerDestination, rememberOwnerEvent } from "./owner-navigation.js";
+import { setupLinks } from "./setup-progress.js";
 
 export function ownerLink(label, href, go, { preview = false, className = "wk-owner-link" } = {}) {
   return h("a", { class: className, href, target: preview ? "_blank" : null, rel: preview ? "noopener" : null,
@@ -42,8 +43,8 @@ export function ownerShell({ api, content, weddings = [], slug, section, user, g
   const body = h("div", { class: "wk-owner-content" }, content);
   const root = h("div", { class: `wk-owner-shell${section === "upgrade" ? " wk-owner-checkout" : ""}` }, header);
   // Closing (not removing) the account menu: the old page can stay on screen until the next one is ready, and it must still look whole.
-  let disposed = false, paymentRun = 0;
-  const cleanup = () => { disposed = true; paymentRun++; menu?.close(false); };
+  let disposed = false, paymentRun = 0, sectionsEdge = null;
+  const cleanup = () => { disposed = true; paymentRun++; menu?.close(false); if (sectionsEdge) removeEventListener("resize", sectionsEdge); };
   if (!found) { root.append(body); return { el: root, body, cleanup }; }
   const { w, e } = found;
   const paymentHost = h("div", { class: "wk-ui wk-owner-payment", "aria-live": "polite" });
@@ -107,6 +108,15 @@ export function ownerShell({ api, content, weddings = [], slug, section, user, g
   // The quiz is for weddings only, so another kind of event has no Kuiz section.
   const SECTIONS = DASHBOARD_SECTIONS.filter(([id]) => id !== "kuiz" || kindInfo(w.kind).quiz);
   const sections = h("nav", { class: `wk-owner-sections${demoEvent ? " v3-rail" : ""}`, "aria-label": demoEvent ? "Dashboard" : t("Bahagian") }, ...SECTIONS.map(([id, label, ico]) => nav(t(label), dashboardPath(slug, id), section === id, false, ico)));
+  // On a phone the sections scroll sideways: a soft fade at the edge says there are more, and the open one is scrolled into view.
+  sectionsEdge = () => { sections.dataset.more = String(sections.scrollLeft + sections.clientWidth < sections.scrollWidth - 4); };
+  sections.addEventListener("scroll", sectionsEdge, { passive: true });
+  addEventListener("resize", sectionsEdge);
+  requestAnimationFrame(() => {
+    const current = sections.querySelector('[aria-current="page"]');
+    if (current && sections.scrollWidth > sections.clientWidth) sections.scrollLeft = Math.max(0, current.offsetLeft - sections.offsetLeft - 16);
+    sectionsEdge();
+  });
   const toolItems = [...(demoEvent ? [] : [nav(t("Ubah butiran"), editHref, section === "editor"), nav(t("Pautan & QR"), eventLinksPath(slug), section === "links")]),
     ...[["standee", "Reka kod QR", "grid"], ["keepsake", "Album kenangan", "book"], ["report", "Laporan kenangan", "chart"]].map(([id, label, ico]) => nav(t(label), eventToolPath(slug, id, returnTab), section === id, false, ico)),
     nav(t("Skrin majlis"), screenPreviewPath(slug, returnTab), false, true, "tv"),
@@ -115,7 +125,7 @@ export function ownerShell({ api, content, weddings = [], slug, section, user, g
     ? h("div", { class: "wk-owner-tools wk-owner-tools-v3" }, h("hr", { class: "v3-divider" }), h("span", { class: "v3-eyebrow", id: "owner-tools-label" }, t("Alatan majlis")), h("nav", { class: "v3-rail", "aria-labelledby": "owner-tools-label" }, ...toolItems))
     : h("details", { class: "wk-owner-tools", open: matchMedia("(min-width: 1024px)").matches || ["editor", "links", "standee", "keepsake", "report"].includes(section) }, h("summary", {}, t("Alatan majlis")), ...toolItems);
   const rail = h("aside", { class: "wk-ui wk-owner-rail" }, sections, tools);
-  if (created) body.prepend(h("div", { class: "wk-ui wk-owner-created", role: "status" }, h("p", {}, t("Majlis dicipta. Seterusnya, semak dalam Persediaan.")), ownerLink(t("Mulakan persediaan"), dashboardPath(slug, "persediaan"), go, { className: "wk-btn-primary" })));
+  if (created) body.prepend(h("div", { class: "wk-ui wk-owner-created", role: "status" }, h("p", {}, t("Majlis dicipta. Seterusnya, semak dalam Persediaan.")), ownerLink(t("Mulakan persediaan"), setupLinks(slug).checklist, go, { className: "wk-btn-primary" })));
   if (!demoEvent && section !== "upgrade") root.append(paymentHost);
   if (section === "upgrade") {
     // Keep event navigation available without placing the full dashboard above payment.

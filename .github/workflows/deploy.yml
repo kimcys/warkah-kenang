@@ -4,9 +4,8 @@
 # Needs, in the repository settings (Settings > Secrets and variables > Actions):
 #   secret    CLOUDFLARE_API_TOKEN   an account token with Workers Scripts Edit and D1 Edit, plus Zone Read and Workers Routes Edit
 #                                    on warkah.com.my (the kenang.warkah.com.my custom domain)
-#   variables VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_STORAGE_BUCKET,
-#             VITE_FIREBASE_MESSAGING_SENDER_ID, VITE_FIREBASE_APP_ID, VITE_MEDIA_UPLOAD_URL
-#                                    the public web config in the local .env, built into the app so events still on Firebase load
+# The legacy Firebase store is no longer built into the app (vite.config.js blanks VITE_FIREBASE_* and VITE_MEDIA_UPLOAD_URL in the
+# edge build), so no Firebase variables are needed.
 # The media Worker (workers/media, npm run deploy:worker) is not deployed here.
 name: Test and deploy
 
@@ -59,19 +58,10 @@ jobs:
       cancel-in-progress: false
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
-      VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
-      VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
-      VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
-      VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
-      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
-      VITE_MEDIA_UPLOAD_URL: ${{ vars.VITE_MEDIA_UPLOAD_URL }}
     steps:
       - name: Check the settings
         run: |
           [[ -n "$CLOUDFLARE_API_TOKEN" ]] || { echo "::error::Add the CLOUDFLARE_API_TOKEN repository secret."; exit 1; }
-          [[ -n "$VITE_FIREBASE_API_KEY" && -n "$VITE_FIREBASE_PROJECT_ID" && -n "$VITE_MEDIA_UPLOAD_URL" ]] ||
-            { echo "::error::Add the VITE_FIREBASE_* and VITE_MEDIA_UPLOAD_URL repository variables."; exit 1; }
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
