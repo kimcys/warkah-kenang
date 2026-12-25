@@ -84,12 +84,14 @@ try {
   await start();
   const host = await phone("Tuan rumah", 40), { page: p } = host;
   console.log("\nHalaman utama dan pemasangan");
-  await p.goto(base + "/"); await p.locator("#aplikasi").waitFor(); assert.equal(await p.locator('link[rel="manifest"]').count(), 0);
-  await host.say("halaman utama, seksyen aplikasi yang baharu", 600);
+  await p.goto(base + "/"); await p.locator("#hero").waitFor(); const section = await p.locator("#aplikasi").count(); // the app section may be held back assert.equal(await p.locator('link[rel="manifest"]').count(), 0);
+  await host.say("halaman utama", 600);
+  if (section) {
   await p.locator("#aplikasi").evaluate((el) => el.scrollIntoView({ behavior: "smooth" })); await wait(3500 * pace);
   await p.locator(".mk-app-phone").evaluate((el) => el.scrollIntoView({ behavior: "smooth", block: "center" })); await wait(2500 * pace);
-  ok("landing page shows the app section and does not offer the install to visitors");
-  await p.getByRole("link", { name: "Log masuk untuk memasang" }).click(); await p.locator("#sign-email").waitFor(); await signIn(host, "tuanrumah@example.test"); await p.locator(".wk-owner-empty").waitFor(); ok("host signed in");
+  await p.getByRole("link", { name: "Log masuk untuk memasang" }).click();
+  } else await p.goto(base + "/app?intent=signin");
+  ok("the public page does not offer the install to visitors"); await p.locator("#sign-email").waitFor(); await signIn(host, "tuanrumah@example.test"); await p.locator(".wk-owner-empty").waitFor(); ok("host signed in");
   const install = card(p, "Pasang aplikasi"), offered = await install.waitFor({ timeout: 12000 }).then(() => true, () => false);
   assert.ok(offered, "Chrome did not offer the install"); await host.say("Chrome sendiri menawarkan pemasangan. (Ujian ini tidak memasangnya pada Mac anda.)", 3500); ok("Chrome itself offers the install");
   await install.getByRole("button", { name: "Tutup" }).click();

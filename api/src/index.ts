@@ -93,10 +93,13 @@ const app = createApp();
 export default {
   fetch: app.fetch,
   async scheduled(controller: ScheduledController, env: Cloudflare.Env, ctx: ExecutionContext) {
-    // hourly at :15: copy new uploads to the backup bucket (wrangler.toml [triggers])
-    if (controller.cron === "15 * * * *") { ctx.waitUntil(backupMedia(env.MEDIA, env.BACKUP, "kenang").catch((e) => console.error("backup failed", e))); return; }
-    // every ten minutes: tell hosts about memories that arrived soon after their last notification
-    if (controller.cron === "*/10 * * * *") { ctx.waitUntil(flushDue(env, (...args) => fetch(...args), Date.now())); return; }
+    if (controller.cron === "*/10 * * * *") {
+      // tell hosts about memories that arrived soon after their last notification
+      ctx.waitUntil(flushDue(env, (...args) => fetch(...args), Date.now()).catch((e) => console.error("push check failed", e)));
+      // once an hour, at :10: copy new uploads to the backup bucket (wrangler.toml [triggers])
+      if (new Date(controller.scheduledTime).getUTCMinutes() === 10) ctx.waitUntil(backupMedia(env.MEDIA, env.BACKUP, "kenang").catch((e) => console.error("backup failed", e)));
+      return;
+    }
     // The time the cron was scheduled for, so a delayed run still judges "closing soon" and "expired" by the day it was meant for.
     ctx.waitUntil(runDaily(env, controller.scheduledTime ?? Date.now()));
   }
