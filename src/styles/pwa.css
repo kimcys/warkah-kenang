@@ -1,0 +1,12 @@
+/* The installed app (src/lib/pwa.js): the install card on Majlis saya and the "no connection" bar. */
+.wk-install { display: flex; align-items: center; gap: 14px; margin: 0 0 20px; padding: 14px 16px; border-radius: 20px; background: #F3F3F3; color: #141414; }
+.wk-install[hidden] { display: none; }
+.wk-install img { flex: none; border-radius: 12px; }
+.wk-install-text { flex: 1; min-width: 0; font-size: 14px; line-height: 1.45; }
+.wk-install-text strong { font-size: 15px; }
+.wk-install-text p { margin: 2px 0 0; color: #404040; }
+.wk-install-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -8px 0 -6px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.wk-install-close svg { width: 18px; height: 18px; }
+@media (max-width: 480px) { .wk-install:has(.wk-btn-primary) { flex-wrap: wrap; } .wk-install .wk-btn-primary { order: 1; width: 100%; } }
+.wk-offline { position: fixed; z-index: 90; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; margin: 0; padding: 12px 18px; border-radius: 14px; background: #141414; color: #FFFFFF; font: 600 14px/1.4 "Plus Jakarta Sans", system-ui, sans-serif; text-align: center; pointer-events: none; }
+@media print { .wk-offline { display: none; } }

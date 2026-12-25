@@ -11,4 +11,5 @@ import tools from "./tools.js";
 import reports from "./reports.js";
 import ownerRedesign from "./owner-redesign.js";
 import dashboardRedesign from "./dashboard-redesign.js";
-export default { ...settings, ...editor, ...freePlan, ...navigation, ...setup, ...admin, ...account, ...billing, ...tools, ...reports, ...ownerRedesign, ...dashboardRedesign };
+import pwa from "./pwa.js";
+export default { ...pwa, ...settings, ...editor, ...freePlan, ...navigation, ...setup, ...admin, ...account, ...billing, ...tools, ...reports, ...ownerRedesign, ...dashboardRedesign };

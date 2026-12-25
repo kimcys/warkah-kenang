@@ -16,6 +16,7 @@ import { createWizard } from "../lib/create-wizard.js";
 import { readyView } from "../lib/ready-view.js";
 import { ownerEvents } from "../lib/owner-events.js";
 import { ownerShell } from "../lib/owner-shell.js";
+import { installCard } from "../lib/pwa.js";
 import { editorTab } from "../lib/owner-navigation.js";
 
 // The couple's own page at /app: sign in with an emailed code, create a wedding and its first event, then get the guest link,
@@ -135,7 +136,7 @@ export function account({ go, path = [] }) {
     // Warkah staff get a plain button to the admin pages here, not only the entry in the account menu.
     const adminButton = currentUser?.role === "admin" ? h("button", { type: "button", class: "btn light slim wk-admin-link", onclick: () => go("/app/admin") }, icon("lock"), t("Admin Warkah")) : null;
     if (!weddings.length) {
-      show(page(header(t("Majlis saya"), null, adminButton), h("section", { class: "wk-owner-empty" }, h("img", { src: "/brand/seal.webp", alt: "", width: 64, height: 64 }), h("h2", { class: "wk-page-title" }, t("Belum ada majlis")), h("p", {}, t("Mulakan dengan satu majlis percuma dan kongsi pautan dengan tetamu.")), h("button", { class: "wk-btn-primary", type: "button", onclick: () => weddingForm() }, t("Cipta majlis percuma")), h("a", { class: "wk-link", href: "/demo?welcome", target: "_blank", rel: "noopener" }, t("Cuba demo"))))); return;
+      show(page(header(t("Majlis saya"), null, adminButton), installCard(), h("section", { class: "wk-owner-empty" }, h("img", { src: "/brand/seal.webp", alt: "", width: 64, height: 64 }), h("h2", { class: "wk-page-title" }, t("Belum ada majlis")), h("p", {}, t("Mulakan dengan satu majlis percuma dan kongsi pautan dengan tetamu.")), h("button", { class: "wk-btn-primary", type: "button", onclick: () => weddingForm() }, t("Cipta majlis percuma")), h("a", { class: "wk-link", href: "/demo?welcome", target: "_blank", rel: "noopener" }, t("Cuba demo"))))); return;
     }
     const entries = weddings.flatMap((w) => (w.events || []).map((e) => ({ w, e })));
     let selected = new URLSearchParams(location.search).get("event");
@@ -156,6 +157,7 @@ export function account({ go, path = [] }) {
 
     show(wide(page(
       header(t("Majlis saya"), null, adminButton),
+      installCard(),
       h("p", { class: "muted pad20" }, t("Pilih majlis untuk membuka dashboard, menyemak kenangan atau mengubah tetapan.")),
       created ? h("p", { class: "banner", role: "status" }, t("Majlis anda telah dicipta. Buka dashboard untuk menyemak butiran, kelulusan dan kod QR.")) : null,
       notice ? h("p", { class: "muted pad20" }, notice) : null,

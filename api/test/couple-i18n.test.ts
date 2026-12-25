@@ -38,12 +38,13 @@ import memoryReview from "../../src/lib/memory-review.js?raw";
 import stripEditor from "../../src/lib/strip-editor.js?raw";
 import captureWorkspace from "../../src/lib/capture-workspace.js?raw";
 import memoryCard from "../../src/lib/memory-card.js?raw";
+import pwaLib from "../../src/lib/pwa.js?raw";
 import voiceMerge from "../../src/lib/voice-merge.js?raw";
 
 // Every text the couple's screens wrap in t("...") must have an English line, or the English interface silently shows Malay.
 const FILES: Record<string, string> = {
   "lib/guest-shell.js":guestShell,"screens/quiz.js":quizScreen,"lib/memory-card.js": memoryCard, "lib/capture-workspace.js": captureWorkspace, "lib/strip-editor.js": stripEditor, "lib/memory-review.js": memoryReview,
-  "lib/owner-shell.js": ownerShell, "lib/owner-events.js": ownerEvents, "lib/create-wizard.js": createWizard,
+  "lib/pwa.js": pwaLib, "lib/owner-shell.js": ownerShell, "lib/owner-events.js": ownerEvents, "lib/create-wizard.js": createWizard,
   "lib/upload-recovery.js": uploadRecovery, "lib/setup-checklist.js": setupChecklist, "lib/ready-view.js": readyView,
   "screens/account.js": accountScreen, "screens/admin.js": adminScreen, "screens/billing.js": billingScreen, "screens/cover-crop.js": coverCrop,
   "screens/edit.js": editScreen, "screens/keepsake.js": keepsakeScreen, "screens/report.js": reportScreen, "screens/signin.js": signinScreen,

@@ -39,6 +39,10 @@ The interface is in Bahasa Malaysia with a complete English version (the BM / EN
   (printable standee), **Album kenangan** (keepsake, print to PDF), **Laporan kenangan** (shareable summary) and **Skrin majlis**
   (a full-screen wall for a TV or projector).
 
+**Installable app (PWA):** hosts and staff can install one app that opens at `/app` (`public/app.webmanifest`, `public/sw.js`,
+`src/lib/pwa.js`). It is offered on the owner pages only; guests never see it. The service worker only shows a "no connection" page: it
+does not store app code, API answers or photos. It is registered in the production build, not in `npm run dev`.
+
 **Warkah staff** use `/app/admin` (an account with the admin role) to activate paid packages.
 
 The public site is `/` (home), `/harga` (pricing), `/privasi` and `/terma`. Their contact address is hello@warkah.com.my.

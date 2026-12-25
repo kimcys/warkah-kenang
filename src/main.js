@@ -14,6 +14,7 @@ import "./styles/guest-prints-cta.css";
 import "./styles/clean-site.css";
 import "./styles/clean-owner.css";
 import "./styles/clean-guest.css";
+import "./styles/pwa.css";
 import { loadEvent, applyTheme, resetTheme } from "./lib/events.js";
 import { play } from "./lib/sound.js";
 import { h } from "./lib/dom.js";
@@ -31,6 +32,7 @@ import { applyMotionPreference } from "./lib/motion.js";
 import { statusPage } from "./screens/status.js";
 import { marketingOn } from "./lib/site.js";
 import { ownedEvent } from "./lib/dashboard-navigation.js";
+import { syncPwa } from "./lib/pwa.js";
 import { currentDemoVariant, demoPath, rememberDemoVariant } from "./lib/demo-context.js";
 
 // Routes: /<slug>  /<slug>/create  /wall  /admin  /slideshow  /standee  /keepsake  /report  /quiz     /join (event code)     /app (the couple's account, new API only)     /studio (Warkah admin)     ("/" is the public home page, /panduan the guides and tools, and /harga the pricing page where the new API is on, /demo the demo; otherwise "/" opens the demo)
@@ -121,6 +123,7 @@ async function render() {
   document.body.dataset.hall = ""; // guest screens that have been restyled turn this on, so they follow the phone's dark setting
   // The clean (Mobbin-style) look for the couple's and Warkah's own working pages: account, studio and the event's owner tools (src/styles/clean-owner.css).
   document.body.toggleAttribute("data-clean-owner", slug === "app" || slug === "studio" || OWNER_SCREENS.includes(screen));
+  syncPwa(path); // hosts and staff can install the app; guest pages never offer it
   privatePage("Warkah Kenang");   // until a public page (home, pricing, a policy) says otherwise: guest walls, the account, the studio
   const policy=policyKind(path);
   // The clean look for guest pages (src/styles/clean-guest.css): plain chrome around the couple's moments (envelope, postmark, washing line).
