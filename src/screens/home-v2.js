@@ -59,6 +59,26 @@ function privacySection() {
     h("a", { class: "privacy-notice", href: "/privasi" }, t("Baca Notis Privasi"), icon("arrow")));
 }
 
+/** The installable app for hosts (src/lib/pwa.js). Guests never need one, and the section says so first. */
+function appSection(go) {
+  const points = [
+    ["plus", "Pasang terus dari pelayar", "Tidak perlu App Store atau Google Play. Log masuk, kemudian ikut arahan pemasangan di halaman Majlis saya."],
+    ["bell", "Tahu bila ada yang menunggu", "Hidupkan notifikasi untuk dimaklumkan apabila kenangan menunggu kelulusan, paling kerap setiap 10 minit bagi setiap majlis."],
+    ["lock", "Kekal peribadi pada skrin kunci", "Notifikasi memaparkan bilangan kenangan dan nama majlis sahaja, bukan nama atau ucapan tetamu."]
+  ];
+  const phone = h("div", { class: "mk-app-phone", role: "img", "aria-label": t("Contoh notifikasi pada telefon tuan rumah: 3 kenangan menunggu kelulusan") },
+    h("p", { class: "mk-app-date" }, t("Sabtu, 20 Jun")), h("p", { class: "mk-app-time" }, "8:24"),
+    h("div", { class: "mk-app-note" }, h("img", { src: "/pwa/icon-192.png", alt: "", width: 38, height: 38, loading: "lazy" }),
+      h("div", {}, h("strong", {}, t("3 kenangan menunggu kelulusan")), h("span", {}, `${COUPLE} · ${t("Resepsi")}`))));
+  return h("section", { class: "wk-ui mk-section mk-app dwrap", id: "aplikasi", "data-sec": "app" },
+    marketingHeading("Aplikasi untuk tuan rumah", "Majlis anda di skrin utama.", "Pasang Warkah Kenang pada telefon anda untuk membuka majlis dan menyemak kiriman dengan cepat. Tetamu tetap tidak perlu memasang apa-apa.", "skrin utama"),
+    h("div", { class: "mk-app-panel" }, h("div", { class: "mk-app-stage" }, phone),
+      h("div", { class: "mk-app-copy" },
+        h("ul", {}, ...points.map(([symbol, title, body]) => h("li", {}, h("span", { class: "mk-app-icon", "aria-hidden": "true" }, icon(symbol)), h("div", {}, h("h3", {}, t(title)), h("p", {}, t(body)))))),
+        h("a", { class: "mk-button", href: "/app?intent=signin", onclick: (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); go("/app?intent=signin"); } }, t("Log masuk untuk memasang")),
+        h("p", { class: "mk-app-small" }, t("Pada iPhone, notifikasi memerlukan iOS 16.4 atau lebih baharu dan aplikasi yang sudah dipasang.")))));
+}
+
 function home(ctx) {
   const { go } = ctx, cleanups = [];
   // ================= the hero: centred type with photo "icons" in the line, then a window onto a real wall =================
@@ -146,7 +166,7 @@ function home(ctx) {
   cleanups.push(roughMark(heroEl.querySelector(".hv-priceline b"),{kind:"underline",padX:2,padY:2,width:1.8,delay:900}));
   pricing.querySelectorAll(".plan-card.featured .plan-price").forEach(p=>{cleanups.push(roughMark(p.querySelector("s"),{kind:"strike",color:"#8C2A20",padX:2,padY:0,width:1.8}));cleanups.push(roughMark(p.querySelector("strong"),{kind:"circle",padX:14,padY:10,width:1.4,delay:350}));});
   const header=siteHeader({...ctx,rerender},"home");
-  const order=[["hero",heroEl],["figures",figures],["occasions",occasions.el],["how",steps],["experiences",experience.el],["formats",formats.el],["setup",benefits.el],["pricing",pricing],["pdpa",privacySection()],["panduan",guidesTeaser({go:ctx.go,items:HOME_GUIDES.map(slug=>GUIDES.find(g=>g.slug===slug)),mascot:MASCOT,sectionClass:"wk-ui mk-section dwrap"})],["faq",questions],["try",final]];
+  const order=[["hero",heroEl],["figures",figures],["occasions",occasions.el],["how",steps],["experiences",experience.el],["formats",formats.el],["setup",benefits.el],["app",appSection(go)],["pricing",pricing],["pdpa",privacySection()],["panduan",guidesTeaser({go:ctx.go,items:HOME_GUIDES.map(slug=>GUIDES.find(g=>g.slug===slug)),mascot:MASCOT,sectionClass:"wk-ui mk-section dwrap"})],["faq",questions],["try",final]];
   const main=h("main",{class:"mk-home-main"},...order.map(([,el])=>el));
   const footer=siteFooter({...ctx,rerender});cleanups.push(()=>footer.cleanup?.());
   const page=h("div",{class:"site-page hv dhome wk-market mk-refresh wk-clean"},header,main,footer);
@@ -154,7 +174,7 @@ function home(ctx) {
   // the scroll motion (src/lib/scroll-motion.js, shared with Warkah Kad): headings and panels rise in, rows of cards come in one
   // after another, the event-type preview drifts a little
   const stopMotion=scrollMotion(page,{
-    blocks:".mk-section-heading, .dhead, .mk-sample-label, .mk-device-tabs, .mk-demo-link, .mk-format-tabs, .mk-format-panel, .mk-qr-intro, .mk-qr-explorer, .mk-qr-action-row, .mk-qr-host-footer, .home-pricing > h2, .home-pricing > p, .home-pricing > .btn, .privacy-notice, .gd-teaser-head, .gd-all, .faq2, .mk-final > p, .mk-final-actions, .mk-occ-controls",
+    blocks:".mk-section-heading, .dhead, .mk-sample-label, .mk-device-tabs, .mk-demo-link, .mk-format-tabs, .mk-format-panel, .mk-qr-intro, .mk-qr-explorer, .mk-qr-action-row, .mk-qr-host-footer, .mk-app-panel, .home-pricing > h2, .home-pricing > p, .home-pricing > .btn, .privacy-notice, .gd-teaser-head, .gd-all, .faq2, .mk-final > p, .mk-final-actions, .mk-occ-controls",
     groups:".mk-figures-in, .mk-devices, .plan-wrap, .privacy-grid, .mk-qr-host-benefits, .gd-grid",
     drift:".mk-format-preview"
   });cleanups.push(stopMotion);
