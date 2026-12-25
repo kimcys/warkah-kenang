@@ -116,16 +116,17 @@ describe("backward-compatible memory appearance", () => {
     for (const p of [{...appearance,v:2},{...appearance,baked:true},{...appearance,overlayVersion:"../../other"}]) expect((await h.upload(`/api/e/${event.slug}/memories`,{type:"video",frame:"custom",presentation:JSON.stringify(p)},webm("video/webm"))).status).toBe(400);
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id=?").bind(event.id).first<any>()).n).toBe(0);
   });
-  it("cleans archived overlays without a current pointer at the normal free retention boundary", async()=>{
+  it("keeps archived overlays without a current pointer while the couple can still download, and cleans them on the removal day", async()=>{
     const {h,cookie,event}=await setup(); const key=await seedOverlay(h,event);
     await h.call("DELETE",`/api/events/${event.id}/frame-overlay`,undefined,cookie);
-    await cleanup(env,Date.parse("2027-01-19T00:00:00+08:00")); expect(await env.MEDIA.head(key)).toBeNull();
+    await cleanup(env,Date.parse("2027-01-19T00:00:00+08:00")); expect(await env.MEDIA.head(key)).not.toBeNull(); // the free wall has locked, the memories that use it remain
+    await cleanup(env,Date.parse("2027-03-17T00:00:00+08:00")); expect(await env.MEDIA.head(key)).toBeNull();
   });
-  it("retains a removed paid overlay through its grace period, then cleans the archive", async () => {
+  it("treats a removed paid overlay the same: kept past the old 30-day grace, cleaned on day 60", async () => {
     const { h, cookie, event, wedding } = await setup(); await grantPackage(env.DB, wedding.id, "foto", h.clock.now);
     const key = await seedOverlay(h, event);
     await h.call("DELETE", `/api/events/${event.id}/frame-overlay`, undefined, cookie);
-    await cleanup(env, Date.parse("2027-02-01T00:00:00+08:00")); expect(await env.MEDIA.head(key)).not.toBeNull();
-    await cleanup(env, Date.parse("2027-03-05T00:00:00+08:00")); expect(await env.MEDIA.head(key)).toBeNull();
+    await cleanup(env, Date.parse("2027-03-05T00:00:00+08:00")); expect(await env.MEDIA.head(key)).not.toBeNull();
+    await cleanup(env, Date.parse("2027-03-17T00:00:00+08:00")); expect(await env.MEDIA.head(key)).toBeNull();
   });
 });

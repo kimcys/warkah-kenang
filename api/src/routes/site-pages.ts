@@ -75,7 +75,7 @@ export async function sitePage(c: Context<AppEnv>): Promise<Response> {
   if (first === "panduan" && parts.length > 1 && !PRERENDERED[`/${parts.join("/")}`]) return notFound();
   if (!first || APP_PATHS.has(first)) return withRobots(res);
   if (parts.length > 2 || (screen !== undefined && !EVENT_SCREENS.has(screen))) return notFound();
-  const event = await c.env.DB.prepare("SELECT 1 AS ok FROM events WHERE slug = ? AND deleted_at IS NULL").bind(first.toLowerCase()).first<{ ok: number }>();
+  const event = await c.env.DB.prepare("SELECT 1 AS ok FROM events WHERE slug = ? AND deleted_at IS NULL AND removed_at IS NULL").bind(first.toLowerCase()).first<{ ok: number }>();
   if (event) return withRobots(res);   // 200, or the 304 the browser asked for
-  return notFound();   // the app draws its own "not found" page over the 404, so the 404 must carry the shell
+  return notFound();   // the app draws its own "not found" (or "removed") page over the 404, so the 404 must carry the shell
 }

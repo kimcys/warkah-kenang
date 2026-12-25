@@ -9,7 +9,7 @@ export async function ownedWedding(db: D1Database, user: SessionUser, id: string
 }
 
 export async function ownedEvent(db: D1Database, user: SessionUser, id: string): Promise<{ event: EventRow; wedding: WeddingRow } | null> {
-  const event = await db.prepare("SELECT * FROM events WHERE id = ? AND deleted_at IS NULL").bind(id).first<EventRow>();
+  const event = await db.prepare("SELECT * FROM events WHERE id = ? AND deleted_at IS NULL AND removed_at IS NULL").bind(id).first<EventRow>();
   if (!event) return null;
   const wedding = await ownedWedding(db, user, event.wedding_id);
   return wedding ? { event, wedding } : null;
@@ -25,9 +25,9 @@ export interface EventContext {
   ent: EntitlementRow;
 }
 
-/** The event a guest's slug points at, with its wedding and package. Deleted events do not exist. */
+/** The event a guest's slug points at, with its wedding and package. Deleted events, and events whose data has been removed, do not exist. */
 export async function contextBySlug(db: D1Database, slug: string): Promise<EventContext | null> {
-  const event = await db.prepare("SELECT * FROM events WHERE slug = ? AND deleted_at IS NULL").bind(slug.toLowerCase()).first<EventRow>();
+  const event = await db.prepare("SELECT * FROM events WHERE slug = ? AND deleted_at IS NULL AND removed_at IS NULL").bind(slug.toLowerCase()).first<EventRow>();
   if (!event) return null;
   const wedding = await db.prepare("SELECT * FROM weddings WHERE id = ?").bind(event.wedding_id).first<WeddingRow>();
   const ent = await db.prepare("SELECT * FROM entitlements WHERE wedding_id = ?").bind(event.wedding_id).first<EntitlementRow>();
@@ -35,7 +35,7 @@ export async function contextBySlug(db: D1Database, slug: string): Promise<Event
 }
 
 export async function contextById(db: D1Database, eventId: string): Promise<EventContext | null> {
-  const event = await db.prepare("SELECT * FROM events WHERE id = ? AND deleted_at IS NULL").bind(eventId).first<EventRow>();
+  const event = await db.prepare("SELECT * FROM events WHERE id = ? AND deleted_at IS NULL AND removed_at IS NULL").bind(eventId).first<EventRow>();
   if (!event) return null;
   const wedding = await db.prepare("SELECT * FROM weddings WHERE id = ?").bind(event.wedding_id).first<WeddingRow>();
   const ent = await db.prepare("SELECT * FROM entitlements WHERE wedding_id = ?").bind(event.wedding_id).first<EntitlementRow>();

@@ -3,7 +3,7 @@ import { PACKAGES, isPackageId, memoryCapFor } from "../../../shared/packages";
 import { coverUrl, frameOverlayUrl } from "./cover";
 import { effectiveFrames } from "../../../shared/frames";
 import { DEFAULT_THEME } from "../../../shared/themes";
-import { UPLOAD_WINDOW, accessExpiresAt, dateLabel, myDate, uploadWindow } from "../../../shared/access";
+import { REMOVAL_DAYS, UPLOAD_WINDOW, accessExpiresAt, dateLabel, myDate, uploadWindow } from "../../../shared/access";
 import { DEFAULT_SETTINGS, type EntitlementRow, type EventRow, type WeddingRow } from "./rows";
 
 /** A stored theme may be incomplete (an old row, a hand-made one): fill the gaps from the default so the guest page is never colourless. */
@@ -32,7 +32,7 @@ export const entitlementView = (e: EntitlementRow | null) =>
   };
 
 /**
- * When one event's data expires: accessDays after THAT event's own date (Malaysia time). Every event has its own window, so
+ * When one event's wall locks: accessDays after THAT event's own date (Malaysia time). Every event has its own window, so
  * a wedding with two events months apart gets two separate windows instead of one shared one. An event with no date of its
  * own falls back to the wedding date, then to the day it was created.
  */
@@ -42,6 +42,9 @@ export function eventExpiresAt(e: EventRow, w: WeddingRow, accessDays: number): 
   const date = e.starts_at ? myDate(e.starts_at) : w.wedding_date;
   return date ? accessExpiresAt(date, accessDays) : e.created_at + accessDays * 86_400_000;
 }
+
+/** When one event's data is removed: REMOVAL_DAYS after its own date, the same for every package (shared/access.ts). Always after the lock. */
+export const eventRemovesAt = (e: EventRow, w: WeddingRow): number => eventExpiresAt(e, w, REMOVAL_DAYS);
 
 export const eventView = (e: EventRow, w: WeddingRow, ent: EntitlementRow | null) => ({
   id: e.id,
@@ -57,6 +60,9 @@ export const eventView = (e: EventRow, w: WeddingRow, ent: EntitlementRow | null
   settings: { ...DEFAULT_SETTINGS, ...parse<Record<string, unknown>>(e.settings_json, {}) },
   accessDays: ent?.access_days ?? null,
   expiresAt: ent ? eventExpiresAt(e, w, ent.access_days) : null,
+  // the wall locks at expiresAt; the couple can download until removesAt, then everything is deleted and `removed` is set
+  removesAt: eventRemovesAt(e, w),
+  removed: e.removed_at != null,
   createdAt: e.created_at
 });
 
@@ -113,6 +119,7 @@ export function publicConfig(e: EventRow, w: WeddingRow, ent: EntitlementRow, no
     package: ent.package,
     accessDays: ent.access_days,
     expiresAt,
+    removesAt: eventRemovesAt(e, w), // the couple's dashboard says when everything is deleted
     uploadsOpen: e.accepting_uploads === 1 && now <= expiresAt && (uploads.phase === "early" || uploads.phase === "open"),
     // Why uploads are closed or limited, for the guest screens: "not_yet" | "early" | "open" | "ended", the dates (DD.MM.YYYY), and the early ceiling.
     uploadsPhase: uploads.phase,

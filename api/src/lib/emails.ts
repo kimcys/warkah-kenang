@@ -87,14 +87,16 @@ export function otpEmail(code: string, minutes: number): Content {
   return { subject, text, html, tags: [{ name: "kind", value: "otp" }] };
 }
 
-/** When in an event's life the reminder goes out: the day after the event, a week before the memories go, or in the last days. */
+/** When in an event's life the reminder goes out: the day after the event, a week before the wall locks, or in its last days. */
 export type ReminderStage = "start" | "week" | "final";
 
 export interface ExpiryReminder {
   names: string;
   eventName: string;
-  /** DD.MM.YYYY, the day the wall closes. */
+  /** DD.MM.YYYY, the day the wall closes (locks for guests). */
   closesOn: string;
+  /** DD.MM.YYYY, the day everything is deleted (REMOVAL_DAYS after the event); the couple can download until then. */
+  removesOn: string;
   memories: number;
   dashboardUrl: string;
   /** Only for the free package: a way to keep the wall open longer. */
@@ -117,31 +119,34 @@ export function expiryReminderEmail(r: ExpiryReminder): Content {
   const left = Math.max(1, r.daysLeft ?? 1);
   const count = r.memories === 1 ? "1 kenangan" : `${r.memories} kenangan`;
   const en = r.memories === 1 ? "1 memory" : `${r.memories} memories`;
+  // Closing the wall is not deleting: say both dates, every time.
+  const afterBm = `Selepas itu tetamu tidak lagi boleh membuka dinding, tetapi anda masih boleh log masuk dan memuat turun semuanya sehingga <strong>${escapeHtml(r.removesOn)}</strong>. Kemudian semua kenangan dipadam secara automatik.`;
+  const afterEn = `After that guests can no longer open the wall, but you can still sign in and download everything until ${r.removesOn}. Then every memory is deleted automatically.`;
 
   // The words for each stage: subject, heading, one BM paragraph and one EN paragraph.
   const copy = {
     start: {
-      subject: `Kenangan ${names} disimpan sehingga ${r.closesOn}`,
+      subject: `Dinding kenangan ${names} dibuka sehingga ${r.closesOn}`,
       title: "Kenangan anda sedia untuk dimuat turun",
-      preheader: `Majlis anda telah selesai. Muat turun kenangan sebelum ${r.closesOn}.`,
-      bm: `Majlis anda telah selesai dan dinding kenangan anda mempunyai ${count}. Semuanya disimpan sehingga <strong>${escapeHtml(r.closesOn)}</strong> (${unitBm(left)} lagi), kemudian dipadam secara kekal. Muat turun semasa masih ada masa.`,
-      en: `Your event is over and your memory wall has ${en}. Everything is kept until ${r.closesOn} (${unitEn(left)} left), then deleted permanently. Please download it while there is time.`,
+      preheader: `Majlis anda telah selesai. Dinding dibuka sehingga ${r.closesOn}; muat turun sebelum ${r.removesOn}.`,
+      bm: `Majlis anda telah selesai dan dinding kenangan anda mempunyai ${count}. Dinding dibuka sehingga <strong>${escapeHtml(r.closesOn)}</strong> (${unitBm(left)} lagi). ${afterBm}`,
+      en: `Your event is over and your memory wall has ${en}. The wall stays open until ${r.closesOn} (${unitEn(left)} left). ${afterEn}`,
       kind: "expiry_start"
     },
     week: {
-      subject: `Tinggal ${unitBm(left)}: kenangan ${names} akan dipadam pada ${r.closesOn}`,
-      title: `Tinggal ${unitBm(left)} untuk memuat turun`,
-      preheader: `Kenangan anda akan dipadam pada ${r.closesOn}.`,
-      bm: `Dinding kenangan anda akan ditutup pada <strong>${escapeHtml(r.closesOn)}</strong>, iaitu ${unitBm(left)} lagi. Anda mempunyai ${count}. Selepas tarikh itu semuanya dipadam secara kekal.`,
-      en: `Your memory wall closes on ${r.closesOn}, in ${unitEn(left)}. You have ${en}. After that date everything is deleted permanently.`,
+      subject: `Tinggal ${unitBm(left)}: dinding kenangan ${names} ditutup pada ${r.closesOn}`,
+      title: `Tinggal ${unitBm(left)} sebelum dinding ditutup`,
+      preheader: `Dinding ditutup pada ${r.closesOn}. Kenangan dipadam pada ${r.removesOn}.`,
+      bm: `Dinding kenangan anda akan ditutup pada <strong>${escapeHtml(r.closesOn)}</strong>, iaitu ${unitBm(left)} lagi. Anda mempunyai ${count}. ${afterBm}`,
+      en: `Your memory wall closes on ${r.closesOn}, in ${unitEn(left)}. You have ${en}. ${afterEn}`,
       kind: "expiry_week"
     },
     final: {
       subject: `Dinding kenangan ${names} ditutup pada ${r.closesOn}`,
       title: "Notis penutupan dinding kenangan",
-      preheader: `Dinding ditutup pada ${r.closesOn}. Muat turun kenangan anda.`,
-      bm: `Dinding kenangan anda akan ditutup pada <strong>${escapeHtml(r.closesOn)}</strong>. Anda mempunyai ${count}. Selepas tarikh itu semuanya dipadam secara kekal.`,
-      en: `The memory wall closes on ${r.closesOn}. You have ${en}; after that date everything is deleted permanently. Please download your favourites before then.`,
+      preheader: `Dinding ditutup pada ${r.closesOn}. Muat turun kenangan anda sebelum ${r.removesOn}.`,
+      bm: `Dinding kenangan anda akan ditutup pada <strong>${escapeHtml(r.closesOn)}</strong>. Anda mempunyai ${count}. ${afterBm}`,
+      en: `The memory wall closes on ${r.closesOn}. You have ${en}. ${afterEn}`,
       kind: "expiry_reminder"
     }
   }[stage];
@@ -150,11 +155,11 @@ export function expiryReminderEmail(r: ExpiryReminder): Content {
   const text =
     `Dinding kenangan ${names} (${event}): ${copy.title}.\n` +
     `${textBm}\n\n` +
-    `Muat turun kenangan kegemaran anda sebelum itu:\n${r.dashboardUrl}\n` +
-    (r.upgradeUrl ? `\nMahu simpan lebih lama? Naik taraf pakej:\n${r.upgradeUrl}\n` : "") +
+    `Muat turun kenangan anda sebelum ${r.removesOn}:\n${r.dashboardUrl}\n` +
+    (r.upgradeUrl ? `\nMahu dinding dibuka lebih lama? Naik taraf pakej:\n${r.upgradeUrl}\n` : "") +
     `\n---\n` +
-    `${copy.en}\nDownload your favourites before then:\n${r.dashboardUrl}\n` +
-    (r.upgradeUrl ? `Want to keep it longer? Upgrade your package:\n${r.upgradeUrl}\n` : "");
+    `${copy.en}\nDownload your memories before ${r.removesOn}:\n${r.dashboardUrl}\n` +
+    (r.upgradeUrl ? `Want the wall open longer? Upgrade your package:\n${r.upgradeUrl}\n` : "");
   const html = layout(
     copy.preheader,
     heading(copy.title) +
@@ -163,11 +168,12 @@ export function expiryReminderEmail(r: ExpiryReminder): Content {
       facts([
         [namesLabel(r.kind), escapeHtml(names)],
         ["Majlis / Event", escapeHtml(event)],
-        ["Disimpan hingga / Kept until", escapeHtml(r.closesOn)],
+        ["Dinding ditutup / Wall closes", escapeHtml(r.closesOn)],
+        ["Dipadam pada / Deleted on", escapeHtml(r.removesOn)],
         ["Kenangan / Memories", escapeHtml(count)]
       ]) +
       cta(r.dashboardUrl, "Muat turun kenangan anda", true) +
-      (r.upgradeUrl ? small("Mahu simpan lebih lama?") + cta(r.upgradeUrl, "Naik taraf pakej", false) : "") +
+      (r.upgradeUrl ? small("Mahu dinding dibuka lebih lama?") + cta(r.upgradeUrl, "Naik taraf pakej", false) : "") +
       rule +
       label("In English") +
       para(escapeHtml(copy.en).replace(/&#39;/g, "'"), "font-size:14px;line-height:22px;")
@@ -175,13 +181,60 @@ export function expiryReminderEmail(r: ExpiryReminder): Content {
   return { subject: copy.subject, text, html, tags: [{ name: "kind", value: copy.kind }] };
 }
 
+export interface RemovalReminder {
+  names: string;
+  eventName: string;
+  /** DD.MM.YYYY, the day everything is deleted. */
+  removesOn: string;
+  /** Whole days from now until then. */
+  daysLeft: number;
+  memories: number;
+  dashboardUrl: string;
+  /** What is being celebrated; only changes the label of the names row. Defaults to a wedding. */
+  kind?: string;
+}
+
+/** To the couple, a week before their event's data is removed (REMOVAL_DAYS after the event): the last call to download. Same for every package. */
+export function removalReminderEmail(r: RemovalReminder): Content {
+  const names = oneLine(r.names);
+  const event = oneLine(r.eventName);
+  const left = Math.max(1, r.daysLeft);
+  const count = r.memories === 1 ? "1 kenangan" : `${r.memories} kenangan`;
+  const en = r.memories === 1 ? "1 memory" : `${r.memories} memories`;
+  const subject = `Kenangan ${names} dipadam pada ${r.removesOn}`;
+  const bm = `Dinding kenangan untuk ${event} telah ditutup. Semua kenangan (${count}), termasuk gambar, video, nota suara, ucapan dan gambar muka depan, akan dipadam secara automatik pada ${r.removesOn}, iaitu ${unitBm(left)} lagi. Muat turun sebelum tarikh itu; fail yang telah dipadam tidak boleh dipulihkan.`;
+  const enText = `The memory wall for ${event} has closed. Every memory (${en}), including photos, videos, voice notes, wishes and the cover, will be deleted automatically on ${r.removesOn}, in ${unitEn(left)}. Please download before then; deleted files cannot be recovered.`;
+  const text =
+    `${subject}.\n\n${bm}\n\nMuat turun kenangan anda (ZIP, nota suara, video sorotan):\n${r.dashboardUrl}\n\n---\n` +
+    `${enText}\nDownload your memories (ZIP, voice notes, highlight reel):\n${r.dashboardUrl}\n`;
+  const html = layout(
+    `Kenangan anda dipadam pada ${r.removesOn}. Muat turun sebelum tarikh itu.`,
+    heading(`Tinggal ${unitBm(left)} untuk memuat turun`) +
+      para("Salam sejahtera,") +
+      para(escapeHtml(bm).replace(escapeHtml(r.removesOn), `<strong>${escapeHtml(r.removesOn)}</strong>`)) +
+      facts([
+        [namesLabel(r.kind), escapeHtml(names)],
+        ["Majlis / Event", escapeHtml(event)],
+        ["Dipadam pada / Deleted on", escapeHtml(r.removesOn)],
+        ["Kenangan / Memories", escapeHtml(count)]
+      ]) +
+      cta(r.dashboardUrl, "Muat turun kenangan anda", true) +
+      rule +
+      label("In English") +
+      para(escapeHtml(enText), "font-size:14px;line-height:22px;")
+  );
+  return { subject, text, html, tags: [{ name: "kind", value: "removal_reminder" }] };
+}
+
 export interface UploadsClosing {
   names: string;
   eventName: string;
   /** DD.MM.YYYY: the last day guests can upload (it closes at midnight that night). */
   closesOn: string;
-  /** DD.MM.YYYY: when everything is deleted. */
+  /** DD.MM.YYYY: when the wall closes for guests. */
   keptUntil: string;
+  /** DD.MM.YYYY: when everything is deleted (REMOVAL_DAYS after the event); the couple can download until then. */
+  removesOn: string;
   memories: number;
   dashboardUrl: string;
   /** The page guests open from the QR code, so the couple can pass it on once more. */
@@ -198,9 +251,9 @@ export function uploadsClosingEmail(r: UploadsClosing): Content {
   const en = r.memories === 1 ? "1 memory" : `${r.memories} memories`;
   const subject = `Muat naik tetamu ${names} ditutup malam ini`;
   const bm = `Hari ini hari terakhir tetamu boleh menghantar kenangan untuk ${event}. Muat naik ditutup malam ini, 11:59 malam (${r.closesOn}). Setakat ini ada ${count}.`;
-  const bm2 = `Selepas itu dinding dan kenangan anda masih boleh dilihat dan dimuat turun sehingga ${r.keptUntil}, kemudian dipadam secara kekal.`;
+  const bm2 = `Selepas itu dinding dan kenangan anda masih boleh dilihat sehingga ${r.keptUntil}. Anda boleh memuat turun semuanya sehingga ${r.removesOn}, kemudian semua kenangan dipadam secara automatik.`;
   const en1 = `Today is the last day guests can send memories for ${event}. Uploads close tonight at 11:59 pm (${r.closesOn}). So far there are ${en}.`;
-  const en2 = `After that, the wall and your memories can still be viewed and downloaded until ${r.keptUntil}, then they are deleted permanently.`;
+  const en2 = `After that, the wall and your memories can still be viewed until ${r.keptUntil}. You can download everything until ${r.removesOn}, then every memory is deleted automatically.`;
   const text =
     `${subject}.\n\n${bm}\n${bm2}\n\n` +
     `Hantar pautan tetamu sekali lagi jika perlu:\n${r.guestUrl}\n\nBuka dashboard anda:\n${r.dashboardUrl}\n\n---\n` +
@@ -215,7 +268,8 @@ export function uploadsClosingEmail(r: UploadsClosing): Content {
         [namesLabel(r.kind), escapeHtml(names)],
         ["Majlis / Event", escapeHtml(event)],
         ["Muat naik ditutup / Uploads close", `${escapeHtml(r.closesOn)}, 11:59 pm`],
-        ["Disimpan hingga / Kept until", escapeHtml(r.keptUntil)],
+        ["Dinding ditutup / Wall closes", escapeHtml(r.keptUntil)],
+        ["Dipadam pada / Deleted on", escapeHtml(r.removesOn)],
         ["Kenangan / Memories", escapeHtml(count)]
       ]) +
       cta(r.dashboardUrl, "Buka dashboard anda", true) +

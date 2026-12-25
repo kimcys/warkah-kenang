@@ -1,6 +1,6 @@
 import { cleanup } from "./cleanup";
 import { senderFromEnv } from "./email";
-import { sendExpiryReminders, sendUploadClosingReminders } from "./reminders";
+import { sendExpiryReminders, sendRemovalReminders, sendUploadClosingReminders } from "./reminders";
 
 /**
  * The daily job. Reminders go first, then cleanup; each is isolated so one failing cannot stop the other. Without email credentials
@@ -19,6 +19,12 @@ export async function runDaily(env: Cloudflare.Env, now: number) {
   } catch (err) {
     console.error("upload reminders skipped:", (err as Error).message);
   }
+  let removalReminders: Awaited<ReturnType<typeof sendRemovalReminders>> | "skipped" = "skipped";
+  try {
+    removalReminders = await sendRemovalReminders(env, senderFromEnv(env), now);
+  } catch (err) {
+    console.error("removal reminders skipped:", (err as Error).message);
+  }
   const removed = await cleanup(env, now);
-  return { reminders, uploadReminders, removed };
+  return { reminders, uploadReminders, removalReminders, removed };
 }

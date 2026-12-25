@@ -8,6 +8,7 @@ import { socialLinks } from "../lib/social-links.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { langSwitch, t } from "../lib/i18n.js";
 import { PRICING, PAID_PLANS, FREE_PLAN, upgradePriceRM } from "../lib/pricing.js";
+import { REMOVAL_DAYS } from "../../shared/access.ts";
 import { reducedMotion, toTop, whenSeen } from "../lib/motion.js";
 import { brandLock } from "../lib/brand.js";
 import { roughMark } from "../lib/rough-notes.js";
@@ -126,7 +127,7 @@ const FAQ = () => [
   ["guest", t("Adakah tetamu perlu memasang aplikasi?"), t("Tidak. Tetamu mengimbas kod QR dan terus menggunakan pelayar telefon. Tiada akaun dan tiada kata laluan.")],
   ["plan", t("Apakah beza demo dengan majlis percuma?"), t("Demo tanpa pendaftaran disimpan pada peranti ini sahaja. Majlis percuma ialah majlis sebenar dengan semua ciri, tetapi terhad kepada {n} kiriman keseluruhan dan akses {days} hari selepas majlis.", { n: FREE_PLAN.memoryCap, days: FREE_PLAN.days })],
   ["plan", t("Apakah beza Percuma dengan Premium?"), t("Kedua-duanya untuk satu majlis dengan semua ciri. Percuma: {n} kenangan dan {free} hari selepas majlis. Premium: tiada had kiriman pakej dan {paid} hari selepas majlis.", {n:FREE_PLAN.memoryCap,free:FREE_PLAN.days,paid:PAID_PLANS[0].days})],
-  ["data", t("Berapa lama dinding aktif?"), t("Percuma aktif {free} hari selepas tarikh majlis. Premium aktif {paid} hari selepas tarikh majlis. Muat turun sebelum akses tamat; data dipadam mengikut jadual pembersihan.", { free: FREE_PLAN.days, paid: PAID_PLANS[0].days })],
+  ["data", t("Berapa lama dinding aktif?"), t("Percuma aktif {free} hari selepas tarikh majlis. Premium aktif {paid} hari selepas tarikh majlis. Selepas dinding ditutup, kenangan masih disimpan untuk anda muat turun sehingga {keep} hari selepas tarikh majlis, kemudian dipadam secara automatik.", { free: FREE_PLAN.days, paid: PAID_PLANS[0].days, keep: REMOVAL_DAYS })],
   ["pay", t("Bagaimana membayar?"), t("Cipta majlis percuma dahulu. Apabila bersedia, pilih Premium dalam akaun dan bayar dalam talian dengan FPX, kad, DuitNow QR atau e-dompet. Premium aktif sebaik sahaja bayaran disahkan.")],
   ["pay", t("Apa yang berlaku jika saya naik taraf?"), t("Naik taraf Percuma ke Premium ialah RM{n}, sekali bayar. Pautan dan kenangan yang masih disimpan kekal. Fail yang telah dipadam tidak dipulihkan dan suis kiriman yang ditutup kekal ditutup.", { n: upgradePriceRM("preview", "foto") })],
   ["plan", t("Boleh guna untuk majlis selain perkahwinan?"), t("Boleh. Semasa mencipta majlis, pilih jenisnya: perkahwinan, hari jadi, rumah terbuka, korporat, kesyukuran atau lain-lain. Halaman tetamu kelihatan sama untuk semua majlis dan anda memilih warnanya; perkataan seperti pengantin atau tuan rumah mengikut jenis majlis. Kuiz pasangan hanya untuk perkahwinan.")],
@@ -137,6 +138,8 @@ const FAQ = () => [
 /* ---------- pricing: choose event count first, then inspect the shared features ---------- */
 const eventCount = (n) => n === 1 ? t("1 majlis") : t("{n} majlis", { n });
 const planAccess = (p) => t("{n} hari selepas tarikh setiap majlis", { n: p.days });
+// the same for every package: the wall locks after planAccess, the data stays this long for the couple to download (shared/access.ts)
+const keptFor = () => t("Sehingga {n} hari selepas majlis", { n: REMOVAL_DAYS });
 const priceLabel = (p) => p.priceRM === null ? t("Belum tersedia") : `RM${p.priceRM}`;
 
 function planCard({ go }, p) {
@@ -147,7 +150,8 @@ function planCard({ go }, p) {
     p.compareAtRM?h("p",{class:"pricing-note"},t("Harga rujukan RM{n}",{n:p.compareAtRM})):null,
     h("dl",{class:"paid-facts"},h("div",{},h("dt",{},t("Bilangan majlis")),h("dd",{},eventCount(p.events))),
       h("div",{},h("dt",{},t("Had kiriman keseluruhan")),h("dd",{},p.memoryCap==null?t("Tanpa had pakej"):t("{n} kenangan keseluruhan",{n:p.memoryCap}))),
-      h("div",{},h("dt",{},t("Tempoh akses")),h("dd",{},planAccess(p)))),
+      h("div",{},h("dt",{},t("Tempoh akses")),h("dd",{},planAccess(p))),
+      h("div",{},h("dt",{},t("Simpanan untuk muat turun")),h("dd",{},keptFor()))),
     h("p",{class:"pricing-note"},t("Semua ciri yang disokong. Had saiz fail dan tempoh rakaman masih terpakai.")),
     cta(go,t(free?"Cipta majlis percuma":"Mula percuma, naik taraf kemudian"),"/app",free?"btn light":"btn primary"));
 }
@@ -180,6 +184,7 @@ function compareTable() {
     // the price is in the header row
     [t("Bilangan majlis"), (p) => eventCount(p.events)],
     [t("Tempoh akses"), planAccess],
+    [t("Simpanan untuk muat turun"), keptFor],
     [t("Had kiriman keseluruhan"), (p) => p.memoryCap == null ? t("Tanpa had pakej") : t("Sehingga {n}", { n: p.memoryCap })],
     [t("Gambar"), (p) => p.memoryCap != null ? t("Dalam had {n} kiriman keseluruhan", { n: p.memoryCap }) : p.photoCap === null ? t("Tanpa had pakej") : t("Sehingga {n}", { n: p.photoCap })],
     [t("Nota suara"), (p) => t("{n} saat", { n: p.voiceS })],

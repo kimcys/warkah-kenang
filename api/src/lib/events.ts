@@ -54,20 +54,19 @@ export async function createEvent(db: D1Database, wedding: WeddingRow, input: Ne
   return { ok: false, error: "slug_taken" };
 }
 
-import { getEntitlement } from "./entitlements";
-import { eventExpiresAt } from "./views";
+import { eventRemovesAt } from "./views";
 
 /**
- * Memories carry their own expire_at (the daily cleanup deletes by it). When something that moves an event's window changes
- * (its date, the wedding date, an upgrade to more access days), stamp every memory of the wedding's events again.
+ * Memories carry their own expire_at: the day their event's data is removed (REMOVAL_DAYS after its date, the same for every package). When
+ * something that moves an event's date changes (its date, the wedding date), stamp every memory of the wedding's events again. An upgrade
+ * lengthens the wall's window but not this date.
  */
 export async function syncExpiry(db: D1Database, weddingId: string): Promise<void> {
   const wedding = await db.prepare("SELECT * FROM weddings WHERE id = ?").bind(weddingId).first<WeddingRow>();
-  const ent = await getEntitlement(db, weddingId);
-  if (!wedding || !ent) return;
+  if (!wedding) return;
   const events = await db.prepare("SELECT * FROM events WHERE wedding_id = ?").bind(weddingId).all<EventRow>();
   if (!events.results.length) return;
   await db.batch(
-    events.results.map((e) => db.prepare("UPDATE memories SET expire_at = ? WHERE event_id = ?").bind(eventExpiresAt(e, wedding, ent.access_days), e.id))
+    events.results.map((e) => db.prepare("UPDATE memories SET expire_at = ? WHERE event_id = ?").bind(eventRemovesAt(e, wedding), e.id))
   );
 }

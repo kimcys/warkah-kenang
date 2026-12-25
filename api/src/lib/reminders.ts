@@ -1,9 +1,9 @@
 import { displayNames, kindOf } from "../../../shared/event-kinds";
 import { dateLabel, myDate } from "../../../shared/access";
 import type { EmailSender } from "./email";
-import { expiryReminderEmail, uploadsClosingEmail, type ReminderStage } from "./emails";
+import { expiryReminderEmail, removalReminderEmail, uploadsClosingEmail, type ReminderStage } from "./emails";
 import { UPLOAD_WINDOW } from "../../../shared/access";
-import { eventExpiresAt } from "./views";
+import { eventExpiresAt, eventRemovesAt } from "./views";
 import type { EntitlementRow, EventRow, WeddingRow } from "./rows";
 
 const DAY = 86_400_000;
@@ -12,6 +12,8 @@ export const REMINDER_WINDOW = 2 * DAY;
 export const FREE_REMINDER_WINDOW = 1 * DAY;
 /** The "a week left" reminder, only for packages that stay open longer than this. */
 export const WEEK_WINDOW = 7 * DAY;
+/** The last call before the event's data is removed (REMOVAL_DAYS after the event, every package). */
+export const REMOVAL_REMINDER_WINDOW = 7 * DAY;
 
 export interface ReminderResult {
   sent: number;
@@ -24,21 +26,20 @@ const KIND: Record<ReminderStage, string> = { final: "expiry_reminder", week: "e
 const KEY: Record<ReminderStage, (eventId: string) => string> = { final: (id) => `expiry-${id}`, week: (id) => `expiry-week-${id}`, start: (id) => `expiry-start-${id}` };
 
 /**
- * Emails the couple before an event's memories are deleted, so nobody learns about it afterwards: the morning after the event ("you have N
- * days"), a week before the end, and in the last days. Only the most urgent reminder that applies is sent, and the less urgent ones are marked
- * done, so a late first run never sends three at once. An event with nothing on its wall is not mentioned. The email_log row is claimed
- * BEFORE sending (the unique index on kind and ref makes that atomic), so overlapping runs cannot send twice; if the send fails the claim is
- * released and tomorrow's run tries again.
+ * Emails the couple before an event's wall closes, so nobody learns about it afterwards: the morning after the event ("you have N days"), a
+ * week before the wall closes, and in the last days. Each one also says when everything is deleted (a later date: see sendRemovalReminders).
+ * Only the most urgent reminder that applies is sent, and the less urgent ones are marked done, so a late first run never sends three at
+ * once. An event with nothing on its wall is not mentioned. The email_log row is claimed BEFORE sending (the unique index on kind and ref
+ * makes that atomic), so overlapping runs cannot send twice; if the send fails the claim is released and tomorrow's run tries again.
  */
 export async function sendExpiryReminders(env: Cloudflare.Env, sender: EmailSender, now: number): Promise<ReminderResult> {
   const out: ReminderResult = { sent: 0, skipped: 0, failed: 0 };
   const due = await env.DB
     .prepare(
-      "SELECT event_id, MIN(expire_at) AS closes_at, COUNT(*) AS n FROM memories " +
-        "WHERE status != 'rejected' AND expire_at > ? GROUP BY event_id"
+      "SELECT m.event_id, COUNT(*) AS n FROM memories m JOIN events e ON e.id = m.event_id " +
+        "WHERE m.status != 'rejected' AND e.removed_at IS NULL GROUP BY m.event_id"
     )
-    .bind(now)
-    .all<{ event_id: string; closes_at: number; n: number }>();
+    .all<{ event_id: string; n: number }>();
 
   for (const row of due.results) {
     const event = await env.DB.prepare("SELECT * FROM events WHERE id = ? AND deleted_at IS NULL").bind(row.event_id).first<EventRow>();
@@ -47,9 +48,12 @@ export async function sendExpiryReminders(env: Cloudflare.Env, sender: EmailSend
     const owner = wedding ? await env.DB.prepare("SELECT id, email FROM users WHERE id = ?").bind(wedding.owner_user_id).first<{ id: string; email: string }>() : null;
     if (!event || !wedding || !ent || !owner) { out.skipped++; continue; }
 
+    // The wall's own window (memories now stay past it, until the removal day, so it is worked out here rather than read off them).
+    const closesAt = eventExpiresAt(event, wedding, ent.access_days);
+    if (now > closesAt) continue; // already closed: what is left is the removal reminder's job
     // Which reminders apply now, most urgent first.
-    const untilClose = row.closes_at - now;
-    const eventEnded = now >= row.closes_at - ent.access_days * DAY; // the access window starts at the end of the majlis day
+    const untilClose = closesAt - now;
+    const eventEnded = now >= closesAt - ent.access_days * DAY; // the access window starts at the end of the majlis day
     const applicable: ReminderStage[] = [];
     if (untilClose <= (ent.access_days <= 3 ? FREE_REMINDER_WINDOW : REMINDER_WINDOW)) applicable.push("final");
     if (ent.access_days > 7 && untilClose <= WEEK_WINDOW) applicable.push("week");
@@ -69,7 +73,8 @@ export async function sendExpiryReminders(env: Cloudflare.Env, sender: EmailSend
       names: displayNames(wedding.partner1, wedding.partner2),
       kind: kindOf(wedding.kind),
       eventName: event.name,
-      closesOn: dateLabel(myDate(row.closes_at)),
+      closesOn: dateLabel(myDate(closesAt)),
+      removesOn: dateLabel(myDate(eventRemovesAt(event, wedding))),
       memories: row.n,
       dashboardUrl: `${origin}/${event.slug}/admin`,
       upgradeUrl: ent.package === "preview" ? `${origin}/app/upgrade/${wedding.id}` : undefined
@@ -82,6 +87,51 @@ export async function sendExpiryReminders(env: Cloudflare.Env, sender: EmailSend
       await env.DB.prepare("DELETE FROM email_log WHERE id = ?").bind(claim).run(); // let the next run try again
       for (const lower of applicable.slice(1)) await env.DB.prepare("DELETE FROM email_log WHERE kind = ? AND ref = ? AND provider_id = 'superseded'").bind(KIND[lower], event.id).run();
       console.error("expiry reminder failed", event.id, (err as Error).message);
+      out.failed++;
+    }
+  }
+  return out;
+}
+
+/**
+ * Emails the couple once, a week before their event's data is removed (REMOVAL_DAYS after the event, the same for every package): the wall
+ * has long been closed, and this is the last call to download. Same rules as the other reminders: only events with something on the wall,
+ * claimed in email_log before sending (kind "removal_reminder"), released if the send fails. A run after the removal day sends nothing.
+ */
+export async function sendRemovalReminders(env: Cloudflare.Env, sender: EmailSender, now: number): Promise<ReminderResult> {
+  const out: ReminderResult = { sent: 0, skipped: 0, failed: 0 };
+  const rows = await env.DB
+    .prepare(
+      "SELECT e.*, w.partner1 AS w_p1, w.partner2 AS w_p2, w.kind AS w_kind, w.owner_user_id AS w_owner, w.wedding_date AS w_date, w.created_at AS w_created, " +
+        "(SELECT COUNT(*) FROM memories m WHERE m.event_id = e.id AND m.status != 'rejected') AS n " +
+        "FROM events e JOIN weddings w ON w.id = e.wedding_id WHERE e.deleted_at IS NULL AND e.removed_at IS NULL"
+    )
+    .all<EventRow & { w_p1: string; w_p2: string; w_kind: string; w_owner: string; w_date: string | null; w_created: number; n: number }>();
+
+  for (const r of rows.results) {
+    const removesAt = eventRemovesAt(r, { wedding_date: r.w_date, created_at: r.w_created } as WeddingRow);
+    if (!r.n || now > removesAt || removesAt - now > REMOVAL_REMINDER_WINDOW) continue; // nothing to save, too late, or not yet
+    const owner = await env.DB.prepare("SELECT id, email FROM users WHERE id = ?").bind(r.w_owner).first<{ id: string; email: string }>();
+    if (!owner) { out.skipped++; continue; }
+    const claim = await claimLog(env, owner.id, "removal_reminder", r.id, now);
+    if (!claim) { out.skipped++; continue; } // already sent
+    const origin = env.PUBLIC_ORIGIN.replace(/\/$/, "");
+    const message = removalReminderEmail({
+      names: displayNames(r.w_p1, r.w_p2),
+      kind: kindOf(r.w_kind),
+      eventName: r.name,
+      removesOn: dateLabel(myDate(removesAt)),
+      daysLeft: Math.ceil((removesAt - now) / DAY),
+      memories: r.n,
+      dashboardUrl: `${origin}/${r.slug}/admin?tab=muat`
+    });
+    try {
+      const sent = await sender.send({ to: owner.email, ...message }, { idempotencyKey: `removal-${r.id}` });
+      await env.DB.prepare("UPDATE email_log SET provider_id = ? WHERE id = ?").bind(sent.id, claim).run();
+      out.sent++;
+    } catch (err) {
+      await env.DB.prepare("DELETE FROM email_log WHERE id = ?").bind(claim).run(); // let the next run try again
+      console.error("removal reminder failed", r.id, (err as Error).message);
       out.failed++;
     }
   }
@@ -129,6 +179,7 @@ export async function sendUploadClosingReminders(env: Cloudflare.Env, sender: Em
       eventName: r.name,
       closesOn: dateLabel(myDate(now)), // it closes tonight
       keptUntil: dateLabel(myDate(keptUntil)),
+      removesOn: dateLabel(myDate(eventRemovesAt(r, { wedding_date: r.w_date, created_at: r.w_created } as WeddingRow))),
       memories: count?.n ?? 0,
       dashboardUrl: `${origin}/${r.slug}/admin`,
       guestUrl: `${origin}/${r.slug}`

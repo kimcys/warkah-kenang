@@ -75,7 +75,7 @@ describe("event cover photo", () => {
     expect((await h.call("DELETE", `/api/events/${event.id}/cover`, undefined, other)).status).toBe(404);
   });
 
-  it("stops being served once the wall has closed, and is deleted a month after", async () => {
+  it("stops being served once the wall has closed, and is deleted 60 days after the event", async () => {
     const h = harness();
     const { cookie, event } = await setup(h);
     const url = (await h.json(await putCover(h, event.id, jpg(), cookie))).event.coverUrl as string;
@@ -83,9 +83,10 @@ describe("event cover photo", () => {
     const closed = Date.parse("2027-01-15T23:59:59+08:00") + 14 * 86_400_000 + 1;
     h.clock.now = closed;
     expect((await get(h, url)).status).toBe(410);
-    await cleanup(env, closed + 10 * 86_400_000);
-    expect(await env.MEDIA.head(key)).not.toBeNull(); // not yet: a month's grace
+    const removal = Date.parse("2027-01-15T23:59:59+08:00") + 60 * 86_400_000;
     await cleanup(env, closed + 31 * 86_400_000);
+    expect(await env.MEDIA.head(key)).not.toBeNull(); // not yet: kept until day 60, like the memories
+    await cleanup(env, removal + 1);
     expect(await env.MEDIA.head(key)).toBeNull();
     expect((await env.DB.prepare("SELECT cover_key FROM events WHERE id = ?").bind(event.id).first<{ cover_key: string | null }>())!.cover_key).toBeNull();
   });

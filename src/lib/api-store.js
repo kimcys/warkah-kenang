@@ -38,6 +38,7 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
   const ls = storage || browserStorage();
   const queueSettings = createSettingsQueue();
   const settings = new Map(); // slug -> { autoApprove, thanks, quiz }, taken from the event config
+  const removedSlugs = new Set(); // events whose data the daily cleanup has removed (the API answers 404 "removed")
   const eventIds = new Map(); // slug -> event id, for events the signed-in user owns
   let user = null, lastWeddings = null, pushKey = null;
 
@@ -197,6 +198,7 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
     async loadEventConfig(slug, { fresh = false } = {}) {
       let event;
       try { event = (await api(`/api/e/${enc(slug)}`, { fresh })).event; } catch (err) {
+        if (err.status === 404 && err.code === "removed") removedSlugs.add(slug); // its data was deleted 60 days after the event: say so, not "not found"
         if (err.status === 404 || err.code === "not_json") return null;
         throw err;
       }
@@ -219,6 +221,8 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
       settings.set(slug, { ...this.getSettings(slug), ...(Array.isArray(own.quiz) ? { quiz: own.quiz } : {}) });
       return this.getSettings(slug);
     },
+    /** True when the last load of this event found that its data has been removed (wasRemoved is only offered by the edge API). */
+    wasRemoved: (slug) => removedSlugs.has(slug),
     getSettings: (slug) => ({ ...SETTING_DEFAULTS, ...(settings.get(slug) || {}) }),
     async setSettings(slug, patch) {
       const body = Object.fromEntries(Object.entries(patch).filter(([k]) => SETTING_KEYS.includes(k)));

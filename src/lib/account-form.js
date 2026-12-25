@@ -129,6 +129,7 @@ export function readySummary(wedding, event, origin) {
  * the wall's window has closed. `kind` is for the colour, `label` for the words (so the status never rests on colour alone).
  */
 export function eventStatus(event, now = Date.now()) {
+  if (event?.removed) return { kind: "ended", label: t("Dipadam") }; // 60 days after the event: the data is gone, the record stays
   if (!event?.expiresAt) return { kind: "active", label: t("Aktif") };
   const left = event.expiresAt - now;
   if (left <= 0) return { kind: "ended", label: t("Tamat") };

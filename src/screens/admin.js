@@ -12,7 +12,7 @@ import { getStore, isSecured } from "../lib/store.js";
 import { shrink, polaroid, toneOf, frameSample, frameGuide } from "../lib/frames.js";
 import { FRAME_BLURBS, FRAME_IDS, FRAME_NAMES, effectiveFrames, isStripFrame } from "../lib/frame-list.js";
 import { openMemorySheet } from "./wall.js";
-import { expiresAt, daysLeft } from "../lib/expiry.js";
+import { expiresAt, daysLeft, removesAt } from "../lib/expiry.js";
 import { feature } from "../lib/events.js";
 import { packageName } from "../lib/packages.js";
 import { buildKeepsakeZip, saveBlob } from "../lib/export.js";
@@ -164,11 +164,9 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
       ? t("Semua ciri · {used}/{cap} kiriman tersimpan. Kiriman menunggu, tersembunyi, peribadi dan ujian turut dikira. Memadam kiriman membebaskan satu tempat.", { used: all.length, cap: event.memoryCap })
       : t("Pelan percuma: semua ciri, sehingga {n} kiriman keseluruhan bagi majlis ini.", { n: event.memoryCap });
     if (event.memoryCap != null && Number.isFinite(expiresAt(event))) {
-      const date = new Date(expiresAt(event)).toLocaleDateString(getLang() === "en" ? "en-MY" : "ms-MY", { timeZone: "Asia/Kuala_Lumpur", day: "numeric", month: "long", year: "numeric" });
-      // a date already past is not something to download "before": say that access has ended and what is left can still be saved now
-      freeAllowance.textContent += " " + (expiresAt(event) <= Date.now()
-        ? t("Akses tamat pada {date}. Kandungan pelayan dipadam melalui pembersihan harian; muat turun apa yang masih ada sekarang.", { date })
-        : t("Muat turun sebelum {date}. Kandungan pelayan dipadam melalui pembersihan harian selepas akses tamat.", { date }));
+      // the wall locks on one date and everything is deleted on a later one: "download before" is always the later one
+      freeAllowance.textContent += " " + (expiresAt(event) <= Date.now() ? t("Dinding telah ditutup pada {date}.", { date: longDate(expiresAt(event)) }) : t("Dinding ditutup pada {date}.", { date: longDate(expiresAt(event)) }))
+        + (Number.isFinite(removesAt(event)) ? " " + t("Semua kenangan dipadam secara automatik pada {date}. Muat turun sebelum tarikh itu.", { date: longDate(removesAt(event)) }) : "");
     }
     pendingShortcut.disabled = !loaded;
     pendingShortcut.replaceChildren(icon("check"), h("span", {}, t("Semak kenangan")), h("strong", {}, loaded ? t("{n} menunggu", { n: pending().length }) : t("Memuatkan…")));
@@ -183,6 +181,10 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
     modal.replaceChildren(...(tab === "semakan" && pendView !== "private" && selecting && currentList().length ? [reviewBar()] : []));
   };
 
+  /** "16 Mac 2027": the lock and removal dates, said the same way everywhere on the dashboard. */
+  function longDate(ms) { return new Date(ms).toLocaleDateString(getLang() === "en" ? "en-MY" : "ms-MY", { timeZone: "Asia/Kuala_Lumpur", day: "numeric", month: "long", year: "numeric" }); }
+  /** "Semua kenangan dipadam secara automatik pada …", or nothing for the demo. */
+  const removalLine = () => Number.isFinite(removesAt(event)) ? t("Semua kenangan dipadam secara automatik pada {date}. Muat turun sebelum tarikh itu.", { date: longDate(removesAt(event)) }) : "";
   const stat = (n, label, big) => h("div", { class: big ? "stat big" : "stat" }, h("strong", {}, String(n)), h("span", {}, label));
   const pageIntro = (title, description) => h("header", { class: "wk-dash-intro" }, h("h1", {}, title), h("p", {}, description));
   const section = (title, ...nodes) => h("section", { class: "panel" }, title ? h("h2", {}, title) : null, ...nodes);
@@ -222,10 +224,11 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
       : phase === "after" ? t("{n} hari selepas majlis", { n: gapDays(event.date, today) }) : t("Majlis sedang berlangsung");
     const full = event.memoryCap != null && loaded && all.length >= event.memoryCap;
     const ended = Number.isFinite(at) && at <= Date.now();
+    const removalLeft = Number.isFinite(removesAt(event)) ? Math.max(0, Math.ceil((removesAt(event) - Date.now()) / 86_400_000)) : null;
     const headline = ended ? t("Akses majlis telah tamat. Simpan kenangan anda.") : full ? t("Ruang kiriman percuma sudah penuh.") : event.uploadsOpen === false ? (uploadsNotice(event)?.kind === "off" ? t("Muat naik tetamu ditutup.") : uploadsNotice(event).title + ".") : waiting ? t("{n} kenangan menunggu anda.", { n: waiting }) : t("Tiada kenangan menunggu kelulusan.");
     const sub = waiting ? t("Luluskan untuk dipaparkan di dinding majlis. Kiriman yang menunggu belum boleh dilihat oleh tetamu lain.")
-      : phase === "after" && closeDate && ended ? t("Dinding telah ditutup pada {date}. Muat turun apa yang masih ada sekarang.", { date: closeDate })
-      : phase === "after" && closeDate ? t("Dinding ditutup pada {date}. Muat turun sebelum itu.", { date: closeDate }) : t("Kenangan baharu akan muncul di sini.");
+      : phase === "after" && closeDate && ended ? `${t("Dinding telah ditutup pada {date}.", { date: closeDate })} ${removalLine()}`.trim()
+      : phase === "after" && closeDate ? `${t("Dinding ditutup pada {date}.", { date: closeDate })} ${removalLine()}`.trim() : t("Kenangan baharu akan muncul di sini.");
     const recent = ok.filter((m) => (m.type === "photo" || m.type === "strip") && m.mediaUrl).slice(0, 3);
 
     const waitPanel = h("section", { class: "db-panel db-wait" },
@@ -266,7 +269,11 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
       stats,
       h("div", { class: "db-head" }, h("span", { class: "db-eb" }, eyebrowText), h("h1", {}, headline), h("p", {}, sub),
         ended ? h("button", { class: "btn primary", onclick: () => { tab = "muat"; render(); } }, t("Muat turun kenangan")) : full ? h("button", { class: "btn primary", onclick: openPending }, t("Semak ruang kiriman")) : waiting ? h("button", { class: "btn primary", onclick: openPending }, t("Semak {n} kenangan", { n: waiting })) : null),
-      slug === "demo" && at === null ? null : h("div", { class: `banner${left !== null && left <= 3 ? " warn" : ""}` }, h("span", {}, at === null ? t("Majlis demo: tidak tamat tempoh") : t("Dinding aktif sehingga {date}", { date: closeDate })), at === null ? null : h("b", {}, t("{n} hari lagi", { n: left }))),
+      // both dates, always: when the wall locks for guests, and when everything is deleted (the couple can download until then)
+      slug === "demo" && at === null ? null : h("div", { class: `banner${(ended ? removalLeft !== null && removalLeft <= 7 : left !== null && left <= 3) ? " warn" : ""}` },
+        h("span", {}, at === null ? t("Majlis demo: tidak tamat tempoh") : ended ? t("Dinding ditutup pada {date}.", { date: closeDate }) : t("Dinding aktif sehingga {date}", { date: closeDate }),
+          at === null ? null : h("small", { class: "banner-removal" }, removalLine())),
+        at === null ? null : h("b", {}, ended ? t("{n} hari lagi untuk muat turun", { n: removalLeft ?? 0 }) : t("{n} hari lagi", { n: left }))),
       event.uploadsOpen === false && at !== null && Date.now() <= at
         ? h("div", { class: "banner warn" }, h("span", {}, uploadsNotice(event)?.kind === "off" ? t("Muat naik ditutup. Tetamu tidak boleh menghantar kenangan baharu.") : `${uploadsNotice(event).title}. ${uploadsNotice(event).text}`), h("a", { class: "link", href: "#", onclick: (e) => { e.preventDefault(); tab = "tetapan"; render(); window.scrollTo(0, 0); } }, t("Buka tetapan")))
         : null,
@@ -577,7 +584,7 @@ function adminPage({ event, slug, go, mount, beforeLeave }) {
     // Existing owner exports include approved private memories too; public counters do not.
     const ok = received();
     return [pageIntro(t("Muat turun"), t("Simpan kenangan yang diterima. Eksport merangkumi kiriman diluluskan, termasuk kiriman peribadi untuk anda. Kiriman menunggu dan tersembunyi tidak disertakan.")),
-      h("p", { class: "wk-dash-notice" }, t("Muat turun sebelum tempoh akses tamat. Pembersihan berjadual memadam kandungan pelayan selepas itu.")),
+      h("p", { class: "wk-dash-notice" }, removalLine() || t("Muat turun sebelum tempoh akses tamat. Pembersihan berjadual memadam kandungan pelayan selepas itu.")),
       zipPanel(ok),h("p",{class:"wk-dash-notice"},t("ZIP menyimpan fail asal dan teks kapsyen. Kad PNG dengan kapsyen penuh tersedia dalam butiran Semakan untuk gambar siap bingkai, jalur dan ucapan. Video kekal fail asal; eksport bingkai video tidak tersedia.")), reelPanel(ok), voicePanel(ok), section(t("Cetak dan kongsi"),
         tool("book", t("Album kenangan"), () => go(eventToolPath(slug, "keepsake", tab))), tool("chart", t("Laporan kenangan"), () => go(eventToolPath(slug, "report", tab))))];
   }

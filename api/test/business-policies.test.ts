@@ -5,6 +5,7 @@ import tiktok from '../../src/assets/social/tiktok.svg?raw';
 const socialArtwork:Record<string,string>={instagram,threads,tiktok};
 import BUSINESS from '../../shared/business.json';
 import {LEGAL} from '../../src/lib/legal-content.js';
+import {REMOVAL_DAYS} from '../../shared/access';
 import {POLICY_ROUTES,policyKind} from '../../src/lib/policy-routes.js';
 import {isValidSlug} from '../../shared/slugs';
 import config from '../wrangler.toml?raw';
@@ -24,7 +25,7 @@ describe('owner-confirmed Warkah policies and contact',()=>{
  });
  it('states that payment is online through CHIP and does not advertise a retired plan',()=>{expect(text('terms','ms')).toContain('Bayaran dibuat dalam talian melalui CHIP');expect(text('terms','en')).toContain('Payment is made online through CHIP');expect(text('terms','ms')).not.toContain('pindahan bank');expect(text('terms','ms')).not.toContain('Dua Majlis');});
  it('separates no promotional email, marketing content permission and manual support retention',()=>{expect(text('privacy','ms')).toContain('tidak menggunakan e-mel promosi');expect(text('privacy','en')).toContain('do not use promotional email');expect(text('privacy','ms')).toContain('12 bulan selepas kes ditutup');expect(text('privacy','en')).toContain('12 months after case closure');expect(text('privacy','ms')).toContain('tidak memberi Warkah kebenaran automatik');expect(text('privacy','en')).toContain('does not automatically permit Warkah');});
- it('states both expiry-based free cover cleanup and paid cover grace',()=>{for(const lang of ['ms','en']as const){expect(text('privacy',lang)).toContain('30');}expect(text('privacy','ms')).toContain('bingkai sendiri bagi Percuma dibersihkan selepas tamat akses');expect(text('privacy','en')).toContain('Free covers and custom frames are cleaned up after access ends');});
+ it('states one 60-day removal for every package, covers and frames included, after the wall locks',()=>{for(const lang of ['ms','en']as const)for(const kind of ['privacy','terms']as const)expect(text(kind,lang)).toContain(`${REMOVAL_DAYS}`);expect(text('privacy','ms')).toContain(`${REMOVAL_DAYS} hari selepas tarikh majlis, fail serta teks kenangan`);expect(text('privacy','en')).toContain(`${REMOVAL_DAYS} days after the event date, memory files and text`);expect(text('privacy','ms')).toContain('sama bagi Percuma dan Premium, termasuk gambar muka depan');expect(text('privacy','en')).toContain('the same for Free and Premium, covers and frame assets included');for(const lang of ['ms','en']as const)expect(text('privacy',lang)).not.toMatch(/kira-kira 30 hari lagi|another 30 days/);});
  it('uses exactly the supplied social destinations and attribution-bearing local SVGs',()=>{
   expect(BUSINESS.social.map(s=>s.url)).toEqual(['https://www.instagram.com/warkah.my','https://www.threads.com/@warkah.my','https://www.tiktok.com/@warkah.my']);
   for(const {id}of BUSINESS.social){const svg=socialArtwork[id];expect(svg).toContain('Font Awesome Free v7.3.1');expect(svg).toContain('fill="currentColor"');expect(svg).not.toMatch(/<script|<image|onload=/i);}

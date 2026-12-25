@@ -313,8 +313,9 @@ mediaRoutes.get("/:slug/:id/frame", async c => {
   const owner = user ? !!await ownedWedding(c.env.DB, user, ctx.wedding.id) : false;
   const publicMemory = memory.status === "approved" && memory.private === 0;
   if (!owner && !publicMemory) return c.json({ error: "not_found" }, 404);
-  if (!owner && windowState(ctx, c.get("now")).expired) return c.json({ error: "expired" }, 410);
-  const object = await serveObject(c.env.MEDIA, `frames/${ctx.event.id}/${version}.png`, c.req.raw, publicMemory ? "public, max-age=300" : "private, no-store");
+  const expired = windowState(ctx, c.get("now")).expired;
+  if (!owner && expired) return c.json({ error: "expired" }, 410);
+  const object = await serveObject(c.env.MEDIA, `frames/${ctx.event.id}/${version}.png`, c.req.raw, publicMemory && !expired ? "public, max-age=300" : "private, no-store");
   return object ?? c.json({ error: "not_found" }, 404);
 });
 
@@ -348,9 +349,11 @@ mediaRoutes.get("/:slug/:id", async (c) => {
   const isOwner = user ? !!(await ownedWedding(db, user, ctx.wedding.id)) : false;
   const isPublic = memory.status === "approved" && memory.private === 0;
   if (!isPublic && !isOwner) return c.json({ error: "not_found" }, 404);
-  if (!isOwner && windowState(ctx, c.get("now")).expired) return c.json({ error: "expired" }, 410);
+  const expired = windowState(ctx, c.get("now")).expired;
+  // After the wall locks only the couple gets files (to download them until the removal day), and those must not be cached for guests.
+  if (!isOwner && expired) return c.json({ error: "expired" }, 410);
 
   // Approved files may be cached briefly; anything only the couple can see must never be stored by a shared cache.
-  const res = await serveObject(c.env.MEDIA, memory.media_key!, c.req.raw, isPublic ? "public, max-age=300" : "private, no-store");
+  const res = await serveObject(c.env.MEDIA, memory.media_key!, c.req.raw, isPublic && !expired ? "public, max-age=300" : "private, no-store");
   return res ?? c.json({ error: "not_found" }, 404);
 });

@@ -45,8 +45,11 @@ export function shelf({ entries, acts, start = 0 }) {
     const ph = phaseOf(e);
     const days = e.expiresAt ? Math.max(0, Math.ceil((e.expiresAt - Date.now()) / 86_400_000)) : null;
     const toGo = ph === "soon" ? Math.max(0, daysBetween(todayMyt(), e.date)) : null;
-    const line = ph === "soon" ? t("Dibuka dalam {n} hari.", { n: toGo })
-      : ph === "done" ? t("Dinding ditutup pada {date}.", { date: e.expiresAt ? dmyMs(e.expiresAt) : "" })
+    // after the wall closes the couple still has until removesAt (60 days after the event) to download; after that it is gone
+    const removed = e.removed === true;
+    const line = removed ? t("Kenangan majlis ini telah dipadam secara automatik pada {date}.", { date: e.removesAt ? dmyMs(e.removesAt) : "" })
+      : ph === "soon" ? t("Dibuka dalam {n} hari.", { n: toGo })
+      : ph === "done" ? [t("Dinding ditutup pada {date}.", { date: e.expiresAt ? dmyMs(e.expiresAt) : "" }), e.removesAt ? t("Semua kenangan dipadam secara automatik pada {date}. Muat turun sebelum tarikh itu.", { date: dmyMs(e.removesAt) }) : ""].filter(Boolean).join(" ")
       : days == null ? t("Dinding aktif.") : t("Dinding aktif · {n} hari lagi.", { n: days });
     const R = 34; const C = 2 * Math.PI * R;
     const frac = ph === "done" ? 1 : ph === "soon" ? Math.max(0.06, 1 - Math.min(toGo, 60) / 60) : days == null ? 1 : Math.min(1, Math.max(0.06, days / 14));
@@ -56,7 +59,7 @@ export function shelf({ entries, acts, start = 0 }) {
     ring.append(h("div", { class: "n" }, ph === "done" ? icon("check") : h("b", {}, String(ph === "soon" ? toGo : days ?? "∞")), ph === "done" ? null : h("small", {}, t("hari lagi"))));
     // the couple can always open their own dashboard, whatever the phase (before the date, running, or after the wall's window)
     const [cta, ctaGo, ctaIco] = [t("Buka dashboard majlis"), () => acts.go(dashboardPath(e.slug)), "arrow"];
-    const tiles = [
+    const tiles = removed ? [acts.addEvent && acts.canAdd(w) ? [t("Tambah majlis"), "plus", () => acts.addEvent(w)] : null].filter(Boolean) : [
       [t("Pautan & QR"), "qr", () => acts.ready(w, e)],
       [t("Pratonton tetamu"), "eye", guestPreviewPath(e.slug)],
       [t("Pratonton skrin majlis"), "tv", screenPreviewPath(e.slug, "ringkasan", "app")],
@@ -66,7 +69,7 @@ export function shelf({ entries, acts, start = 0 }) {
     ].filter(Boolean);
     return h("div", { class: "sh-detail" },
       h("div", { class: "sh-top" }, ring, h("div", { class: "sh-who" }, h("b", {}, `${displayNames(w.partner1, w.partner2)}`), h("span", {}, `${e.name} · ${dmy(e.date)}`), h("p", {}, line))),
-      h("div", { class: "sh-primary-actions" },
+      removed ? null : h("div", { class: "sh-primary-actions" },
         h("button", { type: "button", class: "sh-open", onclick: ctaGo }, icon(ctaIco), cta),
         h("button", { type: "button", class: "sh-open sh-edit", onclick: () => acts.go(eventEditorPath([w], e.slug, "ringkasan", "app")) }, icon("edit"), t("Ubah butiran"))),
       h("div", { class: "sh-tiles" }, tiles.map(([label, ico, fn], i) => h(typeof fn === "string" ? "a" : "button", { ...(typeof fn === "string" ? { href: fn, target: "_blank", rel: "noopener", "aria-label": t("{label} — dibuka dalam tab baharu", { label }) } : { type: "button", onclick: fn }), class: "sh-tile", style: `--i:${i}` }, h("span", { class: "sh-ti" }, icon(ico)), h("span", {}, label)))));

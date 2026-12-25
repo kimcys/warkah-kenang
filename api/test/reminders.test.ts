@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { EmailMessage, EmailSender, SendOptions } from "../src/lib/email";
 import { grantPackage } from "../src/lib/entitlements";
 import { runDaily } from "../src/lib/daily";
-import { sendExpiryReminders } from "../src/lib/reminders";
+import { sendExpiryReminders, sendRemovalReminders } from "../src/lib/reminders";
 import worker from "../src/index";
 import { harness, uniq } from "./helpers";
 
@@ -36,7 +36,7 @@ async function setup(h: H, { pkg = "preview" as "preview" | "foto", memories = 3
       env.DB.prepare("INSERT INTO memories (id, event_id, type, message, status, created_at, expire_at) VALUES (?, ?, 'message', 'x', ?, ?, ?)")
         .bind(`rem-${uniq()}-${i}`, event.id, status, h.clock.now, event.expiresAt)));
   }
-  return { cookie, wedding, event, owner, closes: event.expiresAt as number };
+  return { cookie, wedding, event, owner, closes: event.expiresAt as number, removes: event.removesAt as number };
 }
 const logRows = (eventId: string) => env.DB.prepare("SELECT * FROM email_log WHERE kind = 'expiry_reminder' AND ref = ?").bind(eventId).all<any>().then((r) => r.results);
 
@@ -89,7 +89,8 @@ describe("expiry reminders", () => {
     await sendExpiryReminders(env, sender, morning);
     const mine = sent.filter((s) => s.message.to === owner);
     expect(mine).toHaveLength(1);
-    expect(mine[0].message.subject).toBe("Kenangan Aiman & Alyana disimpan sehingga 18.01.2027");
+    expect(mine[0].message.subject).toBe("Dinding kenangan Aiman & Alyana dibuka sehingga 18.01.2027");
+    expect(mine[0].message.text).toContain("16.03.2027"); // and when everything is deleted
     expect(mine[0].message.text).toContain("3 hari lagi");
     expect(mine[0].message.text).toContain("3 kenangan");
     expect(mine[0].message.text).toContain(`${env.PUBLIC_ORIGIN}/${event.slug}/admin`);
@@ -109,7 +110,7 @@ describe("expiry reminders", () => {
     await sendExpiryReminders(env, sender, closes - 10 * DAY); // nothing new between them
     expect(mine().map((s) => s.message.tags![0].value)).toEqual(["expiry_start"]);
     await sendExpiryReminders(env, sender, closes - 6.5 * DAY);
-    expect(mine()[1].message.subject).toBe("Tinggal 7 hari: kenangan Aiman & Alyana akan dipadam pada 29.01.2027");
+    expect(mine()[1].message.subject).toBe("Tinggal 7 hari: dinding kenangan Aiman & Alyana ditutup pada 29.01.2027");
     expect(mine()[1].message.tags).toEqual([{ name: "kind", value: "expiry_week" }]);
     expect(mine()[1].options).toEqual({ idempotencyKey: `expiry-week-${event.id}` });
     await sendExpiryReminders(env, sender, closes - 6 * DAY); // still the same week: no repeat
@@ -220,10 +221,15 @@ describe("expiry reminders", () => {
 describe("the daily job", () => {
   it("skips reminders without email credentials, but still cleans up", async () => {
     const h = harness();
-    const { closes, event } = await setup(h);
+    const { closes, removes, event } = await setup(h);
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const result = await runDaily(env, closes + DAY); // the wall closed yesterday
+    const locked = await runDaily(env, closes + DAY); // the wall closed yesterday: locked, nothing deleted yet
+    expect(locked.reminders).toBe("skipped");
+    const kept = await env.DB.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ?").bind(event.id).first<{ n: number }>();
+    expect(kept?.n).toBe(3);
+    const result = await runDaily(env, removes + DAY); // day 60 has passed
     expect(result.reminders).toBe("skipped");
+    expect(result.removalReminders).toBe("skipped");
     expect(result.removed.memories).toBeGreaterThanOrEqual(3);
     const left = await env.DB.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ?").bind(event.id).first<{ n: number }>();
     expect(left?.n).toBe(0);
@@ -258,8 +264,73 @@ describe("the Worker's scheduled handler (what Cloudflare's cron actually calls)
     await fire(closes - DAY + 3600_000);
     expect(reminderLines()).toHaveLength(1);
 
-    await fire(closes + DAY); // the wall has closed: cleanup removes it
-    const left = await env.DB.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ?").bind(event.id).first<{ n: number }>();
-    expect(left?.n).toBe(0);
+    const count = async () => (await env.DB.prepare("SELECT COUNT(*) AS n FROM memories WHERE event_id = ?").bind(event.id).first<{ n: number }>())?.n;
+    await fire(closes + DAY); // the wall has closed: locked, kept for the couple to download
+    expect(await count()).toBe(3);
+    await fire(event.removesAt + DAY); // 60 days after the event: cleanup removes it
+    expect(await count()).toBe(0);
+  });
+});
+
+describe("the removal reminder (a week before day 60)", () => {
+  const removalLog = (eventId: string) => env.DB.prepare("SELECT * FROM email_log WHERE kind = 'removal_reminder' AND ref = ?").bind(eventId).all<any>().then((r) => r.results);
+
+  it("emails the owner once, 7 days before the data is removed, for a free or a paid event alike", async () => {
+    const h = harness();
+    for (const pkg of ["preview", "foto"] as const) {
+      const { event, owner, removes } = await setup(h, { pkg });
+      expect(removes).toBe(Date.parse("2027-03-16T23:59:59+08:00")); // 60 days after 15.01.2027, end of the day in Malaysia
+      const { sender, sent } = recorder();
+      const mine = () => sent.filter((s) => s.message.to === owner);
+      await sendRemovalReminders(env, sender, removes - 8 * DAY); // not yet
+      expect(mine()).toHaveLength(0);
+      await sendRemovalReminders(env, sender, removes - 7 * DAY + 3600_000);
+      expect(mine()).toHaveLength(1);
+      const { message, options } = mine()[0];
+      expect(message.subject).toBe("Kenangan Aiman & Alyana dipadam pada 16.03.2027");
+      expect(message.text).toContain("3 kenangan");
+      expect(message.text).toContain("7 hari");
+      expect(message.text).toContain(`${env.PUBLIC_ORIGIN}/${event.slug}/admin`);
+      expect(message.text).not.toContain("/app/upgrade/"); // an upgrade does not move this date
+      expect(message.tags).toEqual([{ name: "kind", value: "removal_reminder" }]);
+      expect(options).toEqual({ idempotencyKey: `removal-${event.id}` });
+      await sendRemovalReminders(env, sender, removes - 3 * DAY);
+      await Promise.all([sendRemovalReminders(env, sender, removes - DAY), sendRemovalReminders(env, sender, removes - DAY)]);
+      expect(mine()).toHaveLength(1); // once, however often the job runs
+      const rows = await removalLog(event.id);
+      expect(rows).toHaveLength(1);
+      expect(rows[0].provider_id).toMatch(/^msg-/);
+    }
+  });
+
+  it("says nothing for an empty wall, a deleted event, or once the day has passed, and retries after a failed send", async () => {
+    const h = harness();
+    const empty = await setup(h, { memories: 0 });
+    const gone = await setup(h);
+    await h.call("DELETE", `/api/events/${gone.event.id}`, undefined, gone.cookie);
+    const late = await setup(h);
+    const { sender, sent } = recorder();
+    await sendRemovalReminders(env, sender, late.removes + 1000); // too late: the cleanup is about to remove it
+    expect(sent.filter((s) => s.message.to === late.owner)).toEqual([]);
+    await sendRemovalReminders(env, sender, empty.removes - DAY);
+    expect(sent.filter((s) => [empty.owner, gone.owner].includes(s.message.to))).toEqual([]);
+
+    const retry = await setup(h);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const down = recorder(1000);
+    await sendRemovalReminders(env, down.sender, retry.removes - 2 * DAY);
+    expect(await removalLog(retry.event.id)).toHaveLength(0);
+    const up = recorder();
+    await sendRemovalReminders(env, up.sender, retry.removes - DAY);
+    expect(up.sent.filter((s) => s.message.to === retry.owner)).toHaveLength(1);
+  });
+
+  it("is not confused with the wall-closing reminders: those stop once the wall has closed", async () => {
+    const h = harness();
+    const { closes, owner } = await setup(h, { pkg: "foto" });
+    const { sender, sent } = recorder();
+    await sendExpiryReminders(env, sender, closes + DAY); // memories now outlive the wall, but the closing reminders do not
+    await sendRemovalReminders(env, sender, closes + DAY); // and day 60 is still far away
+    expect(sent.filter((s) => s.message.to === owner)).toHaveLength(0);
   });
 });

@@ -6,7 +6,7 @@ import { LIMITS, MEMORY_STATUSES, MEMORY_TYPES, type MemoryStatus, type MemoryTy
 import type { EventContext } from "./access";
 import { EXTENSION, contentTypeFor, sniff, type Container, type Family } from "./media";
 import type { EventRow } from "./rows";
-import { eventExpiresAt } from "./views";
+import { eventRemovesAt } from "./views";
 
 export interface MemoryRow {
   id: string;
@@ -228,7 +228,7 @@ export async function createMemory(
       )
       .bind(
         id, ctx.event.id, type, f.name ?? "", f.message ?? "", f.frame ?? "", f.prompt ?? "", mediaKey, f.captions ?? null,
-        status, isPrivate ? 1 : 0, opts.owner ? "couple" : "guest", opts.now, eventExpiresAt(ctx.event, ctx.wedding, ctx.ent.access_days),
+        status, isPrivate ? 1 : 0, opts.owner ? "couple" : "guest", opts.now, eventRemovesAt(ctx.event, ctx.wedding),
         LIMITS.maxMemoriesPerEvent, isPhoto ? ctx.ent.photo_cap : null, f.clientId ?? null,
         opts.owner ? null : f.consentVersion ?? null, opts.owner || !f.consentVersion ? null : opts.now, memoryCap, presentation ? JSON.stringify(presentation) : null, opts.owner ? null : opts.earlyCap ?? null
       )

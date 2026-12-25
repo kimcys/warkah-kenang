@@ -59,14 +59,14 @@ describe("all-feature free events",()=>{
   expect(await count(event.id)).toBe(4);expect((await post(h,event.slug,"photo")).status).toBe(403);
   expect(PACKAGES.foto.priceSen).toBe(7900);
  });
- it("upgrading preserves the event and its memories, removes the trial allowance and extends retained-memory expiry",async()=>{
+ it("upgrading preserves the event and its memories, removes the trial allowance and keeps the same removal day",async()=>{
   const {h,wedding,event}=await setup();for(let i=0;i<3;i++)await post(h,event.slug,"message");
   await grantPackage(env.DB,wedding.id,"foto",h.clock.now);await syncExpiry(env.DB,wedding.id);
   const cfg=(await h.json(await h.call("GET",`/api/e/${event.slug}`))).event;
   expect(cfg).toMatchObject({slug:event.slug,memoryCap:null,accessDays:14});expect((await post(h,event.slug,"video")).status).toBe(201);expect(await count(event.id)).toBe(4);
-  const dates=await env.DB.prepare("SELECT expire_at FROM memories WHERE event_id=?").bind(event.id).all<{expire_at:number}>();expect(dates.results.every(m=>m.expire_at===cfg.expiresAt)).toBe(true);
+  const dates=await env.DB.prepare("SELECT expire_at FROM memories WHERE event_id=?").bind(event.id).all<{expire_at:number}>();expect(dates.results.every(m=>m.expire_at===cfg.removesAt)).toBe(true);expect(cfg.removesAt).toBe(Date.parse("2027-03-16T23:59:59+08:00")); // 60 days after the event, whatever the package
  });
- it("purges expired free memories, comments, reactions, covers and custom frames while retaining the account/event",async()=>{
+ it("locks a free event after 3 days but purges its memories, comments, reactions, covers and custom frames only on day 60, retaining the account/event",async()=>{
   const {h,cookie,wedding,event}=await setup();await h.call("PATCH",`/api/events/${event.id}`,{settings:{autoApprove:"all"}},cookie);
   const memory=(await h.json(await post(h,event.slug,"photo"))).memory;
   await h.call("PUT",`/api/e/${event.slug}/memories/${memory.id}/reaction`,{deviceId:crypto.randomUUID(),emoji:"❤️"});
@@ -77,18 +77,24 @@ describe("all-feature free events",()=>{
   expect((await h.call("GET",`/api/e/${event.slug}/memories`)).status).toBe(200);
   const end=event.expiresAt;await cleanup(env,end-1);expect(await count(event.id)).toBe(1);expect(await env.MEDIA.get(cover)).not.toBeNull();
   h.clock.now=end+1;expect((await post(h,event.slug,"message")).status).toBe(410);await cleanup(env,h.clock.now);
+  expect(await count(event.id)).toBe(1);expect(await env.MEDIA.get(cover)).not.toBeNull(); // locked, not deleted
+  await cleanup(env,event.removesAt-1);expect(await count(event.id)).toBe(1);for(const key of orphanKeys)expect(await env.MEDIA.get(key)).not.toBeNull();
+  h.clock.now=event.removesAt+1;await cleanup(env,h.clock.now);
   expect(await count(event.id)).toBe(0);for(const key of orphanKeys)expect(await env.MEDIA.get(key)).toBeNull();expect((await env.MEDIA.list({prefix:`memories/${event.id}/`})).objects).toHaveLength(0);expect(await env.MEDIA.get(cover)).toBeNull();expect(await env.MEDIA.get(frame)).toBeNull();expect(await env.MEDIA.get(`memories/${event.id}/${memory.id}.jpg`)).toBeNull();
   expect(await env.DB.prepare("SELECT 1 FROM comments WHERE memory_id=?").bind(memory.id).first()).toBeNull();expect(await env.DB.prepare("SELECT 1 FROM reactions WHERE memory_id=?").bind(memory.id).first()).toBeNull();
   expect(await env.DB.prepare("SELECT cover_key,frame_key FROM events WHERE id=?").bind(event.id).first()).toEqual({cover_key:null,frame_key:null});
+  expect((await env.DB.prepare("SELECT removed_at FROM events WHERE id=?").bind(event.id).first<{removed_at:number}>())!.removed_at).toBe(h.clock.now);
   expect(await env.DB.prepare("SELECT 1 FROM weddings WHERE id=?").bind(wedding.id).first()).not.toBeNull();
  });
- it("keeps a failed cover deletion retryable, while paid cover retention stays unchanged",async()=>{
-  const {h,wedding,event}=await setup();const key=`covers/${event.id}/retry.jpg`;await env.MEDIA.put(key,"cover");await env.DB.prepare("UPDATE events SET cover_key=? WHERE id=?").bind(key,event.id).run();
-  const failed={...env,MEDIA:{delete:async()=>{throw new Error("temporary R2 failure")}}} as unknown as Cloudflare.Env;
-  await expect(cleanup(failed,event.expiresAt+1)).rejects.toThrow("temporary R2 failure");
-  expect((await env.DB.prepare("SELECT cover_key FROM events WHERE id=?").bind(event.id).first<{cover_key:string}>())?.cover_key).toBe(key);
-  await cleanup(env,event.expiresAt+1);expect(await env.MEDIA.get(key)).toBeNull();
-  await grantPackage(env.DB,wedding.id,"foto",h.clock.now);const paidKey=`covers/${event.id}/paid.jpg`;await env.MEDIA.put(paidKey,"paid");await env.DB.prepare("UPDATE events SET cover_key=? WHERE id=?").bind(paidKey,event.id).run();
-  await cleanup(env,Date.parse("2027-01-30T00:00:00+08:00"));expect(await env.MEDIA.get(paidKey)).not.toBeNull();
+ it("keeps a failed cover deletion retryable, and keeps free and paid covers alike until the removal day",async()=>{
+  const {event}=await setup();const key=`covers/${event.id}/retry.jpg`;await env.MEDIA.put(key,"cover");await env.DB.prepare("UPDATE events SET cover_key=? WHERE id=?").bind(key,event.id).run();
+  await cleanup(env,event.expiresAt+1);expect(await env.MEDIA.get(key)).not.toBeNull(); // the free wall has locked; the cover stays for the couple
+  const failed={...env,MEDIA:{list:(o:R2ListOptions)=>env.MEDIA.list(o),delete:async()=>{throw new Error("temporary R2 failure")}}} as unknown as Cloudflare.Env;
+  await expect(cleanup(failed,event.removesAt+1)).rejects.toThrow("temporary R2 failure");
+  expect(await env.DB.prepare("SELECT cover_key,removed_at FROM events WHERE id=?").bind(event.id).first()).toEqual({cover_key:key,removed_at:null});
+  await cleanup(env,event.removesAt+1);expect(await env.MEDIA.get(key)).toBeNull();
+  const paid=await setup();await grantPackage(env.DB,paid.wedding.id,"foto",paid.h.clock.now);const paidKey=`covers/${paid.event.id}/paid.jpg`;await env.MEDIA.put(paidKey,"paid");await env.DB.prepare("UPDATE events SET cover_key=? WHERE id=?").bind(paidKey,paid.event.id).run();
+  await cleanup(env,Date.parse("2027-02-14T00:00:00+08:00"));expect(await env.MEDIA.get(paidKey)).not.toBeNull(); // past Premium's 14 days, and past the old 30-day grace
+  await cleanup(env,Date.parse("2027-03-17T00:00:00+08:00"));expect(await env.MEDIA.get(paidKey)).toBeNull(); // day 60 for every package
  });
 });

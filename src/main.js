@@ -167,7 +167,7 @@ async function render() {
     if (recoveryOnly) {
       const panel = recoveryPanel({ slug, supported: false, unavailable: t("Majlis ini tidak dijumpai. Semak pautan atau kod pada standee."), retry: async () => {} });
       app.append(h("main", { class: "page" }, h("header", { class: "bar" }, h("a", { href: `/${slug}`, onclick: (e) => { e.preventDefault(); go(`/${slug}`); } }, t("Kembali")), h("h1", {}, t("Kiriman pada peranti ini"))), panel)); current.cleanup = panel.dispose;
-    } else app.append(statusPage({ kind: "notfound", slug, go, rerender: render }));
+    } else app.append(statusPage({ kind: getStore().wasRemoved?.(slug) ? "removed" : "notfound", slug, go, rerender: render }));
     return;
   }
   applyTheme(event);

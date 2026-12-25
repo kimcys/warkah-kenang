@@ -5,6 +5,18 @@ export function accessExpiresAt(dateYmd: string, accessDays: number): number {
   return Date.parse(`${dateYmd}T23:59:59+08:00`) + accessDays * DAY;
 }
 
+/**
+ * Every event's data is removed this many days after its date, whatever the package: the wall locks first (the package's accessDays), then the
+ * couple can still sign in and download everything until the end of this day, Malaysia time. The daily cleanup (api/src/lib/cleanup.ts) then
+ * deletes the memories, files, cover, frames and quiz, and marks the event removed.
+ */
+export const REMOVAL_DAYS = 60;
+
+/** End of the day the event's data is removed, Malaysia time: the same rule as accessExpiresAt, with REMOVAL_DAYS. */
+export function removalAt(dateYmd: string): number {
+  return accessExpiresAt(dateYmd, REMOVAL_DAYS);
+}
+
 /** YYYY-MM-DD in Malaysia time (UTC+8). */
 export function myDate(ms: number): string {
   return new Date(ms + 8 * 3_600_000).toISOString().slice(0, 10);

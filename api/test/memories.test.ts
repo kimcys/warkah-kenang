@@ -458,7 +458,7 @@ async function countFor(eventId: string) {
 describe("expiry and cleanup", () => {
   const dayAfter = (days: number) => Date.parse("2027-01-15T23:59:59+08:00") + days * 86_400_000;
 
-  it("deletes data past its window, files included, and leaves the rest", async () => {
+  it("locks each wall at its package's window, but deletes data, files included, only 60 days after the event", async () => {
     const h = harness();
     const old = await setup(h, "preview", { autoApprove: "all" });
     const fresh = await setup(h, "foto", { autoApprove: "all" });
@@ -466,12 +466,22 @@ describe("expiry and cleanup", () => {
     await photo(h, fresh.event.slug);
     expect(await objects(old.event.id)).toBe(1);
 
-    const result = await cleanup(env, dayAfter(4)); // preview ended after 3 days, foto runs 14
-    expect(result.memories).toBeGreaterThanOrEqual(1);
-    expect(await objects(old.event.id)).toBe(0);
-    expect(await countFor(old.event.id)).toBe(0);
-    expect(await objects(fresh.event.id)).toBe(1);
-    expect(await countFor(fresh.event.id)).toBe(1);
+    h.clock.now = dayAfter(4); // preview locked after 3 days, foto runs 14
+    expect((await h.call("GET", `/api/e/${old.event.slug}/memories`)).status).toBe(410);
+    expect((await h.call("GET", `/api/e/${fresh.event.slug}/memories`)).status).toBe(200);
+    await cleanup(env, dayAfter(4));
+    expect(await objects(old.event.id)).toBe(1); // locked, not deleted
+    expect(await countFor(old.event.id)).toBe(1);
+    await cleanup(env, dayAfter(60)); // the last second of day 60: still there
+    expect(await countFor(old.event.id)).toBe(1);
+    // other tests in this file leave events on the same date; each run removes a batch of them, so run until nothing is left
+    let removed = 0;
+    for (let run = 0; run < 20; run++) { const r = await cleanup(env, dayAfter(60) + 1); removed += r.memories; if (!r.events) break; }
+    expect(removed).toBeGreaterThanOrEqual(2);
+    for (const e of [old.event, fresh.event]) {
+      expect(await objects(e.id)).toBe(0);
+      expect(await countFor(e.id)).toBe(0);
+    }
   });
 
   it("purges an event deleted more than 30 days ago but keeps its slot used", async () => {
@@ -490,27 +500,27 @@ describe("expiry and cleanup", () => {
     expect(row?.n).toBe(1);
   });
 
-  it("extends existing memories when the wedding is upgraded", async () => {
+  it("keeps existing memories' removal day when the wedding is upgraded (it is the same for every package)", async () => {
     const h = harness();
     const { event, wedding } = await setup(h, "preview", { autoApprove: "all" });
     await photo(h, event.slug);
     const before = await env.DB.prepare("SELECT expire_at FROM memories WHERE event_id = ?").bind(event.id).first<{ expire_at: number }>();
-    expect(before?.expire_at).toBe(dayAfter(3));
+    expect(before?.expire_at).toBe(dayAfter(60));
     await grantPackage(env.DB, wedding.id, "foto", h.clock.now);
     await syncExpiry(env.DB, wedding.id);
     const after = await env.DB.prepare("SELECT expire_at FROM memories WHERE event_id = ?").bind(event.id).first<{ expire_at: number }>();
-    expect(after?.expire_at).toBe(dayAfter(14));
+    expect(after?.expire_at).toBe(dayAfter(60));
     await cleanup(env, dayAfter(5));
     expect(await countFor(event.id)).toBe(1);
   });
 
-  it("moves memories' expiry when the couple changes the event date", async () => {
+  it("moves memories' removal day when the couple changes the event date", async () => {
     const h = harness();
     const { cookie, event } = await setup(h, "foto", { autoApprove: "all" });
     await photo(h, event.slug);
     await h.call("PATCH", `/api/events/${event.id}`, { date: "2027-02-15" }, cookie);
     const row = await env.DB.prepare("SELECT expire_at FROM memories WHERE event_id = ?").bind(event.id).first<{ expire_at: number }>();
-    expect(row?.expire_at).toBe(Date.parse("2027-02-15T23:59:59+08:00") + 14 * 86_400_000);
+    expect(row?.expire_at).toBe(Date.parse("2027-02-15T23:59:59+08:00") + 60 * 86_400_000);
   });
 
   it("prunes counters, stale codes and expired sessions", async () => {

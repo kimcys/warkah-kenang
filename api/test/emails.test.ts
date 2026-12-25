@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { escapeHtml, expiryReminderEmail, oneLine, otpEmail } from "../src/lib/emails";
+import { escapeHtml, expiryReminderEmail, oneLine, otpEmail, removalReminderEmail } from "../src/lib/emails";
 
 describe("escapeHtml and oneLine", () => {
   it("escapes everything that could break out of HTML", () => {
@@ -33,7 +33,7 @@ describe("otpEmail", () => {
 });
 
 describe("how every email looks", () => {
-  const all = [otpEmail("482913", 10), expiryReminderEmail({ names: "A & B", eventName: "Majlis", closesOn: "31.10.2026", memories: 3, dashboardUrl: "https://kenang.example/a/admin" })];
+  const all = [otpEmail("482913", 10), expiryReminderEmail({ names: "A & B", eventName: "Majlis", closesOn: "31.10.2026", removesOn: "17.12.2026", memories: 3, dashboardUrl: "https://kenang.example/a/admin" })];
 
   it("is a plain white page with the Warkah wax seal, and no coloured band", () => {
     for (const m of all) {
@@ -55,13 +55,14 @@ describe("how every email looks", () => {
 });
 
 describe("expiryReminderEmail", () => {
-  const base = { names: "Aiman & Alyana", eventName: "Majlis Resepsi", closesOn: "31.10.2026", memories: 12, dashboardUrl: "https://kenang.example/aiman-alyana/admin" };
+  const base = { names: "Aiman & Alyana", eventName: "Majlis Resepsi", closesOn: "31.10.2026", removesOn: "16.12.2026", memories: 12, dashboardUrl: "https://kenang.example/aiman-alyana/admin" };
 
-  it("tells the couple when the wall closes, how much is on it, and where to download", () => {
+  it("tells the couple when the wall closes, when everything is deleted, how much is on it, and where to download", () => {
     const m = expiryReminderEmail(base);
     expect(m.subject).toBe("Dinding kenangan Aiman & Alyana ditutup pada 31.10.2026");
     for (const part of [m.text, m.html]) {
       expect(part).toContain("31.10.2026");
+      expect(part).toContain("16.12.2026"); // closing is not deleting: the removal date is always there too
       expect(part).toContain("12 kenangan");
       expect(part).toContain("12 memories");
     }
@@ -72,17 +73,20 @@ describe("expiryReminderEmail", () => {
 
   it("has a different subject, wording and tag for each stage, in both languages", () => {
     const start = expiryReminderEmail({ ...base, stage: "start", daysLeft: 14 });
-    expect(start.subject).toBe("Kenangan Aiman & Alyana disimpan sehingga 31.10.2026");
+    expect(start.subject).toBe("Dinding kenangan Aiman & Alyana dibuka sehingga 31.10.2026");
     expect(start.text).toContain("14 hari lagi");
     expect(start.text).toContain("14 days left");
     expect(start.tags).toEqual([{ name: "kind", value: "expiry_start" }]);
     const week = expiryReminderEmail({ ...base, stage: "week", daysLeft: 7 });
-    expect(week.subject).toBe("Tinggal 7 hari: kenangan Aiman & Alyana akan dipadam pada 31.10.2026");
-    expect(week.html).toContain("Tinggal 7 hari untuk memuat turun");
+    expect(week.subject).toBe("Tinggal 7 hari: dinding kenangan Aiman & Alyana ditutup pada 31.10.2026");
+    expect(week.html).toContain("Tinggal 7 hari sebelum dinding ditutup");
     expect(week.tags).toEqual([{ name: "kind", value: "expiry_week" }]);
     const last = expiryReminderEmail({ ...base, stage: "final" });
     expect(last.subject).toBe(expiryReminderEmail(base).subject); // "final" is the default
     for (const m of [start, week, last]) {
+      expect(m.text).toContain("sehingga 16.12.2026");
+      expect(m.text).toContain("until 16.12.2026");
+      expect(m.text).not.toMatch(/dipadam secara kekal|deleted permanently/); // the wall closing no longer deletes anything
       expect(m.html).toContain('href="https://kenang.example/aiman-alyana/admin"');
       expect(m.text).toContain("https://kenang.example/aiman-alyana/admin");
     }
@@ -111,5 +115,27 @@ describe("expiryReminderEmail", () => {
     expect(m.html).toContain("&lt;script&gt;");
     expect(m.subject).not.toMatch(/[\r\n]/);
     expect(m.text).not.toMatch(/\r\nBcc:/);
+  });
+});
+
+describe("removalReminderEmail", () => {
+  const base = { names: "Aiman & Alyana", eventName: "Majlis Resepsi", removesOn: "16.03.2027", daysLeft: 7, memories: 12, dashboardUrl: "https://kenang.example/aiman-alyana/admin?tab=muat" };
+  it("says when everything is deleted, in both languages, with the download link and its own tag", () => {
+    const m = removalReminderEmail(base);
+    expect(m.subject).toBe("Kenangan Aiman & Alyana dipadam pada 16.03.2027");
+    for (const part of [m.text, m.html]) {
+      expect(part).toContain("16.03.2027");
+      expect(part).toContain("12 kenangan");
+      expect(part).toContain("12 memories");
+      expect(part).toContain("7 hari");
+    }
+    expect(m.text).toContain("https://kenang.example/aiman-alyana/admin?tab=muat");
+    expect(m.tags).toEqual([{ name: "kind", value: "removal_reminder" }]);
+  });
+  it("cannot be made to inject HTML or extra headers", () => {
+    const m = removalReminderEmail({ ...base, names: `<script>x</script>\r\nBcc: spy@example.com`, eventName: "<b>x</b>" });
+    expect(m.html).not.toContain("<script>");
+    expect(m.html).not.toContain("<b>x</b>");
+    expect(m.subject).not.toMatch(/[\r\n]/);
   });
 });

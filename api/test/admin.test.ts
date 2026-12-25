@@ -84,7 +84,7 @@ describe("finding the couple who wrote to us", () => {
 });
 
 describe("activating a package after a manual payment", () => {
-  it("upgrades the wedding, records a paid manual order with who did it and why, and extends the memories", async () => {
+  it("upgrades the wedding, records a paid manual order with who did it and why, and keeps the memories' removal day", async () => {
     const h = harness();
     const a = await admin(h);
     const c = await couple(h);
@@ -101,7 +101,8 @@ describe("activating a package after a manual payment", () => {
     expect(order).toMatchObject({ status: "paid", provider: "manual", sku: "package:foto", amount_sen: 7900, currency: "MYR", paid_at: h.clock.now });
     expect(order.note).toBe(`manual by ${a.email}: bank transfer, ref 12345`);
     const after = await env.DB.prepare("SELECT expire_at FROM memories WHERE event_id = ?").bind(c.event.id).first<any>();
-    expect(after.expire_at).toBe(before.expire_at + 11 * 86_400_000); // 3 free days became 14
+    expect(before.expire_at).toBe(c.event.expiresAt); // stamped by hand in this test with the wall's 3 free days
+    expect(after.expire_at).toBe(c.event.removesAt); // the wall now runs 14 days; the data still goes 60 days after the event, as for every package
   });
 
   it("shows the couple their new package and a paid order, without internal notes", async () => {

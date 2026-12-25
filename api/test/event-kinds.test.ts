@@ -89,14 +89,14 @@ describe("changing an event's details", () => {
 });
 
 describe("emails follow the kind", () => {
-  const base = { eventName: "Majlis", closesOn: "31.10.2026", memories: 3, dashboardUrl: "https://kenang.example/x/admin" };
+  const base = { eventName: "Majlis", closesOn: "31.10.2026", removesOn: "16.12.2026", memories: 3, dashboardUrl: "https://kenang.example/x/admin" };
   it("labels the names row for a wedding as before, and as the host for anything else", () => {
     expect(expiryReminderEmail({ ...base, names: "Aiman & Alyana" }).html).toContain("Pasangan / Couple");
     const other = expiryReminderEmail({ ...base, names: "Mei Ling", kind: "birthday" });
     expect(other.html).toContain("Tuan rumah / Host");
     expect(other.html).not.toContain("Pasangan / Couple");
     expect(other.subject).toBe("Dinding kenangan Mei Ling ditutup pada 31.10.2026");
-    const closing = uploadsClosingEmail({ names: "Syarikat Contoh", eventName: "Makan Malam", closesOn: "17.01.2027", keptUntil: "29.01.2027", memories: 0, dashboardUrl: "https://x/admin", guestUrl: "https://x", kind: "corporate" });
+    const closing = uploadsClosingEmail({ names: "Syarikat Contoh", eventName: "Makan Malam", closesOn: "17.01.2027", keptUntil: "29.01.2027", removesOn: "16.03.2027", memories: 0, dashboardUrl: "https://x/admin", guestUrl: "https://x", kind: "corporate" });
     expect(closing.subject).toBe("Muat naik tetamu Syarikat Contoh ditutup malam ini");
     expect(closing.html).toContain("Tuan rumah / Host");
   });

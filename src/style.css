@@ -443,6 +443,7 @@ body.noscroll { overflow: clip; }
 .banner { margin: 16px 20px 0; padding: 12px 14px; border-radius: 12px; background: var(--cream); border: 1px solid var(--gold-line); font-size: 0.8rem; color: #5A3F12; display: flex; justify-content: space-between; gap: 10px; }
 .banner.warn { background: #FBE9E4; border-color: #D9A89B; color: var(--bad); }
 .banner b { font-weight: 600; white-space: nowrap; }
+.banner .banner-removal { display: block; margin-top: 2px; font-size: inherit; } /* the removal date under the lock date */
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 20px 0; }
 .hero-stat { grid-column: span 2; padding: 18px; border-radius: 16px; background: var(--ink); color: var(--on-ink); display: flex; justify-content: space-between; align-items: flex-end; }
 .hero-stat strong { display: block; font: 600 2.9rem/1 var(--serif); }

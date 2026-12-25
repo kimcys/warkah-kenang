@@ -293,7 +293,6 @@ const BASE = {
   "Dinding aktif · {n} hari lagi.": "The wall is active · {n} days left.",
   "Dinding aktif.": "The wall is active.",
   "Dinding ditutup pada {date}.": "The wall closes on {date}.",
-  "Dinding ditutup pada {date}. Muat turun sebelum itu.": "The wall closes on {date}. Download before then.",
   "Dipilih daripada kenangan yang diluluskan": "Chosen from the approved memories",
   "Kad meja dan standi": "Table cards and standee",
   "Kenangan baharu akan muncul di sini.": "New memories will appear here.",

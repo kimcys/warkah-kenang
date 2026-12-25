@@ -28,6 +28,8 @@ export interface EventRow {
   cover_key: string | null;
   frame_key: string | null;
   deleted_at: number | null;
+  /** Set by the daily cleanup once the event's data has been removed (day REMOVAL_DAYS, shared/access.ts). The row and its orders stay. */
+  removed_at: number | null;
   created_at: number;
 }
 

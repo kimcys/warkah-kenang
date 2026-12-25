@@ -14,7 +14,13 @@ export default {
   "Semua ciri termasuk video, boomerang, jalur 1 hingga 6 gambar, ZIP dan video sorotan. Had kiriman dikongsi oleh semua tetamu dan semua jenis kenangan, termasuk kiriman ujian.": "All features include video, boomerang, Photo Strips of 1 to 6 photos, ZIP and highlight reels. All guests and memory types share the allowance, including test submissions.",
   "Majlis percuma: semua ciri, {n} kiriman keseluruhan dan akses {days} hari selepas majlis. Demo tanpa pendaftaran disimpan pada peranti ini sahaja.": "Free event: all features, {n} memories in total and {days} days of access after the event. The registration-free demo stays on this device only.",
   "Muat turun sebelum akses tamat. Kandungan pelayan majlis percuma, termasuk gambar kulit dan bingkai sendiri, dipadam melalui pembersihan harian selepas tamat tempoh.": "Download before access ends. Free-event content on the server, including covers and custom frames, is deleted by daily cleanup after expiry.",
-  "Muat turun sebelum {date}. Kandungan pelayan dipadam melalui pembersihan harian selepas akses tamat.": "Download before {date}. Server content is deleted by daily cleanup after access ends.",
-  "Akses tamat pada {date}. Kandungan pelayan dipadam melalui pembersihan harian; muat turun apa yang masih ada sekarang.": "Access ended on {date}. Server content is removed by the daily clean-up; download whatever is still here now.",
-  "Dinding telah ditutup pada {date}. Muat turun apa yang masih ada sekarang.": "The wall closed on {date}. Download whatever is still here now."
+  // lock and removal dates (shared/access.ts REMOVAL_DAYS: the data goes 60 days after the event, for every package)
+  "Dinding telah ditutup pada {date}.": "The wall closed on {date}.",
+  "Semua kenangan dipadam secara automatik pada {date}. Muat turun sebelum tarikh itu.": "All memories are deleted automatically on {date}. Download before then.",
+  "{n} hari lagi untuk muat turun": "{n} days left to download",
+  "Kenangan majlis ini telah dipadam secara automatik pada {date}.": "This event’s memories were deleted automatically on {date}.",
+  "Majlis ini telah dipadam": "This event has been removed",
+  "Semua kenangan majlis ini dipadam secara automatik {n} hari selepas tarikh majlis.": "All of this event’s memories were deleted automatically {n} days after the event date.",
+  "Simpanan untuk muat turun": "Kept for download",
+  "Sehingga {n} hari selepas majlis": "Until {n} days after the event"
 };

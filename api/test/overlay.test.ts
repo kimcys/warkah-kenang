@@ -116,7 +116,7 @@ describe("a couple's own camera frame", () => {
     expect((await config(h, event.slug)).frameIds.length).toBeGreaterThan(1);
   });
 
-  it("stops being served when the wall closes and is deleted a month later", async () => {
+  it("stops being served when the wall closes and is deleted 60 days after the event", async () => {
     const h = harness();
     const { cookie, event } = await setup(h);
     const url = (await h.json(await put(h, event.id, file(pngBytes()), cookie))).event.frameOverlayUrl as string;
@@ -125,6 +125,8 @@ describe("a couple's own camera frame", () => {
     h.clock.now = closed;
     expect((await get(h, url)).status).toBe(410);
     await cleanup(env, closed + 31 * 86_400_000);
+    expect(await env.MEDIA.head(key)).not.toBeNull(); // kept with the memories until the removal day
+    await cleanup(env, Date.parse("2027-01-15T23:59:59+08:00") + 60 * 86_400_000 + 1);
     expect(await env.MEDIA.head(key)).toBeNull();
     expect((await env.DB.prepare("SELECT frame_key FROM events WHERE id = ?").bind(event.id).first<{ frame_key: string | null }>())!.frame_key).toBeNull();
   });
