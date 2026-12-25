@@ -1,8 +1,8 @@
 // Owner-confirmed public policy draft, BM/EN. Local review date; publish only after review.
 import { PACKAGES } from '../../shared/packages.ts';
 import BUSINESS from '../../shared/business.json';
-export const LEGAL_UPDATED='2026-12-22';
-export const LEGAL_UPDATED_LABEL={ms:'22 Disember 2026',en:'22 December 2026'};
+export const LEGAL_UPDATED='2026-12-25';
+export const LEGAL_UPDATED_LABEL={ms:'25 Disember 2026',en:'25 December 2026'};
 export {POLICY_ROUTES} from './policy-routes.js';
 const company=`${BUSINESS.name} (${BUSINESS.registration} / ${BUSINESS.registrationAlternate})`;
 const contact=BUSINESS.email;   // the phone number is not shown for now (owner, 22 Dec 2026)
@@ -55,10 +55,12 @@ export const LEGAL={
  ],'ul'),
  section('pihak','5. Penyedia perkhidmatan dan pautan luar','5. Service providers and external links',[
  'Cloudflare menyediakan hosting, pangkalan data dan simpanan fail. Resend menghantar e-mel log masuk serta mesej penting perkhidmatan. CHIP memproses bayaran dalam talian. Sesetengah fon dimuatkan daripada Google Fonts, yang boleh menerima IP semasa fon dimuatkan.',
+ 'Jika pemilik atau staf menghidupkan notifikasi, kami menyimpan alamat notifikasi peranti itu dan menghantar mesej melalui perkhidmatan notifikasi pelayar (Google, Apple, Mozilla atau Microsoft). Kandungan mesej disulitkan dan tidak mengandungi nama, ucapan atau gambar tetamu. Alamat itu dipadam apabila notifikasi dimatikan atau anda log keluar pada peranti tersebut.',
  'WhatsApp dan penyedia e-mel digunakan apabila anda menghubungi kami. Jika anda menghubungi atau membuka Instagram, TikTok atau Threads, polisi platform itu juga terpakai. Ikon media sosial di laman kami ialah pautan biasa, bukan widget suapan.',
  'Penyedia mungkin memproses maklumat di luar Malaysia. Pemindahan dan perkongsian perlu dibuat dengan perlindungan yang diperlukan di bawah undang-undang yang terpakai. Kami juga boleh memberikan maklumat kepada pihak berkuasa jika diwajibkan undang-undang.'
  ],[
  'Cloudflare provides hosting, the database and file storage. Resend delivers sign-in emails and essential service messages. CHIP handles online payments. Some fonts load from Google Fonts, which may receive an IP address when they load.',
+ 'If an owner or staff member turns on notifications, we store that device’s notification address and send messages through the browser’s notification service (Google, Apple, Mozilla or Microsoft). Message content is encrypted and never contains a guest’s name, wishes or photos. The address is deleted when notifications are turned off or you sign out on that device.',
  'WhatsApp and email providers are used when you contact us. If you contact or open Instagram, TikTok or Threads, those platforms’ policies also apply. Our social icons are ordinary links, not embedded feeds.',
  'Providers may process information outside Malaysia. Transfers and sharing must use the safeguards required by applicable law. We may also disclose information to authorities where legally required.'
  ]),

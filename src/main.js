@@ -123,7 +123,7 @@ async function render() {
   document.body.dataset.hall = ""; // guest screens that have been restyled turn this on, so they follow the phone's dark setting
   // The clean (Mobbin-style) look for the couple's and Warkah's own working pages: account, studio and the event's owner tools (src/styles/clean-owner.css).
   document.body.toggleAttribute("data-clean-owner", slug === "app" || slug === "studio" || OWNER_SCREENS.includes(screen));
-  syncPwa(path); // hosts and staff can install the app; guest pages never offer it
+  syncPwa(path, go); // hosts and staff can install the app; guest pages never offer it
   privatePage("Warkah Kenang");   // until a public page (home, pricing, a policy) says otherwise: guest walls, the account, the studio
   const policy=policyKind(path);
   // The clean look for guest pages (src/styles/clean-guest.css): plain chrome around the couple's moments (envelope, postmark, washing line).

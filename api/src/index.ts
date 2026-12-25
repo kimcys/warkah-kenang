@@ -15,6 +15,8 @@ import { guestMemoryRoutes, mediaRoutes, ownerMemoryRoutes } from "./routes/memo
 import { siteRoutes } from "./routes/site";
 import { publicRoutes } from "./routes/public";
 import { weddingRoutes } from "./routes/weddings";
+import { flushDue, memoryWaiting, pushAdmins } from "./lib/push";
+import { pushRoutes } from "./routes/push";
 import { backupMedia } from "./lib/backup";
 
 export interface Deps {
@@ -23,10 +25,12 @@ export interface Deps {
   /** Injected in tests; production resolves it from the environment (fails closed without credentials). */
   payments: (env: Cloudflare.Env) => PaymentProvider;
   now: () => number;
+  /** Reaches the browsers' push services; injected in tests. */
+  pushFetch: typeof fetch;
 }
 
 export function createApp(overrides: Partial<Deps> = {}) {
-  const deps: Deps = { email: senderFromEnv, payments: providerFromEnv, now: Date.now, ...overrides };
+  const deps: Deps = { email: senderFromEnv, payments: providerFromEnv, now: Date.now, pushFetch: (...args) => fetch(...args), ...overrides };
   const app = new Hono<AppEnv>();
 
   app.use("*", async (c, next) => {
@@ -34,7 +38,12 @@ export function createApp(overrides: Partial<Deps> = {}) {
     // Tells the admin accounts about a sign-up, an upgrade request or a payment. On the deployed Worker it runs after the response is sent
     // (waitUntil), so it never slows the couple down; without an execution context (tests) it is awaited. It never throws.
     c.set("notifyAdmins", (notice) => {
-      const work = notifyAdmins(c.env, deps.email, notice, c.get("now"));
+      const work = notifyAdmins(c.env, deps.email, notice, c.get("now"), (n) => pushAdmins(c.env, deps.pushFetch, n, c.get("now")));
+      try { c.executionCtx.waitUntil(work); return Promise.resolve(); } catch { return work; }
+    });
+    // Tells the host's devices that a guest's memory waits for approval, after the guest has been answered.
+    c.set("memoryWaiting", (eventId) => {
+      const work = memoryWaiting(c.env, deps.pushFetch, eventId, c.get("now"));
       try { c.executionCtx.waitUntil(work); return Promise.resolve(); } catch { return work; }
     });
     await next();
@@ -56,6 +65,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
 
   app.route("/api/auth", authRoutes(deps.email));
   app.route("/api/admin", adminRoutes);
+  app.route("/api/push", pushRoutes(deps.pushFetch));
   app.route("/api/billing", billingRoutes(deps.payments));
   app.route("/api/weddings", weddingRoutes);
   app.route("/api/events", eventRoutes);
@@ -85,6 +95,8 @@ export default {
   async scheduled(controller: ScheduledController, env: Cloudflare.Env, ctx: ExecutionContext) {
     // hourly at :15: copy new uploads to the backup bucket (wrangler.toml [triggers])
     if (controller.cron === "15 * * * *") { ctx.waitUntil(backupMedia(env.MEDIA, env.BACKUP, "kenang").catch((e) => console.error("backup failed", e))); return; }
+    // every ten minutes: tell hosts about memories that arrived soon after their last notification
+    if (controller.cron === "*/10 * * * *") { ctx.waitUntil(flushDue(env, (...args) => fetch(...args), Date.now())); return; }
     // The time the cron was scheduled for, so a delayed run still judges "closing soon" and "expired" by the day it was meant for.
     ctx.waitUntil(runDaily(env, controller.scheduledTime ?? Date.now()));
   }

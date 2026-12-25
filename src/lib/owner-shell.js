@@ -1,3 +1,4 @@
+import { pushDialog, renewPush } from "./pwa.js";
 import { securityDialog } from "./security-dialog.js";
 import { ownerPaymentNotice } from "./owner-payment.js";
 import { kindInfo } from "../../shared/event-kinds.ts";
@@ -25,9 +26,11 @@ export function ownerShell({ api, content, weddings = [], slug, section, user, g
   const menu = user ? uiMenu({ label: user.email, items: [
     { label: t("Majlis saya"), onSelect: () => go(slug ? accountEventPath(slug) : "/app") },
     ...(user.role === "admin" ? [{ label: t("Admin Warkah"), onSelect: () => go("/app/admin") }] : []),
+    ...(api?.push ? [{ label: t("Notifikasi"), onSelect: () => pushDialog(api, user) }] : []),
     ...(api?.security ? [{ label: t("Keselamatan"), onSelect: () => securityDialog(api) }] : []),
     { label: t("Log keluar"), onSelect: onSignOut },
   ] }) : null;
+  if (user) renewPush(api, user);
   if (menu) {
     menu.trigger.setAttribute("aria-label", `${t("Akaun")}: ${user.email}`);
     menu.trigger.firstElementChild.className = "wk-owner-user-email";

@@ -29,6 +29,9 @@ declare namespace Cloudflare {
     CHIP_ALLOW_TEST?: string;
     /** "chip-test" requires real CHIP test keys and a loopback PUBLIC_ORIGIN. "fake" is for fixtures only. Never deploy either mode. */
     PAYMENT_MODE?: string;
+    /** Push notifications (lib/push.ts): the key pair from scripts/make-vapid.mjs. Secrets. Without both, notifications stay hidden. */
+    VAPID_PUBLIC_KEY?: string;
+    VAPID_PRIVATE_KEY?: string;
     TEST_MIGRATIONS: import("cloudflare:test").D1Migration[];
   }
 }

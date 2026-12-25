@@ -40,8 +40,12 @@ The interface is in Bahasa Malaysia with a complete English version (the BM / EN
   (a full-screen wall for a TV or projector).
 
 **Installable app (PWA):** hosts and staff can install one app that opens at `/app` (`public/app.webmanifest`, `public/sw.js`,
-`src/lib/pwa.js`). It is offered on the owner pages only; guests never see it. The service worker only shows a "no connection" page: it
-does not store app code, API answers or photos. It is registered in the production build, not in `npm run dev`.
+`src/lib/pwa.js`). It is offered on the owner pages only; guests never see it. The service worker shows a "no connection" page
+and notifications: it does not store app code, API answers or photos. It is registered in the production build, not in `npm run dev`.
+
+**Push notifications** (`api/src/lib/push.ts`): hosts hear that memories wait for approval (at most every 10 minutes per event), staff hear
+about sign-ups, upgrade requests and payments. Needs migration 0019 and the Worker secrets `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`
+(`cd api && npm run make-vapid`, once per environment); without them everything about notifications stays hidden.
 
 **Warkah staff** use `/app/admin` (an account with the admin role) to activate paid packages.
 
@@ -124,7 +128,7 @@ All of them pass. The `scripts/check-*.mjs` files are browser checks that use an
 Releases are made from `main`. From the repository root:
 
 ```bash
-cd api && npx wrangler d1 migrations apply warkah-kenang --remote    # only when there are new migrations (now up to 0017)
+cd api && npx wrangler d1 migrations apply warkah-kenang --remote    # only when there are new migrations (now up to 0019)
 cd .. && npm run deploy:edge                                          # builds the app and deploys the Worker
 ```
 

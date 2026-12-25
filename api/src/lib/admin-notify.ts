@@ -15,7 +15,7 @@ export interface AdminNotice {
  * before sending (unique on kind and ref), so a repeat or an overlapping call does not email the staff twice; if nothing could be sent the
  * claim is released.
  */
-export async function notifyAdmins(env: Cloudflare.Env, getSender: (env: Cloudflare.Env) => EmailSender, notice: AdminNotice, now: number): Promise<void> {
+export async function notifyAdmins(env: Cloudflare.Env, getSender: (env: Cloudflare.Env) => EmailSender, notice: AdminNotice, now: number, push?: (notice: AdminNotice) => Promise<void>): Promise<void> {
   const db = env.DB;
   let claimed: string | null = null;
   try {
@@ -25,6 +25,7 @@ export async function notifyAdmins(env: Cloudflare.Env, getSender: (env: Cloudfl
       .bind(claimed, notice.kind, notice.ref, now)
       .run();
     if (claim.meta.changes === 0) return; // already told
+    await push?.(notice); // the same news on the phones of staff who switched notifications on (never throws)
     const admins = await db.prepare("SELECT id, email FROM users WHERE role = 'admin' ORDER BY created_at").all<{ id: string; email: string }>();
     if (!admins.results.length) throw new Error("no admin accounts");
     const sender = getSender(env);

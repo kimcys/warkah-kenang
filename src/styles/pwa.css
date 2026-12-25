@@ -10,3 +10,7 @@
 @media (max-width: 480px) { .wk-install:has(.wk-btn-primary) { flex-wrap: wrap; } .wk-install .wk-btn-primary { order: 1; width: 100%; } }
 .wk-offline { position: fixed; z-index: 90; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; margin: 0; padding: 12px 18px; border-radius: 14px; background: #141414; color: #FFFFFF; font: 600 14px/1.4 "Plus Jakarta Sans", system-ui, sans-serif; text-align: center; pointer-events: none; }
 @media print { .wk-offline { display: none; } }
+.wk-install-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #FFFFFF; }
+.wk-install-icon svg { width: 22px; height: 22px; }
+.wk-push { display: grid; justify-items: start; gap: 16px; }
+.wk-push p { margin: 0; line-height: 1.5; }

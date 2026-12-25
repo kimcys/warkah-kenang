@@ -61,6 +61,7 @@ guestMemoryRoutes.post("/e/:slug/memories", async (c) => {
   if (!win.open) return c.json({ error: ctx.event.accepting_uploads !== 1 ? "uploads_closed" : win.phase === "not_yet" ? "uploads_not_yet" : win.phase === "ended" ? "uploads_ended" : "uploads_closed" }, 403);
   const result = await createMemory(c.env, ctx, form, { owner: false, now, earlyCap: win.earlyCap });
   if (!result.ok) return c.json({ error: result.error }, CREATE_STATUS[result.error]);
+  if (!result.duplicate && result.memory.status === "pending" && !result.memory.private) await c.get("memoryWaiting")(ctx.event.id);
   return c.json({ memory: memoryView(result.memory, ctx.event.slug), ...(result.duplicate ? { duplicate: true } : {}) }, result.duplicate ? 200 : 201);
 });
 

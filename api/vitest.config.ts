@@ -12,7 +12,7 @@ export default defineConfig(async () => {
         miniflare: {
           bindings: {
             TEST_MIGRATIONS: migrations, OTP_PEPPER: "test-pepper",
-            EMAIL_MODE: "", PAYMENT_MODE: "", RESEND_API_KEY: "", EMAIL_FROM: "", CHIP_API_KEY: "", CHIP_BRAND_ID: "", CHIP_ALLOW_TEST: ""
+            EMAIL_MODE: "", PAYMENT_MODE: "", RESEND_API_KEY: "", EMAIL_FROM: "", CHIP_API_KEY: "", CHIP_BRAND_ID: "", CHIP_ALLOW_TEST: "", VAPID_PUBLIC_KEY: "", VAPID_PRIVATE_KEY: ""
           }
         }
       })

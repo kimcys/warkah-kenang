@@ -11,6 +11,7 @@
     "email:test": "node scripts/send-test-email.mjs",
     "chip:check": "node --env-file-if-exists=.dev.vars --experimental-transform-types --no-warnings scripts/chip-sandbox.mjs",
     "test-couple": "node scripts/test-couple.mjs",
+    "make-vapid": "node scripts/make-vapid.mjs",
     "make-admin": "node scripts/make-admin.mjs"
   },
   "dependencies": {

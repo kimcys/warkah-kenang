@@ -213,7 +213,10 @@ export function authRoutes(getSender: (env: Cloudflare.Env) => EmailSender) {
   });
 
   auth.post("/logout-all", requireUser, async (c) => {
-    await c.env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(c.get("user").id).run();
+    await c.env.DB.batch([
+      c.env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(c.get("user").id),
+      c.env.DB.prepare("DELETE FROM push_subscriptions WHERE user_id = ?").bind(c.get("user").id) // and no more notifications anywhere
+    ]);
     clearSessionCookie(c);
     return c.json({ ok: true });
   });
@@ -223,6 +226,7 @@ export function authRoutes(getSender: (env: Cloudflare.Env) => EmailSender) {
     const removed = await c.env.DB.prepare("DELETE FROM sessions WHERE public_id = ? AND user_id = ? AND id_hash != ?")
       .bind(c.req.param("id"), c.get("user").id, current).run();
     if (!removed.meta.changes) return c.json({ error: "not_found" }, 404);
+    await c.env.DB.prepare("DELETE FROM push_subscriptions WHERE session_id = ? AND user_id = ?").bind(c.req.param("id"), c.get("user").id).run();
     return c.json({ ok: true });
   });
 
@@ -241,7 +245,11 @@ export function authRoutes(getSender: (env: Cloudflare.Env) => EmailSender) {
     if (token) {
       const user = await findSessionUser(c.env.DB, token, c.get("now"));
       if (user) c.set("user", user);
-      await c.env.DB.prepare("DELETE FROM sessions WHERE id_hash = ?").bind(await sha256Hex(token)).run();
+      const idHash = await sha256Hex(token);
+      await c.env.DB.batch([ // the device's notifications stop with its session
+        c.env.DB.prepare("DELETE FROM push_subscriptions WHERE session_id = (SELECT public_id FROM sessions WHERE id_hash = ?)").bind(idHash),
+        c.env.DB.prepare("DELETE FROM sessions WHERE id_hash = ?").bind(idHash)
+      ]);
     }
     clearSessionCookie(c);
     return c.json({ ok: true });

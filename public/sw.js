@@ -1,5 +1,6 @@
 // Service worker for the installed app (hosts and Warkah staff). Registered from the owner pages only (src/lib/pwa.js).
-// It does one thing: when an owner page cannot be reached, it answers with a "no connection" page instead of the browser's error.
+// It does two things: when an owner page cannot be reached, it answers with a "no connection" page instead of the browser's error; and
+// it shows the notifications a host or staff member asked for (api/src/lib/push.ts).
 // It never stores or answers the app's code, /api, /media or guest pages, so nobody can be stuck on an old version and no private
 // photo is kept on the device by it.
 const CACHE = "kenang-offline-v1";
@@ -40,4 +41,26 @@ self.addEventListener("fetch", (event) => {
   } else if (url.pathname === SEAL) {
     event.respondWith(fetch(request).catch(async () => (await caches.match(SEAL)) || Response.error()));
   }
+});
+
+self.addEventListener("push", (event) => {
+  let note = {};
+  try { note = event.data.json(); } catch { /* a message must always show something */ }
+  event.waitUntil(self.registration.showNotification(note.title || "Warkah Kenang", {
+    body: note.body || "", tag: note.tag || "kenang", renotify: true, icon: "/pwa/icon-192.png", badge: "/pwa/badge-96.png", data: { url: note.url || "/app" }
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  let url = new URL("/app", self.location.origin);
+  try { const wanted = new URL(event.notification.data.url, self.location.origin); if (wanted.origin === url.origin) url = wanted; } catch { /* the account */ }
+  event.waitUntil((async () => {
+    // An owner page that is already open goes there itself, so it can first ask about unsaved changes (src/lib/pwa.js).
+    const open = (await self.clients.matchAll({ type: "window" })).filter((client) => OWNER.test(new URL(client.url).pathname));
+    const client = open.find((c) => c.focused) || open.find((c) => c.visibilityState === "visible") || open[0];
+    if (!client) return self.clients.openWindow(url.href);
+    client.postMessage({ type: "kenang-open", path: url.pathname + url.search });
+    return client.focus();
+  })());
 });

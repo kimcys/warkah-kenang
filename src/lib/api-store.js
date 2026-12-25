@@ -1,3 +1,4 @@
+import { forgetPush } from "./pwa.js";
 import { createSettingsQueue } from "./approval-setting.js";
 // Store backed by the Warkah Kenang API (api/: a Worker with D1 and R2). Same interface as store.js and firebase-store.js.
 //
@@ -38,7 +39,7 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
   const queueSettings = createSettingsQueue();
   const settings = new Map(); // slug -> { autoApprove, thanks, quiz }, taken from the event config
   const eventIds = new Map(); // slug -> event id, for events the signed-in user owns
-  let user = null, lastWeddings = null;
+  let user = null, lastWeddings = null, pushKey = null;
 
   const lsGet = (key, fallback) => { try { return JSON.parse(ls.getItem(key)) ?? fallback; } catch { return fallback; } };
   const lsSet = (key, value) => ls.setItem(key, JSON.stringify(value));
@@ -132,12 +133,20 @@ export function createApiStore({ base = "", fetch: fetchImpl, storage } = {}) {
     async signIn() { throw new Error("Sign in with an emailed code: use emailCode.request and emailCode.verify."); },
     endSession: (id) => api(`/api/auth/sessions/${enc(id)}`, { method: "DELETE" }),
     security() { return api("/api/auth/security"); },
+    /** This device's notifications (src/lib/pwa.js). */
+    push: {
+      key: async () => (pushKey ??= (await api("/api/push/key")).key), // null until the server has its keys
+      save: (body) => api("/api/push/subscriptions", { method: "POST", json: body }),
+      remove: (endpoint) => api("/api/push/subscriptions", { method: "DELETE", json: { endpoint } })
+    },
     async signOutAll() {
       await api("/api/auth/logout-all", { method: "POST", json: {} });
+      await forgetPush();
       user = null;
     },
     async signOut() {
       await api("/api/auth/logout", { method: "POST", json: {} }).catch(() => {});
+      await forgetPush();
       user = null;
       eventIds.clear();
     },

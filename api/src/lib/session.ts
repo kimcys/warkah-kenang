@@ -15,7 +15,7 @@ export interface SessionUser {
 
 export type AppEnv = {
   Bindings: Cloudflare.Env;
-  Variables: { user: SessionUser; now: number; notifyAdmins: (notice: AdminNotice) => Promise<void> };
+  Variables: { user: SessionUser; now: number; notifyAdmins: (notice: AdminNotice) => Promise<void>; memoryWaiting: (eventId: string) => Promise<void> };
 };
 
 const COOKIE = "session"; // stored as __Host-session (Secure, Path=/, no Domain)
