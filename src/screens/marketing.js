@@ -130,7 +130,8 @@ const FAQ = () => [
   ["pay", t("Bagaimana membayar?"), t("Cipta majlis percuma dahulu. Apabila bersedia, pilih Premium dalam akaun dan bayar dalam talian dengan FPX, kad, DuitNow QR atau e-dompet. Premium aktif sebaik sahaja bayaran disahkan.")],
   ["pay", t("Apa yang berlaku jika saya naik taraf?"), t("Naik taraf Percuma ke Premium ialah RM{n}, sekali bayar. Pautan dan kenangan yang masih disimpan kekal. Fail yang telah dipadam tidak dipulihkan dan suis kiriman yang ditutup kekal ditutup.", { n: upgradePriceRM("preview", "foto") })],
   ["plan", t("Boleh guna untuk majlis selain perkahwinan?"), t("Boleh. Semasa mencipta majlis, pilih jenisnya: perkahwinan, hari jadi, rumah terbuka, korporat, kesyukuran atau lain-lain. Halaman tetamu kelihatan sama untuk semua majlis dan anda memilih warnanya; perkataan seperti pengantin atau tuan rumah mengikut jenis majlis. Kuiz pasangan hanya untuk perkahwinan.")],
-  ["guest", t("Siapa yang boleh melihat kenangan?"), t("Tetamu yang mempunyai akses ke dinding boleh melihat kiriman awam yang diluluskan. Tetapan kelulusan tuan rumah menentukan bila kiriman baharu muncul. Kiriman peribadi kekal untuk tuan rumah sahaja.")]
+  ["guest", t("Siapa yang boleh melihat kenangan?"), t("Tetamu yang mempunyai akses ke dinding boleh melihat kiriman awam yang diluluskan. Tetapan kelulusan tuan rumah menentukan bila kiriman baharu muncul. Kiriman peribadi kekal untuk tuan rumah sahaja.")],
+  ["plan", t("Adakah tuan rumah perlu memasang aplikasi?"), t("Tidak wajib. Semua fungsi boleh dibuka dalam pelayar. Tuan rumah juga boleh memasang Warkah Kenang dari halaman Majlis saya dan menghidupkan notifikasi untuk kenangan yang menunggu kelulusan, pada telefon dan pelayar yang menyokongnya.")]
 ];
 
 /* ---------- pricing: choose event count first, then inspect the shared features ---------- */
