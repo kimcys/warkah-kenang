@@ -672,12 +672,12 @@ ul.plain { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.85rem; d
 .qrs-credit { display: flex; align-items: center; gap: 1.2cqw; font-size: 2.4cqw; letter-spacing: 0.04em; color: var(--text2); }
 .qrs-seal { display: block; height: 5.6cqw; width: auto; }
 .tpl-marun .qrs-seal { filter: invert(1); } .tpl-marun .qrs-credit { color: #E8D8C2; }
-/* Marun: the couple's maroon, text in cream */
-.qrs.tpl-marun { background: var(--ink); color: #F5EDE0; }
+/* Marun: Warkah's maroon, text in cream (.qrs.tpl-marun outranks the app's own heading and paragraph colours) */
+.qrs.tpl-marun { background: #6B2119; color: #F5EDE0; }
 .tpl-marun .qrs-frame { border-color: var(--soft); } .tpl-marun .qrs-in { border-color: color-mix(in srgb, var(--soft) 45%, transparent); }
-.tpl-marun .qrs-names, .tpl-marun .qrs-code strong { color: #F5EDE0; }
+.qrs.tpl-marun .qrs-names, .tpl-marun .qrs-code strong { color: #F5EDE0; }
 .tpl-marun .qrs-eyebrow, .tpl-marun .qrs-code span { color: var(--soft); }
-.tpl-marun .qrs-date, .tpl-marun .qrs-tag, .tpl-marun .qrs-steps, .tpl-marun .qrs-code em { color: #E8D8C2; }
+.tpl-marun .qrs-date, .qrs.tpl-marun .qrs-tag, .tpl-marun .qrs-steps, .tpl-marun .qrs-steps i, .tpl-marun .qrs-code em { color: #E8D8C2; }
 .tpl-marun .qrs-qrbox { border-color: var(--soft); }
 /* Minimal: white, one hairline, nothing else */
 .qrs.tpl-minimal { background: #fff; }
